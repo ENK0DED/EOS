@@ -14,7 +14,8 @@
 
 Each input is validated with ``model_validate`` (lax and strict, in UTC and in Berlin) and
 ``model_validate_json`` (lax and strict), with the errors, dumps and ``repr``. ``describe``
-records ``model_fields`` and the configuration of each model.
+records ``model_fields``, the configuration and the decorators of each model
+(``parity.targets.pydanticmodels.describe_class``).
 """
 
 import datetime
@@ -51,7 +52,7 @@ from akkudoktoreos.thermal.thermalmodels import (
 from parity.case import Case
 from parity.pydantictimecodec import decode, encode
 from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
-from parity.targets.pydanticmodels import _computed_description, _field_description
+from parity.targets.pydanticmodels import describe_class
 from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX, validate_in
 
 
@@ -86,15 +87,6 @@ MODELS: dict[str, type[BaseModel]] = {
         ThermalEmitterEstimate,
     )
 }
-
-# The configuration keys of the thermal models, with pydantic's defaults.
-CONFIG_DEFAULTS: dict[str, Any] = {
-    "extra": "ignore",
-    "frozen": False,
-    "allow_inf_nan": True,
-    "strict": False,
-}
-
 
 def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
@@ -139,20 +131,9 @@ def _is_instance(value: list[Any]) -> bool:
 
 
 def describe(model: str) -> dict[str, Any]:
-    """Return the field descriptions of the model named ``model`` and its configuration."""
-    cls = MODELS[model]
-    model_config: dict[str, Any] = dict(cls.model_config)
-    return {
-        "fields": [_field_description(name, info) for name, info in cls.model_fields.items()],
-        "computed": [
-            _computed_description(name, info) for name, info in cls.model_computed_fields.items()
-        ],
-        "config": {
-            key: encode(model_config[key])
-            for key, default in CONFIG_DEFAULTS.items()
-            if model_config.get(key, default) != default
-        },
-    }
+    """Return what ``model_fields``, the configuration and the decorators of the model named
+    ``model`` state (``parity.targets.pydanticmodels.describe_class``)."""
+    return describe_class(MODELS[model])
 
 
 _AT = "2024-01-01T00:00:00Z"
@@ -573,8 +554,9 @@ def _describe_case() -> Case:
     case = Case(
         "thermalmodels/describe",
         describe,
-        "model_fields and the configuration of the thermal models: required fields, defaults "
-        "and factories, which the Rust declarations state too.",
+        "model_fields, the configuration and the decorators of the thermal models: fields, "
+        "defaults, factories, annotations and validators, which the Rust declarations state "
+        "too.",
     )
     for model in MODELS:
         case.call(model, model)

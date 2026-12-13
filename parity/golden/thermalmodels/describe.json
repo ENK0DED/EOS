@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "thermalmodels/describe",
  "function": "parity.targets.thermalmodels:describe",
- "description": "model_fields and the configuration of the thermal models: required fields, defaults and factories, which the Rust declarations state too.",
+ "description": "model_fields, the configuration and the decorators of the thermal models: fields, defaults, factories, annotations and validators, which the Rust declarations state too.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -52,7 +52,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -67,8 +70,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -77,15 +82,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "room_mass_exchange_per_hour",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -94,15 +105,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "mass_capacity_ratio",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -111,15 +128,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_gain_kelvin_per_kwh",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -128,7 +151,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -136,7 +163,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -151,8 +181,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -161,15 +193,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "room_mass_exchange_per_hour",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -178,15 +216,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "mass_capacity_ratio",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -195,15 +239,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "heat_gain_kelvin_per_kwh",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -212,7 +262,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -220,7 +274,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -235,8 +292,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -245,15 +304,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "room_temperature_c",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -262,15 +327,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "outdoor_temperature_c",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -279,15 +350,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -296,7 +373,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -304,7 +385,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "require_observed_channel",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -319,8 +408,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -329,15 +420,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "based_on_observed_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -346,15 +443,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "room_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -363,15 +466,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "mass_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -380,7 +489,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -388,7 +501,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "check_observation_boundary",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -403,8 +524,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -413,15 +536,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "target_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -430,15 +559,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -447,7 +582,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -455,7 +594,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "check_temperature_order",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -470,8 +617,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -480,15 +629,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "target_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -497,15 +652,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -514,15 +675,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "start_datetime",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -531,15 +698,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "end_datetime",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -548,15 +721,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "heating_allowed",
       "required": false,
       "default": true,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -565,15 +744,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "defrost_rate_per_run_hour",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -582,15 +767,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "defrost_extra_electric_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -599,15 +790,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "defrost_probability",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -616,7 +813,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": ["Ge(ge=0)", "Le(le=1)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -624,7 +825,19 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "check_temperature_order",
+      "mode": "after"
+     },
+     {
+      "name": "check_time_order",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -639,8 +852,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -649,15 +864,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "plan_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -666,15 +887,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -683,15 +910,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "revision",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -700,15 +933,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "basis_control_revision",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -717,15 +956,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "issued_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -734,15 +979,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "valid_until",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -751,15 +1002,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "intervals",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -768,15 +1025,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[TemperatureInterval, ...]",
+      "metadata": ["MinLen(min_length=1)", "MaxLen(max_length=384)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "defrost_flags",
       "required": false,
       "default": ["tuple"],
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -785,7 +1048,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -793,7 +1060,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "check_lease_and_horizon",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -808,8 +1083,10 @@
       "required": false,
       "default": "measured",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -818,15 +1095,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['measured', 'estimated', 'invalid', 'unavailable']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "reset",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -835,15 +1118,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "generation",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -852,13 +1141,20 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": ["MaxLen(max_length=128)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
     "config": {
      "extra": "forbid"
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -873,8 +1169,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -883,15 +1181,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "key",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -900,15 +1204,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "value",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -917,7 +1227,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Strict(strict=True)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "quality",
@@ -934,8 +1248,10 @@
        [],
        null
       ],
+      "factory_name": "SampleQuality",
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -944,14 +1260,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "SampleQuality",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
     "config": {
      "extra": "forbid",
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -966,8 +1289,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -976,15 +1301,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -993,7 +1324,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1001,7 +1336,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "ordered_bounds",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1016,8 +1359,10 @@
       "required": false,
       "default": "direct",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1026,7 +1371,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['direct']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1034,7 +1383,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1049,8 +1401,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1059,15 +1413,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "conductance_w_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1076,15 +1436,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1093,15 +1459,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Ge(ge=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electricity_included_in_cop",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1110,7 +1482,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[bool]",
+      "metadata": ["Strict(strict=True)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1118,7 +1494,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1133,8 +1512,10 @@
       "required": false,
       "default": "air",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1143,15 +1524,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['air']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "air_capacity_j_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1160,15 +1547,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "air_temperature_bounds",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1177,15 +1570,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "DistributionTemperatureBounds",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fan_levels",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1194,15 +1593,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[AirFanLevel, ...]",
+      "metadata": ["MinLen(min_length=1)", "MaxLen(max_length=32)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "default_fan_level_id",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1211,15 +1616,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "circulation_operation",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1228,7 +1639,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Literal['fixed_entire_horizon']]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1236,7 +1651,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "named_fan_levels",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1251,8 +1674,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1261,15 +1686,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "temperature_bounds",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1278,15 +1709,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "DistributionTemperatureBounds",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transfer_conductance_w_per_k",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1295,15 +1732,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Gt(gt=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "transfer_mass_flow_kg_per_s",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1312,15 +1755,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Ge(ge=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fluid_specific_heat_j_per_kg_k",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1329,7 +1778,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Gt(gt=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1337,7 +1790,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "require_identified_transfer",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1352,8 +1813,10 @@
       "required": false,
       "default": "water",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1362,15 +1825,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['water']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "emitter_type",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1379,15 +1848,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['radiator', 'underfloor']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "water_capacity_j_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1396,15 +1871,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "emitter_capacity_j_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1413,15 +1894,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "water_to_emitter_conductance_w_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1430,15 +1917,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "emitter_to_room_conductance_w_per_k",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1447,15 +1940,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "water_temperature_bounds",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1464,15 +1963,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "DistributionTemperatureBounds",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "emitter_temperature_bounds",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1481,15 +1986,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "DistributionTemperatureBounds",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "buffer",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1498,15 +2009,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[WaterBufferSettings]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source_mass_flow_kg_per_s",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1515,15 +2032,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Ge(ge=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fluid_specific_heat_j_per_kg_k",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1532,15 +2055,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Gt(gt=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "pump_electric_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1549,15 +2078,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Ge(ge=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "pump_electricity_included_in_cop",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1566,15 +2101,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[bool]",
+      "metadata": ["Strict(strict=True)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "circulation_operation",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1583,7 +2124,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Literal['fixed_entire_horizon']]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1591,7 +2136,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "require_known_fluid_heat",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1606,8 +2159,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1616,7 +2171,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Union[DirectDistributionSettings, AirDistributionSettings, WaterDistributionSettings]",
+      "metadata": [],
+      "discriminator": "kind",
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1624,7 +2183,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1639,8 +2201,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1649,15 +2213,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "temperatures_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1666,15 +2236,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)], ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source_thermal_energy_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1683,15 +2259,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "delivered_to_room_energy_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1700,15 +2282,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "outdoor_heat_loss_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1717,15 +2305,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "stored_energy_change_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1734,15 +2328,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "building_stored_energy_change_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1751,15 +2351,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "distribution_stored_energy_change_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1768,15 +2374,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "total_energy_balance_error_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1785,15 +2397,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "building_energy_balance_error_j",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1802,15 +2420,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "buffer_to_water_energy_j",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1819,15 +2443,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "modeled_return_temperature_c",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1836,15 +2466,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "return_temperature_is_measured",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1853,15 +2489,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal[False]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source_flow_conductance_w_per_k",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1870,15 +2512,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "endpoint_temperature_bound_violation_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1887,15 +2535,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Ge(ge=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "quality_flags",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1904,7 +2558,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1912,7 +2570,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1927,8 +2588,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1937,15 +2600,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Union[ThermalBuildingRC2Parameters, ThermalRC2Parameters]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "training_intervals",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1954,15 +2623,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "validation_origins",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1971,15 +2646,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "heldout_known_input_mae_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1988,15 +2669,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fitted_until",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2005,15 +2692,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "datetime",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "input_basis",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2022,15 +2715,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['electric', 'thermal']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "physical_savings_proven",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2039,7 +2738,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2047,7 +2750,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -2062,8 +2768,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2072,15 +2780,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "lower_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2089,15 +2803,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "upper_temperature_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2106,15 +2826,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "remaining_initial_uncertainty_c",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2123,15 +2849,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "history_start",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2140,15 +2872,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "estimated_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2157,15 +2895,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "based_on_observed_at",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2174,15 +2918,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "AwareDatetime",
+      "metadata": ["AfterValidator(_as_utc)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "continuous_history_seconds",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2191,15 +2941,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "used_segments",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2208,15 +2964,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "discarded_gap_segments",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2225,15 +2987,21 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "quality_flags",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -2242,7 +3010,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -2250,7 +3022,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   }
  ]
