@@ -4591,10 +4591,18 @@ that was made to the port, and the first call that then failed.
   `math.isinf` (`Color.RED` passes `min_length=2`, `Priority.HIGH` passes `multiple_of=2`
   and `allow_inf_nan=False`) and is returned as the member; a plain enum's member raises
   "Unable to apply constraint". That text formats the value with `str`, and what `str`
-  raises propagates instead (`AttributeError` of a constructed model without a required
+  raises leaves the validator instead, as from any function validator: a `ValueError` as
+  a `value_error` (`str` of a date-time whose zone has no offset, `ExtObject::try_str`),
+  anything else as it is (`AttributeError` of a constructed model without a required
   field). `EnumKind::IntEnum` is `IntEnum`, whose `str` is its int's (`2`), apart from
-  `class X(int, Enum)` (`X.HIGH`). Case `constrained` (the calls "... on members" and
-  "... on NeedsField.model_construct()").
+  `class X(int, Enum)` (`X.HIGH`). Case `constrained` (the calls "... on members",
+  "... on NeedsField.model_construct()" and "... on Stamp()").
+- **`str` and `repr` of an int past 4300 digits** raise `ValueError` "Exceeds the limit
+  (4300 digits) for integer string conversion; ..." (`sys.int_info.default_max_str_digits`,
+  the sign not counted): `Value::try_repr` and `Value::try_str` return it, so `repr` and
+  `str` of a model holding one raise it, and an error shows such an input as
+  `<unprintable int object>` (pydantic-core's `safe_repr`). The dumps write all digits.
+  Cases `pydantic/features/huge_int/validate` and `repr_str` (the calls "AnyField ...").
 - **`multiple_of` on a str or bytes** (`x % multiple_of`) is printf-style formatting with
   one argument (`PyUnicode_Format`, `_PyBytes_FormatEx`, `printf_truthy`): a result that
   is not empty reports `multiple_of`, an empty one (`'%.0s'`) passes, a `TypeError`

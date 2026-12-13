@@ -348,6 +348,15 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
     fn repr(&self) -> String;
     /// `str(object)`.
     fn str(&self) -> String;
+    /// `str(object)`, or the exception `__str__` raises; [`ExtObject::str`] by default.
+    ///
+    /// # Errors
+    ///
+    /// What `__str__` of the class raises (`isoformat` of a date-time whose zone has no
+    /// offset).
+    fn try_str(&self) -> Result<String, PyErrorValue> {
+        Ok(self.str())
+    }
     /// `object == other` for an object of the same crate.
     fn equals(&self, other: &dyn ExtObject) -> bool;
     /// `object == other`, or the exception `__eq__` raises; [`ExtObject::equals`] by default.
@@ -832,6 +841,23 @@ fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErrorValue>
     Ok(true)
 }
 
+/// The `ValueError` of `str(int)` and `repr(int)` past 4300 digits, the sign not counted
+/// (`sys.int_info.default_max_str_digits`).
+pub(crate) fn int_digit_limit(int: &Int) -> Result<(), PyErrorValue> {
+    let Int::Big(big) = int else {
+        return Ok(());
+    };
+    if num_traits::Signed::abs(big) < num_traits::pow(num_bigint::BigInt::from(10u8), 4300) {
+        return Ok(());
+    }
+    Err(PyErrorValue {
+        class: "ValueError".into(),
+        message: "Exceeds the limit (4300 digits) for integer string conversion; use \
+                  sys.set_int_max_str_digits() to increase the limit"
+            .into(),
+    })
+}
+
 impl Value {
     /// Returns `type(v).__qualname__`, as `input_type=` of an error shows it
     /// (`Holder.Nested` for a model declared inside a class).
@@ -879,7 +905,8 @@ impl Value {
     ///
     /// # Errors
     ///
-    /// What a computed field in the repr of a model raises.
+    /// What a computed field in the repr of a model raises, and the `ValueError` of an int
+    /// past 4300 digits.
     pub fn try_repr(&self) -> Result<String, PyErrorValue> {
         deep(|| self.repr_here())
     }
@@ -890,7 +917,10 @@ impl Value {
             Self::None => "None".to_owned(),
             Self::Bool(true) => "True".to_owned(),
             Self::Bool(false) => "False".to_owned(),
-            Self::Int(int) => int.to_string(),
+            Self::Int(int) => {
+                int_digit_limit(int)?;
+                int.to_string()
+            }
             Self::Float(float) => eos_numeric::pyfmt::float_repr(*float),
             Self::Str(text) => eos_pvlib::pystr::repr(text),
             Self::Bytes(bytes) => bytes_repr(bytes),
@@ -937,7 +967,8 @@ impl Value {
     ///
     /// # Errors
     ///
-    /// What a computed field in the str of a model raises.
+    /// What a computed field in the str of a model raises, the `ValueError` of an int past
+    /// 4300 digits and what [`ExtObject::try_str`] raises.
     pub fn try_str(&self) -> Result<String, PyErrorValue> {
         Ok(match self {
             Self::Str(text) => text.clone(),
@@ -949,7 +980,7 @@ impl Value {
             },
             Self::Model(model) => crate::model::try_model_str(model)?,
             Self::Exception(error) => error.message.clone(),
-            Self::Ext(ext) => ext.0.str(),
+            Self::Ext(ext) => ext.0.try_str()?,
             other => other.try_repr()?,
         })
     }

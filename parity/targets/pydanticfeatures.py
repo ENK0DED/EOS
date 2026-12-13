@@ -2594,9 +2594,21 @@ def record() -> list[Case]:
     for repr_model, repr_input, repr_label in (
         ("ReprOrder", unprintable, "x=NeedsField.model_construct()"), ("ReprOrder", {"x": 1}, "x=1"),
         ("ReprOrder", {}, "{}"), ("Raising", {"n": 0}, "n=0"), ("Computed", {"tags": ["a"]}, "tags"),
+        ("AnyField", {"x": 10**4300}, "x=10**4300"), ("AnyField", {"x": -(10**4300) + 1}, "x=-10**4300+1"),
+        ("AnyField", {"x": [{"k": 10**4300}]}, "x=[{'k': 10**4300}]"),
     ):  # fmt: skip
         reprs.call(f"{repr_model} {repr_label}", repr_model, encode(repr_input))
     cases.append(reprs)
+    huge_errors = Case(
+        "pydantic/features/huge_int/validate",
+        validate,
+        'An int past 4300 digits has no repr: an error shows it as "<unprintable int object>", '
+        "its dumps write all digits.",
+    )
+    _calls(huge_errors, "StrField", [("x=10**4300", {"x": 10**4300})])
+    _calls(huge_errors, "IntBounds", [("gt=-(10**4300)", {"gt": -(10**4300)})])
+    _calls(huge_errors, "AnyField", [("x=10**4300", {"x": 10**4300})])
+    cases.append(huge_errors)
     declaration_case = Case(
         "pydantic/features/declared",
         declared,
@@ -2689,9 +2701,9 @@ def record() -> list[Case]:
         ("ParentFields", {"x": child, "u": child, "items": [child, Parent()],
                           "always": ChildAlways(b="t")}),
         ("ParentFields", {"x": ParentAlways()}),
-        ("ParentSubclass", ParentSubclass.model_construct(a="4")),
-        ("ParentAlways", ParentAlways.model_construct(a="4")),
-        ("Parent", Parent.model_construct(a="4")),
+        ("ParentSubclass", ParentSubclass.model_construct(a="4")),  # type: ignore[arg-type]
+        ("ParentAlways", ParentAlways.model_construct(a="4")),  # type: ignore[arg-type]
+        ("Parent", Parent.model_construct(a="4")),  # type: ignore[arg-type]
         ("IntField", {"x": Holder.Nested(x=2)}),
     ):  # fmt: skip
         for kind in ("python", "strict"):
@@ -3131,6 +3143,16 @@ def record() -> list[Case]:
             encode(bound_inputs),
         )
     constraint_matrix.call("str pattern='('", "str", "pattern", "(", encode([]))
+    # `str(Stamp())` raises (``isoformat`` asks ``BadZone`` for the offset): the message
+    # "Unable to apply constraint ... to supplied value {value}" raises it instead.
+    for stamp_key, stamp_bound in (("gt", 1), ("min_length", 1), ("multiple_of", 2)):
+        constraint_matrix.call(
+            f"Any {stamp_key}={stamp_bound!r} on Stamp()",
+            "Any",
+            stamp_key,
+            encode(stamp_bound),
+            encode([_stamp()]),
+        )
     for constrained_type in ("int", "float", "Any"):
         constraint_matrix.call(
             f"{constrained_type} multiple_of=0",

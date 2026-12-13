@@ -2055,13 +2055,17 @@ fn known_error(type_name: &str, key: &str, bound: &Value, value: &Value) -> Resu
 
 /// `TypeError: Unable to apply constraint '{key}' to supplied value {value}` of the
 /// validators of `_validators.py`.
-/// The f-string formats `value` with `str`: what that raises propagates instead.
+/// The f-string formats `value` with `str`: what that raises leaves the validator instead,
+/// a `ValueError` as a `value_error` and an `AssertionError` as an `assertion_error`, as of
+/// every function validator.
 fn unable_to_apply(key: &str, value: &Value) -> FnError {
     match value.try_str() {
         Ok(text) => FnError::Other(PyErrorValue {
             class: "TypeError".into(),
             message: format!("Unable to apply constraint '{key}' to supplied value {text}"),
         }),
+        Err(error) if error.class == "ValueError" => FnError::Value(error.message),
+        Err(error) if error.class == "AssertionError" => FnError::Assertion(error.message),
         Err(error) => FnError::Other(error),
     }
 }
@@ -2079,7 +2083,7 @@ pub(crate) fn bound_repr_error(meta: &Meta) -> Option<PyErrorValue> {
         return None;
     };
     match bound {
-        Value::Int(int) => int_digit_limit(int).err(),
+        Value::Int(int) => crate::value::int_digit_limit(int).err(),
         other => other.try_repr().err(),
     }
 }
@@ -2437,23 +2441,6 @@ fn mod_raised(class: &str, message: impl Into<String>) -> ModError {
     })
 }
 
-/// The `ValueError` of `str(int)` and `repr(int)` past 4300 digits, the sign not counted
-/// (`sys.int_info.default_max_str_digits`).
-fn int_digit_limit(int: &Int) -> Result<(), PyErrorValue> {
-    let Int::Big(big) = int else {
-        return Ok(());
-    };
-    if num_traits::Signed::abs(big) < num_traits::pow(num_bigint::BigInt::from(10u8), 4300) {
-        return Ok(());
-    }
-    Err(PyErrorValue {
-        class: "ValueError".into(),
-        message: "Exceeds the limit (4300 digits) for integer string conversion; use \
-                  sys.set_int_max_str_digits() to increase the limit"
-            .into(),
-    })
-}
-
 /// The next code of a format (`--fmtcnt >= 0`), `None` past its end.
 fn next_code(codes: &[u32], pos: &mut usize) -> Option<u32> {
     let code = codes.get(*pos).copied()?;
@@ -2652,7 +2639,7 @@ fn convert_arg(
     match conversion {
         's' | 'b' if bytes => Err(ModError::Type),
         's' | 'r' | 'a' => match arg {
-            FormatArg::Int(int) => int_digit_limit(int)
+            FormatArg::Int(int) => crate::value::int_digit_limit(int)
                 .map(|()| text(false))
                 .map_err(python_error),
             FormatArg::Str(value) if conversion == 's' => Ok(text(value.is_empty())),
@@ -2667,7 +2654,9 @@ fn convert_arg(
             FormatArg::Bool | FormatArg::Float(_) | FormatArg::Str(_) => Ok(text(false)),
         },
         'd' | 'i' | 'u' => match arg {
-            FormatArg::Int(int) => int_digit_limit(int).map(|()| true).map_err(python_error),
+            FormatArg::Int(int) => crate::value::int_digit_limit(int)
+                .map(|()| true)
+                .map_err(python_error),
             FormatArg::Bool => Ok(true),
             FormatArg::Float(f) if f.is_nan() => Err(mod_raised(
                 "ValueError",

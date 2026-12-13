@@ -1892,6 +1892,11 @@ fn date_error_templates() -> Result<(), Error> {
 }
 
 #[test]
+fn ints_past_the_digit_limit() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/huge_int/validate", registry())
+}
+
+#[test]
 fn subclass_instances() -> Result<(), Error> {
     common::replay_validate("pydantic/features/subclass/validate", registry())
 }

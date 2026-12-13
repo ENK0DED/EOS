@@ -195,6 +195,10 @@ impl ExtObject for StampObject {
         self.repr()
     }
 
+    fn try_str(&self) -> Result<String, PyErrorValue> {
+        Err(no_offset())
+    }
+
     fn equals(&self, _other: &dyn ExtObject) -> bool {
         false
     }

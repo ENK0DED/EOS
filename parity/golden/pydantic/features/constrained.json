@@ -87750,6 +87750,123 @@
    }
   },
   {
+   "label": "Any gt=1 on Stamp()",
+   "args": {
+    "annotation": "Any",
+    "constraint": "gt",
+    "bound": 1,
+    "inputs": [
+     "list",
+     ["stamp"]
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple", "x"],
+         "msg": "Value error, no offset",
+         "input": ["stamp"],
+         "ctx": {
+          "error": ["exception", "ValueError", "no offset"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Value error, no offset [type=value_error, input_value=Stamp(), input_type=Stamp]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any min_length=1 on Stamp()",
+   "args": {
+    "annotation": "Any",
+    "constraint": "min_length",
+    "bound": 1,
+    "inputs": [
+     "list",
+     ["stamp"]
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple", "x"],
+         "msg": "Value error, no offset",
+         "input": ["stamp"],
+         "ctx": {
+          "error": ["exception", "ValueError", "no offset"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Value error, no offset [type=value_error, input_value=Stamp(), input_type=Stamp]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "Any multiple_of=2 on Stamp()",
+   "args": {
+    "annotation": "Any",
+    "constraint": "multiple_of",
+    "bound": 2,
+    "inputs": [
+     "list",
+     ["stamp"]
+    ]
+   },
+   "result": {
+    "results": [
+     {
+      "error": {
+       "title": "Constrained",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple", "x"],
+         "msg": "Value error, no offset",
+         "input": ["stamp"],
+         "ctx": {
+          "error": ["exception", "ValueError", "no offset"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for Constrained\nx\n  Value error, no offset [type=value_error, input_value=Stamp(), input_type=Stamp]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
    "label": "int multiple_of=0",
    "args": {
     "annotation": "int",
