@@ -178,6 +178,21 @@ impl Job {
     pub fn last_error(&self) -> Option<String> {
         lock(&self.state).last_error.clone()
     }
+
+    /// `interval_attr`: the key of its interval setting.
+    pub fn interval_attr(&self) -> String {
+        lock(&self.state).interval_attr.clone()
+    }
+
+    /// `fallback_interval`.
+    pub fn fallback_interval(&self) -> PyNum {
+        lock(&self.state).fallback_interval
+    }
+
+    /// Whether it has an `on_exception` hook.
+    pub fn has_hook(&self) -> bool {
+        lock(&self.state).on_exception.is_some()
+    }
 }
 
 /// Python's truth value of a setting.
@@ -405,6 +420,11 @@ impl RetentionManager {
             &format!("RetentionManager: registered job '{name}' (config: {interval_attr})"),
         );
         Ok(())
+    }
+
+    /// `shutdown_timeout`.
+    pub fn shutdown_timeout(&self) -> PyNum {
+        self.shutdown_timeout
     }
 
     /// `unregister(name)`: no-op for an unknown name.

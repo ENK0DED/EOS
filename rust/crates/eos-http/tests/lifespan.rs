@@ -2,17 +2,14 @@
 //! `lifespan(app)` with stand-ins that note their calls, the jobs registered with their
 //! settings and fallbacks, the arguments of the tick loop and its cancellation.
 //!
-//! The manager is the real one of `eos_http::retention`; its construction, its
-//! registrations and the arguments of its run are noted from the constants and the
-//! status the lifespan leaves (`SHUTDOWN_TIMEOUT`, `LIFESPAN_JOBS`, `TICK_INTERVAL`,
-//! `ACTIVATION_CHECK_INTERVAL`), the cancellation from the manager's log line.
+//! The manager is the real one of `eos_http::retention`; what is noted comes from it:
+//! its shutdown timeout and registrations (each job run once to see which function it
+//! is), the tick interval from its log line, the check interval measured on tokio's
+//! paused clock between the calls of the condition, the cancellation from its log line.
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use eos_http::lifespan::{
-    ACTIVATION_CHECK_INTERVAL, LIFESPAN_JOBS, Lifespan, SHUTDOWN_TIMEOUT, TICK_INTERVAL, shutdown,
-    startup,
-};
+use eos_http::lifespan::{Lifespan, shutdown, startup};
 use eos_http::log::{LogRecord, LogSink};
 use eos_http::retention::{Condition, JobFn, PyException};
 use eos_parity::{Case, Error, Report, Value as Golden};
@@ -37,13 +34,37 @@ fn push(events: &Events, event: String) {
         .push(event);
 }
 
-/// Notes the cancellation of the tick loop.
-struct Sink(Events);
+/// Notes the manager's own lines: the start of the tick loop as the arguments of `run`
+/// (its `interval=`, the check interval measured between the calls of the condition)
+/// and the condition's answer, and the cancellation of the tick loop.
+struct Sink {
+    events: Events,
+    check_interval: Arc<Mutex<Option<f64>>>,
+}
 
 impl LogSink for Sink {
     fn log(&self, record: LogRecord) {
+        if let Some(rest) = record
+            .message
+            .strip_prefix("RetentionManager: tick loop started (interval=")
+        {
+            let tick = rest.strip_suffix("s)").unwrap_or(rest);
+            let check = self
+                .check_interval
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .map_or_else(|| "?".to_owned(), |seconds| format!("{seconds:?}"));
+            push(
+                &self.events,
+                format!("run tick_interval={tick} activation_check_interval={check}"),
+            );
+            push(
+                &self.events,
+                "activation_condition config_eos_ready True".to_owned(),
+            );
+        }
         if record.message == "RetentionManager: tick loop cancelled, shutting down..." {
-            push(&self.0, "run cancelled".to_owned());
+            push(&self.events, "run cancelled".to_owned());
         }
     }
 }
@@ -84,7 +105,21 @@ fn run_case(initialized: bool, cache_path: Option<String>, failing: Option<&str>
         None => "None".to_owned(),
         Some(path) => format!("{path}/numba"),
     };
-    let condition_events = events.clone();
+    // Each job notes the Python function it stands for; the replay runs every registered
+    // job once to see which function the lifespan bound to which name.
+    let called: Events = Arc::new(Mutex::new(Vec::new()));
+    let jobs = FUNCTIONS.map(|function| {
+        let called = called.clone();
+        JobFn::Sync(Arc::new(move || {
+            push(&called, function.to_owned());
+            Ok(())
+        }))
+    });
+    // The condition is false at its first call and true at its second: the time between
+    // them (tokio's paused clock) is the check interval `run` was given.
+    let calls: Arc<Mutex<Vec<tokio::time::Instant>>> = Arc::new(Mutex::new(Vec::new()));
+    let check_interval = Arc::new(Mutex::new(None));
+    let (condition_calls, measured) = (calls.clone(), check_interval.clone());
     let lifespan = Lifespan {
         config_initialized: Arc::new(move || initialized),
         setup_config: step(
@@ -107,53 +142,64 @@ fn run_case(initialized: bool, cache_path: Option<String>, failing: Option<&str>
         ),
         load_eos_state: async_step(&events, failing, "load_eos_state"),
         config_getter: Arc::new(|_key: &str| Ok(Value::None)),
-        jobs: FUNCTIONS.map(|_| JobFn::Sync(Arc::new(|| Ok(())))),
+        jobs,
         config_eos_ready: Condition::Sync(Arc::new(move || {
-            push(
-                &condition_events,
-                format!(
-                    "run tick_interval={TICK_INTERVAL} activation_check_interval={ACTIVATION_CHECK_INTERVAL}"
-                ),
-            );
-            push(
-                &condition_events,
-                "activation_condition config_eos_ready True".to_owned(),
-            );
-            Ok(true)
+            let mut calls = condition_calls
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            calls.push(tokio::time::Instant::now());
+            if let [first, second] = calls.as_slice() {
+                *measured.lock().unwrap_or_else(PoisonError::into_inner) =
+                    Some((*second - *first).as_secs_f64());
+            }
+            Ok(calls.len() > 1)
         })),
         save_eos_state: async_step(&events, failing, "save_eos_state"),
         stop_eosdash: async_step(&events, failing, "stop_eosdash"),
     };
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
+        .start_paused(true)
         .build()
         .unwrap_or_else(|error| panic!("{error}"));
-    let sink: Arc<dyn LogSink> = Arc::new(Sink(events.clone()));
+    let sink: Arc<dyn LogSink> = Arc::new(Sink {
+        events: events.clone(),
+        check_interval,
+    });
     let raised = runtime.block_on(async {
         let started = startup(&lifespan, Arc::new(|| 0.0), sink, None).await?;
         push(
             &events,
-            format!("RetentionManager shutdown_timeout={SHUTDOWN_TIMEOUT}"),
+            format!(
+                "RetentionManager shutdown_timeout={}",
+                started.manager.shutdown_timeout()
+            ),
         );
-        for ((name, attr, fallback), function) in LIFESPAN_JOBS.iter().zip(FUNCTIONS) {
+        for job in started.manager.jobs() {
+            called
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clear();
+            let _ = started.manager.run_job(&job).await;
+            let function = called
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .join(" ");
+            let hook = if job.has_hook() { "hook" } else { "None" };
             push(
                 &events,
-                format!("register {name} {function} {attr} {fallback} None"),
+                format!(
+                    "register {} {function} {} {} {hook}",
+                    job.name(),
+                    job.interval_attr(),
+                    job.fallback_interval()
+                ),
             );
         }
-        let registered: Vec<String> = started
-            .manager
-            .jobs()
-            .iter()
-            .map(eos_http::retention::Job::name)
-            .collect();
-        assert_eq!(
-            registered,
-            LIFESPAN_JOBS.map(|(name, _, _)| name.to_owned())
-        );
         push(&events, "serving".to_owned());
-        tokio::task::yield_now().await;
-        tokio::task::yield_now().await;
+        // The paused clock runs on while this task sleeps: the condition is asked twice,
+        // the tick loop starts.
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
         shutdown(started, &lifespan).await
     });
     let events = events
@@ -224,7 +270,10 @@ fn an_immediate_shutdown_starts_no_job() {
         .enable_all()
         .build()
         .unwrap_or_else(|error| panic!("{error}"));
-    let sink: Arc<dyn LogSink> = Arc::new(Sink(calls.clone()));
+    let sink: Arc<dyn LogSink> = Arc::new(Sink {
+        events: calls.clone(),
+        check_interval: Arc::new(Mutex::new(None)),
+    });
     runtime
         .block_on(async {
             let started = startup(&lifespan, Arc::new(|| 500.0), sink, None).await?;

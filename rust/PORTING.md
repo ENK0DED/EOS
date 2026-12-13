@@ -11599,7 +11599,10 @@ scripted bytes; the requests it receives are recorded too) and
 module runs them in the order of the reference and owns the retention manager. Proof:
 the golden case `http/lifespan/lifespan` (`parity/targets/lifespan.py`, the real
 `lifespan` with stand-in steps, 8 calls) replayed by `tests/lifespan.rs`; every call
-matches.
+matches. What the replay notes comes from the manager the lifespan made: its shutdown
+timeout and registrations (each job run once, so a job bound to another function shows),
+the tick interval from its log line and the check interval measured between the calls of
+the condition on tokio's paused clock.
 
 | Rule | Proof |
 |---|---|
@@ -11659,6 +11662,8 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | 204 counted healthy | `healthcheck::probe` (`another success`) |
 | The tick loop started although the shutdown began before its task ran | `lifespan::an_immediate_shutdown_starts_no_job` |
 | `save_eos_state` before the tick loop is cancelled | `lifespan::order_of_the_lifespan` |
+| The six functions registered in reverse order | `lifespan::order_of_the_lifespan` |
+| A tick interval of 55 s passed to `run` | `lifespan::order_of_the_lifespan` |
 | Fallback of `supervise_eosdash` 300.0 | `lifespan::order_of_the_lifespan` |
 | `setup_eos_config` also when the configuration exists | `lifespan::order_of_the_lifespan` (`configuration made by run_eos`) |
 
