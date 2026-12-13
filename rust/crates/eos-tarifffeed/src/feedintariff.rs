@@ -85,7 +85,11 @@ pub fn update_feedintarifffixed(
     fees: Option<&mut DataSequence>,
 ) -> Result<()> {
     let start = ems_start(&inputs.horizon)?;
-    let end = add_hours(start, inputs.horizon.hours)?;
+    let end = add_hours(
+        start,
+        inputs.horizon.hours,
+        !inputs.windows.windows.is_empty(),
+    )?;
     if inputs.windows.windows.is_empty() {
         let end = start.plus_duration(&duration_seconds(900)?)?;
         sequence.update_value(start, vec![(RAW_KEY.to_owned(), Value::Float(0.0))])?;

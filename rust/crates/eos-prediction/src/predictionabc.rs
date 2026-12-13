@@ -49,8 +49,9 @@ impl Window {
         let history = integer(config, "prediction", "historic_hours")?
             .unwrap_or(0)
             .max(minimum);
-        if hours.is_some_and(|h| !(0..=87_840_000).contains(&h))
-            || !(0..=87_840_000).contains(&history)
+        if start.is_some()
+            && (hours.is_some_and(|h| !(0..=87_840_000).contains(&h))
+                || !(0..=87_840_000).contains(&history))
         {
             return Err(DataError::not_supported(
                 "Prediction window outside calendar range",

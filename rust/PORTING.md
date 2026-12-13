@@ -11145,7 +11145,7 @@ To bound work before JSON decoding, responses are limited to 2 MiB, 24 levels,
 128 fields per object, 8,192 entries per array, 80,000 commas outside strings,
 8,192 bytes per encoded string and runs of 4,300 digits outside strings.
 Oversized inputs get `NotSupported` and follow each provider's usual outage policy.
-Fixed schedules are limited to 8,192 hours. Service rows are written in stable
+Nonempty fixed schedules are limited to 8,192 hours. Service rows are written in stable
 whole-second order to avoid repeated front insertions.
 
 ## Weather forecasts (`eos-weather`)
@@ -11798,12 +11798,12 @@ The six imports and three fixed schedules run in the registry. File imports prec
 inline data. The feed-in file branch reproduces Python's erroneous top-level
 `feedintariffimport` lookup. Neither fixed nor configured imports change the refresh
 timestamp. Fixed prices use 15-minute raw values in amount/Wh and the shared gross
-price calculation. Work is bounded at 8,192 hours, 4,096 windows per schedule and
+price calculation. Nonempty schedules are bounded at 8,192 hours, 4,096 windows per schedule and
 four million slot/window comparisons. The settings models supply the schedules.
-On the earlier base without those fields, only runtime overrides can supply them.
+Empty schedules write only their zero defaults without expanding the horizon.
 
-Outside the parity bar, the request wrapper recalculates the settings digest per
-invocation. It uses the registry's TTL, switch hold and forced refresh without
+Outside the parity bar, build a fresh wrapper for each request. It computes the settings
+digest when constructed. It uses the registry's TTL, switch hold and forced refresh without
 retaining a configuration identity. The port omits Python tracebacks, singletons,
 unused decorator options and the unused database load hint referring to a missing
 configuration attribute. The store loads its namespace on first access. Offline

@@ -9,16 +9,15 @@ use eos_data::{
     timestamp::instant_us,
 };
 use eos_pricefeed::{elecpriceabc::KEYS, priceabc::store_gross_series};
-use eos_pydantic::{model::model_validate, value::Value};
+use eos_pydantic::value::Value;
 use eos_tarifffeed::{
     common::{Horizon, duration_seconds},
     elecfee::{ElecFeeFixedInputs, update_elecfeefixed},
     feedintariff::{FeedInTariffFixedInputs, ProviderState, update_feedintarifffixed},
     timewindow_error,
 };
-use eos_time::{datetime::Units, timedelta::Num};
 use eos_timewindow::configabc::ValueTimeWindowSequence;
-use eos_timewindow_model::{configabc::SequenceFields, models};
+use eos_timewindow_model::configabc::SequenceFields;
 
 pub(crate) fn register(p: &mut Prediction) -> Result<()> {
     p.set_updater("ElecFeeFixed", fees)?;
@@ -50,20 +49,11 @@ fn windows(u: &Update<'_, '_>, section: &str, key: &str) -> Result<ValueTimeWind
     let config = u.inputs.config;
     let fixed = format!("{section}fixed");
     let field = |value| attr(value, &fixed).and_then(|v| attr(v, key));
-    // Older provider models did not declare the schedule fields. Validate any
-    // retained runtime input with the very same ValueTimeWindowSequence class.
-    let validated;
-    let schedule = if let Some(model) = config.section(section).and_then(field) {
-        check_work(model, u.window.hours)?;
-        model
-    } else if let Some(raw) = attr(config.runtime_settings(), section).and_then(field) {
-        check_work(raw, u.window.hours)?;
-        validated = model_validate(&models().value_time_window_sequence, raw, None)
-            .map_err(DataError::from_model)?;
-        &validated
-    } else {
-        return Ok(ValueTimeWindowSequence::default());
-    };
+    let schedule = config
+        .section(section)
+        .and_then(field)
+        .ok_or_else(|| DataError::value(format!("Missing schedule for {key}")))?;
+    check_work(schedule, u.window.hours)?;
     let Value::Model(m) = schedule else {
         return Err(DataError::type_error(format!(
             "Expected a time window sequence for {key}"
@@ -108,20 +98,9 @@ fn price(u: &mut Update<'_, '_>) -> Result<()> {
     let start = u.inputs.start.ok_or_else(|| {
         DataError::new("AttributeError", "'NoneType' object has no attribute 'add'")
     })?;
-    let hours = u
-        .window
-        .hours
-        .ok_or_else(|| DataError::type_error("bad operand type for abs(): 'NoneType'"))?;
-    if !(0..=8192).contains(&hours) {
-        return Err(DataError::not_supported(
-            "fixed schedule beyond 32768 slots",
-        ));
-    }
     // Fixed schedules use elapsed hours, unlike the DST-corrected prediction end.
-    let end = start.add(&Units {
-        hours: Num::Int(hours),
-        ..Default::default()
-    })?;
+    let end =
+        eos_tarifffeed::elecfee::add_hours(start, u.window.hours, !windows.windows.is_empty())?;
     let interval = duration_seconds(900)?;
     let seq = &mut u.base.sequence;
     let (first, last) = if windows.windows.is_empty() {

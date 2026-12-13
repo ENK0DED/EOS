@@ -1052,12 +1052,17 @@ impl PresenceSettings {
         self.selected
     }
 
+    /// Record names depend only on zone IDs, even if a forecast cannot run.
+    pub fn keys_for_zone(zone: &str) -> [String; 5] {
+        CHANNELS.map(|q| format!("presence_{q}_{zone}"))
+    }
+
     /// PresenceDataRecord.configured_data_keys().
     #[must_use]
     pub fn configured_data_keys(&self) -> Vec<String> {
         self.bindings
             .iter()
-            .flat_map(|b| CHANNELS.map(|q| format!("presence_{q}_{}", b.zone)))
+            .flat_map(|b| Self::keys_for_zone(&b.zone))
             .collect()
     }
 }

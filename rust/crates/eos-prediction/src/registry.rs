@@ -112,24 +112,20 @@ pub(crate) fn selected<'a>(config: &'a ConfigEos, section: &str) -> Option<&'a s
     attr(config.section(section)?, "provider")?.as_str_like()
 }
 
-pub(crate) fn presence_class(config: &ConfigEos) -> Result<RecordClass> {
+pub(crate) fn presence_class(config: &ConfigEos) -> RecordClass {
     let value = config.section("presence").unwrap_or(&Value::None);
-    let keys = if matches!(attr(value,"zones"), Some(Value::Dict(z)) if !z.is_empty()) {
-        let json = config
-            .value_json_data(value)
-            .map_err(DataError::from_model)?;
-        PresenceSettings::validate(&json)
-            .map_err(|e| DataError::value(e.to_string()))?
-            .configured_data_keys()
+    // The presence updater validates forecast limits. Other providers only
+    // need the keys of the already validated configuration.
+    let keys = if let Some(Value::Dict(zones)) = attr(value, "zones") {
+        zones
+            .iter()
+            .filter_map(|(id, _)| id.as_str_like())
+            .flat_map(PresenceSettings::keys_for_zone)
+            .collect()
     } else {
         Vec::new()
     };
-    Ok(RecordClass::new(
-        "PresenceDataRecord",
-        Some(keys),
-        &[],
-        |b| b,
-    ))
+    RecordClass::new("PresenceDataRecord", Some(keys), &[], |b| b)
 }
 
 pub(crate) fn class(config: &ConfigEos, section: &str, id: &str) -> Result<RecordClass> {
@@ -145,7 +141,7 @@ pub(crate) fn class(config: &ConfigEos, section: &str, id: &str) -> Result<Recor
             eos_pvadapt::provider::record_class()
         }
         "pvforecast" => eos_pvfeed::record_class(id == "PVForecastAkkudoktor"),
-        "presence" => presence_class(config)?,
+        "presence" => presence_class(config),
         _ => {
             return Err(DataError::value(format!(
                 "Unknown prediction section '{section}'"

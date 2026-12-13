@@ -285,7 +285,15 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
         assert_eq!(values(&mut p, &c, key), [0., 0.]);
     }
     assert_eq!(p.provider_by_id("ElecFeeFixed")?.sequence.len(), 1);
-    merge(&mut c, r#"{"prediction":{"hours":500000}}"#);
+    merge(&mut c, r#"{"prediction":{"hours":10000}}"#);
+    refresh(&mut p, &c)?;
+    for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
+        assert_eq!(values(&mut p, &c, key), [0., 0.]);
+    }
+    merge(
+        &mut c,
+        r#"{"prediction":{"hours":500000},"elecprice":{"elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[{"start_time":"00:00","duration":"30 minutes","value":0.1}]}}}}"#,
+    );
     assert!(
         refresh(&mut p, &c)
             .unwrap_err()
@@ -296,11 +304,44 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
 }
 
 #[test]
+fn presence_limits_do_not_disable_fixed_prices() -> Result<()> {
+    let w = World::new("presence-limit");
+    let mut c = config(&w);
+    let id = "k".repeat(1025);
+    let settings = r#"{"measurement":{"channels":{"occupied":{"quantity":"presence","unit":"1"}}},"presence":{"zones":{"LONG_ZONE":{"measurement_key":"occupied"}}},"elecprice":{"provider":"ElecPriceFixed"}}"#;
+    merge(&mut c, &settings.replace("LONG_ZONE", &id));
+    let mut p = Prediction::new(&c)?;
+    let t = Fixtures::new(Vec::new());
+    let mut m = measurement(&c);
+    let cache = Registry::new();
+    let start = datetime_utc(START)?;
+    let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
+    p.update_provider("ElecPriceFixed", &mut inputs, false, false)?;
+    assert_eq!(values(&mut p, &c, KEYS.gross), [0., 0.]);
+    assert!(
+        p.update_provider("Missing", &mut inputs, false, false)
+            .is_err()
+    );
+    inputs.start = None;
+    assert!(
+        p.update_provider("ElecPriceFixed", &mut inputs, false, false)
+            .unwrap_err()
+            .message
+            .contains("add")
+    );
+    Ok(())
+}
+
+#[test]
 fn dst_and_provider_lookback() -> Result<()> {
     let w = World::new("dst");
     let mut c = config(&w);
     merge(&mut c, r#"{"prediction":{"hours":24,"historic_hours":1}}"#);
-    for (date, elapsed) in [("2026-03-28T23:00:00Z", 23), ("2026-10-24T22:00:00Z", 25)] {
+    for (date, elapsed) in [
+        ("2026-03-28T23:00:00Z", 23),
+        ("2026-03-29T10:00:00Z", 24),
+        ("2026-10-24T22:00:00Z", 25),
+    ] {
         let start = datetime_in(instant_us(&parse_datetime(date)?)?, "Europe/Berlin")?;
         let window = Window::new(
             &c,

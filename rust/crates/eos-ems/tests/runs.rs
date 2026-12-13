@@ -32,7 +32,6 @@ use eos_time::{
 };
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
-use std::sync::Arc;
 use support::World;
 fn date(iso: &str) -> DateTime {
     let Formatted::Value(observation) = to_datetime(
@@ -94,24 +93,16 @@ fn with_clock<T>(now: &DateTime, f: impl FnOnce() -> T) -> T {
 }
 
 fn setup(world: &World, config_text: &str) -> (EnergyManagement, ConfigEos, Measurement) {
-    let mut sections = support::sections(&world.root);
-    sections.thermal = Arc::clone(eos_thermal::thermalsettings::thermal_common_settings());
-    let mut config = ConfigEos::new(
-        world.inputs(
+    let mut config = world
+        .config(
             vec![
                 ("EOS_DIR".into(), world.text.clone()),
                 ("EOS_CONFIG_DIR".into(), world.text.clone()),
             ],
             Dict::new(),
-        ),
-        sections,
-        Arc::new(support::FixedClock {
-            temporary: world.text.clone(),
-        }),
-        eos_commonsettings::runtime::Runtime::system(),
-        &Dict::new(),
-    )
-    .unwrap();
+            &Dict::new(),
+        )
+        .unwrap();
     let Py::Dict(update) = eos_coremodel::pyjson::loads(config_text).unwrap() else {
         panic!()
     };

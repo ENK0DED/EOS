@@ -47,13 +47,15 @@ pub struct ElecFeeFixedInputs {
 }
 
 /// `start_datetime.add(hours=total_hours)` of pendulum.
-pub(crate) fn add_hours(start: &DateTime, hours: Option<i64>) -> Result<DateTime> {
+///
+/// Only nonempty schedules expand the whole interval into quarter hours.
+pub fn add_hours(start: &DateTime, hours: Option<i64>, expand: bool) -> Result<DateTime> {
     let Some(hours) = hours else {
         return Err(eos_data::DataError::type_error(
             "bad operand type for abs(): 'NoneType'",
         ));
     };
-    if !(0..=8192).contains(&hours) {
+    if !(0..=87_840_000).contains(&hours) || (expand && hours > 8192) {
         return Err(eos_data::DataError::not_supported(
             "fixed schedule beyond 32768 slots",
         ));
@@ -109,7 +111,7 @@ pub fn update_elecfeefixed(sequence: &mut DataSequence, inputs: &ElecFeeFixedInp
             continue;
         }
         let start = ems_start(&inputs.horizon)?;
-        let end = add_hours(start, inputs.horizon.hours)?;
+        let end = add_hours(start, inputs.horizon.hours, true)?;
         let (index, mut values) = window_series(windows, start, &end, true)?;
         if key.ends_with("_wh") {
             for value in &mut values {

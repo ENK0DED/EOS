@@ -148,7 +148,7 @@ impl Prediction {
         for p in &mut self.data.providers {
             if p.provider_id() == "PresenceHistory" {
                 p.sequence_mut()
-                    .set_record_class(registry::presence_class(config)?);
+                    .set_record_class(registry::presence_class(config));
             }
             p.sequence_mut().settings = settings.clone();
         }
