@@ -1758,9 +1758,9 @@ the descriptors of the `datetimeutil` and `timewindow` targets.
 | `TimeWindow.model_validate({"start_time": "06:00", "duration": "16 hours"})` | `time_validate` of the string, then `TimeWindow::new` with the duration string | pydantic validates the string with `datetimeutil.Time`'s validator, which makes an aware time in pendulum's local zone; the window drops the zone, so every local zone gives 06:00. | `objective/reserve/default_reserve_time_windows` (UTC, Berlin, New York) |
 | `slot0_datetime.add(seconds=slot * slot_seconds)` | `Num::Int` product for an int slot length (`grid.interval_seconds` is an int), `Num::Float` for a float | A product beyond 64 bits is a Python int that `add` refuses: `OverflowError("Python int too large to convert to C int")`, also for a negative one. A float product is `float(slot) * slot_seconds`. The int and the float form give the same date-time for every integral product (both raise beyond the range of `timedelta`): replacing the int product by its float changed no case. | `objective/reserve/reserve_window_mask` "product beyond 64 bits", "negative product beyond 64 bits", "product far out", "float product far out", "float slot of an int value" |
 | `getattr(window, "value", None)`, `float(own) if own is not None else reserve_percent` | the trait `ReserveWindow` (`None` for `TimeWindow`, the value of `ValueTimeWindow`) | The first window that contains the slot decides; a window value of `-0.0` is kept, infinity too; a value window without a value takes the reserve. | `objective/reserve/reserve_window_percent` "zeros and infinity, ...", "mixed" |
-| a `datetime.datetime` as slot origin or `now` | `AttributeError("'datetime.datetime' object has no attribute 'add'")` | Only when a slot is evaluated: an empty range returns `[]`. | `reserve_window_mask` "stdlib origin", "stdlib origin, no slot"; `objective/reserve/enforced_full_charge_deadline` "stdlib now" |
-| `value is not None and isinstance(value, (int, float)) and math.isfinite(value)` (`full_charge_deadline`) | `SampleValue` with the Python type of the value | A bool is an int and counts (`True` is 100 %); `_valid_samples` excludes it (`not isinstance(value, bool)`). A string, a list or `None` is no sample. | `objective/reserve/full_charge_deadline` "mixed, ...", "bool false"; `objective/reserve/valid_samples` "mixed" |
-| `value * 100 >= detect_percentage - 1e-9` of an int sample | the exact comparison of the int product with the float (`cmp_int_float`) | An int product is not converted to a float: 90071992547409930 * 100 is below the float 9007199254740993024, its float product is not. | `full_charge_deadline` "large int below a huge threshold" |
+| a `datetime.datetime` as slot origin or `now` | `AttributeError("'datetime.datetime' object has no attribute 'add'")` | Only when a slot is evaluated: an empty range returns `[]`. Python looks `add` up before it evaluates `slot * slot_seconds`, so the `AttributeError` comes before the `OverflowError` of a product beyond 64 bits (`datetimes::add_slot`). | `reserve_window_mask` "stdlib origin", "stdlib origin, no slot", "stdlib origin, product beyond 64 bits"; `reserve_window_percent` "stdlib origin, product beyond 64 bits"; `objective/reserve/enforced_full_charge_deadline` "stdlib now" |
+| `value is not None and isinstance(value, (int, float)) and math.isfinite(value)` (`full_charge_deadline`) | `SampleValue` with the Python type of the value, `SampleValue::Int` a `BigInt` | A bool is an int and counts (`True` is 100 %); `_valid_samples` excludes it (`not isinstance(value, bool)`). A string, a list or `None` is no sample. `math.isfinite` converts an int to a float: from 2**1024 on (after rounding) it raises `OverflowError("int too large to convert to float")`, before the time of the sample is compared with `now`; `float(value)` of `_valid_samples` gives the nearest float of a smaller int (2**70 is 1.1805916207174113e21). | `objective/reserve/full_charge_deadline` "mixed, ...", "bool false", "int 2**70", "int 2**1100 after now", ...; `objective/reserve/valid_samples` "mixed", "int 2**70", "int -2**1100"; `completion_counter_deadline` "ints beyond 64 bits", "an int of 2**1100"; `full_charge_hold_start` "an int of 2**70", ... |
+| `value * 100 >= detect_percentage - 1e-9` of an int sample | the exact comparison of the int product with the float (`BigInt::cmp_f64`) | An int product is not converted to a float: 90071992547409930 * 100 is below the float 9007199254740993024, its float product is not. | `full_charge_deadline` "large int below a huge threshold", "int 2**70", "int -2**70" |
 | `max(full, key=timestamp)`, `min(...)` | the first of equal timestamps | The same instant in another zone is another result. | `full_charge_deadline` "same instants, full", "same instants, none full" |
 | `reference + timedelta(days=interval_days)` | the standard library's addition for a `datetime.datetime` (wall clock), pendulum's `add(seconds=delta.total_seconds())` for its classes (the instant) | Over the fall DST change of Berlin a stdlib value gains 25 h, a pendulum one 24 h. `timedelta(days=...)` raises before the samples are read (`full_charge_deadline`) or only with a valid sample (`completion_counter_deadline`): NaN `ValueError("cannot convert float NaN to integer")`, infinity `OverflowError`, `1e9` days `OverflowError("days=1000000000; must have magnitude <= 999999999")`. | `full_charge_deadline` "stdlib over the fall DST change", "nan interval", "huge interval"; `completion_counter_deadline` "no reading, nan interval" |
 | `sorted(valid, key=timestamp)` (`_valid_samples`) | a stable sort | Equal times keep their order; an int value becomes `float(value)` (2**53 + 1 is 2**53). | `valid_samples` "equal times", "unsorted" |
@@ -3142,37 +3142,44 @@ Port of `devices/appliancemasks.py`, `devices/appliancehistory.py` and
 `devices/appliancescheduling.py` (all three in full) on top of `eos-time`, `eos-timewindow`
 and `eos-numeric`. The golden cases are recorded by the targets `appliance_masks`,
 `appliance_history` and `appliance_scheduling` (`parity/golden/appliance/`); the cases
-with dates run with the zone data and the frozen clocks of the `datetimeutil` target.
+with dates run with the zone data and the frozen clocks of the `datetimeutil` target. The
+replays decode the whole context of a call (the local zone, the process zone `tz`, the
+clock, its start and the files) and refuse a `step` or a key they do not know
+(`tests/dates/mod.rs`, the same file in `eos-objective`); the cases "naive, process zone
+..." of `us`, `order_masks_edges` and `valid_samples` run with a process zone that is not
+UTC.
 
 ### appliancemasks
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `_us(moment)`: `round(moment.timestamp() * SECOND)` | `us`, an `i128` | The product is a float, rounded half to even. The moments of date-times fit 64 bits; `run` (a moment difference) does not always, so all moments are `i128`. | `appliance/masks/us` |
-| `round(run_seconds * SECOND)`, `to_duration(f"{run_seconds} seconds")`, `math.ceil(run_seconds / 60)` in this order | `OrderMasks::new` | NaN raises `ValueError`, an infinity `OverflowError` (`round`), before `to_duration`. `to_duration` reads the float's `repr` with its regex when pendulum's parser fails, and the regex has no sign and no exponent: `-90.0` is 90 seconds, `1e-07` and `3.5e-07` are 7 seconds and `1e+30` is 30 seconds. `0.0`, `0.1` and `59.9999999` are pendulum's parse of a time of day today: an `Interval` from the midnight of the clock's date (59.999999 s, truncated to microseconds). `8.64e13` overflows `timedelta` ("Python int too large to convert to C int"). The fields keep what each expression gives. A run beyond 2**127 microseconds that `to_duration` accepts is a `NotImplementedError`. | `appliance/masks/order_masks_fields`; `appliance/masks/order_masks_edges` "constructor, ..." |
+| `_us(moment)`: `round(moment.timestamp() * SECOND)` | `us`, an `Int` (`pynum`, a Python int of any size) | The product is a float, rounded half to even. The moments of date-times fit 64 bits; the run, the steps and the sums of the stretches are ints of any size (a step of 2**64, a run of 2**70 µs). A naive date-time is read in the local zone of the process (`tz` of the context): naive 2024-01-01 00:00 is 1704063600000000 in Europe/Berlin, 1704085200000000 in America/New_York and 1704027600000000 in Australia/Lord_Howe. | `appliance/masks/us`, "naive, process zone ..." |
+| `round(run_seconds * SECOND)`, `to_duration(f"{run_seconds} seconds")`, `math.ceil(run_seconds / 60)` in this order | `OrderMasks::new` | NaN raises `ValueError`, an infinity `OverflowError` (`round`), before `to_duration`. `to_duration` reads the float's `repr` with its regex when pendulum's parser fails, and the regex has no sign and no exponent: `-90.0` is 90 seconds, `1e-07` and `3.5e-07` are 7 seconds and `1e+30` is 30 seconds. `0.0`, `0.1` and `59.9999999` are pendulum's parse of a time of day today: an `Interval` from the midnight of the clock's date (59.999999 s, truncated to microseconds). `8.64e13` overflows `timedelta` ("Python int too large to convert to C int"). The fields keep what each expression gives, the run and the samples as ints of any size. | `appliance/masks/order_masks_fields`; `appliance/masks/order_masks_edges` "constructor, ..." |
 | `self._days`, keyed by the moment of a midnight | a `BTreeMap` kept across calls (`&mut self`) | A day computed for a date-time of one zone is used for any later date-time whose day begins at the same moment: Africa/Lagos and Europe/Berlin share the midnight of 2024-03-31, but not 06:00, so the order of the calls changes the masks. | `order_masks_edges` "a day of Lagos kept for Berlin", "a day of Berlin kept for Lagos" |
-| `days[bisect.bisect_right(midnights, moment) - 1]` | `partition_point`, and index -1 is the last day | In America/Santiago 2024-09-08 begins at 01:00; a start at 00:30 (moved to 01:30) lies after its midnight. | `order_masks_edges` "a start before its midnight" |
-| `(threshold - origin) // step` | floor division of `i128` | A step of 0 raises `ZeroDivisionError("integer division or modulo by zero")` only at a threshold: without windows and with one day there is none. A negative step of `of_samples` runs `range(0, count * step, step)` with `count` values; `points[first:last]` with `first` -1 slices from the last point. | `order_masks_edges` "of_samples, step ...", "stretches, step ...", "stretches without thresholds, step 0" |
+| `days[bisect.bisect_right(midnights, moment) - 1]` | `partition_point`, and index -1 is the last day | In America/Santiago 2024-09-08 begins at 01:00; a start at 00:30 (moved to 01:30) lies after its midnight. The raw pendulum value 00:30 with fold 1 (not normalized) lies before it, so a positive step reads index -1 too: with an opening of 2024-09-07 22:00 for 2 h the first stretch has mask 0 (the first day gives 1). | `order_masks_edges` "a start before its midnight", "stretches from 00:30 fold 1 in Santiago, ..." |
+| `(threshold - origin) // step` | floor division of `Int` | A step of 0 raises `ZeroDivisionError("integer division or modulo by zero")` only at a threshold: without windows and with one day there is none. A negative step of `of_samples` runs `range(0, count * step, step)` with `count` values; `points[first:last]` with `first` -1 slices from the last point. | `order_masks_edges` "of_samples, step ...", "stretches, step ...", "stretches without thresholds, step 0" |
 | `_stretches` with `count <= 0` | index 0 is always a stretch | `of_run` of a run of 0 seconds has `samples` 0 and still one mask. | `order_masks_edges` "run of 0.0 s", "stretches, ..., count 0" |
 | `start + self.duration` (`_whole`) | `plus_duration` of pendulum's classes, `add_td` of a `datetime.datetime` | pendulum adds a `Duration` with `add(**duration._signature)`, and the `Duration` of `to_duration("{x} seconds")` has the signature `seconds=x`: the addition is absolute, a run of 90000 s over the fall DST change of Berlin lasts 25 hours. The `Interval` of a parsed time of day lasts less than a day. So an absolute addition of `total_seconds()` instead is equivalent here (a deliberate change that no case can find). | `order_masks_edges` "stdlib whole without windows", `order_masks` "... 90000.0 s" |
 | `day.subtract(days=offset)`, `day.add(days=1)` of a `datetime.datetime` | `AttributeError` | `_openings` raises it for the first window ('subtract'), the loop of `_stretches` for the next day ('add'); without windows only the second. `_whole` of a stdlib value without windows works. | `order_masks_edges` "stdlib ...", `appliance/masks/openings` "stdlib" |
 | `anchor.day_of_week != window.day_of_week` | `DayOfWeek::Int` against pendulum's weekday | A weekday name is validated to its number by the window's model; a `DayOfWeek::Str` (not validated) never matches. | `order_masks_edges` "a weekday name, validated to its number" |
 | `sorted(i for i in intervals if ...)` (`_allows`) | `sort_unstable` of the pairs | Pairs of ints: equal pairs are the same, so stability does not matter. An opening of zero length is never covered unless the run is 0. | `appliance/masks/allows` |
-| `1 << cycle`, masks of any size | `u64` | More than 63 cycles are a `NotImplementedError` of the constructor (unit test `more_than_63_cycles_are_not_ported`). | — |
+| `1 << cycle`, masks of any size | `Mask` (`pynum`, a bit set of 64-bit words) | 64 cycles give the mask 18446744073709551615, 70 cycles masks beyond 64 bits. A cycle of `CYCLE_BOUND` (2**29) or more raises the typed `MemoryError` of the port where its list would be kept (see "Limits" below). | `appliance/masks/order_masks_edges` "70 cycles", "70 cycles, one window for all"; `appliance/scheduling/appliance_times_wide` "64 cycles", ... |
+| `_allows(intervals, start, run, ...)`: `start + run` and the ends of the intervals | ints of any size | `allows([(0, 1)], 2**127 - 1, 1, False)` is `False`; a sum beyond 128 bits is no wrap and no panic. | `appliance/masks/allows` "start 2**127 - 1, merge False", "run 2**64, ...", "merged beyond 64 bits, ..." |
+| the fields of a date-time, date or window that reach a public function | `check_moment`, `check_day`, `check_span` | A month 13 or a day 0 that the public fields of `eos-time` can hold is a `NotImplementedError` before anything else, as in `eos-timewindow` (unit test `fields_no_python_value_has_are_refused` in both test files). The fields of `OrderMasks` are private: its getters give the values the constructor computed. | — |
 
 ### appliancehistory
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `num_orders <= MAX_EXACT_CYCLES and 1 << num_orders <= MAX_ORDER_SETS` | `exact_rule_applies` | Short-circuit: a negative count reaches the shift and raises `ValueError("negative shift count")`; above 8 there is no shift. | `appliance/history/exact_rule_applies` |
-| `[0] * (1 << num_orders)` (`safe_choices`) | a `Vec` after two checks | 63 orders and more: `OverflowError("cannot fit 'int' into an index-sized integer")`. A list above `MEMORY_BOUND` (from 33 orders) is a `MemoryError` of the port, before any list (unit test `choices_above_the_memory_bound_are_refused_before_any_list`): whether the reference gets the memory depends on its machine. | `appliance/history/safe_choices` "63 orders", "100 orders", "negative orders" |
+| `num_orders <= MAX_EXACT_CYCLES and 1 << num_orders <= MAX_ORDER_SETS` | `exact_rule_applies(&Int)` | Ints of any size (2**64, -(2**64)). Short-circuit: a negative count reaches the shift and raises `ValueError("negative shift count")`; above 8 there is no shift. | `appliance/history/exact_rule_applies` |
+| `[0] * (1 << num_orders)` (`safe_choices`) | `list_of_shift`, then a `Vec` | In the order of CPython 3.13: the shift raises first (`ValueError("negative shift count")`; for 2**63 - 1 orders its int of 2**61 digits is a `MemoryError` with empty text), then the list: 63 orders and more `OverflowError("cannot fit 'int' into an index-sized integer")`, 53 to 62 orders (2**56 bytes and more, which no x86-64 machine maps) CPython's `MemoryError` with empty text, 33 to 52 orders (above `MEMORY_BOUND`, 2**35 bytes) the typed `MemoryError` of the port, before any list: whether the reference gets that memory depends on its machine. 32 orders (2**35 bytes exactly) pass the check, which does not mean the memory is there. The unit test `choices_above_the_memory_bound_are_refused_before_any_list` states the boundaries 33, 40, 52 and 53 as numbers. | `appliance/history/safe_choices` "53 orders, no memory", "60 orders, no memory", "62 orders, no memory", "1048576 orders, no memory", "9223372036854775807 orders, no memory", "63 orders", "100 orders", "negative orders" |
 | `min(unknown, num_orders)`, `[x] * unknown` | the same | A negative number of unknown runs adds none; more unknown runs than orders count as many as there are orders. | `safe_choices` "... negative count ...", "... more unknown runs than orders" |
 | `_matching`: `(free & -free).bit_length() - 1`, recursion of `place` | `trailing_zeros`; the recursion is bounded by the number of orders (each level marks a new order) | Masks beyond the orders do not lie within any set of orders and drop out. | `safe_choices` "random ...", "three orders, masks beyond the orders" |
-| `[*known, possible] if unknown else known` | `unknown != 0` | A negative count is true. | `appliance/history/touched_orders` "negative unknown" |
-| `OpenOrders.allows`: `choice.bit_count() > self.left` first, then `self.safe[choice]` | `Result<bool, PyError>` | A choice beyond `safe` raises `IndexError("list index out of range")` only if it is not refused by `left` first. | `appliance/history/open_orders` |
-| `max(... if self.allows(c)), default=0` | `max` of the counts, 0 | | `open_orders`, `appliance/history/open_orders_of_history` |
-| `run_ends(reports: Mapping[float, float], ...)` | the items of the dict, in its order | Keys equal by `==` are one key, as the dict holds them (the first key, the last value): 0.0 and -0.0. `min(later)` and `max(...)` keep the first of equal values (`py::min`, `py::max`), and with a NaN duration `max(NaN, stop)` is NaN, `min(NaN, following)` is NaN, which is not `< inf` and is not recorded. A NaN start is a `NotImplementedError`: each NaN is a key of its own and `sorted` places NaNs by its comparisons; time stamps are never NaN. | `appliance/history/run_ends` |
-| `count = math.nan if isinstance(value, bool) else float(value)`, `except (TypeError, ValueError)` | `CountValue` by the Python type | `float(str)` is Python's (spaces, underscores, "nan", "inf", exponents); an int beyond the floats raises the `OverflowError` of `float(int)`, which the `except` does not catch. `int(count) == count` is a test for no fraction; the comparison with `num_cycles` is exact (`cmp_i64_f64`). | `appliance/history/count_of_day` |
+| `[*known, possible] if unknown else known` | `unknown != 0` | A negative count is true. Masks beyond 64 bits are `Mask`s. | `appliance/history/touched_orders` "negative unknown", "masks beyond 64 bits", "unknown beyond 64 bits" |
+| `OpenOrders.allows`: `choice.bit_count() > self.left` first, then `self.safe[choice]` | `Result<bool, PyError>`; `num_orders` and `left` are `Int`s, `touched` a `Mask` | A choice beyond `safe` raises `IndexError("list index out of range")` only if it is not refused by `left` first. | `appliance/history/open_orders` |
+| `max(... if self.allows(c)), default=0` (`most`) | `Int`, 0 | The strict rule gives `min(left, num_orders - touched.bit_count())`, ints of any size (70 orders, -2**63, -2**64, `left` 2**64); the exact rule counts the choices of `safe`, at most 2**8. | `open_orders` "strict, 70 orders", "strict, orders -2**64", "strict, left 2**64", ..., `appliance/history/open_orders_of_history` |
+| `run_ends(reports: Mapping[float, float], ...)` | the items of the dict, in its order | Keys equal by `==` are one key, as the dict holds them (the first key, the last value): 0.0 and -0.0. `min(later)` and `max(...)` keep the first of equal values (`py::min`, `py::max`), and with a NaN duration `max(NaN, stop)` is NaN, `min(NaN, following)` is NaN, which is not `< inf` and is not recorded. A NaN start is a `NotImplementedError`: each NaN is a key of its own and `sorted` places NaNs by its comparisons (`reports={nan: 1.0}`, `finished=[2.0]`, duration 1 gives `{}` in Python). No request reaches it: `request/devices.py:800-834` takes only finite positive starts no later than the observation and builds the keys from date-times; the narrowing is for direct callers of `run_ends` (unit test `a_nan_start_is_not_ported`). | `appliance/history/run_ends` |
+| `count = math.nan if isinstance(value, bool) else float(value)`, `except (TypeError, ValueError)` | `CountValue` by the Python type | `float(str)` is Python's (spaces, underscores, "nan", "inf", exponents); an int beyond the floats raises the `OverflowError` of `float(int)`, which the `except` does not catch. `int(count) == count` is a test for no fraction; the comparison with `num_cycles` (an `Int`, 2**70 too) is exact. | `appliance/history/count_of_day` |
 
 ### Checked by deliberate changes (eos-appliance, masks and history)
 
@@ -3192,15 +3199,24 @@ only, unsorted starts, the latest instead of the first finish, bools as counts, 
 a count, the reason of a count above the cycles, Rust's float parser, a float comparison
 with the cycles, and `>` for 63 orders.
 
-Equivalent for every input (no case can find them): `days[0]` for the index -1 of
-`_stretches` (it is reached only with a negative step, which has one day); `points[0]`
-for the index -1 of `of_samples` (with a negative step the slice always ends at the last
-point, so `points[-1]` is in the set as the touched mask); the absolute addition in
-`_whole` (see the table); without `min(unknown, num_orders)` (more copies of an unknown
-run do not make a matching larger than the number of orders); the highest instead of the
-lowest free order in `_matching` (a maximum matching has one size); and a float
-comparison with the cycles added to the exact one (no float lies between an int and its
-nearest float).
+Two changes that were called equivalent are not, and now fail a case: `days[0]` for the
+index -1 of `_stretches` (a positive step from the raw pendulum value 00:30 with fold 1
+in America/Santiago, before the normalized midnight of its day, reads index -1:
+`order_masks_edges` "stretches from 00:30 fold 1 in Santiago, ..."), and dropping
+`min(unknown, num_orders)` (`safe_choices` "two orders, unknown beyond 64 bits"; in
+Python the list `[x] * unknown` of such a count raises).
+
+Equivalent for every input (no case can find them), checked again against naive and
+aware, standard-library and pendulum values: `points[0]` for the index -1 of
+`of_samples` (the points are microseconds of `us`, so the zone and the class are gone;
+with a negative step the slice always ends at the last point, so `points[-1]` is in the
+set as the touched mask, and point 0 is the first start); the absolute addition in
+`_whole` for pendulum's classes (see the table; the review compared 5008 durations across
+the spring change of Berlin in Python, `absolute.py`, and a naive pendulum value has no
+zone to change; a `datetime.datetime` keeps its wall-clock `add_td`); the highest
+instead of the lowest free order in `_matching` (a maximum matching has one size); and a
+float comparison with the cycles added to the exact one (no float lies between an int and
+its nearest float).
 
 ### appliancescheduling
 
@@ -3212,32 +3228,34 @@ model will implement. Each method returns the attribute of the validated model:
 |---|---|---|
 | `device_id() -> &str` | `device_id` | |
 | `schedule_mode() -> ScheduleMode` | `schedule_mode` (`ConsumerScheduleMode`) | `Once`, `Daily` |
-| `earliest_start_datetime() -> Option<&DateTime>` | `earliest_start_datetime` | As validated: `to_datetime` moves an aware value to the local zone, a naive one is read as local time. |
+| `earliest_start_datetime() -> Option<&DateTime>` | `earliest_start_datetime` | As validated: `to_datetime` moves an aware value to the local zone. A naive string or pendulum value is read as local wall time, a naive `datetime.datetime` as UTC: with the local zone Europe/Berlin, naive 2024-01-01 00:00 becomes 00:00+01:00 from a string or pendulum, 01:00+01:00 from the standard library (the review's `more.py`). |
 | `deadline_datetime() -> Option<&DateTime>` | `deadline_datetime` | As validated, see above. |
 | `deadline_policy() -> DeadlinePolicy` | `deadline_policy` (`ConsumerDeadlinePolicy`) | `BestEffort`, `Strict` |
-| `effective_num_cycles() -> Result<i64, eos_timewindow::Error>` | the computed field `effective_num_cycles` | `cycle_time_windows.num_cycles()` when the cycle windows are set, else `num_cycles`. It raises for a window value that `int()` refuses (`OverflowError` for an infinity). |
-| `min_cycle_gap_h() -> i64` | `min_cycle_gap_h` | |
+| `effective_num_cycles() -> Result<Int, eos_timewindow::Error>` | the computed field `effective_num_cycles` | `cycle_time_windows.num_cycles()` when the cycle windows are set, else `num_cycles`, an int of any size (the field has only `ge=1`; a window value of 1e20 gives more cycles than 64 bits hold). The validation accepts an infinite window value; the field raises for it later, `OverflowError("cannot convert float infinity to integer")`, on the validated settings as on the built ones (the recorder compares the exception). |
+| `min_cycle_gap_h() -> Int` | `min_cycle_gap_h` | An int of any size (`ge=0`, no upper bound). |
 | `time_windows() -> Option<&[TimeWindow]>` | `time_windows.windows`, `None` for `time_windows` `None` | An empty sequence is not `None`: shared windows that allow no run. |
 | `cycle_time_windows() -> Option<&[ValueTimeWindow]>` | `cycle_time_windows.windows`, `None` for `None` | The reference reads `windows if sequence else []`: an empty sequence is the same as `None`. |
 | `load_profile_power_w() -> Option<&[f64]>` | `load_profile_power_w` | The reference takes `[float(v) for v in ...]`. |
-| `load_profile_interval_seconds() -> Option<i64>` | `load_profile_interval_seconds` | |
-| `duration_h() -> Option<i64>` | `duration_h` | |
-| `consumption_wh() -> Option<i64>` | `consumption_wh` | |
+| `load_profile_interval_seconds() -> Option<Int>` | `load_profile_interval_seconds` | An int of any size (`gt=0`, no upper bound); the scheduling takes `float()` of it (`OverflowError` beyond the floats). |
+| `duration_h() -> Option<i64>` | `duration_h` | The validation bounds it to 1 ... 24 h (`gt=0`, `le=24`); an `i64` holds every value, and `duration_h * 3600` is computed in `i128`. |
+| `consumption_wh() -> Option<Int>` | `consumption_wh` | An int of any size (`gt=0`, no upper bound): 2**63 Wh and 10**400 Wh are planned, the second raises the `OverflowError` of the true division ("integer division result too large for a float"). |
 
 No function of the module waits for `eos-devsettings`: all of them take the settings
 through the trait. What waits is the model itself (its validators, its defaults and the
 attributes the scheduling does not read). The replay implements the trait with a struct of
 the descriptor's values (`tests/golden_scheduling.rs`); the recorder builds the model with
 `model_construct` from the same values and refuses a descriptor whose validated model
-differs (two descriptors that validation refuses are marked `unvalidated`: a flat load
-without a duration, an infinite cycle value). The logging of the reference is not ported;
+differs. One descriptor that validation refuses is marked `unvalidated`: a flat load
+without a duration. A computed field that raises (`effective_num_cycles` of an infinite
+cycle value, which validation accepts) must raise the same exception on the validated and
+on the built settings. The logging of the reference is not ported;
 the argument of a message that can raise is still evaluated (the run end of the
 BEST_EFFORT warning).
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `resample_power_to_slot_energy` | the same, `Vec<f64>` | `int(np.ceil(total / slot - 1e-9))` slots, `seg_start // slot` as Python's float floor division, `out[j] +=` with numpy's index (a negative index counts from the end, one beyond raises `IndexError("index j is out of bounds for axis 0 with size n")`). The three `ValueError`s come in the order of the reference. | `appliance/scheduling/resample_power_to_slot_energy` |
-| `consumption_wh / duration_h`, `duration_h * 3600` | `py::true_div_int`, `i64` | The true division of two ints is correctly rounded (not the division of two floats). A product beyond 64 bits is a `NotImplementedError`. | `appliance/scheduling/appliance_times` "washer ..." |
+| `resample_power_to_slot_energy` | the same, `Vec<f64>` | `int(np.ceil(total / slot - 1e-9))` slots and `int(seg_start // slot)` as Python ints of any size (`Int::ceil_f64`, `Int::trunc_f64`), `seg_start // slot` as Python's float floor division, `out[j] +=` with numpy's index compared before any narrowing (a negative index counts from the end, one beyond raises `IndexError("index j is out of bounds for axis 0 with size n")`). `np.zeros` of the slot count raises numpy's errors: 2**63 slots and more "Maximum allowed dimension exceeded", an infinite total `OverflowError("cannot convert float infinity to integer")`. The three `ValueError`s come in the order of the reference. | `appliance/scheduling/resample_power_to_slot_energy` "an interval of 1e20 s", "2**63 slots", "an infinite total", ...; `appliance_times_wide` "profile interval 2**76 s" |
+| `consumption_wh / duration_h`, `duration_h * 3600` | `Int::true_div`, `i128` | The true division of two ints is correctly rounded (not the division of two floats), with Python's `OverflowError` beyond the floats. | `appliance/scheduling/appliance_times` "washer ..."; `appliance_times_wide` "consumption 2**63 Wh", "consumption 10**400 Wh" |
 | `settings.load_profile_interval_seconds or self.slot_seconds` | `Some(s) if s != 0` | 0 counts as unset. | — (validation refuses 0) |
 | `ApplianceTimes(...)` | `ApplianceTimes::new`, the settings borrowed | `ValueError`s for a slot that is not finite and positive and for more completed than configured cycles, in this order, then the profile, then `np.zeros(total_slots)` ("negative dimensions are not allowed"). | `appliance_times` "slot of 0 h", "slot of NaN h", "too many completed cycles", "no flat duration", "negative slots", "infinite cycle value" |
 | `to_duration(f"{seconds} seconds")` | `to_duration` of the float's `repr` | The regex rules of the masks (no sign, no exponent) apply. The immediate start of slot 0 calls `to_duration(duration_seconds)` of the float, which is seconds. | `appliance_times`, `household` |
@@ -3247,21 +3265,103 @@ BEST_EFFORT warning).
 | `max(started.add(seconds=d), now)` | `now` only if it is later (`py_cmp`) | The first of equal values. | `appliance_times` "... started this slot" |
 | `{start.timestamp(): start for start in ...}` (`open_orders`) | a `Vec` of items found by `==` | One entry per time stamp, the last start in the place of the first. | `household` "dishwasher, the same start reported twice ..." |
 | `reported_ends: dict[float, float]` | the items of the dict (`Vec<(f64, f64)>`) | The caller builds them as the dict holds them; `get` is found by `==`. | `household` "dishwasher, one run, its end reported ..." |
-| `math.ceil(exact - 1e-9)`, `math.floor(exact + 1e-9)` (`_slot_offset`, deadline, pinned end) | `ceil_int` to `i64` | All slot numbers are `i64`; one beyond 64 bits is a `NotImplementedError`. | `appliance_times` "earliest ...", "best effort, missed" |
-| `1 << cycle`, `sum(1 << r.cycle for r in option)` | `u64` | More than 63 cycles are a `NotImplementedError`, as in the masks. | — |
+| `math.ceil(exact - 1e-9)`, `math.floor(exact + 1e-9)` (`_slot_offset`, deadline, pinned end) | `Int::ceil_f64`, `Int::floor_f64` | Ints of any size, carried through the comparisons that follow (see the table of operations below). | `appliance_times` "earliest ...", "best effort, missed"; `appliance_times_wide` "horizon end -2**63, ..." |
+| `1 << cycle`, `sum(1 << r.cycle for r in option)` | `Mask` | Masks of any size, as in the masks; a cycle of -1 raises `ValueError("negative shift count")` at its shift. | `appliance_times_wide` "64 cycles", "65 cycles", "200 cycles"; `appliance/scheduling/choose_orders` "strict, cycle -1", "exact, cycle -1" |
 | `dict` by date or cycle, `setdefault` | `Vec`s in the order of the first insertion | `sorted(by_date.items())` sorts by date (the keys are unique, so the lists are never compared); `sorted(cycle_slots.items())` by cycle. | `household`, `household_sweep` |
 | `sorted(runs, key=_start_order)`, `itertools.combinations`, `min(options, key=...)` | stable `sort_by_key`, `combinations` in the order of itertools, the first of equal keys | The key of `min` is a sorted list of ints, compared as lists. | `household` "... strict False", `household_sweep` |
 | `alternative != ordered` | `ApplianceRun: PartialEq` | Dataclass equality, field by field. | `household` |
 | `bisect_left(run.allowed_starts, earliest)` | `partition_point(s < earliest)` | | `household` |
-| `run.allowed_starts[0]`, `[-1]` | `first()`, `last()` | The reference never builds a run without starts. A caller of the public `fitting_order` or `choose_orders` that passes one gets `i64::MIN` as its start where Python raises `IndexError`. | — |
+| `run.allowed_starts[0]`, `[-1]` | `first()`, `last()`, `Result<i64>` | The reference never builds a run without starts. A caller of the public `fitting_order`, `choose_orders` or `estimate_daily_load` that passes one gets `IndexError("tuple index out of range")` where Python evaluates the lookup: when the runs are sorted (all keys first, then a stable sort; a single run is sorted too), not for a run the exact rule skips before it is sorted. | `appliance/scheduling/fitting_order` "a run without starts", ...; `choose_orders` "strict, a run without starts", "exact, a run without starts, not allowed"; `estimate_daily_load` "a planned run without starts" |
 | `plan_appliance(model, ...)` | takes the `ApplianceTimes` by value; `AppliancePlanInput::model` is it | In Python the caller keeps the same object; after the call it is `planned.model`. `allowed_start_slots` leaves `deadline_relaxed` of the last cycle on it, as in Python. | `household` |
-| `estimate[a:b] += values[:c]` | `add_slice` with Python's slices | Both lengths are always `run_end - start`; numpy's broadcasting of other lengths (one value, or a `ValueError`) is a `NotImplementedError`. | `household` "tail", "whole" |
+| `estimate[a:b] += values[:c]` | `add_slice` with Python's slices and numpy's broadcasting | Equal lengths add; a source of one value is broadcast; a target of one slot raises `ValueError("non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (s,)")`; other lengths `ValueError("operands could not be broadcast together with shapes (t,) (s,) (t,) ")` (with the trailing space). The plans of `plan_appliance` always have equal lengths; a caller that sets `run_slots` or `run_energy_wh` gets the others. | `household` "tail", "whole"; `estimate_daily_load` "one energy value for three slots", "two energy values for three slots", ... |
 | `ApplianceDoesNotFitError` (a `ValueError`) | `Error::DoesNotFit`, class `ApplianceDoesNotFitError` | | `appliance_times` "does not fit, ...", "strict, missed" |
+
+### Operations on values of the settings or of a caller (eos-appliance)
+
+The settings hold ints without an upper bound (`num_cycles` and the cycle window values
+`ge=1`/any, `min_cycle_gap_h`, `consumption_wh`, `load_profile_interval_seconds` `ge=0`
+or `gt=0`), and a caller of the public functions passes slot numbers, counts and masks.
+Each operation on such a value takes the type that Python gives it, not the type of the
+usual value: `Int` (`pynum`) for a Python int, `Mask` for an int used as a set of bits,
+`f64` for a float. An `i64` or `i128` is used only where every value Python can reach
+fits it, as stated; no result is narrowed between an operation and the comparison that
+follows it.
+
+| Python | Python type | Rust type |
+|---|---|---|
+| `settings.effective_num_cycles`, `range(num_cycles)`, `completed_cycles > num_cycles` | int | `Int`; the loops stop at the cycles with the typed refusal of `CYCLE_BOUND` (below) |
+| `1 << cycle`, `mask \|= 1 << cycle`, `sum(1 << r.cycle ...)`, `planned \| ...` | int | `Mask` |
+| `min_cycle_gap_h / slot_duration_h`, `math.ceil(...)` (`gap_slots`) | float, then int | `f64` from `Int::to_f64` (`OverflowError` beyond the floats), `Int::ceil_f64` (`OverflowError` for an infinity) |
+| `run_slots + math.ceil(gap / slot_h)` (`separation_slots`), `pinned_end_slot + ...` (`next_cycle_earliest_slot`) | int | `Int` (2**63 + 4 slots for a gap of 2**61 h at 15 min) |
+| `consumption_wh / duration_h` | float | `Int::true_div` (correctly rounded, `OverflowError` beyond the floats) |
+| `duration_h * 3600`, `float(input_interval)` | int, float | `i128` (`duration_h` is an `i64`), `f64`; `load_profile_interval_seconds` by `Int::to_f64` |
+| `len(power) * float(input_interval)` (`run_duration_seconds`) | float | `f64` |
+| `total_seconds / slot - 1e-9`, `int(np.ceil(...))`, `int(seg // slot)`, `j * slot` (resampling) | float, int | `f64`, `Int`, `f64` of `Int::to_f64` |
+| `completed_cycles + int(running) - len(starts)`, `max(0, ...)` (`unknown`) | int | `Int` |
+| `num_cycles - len(starts) - unknown` (`left`) | int | `Int` |
+| `min(num_cycles, completed_cycles + pinned)` (`completed_cycles_on`) | int | `Int` |
+| `math.ceil(exact - 1e-9)`, `math.floor(exact + 1e-9)` (`_slot_offset`, `last_start` of a deadline, `pinned_end_slot`) | int | `Int` |
+| `min(horizon_end_slot, total_slots) - run_slots (+ 1)`, `range(first_start, last_start + 1)` | int | `i128` of three `i64`s (exact), then `Int` against `earliest_slot` |
+| `slot * slot_seconds` (`slot0.add(seconds=...)`) | float | `f64` of the slot (an `i64` of a range above) |
+| `run.allowed_starts[i] + separation`, `previous + separation`, `s >= earliest` (`_fit_in_order`, `_pin_relaxed_runs`) | int | `Int` (a separation of 2**64, an earliest slot of 2**64) |
+| `orders.most() - len(chosen)`, `missing += num_cycles - len(later)` | int | `Int` |
+| `max(end_slot - start_slot, 0)`, `np.zeros(...)` (estimate) | int | `i128` of two `i64`s, then numpy's errors of `zeros` |
+| `(run.allowed_starts[0] if start is None else start) + min_gap_slots`, `start + gap_slots`, `max(earliest, ...)` (estimate) | int | `Int` |
+| `min(start + run_slots, end_slot)`, the slice bounds `start - start_slot`, `run_end - start` | int | `i128` of `i64`s (exact) |
+| `round(moment.timestamp() * SECOND)`, `round(run_seconds * SECOND)`, `math.ceil(run_seconds / 60)` | int | `Int` |
+| `origin + k * step`, `count * step`, `(threshold - origin) // step`, `start + run` (masks) | int | `Int` |
+| `1 << num_orders`, `[0] * size`, `min(unknown, num_orders)`, `[x] * unknown` (history) | int | `Int` and `list_of_shift` with CPython's checks; `num_orders` of `safe_choices` is an `i64` (planning calls it only where the exact rule applies, with at most 8 orders) |
+| `choice.bit_count() > left`, `min(left, num_orders - touched.bit_count())` | int | `Int`, `Mask` |
+| `int(count) == count`, `count > num_cycles` (`count_of_day`) | int, float | exact comparison of the float with the `Int` |
+| `value * 100 >= detect_percentage - 1e-9`, `math.isfinite(value)`, `float(value)` (full charge, `eos-objective`) | int, float | `BigInt` samples: exact comparison of the product, `OverflowError` of the conversion before the date |
+
+### Limits (eos-appliance)
+
+- `CYCLE_BOUND` = `MEMORY_BOUND / 64` = 2**29 cycles: `open_orders` keeps a list of the
+  windows of each cycle, `plan_appliance` and the estimate a dict entry of start slots,
+  at least 64 bytes each in the reference. From the cycle 2**29 on the port raises its
+  typed `MemoryError`: whether the reference gets the memory depends on its machine. A
+  validated configuration has `num_cycles` without an upper bound, so validated settings
+  can reach it; it stands for a reference that ends on the memory of its machine
+  (`appliance_times_wide` "200 cycles" plans below it). The same holds for an array above
+  `MEMORY_BOUND` bytes: a validated `load_profile_interval_seconds` has no upper bound, and
+  a profile of more than 2**32 slots is the typed `MemoryError` of the port, not the
+  `ValueError` class of `eos-numeric`'s refusal (test
+  `a_profile_beyond_the_memory_bound_is_a_memory_error`, 2**33 slots stated as a number).
+- `pin_run_in_progress` never returns in the reference where a part of a run ends where
+  it starts: the loop depends on `segment_start` alone, so the same pass repeats for ever.
+  The review's input: 14 slots of 1/7 h (514.2857142857142 s), a run of 2 h and 1000 Wh
+  started at the slot origin and observed there, 2024-01-01 00:00 UTC. At
+  4628.5714285714275 s, the end of slot 8, `segment_start // slot_seconds` gives 8, so
+  the part ends at 4628.5714285714275 s again (`stall.py` of the review was stopped
+  after 4 s). The port raises `Kind::DoesNotReturn` at the first such part, the
+  convention of `eos-time` for a reference that does not return. No other repetition
+  exists: after the first part a segment start that has not reached the segment end is
+  the float `k * slot_seconds` of a slot `k` below `total_slots`, which `np.zeros` bounds
+  to 2**32, so `k * slot_seconds // slot_seconds` is `k - 1` (the part ends where it
+  starts: the error) or `k` (the start grows to the next slot), and the loop ends at the
+  horizon or at the segment end (test `pinning_that_never_ends_does_not_return`, no
+  recording: Python gives no result). The request layer passes only slots of 900 or
+  3600 s (`request/grid.py:104`): their multiples are exact floats, `k` is always `k`,
+  and no part ends where it starts.
+- Narrowings that remain, each out of reach of a validated configuration and a request:
+  `slot_index` of a slot beyond 64 bits (`NotImplementedError`; no input reaches it: the
+  loop runs only where `0 <= first_start <= last_start < total_slots`, an `i64`);
+  `to_duration` that returns a string (`NotImplementedError`; no input reaches it: without
+  `as_string` it returns a duration or raises); a NaN
+  start of `run_ends` (see the history table; direct callers only); the lengths of lists
+  in memory as `i64` (no list has 2**63 items); the number of orders of the exact rule as
+  `i64` (at most `MAX_EXACT_CYCLES` = 8 there); `left` as an index below the number of
+  runs; the first stretch of `of_run` (index 0 is always a stretch); and `np.zeros` of a
+  count beyond `i128` (numpy raises the same error from 2**63 on). The typed
+  `MemoryError`s above `MEMORY_BOUND` are no narrowing but the memory of the reference's
+  machine (see above); `safe_choices` reaches them only from 33 orders, and planning calls
+  it with at most `MAX_EXACT_CYCLES` = 8.
 
 ### Checked by deliberate changes (eos-appliance, scheduling)
 
 Each change below was made alone and failed a case of `appliance/scheduling`; after it the
-file was restored. 80 changes were made, and 68 of them fail a case once these cases were
+file was restored. 80 changes were made, and 77 of them fail a case once these cases were
 added: "split shared windows" and "split cycle windows" (merged windows in `order_mask`,
 the minute step of `order_masks`), "... exactly two run durations ago" (`>` against the
 stale bound), "dryer once, a run since before midnight, no cycle completed" (a ONCE run in
@@ -3276,29 +3376,49 @@ orders and `planned_today`), "robot vacuum, slots of one hour" (the probe of one
 longer than the run), "a heater running, a pump of ten cycles, crossed cycles" (the strict
 rule above `MAX_EXACT_CYCLES`, the next earliest slot of the estimate, the sort of the
 runs of later days), "a run of 25 hours, slots of 10 min" (`left > 0`) and the estimate
-`horizon`. The others failed the cases from before.
+`horizon`. The others failed the cases from before. The review found nine changes that
+none of these cases detected; each now fails a case of its own (`appliance_times_review`,
+`household_review` and three direct calls):
+- `min(slot_seconds, 900)` changed to 600 (the step of the starts of a run of a day or
+  more): `appliance_times_review` "a run of 24 h, windows of one minute at 00:10 and
+  00:00" (`open_orders` at 00:20 gives the possible masks {0, 2, 3}; the step of 600 s adds
+  1).
+- The planned orders passed to `_choose_orders` when `skip_planned_days` is false:
+  `household_review` "one completed, windows [0, 3) and [4, 6), horizon 3" (the tail
+  estimate is [0, 1000, 0, 0]; the planned cycle 0 excludes cycle 1 and gives zeros).
+- Sorting the last starts of an option in reverse, as the key of `min`:
+  `household_review` "four cycles in windows {2}, {0, 3}, {1, 4}, {6}, gap 3 h" (Python
+  chooses the cycles 0 and 3, key [2, 6]; the reverse key chooses 1 and 2).
+- The last instead of the `max` of the earliest slots after the planned runs of a day:
+  `estimate_daily_load` "a due cycle after a run whose last start is later" (a supplied
+  plan with the bounds 3, 8 and 5; Python puts 1000 Wh in slot 8, the last bound in
+  slot 5). For the plans of `plan_appliance` the earliest slots only grow along the runs,
+  so only a supplied plan shows it.
+- `0.0 <` instead of `0.0 <=` in `_within_start_grace`: `appliance_times_review` "naive
+  slot origin and planning time" (Python allows the starts [0, 1, 2, 3, 4, 5]; without the
+  grace slot 0 goes through `_slot_offset`, which raises "The slot origin must have a
+  timezone."). The earlier argument held for aware values only.
+- `<=` instead of `<` for the planning after the slot start in `run_end_datetime`:
+  `appliance_times_review` "slot origin 00:00 UTC, observation 01:00 Berlin" (the same
+  instant: Python returns 03:00 UTC, the change 04:00 in Berlin; the zone of the result
+  shows).
+- `<=` instead of `<` in the immediate start: `appliance_times_review` "a slot origin of
+  the standard library" (Python raises the `AttributeError` of `add`; the change adds 0
+  seconds to the pendulum planning time and returns [0]).
+- `days_back` without the `+ 1`: `windows_allow_run` "23:00 to 02:00 by its end only,
+  00:00 UTC, 1 h, merge False" (a window with an explicit end and duration zero; Python
+  allows the run with the opening of the day before).
+- Always sorting by the last start instead of the special case of two runs in
+  `_fitting_order`: `fitting_order` "an earlier start that cannot be used" (Python gives
+  the cycles [1, 0]; by the last start it tries [0, 1] again and gives []).
 
-Equivalent for every input (no case can find them):
-- `0.0 <` instead of `0.0 <=` in `_within_start_grace`. A planning exactly at the start of
-  slot 0 gives slot offset 0 either way, and a run that starts then ends at the same moment.
-- `<=` instead of `<` for the planning after the slot start, in `run_end_datetime` and in
-  the immediate start. At the slot start, `planning_time + d` and `slot0 + d` are the same
-  moment. The immediate start then only repeats slot 0: its first start is 0, and its last
-  start is not negative.
-- `closing_offset >= 0` for a merged interval. An interval that closes at the run start
-  covers nothing and does not break the chain.
-- `days_back` without the `+ 1`. An opening `ceil(D / 1 day) + 1` days before the noon
-  anchor closes before the run's day begins, also over a 25-hour day.
-- The floor branch of `_slot_offset` (`round_up=False`) is never called.
-- The special case of two runs in `_fitting_order`. For two runs, the order by last start
-  is either the reverse pair or the order already tried, and in the second case the
-  reverse pair cannot fit.
-- `alternative != ordered`: an alternative equal to `ordered` was already tried.
-
-Not found by any case, and not shown to be equivalent:
-- `min(slot_seconds, 900)` changed to 600. The step only matters for runs of a day or
-  more, and the masks that their samples touch cover every window they pass.
-- `max` of the earliest slot after the planned runs of a day changed to the last one.
-  For the plans of `plan_appliance` the earliest slots only grow along the runs.
-- The planned orders passed to `_choose_orders` when `skip_planned_days` is false.
-- Sorting the last starts of an option in reverse, as the key of `min`.
+Equivalent for every input (no case can find them), checked again against naive and
+aware origins, standard-library and pendulum values, the zones of the results, windows
+with an explicit end and duration zero, and early starts that cannot be used:
+- `closing_offset >= 0` for a merged interval. The offsets are `total_seconds()` of
+  differences, the same for every class and zone; an interval that closes at the run
+  start or before covers nothing of the run and cannot extend the positive coverage, and
+  a window that covers the run from a nonpositive offset has already returned.
+- The floor branch of `_slot_offset` (`round_up=False`): no call passes it.
+- `alternative != ordered`: the fitting is deterministic, so an alternative equal to
+  `ordered` fails as `ordered` did.
