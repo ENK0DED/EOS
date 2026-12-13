@@ -1,7 +1,7 @@
 //! The set-up contract of the REST cases (`parity/README.md`, "REST cases") and the
 //! test-only control routes (`parity/rest/harness.py`, `_add_control`).
 //!
-//! The switch is [`SetUp::pinned`]: with `EOS_PARITY_NOW` set the process is a frozen
+//! The switch is [`SetUp::from_vars`]: with `EOS_PARITY_NOW` set the process is a frozen
 //! test server (`EOS_DIR`, `EOS_CONFIG_DIR` and the instant must be valid); without it
 //! nothing of this module applies. The control routes come only with
 //! `EOS_PARITY_CONTROL=1` as well, in front of every other route:

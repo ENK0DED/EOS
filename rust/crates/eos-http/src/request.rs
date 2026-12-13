@@ -204,7 +204,8 @@ impl Request {
 
     /// `uvicorn.middleware.proxy_headers.ProxyHeadersMiddleware` with every client trusted:
     /// the last `x-forwarded-proto` sets the scheme if it is `http`, `https`, `ws` or
-    /// `wss` (stripped), the last `x-forwarded-for` the client (its last entry, port 0).
+    /// `wss` (stripped); the first entry of the `x-forwarded-for` values joined sets the
+    /// client, with its port (`0` when it has none or it is no number).
     fn apply_proxy_headers(&mut self) {
         let last = |name: &[u8]| {
             self.headers

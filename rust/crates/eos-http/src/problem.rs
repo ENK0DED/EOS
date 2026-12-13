@@ -126,7 +126,7 @@ pub struct RequestValidationError {
     /// The errors, each a dict as FastAPI collects them (`type`, `loc`, `msg`, `input`,
     /// `ctx`, ...).
     pub errors: Vec<Value>,
-    /// `str(exc)`: the text the log line shows (`log::validation_text`).
+    /// `str(exc)`: the text the log line shows ([`RequestValidationError::new`] writes it).
     pub text: String,
 }
 
