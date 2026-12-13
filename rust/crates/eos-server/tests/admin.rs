@@ -104,7 +104,7 @@ fn health_uses_the_probe_clock_and_the_current_run_start() {
         serde_json::from_slice::<Value>(&response.body).unwrap()
     };
     let initial = read();
-    pins.set_clock(pins.now_us() + 7200_000_000);
+    pins.set_clock(pins.now_us() + 7_200_000_000);
     let next = read();
     assert_eq!(initial["started_at"], next["started_at"]);
     assert_ne!(
