@@ -571,13 +571,47 @@ pub fn big_int(v: i128) -> Value {
 
 // ---------------------------------------------------------------- replay
 
+/// The context of a call: `now`, pendulum's `local` zone (`None`: detected), and the
+/// optional `start` (dateutil's parser year), `tz` (`TZ` of the C library) and `step`
+/// (an advancing clock); the cases of this crate write no `files`.
 pub fn context(call: &Call) -> Result<Context, Error> {
     let ctx = call.arg("ctx")?;
+    let Value::Map(keys) = ctx else {
+        return Err(err("ctx is not a dict"));
+    };
+    if keys.contains_key("files") {
+        return Err(err("the replay writes no files of a ctx"));
+    }
     let now = ctx.get("now")?.as_i64()?;
-    let mut context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
-    context.start_us = START;
-    context.pendulum_local = Some("UTC".to_owned());
+    let tz = keys.get("tz").map(Value::as_str).transpose()?.unwrap_or("UTC");
+    let clock = match keys.get("step") {
+        Some(step) => Clock::Advancing {
+            start: now,
+            step: step.as_i64()?,
+        },
+        None => Clock::Frozen(now),
+    };
+    let mut context = Context::new(TzSource::Bundled, Environ::tz(tz), clock);
+    context.start_us = keys
+        .get("start")
+        .map(Value::as_i64)
+        .transpose()?
+        .unwrap_or(START);
+    context.pendulum_local = match ctx.get("local")? {
+        Value::Null => None,
+        local => Some(local.as_str()?.to_owned()),
+    };
     Ok(context)
+}
+
+/// `ctx` after a call with an advancing clock: `reads` is how often it read the clock.
+fn ctx_after(call: &Call, reads: i64) -> Result<Value, Error> {
+    let Value::Map(keys) = call.arg("ctx")? else {
+        return Err(err("ctx is not a dict"));
+    };
+    let mut keys = keys.clone();
+    keys.insert("reads".to_owned(), int(reads));
+    Ok(Value::Map(keys))
 }
 
 pub fn replay(
@@ -586,8 +620,14 @@ pub fn replay(
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        let outcome = with_context(context(call)?, || run(call))?;
+        let ctx = context(call)?;
+        // The clone shares the process, so it sees the clock reads of the call.
+        let probe = ctx.clone();
+        let outcome = with_context(ctx, || run(call))?;
         report.add(call.compare_outcome(outcome));
+        if call.changed().any(|n| n == "ctx") {
+            report.add(call.compare_after("ctx", ctx_after(call, probe.clock_reads())?));
+        }
     }
     report.finish();
     Ok(())

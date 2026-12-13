@@ -1708,7 +1708,7 @@ def _binary_case() -> Case:
                 case.call(f"lim{i} {op} lim{j}", CTX, a, op, b)
     # Hashes shared across kinds: an aware datetime hashes as the timedelta since
     # 0001-01-01 UTC, a value with nanoseconds as its `_value`, an integral float as an int.
-    hashed: list[tuple[dict[str, Any], Any]] = [
+    hashed: list[tuple[Any, Any]] = [
         (_ts("1970-01-01", tz="UTC"), _td(days=719163)),
         (_ts("1970-01-01T01:00", tz="Europe/Berlin"), _td(days=719163)),
         (

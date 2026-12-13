@@ -204,7 +204,21 @@
   "s160": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AC9oWQAAAAAAAGUBFxCmFw=="}},
   "s161": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAArF1KwwRcAAAAAAAAAgA=="}},
   "s162": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "gKcIZgAAAACQtQhmAAAAAA=="}},
-  "s163": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AODYjekUBgAAAAAAAAAAgA=="}}
+  "s163": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AODYjekUBgAAAAAAAAAAgA=="}},
+  "s164": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgDA+d8U6xoGAMD53xTrGgYA"}},
+  "s165": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AJbnikkm2RcVzcAIFxCmFw=="}},
+  "s166": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAAAAAAAAAgA=="}},
+  "s167": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDA+d8U6xoGAA=="}},
+  "s168": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAfI051g0GAA=="}},
+  "s169": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgAAAAAAAAAAgAAAAAAAAACA"}},
+  "s170": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgBHGBrC7BoGAM7uLMLsGgYA"}},
+  "s171": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgBHGBrC7BoGAM6mBRXrGgYA"}},
+  "s172": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WNXuNdYs2RcVzcAIFxCmFw=="}},
+  "s173": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WJV91Ekm2RcVzcAIFxCmFw=="}},
+  "s174": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAAAAAAAAAgA=="}},
+  "s175": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDAQQfC7BoGAA=="}},
+  "s176": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAfI051g0GAA=="}},
+  "s177": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgAAAAAAAAAAgAAAAAAAAACA"}}
  },
  "calls": [
   {
@@ -99916,6 +99930,6688 @@
    "raises": {
     "type": "ValueError",
     "message": "cannot specify both format and unit"
+   }
+  },
+  {
+   "label": "clock frozen now list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen today list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen today list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen today list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen today list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen today list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen today list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen today series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen today series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now today list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now today list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now today list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now today list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now today list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now today list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s164"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now today series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now today series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s164"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s166"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s165"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now then ns series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s166"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now then ns series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s165"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen s then now list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen s then now series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen s then now series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s166"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now and offset series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s166"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now and offset series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat list ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "clock frozen now nat list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "clock frozen now nat series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   }
+  },
+  {
+   "label": "clock frozen now nat series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wPnfFOsaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin today series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["today"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "wEEHwuwaBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s170"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s171"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s170"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s170"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s171"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s170"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s171"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s170"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s171"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s170"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s170"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s171"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s170"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now today series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "today", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s171"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 3
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s172"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s173"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s172"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s174"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s173"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s172"},
+    "unit": "ns",
+    "tz": null,
+    "dtype": "datetime64[ns]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s173"},
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ns, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s172"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s173"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s172"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s173"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s172"},
+     "unit": "ns",
+     "tz": null,
+     "dtype": "datetime64[ns]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now then ns series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01 00:00:00.123456789"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ns, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s173"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ns, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 2
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s175"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s175"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s175"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s175"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s167"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s175"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s175"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s175"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s175"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin s then now series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["2024-01-01", "now"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s176"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s176"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s174"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s176"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 3600000000,
+     "name": "UTC+01:00",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC+01:00]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s168"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s176"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s176"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC+01:00]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s176"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now and offset series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", "2024-01-01T00:00:00+01:00"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s168"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s177"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s177"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s177"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s177"},
+    "unit": "us",
+    "tz": null,
+    "dtype": "datetime64[us]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat list unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s169"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s177"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series format=ISO8601",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "ISO8601"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s177"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series format=%Y-%m-%d errors=coerce",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "%Y-%m-%d",
+     "errors": "coerce"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s177"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series format=mixed utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "format": "mixed",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series unit=ms",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "ms"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s177"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
+   }
+  },
+  {
+   "label": "clock advancing berlin now nat series unit=s utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": ["now", null, "NaT"]
+    },
+    "kwargs": {
+     "unit": "s",
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s169"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 1
+    }
    }
   }
  ]

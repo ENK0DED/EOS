@@ -13,7 +13,11 @@ index is recorded with its int64 values, unit, zone and ``str(dtype)``; any othe
 ``pandas.Index`` with its dtype and values, a numpy array as itself.
 """
 
-from typing import Any, Callable
+import contextlib
+import ctypes
+import datetime
+import gc
+from typing import Any, Callable, Iterator, Optional
 
 import numpy as np
 import pandas as pd
@@ -157,9 +161,37 @@ def _to_datetime_arg(desc: dict[str, Any]) -> Any:
     return pd.Series(array, dtype=array.dtype)
 
 
+def _frozen_now(cls: type, tz: Optional[datetime.tzinfo] = None) -> datetime.datetime:
+    return dtu_target._FrozenDatetime.now(tz)
+
+
+@contextlib.contextmanager
+def _frozen_type_clock() -> Iterator[None]:
+    """``datetime.datetime.now`` of the type itself is the frozen clock.
+
+    pandas' compiled code reads the clock as ``datetime.now(tz)`` on the type
+    (``Timestamp.now``, which ``"now"`` and ``"today"`` call), past the module patches of
+    ``datetimeutil._frozen_clock``; the type's dictionary is changed in place and restored.
+    """
+    namespace = gc.get_referents(datetime.datetime.__dict__)[0]
+    saved = namespace["now"]
+    namespace["now"] = classmethod(_frozen_now)
+    ctypes.pythonapi.PyType_Modified(ctypes.py_object(datetime.datetime))
+    try:
+        yield
+    finally:
+        namespace["now"] = saved
+        ctypes.pythonapi.PyType_Modified(ctypes.py_object(datetime.datetime))
+
+
 def to_datetime(ctx: dict[str, Any], arg: dict[str, Any], kwargs: dict[str, Any]) -> Any:
-    """``pd.to_datetime(arg, **kwargs)``."""
-    return _call(ctx, lambda: pd.to_datetime(_to_datetime_arg(arg), **decode(kwargs)))
+    """``pd.to_datetime(arg, **kwargs)``, the clock frozen for ``"now"`` and ``"today"``."""
+
+    def run() -> Any:
+        with _frozen_type_clock():
+            return pd.to_datetime(_to_datetime_arg(arg), **decode(kwargs))
+
+    return _call(ctx, run)
 
 
 def guess_datetime_format(ctx: dict[str, Any], text: str) -> Any:
@@ -1768,6 +1800,41 @@ def _to_datetime_case() -> Case:
     calls.append(("format and unit", dates, {"format": "%Y-%m-%d", "unit": "s"}))
     for label, arg, kwargs in calls:
         case.call(label, CTX, arg, kwargs)
+    # "now" and "today" read the clock (`parse_today_now`): `Timestamp.now(timezone.utc)`
+    # for "now" with `utc=True`, else the local wall time; once per value and again when
+    # a finer resolution makes pandas parse the values a second time.
+    clocks = {
+        "frozen": CTX,
+        "advancing berlin": dtu_target._ctx("Europe/Berlin", tz="Europe/Berlin", step=1_234_567),
+    }
+    clock_values: dict[str, list[Any]] = {
+        "now": ["now"],
+        "today": ["today"],
+        "now today": ["now", "today", "now"],
+        "now then ns": ["now", "2024-01-01 00:00:00.123456789"],
+        "s then now": ["2024-01-01", "now"],
+        "now and offset": ["now", "2024-01-01T00:00:00+01:00"],
+        "now nat": ["now", None, "NaT"],
+    }
+    for clock, ctx in clocks.items():
+        for name, values in clock_values.items():
+            for container in ["list", "series"]:
+                for kwargs in [
+                    {},
+                    {"utc": True},
+                    {"format": "ISO8601"},
+                    {"format": "%Y-%m-%d", "errors": "coerce"},
+                    {"format": "mixed", "utc": True},
+                    {"unit": "ms"},
+                    {"unit": "s", "utc": True},
+                ]:
+                    text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                    case.call(
+                        f"clock {clock} {name} {container} {text}",
+                        ctx,
+                        _container(container, values),
+                        kwargs,
+                    )
     return case
 
 

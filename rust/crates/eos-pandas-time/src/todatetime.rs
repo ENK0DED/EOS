@@ -732,8 +732,22 @@ fn is_null(e: &Element) -> bool {
     matches!(e, Element::None | Element::NaT) || matches!(e, Element::Float(f) if f.is_nan())
 }
 
-fn clock_string() -> PdError {
-    not_ported("the strings \"now\" and \"today\" (they read the clock)")
+/// `parse_today_now(val, &iresult, utc, creso, infer_reso)`: the value of `"now"`
+/// (`Timestamp.now(timezone.utc)` with `utc`, else `Timestamp.now()`) and of `"today"`
+/// (`Timestamp.today()`, the local wall time also with `utc`) in `creso`, microseconds
+/// where the resolution is inferred; `None` for another string. Each call reads the
+/// clock of the `eos-time` context once.
+fn parse_today_now(text: &str, utc: bool, creso: Reso, infer: bool) -> PdResult<Option<i64>> {
+    let tz = match text {
+        "now" if utc => TzArg::Zone(Zone::utc()),
+        "now" | "today" => TzArg::None,
+        _ => return Ok(None),
+    };
+    let target = if infer { Reso::Us } else { creso };
+    Ok(Some(match Timestamp::now(&tz)? {
+        Some(ts) => ts.as_unit(target.abbrev(), true)?.value(),
+        None => NAT,
+    }))
 }
 
 /// `parse_pydatetime(val, &dts, creso)` for a `datetime` or a `Timestamp`.
@@ -918,8 +932,9 @@ fn convert_element(
             Ok(v)
         }
         Element::Str(s) => {
-            if s == "now" || s == "today" {
-                return Err(clock_string());
+            if let Some(v) = parse_today_now(s, utc, current(creso), infer)? {
+                update(state, creso, Reso::Us);
+                return Ok(v);
             }
             let mut obj = crate::parse::convert_str_to_tsobject(s, None)?;
             if obj.value == NAT {
@@ -1164,8 +1179,9 @@ fn strptime_element(
         }
         return Ok(value);
     }
-    if text == "now" || text == "today" {
-        return Err(clock_string());
+    if let Some(v) = parse_today_now(&text, utc, current(creso), infer)? {
+        update(state, creso, Reso::Us);
+        return Ok(v);
     }
     if fmt == "ISO8601" {
         return Err(PdError::value(format!(
