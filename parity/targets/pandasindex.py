@@ -1775,6 +1775,19 @@ def _cache_shares() -> dict[str, list[Any]]:
     }
 
 
+def _cache_samples() -> dict[str, list[Any]]:
+    """Lists whose first tenth ``should_cache`` reads by Python's ``set``.
+
+    The ``set`` keeps two equal timestamps of unequal hashes apart, whatever its layout.
+    """
+    year_10000 = [_raw_ts(253402300800, "s"), _raw_ts(253402300800000, "ms")]
+    seconds = [_raw_ts(k, "s") for k in range(3)]
+    return {
+        # 5 distinct of 5: no cache.
+        "two equal timestamps of unequal hashes": [*year_10000, *seconds, *[None] * 46],
+    }
+
+
 def _kwargs_list(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return items
 
@@ -1882,6 +1895,12 @@ def _to_datetime_case() -> Case:
         )
     for name, values in _cache_shares().items():
         cache_calls.append((f"cache share {name}", _container("list", values), {}))
+    for name, values in _cache_samples().items():
+        for container in ("list", "array", "index", "series"):
+            for kwargs in _kwargs_list([{}, {"utc": True}]):
+                text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                label = f"cache sample {name} {container} {text}"
+                cache_calls.append((label, _container(container, values), kwargs))
     # Numeric arrays and Series, with and without unit.
     presence = [1711843200.0 + 900 * k + 450.0 for k in range(6)]
     smard = [1711843200000 + 3600000 * k for k in range(4)]

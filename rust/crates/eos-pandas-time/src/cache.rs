@@ -104,7 +104,12 @@ pub(crate) fn convert_cached(
 }
 
 /// `should_cache(arg, format=format, unit=unit)`: more than 50 values, and at most 70 %
-/// distinct ones among the first tenth (the first 500 above 5,000 values).
+/// distinct ones among the first tenth (the first 500 above 5,000 values), counted by
+/// `len(set(...))`.
+///
+/// # Errors
+///
+/// The errors of the zones' `utcoffset` in `hash()`.
 fn should_cache(elements: &[Element], opts: &Options) -> PdResult<bool> {
     if opts.unit.is_some() || opts.format.as_deref().is_some_and(format_is_iso) {
         return Ok(false);
@@ -114,15 +119,38 @@ fn should_cache(elements: &[Element], opts: &Options) -> PdResult<bool> {
         return Ok(false);
     }
     let check_count = if n <= 5000 { n / 10 } else { 500 };
-    let mut table = ObjectTable::default();
-    for e in &elements[..check_count] {
-        table.insert(e)?;
-    }
     #[allow(clippy::cast_precision_loss)]
     let limit = check_count as f64 * 0.7;
     #[allow(clippy::cast_precision_loss)]
-    let distinct = table.uniques.len() as f64;
+    let distinct = set_len(&elements[..check_count])? as f64;
     Ok(distinct <= limit)
+}
+
+/// `len(set(elements))`: Python's `set` keeps its entries' hashes and compares an element
+/// only with the entries of its hash, so two equal timestamps of unequal hashes are two
+/// entries, whatever the table's layout.
+///
+/// # Errors
+///
+/// The errors of the zones' `utcoffset` in `hash()`.
+fn set_len(elements: &[Element]) -> PdResult<usize> {
+    let mut entries: HashMap<Bucket, Vec<&Element>> = HashMap::new();
+    let mut len = 0;
+    for e in elements {
+        let held = entries.entry(bucket(e)?).or_default();
+        let mut found = false;
+        for entry in held.iter() {
+            if py_eq(entry, e)? {
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            held.push(e);
+            len += 1;
+        }
+    }
+    Ok(len)
 }
 
 // ---------------------------------------------------------------- numpy

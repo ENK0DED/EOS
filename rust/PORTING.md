@@ -4080,13 +4080,17 @@ and where the values come from) and the case of that form:
   probe of 7 forms raises it with `errors="coerce"`), a `Series` of datetimes looked up
   as objects and in the coarser unit (equal instants convert exactly).
 - Not ported (`NotImplementedError`): a format that names one directive twice
-  (`re.error` in Python: `"%H %H"`, `"%c %a"`); more than 50 values with two equal
+  (`re.error` in Python: `"%H %H"`, `"%c %a"`); a cache built over two equal
   timestamps whose hashes differ (two beyond `datetime` in two units, which hash their
   value; an aware one with `fold=1` next to the same instant in another zone, which
   hashes as `fold=0`): pandas' object hash table (khash) keeps no hashes and takes them
   for one only where the probe of the second meets the slot of the first, which depends
   on the table's size and on the other keys' hashes, those of strings on the process's
-  hash seed (test `to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported`);
+  hash seed (test `to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported`).
+  The `set` of `should_cache` keeps its entries' hashes and holds such a pair as two
+  entries, whatever its layout, so where the sample has too many distinct values the
+  values convert without the cache [`cache sample two equal timestamps of unequal hashes
+  list utc=True`];
   `dayfirst`, `yearfirst`,
   `origin`, `cache=False`, a dict or `DataFrame`, pyarrow and extension dtypes,
   `np.datetime64` elements, Python ints beyond int64.

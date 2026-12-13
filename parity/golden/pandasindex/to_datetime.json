@@ -320,20 +320,21 @@
   "s276": {"$nd": {"dtype": "<i8", "shape": [52], "zlib": "eNpjYACDBoaGH7qvedkYGEb5g4oPAJ7/UY8="}},
   "s277": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNo74Mh+6I0UGwNDx9PC+7xsDO4SUij8c+90UPihR+1R+HdmB6Hwk4tSUfivPCpQ+IXy3Sj8H1/novDrz2xA4bMtPozC7628hsIXCXiJwp+t9geFr/SX7zAyf+VlRRS+wSoTFP72BncUvl14FAr/qG4uCt+HpQGFf/nWJBR+1MalKPyH7TtQ+Blxp1H4703ugfkAkJ2cvw=="}},
   "s278": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpzcOJnAAMFRYHrvGwMDqP8QcEHAINpLX4="}},
-  "s279": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgDA+d8U6xoGAMD53xTrGgYA"}},
-  "s280": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AJbnikkm2RcVzcAIFxCmFw=="}},
-  "s281": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAAAAAAAAAgA=="}},
-  "s282": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDA+d8U6xoGAA=="}},
-  "s283": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAfI051g0GAA=="}},
-  "s284": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgAAAAAAAAAAgAAAAAAAAACA"}},
-  "s285": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgBHGBrC7BoGAM7uLMLsGgYA"}},
-  "s286": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgBHGBrC7BoGAM6mBRXrGgYA"}},
-  "s287": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WNXuNdYs2RcVzcAIFxCmFw=="}},
-  "s288": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WJV91Ekm2RcVzcAIFxCmFw=="}},
-  "s289": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAAAAAAAAAgA=="}},
-  "s290": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDAQQfC7BoGAA=="}},
-  "s291": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAfI051g0GAA=="}},
-  "s292": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgAAAAAAAAAAgAAAAAAAAACA"}}
+  "s279": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpjuCN/qfwZAwMDjIaCF8wQ+gI7AzJoGKXpQwMAyzYfFw=="}},
+  "s280": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgDA+d8U6xoGAMD53xTrGgYA"}},
+  "s281": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AJbnikkm2RcVzcAIFxCmFw=="}},
+  "s282": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAAAAAAAAAgA=="}},
+  "s283": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDA+d8U6xoGAA=="}},
+  "s284": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wPnfFOsaBgAAfI051g0GAA=="}},
+  "s285": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgAAAAAAAAAAgAAAAAAAAACA"}},
+  "s286": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgBHGBrC7BoGAM7uLMLsGgYA"}},
+  "s287": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wPnfFOsaBgBHGBrC7BoGAM6mBRXrGgYA"}},
+  "s288": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WNXuNdYs2RcVzcAIFxCmFw=="}},
+  "s289": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "WJV91Ekm2RcVzcAIFxCmFw=="}},
+  "s290": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAAAAAAAAAgA=="}},
+  "s291": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ACAhENcNBgDAQQfC7BoGAA=="}},
+  "s292": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "wEEHwuwaBgAAfI051g0GAA=="}},
+  "s293": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "wEEHwuwaBgAAAAAAAAAAgAAAAAAAAACA"}}
  },
  "calls": [
   {
@@ -317390,6 +317391,930 @@
    }
   },
   {
+   "label": "cache sample two equal timestamps of unequal hashes list ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": null,
+    "dtype": "datetime64[ms]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes list utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "list",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {
+     "utc": true
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ms, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes array ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": null,
+    "dtype": "datetime64[ms]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes array utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {
+     "utc": true
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ms, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes index ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": null,
+    "dtype": "datetime64[ms]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes index utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {
+     "utc": true
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s279"},
+    "unit": "ms",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[ms, UTC]"
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes series ",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {},
+    "warned": []
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ms]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s279"},
+     "unit": "ms",
+     "tz": null,
+     "dtype": "datetime64[ms]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
+   "label": "cache sample two equal timestamps of unequal hashes series utc=True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "object",
+     "values": [
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 253402300800000,
+       "unit": "ms",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 0,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 1,
+       "unit": "s",
+       "tz": null
+      },
+      {
+       "kind": "RawTimestamp",
+       "value": 2,
+       "unit": "s",
+       "tz": null
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "kwargs": {
+     "utc": true
+    },
+    "warned": []
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[ms, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s279"},
+     "unit": "ms",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[ms, UTC]"
+    }
+   },
+   "after": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin",
+     "step": 1234567,
+     "reads": 0
+    }
+   }
+  },
+  {
    "label": "clock frozen now list ",
    "args": {
     "ctx": {
@@ -318226,7 +319151,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -318251,7 +319176,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -318281,7 +319206,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -318307,7 +319232,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -318333,7 +319258,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -318363,7 +319288,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -318389,7 +319314,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s279"},
+    "values": {"$shared": "s280"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -318420,7 +319345,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -318449,7 +319374,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -318483,7 +319408,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -318513,7 +319438,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -318543,7 +319468,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -318577,7 +319502,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -318607,7 +319532,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s279"},
+     "values": {"$shared": "s280"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -318636,7 +319561,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -318661,7 +319586,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -318691,7 +319616,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -318717,7 +319642,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s281"},
+    "values": {"$shared": "s282"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -318743,7 +319668,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -318773,7 +319698,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -318799,7 +319724,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s280"},
+    "values": {"$shared": "s281"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -318830,7 +319755,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -318859,7 +319784,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -318893,7 +319818,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -318923,7 +319848,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s281"},
+     "values": {"$shared": "s282"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -318953,7 +319878,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -318987,7 +319912,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -319017,7 +319942,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s280"},
+     "values": {"$shared": "s281"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -319046,7 +319971,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319071,7 +319996,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319101,7 +320026,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319127,7 +320052,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319153,7 +320078,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319183,7 +320108,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319209,7 +320134,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319240,7 +320165,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -319269,7 +320194,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319303,7 +320228,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -319333,7 +320258,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -319363,7 +320288,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319397,7 +320322,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -319427,7 +320352,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319456,7 +320381,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319486,7 +320411,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319516,7 +320441,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319547,7 +320472,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s281"},
+    "values": {"$shared": "s282"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319573,7 +320498,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319603,7 +320528,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319634,7 +320559,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319665,7 +320590,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319699,7 +320624,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319733,7 +320658,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319768,7 +320693,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s281"},
+     "values": {"$shared": "s282"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -319798,7 +320723,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319832,7 +320757,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319867,7 +320792,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -319896,7 +320821,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319921,7 +320846,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -319951,7 +320876,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -319977,7 +320902,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -320003,7 +320928,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -320033,7 +320958,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -320059,7 +320984,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -320090,7 +321015,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -320119,7 +321044,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -320153,7 +321078,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -320183,7 +321108,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -320213,7 +321138,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -320247,7 +321172,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -320277,7 +321202,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -321436,7 +322361,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s285"},
+    "values": {"$shared": "s286"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -321472,7 +322397,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s286"},
+    "values": {"$shared": "s287"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -321513,7 +322438,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s285"},
+    "values": {"$shared": "s286"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -321550,7 +322475,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s285"},
+    "values": {"$shared": "s286"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -321587,7 +322512,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s286"},
+    "values": {"$shared": "s287"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -321628,7 +322553,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s285"},
+    "values": {"$shared": "s286"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -321665,7 +322590,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s286"},
+    "values": {"$shared": "s287"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -321707,7 +322632,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s285"},
+     "values": {"$shared": "s286"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -321747,7 +322672,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s286"},
+     "values": {"$shared": "s287"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -321792,7 +322717,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s285"},
+     "values": {"$shared": "s286"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -321833,7 +322758,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s285"},
+     "values": {"$shared": "s286"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -321874,7 +322799,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s286"},
+     "values": {"$shared": "s287"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -321919,7 +322844,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s285"},
+     "values": {"$shared": "s286"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -321960,7 +322885,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s286"},
+     "values": {"$shared": "s287"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -322000,7 +322925,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s287"},
+    "values": {"$shared": "s288"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -322036,7 +322961,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s288"},
+    "values": {"$shared": "s289"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -322077,7 +323002,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s287"},
+    "values": {"$shared": "s288"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -322114,7 +323039,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s289"},
+    "values": {"$shared": "s290"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -322151,7 +323076,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s288"},
+    "values": {"$shared": "s289"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -322192,7 +323117,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s287"},
+    "values": {"$shared": "s288"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -322229,7 +323154,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s288"},
+    "values": {"$shared": "s289"},
     "unit": "ns",
     "tz": {
      "type": "timezone",
@@ -322271,7 +323196,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s287"},
+     "values": {"$shared": "s288"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -322311,7 +323236,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s288"},
+     "values": {"$shared": "s289"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -322356,7 +323281,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s287"},
+     "values": {"$shared": "s288"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -322397,7 +323322,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s289"},
+     "values": {"$shared": "s290"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -322438,7 +323363,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s288"},
+     "values": {"$shared": "s289"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -322483,7 +323408,7 @@
     "dtype": "datetime64[ns]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s287"},
+     "values": {"$shared": "s288"},
      "unit": "ns",
      "tz": null,
      "dtype": "datetime64[ns]"
@@ -322524,7 +323449,7 @@
     "dtype": "datetime64[ns, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s288"},
+     "values": {"$shared": "s289"},
      "unit": "ns",
      "tz": {
       "type": "timezone",
@@ -322564,7 +323489,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s290"},
+    "values": {"$shared": "s291"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -322600,7 +323525,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -322641,7 +323566,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s290"},
+    "values": {"$shared": "s291"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -322678,7 +323603,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s290"},
+    "values": {"$shared": "s291"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -322715,7 +323640,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -322756,7 +323681,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s290"},
+    "values": {"$shared": "s291"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -322793,7 +323718,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s282"},
+    "values": {"$shared": "s283"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -322835,7 +323760,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s290"},
+     "values": {"$shared": "s291"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -322875,7 +323800,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -322920,7 +323845,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s290"},
+     "values": {"$shared": "s291"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -322961,7 +323886,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s290"},
+     "values": {"$shared": "s291"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -323002,7 +323927,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323047,7 +323972,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s290"},
+     "values": {"$shared": "s291"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -323088,7 +324013,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s282"},
+     "values": {"$shared": "s283"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323128,7 +324053,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s291"},
+    "values": {"$shared": "s292"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323169,7 +324094,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323210,7 +324135,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s291"},
+    "values": {"$shared": "s292"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323252,7 +324177,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s289"},
+    "values": {"$shared": "s290"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -323289,7 +324214,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323330,7 +324255,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s291"},
+    "values": {"$shared": "s292"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323372,7 +324297,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s283"},
+    "values": {"$shared": "s284"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323414,7 +324339,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s291"},
+     "values": {"$shared": "s292"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323459,7 +324384,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323504,7 +324429,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s291"},
+     "values": {"$shared": "s292"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323550,7 +324475,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s289"},
+     "values": {"$shared": "s290"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -323591,7 +324516,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323636,7 +324561,7 @@
     "dtype": "datetime64[us, UTC+01:00]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s291"},
+     "values": {"$shared": "s292"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323682,7 +324607,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s283"},
+     "values": {"$shared": "s284"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -323722,7 +324647,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s292"},
+    "values": {"$shared": "s293"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -323758,7 +324683,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323799,7 +324724,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s292"},
+    "values": {"$shared": "s293"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -323836,7 +324761,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s292"},
+    "values": {"$shared": "s293"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -323873,7 +324798,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323914,7 +324839,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s292"},
+    "values": {"$shared": "s293"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -323951,7 +324876,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s284"},
+    "values": {"$shared": "s285"},
     "unit": "us",
     "tz": {
      "type": "timezone",
@@ -323993,7 +324918,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s292"},
+     "values": {"$shared": "s293"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -324033,7 +324958,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -324078,7 +325003,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s292"},
+     "values": {"$shared": "s293"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -324119,7 +325044,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s292"},
+     "values": {"$shared": "s293"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -324160,7 +325085,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
@@ -324205,7 +325130,7 @@
     "dtype": "datetime64[us]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s292"},
+     "values": {"$shared": "s293"},
      "unit": "us",
      "tz": null,
      "dtype": "datetime64[us]"
@@ -324246,7 +325171,7 @@
     "dtype": "datetime64[us, UTC]",
     "values": {
      "kind": "DatetimeIndex",
-     "values": {"$shared": "s284"},
+     "values": {"$shared": "s285"},
      "unit": "us",
      "tz": {
       "type": "timezone",
