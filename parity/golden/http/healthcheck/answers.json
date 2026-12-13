@@ -1,0 +1,778 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/healthcheck/answers",
+ "function": "parity.targets.healthcheck:answers",
+ "description": "The answer as http.client reads it and the redirects urllib's opener follows: 100 Continue skipped, the reason as Latin-1, the forms of the status line, 301/302/303/307/308 with Location or URI, relative and absolute targets, the limits of 4 visits of one URL and 10 redirects, the body of a redirect read.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s1": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL3gNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+  "s2": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2EwDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s3": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2ExDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s4": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2EyDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s5": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2EzDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s6": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E0DQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s7": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E1DQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s8": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E2DQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s9": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E3DQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s10": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E4DQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+  "s11": {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E5DQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+ },
+ "calls": [
+  {
+   "label": "continue then ok",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAwIENvbnRpbnVlDQoNCkhUVFAvMS4xIDIwMCBPSw0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "two continues with a header then ok",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAwIENvbnRpbnVlDQpYOiB5DQoNCkhUVFAvMS4xIDEwMCBDb250aW51ZQ0KDQpIVFRQLzEuMSAyMDAgT0sNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "continue then unavailable",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAwIENvbnRpbnVlDQoNCkhUVFAvMS4xIDUwMyBCdXN5DQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 503: Busy\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "continue then close",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAwIENvbnRpbnVlDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: Remote end closed connection without response\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "early hints then ok",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAzIEVhcmx5IEhpbnRzDQoNCkhUVFAvMS4xIDIwMCBPSw0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 103: Early Hints\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "latin-1 reason",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgNTAzIENhZukNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 503: Caf\u00e9\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "utf-8 reason",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgNTAzIENhZsOpDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 503: Caf\u00c3\u00a9\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "no reason",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgNTAzDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 503: \n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "reason with spaces",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgNTAwIFZlcnkgIEJhZCAgDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 500: Very  Bad\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "http 1.0",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjAgMjAwIE9LDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "line feeds only",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMjAwIE9LCkNvbnRlbnQtTGVuZ3RoOiAwCgo="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "tabs in the status line",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEJMjAwCU9LDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "status with sign",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgKzIwMCBPSw0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "status with underscore",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMl8wMCBPSw0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "status alone",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMjAwDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "closed in the headers",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpYOiB5DQo="}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "ok with a short body",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMTANCg0KYWJj"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "closed at once",
+   "args": {
+    "script": [
+     {"$bytes": ""}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: Remote end closed connection without response\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "version 2",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8yIDIwMCBPSw0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "uncaught": "UnknownProtocol",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "not http",
+   "args": {
+    "script": [
+     {"$bytes": "Z2FyYmFnZQ0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "uncaught": "BadStatusLine",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "status 99",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMDk5IFgNCg0K"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "uncaught": "BadStatusLine",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "status 1000",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMTAwMCBYDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "uncaught": "BadStatusLine",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to a relative path",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29rDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "301",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAxIE1vdmVkIFBlcm1hbmVudGx5DQpMb2NhdGlvbjogL29rDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "303",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAzIFNlZSBPdGhlcg0KTG9jYXRpb246IC9vaw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "307",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzA3IFRlbXBvcmFyeSBSZWRpcmVjdA0KTG9jYXRpb246IC9vaw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "308",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzA4IFBlcm1hbmVudCBSZWRpcmVjdA0KTG9jYXRpb246IC9vaw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "300 not followed",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAwIE11bHRpcGxlIENob2ljZXMNCkxvY2F0aW9uOiAvb2sNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 300: Multiple Choices\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "305 not followed",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzA1IFVzZSBQcm94eQ0KTG9jYXRpb246IC9vaw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 305: Use Proxy\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 without location",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 302: Found\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 with uri",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpVUkk6IC9vaw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 lower case location",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpsb2NhdGlvbjogL29rDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 two locations",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29uZQ0KTG9jYXRpb246IC90d28NCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /one HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 absolute",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogaHR0cDovLzEyNy4wLjAuMTp7cG9ydH0vYWJzDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /abs HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 host without path",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogaHR0cDovLzEyNy4wLjAuMTp7cG9ydH0NCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET / HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 relative to the folder",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogb2sNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 dot segments",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogLi4vYS8uL2IvLi4vYw0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a/c HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 space and latin-1",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2EgYi/pDQpDb250ZW50LUxlbmd0aDogMA0KDQo="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a%20b/%E9 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 query and fragment",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2E/eD0xI2YNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a?x=1 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 query only",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogP3g9MQ0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/health?x=1 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to a file url",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogZmlsZTovLy9ldGMvcGFzc3dkDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 302: Found - Redirection to url 'file:///etc/passwd' is not allowed\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to a mail url",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogbWFpbHRvOnNvbWVvbmUNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 302: Found - Redirection to url 'mailto:someone' is not allowed\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to not found",
+   "args": {
+    "script": [
+     {"$shared": "s1"},
+     {"$bytes": "SFRUUC8xLjEgNDA0IE5vdCBGb3VuZA0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 404: Not Found\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /x HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to no content",
+   "args": {
+    "script": [
+     {"$shared": "s1"},
+     {"$bytes": "SFRUUC8xLjEgMjA0IE5vIENvbnRlbnQNCkNvbnRlbnQtTGVuZ3RoOiAwDQoNCg=="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /x HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to nothing listening",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogaHR0cDovLzEyNy4wLjAuMTp7ZnJlZX0vDQpDb250ZW50LUxlbmd0aDogMA0KDQo="}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: <urlopen error [Errno 111] Connection refused>\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 to itself",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL3YxL2hlYWx0aA0KQ29udGVudC1MZW5ndGg6IDANCg0K"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 302: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 chain of ten",
+   "args": {
+    "script": [
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"},
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a0 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a1 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a2 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a3 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a4 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a5 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a6 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a7 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a8 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a9 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 chain of eleven",
+   "args": {
+    "script": [
+     {"$shared": "s2"},
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"},
+     {"$shared": "s6"},
+     {"$shared": "s7"},
+     {"$shared": "s8"},
+     {"$shared": "s9"},
+     {"$shared": "s10"},
+     {"$shared": "s11"},
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL2ExMA0KQ29udGVudC1MZW5ndGg6IDANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "stderr": "EOS healthcheck failed: HTTP Error 302: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound\n",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a0 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a1 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a2 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a3 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a4 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a5 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a6 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a7 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a8 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /a9 HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 with a body",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29rDQpDb250ZW50LUxlbmd0aDogNQ0KDQptb3ZlZA=="},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 with a chunked body",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29rDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQozDQphYmMNCjANCg0K"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 with a body until close",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29rDQoNCm1vdmVk"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 0,
+    "stderr": "",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n", "GET /ok HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  },
+  {
+   "label": "302 with a short body",
+   "args": {
+    "script": [
+     {"$bytes": "SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogL29rDQpDb250ZW50LUxlbmd0aDogMTANCg0KYWJj"},
+     {"$shared": "s0"}
+    ]
+   },
+   "result": {
+    "status": 1,
+    "uncaught": "IncompleteRead",
+    "requests": ["GET /v1/health HTTP/1.1\r\nAccept-Encoding: identity\r\nHost: 127.0.0.1:{port}\r\nUser-Agent: Python-urllib/3.13\r\nConnection: close\r\n\r\n"]
+   }
+  }
+ ]
+}

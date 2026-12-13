@@ -11579,13 +11579,17 @@ positionals). Proof: the golden case `http/cli/cli_parse_args`
 
 `eos_http::healthcheck::{main, publish_port}`. Proof: the golden cases
 `http/healthcheck/main` (17 calls, a small HTTP server of the recorder answering with
-the recorded status) and `http/healthcheck/publish_port` (3 calls), replayed by
+the recorded status), `http/healthcheck/answers` (a server of the recorder writing
+scripted bytes; the requests it receives are recorded too) and
+`http/healthcheck/publish_port` (3 calls), replayed by
 `tests/healthcheck.rs`; every call matches.
 
 | Rule | Proof |
 |---|---|
 | The probe reads `EOS_HEALTHCHECK_PORT_FILE` (`KeyError: 'EOS_HEALTHCHECK_PORT_FILE'`), the file as UTF-8 (`[Errno 2] No such file or directory: '<path>'`, `[Errno 21] Is a directory`, the `UnicodeDecodeError` text), `int()` of its text (`invalid literal for int() with base 10: <repr cut to 200 characters>`, the digit limit), a port in 1–65535 (`Invalid server port: <n>`). | `main`: `variable unset`, `no port file`, `port file is a folder`, `not utf-8`, `not a number`, `long text`, `empty file`, `port *`, `too many digits` |
 | It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout: 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
+| The answer is read as `http.client` reads it: `100 Continue` answers (with their headers) skipped, the status line split at white space, the status by `int()` in 100–999, the version `HTTP/1.0` or `HTTP/1.x`, the reason as Latin-1 without the blanks around it, then the headers. The status line of the final answer decides (`103` is an `HTTP Error`). | `answers`: `continue *`, `two continues *`, `early hints then ok`, `* reason*`, `http 1.0`, `line feeds only`, `tabs *`, `status *`, `closed *` |
+| Redirects as urllib's opener follows them: 301, 302, 303, 307, 308 with `Location` (else `URI`, the first of each); a scheme other than `http`, `https`, `ftp` or none is `HTTP Error <code>: <reason> - Redirection to url '<url>' is not allowed`; a host without path gets `/`; the target quoted (Latin-1, punctuation safe) and joined to the last URL (`urljoin`), the fragment not asked for; the body of the redirect read (by length, chunked or to the close; short is `IncompleteRead`); a fifth visit of one URL or an eleventh redirect is `HTTP Error <code>: The HTTP server returned a redirect error that would lead to an infinite loop.` with the reason; other 3xx, and 30x without a target, are `HTTP Error`. | `answers`: `30*`, `302 *` |
 | `publish_port` writes nothing without the variable; else it makes the folders, writes `str(port)` to a new temporary file in the folder of the file and moves it over the file; no temporary file is left. | `publish_port` |
 
 ### Rules of the lifespan (`lifespan(app)` of `server/eos.py`)
@@ -11697,10 +11701,12 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
   is that of 80 columns, as in a container or a pipe. `textwrap` is ported for ASCII:
   the texts it wraps are the constant helps and description. Translating the parsed
   arguments into settings (`lazy_config_cli_settings`) is `config.py`, not this crate.
-- The health check: redirects are not followed (urllib follows 301, 302, 303, 307 and
-  308 with a `Location`; `/v1/health` of EOS answers 200), they are reported as
-  `HTTP Error`; a status line that is no HTTP (`BadStatusLine`, a traceback and status 1
-  in the reference) is reported as `BadStatusLine: '<line>'`, status 1; the read
+- The health check: a non-HTTP status line gives a diagnostic text that differs, the
+  exit code is equal (the exceptions `main` does not catch, `BadStatusLine`,
+  `UnknownProtocol`, `IncompleteRead`, `LineTooLong`, more than 100 headers: a traceback
+  and status 1 in the reference, `EOS healthcheck failed: http.client.<class>: <text>`
+  and status 1 in the port). A redirect to `https` or `ftp` is not followed (no TLS or
+  FTP client): status 1 with a text of the port. The read
   timeout (`timed out`) and connect timeout (`<urlopen error timed out>`) are not
   recorded (3 s each). The temporary file of `publish_port` is named `tmp` and 8
   characters as `tempfile` names it, from another random source.

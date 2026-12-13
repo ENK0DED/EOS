@@ -85,6 +85,99 @@ def main(content: Optional[bytes], status: Optional[int], variable: str) -> dict
     return {"status": code, "stderr": text}
 
 
+def _scripted(answers: list[bytes]) -> tuple[socket.socket, int, list[bytes]]:
+    """A server answering its n-th connection with ``answers[n]`` (the last one again).
+
+    It reads each request head, writes the answer (``{port}`` replaced by its port) and
+    closes the connection.
+    """
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(16)
+    port: int = listener.getsockname()[1]
+    seen: list[bytes] = []
+
+    def run() -> None:
+        count = 0
+        while True:
+            try:
+                connection, _ = listener.accept()
+            except OSError:
+                return
+            with connection:
+                head = b""
+                while b"\r\n\r\n" not in head:
+                    chunk = connection.recv(4096)
+                    if not chunk:
+                        break
+                    head += chunk
+                seen.append(head.replace(str(port).encode("ascii"), b"{port}"))
+                answer = answers[min(count, len(answers) - 1)]
+                count += 1
+                connection.sendall(answer.replace(b"{port}", str(port).encode("ascii")))
+
+    threading.Thread(target=run, daemon=True).start()
+    return listener, port, seen
+
+
+def answers(script: list[bytes]) -> dict[str, Any]:
+    """Run the probe against a server that answers with the bytes of ``script``.
+
+    ``{free}`` in an answer is a port nothing listens on.
+
+    Args:
+        script: The answer to each connection in turn (the last one repeated).
+
+    Returns:
+        ``status`` and ``stderr``, or ``status`` 1 and ``uncaught`` (the class of an
+        exception ``main`` does not catch: Python ends with its traceback), and
+        ``requests``, the heads the server received (``{port}`` for its port).
+    """
+    free = str(_free_port()).encode("ascii")
+    listener, port, seen = _scripted([answer.replace(b"{free}", free) for answer in script])
+    saved = os.environ.get(containerhealthcheck.PORT_FILE_ENV)
+    stderr = io.StringIO()
+    result: dict[str, Any]
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "port"
+            path.write_text(str(port), encoding="utf-8")
+            os.environ[containerhealthcheck.PORT_FILE_ENV] = str(path)
+            try:
+                with contextlib.redirect_stderr(stderr):
+                    code = containerhealthcheck.main()
+                result = {"status": code, "stderr": stderr.getvalue()}
+            except Exception as error:  # noqa: BLE001 - recorded, Python's traceback
+                result = {"status": 1, "uncaught": type(error).__name__}
+    finally:
+        listener.close()
+        if saved is None:
+            os.environ.pop(containerhealthcheck.PORT_FILE_ENV, None)
+        else:
+            os.environ[containerhealthcheck.PORT_FILE_ENV] = saved
+    result["requests"] = [head.decode("latin-1") for head in seen]
+    return result
+
+
+def _answer(status: bytes, headers: bytes = b"", body: bytes = b"") -> bytes:
+    """An HTTP/1.1 answer with ``Content-Length`` of ``body``."""
+    length = str(len(body)).encode("ascii")
+    return (
+        b"HTTP/1.1 "
+        + status
+        + b"\r\n"
+        + headers
+        + b"Content-Length: "
+        + length
+        + b"\r\n\r\n"
+        + body
+    )
+
+
+def _redirect(status: bytes, location: bytes) -> bytes:
+    return _answer(status, b"Location: " + location + b"\r\n")
+
+
 def publish_port(port: int, name: Optional[str]) -> dict[str, Any]:
     """Publish ``port`` to ``name`` below a new folder.
 
@@ -142,6 +235,86 @@ def record() -> list[Case]:
     probe.call("negative port", b"-1", None, "file")
     probe.call("not utf-8", b"\xff80", None, "file")
     probe.call("too many digits", b"1" * 4301, None, "file")
+    scripted = Case(
+        "http/healthcheck/answers",
+        answers,
+        "The answer as http.client reads it and the redirects urllib's opener follows: "
+        "100 Continue skipped, the reason as Latin-1, the forms of the status line, "
+        "301/302/303/307/308 with Location or URI, relative and absolute targets, the "
+        "limits of 4 visits of one URL and 10 redirects, the body of a redirect read.",
+    )
+    ok = _answer(b"200 OK")
+    for name, script in [
+        ("continue then ok", [b"HTTP/1.1 100 Continue\r\n\r\n" + ok]),
+        (
+            "two continues with a header then ok",
+            [b"HTTP/1.1 100 Continue\r\nX: y\r\n\r\nHTTP/1.1 100 Continue\r\n\r\n" + ok],
+        ),
+        ("continue then unavailable", [b"HTTP/1.1 100 Continue\r\n\r\n" + _answer(b"503 Busy")]),
+        ("continue then close", [b"HTTP/1.1 100 Continue\r\n\r\n"]),
+        ("early hints then ok", [b"HTTP/1.1 103 Early Hints\r\n\r\n" + ok]),
+        ("latin-1 reason", [_answer("503 Café".encode("latin-1"))]),
+        ("utf-8 reason", [_answer("503 Café".encode("utf-8"))]),
+        ("no reason", [b"HTTP/1.1 503\r\nContent-Length: 0\r\n\r\n"]),
+        ("reason with spaces", [_answer(b"500 Very  Bad  ")]),
+        ("http 1.0", [b"HTTP/1.0 200 OK\r\n\r\n"]),
+        ("line feeds only", [b"HTTP/1.1 200 OK\nContent-Length: 0\n\n"]),
+        ("tabs in the status line", [b"HTTP/1.1\t200\tOK\r\n\r\n"]),
+        ("status with sign", [b"HTTP/1.1 +200 OK\r\n\r\n"]),
+        ("status with underscore", [b"HTTP/1.1 2_00 OK\r\n\r\n"]),
+        ("status alone", [b"HTTP/1.1 200\r\n\r\n"]),
+        ("closed in the headers", [b"HTTP/1.1 200 OK\r\nX: y\r\n"]),
+        ("ok with a short body", [b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc"]),
+        ("closed at once", [b""]),
+        ("version 2", [b"HTTP/2 200 OK\r\n\r\n"]),
+        ("not http", [b"garbage\r\n\r\n"]),
+        ("status 99", [b"HTTP/1.1 099 X\r\n\r\n"]),
+        ("status 1000", [b"HTTP/1.1 1000 X\r\n\r\n"]),
+        ("302 to a relative path", [_redirect(b"302 Found", b"/ok"), ok]),
+        ("301", [_redirect(b"301 Moved Permanently", b"/ok"), ok]),
+        ("303", [_redirect(b"303 See Other", b"/ok"), ok]),
+        ("307", [_redirect(b"307 Temporary Redirect", b"/ok"), ok]),
+        ("308", [_redirect(b"308 Permanent Redirect", b"/ok"), ok]),
+        ("300 not followed", [_redirect(b"300 Multiple Choices", b"/ok"), ok]),
+        ("305 not followed", [_redirect(b"305 Use Proxy", b"/ok"), ok]),
+        ("302 without location", [_answer(b"302 Found")]),
+        ("302 with uri", [_answer(b"302 Found", b"URI: /ok\r\n"), ok]),
+        ("302 lower case location", [_answer(b"302 Found", b"location: /ok\r\n"), ok]),
+        ("302 two locations", [_answer(b"302 Found", b"Location: /one\r\nLocation: /two\r\n"), ok]),
+        ("302 absolute", [_redirect(b"302 Found", b"http://127.0.0.1:{port}/abs"), ok]),
+        ("302 host without path", [_redirect(b"302 Found", b"http://127.0.0.1:{port}"), ok]),
+        ("302 relative to the folder", [_redirect(b"302 Found", b"ok"), ok]),
+        ("302 dot segments", [_redirect(b"302 Found", b"../a/./b/../c"), ok]),
+        ("302 space and latin-1", [_redirect(b"302 Found", "/a b/é".encode("latin-1")), ok]),
+        ("302 query and fragment", [_redirect(b"302 Found", b"/a?x=1#f"), ok]),
+        ("302 query only", [_redirect(b"302 Found", b"?x=1"), ok]),
+        ("302 to a file url", [_redirect(b"302 Found", b"file:///etc/passwd")]),
+        ("302 to a mail url", [_redirect(b"302 Found", b"mailto:someone")]),
+        ("302 to not found", [_redirect(b"302 Found", b"/x"), _answer(b"404 Not Found")]),
+        ("302 to no content", [_redirect(b"302 Found", b"/x"), _answer(b"204 No Content")]),
+        ("302 to nothing listening", [_redirect(b"302 Found", b"http://127.0.0.1:{free}/")]),
+        ("302 to itself", [_redirect(b"302 Found", b"/v1/health")]),
+        ("302 chain of ten", [_redirect(b"302 Found", b"/a%d" % i) for i in range(10)] + [ok]),
+        ("302 chain of eleven", [_redirect(b"302 Found", b"/a%d" % i) for i in range(11)] + [ok]),
+        ("302 with a body", [_answer(b"302 Found", b"Location: /ok\r\n", b"moved"), ok]),
+        (
+            "302 with a chunked body",
+            [
+                b"HTTP/1.1 302 Found\r\nLocation: /ok\r\nTransfer-Encoding: chunked\r\n\r\n"
+                b"3\r\nabc\r\n0\r\n\r\n",
+                ok,
+            ],
+        ),
+        (
+            "302 with a body until close",
+            [b"HTTP/1.1 302 Found\r\nLocation: /ok\r\n\r\nmoved", ok],
+        ),
+        (
+            "302 with a short body",
+            [b"HTTP/1.1 302 Found\r\nLocation: /ok\r\nContent-Length: 10\r\n\r\nabc", ok],
+        ),
+    ]:
+        scripted.call(name, list(script))
     publish = Case(
         "http/healthcheck/publish_port",
         publish_port,
@@ -151,4 +324,4 @@ def record() -> list[Case]:
     publish.call("unset", 8503, None)
     publish.call("in the folder", 8503, "port")
     publish.call("nested folders", 8504, "a/b/port")
-    return [probe, publish]
+    return [probe, scripted, publish]

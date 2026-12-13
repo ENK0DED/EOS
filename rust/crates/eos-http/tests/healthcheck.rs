@@ -5,6 +5,8 @@
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use eos_http::healthcheck::{main, publish_port};
 use eos_http::status;
@@ -103,6 +105,141 @@ fn probe() -> Result<(), Error> {
                 Golden::Str(outcome.stderr.replace(&*dir.to_string_lossy(), "@DIR@")),
             ),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// A server on 127.0.0.1 answering its n-th connection with `answers[n]` (the last one
+/// again) as `_scripted` of the recorder does; the request heads it received.
+struct Scripted {
+    port: u16,
+    stop: Arc<AtomicBool>,
+    seen: Arc<Mutex<Vec<String>>>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Scripted {
+    fn start(answers: Vec<Vec<u8>>) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
+        let port = listener
+            .local_addr()
+            .unwrap_or_else(|error| panic!("{error}"))
+            .port();
+        let free = free_port().to_string();
+        let stop = Arc::new(AtomicBool::new(false));
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let (stopped, noted) = (Arc::clone(&stop), Arc::clone(&seen));
+        let thread = std::thread::spawn(move || {
+            let mut count = 0;
+            for stream in listener.incoming() {
+                if stopped.load(Ordering::SeqCst) {
+                    return;
+                }
+                let Ok(mut stream) = stream else { continue };
+                let mut head = Vec::new();
+                let mut chunk = [0u8; 4096];
+                while !head.windows(4).any(|window| window == b"\r\n\r\n") {
+                    match stream.read(&mut chunk) {
+                        Ok(0) | Err(_) => break,
+                        Ok(read) => head.extend_from_slice(&chunk[..read]),
+                    }
+                }
+                let text: String = head.iter().map(|&byte| char::from(byte)).collect();
+                noted
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(text.replace(&port.to_string(), "{port}"));
+                let answer = &answers[count.min(answers.len() - 1)];
+                count += 1;
+                let filled = replace(
+                    &replace(answer, b"{port}", port.to_string().as_bytes()),
+                    b"{free}",
+                    free.as_bytes(),
+                );
+                let _ = stream.write_all(&filled);
+            }
+        });
+        Self {
+            port,
+            stop,
+            seen,
+            thread: Some(thread),
+        }
+    }
+
+    fn finish(mut self) -> Vec<String> {
+        self.stop.store(true, Ordering::SeqCst);
+        let _ = std::net::TcpStream::connect(("127.0.0.1", self.port));
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+        self.seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// `bytes.replace(old, new)`.
+fn replace(data: &[u8], old: &[u8], new: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len());
+    let mut at = 0;
+    while at < data.len() {
+        if data[at..].starts_with(old) {
+            out.extend_from_slice(new);
+            at += old.len();
+        } else {
+            out.push(data[at]);
+            at += 1;
+        }
+    }
+    out
+}
+
+#[test]
+fn scripted_answers() -> Result<(), Error> {
+    let mut report = Report::new();
+    for (number, call) in Case::load("http/healthcheck/answers")?
+        .calls
+        .iter()
+        .enumerate()
+    {
+        let Golden::List(script) = call.arg("script")? else {
+            panic!("no script");
+        };
+        let answers: Vec<Vec<u8>> = script
+            .iter()
+            .map(|answer| match answer {
+                Golden::Bytes(bytes) => bytes.clone(),
+                other => panic!("not bytes: {}", other.describe()),
+            })
+            .collect();
+        let server = Scripted::start(answers);
+        let dir = folder(&format!("answers-{number}"));
+        let path = dir.join("port");
+        std::fs::write(&path, server.port.to_string()).unwrap_or_else(|error| panic!("{error}"));
+        let outcome = main(Some(&path.to_string_lossy()));
+        let requests = server.finish();
+        let _ = std::fs::remove_dir_all(&dir);
+        let requests = Golden::List(requests.into_iter().map(Golden::Str).collect());
+        let uncaught = outcome
+            .stderr
+            .strip_prefix("EOS healthcheck failed: http.client.")
+            .and_then(|rest| rest.split(':').next());
+        let result = match uncaught {
+            Some(class) => Golden::map([
+                ("status", Golden::Int(i64::from(outcome.status))),
+                ("uncaught", Golden::Str(class.to_owned())),
+                ("requests", requests),
+            ]),
+            None => Golden::map([
+                ("status", Golden::Int(i64::from(outcome.status))),
+                ("stderr", Golden::Str(outcome.stderr)),
+                ("requests", requests),
+            ]),
+        };
+        report.add(call.compare_result(result));
     }
     report.finish();
     Ok(())
