@@ -860,11 +860,17 @@ struct Entry {
     annotation: Option<Type>,
 }
 
-/// `retry_with_lax_check` of a union choice: true for a model, and a union holding one.
+/// `retry_with_lax_check` of a union choice: true for a model, an int, a tuple and an
+/// enum of ints (its value serializer is the int one), and for a list, an `Optional` and a
+/// union holding one; false for the rest (a float, a str, a dict, a set, a literal).
 fn retries_lax(annotation: &Type) -> bool {
     match annotation {
-        Type::Model(_) => true,
-        Type::Annotated(inner, _) | Type::Bare(inner) => retries_lax(inner),
+        Type::Model(_) | Type::Int | Type::Tuple(_) | Type::TupleOf(_) => true,
+        Type::Enum(class) => class.kind.is_int(),
+        Type::List(inner)
+        | Type::Optional(inner)
+        | Type::Annotated(inner, _)
+        | Type::Bare(inner) => retries_lax(inner),
         Type::Union(choices) => choices.iter().any(retries_lax),
         Type::TypeVar(variable) => variable.constraints.iter().any(retries_lax),
         _ => false,
@@ -872,8 +878,9 @@ fn retries_lax(annotation: &Type) -> bool {
 }
 
 /// Whether the serializer of `annotation` takes `value` in a dump of `mode` with the check
-/// of a union choice on (`SerCheck::Strict`, or `SerCheck::Lax` with `lax`, which lets an
-/// exact `int` pass for a `float`: `IsType::Subclass`).
+/// of a union choice on (`SerCheck::Strict`, or `SerCheck::Lax` with `lax`, which lets
+/// `IsType::Subclass` pass: a bool or a member of an int enum for an `int`, these and an
+/// exact `int` for a `float`).
 ///
 /// A serializer function is called: it takes the value unless it raises (the exception is
 /// a failed choice, `UnionChoices::serialize`). The dump calls it again for the choice it
@@ -906,7 +913,10 @@ fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> boo
         | (Type::Float, Value::Float(_))
         | (Type::Str, Value::Str(_))
         | (Type::Bytes, Value::Bytes(_)) => true,
-        (Type::Float, Value::Int(_)) => lax,
+        // `IsType::Subclass`, which only `SerCheck::Lax` takes: a bool and a member of an
+        // int enum for an int; an exact int, a bool and such a member for a float.
+        (Type::Int | Type::Float, Value::Bool(_)) | (Type::Float, Value::Int(_)) => lax,
+        (Type::Int | Type::Float, Value::Enum(member)) if member.class.kind.is_int() => lax,
         (Type::List(inner), Value::List(items))
         | (Type::TupleOf(inner), Value::Tuple(items))
         | (Type::Set(inner), Value::Set(items))
@@ -932,7 +942,7 @@ fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> boo
 
 /// The choice of a union that serializes `value` in a dump of `mode`: the first that takes
 /// it exactly (`SerCheck::Strict`), else, only where a choice asks for it
-/// (`retry_with_lax_check`: a model, or a union holding one), the first that takes it at
+/// (`retry_with_lax_check`, see [`retries_lax`]), the first that takes it at
 /// all (`SerCheck::Lax`); `None` where no choice takes it, and the value dumps by
 /// inference (see [`serializes`]).
 fn union_choice<'t>(value: &Value, choices: &'t [Type], mode: SerMode) -> Option<&'t Type> {
@@ -968,7 +978,7 @@ enum FloatMode {
 /// unvalidated default `18` of a `float` field dumps as `18.0`. A union serializes with its
 /// first choice that takes the value exactly (`SerCheck::Strict`), else with its first choice
 /// that takes it at all (`SerCheck::Lax`, where an int passes for a float) if one of its
-/// choices is a model; otherwise the value keeps its inferred form.
+/// choices asks for it ([`retries_lax`]); otherwise the value keeps its inferred form.
 ///
 /// # Errors
 ///
@@ -1009,6 +1019,11 @@ fn typed_floats(
         (Type::Int, Value::Bool(b)) => Value::Int(Int::Small(i64::from(*b))),
         // The float serializer takes a bool as a float in both JSON modes.
         (Type::Float, Value::Bool(b)) => Value::Float(if *b { 1.0 } else { 0.0 }),
+        // A member of an int enum is an int subclass: the int and float serializers write
+        // its value (`extract`).
+        (Type::Int | Type::Float, Value::Enum(member)) if member.class.kind.is_int() => {
+            typed_floats(member.value(), annotation, mode)?
+        }
         (Type::Annotated(inner, _) | Type::Bare(inner), _) => typed_floats(value, inner, mode)?,
         (Type::Optional(inner), _) if !matches!(value, Value::None) => {
             typed_floats(value, inner, mode)?

@@ -2499,6 +2499,32 @@ ADAPTED: dict[str, Any] = {
 }  # fmt: skip
 
 
+UNION_DUMPED: dict[str, Any] = {
+    "Union[int, str]": Union[int, str], "Union[float, str]": Union[float, str],
+    "Union[tuple[int, ...], float]": Union[tuple[int, ...], float],
+    "Union[list[int], float]": Union[list[int], float], "Union[list[str], float]": Union[list[str], float],
+    "Union[Optional[int], str]": Union[Optional[int], str], "Union[Priority, float]": Union[Priority, float],
+    "Union[dict[str, int], float]": Union[dict[str, int], float],
+    "Union[set[int], float]": Union[set[int], float], "Union[int, bool]": Union[int, bool],
+    "list[Union[int, str]]": list[Union[int, str]], "dict[str, Union[int, str]]": dict[str, Union[int, str]],
+}  # fmt: skip
+
+
+def union_dump(annotation: str, value: Any, options: dict[str, Any]) -> dict[str, Any]:
+    """Return the dumps of ``TypeAdapter(annotation)`` for ``value`` with ``options``.
+
+    ``options`` holds ``include`` and ``exclude``, encoded.
+    """
+    adapter: Any = TypeAdapter(UNION_DUMPED[annotation])
+    data = decode(value, ENUMS, MODELS)
+    keywords = {key: decode(rule, ENUMS, MODELS) for key, rule in options.items()}
+    return {
+        "python": attempt(lambda: encode(adapter.dump_python(data, **keywords))),
+        "json_mode": attempt(lambda: encode(adapter.dump_python(data, mode="json", **keywords))),
+        "json": attempt(lambda: adapter.dump_json(data, **keywords).decode()),
+    }
+
+
 def ext_adapter(annotation: str, value: Any) -> dict[str, Any]:
     """Return the dumps of ``TypeAdapter(annotation)`` for ``value``, and the JSON Schemas of ``Celsius``."""
     adapter: Any = TypeAdapter(ADAPTED[annotation])
@@ -4781,6 +4807,27 @@ def record() -> list[Case]:
             f"{adapted_annotation} {adapted_value!r}", adapted_annotation, encode(adapted_value)
         )
     cases.append(adapters)
+    union_dumps = Case(
+        "pydantic/features/union_dump",
+        union_dump,
+        "TypeAdapter dumps of unions: the strict pass, then the lax one where a choice asks "
+        "for it (int, tuple, an int enum, a list of one), else inference.",
+    )
+    union_dump_inputs: tuple[tuple[str, Any], ...] = (
+        *[("Union[int, str]", v) for v in (True, Priority.HIGH, Rank.LOW, 1.5)],
+        *[("Union[float, str]", v) for v in (True, Priority.HIGH, 3)],
+        *[("Union[tuple[int, ...], float]", v) for v in (3, True, Priority.LOW)],
+        ("Union[list[int], float]", 3), ("Union[list[int], float]", True),
+        ("Union[list[str], float]", 3), ("Union[list[str], float]", True),
+        ("Union[Optional[int], str]", True), ("Union[Priority, float]", 3), ("Union[Priority, float]", True),
+        ("Union[dict[str, int], float]", 3), ("Union[set[int], float]", 3), ("Union[int, bool]", True),
+        ("list[Union[int, str]]", [True, Priority.HIGH]), ("dict[str, Union[int, str]]", {"k": True}),
+    )  # fmt: skip
+    for union_annotation, union_value in union_dump_inputs:
+        union_dumps.call(
+            f"{union_annotation} {union_value!r}", union_annotation, encode(union_value), {}
+        )
+    cases.append(union_dumps)
     raising = Case(
         "pydantic/features/raising_eq",
         raising_eq,

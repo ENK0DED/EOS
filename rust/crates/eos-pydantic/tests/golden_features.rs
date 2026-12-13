@@ -3222,6 +3222,68 @@ fn ext_adapters() -> Result<(), Error> {
     Ok(())
 }
 
+/// The annotation of a `union_dump` call.
+fn union_dumped(name: &str) -> Type {
+    let priority = || Type::Enum(Arc::clone(&registry().enums["Priority"]));
+    let celsius = || Type::Ext(Arc::new(CelsiusType));
+    let union = |choices: Vec<Type>| Type::Union(choices);
+    match name {
+        "Union[int, str]" => union(vec![Type::Int, Type::Str]),
+        "Union[float, str]" => union(vec![Type::Float, Type::Str]),
+        "Union[tuple[int, ...], float]" => union(vec![Type::tuple_of(Type::Int), Type::Float]),
+        "Union[list[int], float]" => union(vec![Type::list(Type::Int), Type::Float]),
+        "Union[list[str], float]" => union(vec![Type::list(Type::Str), Type::Float]),
+        "Union[Optional[int], str]" => union(vec![Type::optional(Type::Int), Type::Str]),
+        "Union[Priority, float]" => union(vec![priority(), Type::Float]),
+        "Union[dict[str, int], float]" => {
+            union(vec![Type::dict(Type::Str, Type::Int), Type::Float])
+        }
+        "Union[set[int], float]" => union(vec![Type::set(Type::Int), Type::Float]),
+        "Union[int, bool]" => union(vec![Type::Int, Type::Bool]),
+        "list[Union[int, str]]" => Type::list(union(vec![Type::Int, Type::Str])),
+        "dict[str, Union[int, str]]" => Type::dict(Type::Str, union(vec![Type::Int, Type::Str])),
+        "Union[list[Celsius], int]" => union(vec![Type::list(celsius()), Type::Int]),
+        "list[float]" => Type::list(Type::Float),
+        other => panic!("no annotation {other}"),
+    }
+}
+
+#[test]
+fn union_dumps() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/union_dump")?.calls {
+        let adapter = TypeAdapter::new(&union_dumped(common::str_arg(call, "annotation")?));
+        let value = common::decode(call.arg("value")?, registry());
+        let (options, _, _) = common::dump_options(
+            call.arg("options")?,
+            eos_pydantic::serialize::DumpOptions::default(),
+            registry(),
+        )?;
+        let dumped = |mode| {
+            common::attempt(
+                adapter
+                    .dump_python_with(&value, mode, &options)
+                    .map(|v| common::encode(&v)),
+            )
+        };
+        let outcome = vec![
+            ("python", dumped(SerMode::Python)),
+            ("json_mode", dumped(SerMode::Json)),
+            (
+                "json",
+                common::attempt(
+                    adapter
+                        .dump_json_with(&value, None, &options)
+                        .map(Golden::Str),
+                ),
+            ),
+        ];
+        report.add(call.compare_result(Golden::map(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn ext_core_schema() -> Result<(), Error> {
     let mut report = eos_parity::Report::new();

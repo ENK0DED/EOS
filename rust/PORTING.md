@@ -5207,8 +5207,12 @@ that was made to the port, and the first call that then failed.
   serializer raises is not called. Case `pydantic/features/early_dump` (`Early`: the
   properties called before the fields fail call 0).
 - **Union serialization** as `UnionChoices::serialize` tries the choices: the first that
-  takes the value with the check on (`SerCheck::Strict`), then, where a choice is a model
-  or a union holding one, the first that takes it with `SerCheck::Lax`; when none does,
+  takes the value with the check on (`SerCheck::Strict`), then, where a choice asks for it
+  (`retry_with_lax_check`: a model, an int, a tuple, an enum of ints, and a list, an
+  `Optional` or a union holding one; not a float, a str, a dict or a set), the first that
+  takes it with `SerCheck::Lax`, which takes a subclass (`IsType::Subclass`: a bool and a
+  member of an int enum for an int, these and an exact int for a float, written in JSON
+  as the int or float they are); when none does,
   the value dumps by inference (an extension object in mode python is itself, in JSON
   the unknown type error). The check reaches into containers. A serializer function
   takes the value unless it raises, so the port calls it to try the choice and again to
@@ -5218,7 +5222,9 @@ that was made to the port, and the first call that then failed.
   calls the function with it. Case `pydantic/features/ext_adapter` (`Union[Celsius,
   int]`, `Union[int, Celsius]`, `Union[list[Celsius], int]` in both modes, as text and
   through `to_jsonable_python`; a raising function taken as a choice fails call 8, no
-  `None` shortcut call 14).
+  `None` shortcut call 14) and `pydantic/features/union_dump` (`True` in `Union[int,
+  str]` is `1` in JSON, in `Union[float, str]` `true`; without the int's lax retry call 0
+  fails, without the enum member's value call 9).
 - **`include` and `exclude` rules** as `SchemaFilter` takes them, each at the level that
   uses it (an empty list uses none, a set never filters and an inferred set passes no
   rule on), the exclude rule first. A dict rule is merged with its `__all__` rule

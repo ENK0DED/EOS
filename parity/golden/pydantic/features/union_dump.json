@@ -1,0 +1,476 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/union_dump",
+ "function": "parity.targets.pydanticfeatures:union_dump",
+ "description": "TypeAdapter dumps of unions: the strict pass, then the lax one where a choice asks for it (int, tuple, an int enum, a list of one), else inference.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Union[int, str] True",
+   "args": {
+    "annotation": "Union[int, str]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[int, str] <Priority.HIGH: 2>",
+   "args": {
+    "annotation": "Union[int, str]",
+    "value": ["enum", "Priority", "HIGH"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": ["enum", "Priority", "HIGH"]
+    },
+    "json_mode": {
+     "ok": 2
+    },
+    "json": {
+     "ok": "2"
+    }
+   }
+  },
+  {
+   "label": "Union[int, str] <Rank.LOW: 1>",
+   "args": {
+    "annotation": "Union[int, str]",
+    "value": ["enum", "Rank", "LOW"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": ["enum", "Rank", "LOW"]
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[int, str] 1.5",
+   "args": {
+    "annotation": "Union[int, str]",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "json_mode": {
+     "ok": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "json": {
+     "ok": "1.5"
+    }
+   }
+  },
+  {
+   "label": "Union[float, str] True",
+   "args": {
+    "annotation": "Union[float, str]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": true
+    },
+    "json": {
+     "ok": "true"
+    }
+   }
+  },
+  {
+   "label": "Union[float, str] <Priority.HIGH: 2>",
+   "args": {
+    "annotation": "Union[float, str]",
+    "value": ["enum", "Priority", "HIGH"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": ["enum", "Priority", "HIGH"]
+    },
+    "json_mode": {
+     "ok": 2
+    },
+    "json": {
+     "ok": "2"
+    }
+   }
+  },
+  {
+   "label": "Union[float, str] 3",
+   "args": {
+    "annotation": "Union[float, str]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": 3
+    },
+    "json": {
+     "ok": "3"
+    }
+   }
+  },
+  {
+   "label": "Union[tuple[int, ...], float] 3",
+   "args": {
+    "annotation": "Union[tuple[int, ...], float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": {"$f64": "4008000000000000", "repr": "3.0"}
+    },
+    "json": {
+     "ok": "3.0"
+    }
+   }
+  },
+  {
+   "label": "Union[tuple[int, ...], float] True",
+   "args": {
+    "annotation": "Union[tuple[int, ...], float]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "json": {
+     "ok": "1.0"
+    }
+   }
+  },
+  {
+   "label": "Union[tuple[int, ...], float] <Priority.LOW: 1>",
+   "args": {
+    "annotation": "Union[tuple[int, ...], float]",
+    "value": ["enum", "Priority", "LOW"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": ["enum", "Priority", "LOW"]
+    },
+    "json_mode": {
+     "ok": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "json": {
+     "ok": "1.0"
+    }
+   }
+  },
+  {
+   "label": "Union[list[int], float] 3",
+   "args": {
+    "annotation": "Union[list[int], float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": {"$f64": "4008000000000000", "repr": "3.0"}
+    },
+    "json": {
+     "ok": "3.0"
+    }
+   }
+  },
+  {
+   "label": "Union[list[int], float] True",
+   "args": {
+    "annotation": "Union[list[int], float]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "json": {
+     "ok": "1.0"
+    }
+   }
+  },
+  {
+   "label": "Union[list[str], float] 3",
+   "args": {
+    "annotation": "Union[list[str], float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": 3
+    },
+    "json": {
+     "ok": "3"
+    }
+   }
+  },
+  {
+   "label": "Union[list[str], float] True",
+   "args": {
+    "annotation": "Union[list[str], float]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": true
+    },
+    "json": {
+     "ok": "true"
+    }
+   }
+  },
+  {
+   "label": "Union[Optional[int], str] True",
+   "args": {
+    "annotation": "Union[Optional[int], str]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[Priority, float] 3",
+   "args": {
+    "annotation": "Union[Priority, float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": {"$f64": "4008000000000000", "repr": "3.0"}
+    },
+    "json": {
+     "ok": "3.0"
+    }
+   }
+  },
+  {
+   "label": "Union[Priority, float] True",
+   "args": {
+    "annotation": "Union[Priority, float]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "json": {
+     "ok": "1.0"
+    }
+   }
+  },
+  {
+   "label": "Union[dict[str, int], float] 3",
+   "args": {
+    "annotation": "Union[dict[str, int], float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": 3
+    },
+    "json": {
+     "ok": "3"
+    }
+   }
+  },
+  {
+   "label": "Union[set[int], float] 3",
+   "args": {
+    "annotation": "Union[set[int], float]",
+    "value": 3,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 3
+    },
+    "json_mode": {
+     "ok": 3
+    },
+    "json": {
+     "ok": "3"
+    }
+   }
+  },
+  {
+   "label": "Union[int, bool] True",
+   "args": {
+    "annotation": "Union[int, bool]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": true
+    },
+    "json": {
+     "ok": "true"
+    }
+   }
+  },
+  {
+   "label": "list[Union[int, str]] [True, <Priority.HIGH: 2>]",
+   "args": {
+    "annotation": "list[Union[int, str]]",
+    "value": [
+     "list",
+     true,
+     ["enum", "Priority", "HIGH"]
+    ],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "list",
+      true,
+      ["enum", "Priority", "HIGH"]
+     ]
+    },
+    "json_mode": {
+     "ok": ["list", 1, 2]
+    },
+    "json": {
+     "ok": "[1,2]"
+    }
+   }
+  },
+  {
+   "label": "dict[str, Union[int, str]] {'k': True}",
+   "args": {
+    "annotation": "dict[str, Union[int, str]]",
+    "value": {
+     "k": true
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "k": true
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "k": 1
+     }
+    },
+    "json": {
+     "ok": "{\"k\":1}"
+    }
+   }
+  }
+ ]
+}
