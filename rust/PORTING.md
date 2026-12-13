@@ -7890,6 +7890,10 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   tests `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
   `equal_keys_on_a_small_stack` run on a thread with a 2 MiB stack and pass in the dev
   and the test profile.
+- A dict key that is an extension object takes its `str` from `ExtObject::try_str`, so
+  an exception of that `str` is raised as Python raises it. No case records it: each
+  object whose `str` raises (a date or time whose offset is a day or more) also fails
+  `hash`, so Python cannot make it a key.
 
 ### Differences in the crates this one builds on
 

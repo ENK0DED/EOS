@@ -315,7 +315,7 @@ fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> 
         Value::Exception(error) => error.message.clone(),
         Value::Ext(ext) => {
             enter_ext(0, frame, frames)?;
-            ext.0.str()
+            ext.0.try_str().map_err(|error| Error::raised(&error))?
         }
         Value::None | Value::Bool(_) | Value::Float(_) | Value::Bytes(_) => return Ok(false),
         compound => {

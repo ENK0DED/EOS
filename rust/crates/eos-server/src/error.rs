@@ -3,6 +3,7 @@
 use std::fmt;
 
 use eos_numeric::PyException;
+use eos_pydantic::value::PyErrorValue;
 
 /// An exception of a server function: its Python class and its message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +48,24 @@ impl Error {
         Self {
             class: "NotImplementedError",
             message,
+        }
+    }
+
+    /// The exception a call into eos-pydantic raised (`str()` of an extension object), by
+    /// its class; a class this crate does not name is an `Exception`.
+    pub(crate) fn raised(raised: &PyErrorValue) -> Self {
+        let class = match raised.class.as_str() {
+            "ValueError" => "ValueError",
+            "TypeError" => "TypeError",
+            "OverflowError" => "OverflowError",
+            "AttributeError" => "AttributeError",
+            "NotImplementedError" => "NotImplementedError",
+            "RecursionError" => "RecursionError",
+            _ => "Exception",
+        };
+        Self {
+            class,
+            message: raised.message.clone(),
         }
     }
 
