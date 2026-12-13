@@ -103,8 +103,8 @@ def _grouped() -> list[tuple[str, dict[str, Any], Any]]:
         ),
         ("1, 1e16 and -1e16 in one sorted group", series([1.0, 1e16, -1e16]), series([0, 0, 0])),
         ("1e308 twice and 1 by key 1", series([1e308, 1e308, 1.0, 1.0]), series([1, 1, 0, 1])),
-        # np.maximum.reduceat of a view takes numpy's strided loop, of an array its
-        # vector loop: the sign of a zero result differs.
+        # np.maximum.reduceat and np.minimum.reduceat of a view take numpy's strided
+        # loop, of an array its vector loop: the sign of a zero result differs.
         ("zeros of both signs, one key, contiguous", series(_ZEROS), series([1] * 9)),
         (
             "zeros of both signs, one key, a view of step 2",
@@ -124,10 +124,10 @@ def _record_groupby() -> list[Case]:
         "through np.add.reduceat for sorted keys without NaN (_reduceat_aggregate), else "
         "add with Kahan's compensation in the order of the values (group_sum, group_mean); "
         "size counts NaN values, count does not; max and min of float64 go through "
-        "np.maximum.reduceat in the same case (numpy's loop, vector or strided by the "
-        "step of the array, decides the sign of a zero), else keep the first of equal "
-        "values (group_max, group_min). Hours are int64 here: DatetimeIndex.hour of the reference is int32, "
-        "which the port does not hold.",
+        "np.maximum.reduceat and np.minimum.reduceat in the same case (numpy's loop, "
+        "vector or strided by the step of the array, decides the sign of a zero), else "
+        "keep the first of equal values (group_max, group_min). Hours are int64 here: "
+        "DatetimeIndex.hour of the reference is int32, which the port does not hold.",
     )
     for label, values, keys in _grouped():
         for how in ("sum", "mean", "count", "size", "max", "min"):
@@ -148,8 +148,9 @@ def _record_groupby() -> list[Case]:
         groupby_frame,
         "DataFrame.groupby(keys, a column label or level=0).sum/mean/max/min/count(): every column "
         "aggregated, the kernel chosen once per block (a NaN in any column of a block "
-        "rules out np.add.reduceat for all of it); np.maximum.reduceat of a block whose "
-        "rows are not next to each other takes numpy's strided loop. The blocks of the "
+        "rules out np.add.reduceat for all of it); np.maximum.reduceat and "
+        "np.minimum.reduceat of a block whose rows are not next to each other take "
+        "numpy's strided loop. The blocks of the "
         "frame are kept, each a new array: in C order (columns x groups) from reduceat "
         "and from count, in Fortran order from the Cython kernels (they fill groups x "
         "columns in C order). size() is an unnamed int64 Series of the rows of each "
@@ -233,7 +234,7 @@ def _record_groupby() -> list[Case]:
     case.call("sum and size by day", days, "day", named)
     case.call("missing column", days, "day", {"x": ["nope", "sum"]})
     case.call(
-        "three missing columns, two of them twice, unsorted",
+        "two missing columns, one of them twice, unsorted",
         days,
         "day",
         {"a": ["z", "sum"], "b": ["m", "size"], "c": ["z", "max"], "d": ["raw", "sum"]},

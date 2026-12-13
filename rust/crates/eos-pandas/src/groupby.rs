@@ -254,7 +254,8 @@ struct Layout {
     /// takes the Cython kernels for every column of it.
     nan: bool,
     /// The step between the rows of the array in elements ([`Series::stride`], the row
-    /// stride of a block): `np.maximum.reduceat` takes numpy's strided loop if it is not 1.
+    /// stride of a block): `np.maximum.reduceat` and `np.minimum.reduceat` take numpy's
+    /// strided loop if it is not 1.
     stride: isize,
 }
 
@@ -418,7 +419,8 @@ pub fn size_frame(frame: &DataFrame, grouper: &Grouper) -> Result<Series, Error>
 }
 
 /// Returns `max()` or `min()` of a column over the groups: for float64 values of sorted
-/// keys without NaN in the array `np.maximum.reduceat` (`_reduceat_aggregate`, whose
+/// keys without NaN in the array `np.maximum.reduceat` or `np.minimum.reduceat`
+/// (`_reduceat_aggregate`, whose
 /// loop decides the sign of a zero), else `group_max`/`group_min` (the first of equal
 /// values). bool and int64 give the same either way.
 fn extremes(values: &Column, groups: &Groups, max: bool, layout: Layout) -> Result<Column, Error> {

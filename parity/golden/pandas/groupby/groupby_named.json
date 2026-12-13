@@ -192,7 +192,7 @@
    }
   },
   {
-   "label": "three missing columns, two of them twice, unsorted",
+   "label": "two missing columns, one of them twice, unsorted",
    "args": {
     "frame": {
      "class": "DataFrame",

@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/groupby/groupby_frame",
  "function": "parity.targets.pandasgroupby:groupby_frame",
- "description": "DataFrame.groupby(keys, a column label or level=0).sum/mean/max/min/count(): every column aggregated, the kernel chosen once per block (a NaN in any column of a block rules out np.add.reduceat for all of it); np.maximum.reduceat of a block whose rows are not next to each other takes numpy's strided loop. The blocks of the frame are kept, each a new array: in C order (columns x groups) from reduceat and from count, in Fortran order from the Cython kernels (they fill groups x columns in C order). size() is an unnamed int64 Series of the rows of each group, by the keys, missing keys left out.",
+ "description": "DataFrame.groupby(keys, a column label or level=0).sum/mean/max/min/count(): every column aggregated, the kernel chosen once per block (a NaN in any column of a block rules out np.add.reduceat for all of it); np.maximum.reduceat and np.minimum.reduceat of a block whose rows are not next to each other take numpy's strided loop. The blocks of the frame are kept, each a new array: in C order (columns x groups) from reduceat and from count, in Fortran order from the Cython kernels (they fill groups x columns in C order). size() is an unnamed int64 Series of the rows of each group, by the keys, missing keys left out.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
