@@ -5387,7 +5387,7 @@ def record() -> list[Case]:
         "bytes under PYTHONHASHSEED=0, tuples, frozensets and enum members.",
     )
     modulus = 2**61 - 1
-    hashed: list[Any] = [
+    hash_inputs: list[Any] = [
         0, 1, -1, -2, 2, modulus - 1, modulus, modulus + 1, -modulus, -modulus - 1, 2 * modulus - 1,
         2**63, -(2**63), 2**64 + 5, 10**40, -(10**40),
         True, False, None, 0.0, -0.0, 1.0, -1.0, 0.5, -0.5, 1.5, 1e-300, 1e308, 2.0**61,
@@ -5397,7 +5397,7 @@ def record() -> list[Case]:
         frozenset(), frozenset({1}), frozenset({-1}), frozenset({1, 2, 3}), frozenset({"a", (1,)}),
         Color.RED, Mode.AUTO, Priority.LOW, Level.LOW,
     ]  # fmt: skip
-    for hashed_value in hashed:
+    for hashed_value in hash_inputs:
         hashes.call(f"hash({hashed_value!r})", encode(hashed_value))
     cases.append(hashes)
     return cases
