@@ -91351,12 +91351,12 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "XInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "XInstruction"
       }
      ]
     },
@@ -91373,12 +91373,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": "XInstruction",
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": "XInstruction"
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91388,8 +91388,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"XInstruction\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"XInstruction\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1... 'type': 'XInstruction'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"XInstruction\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"XInstruction\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -91401,7 +91401,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"XInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"XInstruction\"}]}",
     "kind": "json"
    },
    "result": {
@@ -91415,12 +91415,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": "XInstruction",
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": "XInstruction"
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91430,8 +91430,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"XInstruction\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"XInstruction\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1... 'type': 'XInstruction'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'XInstruction' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"XInstruction\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"XInstruction\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -91449,11 +91449,11 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
-       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
       }
      ]
     },
@@ -91470,11 +91470,11 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Unable to extract tag using discriminator 'type'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
        },
        "ctx": {
         "discriminator": "'type'"
@@ -91482,8 +91482,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"instructions\",0],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'resource_id': 'battery1...ation_mode_factor': 0.5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"instructions\",0],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
     }
    }
   },
@@ -91495,7 +91495,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5}]}",
     "kind": "json"
    },
    "result": {
@@ -91509,11 +91509,11 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Unable to extract tag using discriminator 'type'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
        },
        "ctx": {
         "discriminator": "'type'"
@@ -91521,8 +91521,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"instructions\",0],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'resource_id': 'battery1...ation_mode_factor': 0.5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"instructions\",0],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
     }
    }
   },
@@ -91540,12 +91540,12 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": 5,
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": 5
       }
      ]
     },
@@ -91562,12 +91562,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": 5,
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": 5
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91577,8 +91577,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":5,\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"5\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1...factor': 0.5, 'type': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":5},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"5\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -91590,7 +91590,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": 5, \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": 5}]}",
     "kind": "json"
    },
    "result": {
@@ -91604,12 +91604,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": 5,
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": 5
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91619,8 +91619,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":5,\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"5\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1...factor': 0.5, 'type': 5}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag '5' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":5},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"5\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -91638,12 +91638,12 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "OMBCStatus",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "OMBCStatus"
       }
      ]
     },
@@ -91660,12 +91660,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": "OMBCStatus",
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": "OMBCStatus"
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91675,8 +91675,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"OMBCStatus\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"OMBCStatus\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1...5, 'type': 'OMBCStatus'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"OMBCStatus\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"OMBCStatus\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -91688,7 +91688,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"OMBCStatus\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"OMBCStatus\"}]}",
     "kind": "json"
    },
    "result": {
@@ -91702,12 +91702,12 @@
        "loc": ["tuple", "instructions", 0],
        "msg": "Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'",
        "input": {
+        "resource_id": "battery1",
         "execution_time": "2024-06-15T12:00:00Z",
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "type": "OMBCStatus",
-        "id": "battery1@00000000-0000-4000-8000-000000000001"
+        "type": "OMBCStatus"
        },
        "ctx": {
         "discriminator": "'type'",
@@ -91717,8 +91717,8 @@
        "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'execution_time': '2024-...4000-8000-000000000001'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"OMBCStatus\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"OMBCStatus\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions.0\n  Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction' [type=union_tag_invalid, input_value={'resource_id': 'battery1...5, 'type': 'OMBCStatus'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"instructions\",0],\"msg\":\"Input tag 'OMBCStatus' found using 'type' does not match any of the expected tags: 'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\",\"input\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"OMBCStatus\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"OMBCStatus\",\"expected_tags\":\"'PEBCInstruction', 'PPBCScheduleInstruction', 'PPBCStartInterruptionInstruction', 'PPBCEndInterruptionInstruction', 'OMBCInstruction', 'FRBCInstruction', 'DDBCInstruction'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
     }
    }
   },
@@ -92024,12 +92024,12 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": 2,
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       }
      ]
     },
@@ -92065,7 +92065,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 2, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 2, \"type\": \"FRBCInstruction\"}]}",
     "kind": "json"
    },
    "result": {
@@ -92231,12 +92231,12 @@
      "instructions": [
       "tuple",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       }
      ]
     },
@@ -92357,7 +92357,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\"}]}",
     "kind": "json"
    },
    "result": {
@@ -92480,12 +92480,12 @@
      "generated_at": "2024-06-15T00:00:00Z",
      "instructions": {
       "a": {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       }
      }
     },
@@ -92503,19 +92503,19 @@
        "msg": "Input should be a valid list",
        "input": {
         "a": {
+         "resource_id": "battery1",
          "execution_time": "2024-06-15T12:00:00Z",
          "actuator_id": "inverter",
          "operation_mode_id": "charge",
          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-         "type": "FRBCInstruction",
-         "id": "battery1@00000000-0000-4000-8000-000000000001"
+         "type": "FRBCInstruction"
         }
        },
        "url": "https://errors.pydantic.dev/2.14/v/list_type"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions\n  Input should be a valid list [type=list_type, input_value={'a': {'execution_time': ...000-8000-000000000001'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"instructions\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"FRBCInstruction\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"}},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions\n  Input should be a valid list [type=list_type, input_value={'a': {'resource_id': 'ba...pe': 'FRBCInstruction'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"instructions\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"FRBCInstruction\"}},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
     }
    }
   },
@@ -92527,7 +92527,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": {\"a\": {\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}}}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": {\"a\": {\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\"}}}",
     "kind": "json"
    },
    "result": {
@@ -92542,19 +92542,19 @@
        "msg": "Input should be a valid array",
        "input": {
         "a": {
+         "resource_id": "battery1",
          "execution_time": "2024-06-15T12:00:00Z",
          "actuator_id": "inverter",
          "operation_mode_id": "charge",
          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-         "type": "FRBCInstruction",
-         "id": "battery1@00000000-0000-4000-8000-000000000001"
+         "type": "FRBCInstruction"
         }
        },
        "url": "https://errors.pydantic.dev/2.14/v/list_type"
       }
      ],
-     "str": "1 validation error for EnergyManagementPlan\ninstructions\n  Input should be a valid array [type=list_type, input_value={'a': {'execution_time': ...000-8000-000000000001'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"instructions\"],\"msg\":\"Input should be a valid array\",\"input\":{\"a\":{\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"FRBCInstruction\",\"id\":\"battery1@00000000-0000-4000-8000-000000000001\"}},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "str": "1 validation error for EnergyManagementPlan\ninstructions\n  Input should be a valid array [type=list_type, input_value={'a': {'resource_id': 'ba...pe': 'FRBCInstruction'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": "[{\"type\":\"list_type\",\"loc\":[\"instructions\"],\"msg\":\"Input should be a valid array\",\"input\":{\"a\":{\"resource_id\":\"battery1\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"type\":\"FRBCInstruction\"}},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
     }
    }
   },
@@ -92572,20 +92572,20 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-06-15T12:00:00Z",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
-       "execution_time": "2024-06-15T12:00:00Z",
+       "resource_id": "battery2",
+       "execution_time": "2024-06-15T13:00:00Z",
        "actuator_id": "inverter",
-       "operation_mode_id": "charge",
-       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "operation_mode_id": "hold",
+       "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
+       "type": "FRBCInstruction"
       }
      ]
     },
@@ -92593,7 +92593,7 @@
    },
    "result": {
     "ok": {
-     "repr": "EnergyManagementPlan(id='p', generated_at=DateTime(2024, 6, 15, 0, 0, 0, tzinfo=Timezone('UTC')), valid_from=None, valid_until=None, instructions=[FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1'), FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1')], comment=None)",
+     "repr": "EnergyManagementPlan(id='p', generated_at=DateTime(2024, 6, 15, 0, 0, 0, tzinfo=Timezone('UTC')), valid_from=None, valid_until=None, instructions=[FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1'), FRBCInstruction(id='battery2@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 6, 15, 13, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='hold', operation_mode_factor=0.0, peak_shaving_threshold_w=None, resource_id='battery2')], comment=None)",
      "fields_set": ["generated_at", "id", "instructions"],
      "value": [
       "model",
@@ -92637,19 +92637,19 @@
          "model",
          "FRBCInstruction",
          {
-          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "id": "battery2@00000000-0000-4000-8000-000000000002",
           "execution_time": [
            "datetime",
            "pydantic",
-           [2024, 6, 15, 12, 0, 0, 0],
+           [2024, 6, 15, 13, 0, 0, 0],
            0,
            ["Timezone", "UTC"]
           ],
           "abnormal_condition": false,
           "type": "FRBCInstruction",
           "actuator_id": "inverter",
-          "operation_mode_id": "charge",
-          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "operation_mode_id": "hold",
+          "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
           "peak_shaving_threshold_w": null
          },
          ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
@@ -92692,21 +92692,21 @@
         "resource_id": "battery1"
        },
        {
-        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "id": "battery2@00000000-0000-4000-8000-000000000002",
         "execution_time": [
          "datetime",
          "pydantic",
-         [2024, 6, 15, 12, 0, 0, 0],
+         [2024, 6, 15, 13, 0, 0, 0],
          0,
          ["Timezone", "UTC"]
         ],
         "abnormal_condition": false,
         "type": "FRBCInstruction",
         "actuator_id": "inverter",
-        "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "operation_mode_id": "hold",
+        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
         "peak_shaving_threshold_w": null,
-        "resource_id": "battery1"
+        "resource_id": "battery2"
        }
       ],
       "comment": null
@@ -92730,21 +92730,21 @@
         "resource_id": "battery1"
        },
        {
-        "id": "battery1@00000000-0000-4000-8000-000000000001",
-        "execution_time": "2024-06-15T12:00:00Z",
+        "id": "battery2@00000000-0000-4000-8000-000000000002",
+        "execution_time": "2024-06-15T13:00:00Z",
         "abnormal_condition": false,
         "type": "FRBCInstruction",
         "actuator_id": "inverter",
-        "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "operation_mode_id": "hold",
+        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
         "peak_shaving_threshold_w": null,
-        "resource_id": "battery1"
+        "resource_id": "battery2"
        }
       ],
       "comment": null
      },
-     "dump_json": "{\"id\":\"p\",\"generated_at\":\"2024-06-15T00:00:00Z\",\"valid_from\":null,\"valid_until\":null,\"instructions\":[{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"},{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"}],\"comment\":null}",
-     "eos_dump_json": "{\"id\": \"p\", \"generated_at\": \"2024-06-15 00:00:00+00:00\", \"valid_from\": null, \"valid_until\": null, \"instructions\": [{\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}, {\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}], \"comment\": null}"
+     "dump_json": "{\"id\":\"p\",\"generated_at\":\"2024-06-15T00:00:00Z\",\"valid_from\":null,\"valid_until\":null,\"instructions\":[{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"},{\"id\":\"battery2@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-06-15T13:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"hold\",\"operation_mode_factor\":0.0,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery2\"}],\"comment\":null}",
+     "eos_dump_json": "{\"id\": \"p\", \"generated_at\": \"2024-06-15 00:00:00+00:00\", \"valid_from\": null, \"valid_until\": null, \"instructions\": [{\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}, {\"id\": \"battery2@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-06-15 13:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"hold\", \"operation_mode_factor\": 0.0, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery2\"}], \"comment\": null}"
     }
    }
   },
@@ -92756,12 +92756,12 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}, {\"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}]}",
+    "data": "{\"id\": \"p\", \"generated_at\": \"2024-06-15T00:00:00Z\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-06-15T12:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\"}, {\"resource_id\": \"battery2\", \"execution_time\": \"2024-06-15T13:00:00Z\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"hold\", \"operation_mode_factor\": 0.0, \"type\": \"FRBCInstruction\"}]}",
     "kind": "json"
    },
    "result": {
     "ok": {
-     "repr": "EnergyManagementPlan(id='p', generated_at=DateTime(2024, 6, 15, 0, 0, 0, tzinfo=Timezone('UTC')), valid_from=None, valid_until=None, instructions=[FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1'), FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1')], comment=None)",
+     "repr": "EnergyManagementPlan(id='p', generated_at=DateTime(2024, 6, 15, 0, 0, 0, tzinfo=Timezone('UTC')), valid_from=None, valid_until=None, instructions=[FRBCInstruction(id='battery1@00000000-0000-4000-8000-000000000001', execution_time=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=None, resource_id='battery1'), FRBCInstruction(id='battery2@00000000-0000-4000-8000-000000000002', execution_time=DateTime(2024, 6, 15, 13, 0, 0, tzinfo=Timezone('UTC')), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='hold', operation_mode_factor=0.0, peak_shaving_threshold_w=None, resource_id='battery2')], comment=None)",
      "fields_set": ["generated_at", "id", "instructions"],
      "value": [
       "model",
@@ -92805,19 +92805,19 @@
          "model",
          "FRBCInstruction",
          {
-          "id": "battery1@00000000-0000-4000-8000-000000000001",
+          "id": "battery2@00000000-0000-4000-8000-000000000002",
           "execution_time": [
            "datetime",
            "pydantic",
-           [2024, 6, 15, 12, 0, 0, 0],
+           [2024, 6, 15, 13, 0, 0, 0],
            0,
            ["Timezone", "UTC"]
           ],
           "abnormal_condition": false,
           "type": "FRBCInstruction",
           "actuator_id": "inverter",
-          "operation_mode_id": "charge",
-          "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "operation_mode_id": "hold",
+          "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
           "peak_shaving_threshold_w": null
          },
          ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
@@ -92860,21 +92860,21 @@
         "resource_id": "battery1"
        },
        {
-        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "id": "battery2@00000000-0000-4000-8000-000000000002",
         "execution_time": [
          "datetime",
          "pydantic",
-         [2024, 6, 15, 12, 0, 0, 0],
+         [2024, 6, 15, 13, 0, 0, 0],
          0,
          ["Timezone", "UTC"]
         ],
         "abnormal_condition": false,
         "type": "FRBCInstruction",
         "actuator_id": "inverter",
-        "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "operation_mode_id": "hold",
+        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
         "peak_shaving_threshold_w": null,
-        "resource_id": "battery1"
+        "resource_id": "battery2"
        }
       ],
       "comment": null
@@ -92898,21 +92898,21 @@
         "resource_id": "battery1"
        },
        {
-        "id": "battery1@00000000-0000-4000-8000-000000000001",
-        "execution_time": "2024-06-15T12:00:00Z",
+        "id": "battery2@00000000-0000-4000-8000-000000000002",
+        "execution_time": "2024-06-15T13:00:00Z",
         "abnormal_condition": false,
         "type": "FRBCInstruction",
         "actuator_id": "inverter",
-        "operation_mode_id": "charge",
-        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "operation_mode_id": "hold",
+        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
         "peak_shaving_threshold_w": null,
-        "resource_id": "battery1"
+        "resource_id": "battery2"
        }
       ],
       "comment": null
      },
-     "dump_json": "{\"id\":\"p\",\"generated_at\":\"2024-06-15T00:00:00Z\",\"valid_from\":null,\"valid_until\":null,\"instructions\":[{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"},{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"}],\"comment\":null}",
-     "eos_dump_json": "{\"id\": \"p\", \"generated_at\": \"2024-06-15 00:00:00+00:00\", \"valid_from\": null, \"valid_until\": null, \"instructions\": [{\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}, {\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}], \"comment\": null}"
+     "dump_json": "{\"id\":\"p\",\"generated_at\":\"2024-06-15T00:00:00Z\",\"valid_from\":null,\"valid_until\":null,\"instructions\":[{\"id\":\"battery1@00000000-0000-4000-8000-000000000001\",\"execution_time\":\"2024-06-15T12:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery1\"},{\"id\":\"battery2@00000000-0000-4000-8000-000000000002\",\"execution_time\":\"2024-06-15T13:00:00Z\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"hold\",\"operation_mode_factor\":0.0,\"peak_shaving_threshold_w\":null,\"resource_id\":\"battery2\"}],\"comment\":null}",
+     "eos_dump_json": "{\"id\": \"p\", \"generated_at\": \"2024-06-15 00:00:00+00:00\", \"valid_from\": null, \"valid_until\": null, \"instructions\": [{\"id\": \"battery1@00000000-0000-4000-8000-000000000001\", \"execution_time\": \"2024-06-15 12:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery1\"}, {\"id\": \"battery2@00000000-0000-4000-8000-000000000002\", \"execution_time\": \"2024-06-15 13:00:00+00:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"hold\", \"operation_mode_factor\": 0.0, \"peak_shaving_threshold_w\": null, \"resource_id\": \"battery2\"}], \"comment\": null}"
     }
    }
   },
@@ -92933,42 +92933,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -93731,7 +93731,7 @@
      "now": 1718446830123456
     },
     "model": "EnergyManagementPlan",
-    "data": "{\"id\": \"plan-2024-10-27\", \"generated_at\": \"2024-10-26T23:55:00+02:00\", \"valid_from\": \"2024-10-27T00:00:00+02:00\", \"valid_until\": \"2024-10-27T23:00:00+01:00\", \"comment\": \"Tagesplan\", \"instructions\": [{\"execution_time\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"hold\", \"operation_mode_factor\": 0.0, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000001\"}, {\"execution_time\": \"2024-10-27T00:00:00+02:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000002\"}, {\"execution_time\": \"2024-10-27T01:00:00+02:00\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 1.0, \"type\": \"OMBCInstruction\", \"id\": \"heatpump@00000000-0000-4000-8000-000000000003\"}, {\"execution_time\": \"2024-10-27T02:30:00+01:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"discharge\", \"operation_mode_factor\": 1.0, \"type\": \"FRBCInstruction\", \"id\": \"battery1@00000000-0000-4000-8000-000000000004\"}, {\"execution_time\": \"2024-10-27T06:00:00+01:00\", \"operation_mode_id\": \"idle\", \"operation_mode_factor\": 1.0, \"type\": \"OMBCInstruction\", \"id\": \"heatpump@00000000-0000-4000-8000-000000000005\"}, {\"id\": \"heatpump@00000000-0000-4000-8000-0000000000cc\", \"execution_time\": \"2024-10-27T04:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"DDBCInstruction\", \"actuator_id\": \"heatpump\", \"operation_mode_id\": \"boost\", \"operation_mode_factor\": 1}, {\"id\": \"dishwasher@x\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"PPBCScheduleInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"dishwasher@y\", \"execution_time\": \"2024-10-27T05:00:00+01:00\", \"abnormal_condition\": true, \"type\": \"PPBCStartInterruptionInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"dishwasher@z\", \"execution_time\": \"2024-10-27T05:30:00+01:00\", \"abnormal_condition\": false, \"type\": \"PPBCEndInterruptionInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"battery1@00000000-0000-4000-8000-0000000000aa\", \"execution_time\": \"2024-10-27T00:00:00+02:00\", \"abnormal_condition\": true, \"type\": \"PEBCInstruction\", \"power_constraints_id\": \"pc-1\", \"power_envelopes\": [{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}, {\"id\": \"env-l2\", \"commodity_quantity\": \"ELECTRIC.POWER.L2\", \"power_envelope_elements\": [{\"duration\": \"P1D\", \"upper_limit\": 1.0, \"lower_limit\": 0.0}]}]}]}",
+    "data": "{\"id\": \"plan-2024-10-27\", \"generated_at\": \"2024-10-26T23:55:00+02:00\", \"valid_from\": \"2024-10-27T00:00:00+02:00\", \"valid_until\": \"2024-10-27T23:00:00+01:00\", \"comment\": \"Tagesplan\", \"instructions\": [{\"resource_id\": \"battery1\", \"execution_time\": \"2024-10-27T02:30:00+02:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"hold\", \"operation_mode_factor\": 0.0, \"type\": \"FRBCInstruction\"}, {\"resource_id\": \"battery1\", \"execution_time\": \"2024-10-27T00:00:00+02:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"type\": \"FRBCInstruction\"}, {\"resource_id\": \"heatpump\", \"execution_time\": \"2024-10-27T01:00:00+02:00\", \"operation_mode_id\": \"heat\", \"operation_mode_factor\": 1.0, \"type\": \"OMBCInstruction\"}, {\"resource_id\": \"battery1\", \"execution_time\": \"2024-10-27T02:30:00+01:00\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"discharge\", \"operation_mode_factor\": 1.0, \"type\": \"FRBCInstruction\"}, {\"resource_id\": \"heatpump\", \"execution_time\": \"2024-10-27T06:00:00+01:00\", \"operation_mode_id\": \"idle\", \"operation_mode_factor\": 1.0, \"type\": \"OMBCInstruction\"}, {\"id\": \"heatpump@00000000-0000-4000-8000-0000000000cc\", \"execution_time\": \"2024-10-27T04:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"DDBCInstruction\", \"actuator_id\": \"heatpump\", \"operation_mode_id\": \"boost\", \"operation_mode_factor\": 1}, {\"id\": \"dishwasher@x\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"PPBCScheduleInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"dishwasher@y\", \"execution_time\": \"2024-10-27T05:00:00+01:00\", \"abnormal_condition\": true, \"type\": \"PPBCStartInterruptionInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"dishwasher@z\", \"execution_time\": \"2024-10-27T05:30:00+01:00\", \"abnormal_condition\": false, \"type\": \"PPBCEndInterruptionInstruction\", \"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"power_sequence_id\": \"seq-eco\"}, {\"id\": \"battery1@00000000-0000-4000-8000-0000000000aa\", \"execution_time\": \"2024-10-27T00:00:00+02:00\", \"abnormal_condition\": true, \"type\": \"PEBCInstruction\", \"power_constraints_id\": \"pc-1\", \"power_envelopes\": [{\"id\": \"env-l1\", \"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"power_envelope_elements\": [{\"duration\": \"PT15M\", \"upper_limit\": 4200.0, \"lower_limit\": -4200.0}, {\"duration\": \"PT45M\", \"upper_limit\": 3000.5, \"lower_limit\": 0.0}]}, {\"id\": \"env-l2\", \"commodity_quantity\": \"ELECTRIC.POWER.L2\", \"power_envelope_elements\": [{\"duration\": \"P1D\", \"upper_limit\": 1.0, \"lower_limit\": 0.0}]}]}]}",
     "kind": "json"
    },
    "result": {

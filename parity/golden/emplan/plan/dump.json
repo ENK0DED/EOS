@@ -57,42 +57,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -775,42 +775,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -1492,42 +1492,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -2211,42 +2211,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -2921,42 +2921,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -3616,42 +3616,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -4272,42 +4272,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -4961,42 +4961,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -5670,42 +5670,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -6390,42 +6390,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
@@ -7079,42 +7079,42 @@
      "instructions": [
       "list",
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000001"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T00:00:00+02:00",
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000002"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T01:00:00+02:00",
        "operation_mode_id": "heat",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000003"
+       "type": "OMBCInstruction"
       },
       {
+       "resource_id": "battery1",
        "execution_time": "2024-10-27T02:30:00+01:00",
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "FRBCInstruction",
-       "id": "battery1@00000000-0000-4000-8000-000000000004"
+       "type": "FRBCInstruction"
       },
       {
+       "resource_id": "heatpump",
        "execution_time": "2024-10-27T06:00:00+01:00",
        "operation_mode_id": "idle",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "type": "OMBCInstruction",
-       "id": "heatpump@00000000-0000-4000-8000-000000000005"
+       "type": "OMBCInstruction"
       },
       {
        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",

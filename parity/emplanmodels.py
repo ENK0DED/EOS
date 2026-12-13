@@ -14,6 +14,7 @@ for each call (``counted_uuids``). The Rust replay hands the port the same seque
 """
 
 import contextlib
+import copy
 import datetime
 import enum
 import inspect
@@ -369,10 +370,14 @@ def field_inputs(info: FieldInfo, valid: Any) -> list[tuple[str, Any]]:
 
 
 def _instance(cls: type[BaseModel], data: Any) -> Any:
-    """The instance of ``cls`` validated from ``data`` (with the counted UUIDs)."""
+    """The instance of ``cls`` validated from a copy of ``data`` (with the counted UUIDs).
+
+    ``accept_resource_id`` pops ``resource_id`` from the dict it validates: the copy keeps
+    the shared inputs of the targets as they are written.
+    """
     with counted_uuids():
         _UUIDS.count = 0
-        return cls.model_validate(data)
+        return cls.model_validate(copy.deepcopy(data))
 
 
 def json_text(data: Any) -> Optional[str]:

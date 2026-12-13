@@ -179,7 +179,16 @@ def _plan_inputs() -> list[tuple[str, Any]]:
         ("tag without fields", {**MINIMAL, "instructions": [{"type": "FRBCInstruction"}]}),
         ("instructions tuple", {**MINIMAL, "instructions": (one,)}),
         ("instructions dict", {**MINIMAL, "instructions": {"a": one}}),
-        ("two resource ids", {**MINIMAL, "instructions": [one, one]}),
+        (
+            "two resource ids",
+            {
+                **MINIMAL,
+                "instructions": [
+                    frbc("2024-06-15T12:00:00Z", "charge", 0.5, "battery1"),
+                    frbc("2024-06-15T13:00:00Z", "hold", 0.0, "battery2"),
+                ],
+            },
+        ),
         ("day", DAY),
         ("envelopes", ENVELOPES),
         ("ties", TIES),
