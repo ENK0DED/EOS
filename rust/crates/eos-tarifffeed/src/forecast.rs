@@ -36,8 +36,8 @@ pub(crate) fn accept(
                 "No Akkudoktor feed-in tariff data available"
             }));
         };
-        state.highest_orig_datetime = Some(last.clone());
         key_from_price_series(sequence, RAW_KEY, &series)?;
+        state.highest_orig_datetime = Some(last.clone());
         Ok(
             if energy_charts || instant_us(first)? < instant_us(start)? {
                 first.clone()
@@ -47,7 +47,9 @@ pub(crate) fn accept(
         )
     };
     match store() {
-        Err(_) if state.highest_orig_datetime.is_some() => Ok(start.clone()),
+        Err(e) if e.class != "NotSupported" && state.highest_orig_datetime.is_some() => {
+            Ok(start.clone())
+        }
         result => result,
     }
 }
@@ -114,7 +116,43 @@ pub(crate) fn finish(
         _ => predict(&history, needed, per_hour)?,
     };
     let index = (1..=needed).map(|i| last_us + i * step).collect();
-    sequence.key_from_series(RAW_KEY, &Series::new(None, index, Column::Float(values)))?;
+    eos_pricefeed::priceabc::write_series(
+        sequence,
+        RAW_KEY,
+        &Series::new(None, index, Column::Float(values)),
+    )?;
     let end = last.plus_duration(&duration_seconds(needed * seconds)?)?;
     store_gross(sequence, fees, first, &end)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::records::feed_in_tariff_record;
+    use eos_data::timestamp::datetime_utc;
+
+    #[test]
+    fn rejected_write_keeps_previous_publication_and_propagates_limit() -> Result<()> {
+        let mut sequence = DataSequence::new(feed_in_tariff_record(), "test");
+        let mut state = ProviderState::default();
+        let start = datetime_utc(0)?;
+        let series = |offset: i64| -> Result<_> {
+            let mut rows = PriceSeries::default();
+            for i in 0..3000 {
+                rows.set(datetime_utc((i * 900 + offset) * US_PER_SECOND)?, 0.0001)?;
+            }
+            Ok(rows)
+        };
+        accept(&mut sequence, &mut state, &start, series(0), true)?;
+        let previous = instant_us(state.highest_orig_datetime.as_ref().unwrap())?;
+        let error = accept(&mut sequence, &mut state, &start, series(450), true)
+            .expect_err("over four million record shifts");
+        assert_eq!(error.class, "NotSupported");
+        assert_eq!(
+            instant_us(state.highest_orig_datetime.as_ref().unwrap())?,
+            previous
+        );
+        assert_eq!(sequence.len(), 3000);
+        Ok(())
+    }
 }

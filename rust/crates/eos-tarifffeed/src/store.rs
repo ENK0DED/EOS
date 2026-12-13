@@ -39,7 +39,8 @@ pub fn key_from_price_series(
         .iter()
         .filter_map(|&i| series.values.get(i).copied())
         .collect();
-    sequence.key_from_series(
+    eos_pricefeed::priceabc::write_series(
+        sequence,
         key,
         &Series::new(Some(key.to_owned()), index, Column::Float(values)),
     )
