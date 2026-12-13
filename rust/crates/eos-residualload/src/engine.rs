@@ -1,0 +1,629 @@
+//! Forecast, calibration and asynchronous refresh (elecpriceresidualloadengine.py).
+use crate::{
+    Error, Result,
+    cache::{DataCache, read},
+    cal::{DAY, Day, Ns, SECOND, iso_utc},
+    core::*,
+    data,
+    frame::{Frame, Series},
+};
+use eos_coremodel::pyjson;
+use eos_elecprice::calibration::{self, Quantiles};
+use eos_pricefeed::{DataError, elecpricerevisionlive as live};
+use eos_pydantic::value::{Dict, Value};
+use eos_requests::Transport;
+use eos_time::{context, datetimeutil::Input, timedelta::Num};
+use serde_json::{Value as Json, json};
+use std::{cell::RefCell, collections::BTreeMap, sync::Arc, thread, time::Duration};
+
+fn now() -> Ns {
+    context::now_us().saturating_mul(1000)
+}
+const WEATHER_REFRESH: Ns = 21600 * SECOND;
+const SMARD_REFRESH: Ns = 10800 * SECOND;
+const BACKOFF: Ns = 1800 * SECOND;
+
+/// A complete point forecast and any available U3 uncertainty bands.
+#[derive(Clone, Debug)]
+pub struct ForecastOutcome {
+    /// Prices and anchor for D+2 to D+5.
+    pub forecast: DayForecast,
+    /// Month actually used, possibly the previous month.
+    pub model_month: Day,
+    /// Five quantiles in ct/kWh.
+    pub quantiles: Option<Quantiles>,
+    /// Missing history or non-finite scenarios.
+    pub uncertainty_reason: Option<String>,
+    /// Calibration diagnostics for finite scenarios.
+    pub calibration: Option<Json>,
+    /// Daily revision diagnostics.
+    pub revision: Json,
+}
+
+fn policy(cache: &DataCache) -> Option<Json> {
+    let bytes = read(
+        &cache
+            .folder
+            .join(format!("calibration_policy_{BASIS_VERSION}.json")),
+        65536,
+    )?;
+    let policy: Json = serde_json::from_slice(&bytes).ok()?;
+    (policy["basis_version"] == BASIS_VERSION
+        && matches!(policy["mode"].as_str(), Some("additive" | "normalized"))
+        && matches!(policy["window_days"].as_i64(), Some(60 | 120))
+        && policy.get("outward_only").is_none_or(Json::is_boolean))
+    .then_some(policy)
+}
+
+fn archive(cache: &DataCache) -> Option<Value> {
+    let bytes = cache.archive()?;
+    // Check bounded depth before building the Python-style value.
+    let doc: Json = serde_json::from_slice(&bytes).ok()?;
+    if doc["schema_version"] != calibration::SCHEMA_VERSION
+        || doc["basis_version"] != BASIS_VERSION
+        || doc["entries"].as_object()?.len() > 366
+    {
+        return None;
+    }
+    pyjson::loads(std::str::from_utf8(&bytes).ok()?).ok()
+}
+
+fn json_text(v: &Value) -> Result<String> {
+    pyjson::dumps(
+        v,
+        &pyjson::DumpsOptions {
+            allow_nan: false,
+            ..Default::default()
+        },
+    )
+    .map_err(|e| Error::value(e.message))
+}
+
+/// Immutable raw forecasts and the independently selected calibration policy.
+pub struct Calibration {
+    /// Archive passed to eos-elecprice.
+    pub raw: Value,
+    policy: Option<Json>,
+    dirty: bool,
+}
+
+impl Calibration {
+    /// A damaged archive starts empty. A missing policy retains uncalibrated U3.
+    pub fn load(cache: &DataCache) -> Result<Self> {
+        Ok(Self {
+            raw: archive(cache).unwrap_or(calibration::new_archive(BASIS_VERSION)?),
+            policy: policy(cache),
+            dirty: false,
+        })
+    }
+
+    fn apply(
+        &mut self,
+        cache: &DataCache,
+        q: &Quantiles,
+        inputs: &Inputs,
+        fc: &DayForecast,
+        month: Day,
+    ) -> Result<(Quantiles, Json)> {
+        let day = Input::Str(fc.day.iso());
+        let time = |t: &Ns| Input::Str(iso_utc(*t));
+        let hours = fc.point.index.iter().map(time).collect::<Vec<_>>();
+        self.dirty |= calibration::archive_raw(
+            &mut self.raw,
+            q,
+            &hours,
+            &day,
+            BASIS_VERSION,
+            &month.year_month(),
+            &time(&now()),
+            "live",
+        )?;
+        if self.dirty {
+            let cutoff = fc.day.plus_days(-150).iso();
+            if let Value::Dict(raw) = &mut self.raw
+                && let Some(Value::Dict(entries)) = raw.get_mut(&Value::from("entries"))
+            {
+                let mut retained = Dict::new();
+                for (key, value) in std::mem::take(entries).into_pairs() {
+                    if key.as_str_like().is_some_and(|s| s >= cutoff.as_str()) {
+                        retained.insert(key, value)
+                    }
+                }
+                *entries = retained;
+            }
+            cache.save_archive(json_text(&self.raw)?.into_bytes())?;
+            self.dirty = false;
+        }
+        let Some(p) = &self.policy else {
+            return Ok((
+                q.clone(),
+                json!({"status":"unconfigured","basis_version":BASIS_VERSION}),
+            ));
+        };
+        let prices: Vec<_> = inputs
+            .price
+            .index
+            .iter()
+            .zip(&inputs.price.values)
+            .filter(|(_, v)| !v.is_nan())
+            .map(|(t, &v)| (time(t), Value::Float(v)))
+            .collect();
+        let (adjusted, diag) = calibration::apply(
+            q,
+            &hours,
+            &day,
+            &self.raw,
+            &prices,
+            BASIS_VERSION,
+            Num::Int(p["window_days"].as_i64().unwrap_or(0)),
+            p["mode"].as_str().unwrap_or(""),
+            p["outward_only"].as_bool().unwrap_or(false),
+        )?;
+        let mut diagnostic: Json =
+            serde_json::from_str(&json_text(&diag)?).map_err(|e| Error::value(e.to_string()))?;
+        diagnostic["basis_version"] = json!(BASIS_VERSION);
+        Ok((adjusted, diagnostic))
+    }
+    /// Archive before correcting. Persistence and calibration errors leave raw bands usable.
+    pub fn calibrate(
+        &mut self,
+        cache: &DataCache,
+        q: &Quantiles,
+        inputs: &Inputs,
+        fc: &DayForecast,
+        month: Day,
+    ) -> (Quantiles, Json) {
+        self.apply(cache, q, inputs, fc, month).unwrap_or_else(|_| {
+            (
+                q.clone(),
+                json!({"status":"unavailable","basis_version":BASIS_VERSION}),
+            )
+        })
+    }
+}
+
+#[derive(Default)]
+struct History {
+    smard: Option<Frame>,
+    weather: Option<Weather>,
+    smard_at: Ns,
+    weather_at: Ns,
+    records: Vec<(String, ErrorRecord)>,
+}
+
+impl History {
+    fn load(cache: &DataCache) -> Self {
+        Self {
+            smard: cache.load_smard(),
+            weather: cache.load_weather(),
+            records: cache.load_records().unwrap_or_default(),
+            ..Default::default()
+        }
+    }
+    fn inputs(&self, known: Option<&Series>) -> Result<Option<Inputs>> {
+        match (&self.smard, &self.weather) {
+            (Some(s), Some(w)) => data::to_inputs(s, w, known).map(Some),
+            _ => Ok(None),
+        }
+    }
+}
+
+fn ensure_month(cache: &DataCache, stage: &mut StageA, inputs: &Inputs, month: Day) -> Result<()> {
+    if !cache.load_month(stage, month) {
+        let mut trained = StageA::default();
+        trained.train_month(inputs, month)?;
+        cache.save_month(&trained, month)?;
+        stage.import_month(trained.models);
+        stage.audit.extend(trained.audit);
+    }
+    Ok(())
+}
+
+/// Reconstruct fully observed issues in order, committing a new history only on success.
+pub fn extend_records(
+    cache: &DataCache,
+    stage: &mut StageA,
+    curve: &mut PriceCurve,
+    records: &mut Vec<(String, ErrorRecord)>,
+    inputs: &Inputs,
+    day: Day,
+) -> Result<usize> {
+    let mut next = records.clone();
+    let mut added = 0;
+    for age in (6..=WINDOW_DAYS).rev() {
+        let d = day.plus_days(-age);
+        let key = d.iso();
+        if next.iter().any(|(s, _)| s == &key) {
+            continue;
+        }
+        let month = month_start(d);
+        stage.drop_months_before(month);
+        ensure_month(cache, stage, inputs, month)?;
+        let k = build_knowledge(inputs, d);
+        let fc = forecast_day(inputs, &k, stage, curve, false, None)?;
+        if let Some(record) = error_record(inputs, curve, &fc)? {
+            next.push((key, record));
+            added += 1;
+        }
+    }
+    stage.drop_months_before(month_start(day));
+    if added > 0 {
+        let cutoff = day.plus_days(-WINDOW_DAYS - 30).iso();
+        next.retain(|(key, _)| key >= &cutoff);
+        cache.save_records(&next)?;
+        *records = next;
+        curve.drop_weeks_before(week_start(day.plus_days(-WINDOW_DAYS)).plus_days(-7));
+    }
+    Ok(added)
+}
+
+fn refresh(
+    cache: &DataCache,
+    history: &mut History,
+    day: Day,
+    transport: &dyn Transport,
+    wait: &dyn Fn(f64),
+) -> Result<()> {
+    if history.smard.is_none() || now().saturating_sub(history.smard_at) > SMARD_REFRESH {
+        history.smard = Some(cache.update_smard(transport, wait)?);
+        history.smard_at = now();
+    }
+    if history.weather.is_none() || now().saturating_sub(history.weather_at) > WEATHER_REFRESH {
+        history.weather =
+            Some(cache.update_weather(transport, Day::from_epoch_days(now() / DAY), wait)?);
+        history.weather_at = now();
+    }
+    let inputs = history
+        .inputs(None)?
+        .ok_or_else(|| Error::runtime("No price model inputs available"))?;
+    let issue = day.plus_days(-1);
+    let mut stage = StageA::default();
+    ensure_month(cache, &mut stage, &inputs, month_start(issue))?;
+    extend_records(
+        cache,
+        &mut stage,
+        &mut PriceCurve::default(),
+        &mut history.records,
+        &inputs,
+        issue,
+    )?;
+    Ok(())
+}
+
+/// A background worker owns its transport. A borrowed fixture used by update
+/// is never silently replaced by a live network connection.
+pub type Background = Arc<dyn Transport + Send + Sync>;
+type Worker = thread::JoinHandle<(History, Result<()>, Ns)>;
+
+#[derive(PartialEq)]
+struct Key {
+    day: Day,
+    month: Day,
+    prices: Vec<u64>,
+    last: Option<Ns>,
+    weather_at: Ns,
+    records: usize,
+    newest: Option<String>,
+}
+
+/// Retain one instance per data folder, including its retry and result caches.
+pub struct ResidualLoadEngine {
+    /// Persistent inputs and models.
+    pub cache: DataCache,
+    history: History,
+    /// Current and fallback monthly models.
+    pub stage: StageA,
+    /// Weekly curves.
+    pub curve: PriceCurve,
+    calibration: Calibration,
+    background: Option<Background>,
+    worker: Option<Worker>,
+    backoff_until: Ns,
+    cached: Option<(Key, ForecastOutcome)>,
+    /// Most recent worker state.
+    pub status: &'static str,
+    /// Failure visible while the provider serves ETS.
+    pub last_error: Option<String>,
+}
+
+impl ResidualLoadEngine {
+    /// Load this folder once. Supply an owned transport for automatic asynchronous refresh.
+    pub fn new(cache: DataCache, background: Option<Background>) -> Result<Self> {
+        Ok(Self {
+            history: History::load(&cache),
+            calibration: Calibration::load(&cache)?,
+            cache,
+            stage: StageA::default(),
+            curve: PriceCurve::default(),
+            background,
+            worker: None,
+            backoff_until: 0,
+            cached: None,
+            status: "new",
+            last_error: None,
+        })
+    }
+    /// Current model inputs, optionally overriding exchange prices.
+    pub fn inputs(&self, known: Option<&Series>) -> Result<Option<Inputs>> {
+        self.history.inputs(known)
+    }
+    /// Synchronous refresh with injectable delay for offline use.
+    pub fn run_once(
+        &mut self,
+        day: Day,
+        transport: &dyn Transport,
+        wait: &dyn Fn(f64),
+    ) -> Result<()> {
+        self.wait();
+        let result = refresh(&self.cache, &mut self.history, day, transport, wait);
+        self.finished(&result, now());
+        result
+    }
+    fn finished(&mut self, result: &Result<()>, end: Ns) {
+        match result {
+            Ok(()) => {
+                self.status = "ready";
+                self.last_error = None;
+            }
+            Err(e) => {
+                self.backoff_until = end.saturating_add(BACKOFF);
+                if e.class == "RateLimited" {
+                    self.status = "rate-limited";
+                    self.last_error = Some(format!("{e}; next retry in at least 30 min"))
+                } else {
+                    self.status = "error";
+                    self.last_error = Some(format!("{}: {e}", e.class))
+                }
+            }
+        }
+    }
+    /// Publish the worker's completed snapshot, including any successful partial refresh.
+    pub fn wait(&mut self) {
+        if let Some(worker) = self.worker.take() {
+            match worker.join() {
+                Ok((history, result, end)) => {
+                    self.history = history;
+                    self.finished(&result, end)
+                }
+                Err(_) => self.finished(&Err(Error::runtime("price worker stopped")), now()),
+            }
+        }
+    }
+    fn poll(&mut self) {
+        if self.worker.as_ref().is_some_and(|w| w.is_finished()) {
+            self.wait()
+        }
+    }
+    /// At most one refresh at a time, with thirty minutes of backoff on failure.
+    pub fn kick(&mut self, today: Day) {
+        self.poll();
+        if self.worker.is_some() || now() < self.backoff_until {
+            return;
+        }
+        let Some(transport) = self.background.clone() else {
+            return;
+        };
+        let cache = self.cache.clone();
+        let (smard_at, weather_at) = (self.history.smard_at, self.history.weather_at);
+        let ctx = context::current();
+        let worker = thread::Builder::new()
+            .name("elecprice-residualload".into())
+            .spawn(move || {
+                context::with_context(ctx, || {
+                    let mut history = History::load(&cache);
+                    history.smard_at = smard_at;
+                    history.weather_at = weather_at;
+                    let result = refresh(&cache, &mut history, today, transport.as_ref(), &|s| {
+                        thread::sleep(Duration::from_secs_f64(s))
+                    });
+                    (history, result, now())
+                })
+            });
+        match worker {
+            Ok(w) => {
+                self.worker = Some(w);
+                self.status = "updating"
+            }
+            Err(e) => self.finished(&Err(e.into()), now()),
+        }
+    }
+
+    /// Issue the forecast or give the reason to keep the base provider's ETS slots.
+    pub fn forecast(
+        &mut self,
+        day: Day,
+        known: &Series,
+        today: Day,
+    ) -> Result<(Option<ForecastOutcome>, String)> {
+        self.poll();
+        let Some(inputs) = self.inputs(Some(known))? else {
+            self.kick(today);
+            return Ok((None, "Data cache is being populated".into()));
+        };
+        if self.history.weather_at == 0
+            || now().saturating_sub(self.history.weather_at) > WEATHER_REFRESH
+        {
+            self.kick(today)
+        }
+        let mut month = month_start(day);
+        if !self.cache.load_month(&mut self.stage, month) {
+            self.kick(today);
+            let prev = month_start(month.plus_days(-1));
+            if !self.cache.load_month(&mut self.stage, prev) {
+                return Ok((
+                    None,
+                    format!("Stage A model for {} is being trained", month.year_month()),
+                ));
+            }
+            month = prev;
+        }
+        let k = build_knowledge(&inputs, day);
+        for n in TARGET_DAYS {
+            let count = k
+                .weather
+                .iter()
+                .find(|(lead, _)| *lead == n + 1)
+                .map_or(0, |(_, w)| {
+                    w.reindex(&k.target_hours(n))
+                        .all_present()
+                        .into_iter()
+                        .filter(|x| *x)
+                        .count()
+                });
+            if count < 20 {
+                self.kick(today);
+                return Ok((
+                    None,
+                    format!("Weather forecast for day D+{n} is missing from the cache"),
+                ));
+            }
+        }
+        let key = Key {
+            day,
+            month,
+            prices: known.values.iter().map(|v| v.to_bits()).collect(),
+            last: known.index.last().copied(),
+            weather_at: self.history.weather_at,
+            records: self.history.records.len(),
+            newest: self.history.records.iter().map(|r| &r.0).max().cloned(),
+        };
+        if let Some((prev, out)) = &self.cached
+            && prev == &key
+        {
+            return Ok((Some(out.clone()), "ok".into()));
+        }
+        let sa = self.stage.predict(&k, Some(&inputs), false, Some(month))?;
+        let fc = forecast_from_stage_a(&inputs, &k, &sa, &mut self.curve)?;
+        let mut out = ForecastOutcome {
+            forecast: fc,
+            model_month: month,
+            quantiles: None,
+            uncertainty_reason: None,
+            calibration: None,
+            revision: Json::Null,
+        };
+        match residual_scenarios(
+            &inputs,
+            &k,
+            &mut self.curve,
+            &out.forecast,
+            &self.history.records,
+            true,
+        ) {
+            Ok(s) if s.iter().flatten().all(|v| v.is_finite()) => {
+                let (q, diag) = self.calibration.calibrate(
+                    &self.cache,
+                    &scenario_quantiles(&s),
+                    &inputs,
+                    &out.forecast,
+                    month,
+                );
+                out.quantiles = Some(q);
+                out.calibration = Some(diag);
+            }
+            Ok(_) => out.uncertainty_reason = Some("Scenarios contain missing values".into()),
+            Err(e) if e.class == "ValueError" => {
+                out.uncertainty_reason = Some(e.message);
+                self.kick(today)
+            }
+            Err(e) => return Err(e),
+        }
+        if let Ok(revision) = revise(&self.cache, &inputs, &sa, &mut self.curve, known, &out) {
+            out.forecast.point.values = revision.point;
+            out.quantiles = revision.quantiles;
+            out.revision = revision.meta;
+        } else {
+            out.revision = json!({"status":"unavailable"})
+        }
+        if out.revision["status"]
+            .as_str()
+            .is_some_and(|s| live::OBSERVED_ISSUE_STATUSES.contains(&s))
+            && out.uncertainty_reason.is_none()
+            && !self.calibration.dirty
+            && out
+                .calibration
+                .as_ref()
+                .is_none_or(|d| d["status"] != "unavailable")
+        {
+            self.cached = Some((key, out.clone()));
+        }
+        self.stage
+            .drop_months_before(month_start(month.plus_days(-1)));
+        self.curve
+            .drop_weeks_before(week_start(day.plus_days(-WINDOW_DAYS - 7)));
+        Ok((Some(out), "ok".into()))
+    }
+}
+
+fn revise(
+    cache: &DataCache,
+    inputs: &Inputs,
+    sa: &StageAForecast,
+    curve: &mut PriceCurve,
+    known: &Series,
+    out: &ForecastOutcome,
+) -> eos_pricefeed::Result<live::Correction> {
+    let fc = &out.forecast;
+    let known = known
+        .index
+        .iter()
+        .zip(&known.values)
+        .map(|(&t, &v)| (t / 1000, v))
+        .collect();
+    let forecast = fc
+        .point
+        .index
+        .iter()
+        .enumerate()
+        .map(|(i, &t)| live::ForecastHour {
+            stamp: t / 1000,
+            point: fc.point.values[i],
+            residual: fc.resid_hat.values[i],
+            adjustment: fc.adjustment.as_ref().map(|s| s.values[i]),
+        })
+        .collect::<Vec<_>>();
+    let stage = || {
+        Ok(sa
+            .index
+            .iter()
+            .enumerate()
+            .map(|(i, &t)| {
+                (
+                    t / 1000,
+                    live::StageHour {
+                        horizon: sa.n[i],
+                        mw: [
+                            sa.resid_mw[i],
+                            sa.load_mw[i],
+                            sa.wind_on_mw[i],
+                            sa.wind_off_mw[i],
+                            sa.pv_mw[i],
+                        ],
+                    },
+                )
+            })
+            .collect::<BTreeMap<_, _>>())
+    };
+    let curve = RefCell::new(curve);
+    let evaluate = |rows: &[(i64, f64)]| {
+        let (idx, vals) = rows
+            .iter()
+            .map(|&(t, v)| (t.saturating_mul(1000), v))
+            .unzip();
+        curve
+            .borrow_mut()
+            .price_from_resid(inputs, fc.day, &Series::new(idx, vals), true)
+            .map(|s| s.values)
+            .map_err(|e| DataError::new(e.class, e.message))
+    };
+    live::correct(&live::RevisionInputs {
+        folder: &cache.folder,
+        issue: &fc.day.iso(),
+        known: &known,
+        forecast: &forecast,
+        offset: fc.offset,
+        quantiles: out.quantiles.as_deref(),
+        stage: &stage,
+        curve: &evaluate,
+    })
+}
