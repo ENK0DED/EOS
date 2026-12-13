@@ -12,10 +12,12 @@
 //! - [`utils`][]: `UtilsCommonSettings` of `utils/utils.py`.
 //! - [`searchsettings`][]: `optimization/searchsettings.py`.
 //! - [`optimization`][]: `optimization/optimization.py` without `OptimizationSolution`.
+//! - [`dashsettings`][]: `server/dash/dashsettings.py`.
 //! - [`server`][]: `ServerCommonSettings` of `server/server.py` and what its validators call,
 //!   [`ipaddress`][] (`ipaddress.ip_address`) and [`urlparse`][] (`urllib.parse.urlsplit`).
 
 pub mod configabc;
+pub mod dashsettings;
 pub mod emsettings;
 pub mod ipaddress;
 pub mod logsettings;

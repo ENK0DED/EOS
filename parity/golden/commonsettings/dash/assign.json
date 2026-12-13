@@ -1,0 +1,929 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/dash/assign",
+ "function": "parity.targets.commonsettings:assign",
+ "description": "Assignment to the fields of EOSdashPlanSettings and EOSdashCommonSettings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "EOSdashPlanSettings alias {'a': ' x '}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "alias",
+    "value": {
+     "a": " x "
+    },
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={'a': 'x'}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": ["alias"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {
+        "a": "x"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["alias"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {
+        "a": "x"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {
+        "a": "x"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{\"a\":\"x\"},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings alias {'a': ''}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "alias",
+    "value": {
+     "a": ""
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "alias", "a"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nalias.a\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"alias\",\"a\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings width {'a': 5}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "width",
+    "value": {
+     "a": 5
+    },
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={'a': 5}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": ["width"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {
+        "a": 5
+       },
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["width"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {
+        "a": 5
+       },
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {
+        "a": 5
+       },
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{\"a\":5},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings width {'a': 6}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "width",
+    "value": {
+     "a": 6
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "width", "a"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 6,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nwidth.a\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"width\",\"a\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":6,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings color {'a': '#000000'}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "color",
+    "value": {
+     "a": "#000000"
+    },
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={'a': '#000000'}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": ["color"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#000000"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["color"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#000000"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#000000"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{\"a\":\"#000000\"},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings plan_table_open 'yes'",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "plan_table_open",
+    "value": "yes",
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=True, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": ["plan_table_open"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": true,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["plan_table_open"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": true,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": true,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings visible None",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "visible",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "visible"],
+       "msg": "Input should be a valid dictionary",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nvisible\n  Input should be a valid dictionary [type=dict_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"visible\"],\"msg\":\"Input should be a valid dictionary\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings plan {'style': {'a': 'bar'}}",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "field": "plan",
+    "value": {
+     "style": {
+      "a": "bar"
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={'a': 'bar'}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {
+          "a": "bar"
+         },
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        ["style"],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {
+         "a": "bar"
+        },
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {
+         "a": "bar"
+        },
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{\"a\":\"bar\"},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings plan {'style': {'a': 'pie'}}",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "field": "plan",
+    "value": {
+     "style": {
+      "a": "pie"
+     }
+    },
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "plan", "style", "a"],
+       "msg": "Input should be 'line' or 'bar'",
+       "input": "pie",
+       "ctx": {
+        "expected": "'line' or 'bar'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan.style.a\n  Input should be 'line' or 'bar' [type=literal_error, input_value='pie', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"plan\",\"style\",\"a\"],\"msg\":\"Input should be 'line' or 'bar'\",\"input\":\"pie\",\"ctx\":{\"expected\":\"'line' or 'bar'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings plan None",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "field": "plan",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": null,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":null,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  }
+ ]
+}

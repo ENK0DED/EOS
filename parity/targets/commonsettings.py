@@ -16,6 +16,7 @@ log records of loguru. Values are in the tagged form of ``parity/pydanticcodec.p
 
 import contextlib
 import ipaddress
+import json
 import math
 import os
 import pwd
@@ -39,6 +40,8 @@ from akkudoktoreos.optimization import optimization
 from akkudoktoreos.optimization.optimization import OptimizationCommonSettings, TerminalValueMode
 from akkudoktoreos.optimization.searchsettings import SearchCommonSettings, SearchEffort
 from akkudoktoreos.server import server
+from akkudoktoreos.server.dash import dashsettings
+from akkudoktoreos.server.dash.dashsettings import EOSdashCommonSettings, EOSdashPlanSettings
 from akkudoktoreos.server.server import ServerCommonSettings
 from akkudoktoreos.utils.gridinterpolator import GridInterpolatorBackend
 from akkudoktoreos.utils.utils import UtilsCommonSettings
@@ -56,6 +59,8 @@ MODELS: dict[str, type[BaseModel]] = {
         SearchCommonSettings,
         OptimizationCommonSettings,
         ServerCommonSettings,
+        EOSdashPlanSettings,
+        EOSdashCommonSettings,
     )
 }
 ENUMS: dict[str, Any] = {
@@ -456,6 +461,20 @@ def hostname_characters() -> list[list[int]]:
 def server_defaults() -> list[Any]:
     """Return ``get_default_host()`` and ``get_default_port()``."""
     return [server.get_default_host(), server.get_default_port()]
+
+
+def model_docs() -> dict[str, Any]:
+    """Return ``__doc__`` of each model class, as Python 3.13 stores it."""
+    return {name: cls.__doc__ for name, cls in MODELS.items()}
+
+
+def dash_constants() -> list[Any]:
+    """Return the constants of ``server/dash/dashsettings.py``."""
+    return [
+        dashsettings.EOSDASH_MODE_KEY_PREFIX,
+        dashsettings.EOSDASH_ALIAS_MAX_LEN,
+        dashsettings.EOSDASH_LINE_WIDTH_MAX,
+    ]
 
 
 # --------------------------------------------------------------------------------------
@@ -1399,6 +1418,130 @@ def _server_cases() -> list[Case]:
     return [case, assign_case, hostname, ip, parts, idna, *tables]
 
 
+PLAN_FIELDS = [
+    "visible",
+    "alias",
+    "color",
+    "style",
+    "width",
+    "line_dash",
+    "device_alias",
+    "plan_table_open",
+    "energy_kwh",
+    "factor_percent",
+    "price_minor_unit",
+]
+
+# Values of the dicts of EOSdashPlanSettings, by field: valid and refused at each rule of
+# their annotation.
+PLAN_ITEMS: dict[str, list[Any]] = {
+    "visible": [True, False, "yes", "off", 1, 0, 2, 0.0, None, [True]],
+    "alias": [
+        "Battery",
+        "  Battery  ",
+        "",
+        " ",
+        "　x　",
+        "\x85x",
+        "a" * 32,
+        "a" * 33,
+        " " + "a" * 32 + " ",
+        "ä" * 32,
+        5,
+        None,
+    ],
+    "color": [
+        "#DAA520",
+        "#daa520",
+        "DAA520",
+        "#DAA5201",
+        "#DAA52G",
+        "#DAA520\n",
+        "#ＤAA520",
+        " #DAA520",
+        "#٣٣٣٣٣٣",
+        "",
+        0xDAA520,
+    ],
+    "style": ["line", "bar", "Line", "area", "", None, 1],
+    "width": [1, 5, 0, 6, -1, "3", " 3 ", 3.0, 3.5, True, "٣", 2**63, None],
+    "line_dash": ["solid", "dashed", "dotted", "Dotted", "dash", None],
+    "device_alias": ["House battery", "  x", "", "a" * 33],
+}
+
+
+def _dash_cases() -> list[Case]:
+    plan = "EOSdashPlanSettings"
+    case = _validate_case("dash/plan", plan, PLAN_FIELDS)
+    for field, items in PLAN_ITEMS.items():
+        for item in items:
+            label = f"{field} item {item!r:.40}"
+            case.call(label, plan, encode({field: {"key": item}}), "python")
+        case.call(f"{field} int key", plan, encode({field: {1: items[0]}}), "python")
+        case.call(
+            f"{field} two keys", plan, encode({field: {"a": items[0], "b": items[-1]}}), "python"
+        )
+        case.call(
+            f"{field} json",
+            plan,
+            '{"%s": {"k": %s}}' % (field, json.dumps(items[0])),
+            "json",
+        )
+    case.call(
+        "all fields",
+        plan,
+        {
+            "visible": {"grid_feedin_energy_wh": False},
+            "alias": {"mode_SELF_CONSUMPTION": " Self consumption "},
+            "color": {"battery1_soc_factor": "#DAA520"},
+            "style": {"pvforecast_ac_energy_wh": "bar"},
+            "width": {"loadforecast_energy_wh": 3},
+            "line_dash": {"elec_price_amt_kwh": "dotted"},
+            "device_alias": {"battery1": "House battery"},
+            "plan_table_open": True,
+            "energy_kwh": False,
+            "factor_percent": "false",
+            "price_minor_unit": 0,
+        },
+        "python",
+    )
+    common = "EOSdashCommonSettings"
+    common_case = _validate_case("dash/common", common, ["plan"])
+    for label, value in [
+        ("plan dict", {"alias": {"a": " b "}}),
+        ("plan instance", EOSdashPlanSettings(width={"a": 2})),
+        ("plan refused", {"width": {"a": 9}}),
+        ("plan extra", {"unknown": 1}),
+    ]:
+        common_case.call(label, common, encode({"plan": value}), "python")
+
+    assign_case = Case(
+        "commonsettings/dash/assign",
+        assign,
+        "Assignment to the fields of EOSdashPlanSettings and EOSdashCommonSettings.",
+    )
+    for model, field, value in [
+        (plan, "alias", {"a": " x "}),
+        (plan, "alias", {"a": ""}),
+        (plan, "width", {"a": 5}),
+        (plan, "width", {"a": 6}),
+        (plan, "color", {"a": "#000000"}),
+        (plan, "plan_table_open", "yes"),
+        (plan, "visible", None),
+        (common, "plan", {"style": {"a": "bar"}}),
+        (common, "plan", {"style": {"a": "pie"}}),
+        (common, "plan", None),
+    ]:
+        assign_case.call(f"{model} {field} {value!r}", model, {}, field, encode(value))
+    constants = Case(
+        "commonsettings/dash/dash_constants",
+        dash_constants,
+        "EOSDASH_MODE_KEY_PREFIX, EOSDASH_ALIAS_MAX_LEN and EOSDASH_LINE_WIDTH_MAX.",
+    )
+    constants.call("constants")
+    return [case, common_case, assign_case, constants]
+
+
 DUMP_OPTIONS: list[tuple[str, dict[str, Any]]] = [
     ("plain", {}),
     ("json mode", {"mode": "json"}),
@@ -1448,6 +1591,22 @@ def _dump_cases() -> list[Case]:
         "SearchCommonSettings": [
             ("defaults", {}),
             ("values", {"time_budget_seconds": 0.1, "effort": "HIGH"}),
+        ],
+        "EOSdashPlanSettings": [
+            ("defaults", {}),
+            (
+                "values",
+                {
+                    "alias": {"a": " A "},
+                    "width": {"a": 2},
+                    "visible": {"a": False},
+                    "plan_table_open": True,
+                },
+            ),
+        ],
+        "EOSdashCommonSettings": [
+            ("defaults", {}),
+            ("values", {"plan": {"color": {"a": "#ABCDEF"}, "energy_kwh": False}}),
         ],
         "ServerCommonSettings": [
             ("defaults", {}),
@@ -1585,6 +1744,16 @@ def _describe_case() -> Case:
     return case
 
 
+def _docs_case() -> Case:
+    case = Case(
+        "commonsettings/model_docs",
+        model_docs,
+        "The docstrings of the model classes.",
+    )
+    case.call("docs")
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the settings models."""
     return [
@@ -1594,7 +1763,9 @@ def record() -> list[Case]:
         *_search_cases(),
         *_optimization_cases(),
         *_server_cases(),
+        *_dash_cases(),
         *_dump_cases(),
         *_module_cases(),
         _describe_case(),
+        _docs_case(),
     ]

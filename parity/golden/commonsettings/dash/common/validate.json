@@ -1,0 +1,2927 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/dash/common/validate",
+ "function": "parity.targets.commonsettings:validate",
+ "description": "EOSdashCommonSettings.model_validate and model_validate_json: the defaults, every field with values of every JSON type, the strings an environment variable gives and Python values beyond JSON, extra keys and the input types of a model.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "defaults",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "defaults json",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "extra key",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "unknown": 1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "not a dict",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": ["list", 1],
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashCommonSettings",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "EOSdashCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\n  Input should be a valid dictionary or instance of EOSdashCommonSettings [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of EOSdashCommonSettings\",\"input\":[1],\"ctx\":{\"class_name\":\"EOSdashCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "str input",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "abc",
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashCommonSettings",
+       "input": "abc",
+       "ctx": {
+        "class_name": "EOSdashCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\n  Input should be a valid dictionary or instance of EOSdashCommonSettings [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of EOSdashCommonSettings\",\"input\":\"abc\",\"ctx\":{\"class_name\":\"EOSdashCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "None input",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": null,
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashCommonSettings",
+       "input": null,
+       "ctx": {
+        "class_name": "EOSdashCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\n  Input should be a valid dictionary or instance of EOSdashCommonSettings [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of EOSdashCommonSettings\",\"input\":null,\"ctx\":{\"class_name\":\"EOSdashCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "json array",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "[]",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "EOSdashCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"EOSdashCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "json invalid",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "json_invalid",
+       "loc": ["tuple"],
+       "msg": "Invalid JSON: EOF while parsing an object at line 1 column 1",
+       "input": "{",
+       "ctx": {
+        "error": "EOF while parsing an object at line 1 column 1"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python None",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": null
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": null,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":null,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python True",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": true
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": true,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":true,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python False",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": false
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": false,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":false,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": 0
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": 0,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": 1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": 1,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":1,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python -1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": -1
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": -1,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":-1,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 59",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": 59
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": 59,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=59, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":59,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 60",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": 60
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": 60,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":60,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 2**63",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["int", "9223372036854775808"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":9223372036854775808,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python -2**63-1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["int", "-9223372036854775809"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["int", "-9223372036854775809"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":-9223372036854775809,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 10**400",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=1000000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 0.0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":0.0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python -0.0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":-0.0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 1.0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":1.0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 0.95",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "3fee666666666666", "repr": "0.95"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "3fee666666666666", "repr": "0.95"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=0.95, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":0.95,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 59.999999999999996",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "404dffffffffffff", "repr": "59.99999999999999"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=59.99999999999999, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":59.99999999999999,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 60.0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "404e000000000000", "repr": "60.0"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "404e000000000000", "repr": "60.0"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=60.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":60.0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python 1e308",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":1e+308,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python nan",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":NaN,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python inf",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":Infinity,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python -inf",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":-Infinity,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str empty",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ""
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str 1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "1"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "1",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"1\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str 0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "0"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "0",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"0\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str 1.5",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "1.5"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "1.5",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"1.5\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str true",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "true"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "true",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"true\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str True",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "True"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "True",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='True', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"True\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str off",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "off"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "off",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"off\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str ' 5 '",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": " 5 "
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": " 5 ",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\" 5 \",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str null",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "null"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "null",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"null\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str None",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "None"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "None",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"None\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str nan",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "nan"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "nan",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"nan\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str inf",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "inf"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "inf",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"inf\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str 1_000",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "1_000"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "1_000",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='1_000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"1_000\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str \u0663",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "\u0663"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "\u0663",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='\u0663', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"\u0663\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python str abc",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": "abc"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": "abc",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"abc\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python list empty",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["list"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":[],\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python list [1]",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["list", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":[1],\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python dict empty",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python dict {a: 1}",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "a": 1
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python bytes",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {"$bytes": "MQ=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": {"$bytes": "MQ=="},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":\"1\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan python tuple",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": ["tuple", 1]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be a valid dictionary or instance of EOSdashPlanSettings",
+       "input": ["tuple", 1],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be a valid dictionary or instance of EOSdashPlanSettings [type=model_type, input_value=(1,), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be a valid dictionary or instance of EOSdashPlanSettings\",\"input\":[1],\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json null",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": null}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json true",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": true}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": true,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":true,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json 0",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": 0}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": 0,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":0,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json 1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": 1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": 1,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":1,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json -1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": -1}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": -1,
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":-1,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json 1.5",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": 1.5}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":1.5,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json 1e400",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": 1e400}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":Infinity,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json NaN",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": NaN}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":NaN,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json -Infinity",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": -Infinity}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":-Infinity,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json 9223372036854775808",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": 9223372036854775808}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":9223372036854775808,\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \"\"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \"\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": "",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\"\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \"1\"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \"1\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": "1",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\"1\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \" 5 \"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \" 5 \"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": " 5 ",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\" 5 \",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \"true\"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \"true\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": "true",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\"true\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \"null\"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \"null\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": "null",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\"null\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json \"abc\"",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": \"abc\"}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": "abc",
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":\"abc\",\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json []",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": []}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "plan"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "EOSdashPlanSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"plan\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"EOSdashPlanSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan json {}",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": "{\"plan\": {}}",
+    "kind": "json",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan dict",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "alias": {
+       "a": " b "
+      }
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={'a': 'b'}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {
+          "a": "b"
+         },
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        ["alias"],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {
+         "a": "b"
+        },
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {
+         "a": "b"
+        },
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{\"a\":\"b\"},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan instance",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {
+        "a": 2
+       },
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["width"],
+      null
+     ]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={'a': 2}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {
+          "a": 2
+         },
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        ["width"],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {
+         "a": 2
+        },
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {
+         "a": 2
+        },
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{\"a\":2},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan refused",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "width": {
+       "a": 9
+      }
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "plan", "width", "a"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 9,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EOSdashCommonSettings\nplan.width.a\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"plan\",\"width\",\"a\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":9,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "plan extra",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "unknown": 1
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": ["plan"],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      ["plan"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  }
+ ]
+}

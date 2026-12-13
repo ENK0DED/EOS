@@ -132,3 +132,38 @@ fn enum_members() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn model_docs() -> Result<(), Error> {
+    let names = [
+        "SettingsBaseModel",
+        "EnergyManagementCommonSettings",
+        "LoggingCommonSettings",
+        "UtilsCommonSettings",
+        "SearchCommonSettings",
+        "OptimizationCommonSettings",
+        "ServerCommonSettings",
+        "EOSdashPlanSettings",
+        "EOSdashCommonSettings",
+    ];
+    let registry = registry();
+    let docs = Golden::Map(
+        names
+            .iter()
+            .map(|name| {
+                let doc = registry
+                    .model(name)
+                    .doc
+                    .clone()
+                    .map_or(Golden::Null, Golden::Str);
+                ((*name).to_owned(), doc)
+            })
+            .collect(),
+    );
+    let mut report = Report::new();
+    for call in &Case::load("commonsettings/model_docs")?.calls {
+        report.add(call.compare_outcome(Ok::<_, Raised>(docs.clone())));
+    }
+    report.finish();
+    Ok(())
+}

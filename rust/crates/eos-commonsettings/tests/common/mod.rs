@@ -18,7 +18,7 @@ use eos_commonsettings::runtime::{
     UserDatabase,
 };
 use eos_commonsettings::{
-    configabc, emsettings, logsettings, optimization, searchsettings, server, utils,
+    configabc, dashsettings, emsettings, logsettings, optimization, searchsettings, server, utils,
 };
 use eos_coremodel::pydantic::{DumpArgs, model_dump, model_dump_json};
 use eos_coremodel::pyjson::Indent;
@@ -63,6 +63,8 @@ pub fn registry() -> &'static Registry {
             searchsettings::search_common_settings(),
             optimization::optimization_common_settings(),
             server::server_common_settings(),
+            dashsettings::eosdash_plan_settings(),
+            dashsettings::eosdash_common_settings(),
         ] {
             registry
                 .models

@@ -2616,6 +2616,1670 @@
    }
   },
   {
+   "label": "EOSdashPlanSettings defaults plain",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults json mode",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults exclude_unset",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults exclude_defaults",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults exclude_none",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults by_alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults json exclude_unset",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults no computed",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults exclude computed false",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults include",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults exclude",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings defaults indent 2",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\n  \"visible\": {},\n  \"alias\": {},\n  \"color\": {},\n  \"style\": {},\n  \"width\": {},\n  \"line_dash\": {},\n  \"device_alias\": {},\n  \"plan_table_open\": false,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values plain",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values json mode",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values exclude_unset",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "width": {
+       "a": 2
+      },
+      "plan_table_open": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"width\": {\"a\": 2}, \"plan_table_open\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values exclude_defaults",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "width": {
+       "a": 2
+      },
+      "plan_table_open": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"width\": {\"a\": 2}, \"plan_table_open\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values exclude_none",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values by_alias",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values json exclude_unset",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "width": {
+       "a": 2
+      },
+      "plan_table_open": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"width\": {\"a\": 2}, \"plan_table_open\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values no computed",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values exclude computed false",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values include",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values exclude",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\"visible\": {\"a\": false}, \"alias\": {\"a\": \"A\"}, \"color\": {}, \"style\": {}, \"width\": {\"a\": 2}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": true, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings values indent 2",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {
+     "alias": {
+      "a": " A "
+     },
+     "width": {
+      "a": 2
+     },
+     "visible": {
+      "a": false
+     },
+     "plan_table_open": true
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "visible": {
+       "a": false
+      },
+      "alias": {
+       "a": "A"
+      },
+      "color": {},
+      "style": {},
+      "width": {
+       "a": 2
+      },
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
+    },
+    "json": {
+     "ok": "{\n  \"visible\": {\n    \"a\": false\n  },\n  \"alias\": {\n    \"a\": \"A\"\n  },\n  \"color\": {},\n  \"style\": {},\n  \"width\": {\n    \"a\": 2\n  },\n  \"line_dash\": {},\n  \"device_alias\": {},\n  \"plan_table_open\": true,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults plain",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults json mode",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults exclude_unset",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults exclude_defaults",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {}
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults exclude_none",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults by_alias",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults json exclude_unset",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults no computed",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults exclude computed false",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults include",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults exclude",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings defaults indent 2",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n  \"plan\": {\n    \"visible\": {},\n    \"alias\": {},\n    \"color\": {},\n    \"style\": {},\n    \"width\": {},\n    \"line_dash\": {},\n    \"device_alias\": {},\n    \"plan_table_open\": false,\n    \"energy_kwh\": true,\n    \"factor_percent\": true,\n    \"price_minor_unit\": true\n  }\n}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values plain",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {},
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values json mode",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "mode": "json"
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values exclude_unset",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "energy_kwh": false
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"color\": {\"a\": \"#ABCDEF\"}, \"energy_kwh\": false}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values exclude_defaults",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "energy_kwh": false
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"color\": {\"a\": \"#ABCDEF\"}, \"energy_kwh\": false}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values exclude_none",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "exclude_none": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values by_alias",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "by_alias": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values json exclude_unset",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_unset": true
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "energy_kwh": false
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"color\": {\"a\": \"#ABCDEF\"}, \"energy_kwh\": false}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values no computed",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "include_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values exclude computed false",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values include",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "include": ["list", "set", "mode", "notify_url", "effort", "console_level"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values exclude",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "exclude": ["list", "set", "mode", "file_path", "modes"]
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {\"a\": \"#ABCDEF\"}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": false, \"factor_percent\": true, \"price_minor_unit\": true}}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings values indent 2",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {
+     "plan": {
+      "color": {
+       "a": "#ABCDEF"
+      },
+      "energy_kwh": false
+     }
+    },
+    "options": {
+     "indent": 2
+    },
+    "context": null
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plan": {
+       "visible": {},
+       "alias": {},
+       "color": {
+        "a": "#ABCDEF"
+       },
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n  \"plan\": {\n    \"visible\": {},\n    \"alias\": {},\n    \"color\": {\n      \"a\": \"#ABCDEF\"\n    },\n    \"style\": {},\n    \"width\": {},\n    \"line_dash\": {},\n    \"device_alias\": {},\n    \"plan_table_open\": false,\n    \"energy_kwh\": false,\n    \"factor_percent\": true,\n    \"price_minor_unit\": true\n  }\n}"
+    }
+   }
+  },
+  {
    "label": "ServerCommonSettings defaults plain",
    "args": {
     "model": "ServerCommonSettings",

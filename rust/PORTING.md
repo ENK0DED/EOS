@@ -9329,9 +9329,9 @@ fields (type, default, constraints, `json_schema_extra`), validators, computed f
 error texts and dumps, and the functions of their modules: `config/configabc.py` without
 the time windows, `core/emsettings.py`, `core/logsettings.py` with `core/logabc.py`,
 `UtilsCommonSettings` of `utils/utils.py`, `optimization/searchsettings.py`,
-`optimization/optimization.py` without `OptimizationSolution`, and `ServerCommonSettings`
+`optimization/optimization.py` without `OptimizationSolution`, `ServerCommonSettings`
 of `server/server.py` with `ipaddress.ip_address` and `urllib.parse.urlsplit` of CPython
-3.13.13. Built on
+3.13.13, and `server/dash/dashsettings.py`. Built on
 `eos-pydantic` (validation, dumps) and `eos-coremodel` (`PydanticBaseModel`: config,
 `_uuid`, the overridden `model_dump` and `model_dump_json`).
 
@@ -9421,3 +9421,37 @@ compared too. `validate` of a host that is unknown raises `gaierror` out of
 | `int(value)` of `validate_server_port`, `validate_eosdash_port` | `server::py_int` | Python's `int()`: a str with `pystr::int` (Unicode digits and white space, underscores, 4300 digits), bytes with ASCII only, floats truncated (NaN `ValueError`, infinity `OverflowError`, which propagates), the `repr` of a str enum member in the message; other types raise `TypeError`, which propagates. In an add-on the port must be the default. | `server/validate` "port ..." (bytes with UTF-8 digits fail calls 769, 770, 794; the member's text instead of its repr calls 772, 797; no add-on check `assign` call 13, `validate` calls 776, 777) |
 | `pwd.getpwnam` of `validate_user` | `runtime::UserDatabase`, `SystemUserDatabase` | `KeyError` becomes `User '<name>' does not exist.`; the `ValueError` of a NUL character (`embedded null byte`) becomes a `value_error` of its own. `SystemUserDatabase` reads `/etc/passwd`; Python asks the name service switch, which may know users of other sources. `pwd` missing (not on Unix) is not ported. | `server/validate` "run_as_user 'a\x00b'" (taking NUL as unknown user fails call 808) |
 | `get_host_ip`, `_is_port_available`, `wait_for_port_free`, `drop_root_privileges`, `fix_data_directories_permissions` | not ported | Process and network helpers, no part of the settings (lines 39, 98, 154, 210, 310 of `server.py`). | |
+
+### EOSdash settings (`server/dash/dashsettings.py`)
+
+| Python | Rust | What to know | Case |
+|---|---|---|---|
+| `Alias = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]` | `dashsettings::alias` | The value is stripped before the lengths are checked: 32 characters with spaces around pass, an alias of spaces fails `min_length`. | `dash/plan/validate` "alias item ..." (no strip fails 18 calls, among them `dump` 120, 121; a limit of 33 call 688) |
+| `HexColor` (`^#[0-9A-Fa-f]{6}$`) | `dashsettings::hex_color` | pydantic-core's regex: `$` is the end of the text, a trailing `\n` is refused; fullwidth and Arabic digits are no hex digits. | `dash/plan/validate` "color item ..." (without `$` calls 698, 699 fail) |
+| `LineWidth = Annotated[int, Field(ge=1, le=5)]`, `Literal["line", "bar"]`, `Literal["solid", "dashed", "dotted"]` | `line_width`, `literal` | The constraints of the dict values, at the location of the key. | `dash/assign` call 3 and `dash/common/validate` call 70 (`le=6`); `dash/plan/validate` call 738 (`dotted` missing) |
+| `plan: EOSdashPlanSettings = Field(default_factory=EOSdashPlanSettings)` | `Field::try_factory("EOSdashPlanSettings", ...)` | A new instance per default; the factory name is the class name. | `describe` call 8 |
+| `__doc__` of each class | `ModelBuilder::doc` | As Python 3.13 stores it: the shared indentation removed, the line of the closing quotes kept as a final `\n`. | `model_docs` (one changed line fails call 0) |
+
+### What is not ported, and the deliberate differences
+
+- `OptimizationSolution` (dates and data frames) and the time windows of `configabc.py`
+  (`TimeWindow` and its models), marked `DATE FIELDS WAITING` in the sources.
+- `get_config()`, `get_ems()` and `documentation_mode()` are read through the runtime
+  (`SettingsConfig`, `EnergyManagement`, `Runtime::documentation_mode`), marked
+  `WAITING (eos-cache)`; nothing in this crate creates the singletons.
+- The process helpers of `server.py` (lines 39, 98, 154, 210, 310).
+- The codec idna for names that are not ASCII (nameprep, punycode): the system lookup
+  refuses them with `Unported`; the regular expression lets only Unicode digits and
+  `İ ı ſ K` through, the stand-ins answer them as unknown.
+- `SystemHostLookup` asks `getaddrinfo` through the standard library and reports every
+  failure as `gaierror` `[Errno -2] Name or service not known`; CPython's
+  `gethostbyname` gives the error code of the resolver. `SystemUserDatabase` reads
+  `/etc/passwd` instead of the name service switch. Both are outside the replays.
+- `runtime_environment` takes the Python version as an argument
+  (`REFERENCE_PYTHON_VERSION`).
+- The typed error `Unported` where the port meets a value it does not reproduce: `float()`
+  of bytes, `in` on an enum member that is no str, objects of an extension type, a
+  `HOMEASSISTANT_VERSION` that is not UTF-8. None of them is in a recording.
+- `_ignored_search_settings` is a static set of the crate, as the module global is one of
+  the process (`ignored_search_settings`, `set_ignored_search_settings` read and replace
+  it).
