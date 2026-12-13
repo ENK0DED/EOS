@@ -1,11 +1,16 @@
 //! `model_dump` and `model_dump_json` of pydantic-core 2.50.5 (`src/serializers/`).
 //!
 //! The fields of a model dump in the order of `__dict__`, then the extra, then the computed
-//! fields (`fields.rs`); `include` and `exclude` filter by key and index (`filter.rs`); every
-//! other value dumps by pydantic-core's inference (`infer.rs`), which gives the same output as
-//! the typed serializers for the values validation produces. The one exception is followed
-//! through the field types: an exact `int` (an unvalidated default) where the type says
-//! `float` is written as a float in JSON (`FloatSerializer`, see [`typed_floats`]).
+//! fields (`fields.rs`); `include` and `exclude` filter by key and index (`filter.rs`). A
+//! value dumps by the serializer of its declared type where that one's output differs from
+//! pydantic-core's inference (`infer.rs`), and by inference elsewhere, which gives the same
+//! output for the values validation produces. The declared type decides for the serializer
+//! function of an extension type (`ExtType::serializer`: a validated `Celsius(2.0)` is
+//! `"2.0 °C"` in JSON, where inference raises), for a union of such types (each choice tried
+//! as `union.rs` does, see `union_choice`), for the key of a dict in JSON (the serializer of
+//! the key's type at every key position, also inside `Optional`, `Annotated`, unions and
+//! tuples, see `json_key`), and for an exact `int` (an unvalidated default) where the type
+//! says `float`, written as a float in JSON (`FloatSerializer`, see [`typed_floats`]).
 //!
 //! The recursion guard of pydantic-core (`RecursionState`, 255 on Linux) is followed as
 //! well, see [`Guard`]: it counts the values dumped by inference and the models the schema

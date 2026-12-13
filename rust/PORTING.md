@@ -4911,7 +4911,10 @@ that was made to the port, and the first call that then failed.
   at opt-level 1 it takes 4 ms now, and 1,000,000 keys take 0.27 s. `Dict::get_mut`, `Dict::replace` (an existing key's value in its place)
   and `Dict::get_index_mut` change a value without moving its entry; `get_index_mut`
   also reaches a key that is not equal to itself (a NaN float), which Python finds again
-  by identity. `remove` costs time linear in the entries. Case
+  by identity. A NaN key is found by position only (`get_index`, `get_index_mut`): `get`,
+  `get_mut`, `replace`, `remove` and `position` do not find it, also not with the float it
+  was set with, where Python finds the same object. `remove` costs time linear in the
+  entries. Case
   `pydantic/features/dict_ops` (`1`, `1.0` and `True` one key holding the first key
   object, distinct NaN keys, str enum members and their str, positions after `pop`; the
   `swap` call checks the old value `Dict::replace` returns, and `None` for a missing key).
