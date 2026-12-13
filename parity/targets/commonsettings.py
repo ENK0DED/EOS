@@ -20,6 +20,7 @@ import json
 import math
 import os
 import pwd
+import random
 import socket
 import re
 import unicodedata
@@ -1309,6 +1310,27 @@ IDNA_NAMES = [
 ]
 
 
+def _long_bytes_probes() -> list[bytes]:
+    """Return the review's random bytes whose shown ``repr`` depends on the 200-byte cut.
+
+    These are the bytes where ``repr(value[:200])[:200]`` differs from
+    ``repr(value)[:200]``. ``int(bytes)`` shows ``repr(value[:200])[:200]``; the 13 probes catch both the full
+    bytes and the uncut repr. The generator replays the seed of the review's probes.
+    """
+    generator = random.Random(8822)  # noqa: S311 - a fixed sample, no secret
+    for _ in range(2500):
+        # The draws of the review's decimal texts, which come first.
+        generator.getrandbits(generator.randrange(1, 130) * 8)
+        generator.choice(["+", "-", "\t", "\x1c", " "])
+        generator.choice(["\t", " ", "", "\x1c", "\x00"])
+    probes = []
+    for _ in range(500):
+        value = bytes(generator.randrange(256) for _ in range(generator.randrange(30, 300)))
+        if repr(value[:200])[:200] != repr(value)[:200]:
+            probes.append(value)
+    return probes
+
+
 def _server_cases() -> list[Case]:
     model = "ServerCommonSettings"
     case = _validate_case("server", model, SERVER_FIELDS)
@@ -1340,8 +1362,17 @@ def _server_cases() -> list[Case]:
             b"x",
             SearchEffort.LOW,
             "1" * 4301,
+            b"x" * 201,
+            b"\t" * 110 + b"z" * 99,
+            b"9" * 4301 + b"\x00\xff",
+            b"9" * 4300 + b"\x00\xff",
+            b"9" * 4301 + b"\xff",
+            *_long_bytes_probes(),
         ]:
-            case.call(f"{field} {value!r:.60}", model, encode({field: value}), "python")
+            shown = repr(value)
+            if len(shown) > 60:
+                shown = f"{shown:.40}...{shown[-12:]} (length {len(value)})"
+            case.call(f"{field} {shown}", model, encode({field: value}), "python")
         for value in [None, 8503, 8504, 8000, "8504"]:
             case.call(f"{field} {value!r} add-on", model, encode({field: value}), "python", addon)
     for user in ["root", "eos", "nobody2", "", "a\x00b", " root"]:

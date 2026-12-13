@@ -152,28 +152,32 @@ pub fn py_int(value: &Value) -> Result<Int, PyErrorValue> {
     }
 }
 
-/// `int(bytes)`: `PyLong_FromString` on the bytes, which takes ASCII digits and ASCII white
-/// space only; for ASCII bytes the grammar of a str (which also refuses `\x1c`-`\x1f`
-/// and NUL). The message shows the `repr` of the first 200 bytes.
+/// `int(bytes)`: `_PyLong_FromBytes`, which runs `PyLong_FromString` on the bytes as a C
+/// string. That parser knows ASCII only: C-locale white space, a sign, digits with single
+/// underscores, the limit of 4300 digits; a NUL ends the string, and the part before it is
+/// parsed (and may exceed the limit) before the rest makes the literal invalid. A byte
+/// beyond ASCII is junk wherever it stands. The message shows `%.200R` of the first 200
+/// bytes: `repr(value[:200])[:200]`.
+///
+/// The parse is the one of a str (`pystr::int`) on the bytes with each byte beyond ASCII
+/// replaced by `?`, which is junk to both parsers: a str would read the decimal digits and
+/// white space of Unicode in UTF-8.
 fn int_of_bytes(bytes: &[u8]) -> Result<Int, PyErrorValue> {
-    let invalid = || {
-        exception(
-            "ValueError",
-            format!(
-                "invalid literal for int() with base 10: {}",
-                bytes_repr(&bytes[..bytes.len().min(200)])
-            ),
-        )
-    };
-    // A str would take the decimal digits and white space of Unicode in UTF-8.
-    if !bytes.is_ascii() {
-        return Err(invalid());
-    }
-    let text = String::from_utf8_lossy(bytes);
+    let text: String = bytes
+        .iter()
+        .map(|&b| if b.is_ascii() { char::from(b) } else { '?' })
+        .collect();
     pystr::int(&text)
         .map_err(|error| {
             if error.message.starts_with("invalid literal for int()") {
-                invalid()
+                let repr: String = bytes_repr(&bytes[..bytes.len().min(200)])
+                    .chars()
+                    .take(200)
+                    .collect();
+                exception(
+                    "ValueError",
+                    format!("invalid literal for int() with base 10: {repr}"),
+                )
             } else {
                 exception(error.kind.name(), error.message)
             }
