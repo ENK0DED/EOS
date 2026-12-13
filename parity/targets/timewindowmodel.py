@@ -779,6 +779,8 @@ def _method_windows() -> list[tuple[str, bool, dict[str, Any]]]:
         ("zoned end", {"start_time": dtu.Time(22), "end_time": dtu.Time(1, tzinfo=berlin)}),
         ("text end", {**h1, "end_time": "x"}),
         ("text end and duration", {"start_time": t, "duration": "x", "end_time": "x"}),
+        ("late, text end", {"start_time": dtu.Time(23), "duration": hours(hours=1),
+                            "end_time": "x"}),
         ("text start and duration", {"start_time": "x", "duration": "x"}),
         ("french day", {**h1, "day_of_week": "lundi"}),
         ("float day", {**h1, "day_of_week": 5.0}),
@@ -840,6 +842,7 @@ def _method_case() -> Case:
         ("autumn day", pendulum.datetime(2024, 10, 27, tz=berlin)),
         ("utc monday", pendulum.datetime(2024, 6, 17, tz="UTC")),
         ("stdlib", datetime.datetime(2024, 6, 15, 12)),
+        ("year end", pendulum.datetime(9999, 12, 31, tz="UTC")),
     ]
     one = pendulum_dt.Duration(hours=1)
     three = pendulum_dt.Duration(hours=3)

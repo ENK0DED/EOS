@@ -806,15 +806,19 @@ impl WindowFields {
         &self,
         reference_date: &DateTime,
     ) -> Result<(DateTime, DateTime), PyErrorValue> {
+        // Python's order: `start_of_day(reference_date)`, the clock of `start_time`,
+        // `start + self.duration`, and only then the clock of `end_time`.
+        eos_time::datetimeutil::start_of_day(reference_date)
+            .map_err(|e| pt::value::exception(&e))?;
         if let Some(error) = &self.start_time {
             return Err(error.clone());
         }
+        let without_end = TimeWindow {
+            end_time: None,
+            ..self.plain.clone()
+        };
         if let Some(duration) = &self.duration {
-            let probe = TimeWindow {
-                end_time: None,
-                ..self.plain.clone()
-            };
-            let (start, _) = probe
+            let (start, _) = without_end
                 .window_start_end(reference_date)
                 .map_err(|e| exception(&e))?;
             return Err(PyErrorValue {
@@ -827,6 +831,9 @@ impl WindowFields {
             });
         }
         if let Some(error) = &self.end_time {
+            without_end
+                .window_start_end(reference_date)
+                .map_err(|e| exception(&e))?;
             return Err(error.clone());
         }
         self.plain
