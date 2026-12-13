@@ -111,6 +111,7 @@ from akkudoktoreos.prediction.weatherabc import WeatherProvider
 from akkudoktoreos.prediction.weatherimport import WeatherImportCommonSettings
 from parity.case import Case
 from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
+from parity.targets.pydanticfeatures import Samples
 from parity.targets.pydanticmodels import describe_class
 
 # --------------------------------------------------------------------------------------
@@ -1312,6 +1313,19 @@ _EOS_MODELS: list[Any] = [
     (FeedInTariffAkkudoktorCommonSettings(),),
     (HouseholdInput.model_validate(_SITE),),
 ]
+
+
+def _private_name_model() -> FeedInTariffAkkudoktorCommonSettings:
+    """Return a settings model with ``_only`` in its ``__dict__``, which iteration skips."""
+    settings = FeedInTariffAkkudoktorCommonSettings()
+    settings._only = 1  # type: ignore[attr-defined]
+    return settings
+
+
+# ``iter()`` of an iterable of another package (``Samples``, whose items the golden form
+# holds as they are, so no model) yields its items; a model yields its fields without the
+# names that start with an underscore, then its extras.
+_ITERATED_INPUTS: list[Any] = [Samples(), Samples({"key": "site"})]
 _REUSED_ITEM_VALUES: list[tuple[str, list[Any]]] = [
     ("key", [[], {}, 17, None, 1.5, *_EOS_MODELS]),
     ("branch", [[], {}, 17, *_EOS_MODELS]),
@@ -1322,7 +1336,7 @@ _REUSED_HOUSEHOLD_VALUES: list[tuple[str, list[Any]]] = [
         "topology",
         ["other", [], {}, 17, EnergyChartsBiddingZones.DE_LU, "separate_ac", *_EOS_MODELS],
     ),
-    ("inputs", [None, [{}], [3], "x", {"a": 1}, (), 5]),
+    ("inputs", [None, [{}], [3], "x", {"a": 1}, (), 5, *_ITERATED_INPUTS, _private_name_model()]),
 ]
 
 

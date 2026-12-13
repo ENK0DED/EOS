@@ -4594,6 +4594,146 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused inputs=Samples([])",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": ["samples"]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": ["samples"]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...ct', inputs=Samples([])), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":\"Samples([])\"},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=Samples([{'key': 'site'}])",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "samples",
+       {
+        "key": "site"
+       }
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "model",
+       "FeedInTariffAkkudoktorCommonSettings",
+       {
+        "_only": 1
+       },
+       [],
+       null
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "model",
+          "FeedInTariffAkkudoktorCommonSettings",
+          {
+           "_only": 1
+          },
+          [],
+          null
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...udoktorCommonSettings()), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":{}},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "HouseholdSettings python reused inputs=HouseholdInput",
    "args": {
     "model": "HouseholdSettings",
@@ -13158,6 +13298,155 @@
    "raises": {
     "type": "TypeError",
     "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=Samples([])",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": ["samples"]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": ["samples"]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...ct', inputs=Samples([])), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":\"Samples([])\"},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=Samples([{'key': 'site'}])",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "samples",
+        {
+         "key": "site"
+        }
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "model",
+        "FeedInTariffAkkudoktorCommonSettings",
+        {
+         "_only": 1
+        },
+        [],
+        null
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "model",
+          "FeedInTariffAkkudoktorCommonSettings",
+          {
+           "_only": 1
+          },
+          [],
+          null
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...udoktorCommonSettings()), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":{}},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
    }
   },
   {

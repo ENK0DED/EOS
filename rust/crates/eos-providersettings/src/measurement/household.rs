@@ -98,12 +98,20 @@ fn py_error(class: &str, message: String) -> FnError {
 
 /// `iter(value)` of Python, as a list of the items: the items of a list, tuple or set, the
 /// keys of a dict, the characters of a str (also of a str enum member), the ints of bytes,
-/// and the `(name, value)` tuples of a model (`BaseModel.__iter__`: fields, then extras).
+/// the `(name, value)` tuples of a model (`BaseModel.__iter__`: fields, then extras) and
+/// the items of an extension object that iterates
+/// ([`eos_pydantic::value::ExtObject::sequence_items`]).
 ///
 /// # Errors
 ///
 /// `TypeError: '<type>' object is not iterable` for any other value.
 pub(crate) fn py_iter(value: &Value) -> Result<Vec<Value>, FnError> {
+    // An iterable of another package (`Samples`, a numpy array): its items.
+    if let Value::Ext(ext) = value
+        && let Some(items) = ext.0.sequence_items()
+    {
+        return Ok(items);
+    }
     if let Some(text) = value.as_str_like() {
         return Ok(text.chars().map(|c| Value::Str(c.to_string())).collect());
     }
@@ -116,9 +124,12 @@ pub(crate) fn py_iter(value: &Value) -> Result<Vec<Value>, FnError> {
             .iter()
             .map(|byte| Value::from(i64::from(*byte)))
             .collect()),
+        // `BaseModel.__iter__`: the `__dict__` without the names that start with an
+        // underscore (an attribute set on the instance), then `__pydantic_extra__`.
         Value::Model(model) => Ok(model
             .dict
             .iter()
+            .filter(|(name, _)| !name.starts_with('_'))
             .chain(model.extra.iter().flatten())
             .map(|(name, value)| Value::Tuple(vec![Value::from(name.as_str()), value.clone()]))
             .collect()),
