@@ -94,6 +94,32 @@ fn offset_equality_follows_pandas() {
         Offset::Tick(TickUnit::Hour, 1),
         Offset::Tick(TickUnit::Hour, 2)
     );
+    // Each field on its own: `Day(1) != Day(2)`, `DateOffset(days=1) != DateOffset(days=2)`.
+    assert_ne!(Offset::Day(1), Offset::Day(2));
+    assert_ne!(
+        Offset::DateOffset { n: 1, days: 1 },
+        Offset::DateOffset { n: 1, days: 2 }
+    );
+    assert_ne!(
+        Offset::DateOffset { n: 1, days: 1 },
+        Offset::DateOffset { n: 2, days: 1 }
+    );
+}
+
+#[test]
+fn offset_equality_is_defined_where_python_raises() {
+    // `Hour(4 * 10**18) == Hour(4 * 10**18)` raises `OutOfBoundsTimedelta` in Python
+    // (`scalar::compare`); as a Rust key the length in nanoseconds decides.
+    let huge = Offset::Tick(TickUnit::Hour, 4_000_000_000_000_000_000);
+    assert_eq!(huge, huge.clone());
+    assert_ne!(
+        huge,
+        Offset::Tick(TickUnit::Hour, -4_000_000_000_000_000_000)
+    );
+    assert_ne!(
+        Offset::Tick(TickUnit::Nano, i64::MIN),
+        Offset::Tick(TickUnit::Second, i64::MIN)
+    );
 }
 
 #[test]
