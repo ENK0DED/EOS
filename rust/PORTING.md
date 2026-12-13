@@ -6898,6 +6898,14 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   `-P1M1D`, `-2024-03-31/2024-02-29` is `P1M2D` (`dur` `str #44` to `#53`); negating the
   parts would give `-P30D` and `P31D` for the last two. `-2024-01-31/P1M` fails
   (`#50`).
+- `ExtType::class_repr` of each annotation is `repr` of its class, measured:
+  `DateTime`, `Duration` and `Date` of `utils/datetimeutil.py` are the classes of
+  `pydantic_extra_types.pendulum_dt` (`<class 'pydantic_extra_types.pendulum_dt.DateTime'>`,
+  not pendulum's `pendulum.datetime.DateTime`), `Time` is `<class
+  'akkudoktoreos.utils.datetimeutil.Time'>`, `AwareDatetime` `<class
+  'pydantic.types.AwareDatetime'>`; `ExtType::name` is the `__qualname__`
+  (`pydantic/time/annotation_class_repr`). The objects give `repr(type(value))` of their
+  own class (`pydantic/time/value_class_repr`, every class of the codec).
 - `UTCDatetime` converts the aware value with pendulum's `UTC.convert`
   (`pydantic/time/utc_datetime/validate` `str #3`: `+01:00` becomes `23:00Z` of the day
   before).

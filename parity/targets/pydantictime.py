@@ -317,6 +317,29 @@ def all_dumps(ctx: dict[str, Any], model: str, data: Any, construct: bool) -> di
         return outcome
 
 
+# The classes of the annotations of ``eos-pydantic-time``, by the name it gives each.
+ANNOTATIONS: dict[str, type] = {
+    "DateTime": DateTime,
+    "Duration": Duration,
+    "Date": Date,
+    "Time": Time,
+    "datetime": datetime.datetime,
+    "AwareDatetime": AwareDatetime,
+}
+
+
+def annotation_class_repr(name: str) -> dict[str, str]:
+    """``repr(cls)``, ``cls.__module__`` and ``cls.__qualname__`` of an annotation's class."""
+    cls = ANNOTATIONS[name]
+    return {"repr": repr(cls), "module": cls.__module__, "qualname": cls.__qualname__}
+
+
+def value_class_repr(ctx: dict[str, Any], value: Any) -> str:
+    """``repr(type(value))`` of a decoded date, time, duration or zone object."""
+    with _context(ctx):
+        return repr(type(decode(value, MODELS, ENUMS)))
+
+
 def values_equal(ctx: dict[str, Any], first: Any, second: Any) -> bool:
     """``first == second`` of two decoded values, which may raise."""
     with _context(ctx):
@@ -802,6 +825,35 @@ def _equal_case() -> Case:
     return case
 
 
+def _class_repr_cases() -> list[Case]:
+    """The class reprs of the annotations and of every object class the codec builds."""
+    annotations = Case(
+        "pydantic/time/annotation_class_repr",
+        annotation_class_repr,
+        "repr, __module__ and __qualname__ of the class of each annotation: the classes of "
+        "pendulum_dt that datetimeutil exports, EOS's Time, datetime and AwareDatetime.",
+    )
+    for name in ANNOTATIONS:
+        annotations.call(name, name)
+    values = Case(
+        "pydantic/time/value_class_repr",
+        value_class_repr,
+        "repr(type(value)) of the date, time, duration and zone objects of every class.",
+    )
+    zone = _zones()
+    from pydantic_core import TzInfo
+
+    objects = [
+        *_objects(),
+        *((f"zone {name}", tz) for name, tz in zone.items()),
+        ("zone TzInfo", TzInfo(3600)),
+        ("zone fixed 3600", FixedTimezone(3600)),
+    ]
+    for label, value in objects:
+        values.call(label, UTC_CTX, encode(value))
+    return [annotations, values]
+
+
 def _time_list_case() -> Case:
     """``list[Time]`` and ``dict[str, Time]``: the serializer of ``Time`` for each item."""
     case = Case(
@@ -995,6 +1047,7 @@ def record() -> list[Case]:
         )
         cases.append(serializer_dumps)
         cases.append(_time_list_case())
+        cases.extend(_class_repr_cases())
         cases.append(_construct_case())
         cases.append(_instance_case())
         for function in (validate_timezone_override, validate_timezone):

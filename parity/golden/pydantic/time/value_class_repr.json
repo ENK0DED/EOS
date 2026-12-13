@@ -1,0 +1,846 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/value_class_repr",
+ "function": "parity.targets.pydantictime:value_class_repr",
+ "description": "repr(type(value)) of the date, time, duration and zone objects of every class.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "stdlib naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 3, 31, 2, 30, 15, 250],
+     0,
+     null
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib naive fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 10, 27, 2, 30, 0, 0],
+     1,
+     null
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 1, 12, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib -03:00",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 1, 12, 0, 0, 5],
+     0,
+     ["timezone", -10800000000, null]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 7, 1, 12, 0, 0, 0],
+     0,
+     ["timezone", 7200000000, "XYZ"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib zoneinfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 7, 1, 12, 0, 0, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib berlin gap",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 3, 31, 2, 30, 0, 0],
+     0,
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 1, 0, 0, 0, 0],
+     0,
+     ["TzInfo", -1800]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "pendulum",
+     [2024, 10, 27, 2, 30, 0, 0],
+     1,
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'pendulum.datetime.DateTime'>"
+  },
+  {
+   "label": "pendulum berlin fold 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "pendulum",
+     [2024, 10, 27, 2, 30, 0, 0],
+     0,
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'pendulum.datetime.DateTime'>"
+  },
+  {
+   "label": "pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "pendulum",
+     [2024, 1, 1, 0, 0, 0, 999999],
+     0,
+     ["FixedTimezone", 5400, "+01:30"]
+    ]
+   },
+   "result": "<class 'pendulum.datetime.DateTime'>"
+  },
+  {
+   "label": "pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "pendulum",
+     [2024, 1, 1, 6, 0, 0, 0],
+     0,
+     null
+    ]
+   },
+   "result": "<class 'pendulum.datetime.DateTime'>"
+  },
+  {
+   "label": "pydantic utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "pydantic",
+     [2024, 2, 29, 23, 59, 59, 0],
+     0,
+     ["Timezone", "UTC"]
+    ]
+   },
+   "result": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>"
+  },
+  {
+   "label": "stdlib year 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [1, 1, 1, 0, 0, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib year 9999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [9999, 12, 31, 23, 59, 59, 999999],
+     0,
+     null
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "date",
+     "stdlib",
+     [2024, 2, 29]
+    ]
+   },
+   "result": "<class 'datetime.date'>"
+  },
+  {
+   "label": "pendulum date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "date",
+     "pendulum",
+     [2024, 1, 1]
+    ]
+   },
+   "result": "<class 'pendulum.date.Date'>"
+  },
+  {
+   "label": "pydantic date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "date",
+     "pydantic",
+     [1999, 12, 31]
+    ]
+   },
+   "result": "<class 'pydantic_extra_types.pendulum_dt.Date'>"
+  },
+  {
+   "label": "time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "time",
+     "stdlib",
+     [12, 30, 0, 0],
+     0,
+     null
+    ]
+   },
+   "result": "<class 'datetime.time'>"
+  },
+  {
+   "label": "time aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "time",
+     "stdlib",
+     [12, 30, 0, 1],
+     0,
+     ["timezone", -10800000000, null]
+    ]
+   },
+   "result": "<class 'datetime.time'>"
+  },
+  {
+   "label": "pendulum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "time",
+     "pendulum",
+     [23, 59, 59, 999999],
+     0,
+     null
+    ]
+   },
+   "result": "<class 'pendulum.time.Time'>"
+  },
+  {
+   "label": "pendulum time berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "time",
+     "pendulum",
+     [8, 0, 0, 0],
+     0,
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'pendulum.time.Time'>"
+  },
+  {
+   "label": "eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "time",
+     "eos",
+     [6, 15, 0, 0],
+     0,
+     ["Timezone", "UTC"]
+    ]
+   },
+   "result": "<class 'akkudoktoreos.utils.datetimeutil.Time'>"
+  },
+  {
+   "label": "timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "timedelta", 1, 3661, 500, 0, 0]
+   },
+   "result": "<class 'datetime.timedelta'>"
+  },
+  {
+   "label": "timedelta negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "timedelta", -1, 86399, 0, 0, 0]
+   },
+   "result": "<class 'datetime.timedelta'>"
+  },
+  {
+   "label": "timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "timedelta", 0, 0, 0, 0, 0]
+   },
+   "result": "<class 'datetime.timedelta'>"
+  },
+  {
+   "label": "timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+   },
+   "result": "<class 'datetime.timedelta'>"
+  },
+  {
+   "label": "pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", 0, 0, 0, 0, 0]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", 0, 1, 1, 0, 0]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pendulum duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", 435, 300, 0, 1, 2]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pendulum negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", -4, 72000, 0, 0, 0]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pydantic duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pydantic", 14, 1, 7, 0, 0]
+   },
+   "result": "<class 'pydantic_extra_types.pendulum_dt.Duration'>"
+  },
+  {
+   "label": "pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+   },
+   "result": "<class 'pendulum.duration.Duration'>"
+  },
+  {
+   "label": "stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 1, 0, 0, 0, 0],
+     0,
+     ["timezone", 59500000, null]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 2, 29, 0, 0, 0, 0],
+     0,
+     ["FixedTimezone", 360000, "+100:00"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 2, 29, 0, 0, 0, 0],
+     0,
+     ["FixedTimezone", 2147483648, "+596523:14"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "datetime",
+     "stdlib",
+     [2024, 2, 29, 0, 0, 0, 0],
+     0,
+     ["FixedTimezone", -2147483649, "-596523:14"]
+    ]
+   },
+   "result": "<class 'datetime.datetime'>"
+  },
+  {
+   "label": "int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Hour", "NOON"]
+   },
+   "result": "<enum 'Hour'>"
+  },
+  {
+   "label": "str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Text", "TIME"]
+   },
+   "result": "<enum 'Text'>"
+  },
+  {
+   "label": "str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Text", "STAMP"]
+   },
+   "result": "<enum 'Text'>"
+  },
+  {
+   "label": "str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Label", "DAY"]
+   },
+   "result": "<enum 'Label'>"
+  },
+  {
+   "label": "str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Text", "BAD"]
+   },
+   "result": "<enum 'Text'>"
+  },
+  {
+   "label": "str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Label", "BAD"]
+   },
+   "result": "<enum 'Label'>"
+  },
+  {
+   "label": "plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": ["enum", "Plain", "NOON"]
+   },
+   "result": "<enum 'Plain'>"
+  },
+  {
+   "label": "zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'pendulum.tz.timezone.Timezone'>"
+  },
+  {
+   "label": "zone berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["Timezone", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'pendulum.tz.timezone.Timezone'>"
+  },
+  {
+   "label": "zone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["Timezone", "UTC"]
+    ]
+   },
+   "result": "<class 'pendulum.tz.timezone.Timezone'>"
+  },
+  {
+   "label": "zone zoneinfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["ZoneInfo", "Europe/Berlin"]
+    ]
+   },
+   "result": "<class 'zoneinfo.ZoneInfo'>"
+  },
+  {
+   "label": "zone fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["FixedTimezone", 5400, "+01:30"]
+    ]
+   },
+   "result": "<class 'pendulum.tz.timezone.FixedTimezone'>"
+  },
+  {
+   "label": "zone timezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["timezone", -10800000000, null]
+    ]
+   },
+   "result": "<class 'datetime.timezone'>"
+  },
+  {
+   "label": "zone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["timezone", 7200000000, "XYZ"]
+    ]
+   },
+   "result": "<class 'datetime.timezone'>"
+  },
+  {
+   "label": "zone stdutc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["timezone", 0, null]
+    ]
+   },
+   "result": "<class 'datetime.timezone'>"
+  },
+  {
+   "label": "zone TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["TzInfo", 3600]
+    ]
+   },
+   "result": "<class 'pydantic_core._pydantic_core.TzInfo'>"
+  },
+  {
+   "label": "zone fixed 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [
+     "zone",
+     ["FixedTimezone", 3600, "+01:00"]
+    ]
+   },
+   "result": "<class 'pendulum.tz.timezone.FixedTimezone'>"
+  }
+ ]
+}

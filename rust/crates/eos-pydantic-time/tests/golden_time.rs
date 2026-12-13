@@ -170,6 +170,29 @@ fn construct_all_dumps() -> Result<(), Error> {
     common::replay_all_dumps("pydantic/time/construct/all_dumps", registry())
 }
 
+/// The annotation of this crate whose class has the `__qualname__` `name`.
+fn annotation_named(name: &str) -> Type {
+    match name {
+        "DateTime" => pt::pendulum_datetime(),
+        "Duration" => pt::pendulum_duration(),
+        "Date" => pt::pendulum_date(),
+        "Time" => pt::time(),
+        "datetime" => pt::datetime(),
+        "AwareDatetime" => pt::aware_datetime(),
+        other => panic!("no annotation {other:?}"),
+    }
+}
+
+#[test]
+fn annotation_class_repr() -> Result<(), Error> {
+    common::replay_annotation_class_repr("pydantic/time/annotation_class_repr", annotation_named)
+}
+
+#[test]
+fn value_class_repr() -> Result<(), Error> {
+    common::replay_value_class_repr("pydantic/time/value_class_repr", registry())
+}
+
 #[test]
 fn values_equal() -> Result<(), Error> {
     common::replay_values_equal("pydantic/time/values_equal", registry())

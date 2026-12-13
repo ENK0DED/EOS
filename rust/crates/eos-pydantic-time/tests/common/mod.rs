@@ -983,6 +983,62 @@ pub fn replay_all_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
     Ok(())
 }
 
+/// Replays a case of `annotation_class_repr(name)`: `repr`, `__module__` and `__qualname__`
+/// of the class of the annotation `annotation(name)` gives. `ExtType` holds the name
+/// (`__qualname__`) and the repr; the module is the part of the repr before the name.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_annotation_class_repr(
+    name: &str,
+    annotation: fn(&str) -> eos_pydantic::schema::Type,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let eos_pydantic::schema::Type::Ext(ext) = annotation(call.arg("name")?.as_str()?) else {
+            panic!("{:?} is no extension type", call.label);
+        };
+        let repr = ext.class_repr();
+        let module = repr
+            .strip_prefix("<class '")
+            .and_then(|rest| rest.strip_suffix(&format!(".{}'>", ext.name())))
+            .unwrap_or_default()
+            .to_owned();
+        let outcome: Result<Golden, Raised> = Ok(Golden::map([
+            ("repr", Golden::Str(repr)),
+            ("module", Golden::Str(module)),
+            ("qualname", Golden::Str(ext.name().to_owned())),
+        ]));
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `value_class_repr(ctx, value)`: `repr(type(value))` of a decoded
+/// value (`ExtObject::class_repr` for the objects of this crate).
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_value_class_repr(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut replay = Replay::new(name);
+    for call in &Case::load(name)?.calls {
+        let value = match decode(call.arg("value")?, registry) {
+            Ok(value) => value,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
+        let outcome: Result<Golden, Raised> = Ok(Golden::Str(value.class_repr()));
+        replay.add(call.compare_outcome(outcome));
+    }
+    replay.finish();
+    Ok(())
+}
+
 /// Replays a case of `equal(ctx, model, first, second)`: both inputs validated and the
 /// instances compared with `==`, which may raise.
 ///
