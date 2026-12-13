@@ -468,6 +468,7 @@ fn scheduled_attempts_and_repeated_hour() {
     let (mut ems, mut config, mut measurement) =
         setup(&world, r#"{"ems":{"interval":60,"mode":"OPTIMIZATION"}}"#);
     let mut schedule = Schedule::default();
+    config.assign("prediction", "hours", Py::from(6)).unwrap();
     assert!(
         !schedule
             .tick(|| 59., &mut ems, &config, &mut measurement, &mut ())
@@ -478,6 +479,12 @@ fn scheduled_attempts_and_repeated_hour() {
             .tick(|| 60., &mut ems, &config, &mut measurement, &mut ())
             .is_err()
     );
+    assert!(
+        ems.log
+            .iter()
+            .any(|message| message.starts_with("Prediction horizon 6 h is shorter"))
+    );
+    assert!(ems.log.iter().any(|message| message.contains("run failed")));
     config.assign("ems", "interval", Py::Float(90.)).unwrap();
     config
         .assign("ems", "mode", Py::from("PREDICTION"))
@@ -489,7 +496,7 @@ fn scheduled_attempts_and_repeated_hour() {
     );
     assert!(
         schedule
-            .tick(|| 150., &mut ems, &config, &mut measurement, &mut ())
+            .tick_mut(|| 150., &mut ems, &mut config, &mut measurement, &mut ())
             .unwrap()
     );
     assert_eq!(schedule.run_count, 2);
@@ -628,6 +635,11 @@ fn operating_point_and_planning_soc_use_distinct_freshness_limits() {
                 .warnings
                 .iter()
                 .any(|w| w.code == "battery_soc_missing")
+        );
+        assert!(
+            ems.log
+                .iter()
+                .any(|message| message.contains("planned as 0 %"))
         );
         measurement
             .sequence

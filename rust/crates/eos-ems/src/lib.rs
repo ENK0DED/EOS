@@ -351,6 +351,10 @@ impl EnergyManagement {
         self.stage = Stage::DataAcquisition;
         let result = self.execute(access, measurement, services, options, mode);
         self.stage = Stage::Idle;
+        if let Err(error) = &result {
+            self.log
+                .push(format!("Energy management run failed: {error}"));
+        }
         Ok(if result? {
             self.published.as_ref()
         } else {
@@ -490,6 +494,13 @@ impl EnergyManagement {
             },
         };
         let outcome = plan_request(&request, &mut prediction, run, &mut self.log)?;
+        self.log.extend(
+            outcome
+                .task
+                .warnings
+                .iter()
+                .map(|warning| warning.message.clone()),
+        );
         services.before_publish(&outcome)?;
         self.previous = Some(warm_start_of(&outcome.task, &outcome.plan));
         self.published = Some(outcome.into_published());
