@@ -85,16 +85,23 @@ pub fn hostname_matches(value: &str) -> bool {
 /// `ValueError` (`Not a valid hostname: <value>`) beyond 253 characters or the pattern;
 /// the exception of the lookup (`gaierror`, `UnicodeEncodeError`).
 pub fn validate_ip_or_hostname(value: &str) -> Result<String, PyErrorValue> {
+    check_ip_or_hostname(value, value)?;
+    Ok(value.to_owned())
+}
+
+/// [`validate_ip_or_hostname`] of a str or str subclass whose text is `value` and whose
+/// `format()` is `shown` (`HostText.BAD` for a member of `class HostText(str, Enum)`).
+fn check_ip_or_hostname(value: &str, shown: &str) -> Result<(), PyErrorValue> {
     if ip_address(value).is_ok() {
-        return Ok(value.to_owned());
+        return Ok(());
     }
-    let invalid = || exception("ValueError", format!("Not a valid hostname: {value}"));
+    let invalid = || exception("ValueError", format!("Not a valid hostname: {shown}"));
     if value.chars().count() > 253 || !hostname_matches(value) {
         return Err(invalid());
     }
     // `socket.gethostbyname` returns an address or raises: `ip is None` never holds.
     runtime::current().hosts.gethostbyname(value)?;
-    Ok(value.to_owned())
+    Ok(())
 }
 
 /// `int(value)` of Python with base 10.
@@ -248,10 +255,12 @@ fn validate_eosdash_public_url(value: &Value) -> Result<Value, FnError> {
 }
 
 /// `validate_server_host` (before, `host` and `eosdash_host`): a str (also a str enum
-/// member) must pass [`validate_ip_or_hostname`]; other values pass on unchanged.
+/// member) must pass [`validate_ip_or_hostname`], whose message formats the object (a
+/// member of a str mixin shows `Class.NAME`); other values pass on unchanged.
 fn validate_server_host(value: &Value) -> Result<Value, FnError> {
     if let Some(text) = value.as_str_like() {
-        validate_ip_or_hostname(text).map_err(raised_in_validator)?;
+        let shown = value.try_str().map_err(raised_in_validator)?;
+        check_ip_or_hostname(text, &shown).map_err(raised_in_validator)?;
     }
     Ok(value.clone())
 }

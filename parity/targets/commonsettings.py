@@ -171,7 +171,9 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
         record = message.record
         observed["logs"].append([record["level"].name, record["message"]])
 
-    def gethostbyname(name: str) -> str:
+    def gethostbyname(given: str) -> str:
+        # The text of a str subclass (a member of a str enum), as the codec reads it.
+        name = str.__str__(given)
         # `socket.gethostbyname` takes the name with the codec `idna` ("et" format). The
         # stand-in encodes ASCII names only and knows no other name: the port refuses
         # non-ASCII names at the system lookup (see `idna_encode_ascii`).
@@ -195,7 +197,8 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
         )
         raise lookup_error
 
-    def getpwnam(name: str) -> Any:
+    def getpwnam(given: str) -> Any:
+        name = str.__str__(given)
         if "\x00" in name:
             observed["users"].append([name, ["raised", "ValueError", "embedded null byte"]])
             raise ValueError("embedded null byte")
@@ -1384,6 +1387,9 @@ def _server_cases() -> list[Case]:
     for host in HOST_NAMES:
         for field in ("host", "eosdash_host"):
             case.call(f"{field} {host!r}", model, {field: host}, "python")
+    for member in (HostText.BAD, HostText.LOCAL):
+        for field in ("host", "eosdash_host", "run_as_user"):
+            case.call(f"{field} {member!r}", model, encode({field: member}), "python")
     for url in PUBLIC_URLS:
         case.call(f"eosdash_public_url {url!r}", model, {"eosdash_public_url": url}, "python")
     for field in ("port", "eosdash_port"):

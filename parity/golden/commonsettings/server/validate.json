@@ -24813,6 +24813,296 @@
    }
   },
   {
+   "label": "host <HostText.BAD: 'bad host'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": ["enum", "HostText", "BAD"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: HostText.BAD",
+       "input": ["enum", "HostText", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nhost\n  Value error, Not a valid hostname: HostText.BAD [type=value_error, input_value=<HostText.BAD: 'bad host'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: HostText.BAD\",\"input\":\"bad host\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.BAD: 'bad host'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": ["enum", "HostText", "BAD"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_host"],
+       "msg": "Value error, Not a valid hostname: HostText.BAD",
+       "input": ["enum", "HostText", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_host\n  Value error, Not a valid hostname: HostText.BAD [type=value_error, input_value=<HostText.BAD: 'bad host'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_host\"],\"msg\":\"Value error, Not a valid hostname: HostText.BAD\",\"input\":\"bad host\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "run_as_user <HostText.BAD: 'bad host'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "run_as_user": ["enum", "HostText", "BAD"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "run_as_user"],
+       "msg": "Value error, User 'bad host' does not exist.",
+       "input": ["enum", "HostText", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "User 'bad host' does not exist."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nrun_as_user\n  Value error, User 'bad host' does not exist. [type=value_error, input_value=<HostText.BAD: 'bad host'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"run_as_user\"],\"msg\":\"Value error, User 'bad host' does not exist.\",\"input\":\"bad host\",\"ctx\":{\"error\":\"User 'bad host' does not exist.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "users": [
+     [
+      "bad host",
+      ["raised", "KeyError", "\"getpwnam(): name not found: 'bad host'\""]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "host <HostText.LOCAL: 'localhost'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": ["enum", "HostText", "LOCAL"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='localhost', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "localhost",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "localhost",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "localhost",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"localhost\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ]
+   }
+  },
+  {
+   "label": "eosdash_host <HostText.LOCAL: 'localhost'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": ["enum", "HostText", "LOCAL"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='localhost', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": ["eosdash_host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localhost",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      ["eosdash_host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localhost",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localhost",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"localhost\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    },
+    "lookups": [
+     ["localhost", "127.0.0.1"]
+    ]
+   }
+  },
+  {
+   "label": "run_as_user <HostText.LOCAL: 'localhost'>",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "run_as_user": ["enum", "HostText", "LOCAL"]
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "run_as_user"],
+       "msg": "Value error, User 'localhost' does not exist.",
+       "input": ["enum", "HostText", "LOCAL"],
+       "ctx": {
+        "error": ["exception", "ValueError", "User 'localhost' does not exist."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nrun_as_user\n  Value error, User 'localhost' does not exist. [type=value_error, input_value=<HostText.LOCAL: 'localhost'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"run_as_user\"],\"msg\":\"Value error, User 'localhost' does not exist.\",\"input\":\"localhost\",\"ctx\":{\"error\":\"User 'localhost' does not exist.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "users": [
+     [
+      "localhost",
+      ["raised", "KeyError", "\"getpwnam(): name not found: 'localhost'\""]
+     ]
+    ]
+   }
+  },
+  {
    "label": "eosdash_public_url 'https://energy.example.com/dashboard'",
    "args": {
     "model": "ServerCommonSettings",
