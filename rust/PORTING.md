@@ -11129,3 +11129,33 @@ Price grids and forecasts allow 32,768 slots, seasonal fits 10,000 observations
 and a period of 672. The port checks the resampling span including adjacent records
 and refuses writes requiring over four million record shifts. Revision snapshots
 allow 128 hours and 128 quantile bands.
+
+## Residual-load electricity prices (`eos-residualload`)
+
+`residualload/sources` covers hourly SMARD chunks and the twelve Open-Meteo
+locations. Across chunks the last duplicate wins, including a null timestamp
+(NaT sorts last and drops out of dated history). `market_day` checks Berlin
+publication times and hourly means. Drop missing slots before grouping and
+keep hours with the largest observed count. `forecast` trains the sixteen
+monthly models and weekly price curve, reconstructs historical errors and
+checks the scenarios and calibrated quantiles. `anchor_forecast` covers the
+two D+1 offsets. `update` checks complete-day fallback, native-slot records and
+the uncertainty file. Covariance in the scarcity curve uses a pairwise sum,
+so the last bits can differ from BLAS.
+
+Pass `ResidualLoadInputs` to `provider::update` until the provider trait exists.
+Reuse one engine per `elecprice_residualload` folder. Give it an owned transport
+for background refresh or call `run_once` explicitly. The caller gets the ETS
+fallback reason. The engine publishes worker snapshots between forecasts and
+reuses calibration from `eos-elecprice` and revisions from `eos-pricefeed`.
+The port uses versioned, checksummed `.rl` caches. Foreign or damaged files are
+cache misses. Python CSV, joblib and archive formats, the singleton registry,
+log throttling, worker priority and intermediate progress messages are omitted.
+
+The price-feed limits above apply to published slots, with at most 512 fallback
+dates. Hourly SMARD permits 1 MiB per reply, 4,096 rows per chunk, 768 selected
+chunks and 16 MiB per series. Weather permits 8 MiB and 2,400 distinct UTC
+hours per response, a span of 5,000 days per refresh and no duplicate times
+within a location. Measurements and forecast fields are bounded in magnitude
+by 1e20. Service times span the first 80,000 days from the Unix epoch. History
+frames allow 120,000 rows and rolling features a span of 120,000 hours.
