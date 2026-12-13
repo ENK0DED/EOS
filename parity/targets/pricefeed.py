@@ -5,20 +5,23 @@ import json
 import random
 import tempfile
 from types import SimpleNamespace
-import pandas as pd
-from akkudoktoreos.prediction import (
-    elecpricerevision as revision,
-    elecpricerevisionlive as live,
-    elecpriceresidualloadcore as core,
-)
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 
 from akkudoktoreos.optimization.forecast import bounded_forecast_array
-from akkudoktoreos.prediction import elecpriceenergycharts, elecpricesmard
+from akkudoktoreos.prediction import (
+    elecpriceenergycharts,
+    elecpriceresidualloadcore as core,
+    elecpricerevision as revision,
+    elecpricerevisionlive as live,
+    elecpricesmard,
+)
+from akkudoktoreos.prediction.elecprice import elecprice_provider_ids
+from akkudoktoreos.prediction.elecpriceabc import ElecPriceDataRecord
 from akkudoktoreos.prediction.elecpriceakkudoktor import ElecPriceAkkudoktor
 from akkudoktoreos.prediction.elecpricetibber import ElecPriceTibber
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
@@ -332,6 +335,16 @@ def forecast(history: list[float], count: int, rate: int, tibber: bool) -> Any:
         return str(exc)
 
 
+def metadata(descriptions: list[str]) -> list[Any]:
+    """Return registered ids, the record keys and exact description matches."""
+    return [
+        elecprice_provider_ids(),
+        ElecPriceDataRecord.record_keys(),
+        ElecPriceDataRecord.record_keys_writable(),
+        ElecPriceDataRecord.keys_from_descriptions(descriptions, threshold=1.0),
+    ]
+
+
 def record() -> list[Case]:
     """Record all provider updates and the common fallback."""
     cases = [_provider(name) for name in CLASSES]
@@ -346,7 +359,15 @@ def record() -> list[Case]:
                 1,
                 tibber,
             )
-    return [*cases, case, _base(), *_revisions()]
+    fields = Case("pricefeed/metadata", metadata, "Price registry and record fields.")
+    fields.call(
+        "raw and gross",
+        [
+            "Raw electricity market price per Wh, always excluding fees [amount/Wh]",
+            "Electricity market price per Wh, including fees if configured [amount/Wh]",
+        ],
+    )
+    return [*cases, fields, case, _base(), *_revisions()]
 
 
 def hours(day: str) -> list[int]:

@@ -253,7 +253,14 @@ fn cache_hits_and_forced_refresh() {
             let Value::Model(settings) = model_validate_json(&class, "{}", None).unwrap() else {
                 panic!("settings")
             };
-            let transport=Fixtures::from_json(&serde_json::json!([{"method":"GET","url":"https://api.energy-charts.info/price","status":200,"headers":[],"body":include_str!("../../../../tests/testdata/elecpriceforecast_energycharts.json")}]).to_string()).unwrap();
+            let fixture = serde_json::json!([{
+                "method": "GET",
+                "url": "https://api.energy-charts.info/price",
+                "status": 200,
+                "headers": [],
+                "body": include_str!("../../../../tests/testdata/elecpriceforecast_energycharts.json")
+            }]);
+            let transport = Fixtures::from_json(&fixture.to_string()).unwrap();
             let mut state = State::default();
             let mut inputs = PriceInputs {
                 cache: Some(&registry),
@@ -326,6 +333,49 @@ fn base() -> Result<(), Error> {
                 Ok(gross) => G::list([G::list(gross.index), G::list(gross.values.as_floats())]),
                 Err(e) => G::Str(e.py_str()),
             },
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn metadata() -> Result<(), Error> {
+    use eos_providersettings::seams::{PredictionProviderIds, ProviderKind};
+
+    struct Registry;
+    impl PredictionProviderIds for Registry {
+        fn prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String> {
+            assert_eq!(kind, ProviderKind::ElecPrice);
+            [
+                ak::PROVIDER_ID,
+                ec::PROVIDER_ID,
+                "ElecPriceFixed",
+                "ElecPriceImport",
+                "ElecPriceResidualLoad",
+                sm::PROVIDER_ID,
+                tb::PROVIDER_ID,
+            ]
+            .map(str::to_owned)
+            .to_vec()
+        }
+    }
+
+    let class = record_class();
+    let mut report = Report::new();
+    for call in &Case::load("pricefeed/metadata")?.calls {
+        let descriptions = call
+            .arg("descriptions")?
+            .as_list()?
+            .iter()
+            .map(|s| s.as_str().map(str::to_owned))
+            .collect::<Result<Vec<_>, _>>()?;
+        let keys = class.keys_from_descriptions(&descriptions, 1.0).unwrap();
+        report.add(call.compare_result(G::list([
+            G::list(eos_pricefeed::elecprice::elecprice_provider_ids(&Registry)),
+            G::list(class.record_keys()),
+            G::list(class.record_keys_writable()),
+            G::list(keys.into_iter().map(|k| k.map_or(G::Null, G::Str))),
         ])));
     }
     report.finish();

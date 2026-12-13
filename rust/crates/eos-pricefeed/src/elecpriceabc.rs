@@ -8,7 +8,7 @@ use eos_data::sequence::{DataSequence, SeriesQuery};
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::{datetime_utc, floor_div, instant_us, to_local};
 use eos_pydantic::schema::{Field, Type};
-use eos_pydantic::value::{ModelInstance, Value};
+use eos_pydantic::value::{Dict, ModelInstance, Value};
 use eos_time::datetime::{DateTime, Units};
 use eos_time::timedelta::Num;
 use std::collections::BTreeMap;
@@ -31,21 +31,27 @@ pub const KWH: &str = "elecprice_marketprice_kwh";
 
 /// `ElecPriceDataRecord`, including the optional computed price.
 pub fn record_class() -> RecordClass {
+    let price = |description: &str| {
+        Field::default(Value::None).json_schema_extra(Value::Dict(Dict::from_str_pairs(vec![(
+            "description".into(),
+            Value::from(description),
+        )])))
+    };
     RecordClass::new("ElecPriceDataRecord", None, &[], |b| {
         b.field(
             KEYS.raw,
             Type::optional(Type::Float),
-            Field::default(Value::None),
+            price("Raw electricity market price per Wh, always excluding fees [amount/Wh]"),
         )
         .field(
             KEYS.gross,
             Type::optional(Type::Float),
-            Field::default(Value::None),
+            price("Electricity market price per Wh, including fees if configured [amount/Wh]"),
         )
         .computed_field(
             KWH,
             Type::optional(Type::Float),
-            Some("Electricity market price per kWh [amount/kWh]."),
+            Some("Electricity market price per kWh [amount/kWh].\n\nConvenience attribute calculated from `elecprice_marketprice_wh`."),
             |m| match m.get(KEYS.gross) {
                 Some(Value::Float(v)) => Value::Float(v * 1000.0),
                 _ => Value::None,
