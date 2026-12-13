@@ -117,7 +117,8 @@ impl SplitResult {
     /// # Errors
     ///
     /// `ValueError`'s message for a port that is not ASCII digits
-    /// (`Port could not be cast to integer value as '...'`) or beyond 65535.
+    /// (`Port could not be cast to integer value as '...'`), of `int()` beyond 4300
+    /// digits (also leading zeros), or beyond 65535.
     pub fn port(&self) -> Result<Option<u32>, String> {
         let (_, port) = self.hostinfo();
         let Some(port) = port else {
@@ -130,10 +131,10 @@ impl SplitResult {
                 pystr::repr(port)
             ));
         }
-        let digits = port.trim_start_matches('0');
-        match digits.parse::<u32>() {
-            Ok(value) if value <= 65535 => Ok(Some(value)),
-            _ if digits.is_empty() => Ok(Some(0)),
+        // `int(port)`: Python's limit of 4300 digits applies before the range check.
+        let value = pystr::int(port).map_err(|error| error.message)?;
+        match value.to_i128().and_then(|value| u32::try_from(value).ok()) {
+            Some(value) if value <= 65535 => Ok(Some(value)),
             _ => Err("Port out of range 0-65535".to_owned()),
         }
     }

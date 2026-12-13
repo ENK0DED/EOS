@@ -1181,6 +1181,21 @@ PUBLIC_URLS = [
     "http://a%2F",
 ]
 
+# Ports at Python's limit of 4300 digits for `int()`, which `SplitResult.port` applies
+# before its range check: zeros and nines, 4300 and 4301 digits.
+LONG_PORT_URLS = [
+    "http://a:" + digits
+    for digits in [
+        "0" * 4300,
+        "0" * 4301,
+        "0" * 4299 + "1",
+        "0" * 4300 + "1",
+        "9" * 4300,
+        "9" * 4301,
+    ]
+]
+PUBLIC_URLS += LONG_PORT_URLS
+
 URL_PARTS = PUBLIC_URLS + [
     "http:",
     "mailto:x",
