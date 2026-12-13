@@ -808,6 +808,165 @@
     "type": "RecursionError",
     "message": "maximum recursion depth exceeded in comparison"
    }
+  },
+  {
+   "label": "repr list*9996 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "repr",
+    "levels": 9996,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": {
+    "length": 20007,
+    "head": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+    "tail": "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "label": "repr list*9997 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "str list*9997 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "str",
+    "levels": 9997,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": {
+    "length": 20009,
+    "head": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+    "tail": "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "label": "str list*9998 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "str",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr frozenset*4998 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "repr",
+    "levels": 4998,
+    "kind": "frozenset",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": {
+    "length": 64989,
+    "head": "frozenset({frozenset({frozense",
+    "tail": "})})})})})})})})})})})})})})})"
+   }
+  },
+  {
+   "label": "repr frozenset*4999 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "repr",
+    "levels": 4999,
+    "kind": "frozenset",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "== list*9998 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": false
+  },
+  {
+   "label": "== list*9999 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*10000 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== frozenset*9998 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "frozenset",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": false
+  },
+  {
+   "label": "== frozenset*9999 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "frozenset",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": false
+  },
+  {
+   "label": "== frozenset*10000 ['exception', 'ValueError', 'x'] ['exception', 'ValueError', 'x']",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "frozenset",
+    "leaf": ["exception", "ValueError", "x"],
+    "other": ["exception", "ValueError", "x"]
+   },
+   "result": false
   }
  ]
 }

@@ -1651,6 +1651,9 @@ impl Value {
             }
             Self::Model(model) => out.push_str(&crate::model::try_model_repr(model)?),
             Self::Exception(error) => {
+                // `BaseException_repr` writes its one argument with `%R`, a `PyObject_Repr`
+                // that counts a level of its own.
+                let _argument = enter(" while getting the repr of an object")?;
                 out.push_str(&error.class);
                 out.push('(');
                 out.push_str(&eos_pvlib::pystr::repr(&error.message));

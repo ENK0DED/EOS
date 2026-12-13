@@ -3164,8 +3164,14 @@ def nest(levels, leaf, kind):
         else:
             value = frozenset([value])
     return value
-first = nest(levels, json.loads(json.dumps(leaf)), kind)
-second = nest(levels, json.loads(json.dumps(other)), kind)
+def leaf_of(encoded):
+    # ["exception", class, message]: an instance of a builtin exception class.
+    value = json.loads(json.dumps(encoded))
+    if isinstance(value, list) and value[0] == "exception":
+        return getattr(__builtins__, value[1])(value[2])
+    return value
+first = nest(levels, leaf_of(leaf), kind)
+second = nest(levels, leaf_of(other), kind)
 try:
     if op == "repr":
         text = repr(first)
@@ -3188,7 +3194,8 @@ def deep_value(op: str, levels: int, kind: str, leaf: Any, other: Any) -> Any:
     ``kind`` is ``list``, ``tuple``, ``dict`` (``{"k": ...}``), ``frozenset`` or ``mix`` (a
     list, a tuple and a dict in turn, from the inside); the leaves ``leaf`` and ``other``
     (of the second value of ``==``) are new objects made by ``json.loads``, shared only
-    where Python shares them (small ints, one-character strings). ``repr`` and ``str``
+    where Python shares them (small ints, one-character strings); ``["exception", class,
+    message]`` is a new instance of a builtin exception class. ``repr`` and ``str``
     return the length and the first and last 30 characters. The operation runs at the top
     of a new interpreter (``python -I -c``), where CPython 3.13 allows the most nesting.
     """
@@ -5138,6 +5145,11 @@ def record() -> list[Case]:
         deep_value,
         "repr, str and == of values nested to the depth where Python raises RecursionError.",
     )
+
+    def value_error() -> list[str]:
+        """Return a new encoded ``ValueError("x")``."""
+        return ["exception", "ValueError", "x"]
+
     deep_calls: list[tuple[str, int, str, Any, Any]] = [
         *[("repr", depth, kind, 1, 1) for kind in ("list", "tuple", "dict", "mix")
           for depth in (9997, 9998)],
@@ -5157,6 +5169,12 @@ def record() -> list[Case]:
           for depth in (9999, 10000)],
         ("==", 9998, "frozenset", "ab", "ab"), ("==", 9999, "frozenset", "ab", "ab"),
         ("==", 10000, "frozenset", "ab", "ab"), ("==", 9999, "dict", 1.5, 1.5),
+        *[(op, depth, "list", value_error(), value_error()) for op, depth in
+          (("repr", 9996), ("repr", 9997), ("str", 9997), ("str", 9998))],
+        ("repr", 4998, "frozenset", value_error(), value_error()),
+        ("repr", 4999, "frozenset", value_error(), value_error()),
+        *[("==", depth, kind, value_error(), value_error()) for kind in ("list", "frozenset")
+          for depth in (9998, 9999, 10000)],
     ]  # fmt: skip
     for op, nesting, kind, leaf, other in deep_calls:
         deep_values.call(

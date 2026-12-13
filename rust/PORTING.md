@@ -4945,7 +4945,9 @@ that was made to the port, and the first call that then failed.
   "maximum recursion depth exceeded while getting the repr of an object" or "... in
   comparison". `repr` of a list counts the builtin, each container and the leaf (9,997
   lists pass); the repr of a set or frozenset counts twice a level (`set_repr` takes the
-  repr of a list of its items); `str` of a container is its `tp_repr`, one level fewer.
+  repr of a list of its items); `str` of a container is its `tp_repr`, one level fewer. An
+  exception counts a level for itself and one for its argument (`BaseException_repr` writes
+  it with `%R`), so 9,996 lists around `ValueError('x')` pass and 9,997 raise.
   `==` counts each pair it compares, but `PyObject_RichCompareBool` takes an object as
   equal to itself without a comparison: the port takes as one object the values Python
   shares (None, bools, enum members, ints from -5 to 256, the empty str and strs of one
@@ -4956,6 +4958,21 @@ that was made to the port, and the first call that then failed.
   carries over to the helper threads of `stack::deep`. Case
   `pydantic/features/depth/deep_value` (the target runs each call at the top of a new
   interpreter, `python -I -c`).
+  Not ported: the hash of an exception is its identity in Python, and a `Value::Exception`
+  has none. Two frozensets nested 9,999 or 10,000 deep around two distinct
+  `ValueError('x')` compare as not equal in Python, because the lookup finds no item of the
+  same hash; the port compares down to the leaves and raises `RecursionError` "maximum
+  recursion depth exceeded in comparison". At 9,998 levels both return `False`. The test
+  states the port's outcome for calls 69 and 70 of `depth/deep_value` and skips their
+  comparison. EOS nests no exception in a set (`ctx.error` of a `value_error` is the only
+  `Value::Exception` the crate makes, `validate.rs`).
+- **The repr of an exception** (`Value::Exception`): `Class('message')`, the
+  `BaseException_repr` of one str argument. The classes of pydantic-core with a repr of
+  their own are not ported: `ValidationError` and `PydanticCustomError` write their
+  message with its details (`1 validation error for M ...`, `msg 1 [type=t, context={'a':
+  1}]`) and `PydanticSerializationError` writes no quotes (`PydanticSerializationError(boom)`).
+  The crate makes `Value::Exception` only of `ValueError` and `AssertionError`
+  (`validate.rs`); another class comes from a direct caller.
 - **Alias forms** (`ValidationAlias::Name`, `Path`, `Choices`; `Field::validation_alias_name`,
   `validation_alias` for `AliasChoices` of names, `validation_alias_form`): a str, an
   `AliasPath` and an `AliasChoices` of one name are three declarations (`repr` of each in the
