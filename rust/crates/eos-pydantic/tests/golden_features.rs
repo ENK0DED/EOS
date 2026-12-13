@@ -71,12 +71,14 @@ fn inverse(n: &BigInt) -> Result<f64, PyErrorValue> {
     }
     // At most 2**53: exact as a float, and each step below is exact until the last.
     let mut value = quotient.to_f64().expect("at most 2**53");
+    // 2**-s for 0 <= s <= 1000, built from its exponent bits.
+    let power = |s: u64| f64::from_bits((1023 - s) << 52);
     let mut scale = k;
     while scale > 1000 {
-        value *= 2f64.powi(-1000);
+        value *= power(1000);
         scale -= 1000;
     }
-    value *= 2f64.powi(-i32::try_from(scale).expect("at most 1000"));
+    value *= power(scale);
     Ok(if n.is_negative() { -value } else { value })
 }
 
