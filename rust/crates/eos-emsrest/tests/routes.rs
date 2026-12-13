@@ -346,6 +346,30 @@ fn exchange<'a>(trace: &'a Json, label: &str) -> &'a Json {
 }
 
 #[test]
+fn battery_range_errors_keep_the_planning_status() {
+    let trace = fixture("e/run");
+    let pins = Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap());
+    with_context(pins.context(), || {
+        let mut server = Server::new(&trace);
+        let native = request(&exchange(&trace, "run")["request"]);
+        let configured = fixture("e/compatibility");
+        let optimize = request(&exchange(&configured, "optimize")["request"]);
+        for (request, status, class) in [
+            (native, 422, "BatterySocRangeError"),
+            (optimize, 503, "BatteryResolutionError"),
+        ] {
+            // Invalid min/max settings themselves are already rejected by ConfigEos.
+            // Simulate a later failure to resolve the battery against its profile.
+            server.worker.veto = Some(Error::new(class, "Empty SoC range."));
+            let response = server.answer(request);
+            let detail = String::from_utf8_lossy(&response.body);
+            assert_eq!(response.status, status, "{detail}");
+            assert!(detail.contains("SoC"), "{detail}");
+        }
+    });
+}
+
+#[test]
 fn scheduled_publication_and_rejected_replacement() {
     let trace = fixture("e/run");
     let pins = Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap());

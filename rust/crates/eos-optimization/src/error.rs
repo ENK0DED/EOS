@@ -54,7 +54,19 @@ impl Error {
     pub fn is_value_error(&self) -> bool {
         matches!(
             self.class,
-            "ValueError" | "UnicodeError" | "UnicodeDecodeError" | "UnicodeEncodeError"
+            "ValueError"
+                | "BatteryResolutionError"
+                | "BatterySocRangeError"
+                | "InverterResolutionError"
+                | "ApplianceDoesNotFitError"
+                | "LegacyRepresentationError"
+                | "ParserError"
+                | "InvalidTimezone"
+                | "NonExistingTime"
+                | "AmbiguousTime"
+                | "UnicodeError"
+                | "UnicodeDecodeError"
+                | "UnicodeEncodeError"
         )
     }
 }
