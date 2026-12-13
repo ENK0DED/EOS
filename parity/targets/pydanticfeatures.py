@@ -2532,6 +2532,10 @@ UNION_DUMPED: dict[str, Any] = {
     "Union[dict[str, int], float]": Union[dict[str, int], float],
     "Union[set[int], float]": Union[set[int], float], "Union[int, bool]": Union[int, bool],
     "list[Union[int, str]]": list[Union[int, str]], "dict[str, Union[int, str]]": dict[str, Union[int, str]],
+    "dict[Union[Literal[1], Celsius], int]": dict[Union[Literal[1], Celsius], int],
+    "Union[Literal[1], Celsius]": Union[Literal[1], Celsius],
+    "Union[Literal[True], Celsius]": Union[Literal[True], Celsius],
+    "Union[Literal['a'], Celsius]": Union[Literal["a"], Celsius],
 }  # fmt: skip
 
 
@@ -4870,6 +4874,12 @@ def record() -> list[Case]:
         ("Union[Optional[int], str]", True), ("Union[Priority, float]", 3), ("Union[Priority, float]", True),
         ("Union[dict[str, int], float]", 3), ("Union[set[int], float]", 3), ("Union[int, bool]", True),
         ("list[Union[int, str]]", [True, Priority.HIGH]), ("dict[str, Union[int, str]]", {"k": True}),
+        # The literal serializer takes an int that is not a bool, a str, and the rest by `==`.
+        ("dict[Union[Literal[1], Celsius], int]", {True: 3}), ("dict[Union[Literal[1], Celsius], int]", {1: 3}),
+        ("dict[Union[Literal[1], Celsius], int]", {Priority.LOW: 3}),
+        *[("Union[Literal[1], Celsius]", v) for v in (True, 1, 1.0, Priority.LOW)],
+        *[("Union[Literal[True], Celsius]", v) for v in (True, 1)],
+        *[("Union[Literal['a'], Celsius]", v) for v in ("a", Color.RED)],
     )  # fmt: skip
     for union_annotation, union_value in union_dump_inputs:
         union_dumps.call(

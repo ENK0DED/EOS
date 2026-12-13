@@ -437,9 +437,7 @@ fn take<'t>(
                 Take::Typed(annotation)
             }
         }
-        (Type::Literal(values), _) if values.iter().any(|v| py_eq(v, value)) => {
-            Take::Typed(annotation)
-        }
+        (Type::Literal(values), _) if literal_takes(values, value) => Take::Typed(annotation),
         (Type::Enum(class), Value::Enum(member)) if Arc::ptr_eq(&member.class, class) => {
             Take::Typed(annotation)
         }
@@ -931,13 +929,65 @@ fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> boo
         (Type::Dict(key, inner), Value::Dict(dict)) => dict
             .iter()
             .all(|(k, v)| serializes(k, key, lax, mode) && serializes(v, inner, lax, mode)),
-        (Type::Literal(values), _) => values.iter().any(|v| py_eq(v, value)),
+        (Type::Literal(values), _) => literal_takes(values, value),
         (Type::Enum(class), Value::Enum(member)) => Arc::ptr_eq(&member.class, class),
         // `SerCheck::Strict` takes the class itself, `SerCheck::Lax` a subclass too.
         (Type::Model(class), Value::Model(model)) if lax => model.class.inherits(class),
         (Type::Model(class), Value::Model(model)) => Arc::ptr_eq(&model.class, class),
         _ => false,
     }
+}
+
+/// Whether the literal serializer takes `value` with the check on (`LiteralSerializer::check`):
+/// an int that is not a bool (an int enum member too) among the expected ints that fit an
+/// `i64`, a str (a str enum member too) among the expected strs, else a value equal to one of
+/// the other expected values (a bool, a larger int, any other object), by `list.__contains__`.
+/// So `True` passes for `Literal[True]` and for no `Literal[1]`, `1` passes for both, and
+/// `1.0` for neither.
+fn literal_takes(expected: &[Value], value: &Value) -> bool {
+    fn small_int(value: &Value) -> Option<i64> {
+        match value {
+            Value::Int(int) => int.as_i64(),
+            Value::Enum(member) if member.class.kind.is_int() => small_int(member.value()),
+            _ => None,
+        }
+    }
+    fn text(value: &Value) -> Option<&str> {
+        match value {
+            Value::Str(text) => Some(text.as_str()),
+            Value::Enum(member) if member.class.kind.is_str() => text(member.value()),
+            _ => None,
+        }
+    }
+    let mut others = Vec::new();
+    let mut ints = Vec::new();
+    let mut strs = Vec::new();
+    for item in expected {
+        if matches!(item, Value::Bool(_)) {
+            others.push(item);
+        } else if let Some(int) = small_int(item) {
+            ints.push(int);
+        } else if let Some(text) = text(item) {
+            strs.push(text);
+        } else {
+            others.push(item);
+        }
+    }
+    if !matches!(value, Value::Bool(_))
+        && let Some(int) = small_int(value)
+        && ints.contains(&int)
+    {
+        return true;
+    }
+    if let Some(text) = text(value)
+        && strs.contains(&text)
+    {
+        return true;
+    }
+    // A comparison that raises fails the choice, as an error of a union choice does.
+    others
+        .iter()
+        .any(|other| crate::value::try_py_eq(value, other).unwrap_or(false))
 }
 
 /// The choice of a union that serializes `value` in a dump of `mode`: the first that takes
@@ -1594,9 +1644,7 @@ fn json_key(
             }
             _ => fallback(),
         },
-        Type::Literal(values) if values.iter().any(|value| py_eq(value, key)) => {
-            infer_key(key, context)
-        }
+        Type::Literal(values) if literal_takes(values, key) => infer_key(key, context),
         Type::Literal(_) => fallback(),
         _ => infer_key(key, context),
     }

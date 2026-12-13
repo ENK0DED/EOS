@@ -471,6 +471,244 @@
      "ok": "{\"k\":1}"
     }
    }
+  },
+  {
+   "label": "dict[Union[Literal[1], Celsius], int] {True: 3}",
+   "args": {
+    "annotation": "dict[Union[Literal[1], Celsius], int]",
+    "value": [
+     "dict",
+     [true, 3]
+    ],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw True": 3
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "raw True": 3
+     }
+    },
+    "json": {
+     "ok": "{\"raw True\":3}"
+    }
+   }
+  },
+  {
+   "label": "dict[Union[Literal[1], Celsius], int] {1: 3}",
+   "args": {
+    "annotation": "dict[Union[Literal[1], Celsius], int]",
+    "value": [
+     "dict",
+     [1, 3]
+    ],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "dict",
+      [1, 3]
+     ]
+    },
+    "json_mode": {
+     "ok": {
+      "1": 3
+     }
+    },
+    "json": {
+     "ok": "{\"1\":3}"
+    }
+   }
+  },
+  {
+   "label": "dict[Union[Literal[1], Celsius], int] {<Priority.LOW: 1>: 3}",
+   "args": {
+    "annotation": "dict[Union[Literal[1], Celsius], int]",
+    "value": [
+     "dict",
+     [
+      ["enum", "Priority", "LOW"],
+      3
+     ]
+    ],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": [
+      "dict",
+      [
+       ["enum", "Priority", "LOW"],
+       3
+      ]
+     ]
+    },
+    "json_mode": {
+     "ok": {
+      "1": 3
+     }
+    },
+    "json": {
+     "ok": "{\"1\":3}"
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[1], Celsius] True",
+   "args": {
+    "annotation": "Union[Literal[1], Celsius]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": "raw True"
+    },
+    "json_mode": {
+     "ok": "raw True"
+    },
+    "json": {
+     "ok": "\"raw True\""
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[1], Celsius] 1",
+   "args": {
+    "annotation": "Union[Literal[1], Celsius]",
+    "value": 1,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 1
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[1], Celsius] 1.0",
+   "args": {
+    "annotation": "Union[Literal[1], Celsius]",
+    "value": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": "raw 1.0"
+    },
+    "json_mode": {
+     "ok": "raw 1.0"
+    },
+    "json": {
+     "ok": "\"raw 1.0\""
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[1], Celsius] <Priority.LOW: 1>",
+   "args": {
+    "annotation": "Union[Literal[1], Celsius]",
+    "value": ["enum", "Priority", "LOW"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": ["enum", "Priority", "LOW"]
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[True], Celsius] True",
+   "args": {
+    "annotation": "Union[Literal[True], Celsius]",
+    "value": true,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": true
+    },
+    "json_mode": {
+     "ok": true
+    },
+    "json": {
+     "ok": "true"
+    }
+   }
+  },
+  {
+   "label": "Union[Literal[True], Celsius] 1",
+   "args": {
+    "annotation": "Union[Literal[True], Celsius]",
+    "value": 1,
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": 1
+    },
+    "json_mode": {
+     "ok": 1
+    },
+    "json": {
+     "ok": "1"
+    }
+   }
+  },
+  {
+   "label": "Union[Literal['a'], Celsius] 'a'",
+   "args": {
+    "annotation": "Union[Literal['a'], Celsius]",
+    "value": "a",
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": "a"
+    },
+    "json_mode": {
+     "ok": "a"
+    },
+    "json": {
+     "ok": "\"a\""
+    }
+   }
+  },
+  {
+   "label": "Union[Literal['a'], Celsius] <Color.RED: 'red'>",
+   "args": {
+    "annotation": "Union[Literal['a'], Celsius]",
+    "value": ["enum", "Color", "RED"],
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": "raw <Color.RED: 'red'>"
+    },
+    "json_mode": {
+     "ok": "raw <Color.RED: 'red'>"
+    },
+    "json": {
+     "ok": "\"raw <Color.RED: 'red'>\""
+    }
+   }
   }
  ]
 }

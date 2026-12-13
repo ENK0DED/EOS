@@ -5234,7 +5234,9 @@ that was made to the port, and the first call that then failed.
   through `to_jsonable_python`; a raising function taken as a choice fails call 8, no
   `None` shortcut call 14) and `pydantic/features/union_dump` (`True` in `Union[int,
   str]` is `1` in JSON, in `Union[float, str]` `true`; without the int's lax retry call 0
-  fails, without the enum member's value call 9).
+  fails, without the enum member's value call 9). A literal choice takes what
+  `LiteralSerializer::check` takes: an int that is not a bool among the expected ints, a
+  str among the expected strs, the rest by `==` (`True` is no `Literal[1]`; calls 22–32).
 - **`include` and `exclude` rules** as `SchemaFilter` takes them, each at the level that
   uses it (an empty list uses none, a set never filters and an inferred set passes no
   rule on), the exclude rule first. A dict rule is merged with its `__all__` rule
