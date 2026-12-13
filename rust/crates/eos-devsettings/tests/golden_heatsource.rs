@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use common::stubs::plain;
+use common::golden::plain;
 use eos_devsettings::heatpump::{
     HEAT_PUMP_PRESET_IDS, HeatPumpPresets, heat_pump_capacity_point, heat_pump_cop_point,
     heat_pump_defrost_settings, heat_pump_electrical_settings, heat_pump_operating_point,

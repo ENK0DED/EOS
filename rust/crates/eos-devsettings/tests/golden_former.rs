@@ -5,7 +5,7 @@ mod common;
 
 use std::sync::{Arc, OnceLock};
 
-use common::stubs::{StubCurveFactory, plain};
+use common::golden::plain;
 use common::{Registry, decode, encode};
 use eos_devsettings::batterysettings::batteries_common_settings;
 use eos_devsettings::formersettings::{
@@ -19,6 +19,7 @@ use eos_devsettings::profile::{
     BatteryProfile, BatteryProfileStore, CurveFactory, InverterProfile, InverterProfileStore,
     ProfileError,
 };
+use eos_devsettings::profileadapter::PrecomputedCurveFactory;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::ModelClass;
@@ -45,7 +46,7 @@ impl InverterProfileStore for NoProfiles {
     }
 
     fn curves(&self) -> &dyn CurveFactory {
-        &StubCurveFactory
+        &PrecomputedCurveFactory
     }
 }
 

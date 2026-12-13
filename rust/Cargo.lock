@@ -114,6 +114,7 @@ dependencies = [
  "eos-models",
  "eos-numeric",
  "eos-parity",
+ "eos-profile",
  "eos-pvlib",
  "eos-pydantic",
  "num-bigint",

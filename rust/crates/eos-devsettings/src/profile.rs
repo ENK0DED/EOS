@@ -2,13 +2,13 @@
 //! `eos-profile`): the compiled battery and inverter profiles, their curves, and the
 //! profile store.
 //!
-//! WAITING FOR `eos-profile`: the compiled profiles (`batteryprofileruntime.py:BatteryProfile`,
+//! The settings read the compiled profiles (`batteryprofileruntime.py:BatteryProfile`,
 //! `inverterprofile.py:InverterProfile`), their curves (`profilecurve.py:PrecomputedCurve`)
-//! and the store (`profilestore.py:get_profile_store`, which reads the global configuration
-//! for its folders) belong to another package of the port. The settings read them through
-//! these traits; the adapters of `eos-profile` to them are pending (no type of
-//! `eos-profile` implements them yet). Every method names the attribute of the reference
-//! it stands for.
+//! and the store (`profilestore.py:get_profile_store`) through these traits, as the reference
+//! reads them by duck typing: the store needs the global configuration for its folders, and
+//! the recorded cases hand the settings stub stores and stub limit maps. The types of
+//! `eos-profile` implement them in [`crate::profileadapter`]. Every method names the
+//! attribute of the reference it stands for.
 
 use std::sync::Arc;
 
@@ -34,9 +34,9 @@ pub trait CurveFactory: Send + Sync {
     ///
     /// # Errors
     ///
-    /// The `ValueError` message of `from_points` for invalid points (fewer than two, not
-    /// strictly increasing, lengths differ).
-    fn curve_from_points(&self, x: &[f64], y: &[f64]) -> Result<Arc<dyn Curve>, String>;
+    /// The `ValueError` of `from_points` for invalid points (fewer than two, not strictly
+    /// increasing, lengths differ).
+    fn curve_from_points(&self, x: &[f64], y: &[f64]) -> Result<Arc<dyn Curve>, ProfileError>;
 }
 
 /// `batteryprofileruntime.py:BatteryProfile`: the attributes and lookups the battery

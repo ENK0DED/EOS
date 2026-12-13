@@ -218,10 +218,6 @@ fn resolution_error(settings: &InverterSettings, reason: &str) -> InverterError 
     InverterError::Resolution(format!("Inverter '{}': {reason}", settings.device_id))
 }
 
-fn value_error(message: String) -> InverterError {
-    InverterError::Value(message)
-}
-
 /// An exception of the profile (a curve, the store) as the error of the resolution:
 /// `InverterResolutionError` and `ValueError` as their variants, another class (`IndexError`,
 /// a subclass of `ValueError`, which [`InverterError::is_value_error`] recognises) as it is.
@@ -278,16 +274,16 @@ fn adjusted_profile(
         let (fractions, efficiencies): (Vec<f64>, Vec<f64>) = curve.iter().copied().unzip();
         profile.dc_to_ac_efficiency = curves
             .curve_from_points(&fractions, &efficiencies)
-            .map_err(value_error)?;
+            .map_err(lookup_error)?;
     } else if let Some(constant) = adjustment.dc_to_ac_efficiency.filter(|v| *v != 0.0) {
         profile.dc_to_ac_efficiency = curves
             .curve_from_points(&[0.0, 1.0], &[constant, constant])
-            .map_err(value_error)?;
+            .map_err(lookup_error)?;
     }
     if let Some(constant) = adjustment.ac_to_dc_efficiency.filter(|v| *v != 0.0) {
         profile.ac_to_dc_efficiency = curves
             .curve_from_points(&[0.0, 1.0], &[constant, constant])
-            .map_err(value_error)?;
+            .map_err(lookup_error)?;
     }
     if let Some(flag) = adjustment.ac_charge_limits_total_charge {
         profile.ac_charge_limits_total_charge = flag;
@@ -441,7 +437,7 @@ pub fn resolve_inverter_parameters_without_profile(
     }
     let flat = curves
         .curve_from_points(&[0.0, 1.0], &[efficiency, efficiency])
-        .map_err(value_error)?;
+        .map_err(lookup_error)?;
     let base = InverterProfile {
         inverter_model: String::new(),
         nominal_power_w: None,

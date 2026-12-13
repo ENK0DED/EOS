@@ -2,9 +2,8 @@
 //! the resolution functions, the methods and the measured operating point.
 //!
 //! The stub profiles of the cases are rebuilt from the case `stub_profiles`. Their limit
-//! maps follow `StubLimitMap` of the target, their efficiency curves
-//! `PrecomputedCurve.from_points` and `lookup` of `devices/profile/profilecurve.py` (a stand-in
-//! until `eos-profile` ports them).
+//! maps follow `StubLimitMap` of the target; their efficiency curves are the
+//! `PrecomputedEfficiencyCurve` of `eos-profile`, as in the target.
 
 mod common;
 
@@ -12,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use common::stubs::*;
+use common::golden::*;
 use eos_devsettings::batteryresolution::{
     BatteryError, BatteryFullCharge, BatteryOperatingParameters, BatteryOperatingPoint,
     BatteryPowerCurves, BatterySettings, profile_limit_to_power_w, profile_peak_power_w,
@@ -27,6 +26,7 @@ use eos_devsettings::batterysettings::{
 use eos_devsettings::profile::{BatteryProfile, BatteryProfileStore, Curve, ProfileError};
 use eos_models::storage::StorageParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_profile::batteryprofileruntime::PrecomputedEfficiencyCurve;
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::{DumpOptions, model_dump_json_mode};
@@ -92,8 +92,8 @@ struct StubProfile {
     full_charge_detect_percentage: i64,
     charge_map: StubMap,
     discharge_map: StubMap,
-    charge_efficiency: StubCurve,
-    discharge_efficiency: StubCurve,
+    charge_efficiency: PrecomputedEfficiencyCurve,
+    discharge_efficiency: PrecomputedEfficiencyCurve,
 }
 
 impl BatteryProfile for StubProfile {
@@ -213,8 +213,10 @@ fn stub_profile(golden: &Golden) -> StubProfile {
             .expect("an int"),
         charge_map: stub_map(golden.get("charge_map").expect("a map")),
         discharge_map: stub_map(golden.get("discharge_map").expect("a map")),
-        charge_efficiency: stub_curve(golden.get("charge_efficiency").expect("a curve")),
-        discharge_efficiency: stub_curve(golden.get("discharge_efficiency").expect("a curve")),
+        charge_efficiency: efficiency_curve(golden.get("charge_efficiency").expect("a curve")),
+        discharge_efficiency: efficiency_curve(
+            golden.get("discharge_efficiency").expect("a curve"),
+        ),
     }
 }
 
@@ -238,6 +240,11 @@ fn store() -> Arc<StubStore> {
         }
         Arc::new(StubStore(profiles))
     }))
+}
+
+/// `_efficiency_curve` of the target.
+fn efficiency_curve(golden: &Golden) -> PrecomputedEfficiencyCurve {
+    PrecomputedEfficiencyCurve(precomputed_curve(golden))
 }
 
 fn map_value(map: &StubMap) -> Golden {
@@ -301,8 +308,11 @@ fn stub_profiles() -> Result<(), Error> {
                         ),
                         ("charge_map", map_value(&p.charge_map)),
                         ("discharge_map", map_value(&p.discharge_map)),
-                        ("charge_efficiency", curve_value(&p.charge_efficiency)),
-                        ("discharge_efficiency", curve_value(&p.discharge_efficiency)),
+                        ("charge_efficiency", curve_value(&p.charge_efficiency.0)),
+                        (
+                            "discharge_efficiency",
+                            curve_value(&p.discharge_efficiency.0),
+                        ),
                     ])
                 }
             };

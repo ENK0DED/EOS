@@ -12,7 +12,8 @@
 //! configuration, `get_config()`) is a [`profile::BatteryProfileStore`] or
 //! [`profile::InverterProfileStore`] the caller hands to the constructor of the model class;
 //! the measurements (`core/coreabc.py:get_measurement`) are a
-//! [`devicemeasurement::MeasurementSource`]. Fields that wait for other packages of the port
+//! [`devicemeasurement::MeasurementSource`]. [`profileadapter::EosProfileStore`] is the store
+//! of `eos-profile` behind both store traits. Fields that wait for other packages of the port
 //! (dates, time windows) are listed in `rust/PORTING.md` and at each declaration.
 //!
 //! Each model and enum is declared once per process: its constructor without arguments
@@ -47,5 +48,6 @@ pub mod numpyarray;
 pub mod numpyprint;
 pub mod numpysort;
 pub mod profile;
+pub mod profileadapter;
 pub mod pyjson;
 pub mod pyset;

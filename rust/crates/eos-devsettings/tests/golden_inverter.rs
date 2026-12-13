@@ -2,8 +2,8 @@
 //! the resolution functions, the methods and the measured operating point.
 //!
 //! The stub profile stores of the cases are rebuilt from the case `stub_profiles`. Their
-//! curves follow `PrecomputedCurve.from_points` and `lookup` of
-//! `devices/profile/profilecurve.py` (see `common::stubs`).
+//! curves are the `PrecomputedCurve` of `eos-profile`, or `RaisingCurve` of the target (see
+//! `common::golden`); the curves of the adjustment come from the factory of `eos-profile`.
 
 mod common;
 
@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use common::stubs::*;
+use common::golden::*;
 use eos_devsettings::inverterresolution::{
     InverterError, InverterOperatingParameters, InverterOperatingPoint, InverterSettings,
     check_inverter_adjustment, curve_over_max_power, resolve_inverter_parameters,
@@ -23,6 +23,7 @@ use eos_devsettings::invertersettings::{
 use eos_devsettings::profile::{
     Curve, CurveFactory, InverterProfile, InverterProfileStore, ProfileError,
 };
+use eos_devsettings::profileadapter::PrecomputedCurveFactory;
 use eos_models::inverter::InverterParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
@@ -38,7 +39,7 @@ type Stored = Result<Arc<InverterProfile>, ProfileError>;
 /// The stub store: `FileNotFoundError` for a name it does not hold.
 struct StubStore {
     profiles: HashMap<String, Stored>,
-    curves: StubCurveFactory,
+    curves: PrecomputedCurveFactory,
 }
 
 impl InverterProfileStore for StubStore {
@@ -58,7 +59,7 @@ impl InverterProfileStore for StubStore {
 }
 
 fn optional_curve(golden: &Golden) -> Option<Arc<dyn Curve>> {
-    (!golden.is_null()).then(|| Arc::new(stub_curve(golden)) as Arc<dyn Curve>)
+    (!golden.is_null()).then(|| target_curve(golden))
 }
 
 fn text_at(golden: &Golden, key: &str) -> String {
@@ -110,7 +111,7 @@ fn stores() -> &'static HashMap<String, Arc<StubStore>> {
                 store.clone(),
                 Arc::new(StubStore {
                     profiles: stored,
-                    curves: StubCurveFactory,
+                    curves: PrecomputedCurveFactory,
                 }),
             );
         }
@@ -126,7 +127,7 @@ fn optional_curve_value(golden: &Golden) -> Golden {
     if golden.is_null() {
         Golden::Null
     } else {
-        curve_value(&stub_curve(golden))
+        target_curve_value(golden)
     }
 }
 
@@ -385,8 +386,8 @@ fn replay(
 #[test]
 fn curve_over_max_power_cases() -> Result<(), Error> {
     replay("devsettings/inverter/curve_over_max_power", |call| {
-        let curve = stub_curve(call.arg("curve").expect("a curve"));
-        curve_over_max_power(&curve, float_arg(call, "scale")).map(|p| pairs(&p))
+        let curve = target_curve(call.arg("curve").expect("a curve"));
+        curve_over_max_power(curve.as_ref(), float_arg(call, "scale")).map(|p| pairs(&p))
     })
 }
 
@@ -405,7 +406,7 @@ fn resolve_inverter_parameters_cases() -> Result<(), Error> {
             &profile(call),
             &point_at(call, "point").expect("a point"),
             bool_arg(call, "allow_zero_power"),
-            &StubCurveFactory,
+            &PrecomputedCurveFactory,
         )
         .map(|p| parameters_value(&p))
     })
@@ -419,7 +420,7 @@ fn resolve_inverter_parameters_without_profile_cases() -> Result<(), Error> {
             let (p, defaults) = resolve_inverter_parameters_without_profile(
                 &settings(call),
                 &point_at(call, "point").expect("a point"),
-                &StubCurveFactory,
+                &PrecomputedCurveFactory,
             )?;
             Ok(Golden::List(vec![parameters_value(&p), strs(&defaults)]))
         },
@@ -607,7 +608,7 @@ fn constructor_class_per_store() {
     assert!(Arc::ptr_eq(&first, &second), "one class per store");
     let other = inverter_common_settings(Arc::new(StubStore {
         profiles: HashMap::new(),
-        curves: StubCurveFactory,
+        curves: PrecomputedCurveFactory,
     }));
     assert!(!Arc::ptr_eq(&first, &other), "distinct stores stay apart");
 }

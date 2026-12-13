@@ -5328,16 +5328,35 @@ apply.
   that the caller hands to `batteries_common_settings`, `inverter_common_settings`
   (their computed fields read it) and to `BatteryDevice` / `InverterDevice` (their
   methods). The compiled profiles and curves are traits (`profile::BatteryProfile`,
-  `profile::Curve`, `profile::CurveFactory`); the adapters of `eos-profile` to them are
-  pending (no type of `eos-profile` implements them yet). The lookups
-  can raise as in Python: `Curve::lookup`, `BatteryProfile::max_charge_crate`,
-  `max_discharge_crate`, `charge_efficiency_at` and `discharge_efficiency_at` return
-  `Result<Option<f64>, ProfileError>` with the class and text of the exception, the
-  signatures of `PrecomputedCurve::lookup` and the limit methods of `eos-profile`
-  (`keep/profile-1c2b9d9`, there with its `Error`), so joining the two crates takes
-  one `impl` per trait. The tests use stubs built from the cases
-  `devsettings/battery/stub_profiles` and `devsettings/inverter/stub_profiles`; their
-  curve lookup returns the `IndexError` of the reference instead of panicking.
+  `profile::Curve`, `profile::CurveFactory`), as Python reads them by duck typing (the
+  targets hand the settings stub stores and stub limit maps). `profileadapter` puts
+  `eos-profile` behind them: `PrecomputedCurve` and `PrecomputedEfficiencyCurve` are
+  `Curve`s, its compiled `BatteryProfile` is a `profile::BatteryProfile`, its
+  `InverterProfile` converts to `profile::InverterProfile` (each curve behind an
+  `Arc<dyn Curve>`, which `dataclasses.replace` of the adjustment and the stub curves of
+  the cases need), `PrecomputedCurveFactory` is `from_points` with its defaults (linear,
+  clamped), and `EosProfileStore` over an `eos_profile::profilestore::ProfileStore` is
+  both stores (the caller reads the folders of the configuration). The lookups can raise
+  as in Python: `Curve::lookup`, `BatteryProfile::max_charge_crate`, `max_discharge_crate`,
+  `charge_efficiency_at` and `discharge_efficiency_at` return
+  `Result<Option<f64>, ProfileError>` with the class and text of the exception.
+- **Errors of `eos-profile`** become a `ProfileError` by `profileadapter::profile_error`:
+  a Python exception keeps its class, pydantic's error is `ValidationError`, an exception
+  of a validator keeps the class it was raised with (`PyException::class_name` of
+  `eos-profile` folds an unknown one into `Exception`, which `except (OSError,
+  ValueError)` would not catch for a `UnicodeDecodeError`), and `Error::Undefined` (a
+  state outside parity: an allocation beyond the machine, a value no validated document
+  holds) is the class `Undefined`, which no `except` of the settings catches. The store
+  clones a compiled battery profile out of the shared `Arc<Compiled>` (the settings never
+  compare profiles by identity). No recorded case reads a real store, as the targets hand
+  the settings stub stores; `tests/profile_store.rs` compares the adapters with
+  `eos-profile` read directly over the packaged profiles.
+- **The test profiles** are built from the cases `devsettings/battery/stub_profiles` and
+  `devsettings/inverter/stub_profiles` as the targets build them: real curves of
+  `eos-profile` (`PrecomputedCurve.from_points`, `PrecomputedEfficiencyCurve`), with the
+  stubs of the targets kept where the targets use stubs: `StubLimitMap` of the battery
+  target (101 values per map, a lookup that may raise), `RaisingCurve` of the inverter
+  target, and `StubProfileStore` of both.
 - **The measurements** (`core/coreabc.py:get_measurement`) are a
   `devicemeasurement::MeasurementSource`, read synchronously (Python awaits them).
 - **The heat pump preset catalog** (`devices/heatpump.py:get_heat_pump_preset`, which
