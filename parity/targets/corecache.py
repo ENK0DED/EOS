@@ -538,6 +538,10 @@ def _file_operation(script: _FileScript, op: list[Any]) -> Any:
         return cache_module.cache_load()
     if kind == "reset":
         return CacheFileStore.reset_instance()
+    if kind == "release":
+        # The script's reference to the file object; the store may hold another one.
+        script.files[op[1]] = None
+        return None
     if kind == "write":
         return script.files[op[1]].write(_data(op[2]))
     if kind == "read":
@@ -949,6 +953,41 @@ def _file_case() -> Case:
             ["sizes"],
             ["reset"],
             ["sizes"],
+        ],
+    )
+    case.call(
+        "the last reference to a file object closes it; delete=True removes the file",
+        "path",
+        [
+            ["create", "a", {"delete": True}],
+            ["write", 0, {"hex": "61"}],
+            ["reset"],
+            ["sizes"],
+            ["release", 0],
+            ["sizes"],
+            ["create", "b", {"delete": True}],
+            ["write", 1, {"hex": "62"}],
+            ["release", 1],
+            ["sizes"],
+            ["reset"],
+            ["sizes"],
+            ["create", "c", {}],
+            ["write", 2, {"hex": "63"}],
+            ["sizes"],
+            ["release", 2],
+            ["reset"],
+            ["sizes"],
+            ["create", "d", {"delete": True}],
+            ["write", 3, {"hex": "64"}],
+            ["unlink_file", 3],
+            ["release", 3],
+            ["reset"],
+            ["sizes"],
+            ["create", "e", {"delete": True}],
+            ["close", 4],
+            ["release", 4],
+            ["reset"],
+            ["disk"],
         ],
     )
     case.call(

@@ -2105,6 +2105,276 @@
    ]
   },
   {
+   "label": "the last reference to a file object closes it; delete=True removes the file",
+   "args": {
+    "config": "path",
+    "ops": [
+     [
+      "create",
+      "a",
+      {
+       "delete": true
+      }
+     ],
+     [
+      "write",
+      0,
+      {
+       "hex": "61"
+      }
+     ],
+     ["reset"],
+     ["sizes"],
+     ["release", 0],
+     ["sizes"],
+     [
+      "create",
+      "b",
+      {
+       "delete": true
+      }
+     ],
+     [
+      "write",
+      1,
+      {
+       "hex": "62"
+      }
+     ],
+     ["release", 1],
+     ["sizes"],
+     ["reset"],
+     ["sizes"],
+     [
+      "create",
+      "c",
+      {}
+     ],
+     [
+      "write",
+      2,
+      {
+       "hex": "63"
+      }
+     ],
+     ["sizes"],
+     ["release", 2],
+     ["reset"],
+     ["sizes"],
+     [
+      "create",
+      "d",
+      {
+       "delete": true
+      }
+     ],
+     [
+      "write",
+      3,
+      {
+       "hex": "64"
+      }
+     ],
+     ["unlink_file", 3],
+     ["release", 3],
+     ["reset"],
+     ["sizes"],
+     [
+      "create",
+      "e",
+      {
+       "delete": true
+      }
+     ],
+     ["close", 4],
+     ["release", 4],
+     ["reset"],
+     ["disk"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp0}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp1}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp2}", 0]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp2}", 1]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": 1,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache/{tmp2}", 1]
+     ],
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": {
+      "file": 4,
+      "name": "{dir}/cache/{tmp4}",
+      "mode": "rb+"
+     },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": [
+      ["cache", "dir"],
+      ["cache/{tmp2}", "text", "c"],
+      ["tmp", "dir"]
+     ],
+     "reads": 0,
+     "logs": []
+    }
+   ]
+  },
+  {
    "label": "write buffers at the block size: a write of a full block goes to the disk",
    "args": {
     "config": "path",

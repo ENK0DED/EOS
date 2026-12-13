@@ -945,10 +945,10 @@ impl PyFile {
 }
 
 impl Drop for PyFile {
-    /// The finalizer of a file object: what is still buffered is written.
+    /// The finalizer of the last reference to a file object: `close()` once, its errors
+    /// ignored, so what is still buffered is written and a file of
+    /// `NamedTemporaryFile(delete=True)` is removed (`_TemporaryFileCloser.cleanup`).
     fn drop(&mut self) {
-        if let Backend::Disk(Some(file)) = &mut *self.lock() {
-            let _ = file.flush();
-        }
+        let _ = self.close();
     }
 }

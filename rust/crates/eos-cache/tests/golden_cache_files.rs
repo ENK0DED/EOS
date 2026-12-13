@@ -422,6 +422,13 @@ impl Script {
                 r.take_logs();
                 Ok(Value::Null)
             }
+            "release" => {
+                // The script's reference to the file object; the store may hold another.
+                let n = op[1].as_usize()?;
+                let slot = self.files.get_mut(n).ok_or_else(|| bad("unknown file"))?;
+                *slot = Arc::new(PyFile::bytes_io(Vec::new()));
+                Ok(Value::Null)
+            }
             "write" => {
                 let data = match &op[2] {
                     Value::Map(m) => Data::Bytes(unhex(m["hex"].as_str()?)?),
