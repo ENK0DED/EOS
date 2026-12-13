@@ -6772,6 +6772,48 @@
      "raised": ["OverflowError", "int too large to convert to float"]
     }
    }
+  },
+  {
+   "label": "OptimizationCommonSettings keys duplicate columns",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "options": {},
+    "context": {
+     "ems": {
+      "columns": ["y", "x", "y", "x"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "interval_sec": 3600,
+      "horizon_hours": 24,
+      "measurement_max_age_seconds": 300,
+      "tail_horizon_hours": 48,
+      "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+      "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+      "terminal_value_window_hours": 24,
+      "penalties": {
+       "ev_soc_miss": 10,
+       "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "battery_full_charge_miss": 10,
+       "battery_reserve_miss": 10
+      },
+      "search": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+      "horizon": 24,
+      "keys": ["list", "x", "y"]
+     }
+    },
+    "json": {
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
+    }
+   }
   }
  ]
 }

@@ -825,6 +825,14 @@ def _base_cases() -> list[Case]:
         case.call("json", model, '{"a": 1}', "json")
         case.call("not a dict", model, 5, "python")
         cases.append(case)
+        assign_case = Case(
+            f"commonsettings/{folder}/assign",
+            assign,
+            f"Assignment to {model}: a model without fields refuses unknown names.",
+        )
+        for field, value in [("a", 1), ("b", None)]:
+            assign_case.call(f"{field} {value!r}", model, {}, field, encode(value))
+        cases.append(assign_case)
     # The class variable `config` of SettingsBaseModel: Python refuses its assignment on an
     # instance with AttributeError.
     classvar = Case(
@@ -1828,6 +1836,22 @@ def _dash_cases() -> list[Case]:
         (common, "plan", {"style": {"a": "bar"}}),
         (common, "plan", {"style": {"a": "pie"}}),
         (common, "plan", None),
+        (plan, "visible", {"a": "off"}),
+        (plan, "visible", {"a": 2}),
+        (plan, "color", {"a": "#00000"}),
+        (plan, "style", {"a": "bar"}),
+        (plan, "style", {"a": "Line"}),
+        (plan, "line_dash", {"a": "dotted"}),
+        (plan, "line_dash", {"a": "dash"}),
+        (plan, "device_alias", {"a": "  House  "}),
+        (plan, "device_alias", {"a": "a" * 33}),
+        (plan, "plan_table_open", "maybe"),
+        (plan, "energy_kwh", 1),
+        (plan, "energy_kwh", 2),
+        (plan, "factor_percent", "off"),
+        (plan, "factor_percent", None),
+        (plan, "price_minor_unit", True),
+        (plan, "price_minor_unit", []),
     ]:
         assign_case.call(f"{model} {field} {value!r}", model, {}, field, encode(value))
     constants = Case(
@@ -1977,6 +2001,13 @@ def _dump_cases() -> list[Case]:
         "OptimizationCommonSettings",
         encode({"horizon_hours": 10**400}),
         {},
+    )
+    case.call(
+        "OptimizationCommonSettings keys duplicate columns",
+        "OptimizationCommonSettings",
+        {},
+        {},
+        {"ems": {"columns": ["y", "x", "y", "x"]}},
     )
     return [case]
 

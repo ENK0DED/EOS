@@ -21,6 +21,16 @@ fn settings_base_validate() -> Result<(), Error> {
 }
 
 #[test]
+fn settings_base_assign() -> Result<(), Error> {
+    common::replay_assign("commonsettings/settingsbase/assign")
+}
+
+#[test]
+fn utils_assign() -> Result<(), Error> {
+    common::replay_assign("commonsettings/utils/assign")
+}
+
+#[test]
 fn utils_validate() -> Result<(), Error> {
     common::replay_validate("commonsettings/utils/validate")
 }
