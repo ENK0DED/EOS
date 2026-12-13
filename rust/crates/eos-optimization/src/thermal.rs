@@ -463,9 +463,30 @@ impl ThermalResolver<'_> {
             )));
         };
         let quoted = eos_time::pystr::repr(zone_id);
-        let zone=self.zones.get(zone_id).filter(|z|z.enabled).ok_or_else(||Error::value(format!("Thermal zone {quoted} of heat source {id} is not configured or not enabled (thermal.zones).")))?;
+        let zone = self
+            .zones
+            .get(zone_id)
+            .filter(|z| z.enabled)
+            .ok_or_else(|| {
+                Error::value(format!(
+                    "Thermal zone {quoted} of heat source {id} is not configured or not \
+                enabled (thermal.zones)."
+                ))
+            })?;
         let pump = pump.as_ref().map_err(Clone::clone)?;
-        let model=zone.model.as_ref().filter(|m|m.kind==RoomModelKind::Building).ok_or_else(||Error::value(format!("Thermal zone {quoted} needs calibrated building parameters in thermal.zones.<zone>.model_parameters (room_loss_per_hour, room_mass_exchange_per_hour, mass_capacity_ratio, heat_gain_kelvin_per_kwh); learned parameters are not stored in the configuration.")))?;
+        let model = zone
+            .model
+            .as_ref()
+            .filter(|m| m.kind == RoomModelKind::Building)
+            .ok_or_else(|| {
+                Error::value(format!(
+                    "Thermal zone {quoted} needs calibrated building parameters in \
+                thermal.zones.<zone>.model_parameters (room_loss_per_hour, \
+                room_mass_exchange_per_hour, mass_capacity_ratio, \
+                heat_gain_kelvin_per_kwh); learned parameters are not stored in the \
+                configuration."
+                ))
+            })?;
         let configured = zone.comfort.ok_or_else(|| {
             Error::value(format!(
                 "Thermal zone {quoted} needs a comfort band (thermal.zones)."
@@ -489,7 +510,12 @@ impl ThermalResolver<'_> {
             None
         };
         let occupied = occupied_band(configured, target, zone.minimum);
-        let outdoor=series(prediction,g,"weather_temp_air")?.ok_or_else(||Error::value("The weather forecast lacks the outdoor temperature (weather_temp_air) for the control horizon; configure a weather provider that covers it."))?;
+        let outdoor = series(prediction, g, "weather_temp_air")?.ok_or_else(|| {
+            Error::value(
+                "The weather forecast lacks the outdoor temperature (weather_temp_air) \
+                for the control horizon; configure a weather provider that covers it.",
+            )
+        })?;
         let humidity = series(prediction, g, "weather_relative_humidity")?;
         let slots = outdoor.len();
         let delivery = if let Some(curve) = &pump.curve {
@@ -542,7 +568,12 @@ impl ThermalResolver<'_> {
                     .map_err(|e| Error::of(&e))?
                     .value;
             }
-            Some(value.ok_or_else(||Error::value("Water and brine heat pumps need a source temperature: set heat_pump.source_temperature_c or a measurement key for it."))?)
+            Some(value.ok_or_else(|| {
+                Error::value(
+                    "Water and brine heat pumps need a source temperature: set \
+                    heat_pump.source_temperature_c or a measurement key for it.",
+                )
+            })?)
         };
         let hours = zone.history_hours;
         let room = history(
@@ -605,7 +636,23 @@ impl ThermalResolver<'_> {
             let rating = delivery
                 .first()
                 .ok_or_else(|| Error::value("Missing delivery temperature"))?;
-            infer_thermal_power_from_electric(&pump.profile,&weather(temp),*rating,py::max(0.0,electric),&pump.electrical,source_c).map_err(|e|Error::value(format!("The delivered heat of {id} cannot be inferred from its electric power ({e}); bind a delivered heat measurement in devices.heat_sources.<source>.thermal_power_measurement_key.")))?.value().thermal_power_w
+            infer_thermal_power_from_electric(
+                &pump.profile,
+                &weather(temp),
+                *rating,
+                py::max(0.0, electric),
+                &pump.electrical,
+                source_c,
+            )
+            .map_err(|e| {
+                Error::value(format!(
+                    "The delivered heat of {id} cannot be inferred from its electric power \
+                    ({e}); bind a delivered heat measurement in \
+                    devices.heat_sources.<source>.thermal_power_measurement_key."
+                ))
+            })?
+            .value()
+            .thermal_power_w
         };
         let air = matches!(zone.distribution, Distribution::Air(_));
         let current = latest(
@@ -649,7 +696,12 @@ impl ThermalResolver<'_> {
             );
         }
         if air {
-            let key=zone.air_key.as_ref().ok_or_else(||Error::value(format!("Thermal zone {quoted} has an air distribution and needs distribution_measurements.air_temperature_measurement_key.")))?;
+            let key = zone.air_key.as_ref().ok_or_else(|| {
+                Error::value(format!(
+                    "Thermal zone {quoted} has an air distribution and needs \
+                    distribution_measurements.air_temperature_measurement_key."
+                ))
+            })?;
             let rows = history(
                 &zone.air_key,
                 &format!("air temperature of zone {zone_id}"),
@@ -673,7 +725,18 @@ impl ThermalResolver<'_> {
         }
         let threshold =
             pump.electrical.standby_power_w.unwrap_or(0.0) + py::max(0.5 * s.min_power_w, 50.0);
-        let running=power.iter().rev().filter_map(|row|row.value).find(|v|v.is_finite()).ok_or_else(||Error::value(format!("No electric power measurement of heat source {id} to tell whether it was running.")))?>=threshold;
+        let running = power
+            .iter()
+            .rev()
+            .filter_map(|row| row.value)
+            .find(|v| v.is_finite())
+            .ok_or_else(|| {
+                Error::value(format!(
+                    "No electric power measurement of heat source {id} to tell whether it \
+                was running."
+                ))
+            })?
+            >= threshold;
         let floor = zone.minimum.unwrap_or(14.0);
         let mut input = ThermalInput {
             source: s,

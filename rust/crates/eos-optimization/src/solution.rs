@@ -805,8 +805,6 @@ pub fn solution_frames(
 /// `optimization.py:OptimizationSolution`, the series as [`Frame`]s.
 ///
 /// The frames are `PydanticDateTimeDataFrame`s in the reference:
-// WAITING (eos-coremodel PydanticDateTimeDataFrame): the model form and the dump of the
-// frames; the columns and the index here are those `from_dataframe` takes.
 #[derive(Debug, Clone)]
 pub struct OptimizationSolution {
     /// `id`.
@@ -1858,4 +1856,110 @@ pub fn json_dump(instance: &Value) -> Result<Value> {
             ..DumpArgs::default()
         },
     )?)
+}
+
+impl Frame {
+    /// JSON form of `PydanticDateTimeDataFrame.from_dataframe` for the optimizer's columns.
+    ///
+    /// # Errors
+    /// A column of the wrong length, or a timestamp outside the calendar.
+    pub fn as_json(&self) -> Result<Value> {
+        use eos_pydantic::value::Dict;
+        let zone = self
+            .index
+            .first()
+            .and_then(DateTime::timezone_name)
+            .unwrap_or_else(|| "UTC".into());
+        let mut types = Dict::new();
+        types.insert("date_time".into(), format!("datetime64[us, {zone}]").into());
+        for (key, col) in &self.columns {
+            if col.len() != self.index.len() {
+                return Err(Error::value("column length differs from index"));
+            }
+            types.insert(
+                key.clone().into(),
+                Value::from(match col {
+                    Column::Floats(_) => "float64",
+                    Column::Optional(_) => "object",
+                }),
+            );
+        }
+        let mut rows = Dict::new();
+        for (i, date) in self.index.iter().enumerate() {
+            let stamp = Value::from(date.isoformat('T')?);
+            let mut row = Dict::new();
+            row.insert("date_time".into(), stamp.clone());
+            for (key, col) in &self.columns {
+                let value = match col {
+                    Column::Floats(v) => v.get(i).copied(),
+                    Column::Optional(v) => v.get(i).copied().flatten(),
+                };
+                row.insert(key.clone().into(), value.map_or(Value::None, Value::Float));
+            }
+            rows.insert(stamp, Value::Dict(row));
+        }
+        Ok(Value::Dict(Dict::from_str_pairs(vec![
+            ("data".into(), Value::Dict(rows)),
+            ("dtypes".into(), Value::Dict(types)),
+            ("tz".into(), zone.into()),
+            (
+                "datetime_columns".into(),
+                Value::List(vec!["date_time".into()]),
+            ),
+        ])))
+    }
+}
+
+impl OptimizationSolution {
+    /// `OptimizationCommonSettings.keys` for this published solution.
+    #[must_use]
+    pub fn keys(&self) -> Vec<String> {
+        let mut keys = vec!["date_time".to_owned()];
+        keys.extend(self.solution.columns.iter().map(|(key, _)| key.clone()));
+        keys.sort();
+        keys.dedup();
+        keys
+    }
+    /// `OptimizationSolution.model_dump(mode="json")`, with the two per-slot frames.
+    ///
+    /// # Errors
+    /// The errors of the frames or their dates.
+    pub fn as_json(&self) -> Result<Value> {
+        let date = |dt: Option<&DateTime>| -> Result<Value> {
+            Ok(match dt {
+                None => Value::None,
+                Some(d) => Value::from(d.to_iso8601_string()?),
+            })
+        };
+        Ok(Value::Dict(eos_pydantic::value::Dict::from_str_pairs(
+            vec![
+                ("id".into(), self.id.clone().into()),
+                ("generated_at".into(), date(Some(&self.generated_at))?),
+                (
+                    "comment".into(),
+                    self.comment.clone().map_or(Value::None, Value::from),
+                ),
+                ("valid_from".into(), date(self.valid_from.as_ref())?),
+                ("valid_until".into(), date(self.valid_until.as_ref())?),
+                (
+                    "total_losses_energy_wh".into(),
+                    self.total_losses_energy_wh.into(),
+                ),
+                ("total_revenues_amt".into(), self.total_revenues_amt.into()),
+                ("total_costs_amt".into(), self.total_costs_amt.into()),
+                (
+                    "fitness_score".into(),
+                    Value::List(
+                        self.fitness_score
+                            .iter()
+                            .copied()
+                            .map(Value::Float)
+                            .collect(),
+                    ),
+                ),
+                ("prediction".into(), self.prediction.as_json()?),
+                ("solution".into(), self.solution.as_json()?),
+            ],
+        )))
+    }
 }

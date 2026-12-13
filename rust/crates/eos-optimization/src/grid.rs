@@ -324,8 +324,8 @@ fn slice(values: &[f64], start: i64, end: i64) -> Vec<f64> {
 
 /// Checks the series and cuts them to the control horizon plus the effective tail.
 ///
-/// Port of `grid.py:slice_forecasts`. The warning the reference logs for a shortened
-/// tail is not ported.
+/// Port of `grid.py:slice_forecasts`. The request logs the warning for a shortened
+/// tail using [`tail_shortened_message`].
 ///
 /// # Errors
 ///

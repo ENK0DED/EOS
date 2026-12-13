@@ -583,6 +583,9 @@ impl<'a> PlanningRequest<'a, '_> {
         self.settings.check_block()?;
         let grid = crate::grid::build_time_grid(self.sizes, self.start, self.observation)?;
         let series = forecasts(&grid, prediction, self.supplied)?;
+        if series.tail_slots() < grid.requested_tail_slots {
+            log.push(crate::grid::tail_shortened_message(&grid, &series));
+        }
         let ids = self
             .thermal
             .sources

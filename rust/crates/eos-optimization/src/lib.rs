@@ -19,6 +19,7 @@ pub mod planner;
 pub mod pyops;
 pub mod request;
 pub mod requestdevices;
+pub mod requestmodel;
 pub mod solution;
 pub mod solutionmodel;
 pub mod task;

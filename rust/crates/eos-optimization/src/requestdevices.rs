@@ -785,7 +785,13 @@ impl DeviceResolver<'_> {
         for inverter in &devices.inverters {
             let id = &inverter.device.settings.device_id;
             let index = if let Some(bat) = &inverter.battery_id {
-                let pos=d.battery_ids.iter().position(|v|v==bat).ok_or_else(||Error::value(format!("Inverter {id} refers to battery {}, which is not configured in devices.batteries.",eos_time::pystr::repr(bat))))?;
+                let pos = d.battery_ids.iter().position(|v| v == bat).ok_or_else(|| {
+                    Error::value(format!(
+                        "Inverter {id} refers to battery {}, which is not configured in \
+                        devices.batteries.",
+                        eos_time::pystr::repr(bat)
+                    ))
+                })?;
                 if !attached.insert(bat) {
                     return Err(Error::value(format!(
                         "Battery {bat} has more than one inverter."
