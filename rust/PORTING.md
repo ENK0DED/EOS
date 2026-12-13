@@ -5240,6 +5240,10 @@ that was made to the port, and the first call that then failed.
   fails, without the enum member's value call 9). A literal choice takes what
   `LiteralSerializer::check` takes: an int that is not a bool among the expected ints, a
   str among the expected strs, the rest by `==` (`True` is no `Literal[1]`; calls 22–32).
+  The `include` and `exclude` rules apply while a choice is tried and while floats are
+  converted: an item they leave out decides no choice and is not converted
+  (`Union[list[int], list[float]]` with `[2, 1.5]` and `include={0}` dumps `[2]`, an int
+  past `f64` left out of a `list[float]` raises nothing; calls 33–39).
 - **`include` and `exclude` rules** as `SchemaFilter` takes them, each at the level that
   uses it (an empty list uses none, a set never filters and an inferred set passes no
   rule on), the exclude rule first. A dict rule is merged with its `__all__` rule

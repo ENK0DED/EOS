@@ -219,7 +219,12 @@ pub(crate) fn adapter_dump_python(
     match mode {
         SerMode::Python => to_python(value, include, exclude, options, Some(annotation), guard),
         SerMode::Json => {
-            let value = Releasing::new(typed_floats(value, annotation, FloatMode::PythonJson)?);
+            let value = Releasing::new(typed_floats(
+                value,
+                annotation,
+                FloatMode::PythonJson,
+                Rules::new(include, exclude),
+            )?);
             let json = to_json(
                 value.get(),
                 include,
@@ -243,7 +248,12 @@ pub(crate) fn adapter_dump_json(
 ) -> Result<String, SerializationError> {
     let (_, shared) = top(value);
     let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
-    let value = Releasing::new(typed_floats(value, annotation, FloatMode::Serde)?);
+    let value = Releasing::new(typed_floats(
+        value,
+        annotation,
+        FloatMode::Serde,
+        Rules::new(options.include.as_ref(), options.exclude.as_ref()),
+    )?);
     let json = to_json(
         value.get(),
         options.include.as_ref(),
@@ -407,6 +417,7 @@ fn take<'t>(
     slot: Option<&'t Type>,
     shared: &[Arc<ModelClass>],
     mode: SerMode,
+    rules: Rules<'_>,
 ) -> Take<'t> {
     let Some(annotation) = slot else {
         return Take::Inferred;
@@ -415,19 +426,19 @@ fn take<'t>(
         // `_unsubstituted_typevar_schema`: a constrained type variable is the union of its
         // constraints; a bound or unbound one dumps by inference.
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
-            match union_choice(value, &variable.constraints, mode) {
-                Some(choice) => take(value, Some(choice), shared, mode),
+            match union_choice(value, &variable.constraints, mode, rules) {
+                Some(choice) => take(value, Some(choice), shared, mode, rules),
                 None => Take::Inferred,
             }
         }
         (Type::Any | Type::TypeVar(_), _) => Take::Inferred,
         (Type::Annotated(inner, _) | Type::Bare(inner), _) => {
-            take(value, Some(inner), shared, mode)
+            take(value, Some(inner), shared, mode, rules)
         }
         (Type::Optional(_), Value::None) => Take::Typed(annotation),
-        (Type::Optional(inner), _) => take(value, Some(inner), shared, mode),
-        (Type::Union(choices), _) => match union_choice(value, choices, mode) {
-            Some(choice) => take(value, Some(choice), shared, mode),
+        (Type::Optional(inner), _) => take(value, Some(inner), shared, mode, rules),
+        (Type::Union(choices), _) => match union_choice(value, choices, mode, rules) {
+            Some(choice) => take(value, Some(choice), shared, mode, rules),
             None => Take::Inferred,
         },
         // A serializer function takes every value of its slot.
@@ -898,9 +909,27 @@ fn retries_lax(annotation: &Type) -> bool {
 /// takes, so a function runs twice where pydantic-core runs it once. Every other
 /// serializer takes `None` (`on_fallback_py` lets `None` pass with the check on), at every
 /// depth of the value.
-fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> bool {
-    let all =
-        |items: &[Value], inner: &Type| items.iter().all(|item| serializes(item, inner, lax, mode));
+fn serializes<'t>(
+    value: &Value,
+    annotation: &'t Type,
+    lax: bool,
+    mode: SerMode,
+    rules: Rules<'_>,
+) -> bool {
+    // A sequence checks the items its rules keep, each under its own rules.
+    let sequence = |items: &[Value], item_type: &dyn Fn(usize) -> Option<&'t Type>| {
+        let item_rules = ItemRules::new(rules, items.len());
+        items
+            .iter()
+            .enumerate()
+            .all(|(index, item)| match item_rules.at(index) {
+                Ok(None) => true,
+                Ok(Some(next)) => item_type(index).is_some_and(|item_type| {
+                    serializes(item, item_type, lax, mode, Rules::of(&next))
+                }),
+                Err(_) => false,
+            })
+    };
     match (annotation, value) {
         (Type::Ext(ext), _) if ext.serializer().is_some() => matches!(
             ext_serialized(value, Some(annotation), mode, None),
@@ -909,14 +938,16 @@ fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> boo
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => variable
             .constraints
             .iter()
-            .any(|choice| serializes(value, choice, lax, mode)),
-        (Type::Annotated(inner, _) | Type::Bare(inner), _) => serializes(value, inner, lax, mode),
+            .any(|choice| serializes(value, choice, lax, mode, rules)),
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => {
+            serializes(value, inner, lax, mode, rules)
+        }
         (Type::Optional(inner), _) => {
-            matches!(value, Value::None) || serializes(value, inner, lax, mode)
+            matches!(value, Value::None) || serializes(value, inner, lax, mode, rules)
         }
         (Type::Union(choices), _) => choices
             .iter()
-            .any(|choice| serializes(value, choice, lax, mode)),
+            .any(|choice| serializes(value, choice, lax, mode, rules)),
         (Type::Any | Type::TypeVar(_), _)
         | (_, Value::None)
         | (Type::Bool | Type::StrictBool, Value::Bool(_))
@@ -928,26 +959,78 @@ fn serializes(value: &Value, annotation: &Type, lax: bool, mode: SerMode) -> boo
         // int enum for an int; an exact int, a bool and such a member for a float.
         (Type::Int | Type::Float, Value::Bool(_)) | (Type::Float, Value::Int(_)) => lax,
         (Type::Int | Type::Float, Value::Enum(member)) if member.class.kind.is_int() => lax,
-        (Type::List(inner), Value::List(items))
-        | (Type::TupleOf(inner), Value::Tuple(items))
-        | (Type::Set(inner), Value::Set(items))
-        | (Type::FrozenSet(inner), Value::FrozenSet(items)) => all(items, inner),
-        (Type::Tuple(types), Value::Tuple(items)) => {
-            types.len() == items.len()
-                && items
-                    .iter()
-                    .zip(types)
-                    .all(|(item, item_type)| serializes(item, item_type, lax, mode))
+        (Type::List(inner), Value::List(items)) | (Type::TupleOf(inner), Value::Tuple(items)) => {
+            sequence(items, &|_| Some(inner))
         }
-        (Type::Dict(key, inner), Value::Dict(dict)) => dict
+        // A set filters none and passes its rules on to its items.
+        (Type::Set(inner), Value::Set(items))
+        | (Type::FrozenSet(inner), Value::FrozenSet(items)) => items
             .iter()
-            .all(|(k, v)| serializes(k, key, lax, mode) && serializes(v, inner, lax, mode)),
+            .all(|item| serializes(item, inner, lax, mode, rules)),
+        (Type::Tuple(types), Value::Tuple(items)) => {
+            types.len() == items.len() && sequence(items, &|index| types.get(index))
+        }
+        (Type::Dict(key, inner), Value::Dict(dict)) => {
+            dict.iter()
+                .all(|(k, v)| match key_filter(k, rules.include, rules.exclude) {
+                    Ok(None) => true,
+                    Ok(Some(next)) => {
+                        serializes(k, key, lax, mode, Rules::default())
+                            && serializes(v, inner, lax, mode, Rules::of(&next))
+                    }
+                    Err(_) => false,
+                })
+        }
         (Type::Literal(values), _) => literal_takes(values, value),
         (Type::Enum(class), Value::Enum(member)) => Arc::ptr_eq(&member.class, class),
         // `SerCheck::Strict` takes the class itself, `SerCheck::Lax` a subclass too.
         (Type::Model(class), Value::Model(model)) if lax => model.class.inherits(class),
         (Type::Model(class), Value::Model(model)) => Arc::ptr_eq(&model.class, class),
         _ => false,
+    }
+}
+
+/// The include and exclude rules at one level of a dump.
+#[derive(Clone, Copy, Default)]
+struct Rules<'a> {
+    include: Option<&'a Value>,
+    exclude: Option<&'a Value>,
+}
+
+impl<'a> Rules<'a> {
+    fn new(include: Option<&'a Value>, exclude: Option<&'a Value>) -> Self {
+        Self { include, exclude }
+    }
+
+    fn of(next: &'a NextFilters) -> Self {
+        Self::new(next.0.as_ref(), next.1.as_ref())
+    }
+}
+
+/// The rules of the items of a sequence (`SchemaFilter` of a list or tuple, its indices
+/// resolved against the length).
+struct ItemRules {
+    include: Option<Value>,
+    exclude: Option<Value>,
+    any: bool,
+}
+
+impl ItemRules {
+    fn new(rules: Rules<'_>, len: usize) -> Self {
+        Self {
+            include: resolve_indices(rules.include, len),
+            exclude: resolve_indices(rules.exclude, len),
+            any: rules.include.is_some() || rules.exclude.is_some(),
+        }
+    }
+
+    /// The rules of the item at `index`, `None` where they leave it out.
+    fn at(&self, index: usize) -> Result<Option<NextFilters>, PyErrorValue> {
+        if !self.any {
+            return Ok(Some((None, None)));
+        }
+        let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
+        key_filter(&key, self.include.as_ref(), self.exclude.as_ref())
     }
 }
 
@@ -1008,10 +1091,15 @@ fn literal_takes(expected: &[Value], value: &Value) -> bool {
 /// (`retry_with_lax_check`, see [`retries_lax`]), the first that takes it at
 /// all (`SerCheck::Lax`); `None` where no choice takes it, and the value dumps by
 /// inference (see [`serializes`]).
-fn union_choice<'t>(value: &Value, choices: &'t [Type], mode: SerMode) -> Option<&'t Type> {
+fn union_choice<'t>(
+    value: &Value,
+    choices: &'t [Type],
+    mode: SerMode,
+    rules: Rules<'_>,
+) -> Option<&'t Type> {
     choices
         .iter()
-        .find(|choice| serializes(value, choice, false, mode))
+        .find(|choice| serializes(value, choice, false, mode, rules))
         .or_else(|| {
             choices
                 .iter()
@@ -1019,7 +1107,7 @@ fn union_choice<'t>(value: &Value, choices: &'t [Type], mode: SerMode) -> Option
                 .then(|| {
                     choices
                         .iter()
-                        .find(|choice| serializes(value, choice, true, mode))
+                        .find(|choice| serializes(value, choice, true, mode, rules))
                 })
                 .flatten()
         })
@@ -1046,25 +1134,46 @@ enum FloatMode {
 /// # Errors
 ///
 /// `OverflowError` of an int beyond `f64` in [`FloatMode::PythonJson`].
-fn typed_floats(
+fn typed_floats<'t>(
     value: &Value,
-    annotation: &Type,
+    annotation: &'t Type,
     mode: FloatMode,
+    rules: Rules<'_>,
 ) -> Result<Value, SerializationError> {
-    let each = |items: &[Value], inner: &Type| -> Result<Vec<Value>, SerializationError> {
-        items
-            .iter()
-            .map(|item| typed_floats(item, inner, mode))
-            .collect()
+    // The items the rules leave out stay as they are: the dump leaves them out (and raises
+    // the error of a rule itself).
+    let sequence = |items: &[Value],
+                    item_type: &dyn Fn(usize) -> Option<&'t Type>|
+     -> Result<Vec<Value>, SerializationError> {
+        let item_rules = ItemRules::new(rules, items.len());
+        let mut output = Releasing::new(Vec::with_capacity(items.len()));
+        for (index, item) in items.iter().enumerate() {
+            let typed = match (item_rules.at(index), item_type(index)) {
+                (Ok(Some(next)), Some(item_type)) => {
+                    typed_floats(item, item_type, mode, Rules::of(&next))?
+                }
+                _ => item.clone(),
+            };
+            output.get_mut().push(typed);
+        }
+        Ok(output.take())
+    };
+    let set = |items: &[Value], inner: &Type| -> Result<Vec<Value>, SerializationError> {
+        let mut output = Releasing::new(Vec::with_capacity(items.len()));
+        for item in items {
+            let typed = typed_floats(item, inner, mode, rules)?;
+            output.get_mut().push(typed);
+        }
+        Ok(output.take())
     };
     Ok(match (annotation, value) {
-        (Type::Union(choices), _) => match union_choice(value, choices, SerMode::Json) {
-            Some(choice) => typed_floats(value, choice, mode)?,
+        (Type::Union(choices), _) => match union_choice(value, choices, SerMode::Json, rules) {
+            Some(choice) => typed_floats(value, choice, mode, rules)?,
             None => value.clone(),
         },
         (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
-            match union_choice(value, &variable.constraints, SerMode::Json) {
-                Some(choice) => typed_floats(value, choice, mode)?,
+            match union_choice(value, &variable.constraints, SerMode::Json, rules) {
+                Some(choice) => typed_floats(value, choice, mode, rules)?,
                 None => value.clone(),
             }
         }
@@ -1085,29 +1194,33 @@ fn typed_floats(
         // A member of an int enum is an int subclass: the int and float serializers write
         // its value (`extract`).
         (Type::Int | Type::Float, Value::Enum(member)) if member.class.kind.is_int() => {
-            typed_floats(member.value(), annotation, mode)?
+            typed_floats(member.value(), annotation, mode, rules)?
         }
-        (Type::Annotated(inner, _) | Type::Bare(inner), _) => typed_floats(value, inner, mode)?,
+        (Type::Annotated(inner, _) | Type::Bare(inner), _) => {
+            typed_floats(value, inner, mode, rules)?
+        }
         (Type::Optional(inner), _) if !matches!(value, Value::None) => {
-            typed_floats(value, inner, mode)?
+            typed_floats(value, inner, mode, rules)?
         }
-        (Type::List(inner), Value::List(items)) => Value::List(each(items, inner)?),
-        (Type::TupleOf(inner), Value::Tuple(items)) => Value::Tuple(each(items, inner)?),
-        (Type::Tuple(types), Value::Tuple(items)) if types.len() == items.len() => Value::Tuple(
-            items
-                .iter()
-                .zip(types)
-                .map(|(item, item_type)| typed_floats(item, item_type, mode))
-                .collect::<Result<_, _>>()?,
-        ),
-        (Type::Set(inner), Value::Set(items)) => Value::Set(each(items, inner)?),
-        (Type::FrozenSet(inner), Value::FrozenSet(items)) => Value::FrozenSet(each(items, inner)?),
+        (Type::List(inner), Value::List(items)) => Value::List(sequence(items, &|_| Some(inner))?),
+        (Type::TupleOf(inner), Value::Tuple(items)) => {
+            Value::Tuple(sequence(items, &|_| Some(inner))?)
+        }
+        (Type::Tuple(types), Value::Tuple(items)) if types.len() == items.len() => {
+            Value::Tuple(sequence(items, &|index| types.get(index))?)
+        }
+        (Type::Set(inner), Value::Set(items)) => Value::Set(set(items, inner)?),
+        (Type::FrozenSet(inner), Value::FrozenSet(items)) => Value::FrozenSet(set(items, inner)?),
         (Type::Dict(_, inner), Value::Dict(dict)) => {
-            let mut output = Dict::new();
+            let mut output = Releasing::new(Dict::new());
             for (key, item) in dict.iter() {
-                output.insert(key.clone(), typed_floats(item, inner, mode)?);
+                let typed = match key_filter(key, rules.include, rules.exclude) {
+                    Ok(Some(next)) => typed_floats(item, inner, mode, Rules::of(&next))?,
+                    _ => item.clone(),
+                };
+                output.get_mut().insert(key.clone(), typed);
             }
-            Value::Dict(output)
+            Value::Dict(output.take())
         }
         _ => value.clone(),
     })
@@ -1317,7 +1430,13 @@ fn to_python(
     slot: Option<&Type>,
     guard: Guard<'_>,
 ) -> Result<Value, SerializationError> {
-    let take = take(value, slot, guard.shared, SerMode::Python);
+    let take = take(
+        value,
+        slot,
+        guard.shared,
+        SerMode::Python,
+        Rules::new(include, exclude),
+    );
     let inner = match guard.enter(&take) {
         Ok(inner) => inner,
         // Inference in mode python returns the value as it is (`infer_to_python_known`).
@@ -1839,7 +1958,13 @@ fn to_json(
     slot: Option<&Type>,
     guard: Guard<'_>,
 ) -> Result<JsonOut, SerializationError> {
-    let take = take(value, slot, guard.shared, SerMode::Json);
+    let take = take(
+        value,
+        slot,
+        guard.shared,
+        SerMode::Json,
+        Rules::new(include, exclude),
+    );
     let inner = match guard.enter(&take) {
         Ok(inner) => inner,
         // `on_recursion_error` of `infer_serialize_known`.
@@ -1993,7 +2118,9 @@ fn to_json(
                 let root_slot = class.fields.first().map(|f| &f.annotation);
                 // What `typed_floats` returns is released without recursion.
                 let root = Releasing::new(match root_slot {
-                    Some(root_type) => typed_floats(root, root_type, mode)?,
+                    Some(root_type) => {
+                        typed_floats(root, root_type, mode, Rules::new(include, exclude))?
+                    }
                     None => root.clone(),
                 });
                 return to_json(
@@ -2021,6 +2148,7 @@ fn to_json(
                             &entry.value,
                             annotation,
                             mode,
+                            Rules::new(entry.include.as_ref(), entry.exclude.as_ref()),
                         )?)),
                         None => None,
                     };

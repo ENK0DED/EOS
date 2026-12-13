@@ -3287,6 +3287,9 @@ fn union_dumped(name: &str) -> Type {
             union(vec![Type::Literal(vec![Value::from("a")]), celsius()])
         }
         "list[float]" => Type::list(Type::Float),
+        "Union[list[int], list[float]]" => {
+            union(vec![Type::list(Type::Int), Type::list(Type::Float)])
+        }
         other => panic!("no annotation {other}"),
     }
 }

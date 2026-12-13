@@ -2536,7 +2536,16 @@ UNION_DUMPED: dict[str, Any] = {
     "Union[Literal[1], Celsius]": Union[Literal[1], Celsius],
     "Union[Literal[True], Celsius]": Union[Literal[True], Celsius],
     "Union[Literal['a'], Celsius]": Union[Literal["a"], Celsius],
+    "Union[list[int], list[float]]": Union[list[int], list[float]], "list[float]": list[float],
+    "Union[list[Celsius], int]": Union[list[Celsius], int],
 }  # fmt: skip
+
+
+def _short_repr(value: Any) -> str:
+    """Return ``repr(value)``, with ``10**400`` as itself."""
+    if value == [10**400]:
+        return "[10**400]"
+    return repr(value)
 
 
 def union_dump(annotation: str, value: Any, options: dict[str, Any]) -> dict[str, Any]:
@@ -4884,6 +4893,24 @@ def record() -> list[Case]:
     for union_annotation, union_value in union_dump_inputs:
         union_dumps.call(
             f"{union_annotation} {union_value!r}", union_annotation, encode(union_value), {}
+        )
+    # The rules apply while a choice is tried: an item they leave out decides nothing, and
+    # its float is not converted.
+    filtered_inputs: tuple[tuple[str, Any, dict[str, Any]], ...] = (
+        ("Union[list[int], list[float]]", [2, 1.5], {"include": {0}}),
+        ("Union[list[int], list[float]]", [2, 1.5], {"exclude": {1}}),
+        ("Union[list[int], list[float]]", [2, 1.5], {}),
+        ("Union[list[Celsius], int]", [Celsius(2.0), Celsius(2000.0)], {"include": {0}}),
+        ("list[float]", [10**400], {"exclude": {0}}),
+        ("list[float]", [10**400], {}),
+        ("list[float]", [1, 2], {"exclude": {0}}),
+    )  # fmt: skip
+    for union_annotation, union_value, union_rules in filtered_inputs:
+        union_dumps.call(
+            f"{union_annotation} {_short_repr(union_value)} {union_rules!r}",
+            union_annotation,
+            encode(union_value),
+            {key: encode(rule) for key, rule in union_rules.items()},
         )
     cases.append(union_dumps)
     raising = Case(
