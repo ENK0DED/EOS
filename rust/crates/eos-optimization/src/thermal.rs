@@ -427,12 +427,10 @@ fn presence_span(g: &TimeGrid) -> Result<(f64, usize, usize)> {
     let quarter = (g.observation.timestamp()? / 900.0).floor() * 900.0;
     let first = ((quarter - g.start.timestamp()?) / 900.0).floor() as usize;
     let total = count(g)? * (g.interval_seconds as usize / 900);
-    let remaining = total.saturating_sub(first);
-    if remaining > 288 {
-        return Err(Error::value(format!(
-            "optimization.horizon_hours={} needs {remaining} remaining quarter hours. The presence forecast covers at most 288 quarter hours (72 h).",
-            g.control_slots / g.slots_per_hour()
-        )));
+    if total.saturating_sub(first) > 288 {
+        return Err(Error::value(
+            "The presence forecast covers at most 288 quarter hours (72 h); shorten the control horizon.",
+        ));
     }
     if first >= total {
         return Err(Error::value(
@@ -576,10 +574,12 @@ impl ThermalResolver<'_> {
                 "Thermal zone {quoted} needs a comfort band (thermal.zones)."
             ))
         })?;
-        check_horizon(g, zone.presence_area.is_some())?;
         let data = self
             .data
             .ok_or_else(|| Error::value("Thermal data unavailable"))?;
+        // Presence checks run when the forecast is requested, after the
+        // source's other inputs have been resolved in reference order.
+        check_horizon(g, false)?;
         let now = &g.observation;
         let end = add_seconds(now, 1)?;
         let target = if let Some(key) = &zone.target_key {

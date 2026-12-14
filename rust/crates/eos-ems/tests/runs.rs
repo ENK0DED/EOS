@@ -857,7 +857,13 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
         config
             .assign("prediction", "hours", Py::from(5000))
             .unwrap();
-        for (hours, bound) in [(73, "288"), (4097, "4096")] {
+        for (hours, bound) in [
+            (
+                73,
+                "The presence forecast covers at most 288 quarter hours (72 h); shorten the control horizon.",
+            ),
+            (4097, "4096"),
+        ] {
             config
                 .assign("optimization", "horizon_hours", Py::from(hours))
                 .unwrap();
