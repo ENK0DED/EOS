@@ -6,9 +6,10 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Tick02Icon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
+import { Field, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
-import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
+import RunCharge from "./RunCharge.vue";
+import RunPeriod from "./RunPeriod.vue";
 import { useHome } from "@/state";
 import { api, type Workload } from "@/api";
 import { useFormat } from "@/format";
@@ -21,15 +22,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  buildRunBody,
-  initialRunForm,
-  lastPoint,
-  runTargets,
-  type RunField,
-  type RunForm,
-  type RunProblem,
-} from "./model";
+import { buildRunBody, initialRunForm, type RunField, type RunForm, type RunProblem } from "./run";
+import { lastPoint, runTargets } from "./model";
 import { toLocalInput } from "./zoned";
 
 const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { changed: () => [] });
@@ -194,176 +188,91 @@ async function submit() {
           <section v-if="targets.batteries.length" aria-labelledby="run-soc">
             <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
             <p class="hint">{{ t("devices.run.socHint") }}</p>
-            <div v-for="item in targets.batteries" :key="item.id" class="override">
-              <label class="choice">
-                <Switch
-                  v-model:checked="form.soc[item.id]!.enabled"
-                  @checked-change="clear(`soc.${item.id}`)"
-                >
-                  <SwitchThumb />
-                </Switch>
-                {{ t("devices.run.socFor", { name: nameOf(item.id) }) }}
-              </label>
-              <Field v-if="form.soc[item.id]!.enabled" :invalid="invalid(`soc.${item.id}`)">
-                <FieldLabel class="sr-only">{{
-                  t("devices.run.socFor", { name: nameOf(item.id) })
-                }}</FieldLabel>
-                <div class="unit">
-                  <Input
-                    v-model="form.soc[item.id]!.value"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    @value-change="clear(`soc.${item.id}`)"
-                  />
-                  <span aria-hidden="true">%</span>
-                </div>
-                <FieldDescription>{{
-                  t("devices.run.socRange", { min: item.min, max: item.max })
-                }}</FieldDescription>
-                <FieldError v-if="problemOf(`soc.${item.id}`)">{{
-                  t(`devices.run.problem.${problemOf(`soc.${item.id}`)!.code}`)
-                }}</FieldError>
-              </Field>
-            </div>
+            <RunCharge
+              v-for="item in targets.batteries"
+              :key="item.id"
+              :item="item"
+              :name="nameOf(item.id)"
+              v-model:enabled="form.soc[item.id]!.enabled"
+              v-model:value="form.soc[item.id]!.value"
+              :problem="problemOf(`soc.${item.id}`)"
+              @clear="clear(`soc.${item.id}`)"
+            />
           </section>
 
           <section v-if="targets.vehicles.length" aria-labelledby="run-plugged">
             <h3 id="run-plugged">{{ t("devices.run.pluggedTitle") }}</h3>
             <p class="hint">{{ t("devices.run.pluggedHint") }}</p>
-            <div v-for="id in targets.vehicles" :key="id" class="override">
-              <label class="choice">
-                <Switch
-                  v-model:checked="form.plugged[id]!.enabled"
-                  @checked-change="clear(`plugged.${id}`)"
-                >
-                  <SwitchThumb />
-                </Switch>
-                {{ t("devices.run.pluggedFor", { name: nameOf(id) }) }}
-              </label>
-              <div v-if="form.plugged[id]!.enabled" class="fields">
-                <Field :invalid="invalid(`plugged.${id}`)">
-                  <FieldLabel>{{ t("devices.run.from") }}</FieldLabel>
-                  <Input
-                    v-model="form.plugged[id]!.start"
-                    type="datetime-local"
-                    @value-change="clear(`plugged.${id}`)"
-                  />
-                </Field>
-                <Field :invalid="invalid(`plugged.${id}`)">
-                  <FieldLabel>{{ t("devices.run.until") }}</FieldLabel>
-                  <Input
-                    v-model="form.plugged[id]!.end"
-                    type="datetime-local"
-                    @value-change="clear(`plugged.${id}`)"
-                  />
-                  <FieldError v-if="problemOf(`plugged.${id}`)">{{
-                    t(`devices.run.problem.${problemOf(`plugged.${id}`)!.code}`)
-                  }}</FieldError>
-                </Field>
-              </div>
-            </div>
+            <RunPeriod
+              v-for="id in targets.vehicles"
+              :key="id"
+              :label="t('devices.run.pluggedFor', { name: nameOf(id) })"
+              v-model:enabled="form.plugged[id]!.enabled"
+              v-model:start="form.plugged[id]!.start"
+              v-model:end="form.plugged[id]!.end"
+              :problem="problemOf(`plugged.${id}`)"
+              @clear="clear(`plugged.${id}`)"
+            />
           </section>
 
           <section v-if="targets.heatSources.length" aria-labelledby="run-blocks">
             <h3 id="run-blocks">{{ t("devices.run.blockTitle") }}</h3>
             <p class="hint">{{ t("devices.run.blockHint") }}</p>
-            <div v-for="id in targets.heatSources" :key="id" class="override">
-              <label class="choice">
-                <Switch
-                  v-model:checked="form.blocks[id]!.enabled"
-                  @checked-change="clear(`blocks.${id}`)"
-                >
-                  <SwitchThumb />
-                </Switch>
-                {{ t("devices.run.blockFor", { name: nameOf(id) }) }}
-              </label>
-              <div v-if="form.blocks[id]!.enabled" class="fields">
-                <Field :invalid="invalid(`blocks.${id}`)">
-                  <FieldLabel>{{ t("devices.run.from") }}</FieldLabel>
-                  <Input
-                    v-model="form.blocks[id]!.start"
-                    type="datetime-local"
-                    @value-change="clear(`blocks.${id}`)"
-                  />
-                </Field>
-                <Field :invalid="invalid(`blocks.${id}`)">
-                  <FieldLabel>{{ t("devices.run.until") }}</FieldLabel>
-                  <Input
-                    v-model="form.blocks[id]!.end"
-                    type="datetime-local"
-                    @value-change="clear(`blocks.${id}`)"
-                  />
-                  <FieldError v-if="problemOf(`blocks.${id}`)">{{
-                    t(`devices.run.problem.${problemOf(`blocks.${id}`)!.code}`)
-                  }}</FieldError>
-                </Field>
-              </div>
-            </div>
+            <RunPeriod
+              v-for="id in targets.heatSources"
+              :key="id"
+              :label="t('devices.run.blockFor', { name: nameOf(id) })"
+              v-model:enabled="form.blocks[id]!.enabled"
+              v-model:start="form.blocks[id]!.start"
+              v-model:end="form.blocks[id]!.end"
+              :problem="problemOf(`blocks.${id}`)"
+              @clear="clear(`blocks.${id}`)"
+            />
           </section>
 
           <section v-if="targets.zones.length" aria-labelledby="run-absence">
             <h3 id="run-absence">{{ t("devices.run.absenceTitle") }}</h3>
             <p class="hint">{{ t("devices.run.absenceHint") }}</p>
-            <div class="override">
-              <label class="choice">
-                <Switch v-model:checked="form.absence.enabled" @checked-change="clear('absence')">
-                  <SwitchThumb />
-                </Switch>
-                {{ t("devices.run.absenceTitle") }}
-              </label>
-              <template v-if="form.absence.enabled">
-                <div class="fields">
-                  <Field :invalid="invalid('absence')">
-                    <FieldLabel>{{ t("devices.run.from") }}</FieldLabel>
-                    <Input
-                      v-model="form.absence.start"
-                      type="datetime-local"
-                      @value-change="clear('absence')"
-                    />
-                  </Field>
-                  <Field :invalid="invalid('absence')">
-                    <FieldLabel>{{ t("devices.run.until") }}</FieldLabel>
-                    <Input
-                      v-model="form.absence.end"
-                      type="datetime-local"
-                      @value-change="clear('absence')"
-                    />
-                    <FieldDescription>{{ t("devices.run.absenceEnd") }}</FieldDescription>
-                    <FieldError v-if="problemOf('absence')">{{
-                      t(`devices.run.problem.${problemOf("absence")!.code}`)
-                    }}</FieldError>
-                  </Field>
-                  <Field :invalid="invalid('absence.label')">
-                    <FieldLabel>{{ t("devices.run.absenceLabel") }}</FieldLabel>
-                    <Input
-                      v-model="form.absence.label"
-                      maxlength="80"
-                      autocomplete="off"
-                      @value-change="clear('absence.label')"
-                    />
-                    <FieldError v-if="problemOf('absence.label')">{{
-                      t("devices.run.problem.label")
-                    }}</FieldError>
-                  </Field>
-                </div>
-                <fieldset v-if="targets.zones.length > 1" class="checks">
-                  <legend class="legend">{{ t("devices.run.absenceZones") }}</legend>
-                  <label v-for="zone in targets.zones" :key="zone" class="choice">
-                    <Checkbox
-                      :checked="form.absence.zones.includes(zone)"
-                      @checked-change="
-                        (on) => (form.absence.zones = toggle(form.absence.zones, zone, on === true))
-                      "
-                    >
-                      <CheckboxIndicator
-                        ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
-                      /></CheckboxIndicator>
-                    </Checkbox>
-                    {{ zone }}
-                  </label>
-                </fieldset>
+            <RunPeriod
+              :label="t('devices.run.absenceTitle')"
+              :end-hint="t('devices.run.absenceEnd')"
+              v-model:enabled="form.absence.enabled"
+              v-model:start="form.absence.start"
+              v-model:end="form.absence.end"
+              :problem="problemOf('absence')"
+              @clear="clear('absence')"
+            >
+              <template #fields>
+                <Field :invalid="invalid('absence.label')">
+                  <FieldLabel>{{ t("devices.run.absenceLabel") }}</FieldLabel>
+                  <Input
+                    v-model="form.absence.label"
+                    maxlength="80"
+                    autocomplete="off"
+                    @value-change="clear('absence.label')"
+                  />
+                  <FieldError v-if="problemOf('absence.label')">{{
+                    t("devices.run.problem.label")
+                  }}</FieldError>
+                </Field>
               </template>
-            </div>
+              <fieldset v-if="targets.zones.length > 1" class="checks">
+                <legend class="legend">{{ t("devices.run.absenceZones") }}</legend>
+                <label v-for="zone in targets.zones" :key="zone" class="choice">
+                  <Checkbox
+                    :checked="form.absence.zones.includes(zone)"
+                    @checked-change="
+                      (on) => (form.absence.zones = toggle(form.absence.zones, zone, on === true))
+                    "
+                  >
+                    <CheckboxIndicator
+                      ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
+                    /></CheckboxIndicator>
+                  </Checkbox>
+                  {{ zone }}
+                </label>
+              </fieldset>
+            </RunPeriod>
           </section>
 
           <section v-if="targets.changeable.length" aria-labelledby="run-changed">
@@ -454,12 +363,6 @@ h3 {
 .override {
   display: grid;
   gap: 8px;
-}
-.unit {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 160px;
 }
 .checks {
   border: 0;

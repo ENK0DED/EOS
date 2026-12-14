@@ -3,13 +3,11 @@ import { modeLabel } from "./modes";
 import { describe, expect, it } from "vitest";
 import {
   absencesOf,
-  buildRunBody,
   configPath,
   planningDevices,
   deviceFacts,
   deviceKey,
   durationMinutes,
-  initialRunForm,
   lastPoint,
   readingKeys,
   readingValue,
@@ -17,6 +15,7 @@ import {
   runTargets,
   segments,
 } from "./model";
+import { buildRunBody, initialRunForm } from "./run";
 import { fromLocalInput, slotStart, toLocalInput } from "./zoned";
 
 // Trimmed from the answer of PUT /v1/config in integ/all:parity/rest/golden/e/configured.json,
