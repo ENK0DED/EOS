@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 /** Numeric UTC interchange. Dates are normalized before sorting or splitting. */
 const day = 86_400_000;
 export const fileLimit = 16 * 1024 * 1024;
@@ -60,4 +61,35 @@ export function pages(input: unknown): Row[][] {
     }
   }
   return groups;
+}
+
+/** Stop at the first unconfirmed page. A lost reply can follow an applied write. */
+export async function transfer(
+  batches: readonly Row[][],
+  send: (rows: Row[]) => Effect.Effect<unknown, import("./errors").ApiError>,
+  execute: (
+    program: Effect.Effect<boolean, import("./errors").ApiError>,
+    action: string,
+  ) => Promise<boolean | undefined>,
+  progress: (count: number) => void,
+) {
+  let confirmed = 0;
+  let started = false;
+  await execute(
+    Effect.gen(function* () {
+      for (const page of batches) {
+        started = true;
+        yield* send(page);
+        progress(++confirmed);
+      }
+      return true;
+    }),
+    "import",
+  );
+  const uncertain = started ? batches[confirmed] : undefined;
+  return {
+    confirmed,
+    uncertain: uncertain ? ([uncertain[0]![0], uncertain.at(-1)![0]] as const) : null,
+    unsent: batches.length - confirmed - Number(!!uncertain),
+  };
 }

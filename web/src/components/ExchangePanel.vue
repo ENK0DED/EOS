@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Effect } from "effect";
 import { api } from "@/api";
-import { fileLimit, pages, ranges, rowLimit, type Row } from "@/api/exchange";
+import { fileLimit, transfer, pages, ranges, rowLimit, type Row } from "@/api/exchange";
 import { useHome } from "@/state";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime } = useHome();
@@ -66,37 +65,29 @@ async function upload() {
     provider = target.value || undefined;
   ready.value = [];
   working.value = true;
-  let done = 0;
   try {
-    const ok = await execute(
-      Effect.forEach(
-        batches,
-        (rows) =>
-          api.importPage(name, rows, provider).pipe(
-            Effect.tap(() =>
-              Effect.sync(() => {
-                status.value = ++done + " / " + batches.length;
-              }),
-            ),
-          ),
-        { concurrency: 1 },
-      ).pipe(Effect.as(true)),
-      "import",
+    const { confirmed, uncertain, unsent } = await transfer(
+      batches,
+      (rows) => api.importPage(name, rows, provider),
+      execute,
+      (done) => {
+        status.value = done + " / " + batches.length;
+      },
     );
-    if (ok) {
-      status.value = l("Imported", "Importiert") + " · " + done + " / " + batches.length;
+    const count = confirmed + " / " + batches.length;
+    if (confirmed === batches.length) {
+      status.value = l("Imported", "Importiert") + " · " + count;
       await refresh();
-    } else
-      status.value =
-        l("Confirmed pages", "Bestätigte Seiten") +
-        " · " +
-        done +
-        " / " +
-        batches.length +
-        " · " +
-        l("Check data from", "Daten prüfen ab") +
-        " " +
-        batches[done]?.[0]?.[0];
+    } else {
+      status.value = [
+        l("Confirmed pages", "Bestätigte Seiten") + " · " + count,
+        uncertain &&
+          l("Check saved data", "Gespeicherte Daten prüfen") + " " + uncertain.join(" – "),
+        l("Unsent pages", "Nicht gesendete Seiten") + " " + unsent,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    }
   } finally {
     working.value = false;
   }

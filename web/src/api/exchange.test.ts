@@ -1,5 +1,7 @@
+import { Effect } from "effect";
+import { NetworkError } from "./errors";
 import { it, expect } from "vitest";
-import { pages, ranges } from "./exchange";
+import { pages, ranges, transfer } from "./exchange";
 it("validates the last value before returning pages", () => {
   const first = ["2026-01-01T01:00:00+01:00", 0];
   for (const bad of [
@@ -20,4 +22,28 @@ it("bounds both time and row count across clock changes", () => {
       (p) => p.length,
     ),
   ).toEqual([2000, 1]);
+});
+
+it("stops a three-page transfer when the second reply is lost", async () => {
+  const calls: string[] = [];
+  const result = await transfer(
+    [
+      [["a", 1]],
+      [
+        ["b", 2],
+        ["c", 3],
+      ],
+      [["d", 4]],
+    ],
+    (rows) => {
+      calls.push(rows[0]![0]);
+      return calls.length === 2
+        ? Effect.fail(new NetworkError({ method: "PUT", url: "test", status: 0, message: "lost" }))
+        : Effect.void;
+    },
+    (program) => Effect.runPromise(program.pipe(Effect.catch(() => Effect.succeed(undefined)))),
+    () => {},
+  );
+  expect(calls).toEqual(["a", "b"]);
+  expect(result).toEqual({ confirmed: 1, uncertain: ["b", "c"], unsent: 1 });
 });

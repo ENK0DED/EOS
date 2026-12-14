@@ -13,6 +13,7 @@ pub mod docs;
 pub mod encode;
 pub mod eosredirect;
 pub mod eosroutes;
+pub mod exchange;
 pub mod healthcheck;
 pub mod lifespan;
 pub mod log;

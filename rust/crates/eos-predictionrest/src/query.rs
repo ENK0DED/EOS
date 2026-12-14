@@ -325,31 +325,18 @@ pub(super) fn delete(row: &RouteRow, request: &Request, state: &mut State<'_>) -
     let end = bound(&args, "end", Some(TITLE), true)?;
     // Finish encoding before changing any provider. A client asking for a
     // receipt never needs to materialize the rest of the history.
-    let reply = if request.header("prefer").as_deref() == Some("return=minimal") {
-        Ok(eos_http::app::Reply::Response(
-            eos_http::response::Response::json_bytes(
-                200,
-                br#"{"deleted":true}"#.to_vec(),
-                &[("preference-applied", "return=minimal")],
-            ),
-        ))
-    } else {
-        let before = state
-            .prediction
-            .key_to_raw_series(state.config, key, None, None, true)
-            .map_err(|e| data_problem(TITLE, e))?;
-        let after = before
-            .after_deletion(start.as_ref(), end.as_ref(), 500_000)
-            .map_err(|e| data_problem(TITLE, e))?
-            .ok_or_else(|| {
-                problem(
-                    413,
-                    TITLE,
-                    "More than 500000 values would remain. Retry with Prefer: return=minimal.",
-                )
-            })?;
-        series_response(row, Ok(after), TITLE)
-    }?;
+    let reply = eos_http::exchange::deletion(
+        request,
+        TITLE,
+        |limit| {
+            state
+                .prediction
+                .key_to_raw_series(state.config, key, None, None, true)
+                .and_then(|s| s.after_deletion(start.as_ref(), end.as_ref(), limit))
+                .map_err(|e| data_problem(TITLE, e))
+        },
+        |after| series_response(row, Ok(after), TITLE),
+    )?;
     state
         .prediction
         .key_delete_by_datetime(state.config, key, start.as_ref(), end.as_ref())

@@ -233,22 +233,23 @@ fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Han
             check_key(sequence, key, title)?;
             let start = delete_bound(&args, "start_datetime", "start")?;
             let end = delete_bound(&args, "end_datetime", "end")?;
-            let reply = if request.header("prefer").as_deref() == Some("return=minimal") {
-                Reply::Response(eos_http::response::Response::json_bytes(
-                    200,
-                    br#"{"deleted":true}"#.to_vec(),
-                    &[("preference-applied", "return=minimal")],
-                ))
-            } else {
-                let projected=sequence.key_to_raw_series(key,None,None,true)
-                    .and_then(|s|s.after_deletion(start.as_ref(),end.as_ref(),500_000))
-                    .map_err(|e|failure(title,e))?.ok_or_else(||EosProblem::new(413,DELETE,"More than 500000 values would remain. Retry with Prefer: return=minimal."))?;
-                respond(
-                    row,
-                    series::from_series(projected).map_err(|e| failure(title, e))?,
-                    Type::Any,
-                )?
-            };
+            let reply = eos_http::exchange::deletion(
+                request,
+                DELETE,
+                |limit| {
+                    sequence
+                        .key_to_raw_series(key, None, None, true)
+                        .and_then(|s| s.after_deletion(start.as_ref(), end.as_ref(), limit))
+                        .map_err(|e| failure(title, e))
+                },
+                |projected| {
+                    respond(
+                        row,
+                        series::from_series(projected).map_err(|e| failure(title, e))?,
+                        Type::Any,
+                    )
+                },
+            )?;
             sequence
                 .key_delete_by_datetime(key, start.as_ref(), end.as_ref())
                 .map_err(|e| failure(title, e))?;
@@ -298,20 +299,14 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         {
             return Err(EosProblem::new(400, FRAME, "Too many measurement columns").into());
         }
-        if let Some(column) = request.header("x-wattwerk-column")
-            && !state
+        eos_http::exchange::check_column(request, FRAME, |column| {
+            state
                 .measurement
                 .sequence
                 .record_keys_writable()
-                .contains(&column)
-        {
-            return Err(EosProblem::new(
-                422,
-                FRAME,
-                "Column is not writable for this destination. Check the key and selected provider.",
-            )
-            .into());
-        }
+                .iter()
+                .any(|key| key == column)
+        })?;
         let df = import::to_dataframe(data).map_err(conversion)?;
         let options = options(state, df.index.is_none()).map_err(|e| failure(title, e))?;
         state
