@@ -80,7 +80,7 @@ export function createHome(t: (key: string) => string) {
   const incomplete = shallowRef(false);
   const lastCharts = shallowRef<number | null>(null);
   const runtime = shallowRef<Runtime | null>(null);
-  const storageKey = "wattwerk-pending-run";
+  const storageKey = "wattwerk-pending-run:" + globalThis.location?.pathname;
   const pendingRun = shallowRef<string | null>(null);
   try {
     pendingRun.value = globalThis.sessionStorage?.getItem(storageKey) ?? null;
@@ -189,23 +189,35 @@ export function createHome(t: (key: string) => string) {
       busy.value = null;
     }
   }
-  async function run(body: Record<string, unknown>) {
-    if (busy.value || pendingRun.value) return false;
+  async function tracked<A>(
+    action: "run" | "forecast",
+    work: (id: string) => Effect.Effect<A, ApiError>,
+  ) {
+    if (busy.value || pendingRun.value) return;
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const key = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
     remember(key);
     const next = await execute(
-      api.run(body, key).pipe(
+      work(key).pipe(
         Effect.tapError((e) =>
           Effect.sync(() => {
             if (e.status >= 400 && e.status < 500 && e.status !== 409) remember(null);
           }),
         ),
       ),
-      "run",
+      action,
     );
-    if (next) remember(null);
+    if (next !== undefined) remember(null);
     else if (pendingRun.value) void checkRuntime();
+    return next;
+  }
+  async function updateForecast(provider?: string) {
+    return tracked("forecast", (operationId) =>
+      api.update(provider, { forceUpdate: true, operationId }).pipe(Effect.as(true)),
+    );
+  }
+  async function run(body: Record<string, unknown>) {
+    const next = await tracked("run", (key) => api.run(body, key));
     if (!next) return false;
     plan.value = next;
     solution.value = null;
@@ -413,6 +425,7 @@ export function createHome(t: (key: string) => string) {
     lastCharts,
     runtime,
     pendingRun,
+    updateForecast,
     checkRuntime,
     forgetRun: () => remember(null),
     refresh,

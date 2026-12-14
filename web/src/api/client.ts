@@ -413,6 +413,7 @@ export interface LogOptions {
 
 /** Options of `POST /v1/prediction/update`. */
 export interface UpdateOptions {
+  readonly operationId?: string;
   readonly forceUpdate?: boolean;
   readonly forceEnable?: boolean;
 }
@@ -467,7 +468,7 @@ export interface EosApiShape {
   readonly thermal: () => Effect.Effect<Thermal, ApiError>;
   /**
    * `POST /v1/energy-management/run` (`EnergyManagementRunRequest`). Answers when the run has
-   * ended, which can take minutes, so it has no timeout. 422 "Planning failed".
+   * ended, which can take minutes, with the write deadline. 422 "Planning failed".
    */
   readonly run: (
     body: Readonly<Record<string, unknown>>,
@@ -500,7 +501,7 @@ export interface EosApiShape {
   ) => Effect.Effect<Series, ApiError>;
   /** `GET /v1/prediction/providers`. */
   readonly providers: (enabled?: boolean) => Effect.Effect<Keys, ApiError>;
-  /** `POST /v1/prediction/update[/{provider}]`; without timeout, providers can be slow. */
+  /** `POST /v1/prediction/update[/{provider}]`; uses the write deadline. */
   readonly update: (provider?: string, options?: UpdateOptions) => Effect.Effect<void, ApiError>;
   /** `PUT /v1/config/{path}`: in effect at once, saved only by {@link EosApiShape.saveConfig}. */
   readonly setConfig: (path: string, value: unknown) => Effect.Effect<Config, ApiError>;
@@ -636,7 +637,6 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             body,
             schema: Plan,
             ...(operationId ? { operationId } : {}),
-            timeoutMs: 0,
           }),
     status: (id, actuatorId) =>
       nonEmpty("id", id).pipe(
@@ -682,7 +682,13 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             );
       return path.pipe(
         Effect.flatMap((target) =>
-          send(transport, { method: "POST", path: target, query, schema: AnyJson, timeoutMs: 0 }),
+          send(transport, {
+            method: "POST",
+            path: target,
+            query,
+            schema: AnyJson,
+            ...(options?.operationId ? { operationId: options.operationId } : {}),
+          }),
         ),
         Effect.asVoid,
       );

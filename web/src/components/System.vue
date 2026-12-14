@@ -24,6 +24,8 @@ const { t } = useI18n();
 const {
   runtime,
   checkRuntime,
+  updateForecast,
+  pendingRun,
   health,
   timezone,
   execute,
@@ -89,7 +91,7 @@ async function load() {
 onMounted(load);
 async function update(id?: string) {
   notice.value = "";
-  if (await execute(api.update(id, { forceUpdate: true }).pipe(Effect.as(true)), "forecast")) {
+  if (await updateForecast(id)) {
     notice.value = "updated";
     await refresh();
     await load();
@@ -184,7 +186,7 @@ async function restart() {
             v-if="on"
             size="icon"
             variant="outline"
-            :disabled="disabled"
+            :disabled="disabled || !!pendingRun"
             :aria-label="t('ui.refresh') + ' ' + id"
             @click="update(id)"
             ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"

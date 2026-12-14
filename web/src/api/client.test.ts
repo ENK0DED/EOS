@@ -248,7 +248,7 @@ describe("requests", () => {
     expect((await failure(api.workload()))._tag).toBe("DecodeError");
   });
 
-  it("posts the run request and has no timeout for it", async () => {
+  it("allows planning beyond the ordinary read deadline", async () => {
     const { api, sent } = fake(
       () => new Promise((resolve) => setTimeout(() => resolve(answer("plan")), 1100)),
     );

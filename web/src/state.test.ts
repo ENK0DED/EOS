@@ -124,3 +124,50 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   home.dispose();
 });
+it("checks a disconnected forecast receipt without submitting the work twice", async () => {
+  const { home } = setup();
+  const send = vi
+    .spyOn(api, "update")
+    .mockReturnValue(
+      Effect.fail(
+        new NetworkError({ status: 0, method: "POST", url: "forecast", message: "Timeout" }),
+      ),
+    );
+  const read = vi.spyOn(api, "operation");
+  await home.updateForecast();
+  const key = home.pendingRun.value!;
+  expect(key).toMatch(/^[a-f0-9]{32}$/);
+  await home.updateForecast();
+  expect(send).toHaveBeenCalledTimes(1);
+  vi.spyOn(api, "runtime").mockReturnValue(
+    Effect.succeed({
+      started_at: "2026-03-26T00:00:00Z",
+      revision: 1,
+      draining: false,
+      queued: 0,
+      storage: {
+        active: "SQLite",
+        requested: "SQLite",
+        pending: 0,
+        folder_changed: false,
+        restart_required: false,
+      },
+      operations: [],
+      jobs: [],
+    }),
+  );
+  read.mockReturnValue(
+    Effect.succeed({
+      id: key,
+      operation: "forecast",
+      state: "completed",
+      accepted_at: null,
+      finished_at: "2026-03-26T00:00:05Z",
+    }),
+  );
+  await home.checkRuntime();
+  expect(read).toHaveBeenCalledWith(key);
+  expect(home.pendingRun.value).toBeNull();
+  expect(send).toHaveBeenCalledTimes(1);
+  home.dispose();
+});
