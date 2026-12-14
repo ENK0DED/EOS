@@ -316,7 +316,8 @@ class MeasurementPusher:
         self._unusable_warned: set[str] = set()
         self._cancel_debounce: CALLBACK_TYPE | None = None
         self._unsubscribers: list[CALLBACK_TYPE] = []
-        self.dropped = 0
+        self.dropped: int = 0
+        self.sender_conflicts: int = 0
         self.on_delivery: CALLBACK_TYPE = lambda: None
         self._failing = False
         self.last_sent: datetime | None = None
@@ -328,6 +329,7 @@ class MeasurementPusher:
         return {
             "pending": len(self._pending) + sum(map(len, self._readings.values())),
             "dropped": self.dropped,
+            "sender_conflicts": self.sender_conflicts,
             "failing": self._failing,
             "unusable": len(self._unusable_warned),
             "last_sent": self.last_sent.isoformat() if self.last_sent else None,

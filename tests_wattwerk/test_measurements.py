@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.wattwerk.const import CONF_MEASUREMENTS
+from custom_components.wattwerk.coordinator import ConfigData
 from custom_components.wattwerk.measurements import MeasurementUnits, convert_state
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -404,6 +405,40 @@ async def _setup_slot(
     mock_server(aioclient_mock, bodies={"config": config_with(SLOT_CONFIG)})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_delivery_sensor_tracks_adapter_conflicts(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Conflicting senders become visible and clear without reloading the integration."""
+    await _setup_slot(hass, entry, aioclient_mock, {"slot": "sensor.slot"})
+    (sensor,) = [
+        state.entity_id
+        for state in hass.states.async_all("sensor")
+        if "sender_conflicts" in state.attributes
+    ]
+    assert hass.states.get(sensor).attributes["sender_conflicts"] == 0
+    config = entry.runtime_data.config
+    original = config.data
+    conflict = ConfigData(
+        config_with(
+            {
+                **SLOT_CONFIG,
+                "adapter/provider": ["HomeAssistant"],
+                "adapter/homeassistant/device_measurement_entity_ids": {"slot": "sensor.other"},
+            }
+        )
+    )
+    config.async_set_updated_data(conflict)
+    config.async_set_updated_data(conflict)
+    assert hass.states.get(sensor).attributes["sender_conflicts"] == 1
+    assert caplog.text.count("two senders") == 1
+    config.async_set_updated_data(original)
+    assert hass.states.get(sensor).attributes["sender_conflicts"] == 0
 
 
 def _timed_rows(aioclient_mock: AiohttpClientMocker) -> list[tuple[str, dict[str, Any]]]:

@@ -9,7 +9,7 @@ from aiohttp import web
 
 from homeassistant.components import webhook
 from homeassistant.const import CONF_URL, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -105,7 +105,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
             lambda: measurement_units(config),
             config_entry_id=entry.entry_id,
         )
-        if config.data:
+
+        @callback
+        def check_senders() -> None:
+            """Recheck measurement ownership whenever server settings change."""
+            if not config.data:
+                return
             server = config.data.value("adapter/provider")
             selected = server == "HomeAssistant" or (
                 isinstance(server, list) and "HomeAssistant" in server
@@ -125,10 +130,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
                         for k, v in zip(meters, entities, strict=False)
                         if isinstance(k, str) and v
                     )
-            if selected and owned.intersection(pusher.mapping):
+            conflicts = len(owned.intersection(pusher.mapping)) if selected else 0
+            if conflicts == pusher.sender_conflicts:
+                return
+            pusher.sender_conflicts = conflicts
+            pusher.on_delivery()
+            if conflicts:
                 _LOGGER.warning(
                     "Some measurements have two senders. Use either the Home Assistant adapter or the integration per key"
                 )
+
+        check_senders()
+        entry.async_on_unload(config.async_add_listener(check_senders))
         entry.runtime_data.pusher = pusher
         pusher.async_start()
         entry.async_on_unload(pusher.async_stop)
