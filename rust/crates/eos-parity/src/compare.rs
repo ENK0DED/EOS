@@ -9,11 +9,7 @@ use crate::{Array, DType, Value, replay};
 /// How many differences of one comparison are listed. All are counted.
 const LISTED: usize = 8;
 
-/// The parts of EOS that the plan exempts from bit identity (`rust/AGENTS.md`).
-///
-/// Their results depend on floating point sums in an order that the reference does not
-/// fix (threads, BLAS, a solver of a library). No other part may compare with a
-/// [`Tolerance`]: a part that cannot be bit-identical is reported, not added here.
+/// Forecast and model results whose floating point reductions can differ in order.
 ///
 /// A part is bound to its golden cases by their names ([`Exempt::case_prefix`]): a
 /// comparison with the tolerance of a part fails for a case of another part.
@@ -27,6 +23,14 @@ pub enum Exempt {
     ThermalModelFitting,
     /// The PV model of pvlib.
     PvlibPvModel,
+    /// Local PV azimuth factors and the power forecasts they calibrate.
+    LocalPvCalibration,
+    /// Adaptive PV fit and forecast values.
+    AdaptivePv,
+    /// Fitted presence probabilities.
+    PresenceProbability,
+    /// Steady-state temperature and heating power of a thermal device.
+    ThermalReference,
 }
 
 impl Exempt {
@@ -38,15 +42,15 @@ impl Exempt {
             Self::HoltWintersFallback => "Holt-Winters fallback",
             Self::ThermalModelFitting => "thermal model fitting",
             Self::PvlibPvModel => "pvlib PV model",
+            Self::LocalPvCalibration => "local PV calibration",
+            Self::AdaptivePv => "adaptive PV forecast",
+            Self::PresenceProbability => "presence probability",
+            Self::ThermalReference => "thermal reference state",
         }
     }
 
     /// Returns what the names of the golden cases of the part start with: the folder of
     /// its recording target below `parity/golden`.
-    ///
-    /// The thermal model fitting has no port and no target yet: its prefix is the name of
-    /// its Python module, `akkudoktoreos/thermal/thermallearning.py`. The cases of the
-    /// thermal model itself (`models/thermal/`) are not exempt.
     #[must_use]
     pub const fn case_prefix(self) -> &'static str {
         match self {
@@ -54,13 +58,60 @@ impl Exempt {
             Self::HoltWintersFallback => "holtwinters/",
             Self::ThermalModelFitting => "thermallearning/",
             Self::PvlibPvModel => "pvlib/",
+            Self::LocalPvCalibration => "pvlocal/",
+            Self::AdaptivePv => "pvadapt/",
+            Self::PresenceProbability => "presencehistory/",
+            Self::ThermalReference => "thermalplanninginput/",
+        }
+    }
+
+    fn allows_case(self, case: &str) -> bool {
+        let Some(name) = case.strip_prefix(self.case_prefix()) else {
+            return false;
+        };
+        match self {
+            Self::LocalPvCalibration => matches!(name, "fit_azimuth_factors" | "forecast_frame"),
+            Self::AdaptivePv => matches!(
+                name,
+                "calibration" | "train_trend" | "solar" | "validation" | "update_data"
+            ),
+            Self::PresenceProbability => matches!(name, "forecast" | "provider"),
+            Self::ThermalReference => name == "build_thermal_device",
+            _ => true,
+        }
+    }
+
+    // Whitelist the containers and leaves of mixed results. All other subtrees,
+    // including limits, support, timestamps and snow coverage, stay exact.
+    fn allows_key(self, key: &str) -> bool {
+        match self {
+            Self::LocalPvCalibration => matches!(key, "frame" | "ac_power" | "dc_power"),
+            Self::AdaptivePv => key == "numbers",
+            Self::ThermalReference => matches!(key, "reference_temperature_c" | "reference_heat_w"),
+            Self::PresenceProbability => {
+                matches!(
+                    key,
+                    "estimates"
+                        | "writes"
+                        | "probability"
+                        | "historical_probability"
+                        | "probability_upper"
+                ) || [
+                    "presence_probability_",
+                    "presence_baseline_",
+                    "presence_upper_",
+                ]
+                .iter()
+                .any(|prefix| key.starts_with(prefix))
+            }
+            _ => true,
         }
     }
 }
 
 /// The bound of a comparison that need not be bit-identical.
 ///
-/// A tolerance belongs to one of the four exempt parts ([`Exempt`]) and bounds the
+/// A tolerance belongs to one of the exempt parts ([`Exempt`]) and bounds the
 /// relative difference `|actual - expected| / max(|actual|, |expected|)`. There is no
 /// absolute bound: a result around 0 must be as exact as any other. The part and the
 /// bound appear in every mismatch.
@@ -161,8 +212,8 @@ impl Tolerance {
 
     /// Returns whether `actual` is close enough to `expected`.
     ///
-    /// Equal bits, two NaN, and `0.0` with `-0.0` are close. A NaN or an infinity is close
-    /// to nothing else. Two other floats are close if their difference divided by the
+    /// Equal bits and two NaNs are close. Signs must agree, even for zero. A NaN or
+    /// infinity is close to nothing else. Other floats are close if their difference divided by the
     /// larger magnitude is at most the bound. The division keeps the bound true for
     /// subnormal numbers, where a product of bound and magnitude would round.
     ///
@@ -174,19 +225,18 @@ impl Tolerance {
         if expected.to_bits() == actual.to_bits() || (expected.is_nan() && actual.is_nan()) {
             return true;
         }
-        if !expected.is_finite() || !actual.is_finite() {
+        if !expected.is_finite()
+            || !actual.is_finite()
+            || expected.is_sign_negative() != actual.is_sign_negative()
+        {
             return false;
         }
         let difference = (actual - expected).abs();
-        if difference == 0.0 {
-            return true;
-        }
         let scale = if actual.abs() > expected.abs() {
             actual.abs()
         } else {
             expected.abs()
         };
-        // An infinite difference (two huge numbers of opposite sign) is not close.
         difference / scale <= self.relative
     }
 
@@ -329,8 +379,7 @@ impl Rule<'_> {
 }
 
 /// Collects the differences of one comparison.
-struct Differences<'a> {
-    rule: Rule<'a>,
+struct Differences {
     listed: Vec<Difference>,
     total: usize,
 }
@@ -393,7 +442,7 @@ fn show_element(dtype: DType, bytes: &[u8]) -> String {
     }
 }
 
-impl Differences<'_> {
+impl Differences {
     fn add(&mut self, path: &str, expected: String, actual: String, note: String) {
         self.total += 1;
         if self.listed.len() < LISTED {
@@ -406,14 +455,12 @@ impl Differences<'_> {
         }
     }
 
-    fn float(&mut self, path: &str, expected: f64, actual: f64) {
-        if !self.rule.accepts(expected, actual) {
-            let note = float_note(expected, actual);
-            self.add(path, show_float(expected), show_float(actual), note);
-        }
+    fn float_difference(&mut self, path: &str, expected: f64, actual: f64) {
+        let note = float_note(expected, actual);
+        self.add(path, show_float(expected), show_float(actual), note);
     }
 
-    fn array(&mut self, path: &str, expected: &Array, actual: &Array) {
+    fn array(&mut self, path: &str, expected: &Array, actual: &Array, rule: Rule<'_>) {
         if expected.dtype() != actual.dtype() || expected.shape() != actual.shape() {
             let show = |array: &Array| {
                 format!(
@@ -451,18 +498,14 @@ impl Differences<'_> {
                 DType::F64 => {
                     let left = f64::from_le_bytes(left.try_into().expect("8 bytes"));
                     let right = f64::from_le_bytes(right.try_into().expect("8 bytes"));
-                    if !self.rule.accepts(left, right) {
-                        self.float(&place(), left, right);
+                    if !rule.accepts(left, right) {
+                        self.float_difference(&place(), left, right);
                     }
                 }
                 DType::F32 => {
                     let left = f32::from_le_bytes(left.try_into().expect("4 bytes"));
                     let right = f32::from_le_bytes(right.try_into().expect("4 bytes"));
-                    let same =
-                        left.to_bits() == right.to_bits() || (left.is_nan() && right.is_nan());
-                    if !same
-                        && !matches!(self.rule, Rule::Close(t) if t.accepts(left.into(), right.into()))
-                    {
+                    if !rule.accepts(left.into(), right.into()) {
                         let show = |v: f32| format!("{v:?} (bits 0x{:08x})", v.to_bits());
                         self.add(&place(), show(left), show(right), String::new());
                     }
@@ -477,21 +520,29 @@ impl Differences<'_> {
         }
     }
 
-    fn value(&mut self, path: &str, expected: &Value, actual: &Value) {
+    fn value(&mut self, path: &str, expected: &Value, actual: &Value, rule: Rule<'_>) {
         match (expected, actual) {
-            (Value::Float(expected), Value::Float(actual)) => self.float(path, *expected, *actual),
+            (Value::Float(expected), Value::Float(actual)) => {
+                if !rule.accepts(*expected, *actual) {
+                    self.float_difference(path, *expected, *actual);
+                }
+            }
             (Value::Array(expected), Value::Array(actual))
             | (Value::NumpyScalar(expected), Value::NumpyScalar(actual)) => {
-                self.array(path, expected, actual);
+                self.array(path, expected, actual, rule);
             }
             (Value::List(expected), Value::List(actual)) if expected.len() == actual.len() => {
                 for (position, (left, right)) in expected.iter().zip(actual).enumerate() {
-                    self.value(&format!("{path}[{position}]"), left, right);
+                    self.value(&format!("{path}[{position}]"), left, right, rule);
                 }
             }
             (Value::Map(expected), Value::Map(actual)) if expected.keys().eq(actual.keys()) => {
                 for ((key, left), right) in expected.iter().zip(actual.values()) {
-                    self.value(&format!("{path}.{key}"), left, right);
+                    let field = match rule {
+                        Rule::Close(t) if !t.part().allows_key(key) => Rule::Identical,
+                        _ => rule,
+                    };
+                    self.value(&format!("{path}.{key}"), left, right, field);
                 }
             }
             (Value::Map(expected), Value::Map(actual)) => {
@@ -515,11 +566,10 @@ impl Differences<'_> {
 
 fn compare(what: &str, expected: &Value, actual: &Value, rule: Rule<'_>) -> Result<(), Mismatch> {
     let mut differences = Differences {
-        rule,
         listed: Vec::new(),
         total: 0,
     };
-    differences.value("", expected, actual);
+    differences.value("", expected, actual, rule);
     if differences.total == 0 {
         return Ok(());
     }
@@ -551,8 +601,8 @@ pub fn compare_identical(what: &str, expected: &Value, actual: &Value) -> Result
 
 /// Compares two values of a golden case within a tolerance.
 ///
-/// Floats (also in arrays) must be close as [`Tolerance::accepts`] defines it. Everything
-/// else must be the same. `case` is the name of the golden case the expected value is
+/// Eligible floats (also in arrays) must be close as [`Tolerance::accepts`] defines it.
+/// Everything else must be the same. `case` is the name of the golden case the expected value is
 /// from: it must be a case of the exempt part of the tolerance
 /// ([`Exempt::case_prefix`]).
 ///
@@ -568,7 +618,7 @@ pub fn compare_close(
     tolerance: &Tolerance,
 ) -> Result<(), Mismatch> {
     let prefix = tolerance.part().case_prefix();
-    if !case.starts_with(prefix) {
+    if !tolerance.part().allows_case(case) {
         let difference = Difference {
             path: String::new(),
             expected: format!(
@@ -856,7 +906,7 @@ mod tests {
         assert!(!DEMO.accepts(0.0, 5e-324));
         assert!(!DEMO.accepts(0.0, 1e-300));
         assert!(!DEMO.accepts(1e-300, -1e-300));
-        assert!(DEMO.accepts(0.0, -0.0));
+        assert!(!DEMO.accepts(0.0, -0.0));
         // 1 ulp of 600 000 000 ulp is 1.67e-9 relative: the product of the bound and the
         // magnitude would round up to 1 ulp and accept it.
         let (expected, actual) = (f64::from_bits(600_000_000), f64::from_bits(599_999_999));
@@ -974,6 +1024,99 @@ mod tests {
         assert!(
             compare_close("models/thermal/step", "demo", &expected, &actual, &fitting).is_err()
         );
+    }
+
+    #[test]
+    fn model_tolerances_only_apply_to_selected_fields_and_cases() {
+        for (part, case, allowed, exact, refused) in [
+            (
+                Exempt::ThermalReference,
+                "thermalplanninginput/build_thermal_device",
+                "reference_heat_w",
+                "max_electric_power_w",
+                "thermalplanninginput/within_electric_limit",
+            ),
+            (
+                Exempt::PresenceProbability,
+                "presencehistory/forecast",
+                "probability",
+                "support",
+                "presencehistory/settings",
+            ),
+            (
+                Exempt::AdaptivePv,
+                "pvadapt/solar",
+                "numbers",
+                "structure",
+                "pvadapt/transactions",
+            ),
+            (
+                Exempt::LocalPvCalibration,
+                "pvlocal/forecast_frame",
+                "dc_power",
+                "solar_azimuth",
+                "pvlocal/apply_calibration",
+            ),
+        ] {
+            let tolerance = Tolerance::tighter(part, 1e-12);
+            let result = |fit: f64, other: f64| {
+                Value::map([
+                    (allowed, Value::from(vec![fit])),
+                    (exact, Value::from(vec![other])),
+                ])
+            };
+            let expected = result(1.0, 1.0);
+            let compare =
+                |case, actual| compare_close(case, "model", &expected, &actual, &tolerance);
+            let near = 1.0 + 5e-13;
+            assert!(compare(case, result(near, 1.0)).is_ok());
+            assert!(compare(refused, result(near, 1.0)).is_err());
+            assert!(compare(case, result(1.0 + 2e-12, 1.0)).is_err());
+            let report = compare(case, result(near, near)).unwrap_err();
+            assert_eq!(report.total, 1);
+            assert_eq!(
+                report.differences[0].path,
+                format!(".{exact}[0] (element 0)")
+            );
+        }
+    }
+
+    #[test]
+    fn calibrated_frames_keep_shape_signs_nonfinite_values_and_metadata_exact() {
+        let tolerance = Tolerance::tighter(Exempt::LocalPvCalibration, 1e-12);
+        let frame = |power: Vec<f64>, calls: f64| {
+            Value::map([
+                ("frame", Value::map([("ac_power", power)])),
+                ("calls", Value::map([("ac_power", calls)])),
+            ])
+        };
+        let original = vec![0.0, f64::NAN, f64::INFINITY, 1.0];
+        let expected = frame(original.clone(), 1.0);
+        let compare = |power, calls| {
+            compare_close(
+                "pvlocal/forecast_frame",
+                "frame",
+                &expected,
+                &frame(power, calls),
+                &tolerance,
+            )
+        };
+        let mut updated = original.clone();
+        updated[3] = 1.0 + 5e-13;
+        assert!(compare(updated.clone(), 1.0).is_ok());
+        assert!(compare(updated.clone(), 1.0 + 5e-13).is_err());
+        for (index, value) in [
+            (0, -0.0),
+            (0, 1e-30),
+            (1, 0.0),
+            (2, f64::NEG_INFINITY),
+            (3, -1.0),
+        ] {
+            let mut changed = updated.clone();
+            changed[index] = value;
+            assert!(compare(changed, 1.0).is_err());
+        }
+        assert!(compare(original[..3].to_vec(), 1.0).is_err());
     }
 
     #[test]

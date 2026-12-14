@@ -1,6 +1,4 @@
 //! Replay planninginput against the same whole-device representation as eos-models.
-#[path = "support/close.rs"]
-mod close;
 mod common;
 #[path = "../../eos-models/tests/common/mod.rs"]
 mod models;
@@ -10,7 +8,7 @@ use eos_heatpump::heatpump::{
     HeatPumpDefrostSettings, HeatPumpElectricalSettings, HeatPumpProfile, Validated,
 };
 use eos_numeric::NdArray;
-use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_parity::{Call, Case, Error, Exempt, Report, Tolerance, Value as Golden};
 use eos_pydantic::model::model_validate;
 use eos_thermal::planninginput::{
     PerSlot, PlanningOptions, build_thermal_device, steady_reference, within_electric_limit,
@@ -31,10 +29,7 @@ fn reference_states() -> Result<(), Error> {
             call.arg("room_c")?.as_f64()?,
         );
         report.add(call.compare_outcome(result.map(|(state, heat)| {
-            close::within_bar(
-                call.result(),
-                Golden::list([Golden::from(state.as_slice()), Golden::Float(heat)]),
-            )
+            Golden::list([Golden::from(state.as_slice()), Golden::Float(heat)])
         })));
     }
     report.finish();
@@ -192,10 +187,12 @@ fn device(call: &Call) -> Result<eos_thermal::Result<Golden>, Error> {
 #[test]
 fn complete_devices() -> Result<(), Error> {
     let mut report = Report::new();
+    // The steady solve differed by at most 8e-16 relative in °C and W.
+    let reference = Tolerance::tighter(Exempt::ThermalReference, 1e-12);
     for call in &Case::load("thermalplanninginput/build_thermal_device")?.calls {
         owned_values(call);
         let result = device(call)?;
-        report.add(call.compare_outcome(result.map(|v| close::within_bar(call.result(), v))));
+        report.add(call.compare_outcome_close(result, &reference));
     }
     report.finish();
     Ok(())

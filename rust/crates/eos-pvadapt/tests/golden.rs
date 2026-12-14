@@ -1,7 +1,7 @@
 //! Replay parity/targets/pvadapt.py, including every provider and archive field.
 
 use eos_data::{sequence::DataSequence, timestamp::instant_us};
-use eos_parity::{Call, Case, Report, Value as Golden};
+use eos_parity::{Call, Case, Exempt, Report, Tolerance, Value as Golden};
 use eos_pvadapt::{
     error::Result,
     model::*,
@@ -62,45 +62,19 @@ fn replay(name: &str, run: fn(&Call) -> Result<Value>) {
             Ok(mut actual) => {
                 let mut numbers = Vec::new();
                 split(&mut actual, &mut numbers);
-                let expected = c
-                    .result()
-                    .unwrap_or_else(|| panic!("{} unexpected success", c.place()));
-                let structure = expected.get("structure").unwrap().as_str().unwrap();
-                let text = actual.to_string();
-                if structure != text {
-                    let i = structure
-                        .bytes()
-                        .zip(text.bytes())
-                        .position(|(a, b)| a != b)
-                        .unwrap_or(text.len().min(structure.len()));
-                    panic!(
-                        "{} at byte {i}, expected {:?}, actual {:?}",
-                        c.place(),
-                        structure.get(i.saturating_sub(70)..(i + 160).min(structure.len())),
-                        text.get(i.saturating_sub(70)..(i + 160).min(text.len()))
-                    );
-                }
-                report.add(c.compare_result_entry("structure", text));
-                let floats = expected.get("numbers").unwrap().as_list().unwrap();
-                assert_eq!(floats.len(), numbers.len(), "{}", c.place());
-                // BAR2 applies to the whole port; this base's Tolerance only accepts
-                // four other case prefixes and has no near-zero absolute bound.
-                for (i, (a, b)) in numbers.into_iter().zip(floats).enumerate() {
-                    let b = b.as_f64().unwrap();
-                    assert!(
-                        (a - b).abs()
-                            <= eos_numeric::py::max(
-                                1e-12,
-                                1e-9 * eos_numeric::py::max(a.abs(), b.abs())
-                            ),
-                        "{} float {i}: expected {b}, got {a}",
-                        c.place()
-                    );
-                }
-                c.skip_result_entry(
-                    "numbers",
-                    "Compared every float above at BAR2 relative and absolute tolerance",
-                );
+                let result = Golden::map([
+                    ("structure", Golden::from(actual.to_string())),
+                    ("numbers", Golden::list(numbers)),
+                ]);
+                // Learned ratios and power (W) differed by up to 4.51e-13 relative.
+                // Keep transaction values and the direct nowcast bit-identical.
+                report.add(match name {
+                    "pvadapt/transactions" | "pvadapt/nowcast" => c.compare_result(result),
+                    _ => c.compare_result_close(
+                        result,
+                        &Tolerance::tighter(Exempt::AdaptivePv, 1e-10),
+                    ),
+                });
             }
         }
     }

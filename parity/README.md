@@ -531,11 +531,13 @@ fn ac_charge_factor() -> Result<(), Error> {
 - A call with `aliases` fails its comparisons until the test has read
   `call.aliases()`: the groups `before` and `after` the call, as `Alias::Same` with its
   paths and `Alias::Overlap` with the path and the offset of each member.
-- `compare_result_close` takes the `Tolerance` of one of the four parts that are exempt
-  from bit identity (`Tolerance::approved(Exempt::PvlibPvModel)`, 1e-9 relative, no
-  absolute bound). A part is bound to its cases by their names: the comparison fails
-  for a case whose name does not start with `Exempt::case_prefix` (`gbm/`,
-  `holtwinters/`, `thermallearning/`, `pvlib/`). A smaller bound is
+- `compare_result_close` and `compare_outcome_close` take a named `Tolerance`
+  (`Tolerance::approved(Exempt::PvlibPvModel)`, 1e-9 relative, no absolute bound).
+  Signed zeros remain distinct and exceptions compare exactly. The case name must
+  start with `Exempt::case_prefix`. The local and adaptive PV, presence and thermal
+  reference comparisons further restrict the eligible cases and fields in
+  `eos-parity/src/compare.rs`. For example, a calibrated PV frame may differ slightly
+  in power while its times and snow coverage must match exactly. A smaller bound is
   `Tolerance::tighter`; a larger one needs `Tolerance::wider` with the reason and the
   approval. Every mismatch shows them, and the first comparison of a test that uses a
   wider tolerance writes a line to the standard error stream also when it passes

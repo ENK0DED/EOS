@@ -1,6 +1,4 @@
 //! Replay the measured households of parity/targets/presencehistory.py.
-#[path = "support/close.rs"]
-mod close;
 mod common;
 mod support;
 
@@ -11,7 +9,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
 use eos_core::pathlib::{Fs, PyPath};
-use eos_parity::{Call, Case, Error, Report, Value as Golden};
+use eos_parity::{Call, Case, Error, Exempt, Report, Tolerance, Value as Golden};
 use eos_pydantic::value::Value;
 use eos_pydantic_time::objects::from_datetime;
 use eos_thermal::presencehistory::{
@@ -26,6 +24,12 @@ use eos_time::datetimeutil::{Formatted, Input, to_datetime};
 use eos_time::tz;
 use eos_time::tzdb::TzSource;
 use support::{datetime, plain, setup};
+
+// Logistic fit probabilities are dimensionless. The household replays differed by
+// at most 6.3e-15 relative. Comfort and support stay exact.
+fn presence_probability() -> Tolerance {
+    Tolerance::tighter(Exempt::PresenceProbability, 1e-12)
+}
 
 fn samples(segments: &Golden, key: &str, zone: &str) -> Result<Vec<MeasurementSample>, Error> {
     let mut samples = Vec::new();
@@ -138,7 +142,7 @@ fn households() -> Result<(), Error> {
     let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(0));
     for call in &Case::load("presencehistory/forecast")?.calls {
         let actual = with_context(context.clone(), || forecast(call))?;
-        report.add(call.compare_outcome(actual.map(|v| close::within_bar(call.result(), v))));
+        report.add(call.compare_outcome_close(actual, &presence_probability()));
     }
     report.finish();
     Ok(())
@@ -280,7 +284,7 @@ fn zone_publication() -> Result<(), Error> {
         );
         let outcome = with_context(context, || provider(call, &folder));
         fs::remove_dir_all(&folder).map_err(setup)?;
-        report.add(call.compare_outcome(outcome?.map(|v| close::within_bar(call.result(), v))));
+        report.add(call.compare_outcome_close(outcome?, &presence_probability()));
     }
     report.finish();
     Ok(())

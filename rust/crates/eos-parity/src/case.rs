@@ -1799,8 +1799,8 @@ impl Call {
     ///
     /// Only for the parts of EOS that the plan exempts from bit identity, and only for
     /// their cases: the name of the case must start with the prefix of the part of the
-    /// tolerance ([`crate::Exempt::case_prefix`]). Everything but floats (ints, shapes,
-    /// strings, layouts) must still be equal.
+    /// tolerance ([`crate::Exempt::case_prefix`]). A part can further restrict cases and
+    /// fields. Everything but eligible floats (ints, shapes, strings, layouts) stays exact.
     ///
     /// # Errors
     ///
@@ -1835,6 +1835,22 @@ impl Call {
     ) -> Result<(), Mismatch> {
         match actual {
             Ok(value) => self.compare_result(value),
+            Err(error) => self.compare_raised(&error),
+        }
+    }
+
+    /// Like [`Call::compare_outcome`], with a tolerance on successful results only.
+    ///
+    /// # Errors
+    ///
+    /// The differences from [`Call::compare_result_close`] or [`Call::compare_raised`].
+    pub fn compare_outcome_close<V: Into<Value>, E: PyException>(
+        &self,
+        actual: Result<V, E>,
+        tolerance: &Tolerance,
+    ) -> Result<(), Mismatch> {
+        match actual {
+            Ok(value) => self.compare_result_close(value, tolerance),
             Err(error) => self.compare_raised(&error),
         }
     }

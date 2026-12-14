@@ -20,9 +20,9 @@
 //! # }
 //! ```
 //!
-//! [`Call::compare_result`] compares bit for bit (a NaN equals any NaN). The four parts of
-//! EOS that only match within a tolerance ([`Exempt`]) use
-//! [`Call::compare_result_close`] with their [`Tolerance`].
+//! [`Call::compare_result`] compares bit for bit (a NaN equals any NaN). Selected model
+//! results ([`Exempt`]) use [`Call::compare_result_close`] or [`Call::compare_outcome_close`]
+//! with their named [`Tolerance`]. Mixed results keep discrete and unrelated fields exact.
 //!
 //! [`Report::finish`] fails if a comparison differs, and if a call of a loaded case was
 //! not compared in full: a replay cannot skip calls, sweep elements or changed arguments
