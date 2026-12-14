@@ -6,6 +6,7 @@ use std::{
 };
 
 use eos_config::config::{ConfigEos, Inputs};
+use eos_config::measurement::{create, refresh};
 use eos_coremodel::pyjson::loads;
 use eos_data::sequence::SequenceSettings;
 use eos_ems::EnergyManagement;
@@ -18,7 +19,7 @@ use eos_http::problem;
 use eos_http::request::Request;
 use eos_http::response::Response;
 use eos_http::router::PathPattern;
-use eos_measurementrest::{State, create, handle, refresh};
+use eos_measurementrest::{State, handle};
 use eos_pydantic::value::{Dict, Value};
 use eos_time::context::with_context;
 use serde_json::Value as Json;

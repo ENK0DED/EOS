@@ -104,7 +104,7 @@ impl Installation {
         let settings = section(c, "database")?;
         let database = DatabaseStore::configured(&paths.data, settings)
             .or_else(|_| DatabaseStore::disabled(&paths.data, settings))?;
-        let mut measurement = eos_measurementrest::create(
+        let mut measurement = eos_config::measurement::create(
             c,
             database.sequence_settings(text(c, "general/timezone")),
         )?;
@@ -169,8 +169,7 @@ impl Installation {
         }
         let paths = Paths::resolve(c)?;
         let settings = section(c, "database")?;
-        let (channels, keys) = eos_measurementrest::settings(c)?;
-        let configure_measurement = Measurement::prepare_reconfigure(channels, &keys)?;
+        let configure_measurement = eos_config::measurement::prepare(c)?;
         let timezone = c
             .get_nested_value("general/timezone")
             .map_err(DataError::from_model)?

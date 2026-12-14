@@ -662,7 +662,7 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             .map_err(|error| DataError::runtime(error.to_string()))
     }
     fn refresh_measurement(&mut self, c: &ConfigEos, m: &mut Measurement) -> eos_data::Result<()> {
-        eos_measurementrest::refresh(
+        eos_config::measurement::refresh(
             c,
             m,
             self.database.sequence_settings(text(c, "general/timezone")),

@@ -1,6 +1,6 @@
 //! Measurement operations of server/eos.py and server/rest/measurement.py.
 //!
-//! The server owns these services on one worker. Call [refresh] after changing
+//! The server owns these services on one worker. Call [eos_config::measurement::refresh] after changing
 //! settings, before handing the next request or planning run to the worker.
 
 mod legacy;
@@ -11,8 +11,6 @@ use std::sync::Arc;
 
 use eos_config::config::ConfigEos;
 use eos_data::measurement::Measurement;
-use eos_data::sequence::SequenceSettings;
-use eos_data::{DataError, Result};
 use eos_ems::EnergyManagement;
 use eos_http::app::{HandlerResult, Reply, ResponseModel};
 use eos_http::encode::render_reply;
@@ -32,53 +30,6 @@ pub struct State<'a> {
     pub measurement: &'a mut Measurement,
     /// Supplies the default start for undated imports.
     pub ems: &'a mut EnergyManagement,
-}
-
-/// MeasurementDataRecord.configured_data_keys adds computed device keys to
-/// the channels and legacy meters that Measurement reads from its settings.
-///
-/// # Errors
-/// Missing measurement settings or invalid device measurement keys.
-pub fn settings(config: &ConfigEos) -> Result<(&Value, Vec<String>)> {
-    let section = config
-        .section("measurement")
-        .ok_or_else(|| DataError::runtime("Missing measurement settings"))?;
-    let Value::List(keys) = config
-        .get_nested_value("devices/measurement_keys")
-        .map_err(DataError::from_model)?
-    else {
-        return Err(DataError::type_error("Expected device measurement keys"));
-    };
-    let keys = keys
-        .into_iter()
-        .map(|key| match key {
-            Value::Str(name) => Ok(name),
-            _ => Err(DataError::type_error("Expected a device measurement key")),
-        })
-        .collect::<Result<_>>()?;
-    Ok((section, keys))
-}
-
-/// Construct the measurement sequence. Attach its store and load history separately.
-///
-/// # Errors
-/// Invalid measurement or device settings.
-pub fn create(config: &ConfigEos, common: SequenceSettings) -> Result<Measurement> {
-    let (section, keys) = settings(config)?;
-    Measurement::with_settings(section, &keys, common)
-}
-
-/// Apply updated settings without discarding history, dirty records or the store.
-///
-/// # Errors
-/// Invalid measurement or device settings.
-pub fn refresh(
-    config: &ConfigEos,
-    measurement: &mut Measurement,
-    common: SequenceSettings,
-) -> Result<()> {
-    let (section, keys) = settings(config)?;
-    measurement.reconfigure(section, &keys, common)
 }
 
 fn schema_error(e: PyErrorValue) -> Raised {

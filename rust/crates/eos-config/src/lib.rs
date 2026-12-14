@@ -25,4 +25,5 @@ pub mod devices;
 pub mod error;
 pub mod general;
 mod live;
+pub mod measurement;
 pub mod waiting;
