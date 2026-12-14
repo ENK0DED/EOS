@@ -20,7 +20,7 @@ import {
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
-import { loadSnapshot } from "./snapshot";
+import { loadSnapshot, type ReadingFreshness } from "./snapshot";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
 
@@ -116,6 +116,7 @@ export function createHome(t: (key: string) => string) {
     () => !!plan.value?.valid_until && Date.parse(plan.value.valid_until) <= now.value,
   );
   let request: AbortController | undefined;
+  const freshness = shallowRef<ReadingFreshness>({ measurements: {}, predictions: {} });
   let lastFull = 0;
   const lifetime = new AbortController();
   const describe = (e: ApiError) =>
@@ -127,6 +128,15 @@ export function createHome(t: (key: string) => string) {
   }
 
   function applyConfig(next: Config, dirty: boolean) {
+    if (JSON.stringify(config.value) !== JSON.stringify(next)) {
+      request?.abort();
+      measurements.value = {};
+      predictions.value = {};
+      statuses.value = {};
+      freshness.value = { measurements: {}, predictions: {} };
+      lastCharts.value = null;
+      incomplete.value = true;
+    }
     config.value = next;
     unsaved.value = dirty;
     lastFull = 0;
@@ -223,6 +233,7 @@ export function createHome(t: (key: string) => string) {
         report.value = detail;
         capabilities.value = actions;
         statuses.value = status;
+        freshness.value = details.freshness;
         measurements.value = meters;
         predictions.value = forecasts;
         if (!partial) lastCharts.value = now.value;
@@ -270,6 +281,7 @@ export function createHome(t: (key: string) => string) {
     loadError,
     incomplete,
     lastCharts,
+    freshness,
     runtime: operations.runtime,
     pendingRun: operations.pending,
     updateForecast,

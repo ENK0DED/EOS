@@ -137,7 +137,15 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   expect(home.incomplete.value).toBe(true);
   expect(home.offline.value).toBe(false);
   expect(home.lastCharts.value).toBe(last);
+  expect(home.freshness.value.predictions.weather_temp_air).toBe("retained");
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
+  const changed = Schema.decodeUnknownSync(Config)({ ...cfg, general: { latitude: 42 } });
+  home.applyConfig(changed, true);
+  vi.mocked(api.config).mockReturnValue(Effect.succeed(changed));
+  await home.refresh();
+  expect(home.lastCharts.value).toBeNull();
+  expect(home.freshness.value.predictions.weather_temp_air).toBe("missing");
+  expect(home.missingProviders.value).toEqual(["WeatherImport", "ElecFeeFixed"]);
   home.dispose();
 });
 it("checks a disconnected forecast receipt without submitting the work twice", async () => {

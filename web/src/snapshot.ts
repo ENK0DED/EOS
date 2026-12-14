@@ -4,6 +4,11 @@ import type { ApiError, Config, EosApiShape, Health, Plan, Series } from "@/api"
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
 
+export interface ReadingFreshness {
+  measurements: Record<string, "current" | "missing" | "retained">;
+  predictions: Record<string, "current" | "missing" | "retained">;
+}
+
 interface Previous {
   config: Config | null;
   plan: Plan | null;
@@ -26,6 +31,7 @@ export async function loadSnapshot(
 ) {
   for (let attempt = 0; attempt < 2; attempt++) {
     let partial = false;
+    const freshness: ReadingFreshness = { measurements: {}, predictions: {} };
     const optional = <A>(effect: Effect.Effect<A, ApiError>, missing = false) =>
       effect.pipe(
         Effect.catch((e) => {
@@ -38,14 +44,20 @@ export async function loadSnapshot(
     const many = <A>(
       keys: readonly string[],
       make: (id: string) => Effect.Effect<A, ApiError>,
+      states?: ReadingFreshness["measurements"],
       prior?: Readonly<Record<string, A>>,
     ) =>
       Effect.forEach(
         keys,
         (id) =>
           nullable(make(id)).pipe(
+            Effect.map((value) => {
+              if (states) states[id] = value === null ? "missing" : "current";
+              return value;
+            }),
             Effect.catch(() => {
               partial = true;
+              if (states) states[id] = prior?.[id] === undefined ? "missing" : "retained";
               return Effect.succeed(prior?.[id] ?? null);
             }),
             Effect.map((value) => [id, value] as const),
@@ -108,6 +120,14 @@ export async function loadSnapshot(
       const unchanged =
         before?.started_at === previous.runtime?.started_at &&
         JSON.stringify(cfg) === JSON.stringify(previous.config);
+      if (unchanged) {
+        if (!mk)
+          for (const id of Object.keys(previous.measurements))
+            freshness.measurements[id] = "retained";
+        if (!pk)
+          for (const id of Object.keys(previous.predictions))
+            freshness.predictions[id] = "retained";
+      }
       const selected = requests(cfg, mk ?? [], pk ?? []);
       const history = cfg.prediction?.historic_hours ?? 24;
       const since = new Date(previous.now - (Math.max(1, history) + 1) * 3600000).toISOString();
@@ -119,6 +139,7 @@ export async function loadSnapshot(
             : many(
                 selected.measurements,
                 (id) => api.measurement(id, since),
+                freshness.measurements,
                 unchanged ? previous.measurements : undefined,
               ),
           pk === null && unchanged
@@ -126,6 +147,7 @@ export async function loadSnapshot(
             : many(
                 selected.predictions,
                 (id) => api.prediction(id),
+                freshness.predictions,
                 unchanged ? previous.predictions : undefined,
               ),
         ],
@@ -153,6 +175,7 @@ export async function loadSnapshot(
           status,
           meters,
           forecasts,
+          freshness,
           actions,
         },
       };
