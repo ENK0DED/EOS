@@ -279,6 +279,20 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         {
             return Err(EosProblem::new(400, FRAME, "Too many measurement columns").into());
         }
+        if let Some(column) = request.header("x-wattwerk-column")
+            && !state
+                .measurement
+                .sequence
+                .record_keys_writable()
+                .contains(&column)
+        {
+            return Err(EosProblem::new(
+                422,
+                FRAME,
+                "Column is not writable for this destination. Check the key and selected provider.",
+            )
+            .into());
+        }
         let df = import::to_dataframe(data).map_err(conversion)?;
         let options = options(state, df.index.is_none()).map_err(|e| failure(title, e))?;
         state

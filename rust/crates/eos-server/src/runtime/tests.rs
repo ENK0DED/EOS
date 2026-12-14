@@ -709,3 +709,49 @@ async fn models_price_reset_requires_confirmation_even_when_available() {
             .unwrap()
     );
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn numeric_transfer_checks_destination_before_importing() {
+    let world = support::World::new("frame-transfer");
+    let (_owner, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-26T12:00:00Z").unwrap()),
+    )
+    .await;
+    let settings = r#"{"measurement":{"channels":{"probe":{"quantity":"temperature","unit":"degC"}}},"weather":{"provider":"WeatherImport"}}"#;
+    let put = app.handle(request("PUT", CONFIG, settings)).await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    for (dst, src, key) in [
+        ("/v1/measurement/dataframe", "measurement", "probe"),
+        (
+            "/v1/prediction/import/WeatherImport",
+            "prediction",
+            "weather_temp_air",
+        ),
+    ] {
+        let body = serde_json::json!({"tz":"UTC","dtypes":{(key):"float64"},"data":{"2026-03-26T11:00:00.000Z":{(key):7.5}}});
+        for (name, status) in [("bad_column", 422), (key, 200)] {
+            let mut input = request("PUT", dst, &body.to_string());
+            input
+                .headers
+                .push((b"x-wattwerk-column".to_vec(), name.as_bytes().to_vec()));
+            let response = app.handle(input).await;
+            assert_eq!(
+                response.status,
+                status,
+                "{}",
+                String::from_utf8_lossy(&response.body)
+            );
+        }
+        let url = format!(
+            "/v1/{src}/series?key={key}&processing=raw&start_datetime=2026-03-26T10:00:00Z&end_datetime=2026-03-26T12:00:00Z"
+        );
+        let value = json(&read(&app, &url).await);
+        assert!(
+            value["data"]
+                .as_object()
+                .is_some_and(|d| d.values().any(|v| v == 7.5)),
+            "{value}"
+        );
+    }
+}

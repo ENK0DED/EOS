@@ -246,6 +246,16 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         ..Default::default()
     };
     let provider = state.prediction.provider_by_id(id).map_err(internal)?;
+    if let Some(column) = request.header("x-wattwerk-column")
+        && !provider.sequence.record_keys_writable().contains(&column)
+    {
+        return Err(EosProblem::new(
+            422,
+            TITLE,
+            "Column is not writable for this destination. Check the key and selected provider.",
+        )
+        .into());
+    }
     provider
         .sequence
         .import_from_json(&json, &options)

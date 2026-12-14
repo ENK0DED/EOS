@@ -5,6 +5,7 @@ import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { PowerIcon, RefreshCwIcon, ServerStack01Icon } from "@hugeicons/core-free-icons";
+import ExchangePanel from "./ExchangePanel.vue";
 import RuntimePanel from "./RuntimePanel.vue";
 import { api } from "@/api";
 import { useHome } from "@/state";
@@ -206,6 +207,7 @@ async function restart() {
         t(key === "cache" ? "ui.clear" : "ui.saveDb")
       }}</Button>
     </section>
+    <ExchangePanel />
     <section class="panel logs">
       <h2>{{ t("ui.log") }}</h2>
       <form class="flex flex-wrap gap-2" @submit.prevent="load">

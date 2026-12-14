@@ -281,6 +281,7 @@ interface RequestSpec<S extends Schema.Top> {
   /** JSON body; `undefined` sends none. */
   readonly body?: unknown;
   readonly operationId?: string;
+  readonly column?: string;
   readonly schema: S;
   readonly cache?: RequestCache;
   /** Optional override of the deadline for the request method. Zero waits without limit. */
@@ -297,6 +298,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   // Give queued writes the same ten-minute deadline as Home Assistant.
   const timeoutMs = spec.timeoutMs ?? (method === "GET" ? transport.timeoutMs : WRITE_TIMEOUT_MS);
   const headers: Record<string, string> = { Accept: "application/json" };
+  if (spec.column) headers["X-Wattwerk-Column"] = spec.column;
   if (spec.operationId) headers["Idempotency-Key"] = spec.operationId;
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {
@@ -473,6 +475,11 @@ export interface EosApiShape {
   /** `GET /v1/resource/status`; 404 when the resource reported nothing. */
   readonly status: (id: string, actuatorId?: string) => Effect.Effect<Status, ApiError>;
   /** `GET /v1/measurement/keys`. */
+  readonly importPage: (
+    column: string,
+    rows: readonly (readonly [string, number])[],
+    provider?: string,
+  ) => Effect.Effect<unknown, ApiError>;
   readonly measurementKeys: () => Effect.Effect<Keys, ApiError>;
   /** `GET /v1/measurement/series`. */
   readonly measurement: (
@@ -632,6 +639,20 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
           get("v1/resource/status", Status, { resource_id: resourceId, actuator_id: actuatorId }),
         ),
       ),
+    importPage: (column, rows, provider) =>
+      send(transport, {
+        method: "PUT",
+        column,
+        path: provider
+          ? "v1/prediction/import/" + encodeURIComponent(provider)
+          : "v1/measurement/dataframe",
+        schema: AnyJson,
+        body: {
+          tz: "UTC",
+          dtypes: { [column]: "float64" },
+          data: Object.fromEntries(rows.map(([at, n]) => [at, { [column]: n }])),
+        },
+      }),
     measurementKeys: () => get("v1/measurement/keys", Keys),
     measurement: (key, start, end, options) =>
       seriesQuery(key, start, end, options).pipe(
