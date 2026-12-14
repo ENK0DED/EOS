@@ -896,3 +896,28 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
         503
     );
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn restart_saves_pending_automatic_settings_only() {
+    for mode in ["AUTOMATIC", "MANUAL"] {
+        let world = support::World::new(mode);
+        let (_owner, app, _) = start(&world, Pins::new(1_810_000_000_000_000)).await;
+        let file = world.root.join("EOS.config.json");
+        let before = std::fs::read(&file).ok();
+        let body = serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
+        let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
+        assert_eq!(put.status, 200, "{}", json(&put));
+        assert_eq!(
+            app.handle(request("POST", "/v1/admin/server/restart", ""))
+                .await
+                .status,
+            200
+        );
+        if mode == "AUTOMATIC" {
+            let saved: Json = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+            assert_eq!(saved["ems"]["interval"], 607.0);
+        } else {
+            assert_eq!(std::fs::read(file).ok(), before);
+        }
+    }
+}

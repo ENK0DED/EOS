@@ -81,6 +81,14 @@ enum Operation {
 }
 
 impl Application {
+    // A pending automatic settings write may still be waiting for its periodic
+    // job. Manual settings must keep their explicit save semantics.
+    pub(crate) fn save_for_exit(&mut self) -> Result<(), PyException> {
+        let data = self.data.stores().save().map_err(failed);
+        let settings = self.config.autosave().map_err(failed);
+        data.and(settings)
+    }
+
     fn perform(&mut self, job: Operation) -> Result<(), PyException> {
         if self.monitor.draining() && !matches!(job, Operation::Save) {
             return Ok(());
@@ -97,7 +105,7 @@ impl Application {
             }
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
-                Operation::Save => self.data.stores().save().map_err(failed),
+                Operation::Save => self.save_for_exit(),
                 Operation::Autosave => self.config.autosave().map_err(failed),
                 Operation::Clear => {
                     eos_cache::filestore::cache_clear(&self.data.cache, false).map_err(failed)

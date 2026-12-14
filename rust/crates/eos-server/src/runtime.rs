@@ -358,7 +358,7 @@ impl Application {
 
     fn control(&mut self, restart: bool) -> HandlerResult {
         let action = if restart {
-            let saved = self.data.stores().save();
+            let saved = self.save_for_exit();
             self.monitor.saved(saved.is_ok());
             saved.map_err(internal)?;
             Exit::Restart {
