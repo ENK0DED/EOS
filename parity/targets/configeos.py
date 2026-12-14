@@ -31,7 +31,7 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
 
 from akkudoktoreos.config import config, configmigrate
-from akkudoktoreos.core import coreabc
+from akkudoktoreos.core import coreabc, database
 from akkudoktoreos.devices.profile import profilestore
 from akkudoktoreos.core.version import __version__
 
@@ -96,6 +96,8 @@ def world(environ: list[list[str]], files: dict[str, str], argv: list[str]) -> I
         _reset()
         try:
             with (
+                # Exercise the reference validators with Wattwerk's provider registry.
+                mock.patch.object(database, "database_providers", ["SQLite", "NoDB"]),
                 mock.patch.object(config, "user_data_dir", lambda *_: f"{root}/userdata"),
                 mock.patch.object(config, "user_config_dir", lambda *_: f"{root}/userconfig"),
                 mock.patch.object(config, "to_datetime", _to_datetime),

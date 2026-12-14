@@ -14,15 +14,15 @@ export UV_OFFLINE=1 DO_NOT_TRACK=1
 
 # Supervisor only sends the app folder. Exclude other apps, secrets, build trees
 # and untracked files. Preserve the paths used by include_bytes! in eos-loadfeed.
-git ls-files -z -- rust/Cargo.toml rust/Cargo.lock rust/.cargo/config.toml rust/crates \
+git ls-files -z -- rust/Cargo.toml rust/Cargo.lock rust/crates \
     src/akkudoktoreos/data | tar --null -T - -cf - | tar -xf - -C "$out"
 cp rust/packaging/{Dockerfile,run.sh,DOCS.md} "$out/"
 cp rust/packaging/config.yaml.in "$out/config.yaml"
 (
     cd "$out/rust"
     cargo vendor --locked --offline --versioned-dirs vendor > sources.toml
-    cat sources.toml >> .cargo/config.toml
-    rm sources.toml
+    mkdir -p .cargo
+    mv sources.toml .cargo/config.toml
 )
 
 uv run --frozen --no-sync python rust/crates/eos-solar/prepare.py "$out/solar"

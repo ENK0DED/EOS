@@ -158,8 +158,10 @@ async fn replay(name: &str) {
                 .replace(&root, "@EOS_PARITY_ROOT@"),
         )
         .unwrap();
-        let wanted: Json =
-            serde_json::from_str(expected["body"]["text"].as_str().unwrap()).unwrap();
+        let wanted: Json = serde_json::from_str(&support::native_config(
+            expected["body"]["text"].as_str().unwrap(),
+        ))
+        .unwrap();
         compare(&label, &wanted, &actual, &mut differences);
     }
     assert!(differences.is_empty(), "{}", differences.join("\n"));

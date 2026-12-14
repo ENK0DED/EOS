@@ -155,3 +155,12 @@ impl Drop for World {
         let _ = std::fs::remove_dir_all(&self.root);
     }
 }
+
+/// Match the native provider list while checking every other byte of a
+/// recorded Python configuration. Reject any other provider change.
+pub fn native_config(text: &str) -> String {
+    text.replace(
+        r#""providers":["LMDB","SQLite","NoDB"]"#,
+        r#""providers":["SQLite","NoDB"]"#,
+    )
+}

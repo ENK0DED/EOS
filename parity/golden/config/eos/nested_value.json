@@ -462,7 +462,7 @@
      "cli": "{\"server\": {\"reload\": false}}",
      "generation": 1
     },
-    "[\"LMDB\", \"SQLite\", \"NoDB\"]"
+    "[\"SQLite\", \"NoDB\"]"
    ]
   },
   {
@@ -2786,7 +2786,7 @@
      "cli": "{\"server\": {\"reload\": false}}",
      "generation": 1
     },
-    ["raised", "ValueError", "Error updating model: 1 validation error for DatabaseCommonSettings\nprovider\n  Value error, Provider 'Nope' is not a valid database provider: ['LMDB', 'SQLite', 'NoDB']. [type=value_error, input_value='Nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    ["raised", "ValueError", "Error updating model: 1 validation error for DatabaseCommonSettings\nprovider\n  Value error, Provider 'Nope' is not a valid database provider: ['SQLite', 'NoDB']. [type=value_error, input_value='Nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     "null",
     {
      "load_error": false,

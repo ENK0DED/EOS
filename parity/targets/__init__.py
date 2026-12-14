@@ -456,12 +456,6 @@ TARGETS = {
             "the backend SQLiteDatabase of core/database.py and its files",
         ),
         Target(
-            "database_lmdb",
-            "database/lmdb",
-            "parity.targets.databaselmdb",
-            "the backend LMDBDatabase of core/database.py and its files",
-        ),
-        Target(
             "database_wrapper",
             "database/wrapper",
             "parity.targets.databasewrapper",

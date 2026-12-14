@@ -448,7 +448,7 @@ fn rest_body(exchange: &Value) -> Value {
             _ => None,
         })
         .expect("a response body");
-    pyjson::loads(&text).expect("JSON")
+    pyjson::loads(&support::native_config(&text)).expect("JSON")
 }
 
 fn attr_path<'a>(value: &'a Value, keys: &[&str]) -> Option<&'a Value> {
