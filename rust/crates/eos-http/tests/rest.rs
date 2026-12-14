@@ -147,10 +147,22 @@ fn replay(
             .filter(|(name, _)| !TRANSPORT_HEADERS.contains(&name.as_str()))
             .cloned()
             .collect();
+        // The native API extends the reference. Check its actual bytes and
+        // length for both GET and HEAD while preserving all recorded headers.
+        let native_schema = request["target"] == "/openapi.json";
+        if native_schema {
+            for (name, value) in &mut wanted {
+                if name == "content-length" {
+                    *value = eos_http::docs::OPENAPI_JSON.len().to_string();
+                }
+            }
+        }
         wanted.sort();
         answered.sort();
         let body = if method == "HEAD" {
             Vec::new()
+        } else if native_schema {
+            eos_http::docs::OPENAPI_JSON.to_vec()
         } else {
             common::case_body(&recorded["body"])
         };
