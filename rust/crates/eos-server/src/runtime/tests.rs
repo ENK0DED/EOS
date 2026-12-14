@@ -216,7 +216,7 @@ async fn notified_plans(owner: &Worker<Application>) -> tokio::sync::mpsc::Recei
                 .find(|(name, _)| *name == "fastapi_energy_management_plan_get")
                 .unwrap();
             state.connections.notifications =
-                Notifications::with_sender(state.log.clone(), move |_| {
+                Notifications::with_sender(state.log.clone(), state.monitor.clone(), move |_| {
                     let at_send =
                         render_reply(plan().unwrap(), &ResponseModel::None, "plan").unwrap();
                     observed.try_send(at_send).is_ok()

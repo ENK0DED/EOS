@@ -172,6 +172,8 @@ pub trait Services {
     fn before_publish(&mut self, _outcome: &PlanningOutcome<'_>) -> Result<()> {
         Ok(())
     }
+    /// The new plan is installed, independently of any later delivery error.
+    fn plan_committed(&mut self) {}
     /// Queue the completion event for a background sender.
     fn notify(&mut self, _url: &str, _event: &serde_json::Value) -> Result<()> {
         Ok(())
@@ -643,6 +645,7 @@ impl EnergyManagement {
         services.before_publish(&outcome)?;
         self.previous = Some(warm_start_of(&outcome.task, &outcome.plan));
         self.published = Some(outcome.into_published());
+        services.plan_committed();
         if let Some(url) = field(section(config, "ems")?, "notify_url")
             .as_str_like()
             .filter(|s| !s.is_empty())

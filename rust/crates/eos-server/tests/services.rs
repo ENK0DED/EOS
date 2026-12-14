@@ -11,7 +11,7 @@ use eos_http::log::{Level, MemoryLog};
 use eos_prediction::Prediction;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::Fixtures;
-use eos_server::services::{Connections, Notifications, Run};
+use eos_server::services::{Connections, Notifications, RunChanges};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
@@ -37,18 +37,18 @@ fn refresh_and_read_share_the_public_registry() {
     eos_solar::register(&mut prediction).unwrap();
     let transport = Arc::new(Fixtures::new(vec![]));
     let log = Arc::new(MemoryLog::default());
+    let monitor = eos_server::monitor::Monitor::default();
     let mut connections = Connections {
+        monitor: monitor.clone(),
         adapter: Adapter::new(None),
         cache: Arc::new(Registry::new()),
         transport: transport.clone(),
-        notifications: Notifications::with_sender(log.clone(), |_| false).unwrap(),
+        notifications: Notifications::with_sender(log.clone(), monitor, |_| false).unwrap(),
         log: log.clone(),
         wait: |_| panic!("unexpected retry"),
     };
-    let mut run = Run {
-        prediction: &mut prediction,
-        connections: &mut connections,
-    };
+    let mut changes = RunChanges::default();
+    let mut run = changes.track(&mut prediction, &mut connections);
     let start = parse_datetime("2026-03-29T01:00:00Z").unwrap();
     run.update_prediction_with_config(&config, &start, &mut measurement, false, false)
         .unwrap();
@@ -72,10 +72,8 @@ fn refresh_and_read_share_the_public_registry() {
             Err(eos_data::DataError::value("private"))
         })
         .unwrap();
-    let mut run = Run {
-        prediction: &mut prediction,
-        connections: &mut connections,
-    };
+    let mut changes = RunChanges::default();
+    let mut run = changes.track(&mut prediction, &mut connections);
     run.update_prediction_with_config(&config, &start, &mut measurement, false, false)
         .unwrap_err();
     let entries = log.take();
@@ -113,7 +111,7 @@ fn refresh_and_read_share_the_public_registry() {
 fn notifications_report_each_failure_streak_once() {
     let log = Arc::new(MemoryLog::default());
     let (observed, received) = mpsc::channel();
-    let notifications = Notifications::with_sender(log.clone(), move |r| {
+    let notifications = Notifications::with_sender(log.clone(), Default::default(), move |r| {
         assert_eq!(r.method.as_deref(), Some("POST"));
         assert_eq!(r.headers[0].1, "application/json");
         let body: serde_json::Value = serde_json::from_slice(r.data.as_ref().unwrap()).unwrap();

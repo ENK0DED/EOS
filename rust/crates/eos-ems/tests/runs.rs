@@ -351,6 +351,9 @@ impl Services for Hooks {
         self.events.push("resolved");
         Ok(())
     }
+    fn plan_committed(&mut self) {
+        self.events.push("committed");
+    }
     fn before_publish(&mut self, _: &PlanningOutcome<'_>) -> Result<()> {
         self.events.push("prepare");
         if self.reject {
@@ -470,6 +473,7 @@ fn acquisition_publication_and_dispatch() {
                     "update",
                     "resolved",
                     "prepare",
+                    "committed",
                     "notify",
                     "CONTROL_DISPATCH"
                 ]

@@ -272,15 +272,17 @@ impl Application {
         if offline {
             eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
         }
+        let monitor = crate::monitor::Monitor::default();
         let connections = Connections {
+            monitor: monitor.clone(),
             adapter,
             cache: data.cache.clone(),
             transport,
             log: log.clone(),
             notifications: if offline {
-                Notifications::with_sender(log.clone(), |_| false)?
+                Notifications::with_sender(log.clone(), monitor.clone(), |_| false)?
             } else {
-                Notifications::start(log.clone())?
+                Notifications::start(log.clone(), monitor.clone())?
             },
             wait: if offline {
                 |_| {}
@@ -290,7 +292,6 @@ impl Application {
         };
         settings.send_replace(Settings::read(&config, offline));
         let generation = config.settings_generation();
-        let monitor = connections.notifications.1.clone();
         monitor.observe_run(ems.run_times());
         monitor.set("started_at", serde_json::json!(started));
         monitor.set(

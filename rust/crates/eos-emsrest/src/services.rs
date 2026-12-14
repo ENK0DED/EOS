@@ -115,6 +115,10 @@ impl Services for Publishing<'_> {
             .before_publish(outcome, self.compatibility.as_ref())
     }
 
+    fn plan_committed(&mut self) {
+        self.services.plan_committed();
+    }
+
     fn notify(&mut self, url: &str, event: &serde_json::Value) -> Result<()> {
         self.services.notify(url, event)
     }

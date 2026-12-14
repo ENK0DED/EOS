@@ -26,15 +26,14 @@ pub struct Connections {
     pub log: Arc<dyn LogSink>,
     /// Submit an optimization notification without blocking a planning run.
     pub notifications: Notifications,
+    /// Shared runtime observations, independent of the notification transport.
+    pub monitor: crate::monitor::Monitor,
     /// Inter-request retry delay in seconds.
     pub wait: fn(u64),
 }
 
 /// A single bounded sender keeps a slow notification target off the planning worker.
-pub struct Notifications(
-    mpsc::SyncSender<UrlRequest>,
-    pub(crate) crate::monitor::Monitor,
-);
+pub struct Notifications(mpsc::SyncSender<UrlRequest>, crate::monitor::Monitor);
 
 impl Notifications {
     /// Send optimization events using the reference five-second timeout.
@@ -42,8 +41,8 @@ impl Notifications {
     /// # Errors
     ///
     /// Returns an error if the notification thread cannot be started.
-    pub fn start(log: Arc<dyn LogSink>) -> std::io::Result<Self> {
-        Self::with_sender(log, |request| {
+    pub fn start(log: Arc<dyn LogSink>, monitor: crate::monitor::Monitor) -> std::io::Result<Self> {
+        Self::with_sender(log, monitor, |request| {
             urlopen(request, Some(Seconds::Float(5.0))).is_ok()
         })
     }
@@ -55,10 +54,10 @@ impl Notifications {
     /// Returns an error if the notification thread cannot be started.
     pub fn with_sender(
         log: Arc<dyn LogSink>,
+        monitor: crate::monitor::Monitor,
         send: impl Fn(&UrlRequest) -> bool + Send + 'static,
     ) -> std::io::Result<Self> {
         let (sender, queue) = mpsc::sync_channel(32);
-        let monitor = crate::monitor::Monitor::default();
         let observer = monitor.clone();
         thread::Builder::new()
             .name("eos-notify".into())
@@ -108,6 +107,7 @@ impl Notifications {
 
 /// Short-lived borrow for a scheduled run, a forecast refresh or a user request.
 pub struct Run<'a> {
+    changes: &'a mut RunChanges,
     /// Active prediction container including provider state and stores.
     pub prediction: &'a mut Prediction,
     /// The installation's connections.
@@ -161,6 +161,9 @@ impl Services for Run<'_> {
         published: Option<&Published>,
     ) -> Result<()> {
         let c = &mut self.connections;
+        // Acquisition can assign meter keys even on a later failure.
+        let enabled = force_enable || !c.adapter.enabled_providers(config).is_empty();
+        self.changes.adapter_settings |= stage == Stage::DataAcquisition && enabled;
         let transport = c.transport.as_ref();
         let result = match (stage, published) {
             (Stage::DataAcquisition, _) => c.adapter.acquire(
@@ -180,8 +183,8 @@ impl Services for Run<'_> {
             ),
             _ => return Ok(()),
         };
-        if force_enable || !c.adapter.enabled_providers(config).is_empty() {
-            let monitor = &c.notifications.1;
+        if enabled {
+            let monitor = &c.monitor;
             let failures = (0..c.adapter.diagnostics().len())
                 .filter(|&i| c.adapter.diagnostic_is_error(i))
                 .count();
@@ -216,8 +219,13 @@ impl Services for Run<'_> {
         result.map_err(|error| Error::of(&error))
     }
 
+    fn plan_committed(&mut self) {
+        self.changes.published = true;
+    }
+
     fn notify(&mut self, url: &str, event: &serde_json::Value) -> Result<()> {
-        self.connections.notifications.submit(url, event)
+        self.changes.notification = Some((url.to_owned(), event.clone()));
+        Ok(())
     }
 }
 
@@ -225,95 +233,23 @@ impl Services for Run<'_> {
 /// settings without advancing the configuration generation. Its completion
 /// notification must wait until the HTTP readers see the corresponding plan.
 #[derive(Default)]
-pub(crate) struct RunChanges {
-    pub adapter_settings: bool,
-    pub published: bool,
-    pub notification: Option<(String, serde_json::Value)>,
+pub struct RunChanges {
+    pub(crate) adapter_settings: bool,
+    pub(crate) published: bool,
+    pub(crate) notification: Option<(String, serde_json::Value)>,
 }
 
 impl RunChanges {
-    pub(crate) fn track<'a>(
+    /// Collect effects even if a later stage fails.
+    pub fn track<'a>(
         &'a mut self,
         prediction: &'a mut Prediction,
         connections: &'a mut Connections,
-    ) -> impl Services + 'a {
-        ManagedRun {
-            run: Run {
-                prediction,
-                connections,
-            },
+    ) -> Run<'a> {
+        Run {
+            prediction,
+            connections,
             changes: self,
         }
-    }
-}
-
-struct ManagedRun<'a> {
-    run: Run<'a>,
-    changes: &'a mut RunChanges,
-}
-
-impl Services for ManagedRun<'_> {
-    fn update_prediction_with_config(
-        &mut self,
-        config: &ConfigEos,
-        start: &DateTime,
-        measurement: &mut Measurement,
-        force_enable: bool,
-        force_update: bool,
-    ) -> Result<()> {
-        self.run.update_prediction_with_config(
-            config,
-            start,
-            measurement,
-            force_enable,
-            force_update,
-        )
-    }
-
-    fn raw_series_with_config(
-        &mut self,
-        config: &ConfigEos,
-        key: &str,
-    ) -> Result<Option<RawSeries>> {
-        self.run.raw_series_with_config(config, key)
-    }
-
-    fn adapter_mut(
-        &mut self,
-        config: &mut ConfigEos,
-        stage: Stage,
-        start: &DateTime,
-        observation: &DateTime,
-        measurement: &mut Measurement,
-        force_enable: bool,
-        published: Option<&Published>,
-    ) -> Result<()> {
-        // Dispatch follows a successful publication even if delivery fails.
-        // Clocks and solution IDs can repeat, notably during offline replay.
-        // Home Assistant can assign meter keys directly, without a settings
-        // generation change. A provider-only forecast pass needs no refresh.
-        self.changes.adapter_settings |= stage == Stage::DataAcquisition
-            && (force_enable
-                || !self
-                    .run
-                    .connections
-                    .adapter
-                    .enabled_providers(config)
-                    .is_empty());
-        self.changes.published |= stage == Stage::ControlDispatch && published.is_some();
-        self.run.adapter_mut(
-            config,
-            stage,
-            start,
-            observation,
-            measurement,
-            force_enable,
-            published,
-        )
-    }
-
-    fn notify(&mut self, url: &str, event: &serde_json::Value) -> Result<()> {
-        self.changes.notification = Some((url.to_owned(), event.clone()));
-        Ok(())
     }
 }
