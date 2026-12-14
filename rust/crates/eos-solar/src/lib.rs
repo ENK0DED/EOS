@@ -3,14 +3,16 @@
 
 mod data;
 mod local;
+mod weather;
 pub use data::{databases, inverters, modules, sky};
 pub use local::{is_local, update_local};
+pub use weather::{WeatherStatus, register_with_status};
 
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
     sequence::SeriesQuery,
-    timestamp::{datetime_utc, instant_us, now},
+    timestamp::{datetime_utc, instant_us},
 };
 use eos_prediction::{Prediction, Update};
 use eos_pvlib::{
@@ -20,22 +22,11 @@ use eos_pvlib::{
 use eos_pvlocal::{pvlib, pvlib_plane, weather::Site};
 use eos_pydantic::value::Value;
 use eos_time::{duration::Duration, timedelta::Num};
-use eos_weather::{
-    weatherabc::WeatherInputs, weatherbrightsky, weatherclearoutside, weatheropenmeteo,
-};
-use std::cell::Cell;
 
 /// Install the three weather services and PVForecastPVLib. The shared
 /// PVForecastAkkudoktor ID is installed separately by [register_akkudoktor].
 pub fn register(prediction: &mut Prediction) -> Result<()> {
-    for id in [
-        weatherbrightsky::PROVIDER_ID,
-        weatherclearoutside::PROVIDER_ID,
-        weatheropenmeteo::PROVIDER_ID,
-    ] {
-        prediction.set_updater(id, weather)?;
-    }
-    prediction.set_updater(pvlib::PROVIDER_ID, update_pvlib)
+    register_with_status(prediction).map(drop)
 }
 
 /// Route the shared provider ID according to the current backend on every update.
@@ -92,42 +83,6 @@ fn site(u: &Update<'_, '_>) -> Result<Site> {
         },
         altitude_raw: None,
     })
-}
-
-fn weather(u: &mut Update<'_, '_>) -> Result<()> {
-    let site = site(u)?;
-    let update = match u.id {
-        weatherbrightsky::PROVIDER_ID => weatherbrightsky::update,
-        weatherclearoutside::PROVIDER_ID => weatherclearoutside::update,
-        weatheropenmeteo::PROVIDER_ID => weatheropenmeteo::update,
-        _ => return Err(DataError::value("Unknown weather service")),
-    };
-    let cell = match (u.id, site.latitude, site.longitude) {
-        (weatheropenmeteo::PROVIDER_ID, _, _) => None,
-        (_, Some(lat), Some(lon)) => Some(sky(lat, lon)?),
-        _ => None,
-    };
-    let time = Cell::new(None);
-    let inputs = WeatherInputs {
-        latitude: site.latitude,
-        longitude: site.longitude,
-        timezone: site.timezone.as_deref(),
-        // A standalone refresh can precede the first EMS run. The two
-        // JSON services use to_datetime(None) for both missing bounds.
-        start: u.inputs.start.cloned().map_or_else(now, Ok)?,
-        hours: u.inputs.start.and(site.hours),
-        sky: cell,
-        registry: u.inputs.cache,
-        force_update: u.force_update,
-        update_datetime: &time,
-    };
-    let result = update(&mut u.base.sequence, &inputs, u.inputs.transport);
-    // The request sets the timestamp before parsing rows, even on a later
-    // partial failure. A cache hit leaves the previous timestamp intact.
-    if let Some(time) = time.into_inner() {
-        u.base.update_datetime = Some(time);
-    }
-    result
 }
 
 // prediction/pvforecastpvlib.py:PVForecastPVLib._update_data. The weather

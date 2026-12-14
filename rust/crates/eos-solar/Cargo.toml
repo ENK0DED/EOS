@@ -23,6 +23,7 @@ eos-pydantic.workspace = true
 eos-time.workspace = true
 eos-weather.workspace = true
 miniz_oxide.workspace = true
+serde_json.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]
