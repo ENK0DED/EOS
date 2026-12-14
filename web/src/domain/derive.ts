@@ -19,7 +19,9 @@
  * - Prediction series (`/v1/prediction/series`): `pvforecast_ac_power` and
  *   `loadforecast_power_w` [W], `elecprice_marketprice_wh` and `feed_in_tariff_wh` [money/Wh].
  */
-import { Array as Arr, Number as Num, Order } from "effect";
+import { Array as Arr } from "effect";
+import { plannedSlots } from "./energy";
+import { deviceSchedules } from "./schedules";
 import {
   configuredDevices,
   deviceLinks,
@@ -28,20 +30,9 @@ import {
   configuredCapacityWh,
   type Configured,
 } from "./devices";
-import { combinedSoc } from "./measured";
-import { applianceModes, batteryModes, modeCode } from "./modes";
+
 import { homeTimeline, type Observations } from "./timeline";
-import type {
-  Device,
-  DeviceKind,
-  Entry,
-  Home,
-  Notice,
-  Provenance,
-  Quantity,
-  Slot,
-  Temperature,
-} from "./types";
+import type { Device, DeviceKind, Home, Notice } from "./types";
 import {
   at,
   epoch,
@@ -70,50 +61,9 @@ export interface DeriveInput extends Observations {
 }
 
 const HOUR = 3_600_000;
-/** Below this change of stored energy [Wh] a battery counts as idle. */
-const IDLE_WH = 1e-6;
 
-const kw = (wh: number | null, hours: number): number | null =>
-  wh === null || !(hours > 0) ? null : wh / hours / 1000;
-
-const sum = (values: ReadonlyArray<number | null>): number => Num.sumAll(values.map((v) => v ?? 0));
-
-/** The mode of a device in a solution row from its one-hot columns. */
-function rowMode(
-  cells: Wire,
-  id: string,
-  modes: readonly string[],
-): { mode: string; factor: number | null } | null {
-  for (const mode of modes) {
-    if (finite(cells[`${id}_${mode.toLowerCase()}_op_mode`]) === 1) {
-      return { mode, factor: finite(cells[`${id}_${mode.toLowerCase()}_op_factor`]) };
-    }
-  }
-  // A mode the enumeration does not know yet.
-  for (const [key, value] of Object.entries(cells)) {
-    if (value === 1 && key.startsWith(`${id}_`) && key.endsWith("_op_mode")) {
-      const mode = key.slice(id.length + 1, -"_op_mode".length);
-      return { mode: mode.toUpperCase(), factor: finite(cells[`${id}_${mode}_op_factor`]) };
-    }
-  }
-  return null;
-}
-
-/** Devices named in the solution or report, with the kind their columns imply. */
-function plannedKinds(
-  rows: readonly Row[],
-  predictionRows: readonly Row[],
-  report: Wire | null,
-  plan: Wire | null,
-): ReadonlyMap<string, DeviceKind> {
-  const kinds = new Map<string, DeviceKind>();
-  const add = (id: string, kind: DeviceKind) => {
-    if (!kinds.has(id)) kinds.set(id, kind);
-  };
-  for (const id of texts(report?.["battery_ids"])) add(id, "battery");
-  for (const id of texts(report?.["vehicle_ids"])) add(id, "vehicle");
-  for (const id of texts(report?.["appliance_ids"])) add(id, "appliance");
-  for (const id of texts(report?.["thermal_ids"])) add(id, "heat");
+type AddDevice = (id: string, kind: DeviceKind) => void;
+function inferColumns(rows: readonly Row[], predictionRows: readonly Row[], add: AddDevice) {
   const first = rows[0]?.cells;
   if (first) {
     for (const key of Object.keys(first)) {
@@ -131,108 +81,30 @@ function plannedKinds(
       if (key.endsWith("_planned_heat_w")) add(key.slice(0, -"_planned_heat_w".length), "heat");
     }
   }
+}
+
+/** Devices named in the solution or report, with the kind their columns imply. */
+function plannedKinds(
+  rows: readonly Row[],
+  predictionRows: readonly Row[],
+  report: Wire | null,
+  plan: Wire | null,
+): ReadonlyMap<string, DeviceKind> {
+  const kinds = new Map<string, DeviceKind>();
+  const add = (id: string, kind: DeviceKind) => {
+    if (!kinds.has(id)) kinds.set(id, kind);
+  };
+  for (const id of texts(report?.["battery_ids"])) add(id, "battery");
+  for (const id of texts(report?.["vehicle_ids"])) add(id, "vehicle");
+  for (const id of texts(report?.["appliance_ids"])) add(id, "appliance");
+  for (const id of texts(report?.["thermal_ids"])) add(id, "heat");
+  inferColumns(rows, predictionRows, add);
   for (const item of list(plan?.["instructions"])) {
     const id = text(at(item, "resource_id"));
     const type = text(at(item, "type")) ?? "";
     if (id) add(id, type.startsWith("FRBC") ? "battery" : "appliance");
   }
   return kinds;
-}
-
-/** One interval of the thermal plan of a heat source. */
-interface ThermalInterval {
-  readonly start: number;
-  readonly end: number;
-  readonly temperature: Temperature;
-}
-
-/** Thermal plans by heat source id: the id before `@` of `plan_id`, else by zone. */
-function thermalBySource(
-  thermal: unknown,
-  heatDevices: readonly Configured[],
-): ReadonlyMap<string, readonly ThermalInterval[]> {
-  const result = new Map<string, readonly ThermalInterval[]>();
-  for (const item of list(thermal)) {
-    const plan = record(item);
-    if (!plan) continue;
-    const zone = text(plan["zone_id"]);
-    const named = text(plan["plan_id"])?.split("@")[0] ?? null;
-    const source =
-      heatDevices.find((device) => device.id === named)?.id ??
-      heatDevices.find((device) => zone !== null && deviceLinks(device).includes(zone))?.id ??
-      named ??
-      zone;
-    if (!source) continue;
-    const intervals = list(plan["intervals"]).flatMap((value): ThermalInterval[] => {
-      const interval = record(value);
-      const start = epoch(interval?.["start_datetime"]);
-      const end = epoch(interval?.["end_datetime"]);
-      const low = finite(interval?.["min_temperature_c"]);
-      const target = finite(interval?.["target_temperature_c"]);
-      const high = finite(interval?.["max_temperature_c"]);
-      if (start === null || end === null || low === null || target === null || high === null) {
-        return [];
-      }
-      const allowed = interval?.["heating_allowed"] !== false;
-      return [{ start, end, temperature: { low, target, high, allowed } }];
-    });
-    result.set(source, [...(result.get(source) ?? []), ...intervals]);
-  }
-  return result;
-}
-
-const blankEntry = {
-  factor: null,
-  soc: null,
-  power: null,
-  heat: null,
-  energy: null,
-  room: null,
-  temperature: null,
-} as const;
-
-/** Entries of plan instructions: each lasts until the next instruction of its resource. */
-function instructionEntries(
-  plan: Wire | null,
-  id: string,
-  kind: DeviceKind,
-  interval: number,
-): readonly Entry[] {
-  const items = list(plan?.["instructions"]).flatMap((value) => {
-    const item = record(value);
-    const start = epoch(item?.["execution_time"]);
-    if (!item || start === null || text(item["resource_id"]) !== id) return [];
-    const type = text(item["type"]) ?? "";
-    const mode =
-      text(item["operation_mode_id"]) ??
-      (type.startsWith("PPBC")
-        ? type
-            .replace(/Instruction$/, "")
-            .replace(/^PPBC/, "PPBC_")
-            .toUpperCase()
-        : type.startsWith("PEBC")
-          ? "PEBC_ENVELOPE"
-          : type.toUpperCase() || "UNKNOWN");
-    return [{ start, mode, factor: finite(item["operation_mode_factor"]) }];
-  });
-  const sorted = Arr.sort(
-    items,
-    Order.mapInput(Order.Number, (item: { start: number }) => item.start),
-  );
-  const until = epoch(plan?.["valid_until"]);
-  return sorted.map((item, index) => {
-    const next = sorted.slice(index + 1).find((later) => later.start > item.start);
-    const end =
-      next?.start ?? (until !== null && until > item.start ? until : item.start + interval);
-    return {
-      ...blankEntry,
-      start: item.start,
-      end,
-      mode: item.mode,
-      code: modeCode(kind, item.mode),
-      factor: item.factor,
-    };
-  });
 }
 
 const heatingWarnings = new Set([
@@ -254,26 +126,13 @@ function notices(report: Wire | null): readonly Notice[] {
   });
 }
 
-/** Derive the model of the home. Pure: the same input gives the same model. */
-export function deriveHome(input: DeriveInput): Home {
-  const config = record(input.config);
-  const plan = record(input.plan);
-  const solution = record(input.solution);
-  const report = record(input.report);
-  const zone =
-    text(at(config, "general", "timezone")) ??
-    text(at(config, "general", "timezone_override")) ??
-    "UTC";
-
-  const rows = frameRows(solution?.["solution"]);
-  const predictionRows = frameRows(solution?.["prediction"]);
-  const predictionAt = new Map(predictionRows.map((row) => [row.at, row.cells]));
-  const spacing = rows.length > 1 ? rows[1]!.at - rows[0]!.at : null;
-  const interval =
-    (finite(report?.["interval_seconds"]) ?? 0) * 1000 ||
-    (spacing !== null && spacing > 0 ? spacing : 0) ||
-    (finite(at(config, "optimization", "interval_sec")) ?? 0) * 1000 ||
-    HOUR;
+function planDevices(
+  config: Wire | null,
+  rows: readonly Row[],
+  predictionRows: readonly Row[],
+  report: Wire | null,
+  plan: Wire | null,
+) {
   // Devices: the configuration first, then devices only the plan or solution names.
   const configured = configuredDevices(config);
   const kinds = plannedKinds(rows, predictionRows, report, plan);
@@ -301,216 +160,55 @@ export function deriveHome(input: DeriveInput): Home {
   };
   const batteryCapacities = batteries.map(capacityWh);
 
-  // The share of the first slot after the run.
-  const observation =
-    epoch(report?.["observation_datetime"]) ??
-    (text(solution?.["id"])?.includes("ohmrakel42") ? epoch(solution?.["generated_at"]) : null);
-  const fractionOf = (index: number, start: number, end: number): number => {
-    if (index !== 0) return 1;
-    const reported = finite(report?.["first_slot_fraction"]);
-    if (reported !== null && reported > 0 && reported <= 1) return reported;
-    if (observation !== null && observation > start && observation < end) {
-      return (end - observation) / (end - start);
-    }
-    return 1;
+  return {
+    all,
+    isConfigured,
+    known,
+    batteries,
+    vehicles,
+    appliances,
+    heaters,
+    limitsOf,
+    capacityWh,
+    batteryCapacities,
   };
+}
 
-  // Planned slots and per-device entries of the solution.
-  interface Planned {
-    readonly slot: Slot;
-    readonly hours: number;
-    readonly row: Wire;
-    readonly next: Wire | null;
-    readonly prediction: Wire | null;
-  }
-  const planned: Planned[] = rows.map((row, index) => {
-    const start = row.at;
-    const end = rows[index + 1]?.at ?? start + interval;
-    const fraction = fractionOf(index, start, end);
-    const full = (end - start) / HOUR;
-    const hours = full * fraction;
-    const cells = row.cells;
-    const prediction = predictionAt.get(start) ?? null;
-    const next = rows[index + 1]?.cells ?? null;
-    const pvWh =
-      finite(prediction?.["pvforecast_ac_energy_wh"]) ?? finite(prediction?.["pv_energy_wh"]);
-    const baseWh = finite(prediction?.["loadforecast_energy_wh"]);
-    const importWh = finite(cells["grid_consumption_energy_wh"]);
-    const exportWh = finite(cells["grid_feedin_energy_wh"]);
-    const gridWh =
-      importWh !== null || exportWh !== null
-        ? (importWh ?? 0) - (exportWh ?? 0)
-        : finite(cells["grid_energy_wh"]);
-    const vehicleWh = vehicles.map((device) => finite(cells[`${device.id}_energy_wh`]));
-    const applianceWh = appliances.map((device) => finite(cells[`${device.id}_energy_wh`]));
-    const heatW = heaters.map((device) => finite(prediction?.[`${device.id}_planned_electric_w`]));
-    const heatWh = sum(heatW) * hours;
-    const totalWh = finite(cells["load_energy_wh"]);
-    const loadWh =
-      baseWh !== null
-        ? baseWh * fraction + sum(applianceWh)
-        : totalWh !== null
-          ? totalWh - sum(vehicleWh) - heatWh
-          : null;
-    const socs = batteries.map((device) => finite(cells[`${device.id}_soc_factor`]));
-    const nextSocs = batteries.map((device) => finite(next?.[`${device.id}_soc_factor`]));
-    const stored =
-      next &&
-      socs.every((v) => v !== null) &&
-      nextSocs.every((v) => v !== null) &&
-      batteryCapacities.every((v) => v !== null)
-        ? sum(socs.map((soc, i) => (nextSocs[i]! - soc!) * batteryCapacities[i]!))
-        : null;
-    let batteryWh: number | null = null;
-    if (batteries.length) {
-      if (pvWh !== null && baseWh !== null && gridWh !== null) {
-        // AC side: what the batteries take or give in the balance of the house.
-        batteryWh =
-          stored !== null && Math.abs(stored) < IDLE_WH
-            ? 0
-            : pvWh * fraction + gridWh - (loadWh ?? 0) - sum(vehicleWh) - heatWh;
-      } else {
-        batteryWh = stored;
-      }
-    }
-    const soc = combinedSoc(socs, batteryCapacities);
-    const values = {
-      solar: kw(pvWh, full),
-      load: kw(loadWh, hours),
-      grid: kw(gridWh, hours),
-      battery: kw(batteryWh, hours),
-      vehicle:
-        vehicles.length && vehicleWh.some((v) => v !== null) ? kw(sum(vehicleWh), hours) : null,
-      heat: heatW.some((v) => v !== null) ? sum(heatW) / 1000 : null,
-      soc: soc === null ? null : soc * 100,
-    };
-    const sources: Partial<Record<Quantity, Provenance>> = {};
-    for (const [key, value] of Object.entries(values) as [Quantity, number | null][]) {
-      if (value !== null) sources[key] = key === "solar" ? "forecast" : "planned";
-    }
-    return {
-      hours,
-      row: cells,
-      next,
-      prediction,
-      slot: {
-        start,
-        end,
-        ...values,
-        price: finite(prediction?.["elec_price_amt_kwh"]),
-        tariff: finite(prediction?.["feed_in_tariff_amt_kwh"]),
-        cost: finite(cells["costs_amt"]),
-        revenue: finite(cells["revenue_amt"]),
-        sources,
-      },
-    };
-  });
+function slotInterval(rows: readonly Row[], report: Wire | null, config: Wire | null) {
+  const spacing = rows.length > 1 ? rows[1]!.at - rows[0]!.at : null;
+  return (
+    (finite(report?.["interval_seconds"]) ?? 0) * 1000 ||
+    (spacing !== null && spacing > 0 ? spacing : 0) ||
+    (finite(at(config, "optimization", "interval_sec")) ?? 0) * 1000 ||
+    HOUR
+  );
+}
 
+/** Derive the model of the home. Pure: the same input gives the same model. */
+export function deriveHome(input: DeriveInput): Home {
+  const config = record(input.config);
+  const plan = record(input.plan);
+  const solution = record(input.solution);
+  const report = record(input.report);
+  const zone =
+    text(at(config, "general", "timezone")) ??
+    text(at(config, "general", "timezone_override")) ??
+    "UTC";
+
+  const rows = frameRows(solution?.["solution"]);
+  const predictionRows = frameRows(solution?.["prediction"]);
+
+  const interval = slotInterval(rows, report, config);
+  const catalog = planDevices(config, rows, predictionRows, report, plan);
+  const { all, isConfigured, known, heaters, limitsOf, capacityWh } = catalog;
+  const planned = plannedSlots(rows, predictionRows, interval, solution, report, catalog);
   const { slots, current, readings, plannedStart, plannedEnd } = homeTimeline(
     input,
-    { config, interval, zone, all, batteries, batteryCapacities, vehicles, heaters },
+    { config, interval, zone, ...catalog },
     planned,
   );
-
-  // Entries per device.
-  const thermal = thermalBySource(input.thermal, heaters);
+  const entriesOf = deviceSchedules(planned, plan, interval, input.thermal, heaters);
   const allNotices = notices(report);
-  const entriesOf = (
-    device: Configured,
-  ): { origin: Device["origin"]; entries: readonly Entry[] } => {
-    const { id, kind } = device;
-    if (planned.length && kind !== "inverter") {
-      const intervals = thermal.get(id) ?? [];
-      const entries = planned.flatMap(({ slot, hours, row, next, prediction }): Entry[] => {
-        const base = { ...blankEntry, start: slot.start, end: slot.end };
-        if (kind === "battery" || kind === "vehicle") {
-          const found = rowMode(row, id, batteryModes);
-          const soc = finite(row[`${id}_soc_factor`]);
-          if (!found && soc === null) return [];
-          const capacity = capacityWh(device);
-          const following = finite(next?.[`${id}_soc_factor`]);
-          const energyWh =
-            kind === "vehicle"
-              ? finite(row[`${id}_energy_wh`])
-              : soc !== null && following !== null && capacity !== null
-                ? (following - soc) * capacity
-                : null;
-          const mode = found?.mode ?? "UNKNOWN";
-          return [
-            {
-              ...base,
-              mode,
-              code: modeCode(kind, mode),
-              factor: found?.factor ?? null,
-              soc: soc === null ? null : soc * 100,
-              power: kw(energyWh, hours),
-              energy: energyWh === null ? null : energyWh / 1000,
-            },
-          ];
-        }
-        if (kind === "appliance") {
-          const found = rowMode(row, id, applianceModes);
-          const energyWh = finite(row[`${id}_energy_wh`]);
-          if (!found && energyWh === null) return [];
-          const mode = found?.mode ?? "UNKNOWN";
-          return [
-            {
-              ...base,
-              mode,
-              code: modeCode(kind, mode),
-              factor: found?.factor ?? null,
-              power: kw(energyWh, hours),
-              energy: energyWh === null ? null : energyWh / 1000,
-            },
-          ];
-        }
-        const heatW = finite(prediction?.[`${id}_planned_heat_w`]);
-        const electricW = finite(prediction?.[`${id}_planned_electric_w`]);
-        const band = intervals.find((item) => item.start <= slot.start && slot.start < item.end);
-        if (heatW === null && electricW === null && !band) return [];
-        const mode =
-          band && !band.temperature.allowed
-            ? "BLOCKED"
-            : (heatW ?? electricW ?? 0) > 0
-              ? "HEAT"
-              : "OFF";
-        return [
-          {
-            ...base,
-            mode,
-            code: modeCode(kind, mode),
-            power: electricW === null ? null : electricW / 1000,
-            heat: heatW === null ? null : heatW / 1000,
-            energy: electricW === null ? null : (electricW * hours) / 1000,
-            room: finite(prediction?.[`${id}_room_temperature_c`]),
-            temperature: band?.temperature ?? null,
-          },
-        ];
-      });
-      if (entries.length) return { origin: "solution", entries };
-    }
-    const instructed = instructionEntries(plan, id, kind, interval);
-    if (instructed.length) return { origin: "plan", entries: instructed };
-    const intervals = thermal.get(id);
-    if (kind === "heat" && intervals?.length) {
-      return {
-        origin: "thermal",
-        entries: intervals.map((item) => {
-          const mode = item.temperature.allowed ? "TARGET" : "BLOCKED";
-          return {
-            ...blankEntry,
-            start: item.start,
-            end: item.end,
-            mode,
-            code: modeCode(kind, mode),
-            temperature: item.temperature,
-          };
-        }),
-      };
-    }
-    return { origin: "none", entries: [] };
-  };
-
   const devices: Device[] = all.map((device) => {
     const own = allNotices.filter((notice) => notice.devices.includes(device.id));
     const storage = device.kind === "battery" || device.kind === "vehicle";
@@ -519,7 +217,7 @@ export function deriveHome(input: DeriveInput): Home {
       name: text(device.settings["name"]) ?? device.id,
       kind: device.kind,
       configured: isConfigured.has(device.id),
-      ...entriesOf(device),
+      ...entriesOf(device, device.kind === "battery" ? capacityWh(device) : null),
       warnings: Arr.dedupe(own.map((notice) => notice.code)),
       notices: own,
       limits: storage ? limitsOf(device) : null,
