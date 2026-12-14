@@ -264,6 +264,19 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     assert_eq!(records[1]["record"]["name"], "uvicorn.access");
     assert!(records[1]["record"]["time"]["timestamp"].is_number());
     assert_eq!(records[3]["record"]["level"]["name"], "ERROR");
+    let nested = get(&config, "/v1/logging/log?level=INFO&contains=GET");
+    let matches: Vec<Json> = serde_json::from_slice(&nested.body).unwrap();
+    assert!(matches.contains(&records[1]));
+    assert!(
+        matches
+            .iter()
+            .all(|r| r["record"]["level"]["name"] == "INFO"
+                && r["record"]["message"].as_str().unwrap().contains("GET"))
+    );
+    for prefix in ["", "view=flat&"] {
+        let path = format!("/v1/logging/log?{prefix}regex={}", "a".repeat(4097));
+        assert_eq!(get(&config, &path).status, 400);
+    }
     let selected = get(
         &config,
         "/v1/logging/log?level=INFO&component=uvicorn.access&contains=GET&view=flat",
