@@ -216,6 +216,7 @@ describe("requests", () => {
     expect(Object.fromEntries(urls[2]!.searchParams)).toEqual({
       limit: "50",
       level: "WARNING",
+      view: "flat",
       tail: "true",
     });
     expect(urls[3]?.search).toBe("?enabled=true");

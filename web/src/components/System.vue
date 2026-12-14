@@ -5,6 +5,7 @@ import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { PowerIcon, RefreshCwIcon, ServerStack01Icon } from "@hugeicons/core-free-icons";
+import RuntimePanel from "./RuntimePanel.vue";
 import { api } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
@@ -19,25 +20,48 @@ import {
 } from "./ui/dialog";
 
 const { t } = useI18n();
-const { health, timezone, execute, busy, offline, read, refresh, missingProviders } = useHome();
+const {
+  runtime,
+  checkRuntime,
+  health,
+  timezone,
+  execute,
+  busy,
+  offline,
+  read,
+  refresh,
+  missingProviders,
+} = useHome();
 const { stamp } = useFormat();
 const stampOf = (at?: string | null) => (at ? stamp(Date.parse(at)) : "–");
 const facts = computed(() => ({
   version: health.value?.version ?? "–",
   started: stampOf(health.value?.started_at),
-  last: stampOf(health.value?.["energy-management"]?.last_run_datetime),
+  last: runtime.value
+    ? stampOf(runtime.value.last_run_at)
+    : stampOf(health.value?.["energy-management"]?.last_run_datetime),
   zone: timezone.value,
 }));
-const reports = Effect.all(
-  {
-    providers: Effect.result(Effect.all([api.providers(), api.providers(true)])),
-    log: Effect.result(api.logs(60)),
-    cache: Effect.result(api.cache()),
-    database: Effect.result(api.database()),
-  },
-  { concurrency: 2 },
-);
-const data = shallowRef<Effect.Success<typeof reports>>();
+const level = shallowRef("");
+const contains = shallowRef("");
+const component = shallowRef("");
+const reports = () =>
+  Effect.all(
+    {
+      providers: Effect.result(Effect.all([api.providers(), api.providers(true)])),
+      log: Effect.result(
+        api.logs(60, {
+          level: level.value || undefined,
+          component: component.value.trim() || undefined,
+          contains: contains.value.trim() || undefined,
+        }),
+      ),
+      cache: Effect.result(api.cache()),
+      database: Effect.result(api.database()),
+    },
+    { concurrency: 2 },
+  );
+const data = shallowRef<Effect.Success<ReturnType<typeof reports>>>();
 const loading = shallowRef(false);
 const confirming = shallowRef(false);
 const notice = shallowRef("");
@@ -55,7 +79,8 @@ async function load() {
   if (loading.value) return;
   loading.value = true;
   try {
-    data.value = await read(reports);
+    void checkRuntime();
+    data.value = await read(reports());
   } finally {
     loading.value = false;
   }
@@ -166,6 +191,7 @@ async function restart() {
         </li>
       </ul>
     </section>
+    <RuntimePanel v-if="runtime" :info="runtime" />
     <section v-for="key in storage" :key="key" class="panel">
       <h2>{{ t("ui." + key) }}</h2>
       <template v-if="data">
@@ -182,6 +208,28 @@ async function restart() {
     </section>
     <section class="panel logs">
       <h2>{{ t("ui.log") }}</h2>
+      <form class="flex flex-wrap gap-2" @submit.prevent="load">
+        <select v-model="level" :aria-label="t('ui.logLevel')">
+          <option value="">{{ t("ui.logLevel") }}</option>
+          <option v-for="name in ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']" :key="name">
+            {{ name }}
+          </option>
+        </select>
+
+        <input
+          type="search"
+          v-model="component"
+          :aria-label="t('ui.component')"
+          :placeholder="t('ui.component')"
+        />
+        <input
+          type="search"
+          v-model="contains"
+          :aria-label="t('ui.contains')"
+          :placeholder="t('ui.contains')"
+        />
+        <Button :disabled="disabled" type="submit" variant="outline">{{ t("ui.filter") }}</Button>
+      </form>
       <p v-if="data?.log._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
       <template v-else-if="data">
         <p v-if="!data.log.success.length">{{ t("ui.noEntries") }}</p>
@@ -209,6 +257,14 @@ async function restart() {
   </Dialog>
 </template>
 <style scoped>
+form :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  background: var(--card);
+}
 .sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

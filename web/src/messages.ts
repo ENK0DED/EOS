@@ -4,6 +4,10 @@ import { modelsMessages } from "@/models/messages";
 import { settingsMessages } from "@/settings/messages";
 
 const copy: Record<string, [string, string]> = {
+  logLevel: ["All levels", "Alle Stufen"],
+  component: ["Component", "Komponente"],
+  contains: ["Message or provider", "Nachricht oder Anbieter"],
+  filter: ["Filter", "Filtern"],
   details: ["Details", "Details"],
   restartTimeout: [
     "Could not confirm the restart. Check the server status.",
@@ -33,6 +37,14 @@ const copy: Record<string, [string, string]> = {
     "Server unavailable. Check your connection or wait for the server to restart.",
     "Server nicht erreichbar. Prüfe die Verbindung oder warte auf den Neustart.",
   ],
+  runActive: ["Planning or updating forecasts…", "Planung oder Prognoseaktualisierung läuft…"],
+  checkRun: [
+    "Unconfirmed run. Check the last plan and System before trying again.",
+    "Lauf unbestätigt. Prüfe vor einem neuen Versuch den letzten Plan und System.",
+  ],
+  checkedRun: ["I checked the result", "Ergebnis geprüft"],
+  runFailed: ["The previous run failed.", "Der letzte Lauf ist fehlgeschlagen."],
+  badBackup: ["Cannot restore this file", "Datei kann nicht wiederhergestellt werden"],
   cached: ["Last available data", "Zuletzt verfügbare Daten"],
   failed: [
     "Could not load the data. Please try again.",

@@ -187,6 +187,10 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   const app = await ingress(page);
   await page.goto(base + "#/system");
   await expect(page.getByText("plan 1 ready")).toBeVisible();
+  await expect(page.getByText("Active storage")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Message or provider" }).fill("market");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await expect.poll(() => app.calls.some((x) => x.includes("contains=market"))).toBe(true);
   await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   await page.getByRole("button", { name: "Restart server" }).click();

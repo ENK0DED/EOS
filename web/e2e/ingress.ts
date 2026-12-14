@@ -94,6 +94,24 @@ export async function ingress(page: Page) {
     const method = request.method();
     calls.push(method + " " + name + url.search);
     if (state.offline) return route.abort("connectionfailed");
+    if (name === "runtime")
+      return route.fulfill({
+        json: {
+          started_at: "2026-09-16T08:20:30Z",
+          revision: 1,
+          queued: 0,
+          draining: false,
+          storage: {
+            active: "SQLite",
+            requested: "SQLite",
+            pending: 0,
+            folder_changed: false,
+            restart_required: false,
+          },
+          operations: [],
+          jobs: [],
+        },
+      });
     if (name === "models" && method === "GET") return route.fulfill({ json: models });
     const reply = (a: (typeof answers)[keyof typeof answers]) =>
       route.fulfill({

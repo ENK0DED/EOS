@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect";
 import { it, expect, vi, afterEach } from "vitest";
 import { api, Config, Health, Plan, Solution, Ohmrakel42Solution } from "@/api";
+import { NetworkError } from "@/api/errors";
 import { answers } from "@/api/fixtures/recorded.json";
 import { createHome } from "./state";
 
@@ -80,6 +81,15 @@ it("reports missing weather and fee data separately, accepting zero as a reading
     }),
   );
   await home.refresh();
+  expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
+  const last = home.lastCharts.value;
+  series.mockReturnValue(
+    Effect.fail(new NetworkError({ status: 0, method: "GET", url: "series", message: "Timeout" })),
+  );
+  await home.refresh();
+  expect(home.incomplete.value).toBe(true);
+  expect(home.offline.value).toBe(false);
+  expect(home.lastCharts.value).toBe(last);
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   home.dispose();
 });

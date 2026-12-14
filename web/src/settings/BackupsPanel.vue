@@ -25,6 +25,7 @@ const list = computed(() =>
   Object.entries(backups.value ?? {})
     .map(([id, backup]) => ({
       id,
+      invalid: backup.invalid,
       version: backup.version ?? null,
       time: backup.date_time ? Date.parse(backup.date_time) : Number.NaN,
     }))
@@ -95,9 +96,15 @@ defineExpose({ load });
               t("settings.backups.meta", { id: backup.id, version: backup.version ?? "–" })
             }}</small>
           </div>
-          <Button variant="outline" size="sm" :disabled="disabled" @click="reverting = backup.id">{{
-            t("settings.backups.revert")
-          }}</Button>
+          <span v-if="backup.invalid" class="error">{{ t("ui.badBackup") }}</span>
+          <Button
+            v-else
+            variant="outline"
+            size="sm"
+            :disabled="disabled"
+            @click="reverting = backup.id"
+            >{{ t("settings.backups.revert") }}</Button
+          >
         </li>
       </ul>
     </section>

@@ -17,6 +17,7 @@ import {
   type Series,
   type Status,
 } from "@/api";
+import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys, requests } from "@/domain";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
@@ -38,6 +39,13 @@ export function provideHome() {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh(false);
   };
   useIntervalFn(poll, 30000);
+  useIntervalFn(() => {
+    if (
+      visibility.value === "visible" &&
+      (home.busy.value || home.pendingRun.value || home.runtime.value?.running)
+    )
+      void home.checkRuntime();
+  }, 5000);
   const shown = () => {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh();
   };
@@ -70,6 +78,43 @@ export function createHome(t: (key: string) => string) {
   const error = shallowRef<string | null>(null);
   const loadError = shallowRef<string | null>(null);
   const incomplete = shallowRef(false);
+  const lastCharts = shallowRef<number | null>(null);
+  const runtime = shallowRef<Runtime | null>(null);
+  const storageKey = "wattwerk-pending-run";
+  const pendingRun = shallowRef<string | null>(null);
+  try {
+    pendingRun.value = globalThis.sessionStorage?.getItem(storageKey) ?? null;
+  } catch {
+    /* Storage can be disabled. */
+  }
+  function remember(id: string | null) {
+    pendingRun.value = id;
+    try {
+      if (id) globalThis.sessionStorage?.setItem(storageKey, id);
+      else globalThis.sessionStorage?.removeItem(storageKey);
+    } catch {
+      /* Keep the in-memory receipt. */
+    }
+  }
+  async function checkRuntime() {
+    try {
+      runtime.value = await read(api.runtime());
+      const key = pendingRun.value;
+      if (key && !busy.value) {
+        const receipt = await read(api.operation(key));
+        if (
+          pendingRun.value === key &&
+          (receipt.state === "completed" || receipt.state === "failed")
+        ) {
+          remember(null);
+          error.value = receipt.state === "failed" ? t("ui.runFailed") : null;
+          await refresh();
+        }
+      }
+    } catch {
+      /* An uncertain write must not be automatically repeated. */
+    }
+  }
   const timezone = computed(() => config.value?.general?.timezone || "UTC");
   const model = computed(() =>
     deriveHome({
@@ -145,7 +190,22 @@ export function createHome(t: (key: string) => string) {
     }
   }
   async function run(body: Record<string, unknown>) {
-    const next = await execute(api.run(body), "run");
+    if (busy.value || pendingRun.value) return false;
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const key = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
+    remember(key);
+    const next = await execute(
+      api.run(body, key).pipe(
+        Effect.tapError((e) =>
+          Effect.sync(() => {
+            if (e.status >= 400 && e.status < 500 && e.status !== 409) remember(null);
+          }),
+        ),
+      ),
+      "run",
+    );
+    if (next) remember(null);
+    else if (pendingRun.value) void checkRuntime();
     if (!next) return false;
     plan.value = next;
     solution.value = null;
@@ -172,10 +232,21 @@ export function createHome(t: (key: string) => string) {
       );
     const nullable = <A>(effect: Effect.Effect<A, ApiError>) =>
       effect.pipe(Effect.catch((e) => (e.status === 404 ? Effect.succeed(null) : Effect.fail(e))));
-    const many = <A>(keys: readonly string[], make: (id: string) => Effect.Effect<A, ApiError>) =>
+    const many = <A>(
+      keys: readonly string[],
+      make: (id: string) => Effect.Effect<A, ApiError>,
+      prior?: Readonly<Record<string, A>>,
+    ) =>
       Effect.forEach(
         keys,
-        (id) => optional(make(id), true).pipe(Effect.map((value) => [id, value] as const)),
+        (id) =>
+          nullable(make(id)).pipe(
+            Effect.catch(() => {
+              partial = true;
+              return Effect.succeed(prior?.[id] ?? null);
+            }),
+            Effect.map((value) => [id, value] as const),
+          ),
         { concurrency: 3 },
       ).pipe(
         Effect.map(
@@ -184,9 +255,13 @@ export function createHome(t: (key: string) => string) {
         ),
       );
     const fetch = Effect.gen(function* () {
+      const runtimeRead = api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
+      const before = yield* runtimeRead;
       const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
       const full =
         force ||
+        before?.revision !== runtime.value?.revision ||
+        before?.started_at !== runtime.value?.started_at ||
         !config.value ||
         offline.value ||
         !!loadError.value ||
@@ -195,7 +270,7 @@ export function createHome(t: (key: string) => string) {
           health.value?.["energy-management"]?.last_run_datetime ||
         p?.id !== plan.value?.id ||
         p?.generated_at !== plan.value?.generated_at;
-      if (!full) return { h, p, details: null };
+      if (!full) return { h, p, before, after: before, details: null };
       const [cfg, sol, heat, detail, mk, pk, actions] = yield* Effect.all(
         [
           api.config(),
@@ -217,18 +292,38 @@ export function createHome(t: (key: string) => string) {
         ],
         { concurrency: 3 },
       );
+      const unchanged = JSON.stringify(cfg) === JSON.stringify(config.value);
       const selected = requests(cfg, mk ?? [], pk ?? []);
       const history = cfg.prediction?.historic_hours ?? 24;
       const since = new Date(now.value - (Math.max(1, history) + 1) * 3600000).toISOString();
       const [status, meters, forecasts] = yield* Effect.all(
         [
           many(selected.statuses, (id) => api.status(id)),
-          many(selected.measurements, (id) => api.measurement(id, since)),
-          many(selected.predictions, (id) => api.prediction(id)),
+          mk === null && unchanged
+            ? Effect.succeed(measurements.value)
+            : many(
+                selected.measurements,
+                (id) => api.measurement(id, since),
+                unchanged ? measurements.value : undefined,
+              ),
+          pk === null && unchanged
+            ? Effect.succeed(predictions.value)
+            : many(
+                selected.predictions,
+                (id) => api.prediction(id),
+                unchanged ? predictions.value : undefined,
+              ),
         ],
         { concurrency: 2 },
       );
-      return { h, p, details: { cfg, sol, heat, detail, status, meters, forecasts, actions } };
+      const after = before ? yield* runtimeRead : null;
+      return {
+        h,
+        p,
+        before,
+        after,
+        details: { cfg, sol, heat, detail, status, meters, forecasts, actions },
+      };
     });
     try {
       const result = await Effect.runPromise(Effect.result(fetch), { signal: active.signal });
@@ -238,10 +333,20 @@ export function createHome(t: (key: string) => string) {
         loadError.value = describe(result.failure);
         return;
       }
-      const { h, p, details } = result.success;
+      const { h, p, details, before, after } = result.success;
+      if (
+        before &&
+        (before.revision !== after?.revision || before.started_at !== after.started_at)
+      ) {
+        incomplete.value = true;
+        lastFull = 0;
+        return;
+      }
+      runtime.value = after;
       if (details) {
         const { cfg, sol, heat, detail, status, meters, forecasts, actions } = details;
-        if (force || JSON.stringify(config.value) !== JSON.stringify(cfg)) config.value = cfg;
+        const sameConfig = JSON.stringify(config.value) === JSON.stringify(cfg);
+        if (force || !sameConfig) config.value = cfg;
         // Each object has its own generation timestamp. The report links the run by ID.
         const consistent =
           !detail ||
@@ -256,6 +361,8 @@ export function createHome(t: (key: string) => string) {
         statuses.value = status;
         measurements.value = meters;
         predictions.value = forecasts;
+        if (!partial) lastCharts.value = now.value;
+        else if (!sameConfig) lastCharts.value = null;
         incomplete.value = partial || !consistent;
         lastFull = consistent && !partial ? now.value : 0;
       }
@@ -298,6 +405,11 @@ export function createHome(t: (key: string) => string) {
     offline,
     loadError,
     incomplete,
+    lastCharts,
+    runtime,
+    pendingRun,
+    checkRuntime,
+    forgetRun: () => remember(null),
     refresh,
     execute,
     read,

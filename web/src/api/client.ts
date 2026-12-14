@@ -9,6 +9,7 @@
  * All URLs are relative (`v1/...` without a leading slash), so that the app works under the
  * ingress prefix of Home Assistant: the browser resolves them against the page.
  */
+import { Operation, Runtime } from "./runtime";
 import { Context, Effect, Layer, Schema } from "effect";
 import {
   type ApiError,
@@ -279,6 +280,7 @@ interface RequestSpec<S extends Schema.Top> {
   readonly query?: Query;
   /** JSON body; `undefined` sends none. */
   readonly body?: unknown;
+  readonly operationId?: string;
   readonly schema: S;
   readonly cache?: RequestCache;
   /** Optional override of the deadline for the request method. Zero waits without limit. */
@@ -295,6 +297,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   // Give queued writes the same ten-minute deadline as Home Assistant.
   const timeoutMs = spec.timeoutMs ?? (method === "GET" ? transport.timeoutMs : WRITE_TIMEOUT_MS);
   const headers: Record<string, string> = { Accept: "application/json" };
+  if (spec.operationId) headers["Idempotency-Key"] = spec.operationId;
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -399,6 +402,7 @@ export interface SeriesOptions {
 
 /** Options of `GET /v1/logging/log`. */
 export interface LogOptions {
+  readonly component?: string;
   readonly level?: string;
   readonly contains?: string;
   /** Most recent entries; true by default. */
@@ -437,6 +441,8 @@ export interface AbsenceInput {
 /** The API: one method per endpoint the pages use. */
 export interface EosApiShape {
   /** `GET /v1/health`. */
+  readonly runtime: () => Effect.Effect<typeof Runtime.Type, ApiError>;
+  readonly operation: (id: string) => Effect.Effect<typeof Operation.Type, ApiError>;
   readonly health: () => Effect.Effect<Health, ApiError>;
   /** `GET /v1/models`. */
   readonly models: () => Effect.Effect<Models, ApiError>;
@@ -460,7 +466,10 @@ export interface EosApiShape {
    * `POST /v1/energy-management/run` (`EnergyManagementRunRequest`). Answers when the run has
    * ended, which can take minutes, so it has no timeout. 422 "Planning failed".
    */
-  readonly run: (body: Readonly<Record<string, unknown>>) => Effect.Effect<Plan, ApiError>;
+  readonly run: (
+    body: Readonly<Record<string, unknown>>,
+    operationId?: string,
+  ) => Effect.Effect<Plan, ApiError>;
   /** `GET /v1/resource/status`; 404 when the resource reported nothing. */
   readonly status: (id: string, actuatorId?: string) => Effect.Effect<Status, ApiError>;
   /** `GET /v1/measurement/keys`. */
@@ -569,6 +578,15 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
   ) => send(transport, { method: "GET", path, schema, query });
 
   return {
+    runtime: () =>
+      send(transport, {
+        method: "GET",
+        path: "v1/runtime",
+        schema: Runtime,
+        cache: "no-store",
+        timeoutMs: 2000,
+      }),
+    operation: (id) => get("v1/operations/" + encodeURIComponent(id), Operation),
     health: () => get("v1/health", Health),
     models: () => get("v1/models", Models),
     modelAction: (id, action) => {
@@ -597,7 +615,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
     ohmrakel42: () =>
       get("v1/energy-management/optimization/solution/OHMRAKEL42", Ohmrakel42Solution),
     thermal: () => get("v1/energy-management/thermal-plan", Thermal),
-    run: (body) =>
+    run: (body, operationId) =>
       typeof body !== "object" || body === null || Array.isArray(body)
         ? Effect.fail(refuse("body", "body must be an object"))
         : send(transport, {
@@ -605,6 +623,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             path: "v1/energy-management/run",
             body,
             schema: Plan,
+            ...(operationId ? { operationId } : {}),
             timeoutMs: 0,
           }),
     status: (id, actuatorId) =>
@@ -688,6 +707,8 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
         : get("v1/logging/log", Logs, {
             limit,
             level: options?.level,
+            view: "flat",
+            component: options?.component,
             contains: options?.contains,
             tail: options?.tail ?? true,
           }),

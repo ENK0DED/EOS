@@ -355,6 +355,7 @@ export type Config = typeof Config.Type;
 export const ConfigBackups = Schema.Record(
   Schema.String,
   open({
+    invalid: Schema.optionalKey(Schema.Boolean),
     date_time: maybe(DateTimeString),
     version: maybe(Schema.String),
   }),

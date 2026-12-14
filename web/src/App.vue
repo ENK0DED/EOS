@@ -44,6 +44,10 @@ const {
   busy,
   unsaved,
   incomplete,
+  lastCharts,
+  pendingRun,
+  runtime,
+  forgetRun,
   timezone,
   expired,
 } = provideHome();
@@ -121,6 +125,18 @@ watchEffect(() => {
         class="animate-spin"
       />{{ t("ui.loading") }}
     </div>
+    <div v-if="pendingRun || runtime?.running" role="status" class="notice flex-wrap">
+      <span
+        >{{ t(busy || runtime?.running ? "ui.runActive" : "ui.checkRun") }}
+        <code v-if="pendingRun">{{ pendingRun }}</code></span
+      >
+      <Button
+        v-if="pendingRun && !busy && !runtime?.running"
+        variant="outline"
+        @click="forgetRun"
+        >{{ t("ui.checkedRun") }}</Button
+      >
+    </div>
     <div v-if="loadError || incomplete" role="alert" class="notice warning">
       <HugeiconsIcon
         :icon="offline ? CloudOffIcon : AlertCircleIcon"
@@ -129,7 +145,11 @@ watchEffect(() => {
       />
       <span
         >{{ loadError || t("ui.partial") }}
-        <b v-if="loadError && config">{{ t("ui.cached") }}</b></span
+        <b v-if="lastCharts"
+          >{{ t("ui.cached") }} ·
+          {{ new Date(lastCharts).toLocaleString(locale, { timeZone: timezone }) }}</b
+        >
+        <b v-else-if="loadError && config">{{ t("ui.cached") }}</b></span
       >
       <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>
     </div>
