@@ -14,6 +14,14 @@ Reset discards learned parameters and keeps observations. Training may continue 
 background. The page refreshes every 30 seconds while visible, or every five seconds
 during training. Older servers without `/v1/models` can still serve the other pages.
 
+For **Adaptive PV**, eligible training days can differ from the days used to measure
+accuracy. The archive counts retained records. Its allocation covers the full PV database,
+including unused pages in memory or on disk, and excludes journal files. Servers with
+retained accuracy report whole-plant errors separately from recent results. Each forecast
+horizon counts completed pairs and distinct days in a rolling 730-day UTC window.
+The percentage shows how much the model's mean absolute error changed relative to the
+uncorrected forecast. When the baseline error is zero, any increase is shown in watts.
+
 The weather panel in **Models** shows the active provider, the last successful update,
 remaining coverage and any reason for switching providers or failing. In **Settings → Weather**,
 we recommend OpenMeteo as the primary provider, BrightSky as the first fallback and

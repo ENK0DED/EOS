@@ -64,6 +64,21 @@ const en = {
   accuracy: "Accuracy",
   mae: "MAE is the mean absolute error. Lower is better.",
   pvBaseline: "The baseline is the uncorrected PV forecast.",
+  pv: {
+    allocation:
+      "Allocation covers the entire PV database, including unused pages, on disk or in memory. Journal files are excluded.",
+    recent: "Recent accuracy",
+    retained: "Retained accuracy",
+    sample:
+      "Completed forecast pairs for the whole plant over the last 730 UTC calendar days. Only days with pairs count. The baseline is the uncorrected forecast.",
+    horizon: "Forecast horizon",
+    model: "Model MAE",
+    baseline: "Baseline MAE",
+    change: "Error vs baseline",
+    lower: "{amount} lower",
+    higher: "{amount} higher",
+    same: "No change",
+  },
   model: "Model",
   baseline: "Baseline",
   fallback: "Active fallback",
@@ -152,6 +167,21 @@ const de: typeof en = {
   accuracy: "Genauigkeit",
   mae: "MAE ist der mittlere absolute Fehler. Je kleiner, desto besser.",
   pvBaseline: "Die Referenz ist die unkorrigierte PV-Prognose.",
+  pv: {
+    allocation:
+      "Der reservierte Speicher umfasst die gesamte PV-Datenbank samt ungenutzten Seiten auf dem Datenträger oder im Arbeitsspeicher. Journaldateien sind ausgenommen.",
+    recent: "Aktuelle Genauigkeit",
+    retained: "Langzeitgenauigkeit",
+    sample:
+      "Abgeschlossene Prognosepaare für die gesamte Anlage aus den letzten 730 UTC-Kalendertagen. Nur Tage mit Paaren zählen. Die Referenz ist die unkorrigierte Prognose.",
+    horizon: "Prognosehorizont",
+    model: "Modell-MAE",
+    baseline: "Referenz-MAE",
+    change: "Fehler gegenüber Referenz",
+    lower: "{amount} niedriger",
+    higher: "{amount} höher",
+    same: "Unverändert",
+  },
   model: "Modell",
   baseline: "Referenz",
   fallback: "Aktiver Ersatz",
@@ -180,6 +210,10 @@ export const modelsMessages = { en, de };
 // The native endpoint sends English labels. Leave new labels and technical units intact.
 const labelsDe = new Map([
   ["Archived readings", "Archivierte Messwerte"],
+  ["Archived long forecasts", "Archivierte Langzeitprognosen"],
+  ["Archived forecasts", "Archivierte Prognosen"],
+  ["Issued baselines", "Ausgegebene Referenzprognosen"],
+  ["Archive allocation", "Reservierter Archivspeicher"],
   ["Eligible training history", "Nutzbare Trainingsdaten"],
   ["Completed comparisons", "Abgeschlossene Vergleiche"],
   ["Market history", "Marktdaten"],
@@ -208,6 +242,7 @@ const unitsDe = new Map([
   ["days", ["Tag", "Tage"]],
   ["hours", ["Stunde", "Stunden"]],
   ["samples", ["Messwert", "Messwerte"]],
+  ["records", ["Datensatz", "Datensätze"]],
   ["pairs", ["Paar", "Paare"]],
   ["zones", ["Zone", "Zonen"]],
 ]);

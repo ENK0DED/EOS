@@ -14,6 +14,7 @@ import {
 import type { Model, ModelAction } from "@/api";
 import { useFormat } from "@/format";
 import { modelLabel, modelUnit } from "./messages";
+import PvAccuracy from "./PvAccuracy.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,12 +60,20 @@ const settingsLabel = computed(() =>
     ),
   }),
 );
+const history = computed(() =>
+  props.model.id === "adaptive-pv" ? props.model.accuracy_history : undefined,
+);
+const accuracy = computed(() => t(history.value ? "models.pv.recent" : "models.accuracy"));
+const hasAllocation = computed(() =>
+  props.model.coverage.some((item) => item.label === "Archive allocation"),
+);
 const hasEvidence = computed(
   () =>
     props.model.last_trained_at ||
     props.model.progress ||
     props.model.coverage.length ||
-    props.model.metrics.length,
+    props.model.metrics.length ||
+    history.value?.length,
 );
 const hasMae = computed(() => props.model.metrics.some((metric) => metric.label.includes("MAE")));
 const label = (text: string) => modelLabel(text, locale.value);
@@ -75,9 +84,10 @@ const progressLabel = computed(() =>
   t(props.model.id === "residual-load" ? "models.savedFits" : "models.progress"),
 );
 function amount(value: number, unit: string) {
-  return [numbers.value.format(value), modelUnit(unit, value, locale.value)]
-    .filter(Boolean)
-    .join(" ");
+  const formatted = Number.isInteger(value)
+    ? value.toLocaleString(locale.value)
+    : numbers.value.format(value);
+  return [formatted, modelUnit(unit, value, locale.value)].filter(Boolean).join(" ");
 }
 const progress = computed(() => {
   const p = props.model.progress;
@@ -183,7 +193,7 @@ const progress = computed(() => {
       <strong>{{ t("models.fallback") }}</strong> {{ label(model.fallback) }}
     </p>
     <p v-if="!hasEvidence" class="muted">{{ t("models.noEvidence") }}</p>
-    <div v-else class="details">
+    <div v-else class="details" :class="{ archive: hasAllocation }">
       <div>
         <h3>{{ t("models.trained") }}</h3>
         <time v-if="model.last_trained_at" :datetime="model.last_trained_at">
@@ -212,15 +222,18 @@ const progress = computed(() => {
           </div>
         </dl>
         <span v-else class="muted">{{ t("ui.unavailable") }}</span>
+        <p v-if="hasAllocation" class="mt-1 text-[13px] text-muted-foreground">
+          {{ t("models.pv.allocation") }}
+        </p>
       </div>
-      <table v-if="model.metrics.length" :aria-label="t('models.accuracy')">
+      <table v-if="model.metrics.length" :aria-label="accuracy">
         <caption v-if="hasMae">
           {{ t("models.mae") }}
           <template v-if="model.id === 'adaptive-pv'">{{ t("models.pvBaseline") }}</template>
         </caption>
         <thead>
           <tr>
-            <th scope="col">{{ t("models.accuracy") }}</th>
+            <th scope="col">{{ accuracy }}</th>
             <th scope="col">{{ t("models.model") }}</th>
             <th scope="col">{{ t("models.baseline") }}</th>
           </tr>
@@ -240,10 +253,11 @@ const progress = computed(() => {
         </tbody>
       </table>
       <div v-else>
-        <h3>{{ t("models.accuracy") }}</h3>
+        <h3>{{ accuracy }}</h3>
         <span class="muted">{{ t("ui.unavailable") }}</span>
       </div>
     </div>
+    <PvAccuracy v-if="history?.length" :history="history" />
   </section>
 </template>
 
@@ -368,6 +382,14 @@ tbody th,
 td,
 dl > div {
   padding-block: 2px;
+}
+.archive dd {
+  overflow-wrap: normal;
+}
+@media (min-width: 881px) {
+  .details.archive {
+    grid-template-columns: 0.8fr 1.4fr 1.3fr;
+  }
 }
 @media (max-width: 880px) {
   header {

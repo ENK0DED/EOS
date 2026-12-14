@@ -46,6 +46,87 @@ test("models use home time, distinguish missing baselines from zero and localize
   app.check();
 });
 
+test("adaptive PV separates retained error changes and archive size from recent accuracy", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const pv = models.models[0];
+  const sample = {
+    n: 1234,
+    days: 120,
+    target_from_ms: 1735732800000,
+    target_until_ms: 1746100800000,
+  };
+  const history = [
+    { ...sample, horizon_minutes: 15, adaptive_mae_w: 101.2, raw_mae_w: 150.3 },
+    { ...sample, horizon_minutes: 30, adaptive_mae_w: 125, raw_mae_w: 100 },
+    { ...sample, horizon_minutes: 45, adaptive_mae_w: 0, raw_mae_w: 0 },
+    { ...sample, horizon_minutes: 60, adaptive_mae_w: 5, raw_mae_w: 0 },
+    { ...sample, horizon_minutes: 75, adaptive_mae_w: 0, raw_mae_w: 10 },
+    { ...sample, horizon_minutes: 90, adaptive_mae_w: 10, raw_mae_w: null },
+    { ...sample, horizon_minutes: 105, adaptive_mae_w: 99.99, raw_mae_w: 100 },
+    { ...sample, horizon_minutes: 120, adaptive_mae_w: 10, raw_mae_w: 10 },
+  ];
+  const coverage = [
+    ...pv.coverage,
+    { label: "Archived long forecasts", value: 1234567, unit: "records" },
+    { label: "Archived forecasts", value: 32000, unit: "records" },
+    { label: "Issued baselines", value: 1, unit: "records" },
+    { label: "Archive allocation", value: 12.5, unit: "MiB" },
+  ];
+  await page.route(base + "v1/models", (route) =>
+    route.fulfill({ json: { models: [{ ...pv, coverage, accuracy_history: history }] } }),
+  );
+  await page.goto(base + "#/models");
+  const solar = page.getByRole("region", { name: "Adaptive PV" });
+  const recent = solar.getByRole("table", { name: "Recent accuracy" });
+  await expect(recent.getByRole("cell")).toHaveText(["102.5 W", "124.3 W", "0 W", "Unavailable"]);
+  await expect(solar.locator("dd")).toHaveText([
+    "8,064 samples",
+    "84 days",
+    "1,234,567 records",
+    "32,000 records",
+    "1 record",
+    "12.5 MiB",
+  ]);
+  const retained = solar.getByRole("table", { name: "Retained accuracy" });
+  await expect(retained).toContainText("730 UTC calendar days");
+  const rows = retained.locator("tbody tr");
+  await expect(rows.first()).toContainText("15 min");
+  await expect(rows.first()).toContainText("1,234 pairs");
+  await expect(rows.first()).toContainText("120 days");
+  await expect(rows.first().getByRole("cell")).toHaveText(["101.2 W", "150.3 W", "32.7% lower"], {
+    useInnerText: true,
+  });
+  await expect(rows.locator("td:last-child")).toHaveText([
+    "32.7% lower",
+    "25% higher",
+    "No change",
+    "5 W higher",
+    "100% lower",
+    "Unavailable",
+    "<0.1% lower",
+    "No change",
+  ]);
+  await fits(page);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(solar).toContainText("Nutzbare Trainingsdaten");
+  await expect(solar).toContainText("1.234.567 Datensätze");
+  await expect(solar).toContainText("1 Datensatz");
+  await expect(solar).toContainText("12,5 MiB");
+  const german = solar.getByRole("table", { name: "Langzeitgenauigkeit" });
+  await expect(german).toContainText("32,7 % niedriger");
+  await expect(german).toContainText("1.234 Paare");
+  await expect(german).toContainText("25 % höher");
+  await fits(page);
+  history.length = 0;
+  await page.clock.fastForward(30_000);
+  await expect(german).toHaveCount(0);
+  await expect(solar.getByRole("table")).toHaveCount(1);
+  app.check();
+});
+
 test("background retraining reports acceptance and polls until the server supplies a result", async ({
   page,
 }) => {

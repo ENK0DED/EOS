@@ -71,6 +71,16 @@ export const ModelAction = Schema.Literals(["retrain", "reset"]);
 export type ModelAction = typeof ModelAction.Type;
 const measurement = { label: Schema.String, value: Schema.Finite, unit: Schema.String };
 const lookbackDays = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 365 }));
+const maeWatts = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
+const pvAccuracy = Schema.Struct({
+  horizon_minutes: Schema.Int.check(Schema.isGreaterThan(0)),
+  n: Schema.Int.check(Schema.isGreaterThan(0)),
+  days: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 730 })),
+  adaptive_mae_w: maeWatts,
+  raw_mae_w: maybe(maeWatts),
+  target_from_ms: Schema.Int,
+  target_until_ms: Schema.Int,
+});
 
 /** Snapshot of one model. Only advertised actions are available for this model. */
 export const Model = Schema.Struct({
@@ -88,6 +98,7 @@ export const Model = Schema.Struct({
   ),
   coverage: Schema.Array(Schema.Struct(measurement)),
   metrics: Schema.Array(Schema.Struct({ ...measurement, baseline: Schema.NullOr(Schema.Finite) })),
+  accuracy_history: Schema.optionalKey(Schema.Array(pvAccuracy)),
   actions: Schema.Array(ModelAction),
   diagnostics: Schema.optionalKey(
     Schema.Struct({

@@ -71,6 +71,17 @@ describe("requests", () => {
           progress: { completed: 0, total: 14, unit: "days" },
           coverage: [],
           metrics: [{ label: "MAE", value: 0, baseline: null, unit: "W" }],
+          accuracy_history: [
+            {
+              horizon_minutes: 15,
+              n: 1234,
+              days: 120,
+              adaptive_mae_w: 101.2,
+              raw_mae_w: 150.3,
+              target_from_ms: 1735732800000,
+              target_until_ms: 1746100800000,
+            },
+          ],
           actions: ["retrain", "reset"],
         },
       ],
