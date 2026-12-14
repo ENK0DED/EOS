@@ -1488,6 +1488,9 @@ pub struct Files {
     pub cwd: PathBuf,
 }
 
+/// Safe startup diagnostic for a retired provider in a saved configuration.
+pub const STORAGE_UPGRADE: &str = "Saved database selection changed to SQLite. Previous database and learning files were left untouched.";
+
 impl Files {
     /// The name the system gets for `path`.
     #[must_use]
@@ -1530,7 +1533,18 @@ impl Files {
     /// As [`Files::read_text`], and what `json.loads` raises.
     pub fn read_json(&self, path: &str) -> Result<Value, Error> {
         let text = self.read_text(path)?;
-        eos_settings::pyjson::loads(&text).map_err(|e| from_settings(e.into()))
+        let mut data = eos_settings::pyjson::loads(&text).map_err(|e| from_settings(e.into()))?;
+        // Applied only to settings files, including backups and current-version
+        // files. Live API and environment values still require a valid provider.
+        if let Value::Dict(root) = &mut data
+            && let Some(Value::Dict(database)) = root.get_mut(&key("database"))
+            && let Some(provider) = database.get_mut(&key("provider"))
+            && provider.as_str_like() == Some("LMDB")
+        {
+            *provider = Value::from("SQLite");
+            log("WARNING", STORAGE_UPGRADE);
+        }
+        Ok(data)
     }
 
     /// `Path(path).exists()`.

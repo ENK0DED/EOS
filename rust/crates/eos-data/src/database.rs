@@ -70,15 +70,11 @@ impl DatabaseStore {
     /// reporting and retention settings with [`Self::sequence_settings`] too.
     ///
     /// # Errors
-    /// Invalid settings or a provider change, which requires a restart.
+    /// Invalid settings. The current provider stays active until restart.
     pub fn reconfigure(&self, settings: &Value) -> Result<()> {
-        let config = database_config(settings)?;
+        let mut config = database_config(settings)?;
         let mut db = self.0.borrow_mut();
-        if db.config.database.provider != config.provider {
-            return Err(DataError::value(
-                "Changing database provider requires a restart",
-            ));
-        }
+        config.provider.clone_from(&db.config.database.provider);
         db.config.database = config;
         Ok(())
     }

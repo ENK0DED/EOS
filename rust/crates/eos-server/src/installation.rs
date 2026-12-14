@@ -36,7 +36,6 @@ fn section<'a>(config: &'a ConfigEos, key: &str) -> Result<&'a Value> {
 struct Paths {
     data: PathBuf,
     cache: Option<PathBuf>,
-    provider: Option<String>,
 }
 
 impl Paths {
@@ -60,7 +59,6 @@ impl Paths {
         Ok(Self {
             data: data.text.into(),
             cache: path_of(cache.as_ref()).map(|p| p.text.into()),
-            provider: text(c, "database/provider"),
         })
     }
 
@@ -80,7 +78,6 @@ pub struct Installation {
     /// Provider request cache and planning state.
     pub cache: Arc<Registry>,
     pub(crate) database: DatabaseStore,
-    provider: Option<String>,
     folder: PyPath,
     fs: Fs,
     generation: u64,
@@ -95,12 +92,10 @@ impl Installation {
     ///
     /// Invalid settings and namespace metadata errors still propagate.
     pub fn open(c: &ConfigEos, cwd: &Path) -> Result<Self> {
-        let mut paths = Paths::resolve(c)?;
+        let paths = Paths::resolve(c)?;
         let settings = section(c, "database")?;
-        let database = DatabaseStore::configured(&paths.data, settings).or_else(|_| {
-            paths.provider = None;
-            DatabaseStore::disabled(&paths.data, settings)
-        })?;
+        let database = DatabaseStore::configured(&paths.data, settings)
+            .or_else(|_| DatabaseStore::disabled(&paths.data, settings))?;
         let mut measurement = eos_measurementrest::create(
             c,
             database.sequence_settings(text(c, "general/timezone")),
@@ -128,7 +123,6 @@ impl Installation {
             database,
             folder: PyPath::new(paths.data.as_os_str().as_encoded_bytes()),
             fs: Fs::new(cwd),
-            provider: paths.provider,
             generation: c.settings_generation(),
         })
     }
@@ -163,9 +157,7 @@ impl Installation {
             .map_err(DataError::from_model)?
             .as_str_like()
             .map(str::to_owned);
-        if paths.provider == self.provider {
-            self.database.reconfigure(settings)?;
-        }
+        self.database.reconfigure(settings)?;
         paths.set_cache(&self.cache);
         let common = self.database.sequence_settings(timezone);
         self.prediction.apply_settings(c, &common);

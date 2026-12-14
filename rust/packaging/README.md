@@ -74,6 +74,19 @@ and databases. Keep the data path under `/data` when importing settings.
 The probe runs `wattwerk --healthcheck` using the port the server writes to
 `/data/health-port`. The app uses one listener on container port 8503.
 
+## Storage and upgrades
+
+SQLite is the only persistent database. Use a local volume for the database
+and its write-ahead log. A null provider or NoDB keeps the database off.
+Saving a new database selection or folder takes effect on restart. The
+forecast cache can follow its configured path immediately.
+
+A retired LMDB selection in a saved file or backup opens as SQLite. Update
+any environment override to SQLite too. Existing native SQLite files reopen
+in place. No old database, learning archive or forecast cache is converted
+or deleted. A new SQLite store therefore starts without that history. Keep
+the old volume backup if you might return to the previous version.
+
 ## Home Assistant local app
 
 For a source installation, copy the **contents** of the prepared context, including hidden files such

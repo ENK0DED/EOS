@@ -36,6 +36,19 @@ use tokio::sync::watch;
 pub(crate) mod models;
 mod publication;
 
+// Only forward an allowlisted configuration diagnostic. Other messages
+// can contain paths, source values or device identifiers.
+#[derive(Default)]
+struct StartupWarning(std::sync::atomic::AtomicBool);
+
+impl eos_commonsettings::runtime::LogSink for StartupWarning {
+    fn log(&self, _: &str, message: &str) {
+        if message == eos_config::configmigrate::STORAGE_UPGRADE {
+            self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+}
+
 struct Localhost;
 impl HostLookup for Localhost {
     fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
@@ -128,6 +141,8 @@ impl Application {
         sections.providers.adapter_provider_ids = Arc::new(eos_adapter::ProviderIds);
         sections.providers.prediction_provider_ids = Arc::new(eos_prediction::ProviderIds);
         let mut runtime = Runtime::system();
+        let warning = Arc::new(StartupWarning::default());
+        runtime.log = warning.clone();
         runtime.ems = Some(adapter.ems_runtime());
         runtime.environment = Arc::new(FixedEnvironment(
             inputs
@@ -151,6 +166,9 @@ impl Application {
             crate::launch::check_account(&user)?;
         }
         log.update(&mut config).map_err(io_error)?;
+        if warning.0.load(std::sync::atomic::Ordering::Relaxed) {
+            log.event(Level::Warning, eos_config::configmigrate::STORAGE_UPGRADE);
+        }
         server_defaults(&mut config)?;
         let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
         if !data.measurement.sequence.db_enabled()
@@ -646,6 +664,26 @@ mod settings_tests {
             &before
         ));
         assert!(success(config(&mut app, "GET", "logging/file_level", "")).is_null());
+    }
+
+    #[test]
+    fn retired_provider_in_saved_settings_uses_sqlite_without_importing_history() {
+        let world = support::World::new("retired-provider");
+        let file = world.root.join("EOS.config.json");
+        let saved = serde_json::json!({
+            "general": {"version": support::VERSION},
+            "database": {"provider": "LMDB", "keep_duration_h": 120}
+        });
+        fs::write(&file, saved.to_string()).unwrap();
+        let mut app = application(&world);
+        assert!(app.data.measurement.sequence.db_enabled());
+        assert_eq!(app.data.measurement.sequence.db_keep_hours(), Some(120));
+        assert_eq!(
+            success(config(&mut app, "GET", "database/provider", "")),
+            "SQLite"
+        );
+        assert_eq!(fs::read_to_string(file).unwrap(), saved.to_string());
+        assert!(config(&mut app, "PUT", "database/provider", r#""LMDB""#).is_err());
     }
 
     #[test]

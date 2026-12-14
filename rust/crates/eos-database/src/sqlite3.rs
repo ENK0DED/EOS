@@ -143,13 +143,21 @@ impl Connection {
     /// Keep SQLite's automatic checkpoints and five-second busy timeout.
     ///
     /// # Errors
-    /// SQLite cannot change modes or the file does not support WAL.
+    /// SQLite cannot apply FULL synchronization or read a durable mode.
+    /// Keep a working rollback journal if another reader prevents a switch.
     pub fn enable_local_wal(&mut self) -> DbResult<()> {
-        let mode = self.execute("PRAGMA journal_mode=WAL", &[])?;
-        if mode != [vec![SqlValue::Text("wal".into())]] {
-            return Err(DbError::runtime("SQLite WAL mode unavailable"));
+        let mode = self
+            .execute("PRAGMA journal_mode=WAL", &[])
+            .or_else(|_| self.execute("PRAGMA journal_mode", &[]))?;
+        if !matches!(mode.first().and_then(|row| row.first()), Some(SqlValue::Text(s))
+            if matches!(s.as_str(), "wal" | "delete" | "truncate" | "persist"))
+        {
+            return Err(DbError::runtime("SQLite requires a durable journal"));
         }
         self.execute("PRAGMA synchronous=FULL", &[])?;
+        if self.execute("PRAGMA synchronous", &[])? != [vec![SqlValue::Int(2)]] {
+            return Err(DbError::runtime("SQLite FULL synchronization unavailable"));
+        }
         Ok(())
     }
 

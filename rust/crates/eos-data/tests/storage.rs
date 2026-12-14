@@ -555,10 +555,13 @@ fn changing_compression_preserves_records() -> TestResult {
         r#"{"provider":"SQLite","compression_level":0,"initial_load_window_h":4}"#,
     );
     db.reconfigure(&cfg)?;
-    assert!(
-        db.reconfigure(&model(database_common_settings(), "{}"))
-            .is_err()
+    let disabled = model(
+        database_common_settings(),
+        r#"{"provider":"NoDB","compression_level":0,"keep_duration_h":12}"#,
     );
+    db.reconfigure(&disabled)?;
+    assert_eq!(db.sequence_settings(None).keep_duration_h, Some(12));
+    assert!(db.store("LoadImport")?.is_some());
     p.update_value(&b, vec![("power_w".into(), 21.75.into())])?;
     assert_eq!(p.db_save_records()?, 1);
     let mut old = provider(&db)?;
@@ -1174,5 +1177,31 @@ fn pending_range_deletions_skip_pages_at_both_ends() -> TestResult {
     assert_eq!(provider(&db)?.db_count_records()?, 600);
     seq.db_save_records()?;
     assert_eq!(provider(&db)?.db_count_records()?, 44);
+    Ok(())
+}
+
+#[test]
+fn active_reader_can_delay_wal_without_disabling_durable_writes() -> TestResult {
+    use eos_database::sqlite3::SqlValue;
+    let folder = Folder::new();
+    let mut db = Database::new(folder.env("SQLite"));
+    db.open(None)?;
+    let mut reader = sqlite_connection(&folder)?;
+    let mut writer = sqlite_connection(&folder)?;
+    reader.execute("BEGIN", &[])?;
+    reader.execute("SELECT COUNT(*) FROM records", &[])?;
+    writer.execute("PRAGMA busy_timeout=0", &[])?;
+    writer.enable_local_wal()?;
+    assert_eq!(
+        writer.execute("PRAGMA journal_mode", &[])?,
+        [vec![SqlValue::Text("delete".into())]]
+    );
+    reader.rollback()?;
+    writer.execute("CREATE TABLE probe (value INTEGER)", &[])?;
+    writer.enable_local_wal()?;
+    assert_eq!(
+        writer.execute("PRAGMA journal_mode", &[])?,
+        [vec![SqlValue::Text("wal".into())]]
+    );
     Ok(())
 }

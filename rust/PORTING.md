@@ -10480,7 +10480,9 @@ kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entr
 `core/databaseabc.py` and `core/database.py`. SQLite is the only persistent
 backend. NoDB or a null provider keeps database storage disabled. No import
 of Python database, cache or learning files runs at startup. Existing native
-SQLite files keep their paths and format. The Python reference and its own
+SQLite files keep their paths and format. The file reader maps a retired
+LMDB selection to SQLite before validation. Only the setting changes.
+API and environment inputs must already use a supported value. The Python reference and its own
 provider list remain unchanged. The native recorder substitutes the supported
 options for configuration tests. See `parity/targets/database{core,records,sqlite,wrapper}.py`.
 
@@ -10504,7 +10506,8 @@ options for configuration tests. See `parity/targets/database{core,records,sqlit
   and SQL with a NUL, as `sqlite3` does. The busy timeout is `sqlite3.connect`'s 5 s.
 - Native record and adaptive PV files use cached rusqlite statements,
   write-ahead logging (WAL), automatic checkpoints and FULL synchronous
-  commits. Keep them on local storage. Stop Wattwerk before copying the
+  commits. When another reader blocks switching journal modes, an existing
+  durable rollback journal can stay active. Keep them on local storage. Stop Wattwerk before copying the
   database directory so that no outstanding journal entries are missed.
   For online backups use SQLite's backup API. The low-level replay preserves
   the reference's default journal mode.
