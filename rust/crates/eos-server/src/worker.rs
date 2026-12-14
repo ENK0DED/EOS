@@ -197,47 +197,19 @@ impl<S: Service + 'static> Worker<S> {
                         _ => {}
                     }
                     let read = row.0 == "GET";
-                    let id = (!read).then(|| request.header("idempotency-key")).flatten();
                     let permit = worker
                         .queue
                         .reserve()
                         .await
                         .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
-                    let monitor = worker.monitor.clone();
-                    if monitor.draining() {
-                        return Err(HttpException::new(503, "Server stopping").into());
-                    }
-                    // From here to send there is no await. A disconnected request
-                    // cannot leave an accepted operation without a queued job.
-                    if let Some(key) = &id {
-                        monitor.reserve(key, row.2)?;
-                    }
+                    // No await between acceptance and send, even on disconnect.
+                    let operation = worker.monitor.begin(row, &request)?;
                     let (tx, rx) = oneshot::channel();
                     permit.send(Box::new(move |state| {
                         if read && tx.is_closed() {
                             return;
                         }
-                        if let Some(key) = &id {
-                            monitor.mark(key, "running");
-                        }
-                        let result = if monitor.draining() {
-                            Err(HttpException::new(503, "Server stopping").into())
-                        } else {
-                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                state.handle(row, request)
-                            }))
-                            .unwrap_or_else(|_| {
-                                Err(Raised::other("RuntimeError", "EOS operation failed"))
-                            })
-                        };
-                        if let Some(key) = &id {
-                            let success = match &result {
-                                Ok(eos_http::app::Reply::Response(r)) => r.status < 400,
-                                Ok(_) => true,
-                                Err(_) => false,
-                            };
-                            monitor.mark(key, if success { "completed" } else { "failed" });
-                        }
+                        let result = operation.run(|| state.handle(row, request));
                         let _ = tx.send(result);
                     }));
                     rx.await

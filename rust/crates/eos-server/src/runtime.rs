@@ -637,18 +637,6 @@ impl Service for Application {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
-            let running = row.0 == "POST"
-                && matches!(
-                    row.1,
-                    "/v1/energy-management/run"
-                        | "/v1/optimize"
-                        | "/optimize"
-                        | "/v1/prediction/update"
-                        | "/v1/prediction/update/{provider_id}"
-                );
-            if running {
-                self.monitor.set("running", serde_json::json!(row.1));
-            }
             let reply = self.dispatch(row, request, &mut changes);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.
@@ -665,9 +653,6 @@ impl Service for Application {
                 self.monitor.saved(reply.is_ok());
             }
             self.finish(changes, Some((row, &reply)));
-            if running {
-                self.monitor.set("running", serde_json::Value::Null);
-            }
             reply
         })
     }

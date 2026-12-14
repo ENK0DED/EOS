@@ -1,7 +1,9 @@
 //! Read-only runtime observations. None of the live providers are borrowed by HTTP readers.
 use eos_http::{
     app::{HandlerResult, Reply},
-    problem::{EosProblem, Raised},
+    eosroutes::RouteRow,
+    problem::{EosProblem, HttpException, Raised},
+    request::Request,
     response::Response,
     retention::RetentionManager,
 };
@@ -96,10 +98,61 @@ impl Monitor {
     }
     pub(crate) fn lookup(&self, id: &str) -> HandlerResult {
         let state = self.lock();
-        let row=state.operations.iter().find(|row|row["id"]==id).ok_or_else(||EosProblem::new(404,"Unknown operation","Check the current state before retrying. This process has no receipt for that ID."))?;
+        let row = state.operations.iter().find(|row| row["id"] == id).ok_or_else(|| {
+            EosProblem::new(404, "Unknown operation",
+                "Check the current state before retrying. This process has no receipt for that ID.")
+        })?;
         reply(row)
     }
-    pub(crate) fn reserve(&self, id: &str, name: &str) -> Result<(), Raised> {
+    /// Accept only after queue capacity is available. The returned receipt
+    /// stays pending until the owner runs the job or the queue drops it.
+    pub(crate) fn begin(&self, row: &RouteRow, request: &Request) -> Result<Operation, Raised> {
+        let id = (row.0 != "GET")
+            .then(|| request.header("idempotency-key"))
+            .flatten();
+        let mut state = self.lock();
+        if state.draining {
+            return Err(HttpException::new(503, "Server stopping").into());
+        }
+        if let Some(key) = &id {
+            state.reserve(key, row.2)?;
+        }
+        let label = match (row.0, row.1) {
+            (
+                "POST",
+                path @ ("/v1/energy-management/run"
+                | "/v1/optimize"
+                | "/optimize"
+                | "/v1/prediction/update"
+                | "/v1/prediction/update/{provider_id}"),
+            ) => Some(path),
+            _ => None,
+        };
+        Ok(Operation {
+            monitor: self.clone(),
+            id,
+            label,
+            active: false,
+            succeeded: false,
+        })
+    }
+
+    /// The scheduler is already on the owner thread and has no HTTP receipt.
+    pub(crate) fn scheduled(&self) -> Operation {
+        let mut operation = Operation {
+            monitor: self.clone(),
+            id: None,
+            label: Some("scheduled"),
+            active: false,
+            succeeded: false,
+        };
+        operation.start();
+        operation
+    }
+}
+
+impl State {
+    fn reserve(&mut self, id: &str, name: &str) -> Result<(), Raised> {
         if !(8..=80).contains(&id.len())
             || !id
                 .bytes()
@@ -112,8 +165,7 @@ impl Monitor {
             )
             .into());
         }
-        let mut state = self.lock();
-        if state.operations.iter().any(|r| r["id"] == id) {
+        if self.operations.iter().any(|r| r["id"] == id) {
             return Err(EosProblem::new(
                 409,
                 "Operation already accepted",
@@ -121,8 +173,8 @@ impl Monitor {
             )
             .into());
         }
-        if state.operations.len() >= 128 {
-            let i = state
+        if self.operations.len() >= 128 {
+            let i = self
                 .operations
                 .iter()
                 .position(|row| !row["finished_at"].is_null())
@@ -133,33 +185,144 @@ impl Monitor {
                         "Wait for active operations to finish.",
                     )
                 })?;
-            state.operations.remove(i);
+            self.operations.remove(i);
         }
-        state.operations.push_back(json!({"id":id,"operation":name,"state":"queued","accepted_at":timestamp(),"finished_at":null}));
+        self.operations.push_back(json!({"id":id,"operation":name,"state":"queued","accepted_at":timestamp(),"finished_at":null}));
         Ok(())
     }
-    pub(crate) fn mark(&self, id: &str, phase: &str) {
-        if let Some(row) = self.lock().operations.iter_mut().find(|r| r["id"] == id) {
-            row["state"] = json!(phase);
-            if phase != "running" {
-                row["finished_at"] = json!(timestamp());
-            }
+    fn receipt(&mut self, id: &str) -> Option<&mut Value> {
+        self.operations.iter_mut().find(|r| r["id"] == id)
+    }
+}
+
+/// A queued job owns its receipt. Only the single owner thread starts a job,
+/// and dropping an unstarted job must never clear another job's label.
+#[must_use]
+pub(crate) struct Operation {
+    monitor: Monitor,
+    id: Option<String>,
+    label: Option<&'static str>,
+    active: bool,
+    succeeded: bool,
+}
+
+impl Operation {
+    fn start(&mut self) {
+        if self.label.is_none() && self.id.is_none() {
+            return;
+        }
+        let mut state = self.monitor.lock();
+        if let Some(label) = self.label {
+            state.status["running"] = json!(label);
+            self.active = true;
+        }
+        if let Some(row) = self.id.as_deref().and_then(|id| state.receipt(id)) {
+            row["state"] = json!("running");
+        }
+    }
+
+    pub(crate) fn run(mut self, work: impl FnOnce() -> HandlerResult) -> HandlerResult {
+        if self.monitor.draining() {
+            return Err(HttpException::new(503, "Server stopping").into());
+        }
+        self.start();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+            .unwrap_or_else(|_| Err(Raised::other("RuntimeError", "EOS operation failed")));
+        self.succeeded = match &result {
+            Ok(Reply::Response(r)) => r.status < 400,
+            Ok(_) => true,
+            Err(_) => false,
+        };
+        result
+    }
+}
+
+impl Drop for Operation {
+    fn drop(&mut self) {
+        if !self.active && self.id.is_none() {
+            return;
+        }
+        let mut state = self.monitor.lock();
+        if self.active {
+            state.status["running"] = Value::Null;
+        }
+        if let Some(row) = self.id.as_deref().and_then(|id| state.receipt(id)) {
+            row["state"] = json!(if self.succeeded {
+                "completed"
+            } else {
+                "failed"
+            });
+            row["finished_at"] = json!(timestamp());
         }
     }
 }
 
-#[test]
-fn active_receipt_survives_eviction_and_retries() {
-    let m = Monitor::default();
-    m.reserve("busy-001", "run").unwrap();
-    m.mark("busy-001", "running");
-    for i in 0..140 {
-        let id = format!("request-{i}");
-        m.reserve(&id, "run").unwrap();
-        m.mark(&id, "completed");
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn accept(monitor: &Monitor, id: &str) -> Result<Operation, Raised> {
+        let row = eos_http::eosroutes::ROUTES
+            .iter()
+            .find(|row| row.1 == "/v1/energy-management/run")
+            .unwrap();
+        let mut request = Request::default();
+        request
+            .headers
+            .push((b"idempotency-key".to_vec(), id.as_bytes().to_vec()));
+        monitor.begin(row, &request)
     }
-    assert!(m.reserve("busy-001", "run").is_err());
-    assert!(m.lookup("request-0").is_err());
-    assert!(m.lookup("request-139").is_ok());
-    assert!(m.reserve("bad", "run").is_err());
+
+    fn json_body(result: HandlerResult) -> Value {
+        let Reply::Response(response) = result.unwrap() else {
+            panic!("expected response")
+        };
+        serde_json::from_slice(&response.body).unwrap()
+    }
+
+    #[test]
+    fn active_receipt_survives_eviction_and_retries() {
+        let m = Monitor::default();
+        let pending = accept(&m, "busy-001").unwrap();
+        for i in 0..140 {
+            let id = format!("request-{i}");
+            accept(&m, &id)
+                .unwrap()
+                .run(|| reply(&Value::Null))
+                .unwrap();
+        }
+        assert!(accept(&m, "busy-001").is_err());
+        assert!(m.lookup("request-0").is_err());
+        assert!(m.lookup("request-139").is_ok());
+        assert!(accept(&m, "bad").is_err());
+        drop(pending);
+        assert_eq!(json_body(m.lookup("busy-001"))["state"], "failed");
+    }
+
+    #[test]
+    fn rejected_work_cannot_clear_a_running_job() {
+        let m = Monitor::default();
+        let scheduled = m.scheduled();
+        let queued = accept(&m, "queued-1").unwrap();
+        m.drain();
+        assert!(queued.run(|| reply(&Value::Null)).is_err());
+        assert_eq!(json_body(m.lookup("queued-1"))["state"], "failed");
+        assert_eq!(json_body(m.status(0))["running"], "scheduled");
+        drop(scheduled);
+        assert!(json_body(m.status(0))["running"].is_null());
+        assert!(accept(&m, "queued-2").is_err());
+    }
+
+    #[test]
+    fn explicit_error_response_finishes_as_failed() {
+        let m = Monitor::default();
+        accept(&m, "rejected-1")
+            .unwrap()
+            .run(|| {
+                assert_eq!(json_body(m.lookup("rejected-1"))["state"], "running");
+                Ok(Reply::Response(Response::new(422, vec![], None, &[])))
+            })
+            .unwrap();
+        assert_eq!(json_body(m.lookup("rejected-1"))["state"], "failed");
+    }
 }

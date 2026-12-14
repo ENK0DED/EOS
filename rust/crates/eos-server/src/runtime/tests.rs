@@ -935,3 +935,54 @@ async fn restart_saves_pending_automatic_settings_only() {
         }
     }
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
+    let trace: Json = serde_json::from_str(include_str!(
+        "../../../../../parity/rest/golden/e/configured.json"
+    ))
+    .unwrap();
+    for source in ["run-panic", "scheduled-panic"] {
+        let world = support::World::new(source);
+        let pins = Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap());
+        let (owner, app, settings) = start(&world, pins).await;
+        configure(&app, trace["exchanges"].as_array().unwrap()).await;
+        let (entered, mut invoked) = oneshot::channel();
+        owner
+            .call(move |state| {
+                let mut entered = Some(entered);
+                state
+                    .data
+                    .prediction
+                    .set_updater("ElecPriceImport", move |_| {
+                        entered.take().unwrap().send(()).unwrap();
+                        panic!("provider failed")
+                    })
+                    .unwrap();
+            })
+            .await
+            .unwrap();
+        if source == "run-panic" {
+            let mut update = request("POST", "/v1/prediction/update", "");
+            update
+                .headers
+                .push((b"idempotency-key".to_vec(), b"panic-001".to_vec()));
+            assert_eq!(app.handle(update.clone()).await.status, 500);
+            let receipt = json(&read(&app, "/v1/operations/panic-001").await);
+            assert_eq!(receipt["state"], "failed");
+            assert!(receipt["finished_at"].is_string());
+            assert_eq!(app.handle(update).await.status, 409);
+        } else {
+            let life = lifecycle::lifespan(&owner, settings);
+            let JobFn::Async(schedule) = &life.jobs[5] else {
+                panic!("expected scheduled EMS job")
+            };
+            assert!(schedule().await.is_err());
+        }
+        assert_eq!(invoked.try_recv(), Ok(()));
+        let idle = json(&read(&app, "/v1/runtime").await);
+        assert!(idle["running"].is_null());
+        assert_eq!(idle["stage"], "IDLE");
+        assert_eq!(read(&app, "/v1/config/ems/interval").await.status, 200);
+    }
+}

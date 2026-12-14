@@ -111,9 +111,7 @@ impl Application {
             .unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = crate::services::RunChanges::default();
-            if matches!(job, Operation::Schedule) {
-                self.monitor.set("running", serde_json::json!("scheduled"));
-            }
+            let _schedule = matches!(job, Operation::Schedule).then(|| self.monitor.scheduled());
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
                 Operation::Save => self.save_for_exit(),
@@ -129,9 +127,6 @@ impl Application {
                 self.monitor.saved(result.is_ok());
             }
             self.finish(changes, None);
-            if matches!(job, Operation::Schedule) {
-                self.monitor.set("running", serde_json::Value::Null);
-            }
             result
         })
     }

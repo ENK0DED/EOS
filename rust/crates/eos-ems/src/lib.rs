@@ -264,6 +264,15 @@ pub fn workload(config: &ConfigEos, observation: &DateTime) -> Workload {
         })
 }
 
+/// Keep the shared progress probe accurate even when an adapter panics.
+struct ActiveRun(RunTimes);
+
+impl Drop for ActiveRun {
+    fn drop(&mut self) {
+        self.0.set_stage(Stage::Idle);
+    }
+}
+
 impl RunTimes {
     /// Current EMS stage, available while the worker is busy.
     pub fn stage(&self) -> Stage {
@@ -452,9 +461,11 @@ impl EnergyManagement {
         if mode == Mode::Disabled {
             return Ok(None);
         }
-        self.times.set_stage(Stage::DataAcquisition);
-        let result = self.execute(access, measurement, services, options, mode);
-        self.times.set_stage(Stage::Idle);
+        let result = {
+            let _active = ActiveRun(self.times.clone());
+            self.times.set_stage(Stage::DataAcquisition);
+            self.execute(access, measurement, services, options, mode)
+        };
         if let Err(error) = &result {
             self.log
                 .push(format!("Energy management run failed: {error}"));
