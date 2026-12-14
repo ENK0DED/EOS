@@ -56,3 +56,32 @@ export const Runtime = Schema.Struct({
   operations: Schema.Array(Operation),
 });
 export type Runtime = typeof Runtime.Type;
+
+const metric = Schema.optionalKey(Schema.NullOr(Schema.Finite));
+export const Identification = Schema.Struct({
+  zone: Schema.String,
+  source: optionalTime,
+  reason: optionalTime,
+  observation_only: Schema.Literal(true),
+  basis: Schema.Literal("delivered_heat"),
+  state: Schema.Literals(["observed", "insufficient"]),
+  start: optionalTime,
+  end: optionalTime,
+  channels: Schema.optionalKey(Schema.Array(Schema.String)),
+  usable: metric,
+  examined: metric,
+  negative: metric,
+  training: metric,
+  validation: metric,
+  persistence: metric,
+  candidate: metric,
+  configured: metric,
+  parameters: Schema.optionalKey(
+    Schema.Struct({
+      loss: Schema.Finite,
+      exchange: Schema.Finite,
+      capacity_ratio: Schema.Finite,
+      gain: Schema.Finite,
+    }),
+  ),
+});

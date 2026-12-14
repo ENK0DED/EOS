@@ -100,6 +100,7 @@ export const Model = Schema.Struct({
   metrics: Schema.Array(Schema.Struct({ ...measurement, baseline: Schema.NullOr(Schema.Finite) })),
   accuracy_history: Schema.optionalKey(Schema.Array(pvAccuracy)),
   actions: Schema.Array(ModelAction),
+  zones: Schema.optionalKey(Strings),
   diagnostics: Schema.optionalKey(
     Schema.Struct({
       missing_areas: Strings,

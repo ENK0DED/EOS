@@ -7,6 +7,7 @@ import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { api, isApiError, isNotFound, type Model, type ModelAction, type Models } from "@/api";
 import { Button } from "@/components/ui/button";
 import { useHome } from "@/state";
+import HeatingReport from "./HeatingReport.vue";
 import ModelPanel from "./ModelPanel.vue";
 import PriceForecast from "./PriceForecast.vue";
 import WeatherForecast from "./WeatherForecast.vue";
@@ -94,6 +95,11 @@ async function confirm(id: Model["id"], action: ModelAction) {
   <div v-if="snapshot" class="grid gap-4">
     <PriceForecast :forecast="snapshot.price_forecast" />
     <WeatherForecast :weather="snapshot.weather" />
+    <HeatingReport
+      v-for="name in snapshot.models.find((m) => m.id === 'thermal')?.zones"
+      :zone="name"
+      :key="'report-' + name"
+    />
     <ModelPanel
       v-for="model in snapshot.models"
       :key="model.id"

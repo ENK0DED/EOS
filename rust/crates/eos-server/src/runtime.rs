@@ -33,6 +33,7 @@ use eos_time::{datetime::DateTime, tz::TzArg};
 use std::{io, sync::Arc};
 use tokio::sync::watch;
 
+mod identification;
 mod models;
 mod publication;
 
@@ -49,6 +50,14 @@ pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
         "GET",
         "/v1/operations/{id}",
         "operation_status",
+        Kind::Async,
+        false,
+        false,
+    ),
+    (
+        "GET",
+        "/v1/thermal/identification/{zone}",
+        "identify_zone",
         Kind::Async,
         false,
         false,
@@ -368,6 +377,9 @@ impl Application {
         changes: &mut RunChanges,
     ) -> HandlerResult {
         let path = row.1;
+        if row.2 == "identify_zone" {
+            return self.identify_zone(request.path_param("zone").unwrap_or_default());
+        }
         if row.2 == "planning_workload" {
             return planning_workload(&self.config);
         }

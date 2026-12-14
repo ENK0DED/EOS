@@ -9,7 +9,7 @@
  * All URLs are relative (`v1/...` without a leading slash), so that the app works under the
  * ingress prefix of Home Assistant: the browser resolves them against the page.
  */
-import { Operation, Runtime } from "./runtime";
+import { Identification, Operation, Runtime } from "./runtime";
 import { Context, Effect, Layer, Schema } from "effect";
 import {
   type ApiError,
@@ -443,6 +443,7 @@ export interface AbsenceInput {
 /** The API: one method per endpoint the pages use. */
 export interface EosApiShape {
   /** `GET /v1/health`. */
+  readonly identify: (zone: string) => Effect.Effect<typeof Identification.Type, ApiError>;
   readonly runtime: () => Effect.Effect<typeof Runtime.Type, ApiError>;
   readonly operation: (id: string) => Effect.Effect<typeof Operation.Type, ApiError>;
   readonly health: () => Effect.Effect<Health, ApiError>;
@@ -585,6 +586,10 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
   ) => send(transport, { method: "GET", path, schema, query });
 
   return {
+    identify: (zone) =>
+      pathSegment("zone", zone).pipe(
+        Effect.flatMap((segment) => get("v1/thermal/identification/" + segment, Identification)),
+      ),
     runtime: () =>
       send(transport, {
         method: "GET",

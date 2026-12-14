@@ -23,6 +23,8 @@ struct Model {
     actions: Vec<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostics: Option<Json>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    zones: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     accuracy_history: Option<Json>,
 }
@@ -374,7 +376,9 @@ impl Application {
             .filter(|(_, zone)| matches!(attr(zone, "enabled"), Some(Value::Bool(true))));
         let mut total = 0;
         let mut configured = 0;
-        for (_, zone) in enabled {
+        let mut ids = Vec::new();
+        for (name, zone) in enabled {
+            ids.push(name.str());
             total += 1;
             if attr(zone, "model_parameters").is_some_and(|v| !matches!(v, Value::None)) {
                 configured += 1;
@@ -392,6 +396,7 @@ impl Application {
             },
             "Thermal planning uses configured building parameters. The runtime has no automatic parameter training.",
         );
+        row.zones = ids;
         row.count("Enabled zones", total, "zones");
         row.count("With configured parameters", configured, "zones");
         row

@@ -772,7 +772,17 @@ fn fit_errors(
     outside: &[f64],
 ) -> Result<Vec<f64>> {
     let (model, _) = model_from(theta, basis)?;
-    let transition = rc2_transition(&model, 300.0)?;
+    rollout_errors(&model, selected, room, power, outside)
+}
+
+fn rollout_errors(
+    model: &RoomModel,
+    selected: &[usize],
+    room: &[f64],
+    power: &[f64],
+    outside: &[f64],
+) -> Result<Vec<f64>> {
+    let transition = rc2_transition(model, 300.0)?;
     let transition = transition.as_slice();
     let n = room.len();
     let mut mass = vec![0.0; n];
@@ -807,6 +817,47 @@ fn fit_errors(
     Ok(output)
 }
 
+/// Observational scores for the same half-hour windows, with known measured inputs.
+pub struct Comparison {
+    /// Fitted rates for delivered heat. Never installed by this report.
+    pub model: RoomModel,
+    /// Number of training windows.
+    pub training: usize,
+    /// Number of chronological holdout windows.
+    pub validation: usize,
+    /// Candidate mean absolute error in kelvin.
+    pub candidate: f64,
+    /// Hold-current-temperature error in kelvin.
+    pub persistence: f64,
+    /// Configured delivered-heat model error, if comparable.
+    pub configured: Option<f64>,
+    /// A rate approached a calibration limit.
+    pub at_bound: bool,
+}
+
+/// Evaluate a candidate without mutating planning settings.
+///
+/// # Errors
+/// As for [fit_room_model]. Inputs must be measured and have a delivered heat basis.
+pub fn compare_room_model(
+    times: &[DateTime],
+    room: &[Option<f64>],
+    outdoor: &[Option<f64>],
+    heat: &[Option<f64>],
+    configured: Option<&RoomModel>,
+) -> Result<Comparison> {
+    let mut scores = None;
+    fitted(
+        times,
+        room,
+        outdoor,
+        heat,
+        "thermal",
+        Some((configured, &mut scores)),
+    )?;
+    scores.ok_or_else(|| Error::value("Missing fit comparison"))
+}
+
 /// `fit_room_model`: fits bounded positive RC2 rates on 30-minute windows of a five-minute
 /// grid and checks them on the held-out final third. Returns the validated
 /// `ThermalFitResult`.
@@ -823,6 +874,18 @@ pub fn fit_room_model(
     outdoor_c: &[Option<f64>],
     input_w: &[Option<f64>],
     input_basis: &str,
+) -> Result<Value> {
+    fitted(times, room_c, outdoor_c, input_w, input_basis, None)
+}
+
+#[allow(clippy::too_many_lines)]
+fn fitted(
+    times: &[DateTime],
+    room_c: &[Option<f64>],
+    outdoor_c: &[Option<f64>],
+    input_w: &[Option<f64>],
+    input_basis: &str,
+    comparison: Option<(Option<&RoomModel>, &mut Option<Comparison>)>,
 ) -> Result<Value> {
     let n = times.len();
     let basis = match input_basis {
@@ -884,8 +947,8 @@ pub fn fit_room_model(
     let upper: Vec<f64> = [1.0_f64, 5.0, 40.0, 30.0].iter().map(|v| v.ln()).collect();
     let x0: Vec<f64> = [0.1_f64, 0.3, 4.0, 1.0].iter().map(|v| v.ln()).collect();
     let options = Options {
-        lower: PerParameter::Each(lower),
-        upper: PerParameter::Each(upper),
+        lower: PerParameter::Each(lower.clone()),
+        upper: PerParameter::Each(upper.clone()),
         loss: Loss::SoftL1,
         f_scale: 0.2,
         max_nfev: Some(120),
@@ -908,7 +971,34 @@ pub fn fit_room_model(
             "Known-input held-out room model does not meet the 0.75 K admission bound",
         ));
     }
-    let (_, model) = model_from(&fit.x, basis)?;
+    let (candidate, model) = model_from(&fit.x, basis)?;
+    if let Some((configured, scores)) = comparison {
+        let persistence = np::mean(
+            &test
+                .iter()
+                .map(|&i| (room[i] - room[i + 6]).abs())
+                .collect::<Vec<_>>(),
+        );
+        let baseline = configured
+            .filter(|m| m.kind == RoomModelKind::Building)
+            .map(|m| rollout_errors(m, &test, &room, &power, &outside))
+            .transpose()?
+            .map(|errors| np::mean(&errors.iter().map(|e| e.abs()).collect::<Vec<_>>()))
+            .filter(|x| x.is_finite());
+        *scores = Some(Comparison {
+            model: candidate,
+            training: train.len(),
+            validation: test.len(),
+            candidate: score,
+            persistence,
+            configured: baseline,
+            at_bound: fit
+                .x
+                .iter()
+                .zip(lower.iter().zip(upper.iter()))
+                .any(|(x, (lo, hi))| x - lo < 1e-4 || hi - x < 1e-4),
+        });
+    }
     let count = |items: usize| Value::from(i64::try_from(items).unwrap_or(i64::MAX));
     build(
         thermal_fit_result(),

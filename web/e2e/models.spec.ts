@@ -419,3 +419,45 @@ test("weather reports the active fallback, local coverage and failure reason eve
   await expect(page).toHaveURL(/#\/settings\/weather/);
   app.check();
 });
+
+test("heating estimates are opt-in and read-only", async ({ page }) => {
+  const app = await ingress(page);
+  await page.route(base + "v1/models", (r) =>
+    r.fulfill({
+      json: {
+        ...models,
+        models: models.models.map((m) =>
+          m.id === "thermal" ? { ...m, zones: ["hall"], state: "ready" } : m,
+        ),
+      },
+    }),
+  );
+  let reads = 0;
+  await page.route(base + "v1/thermal/identification/hall", (r) => {
+    reads++;
+    expect(r.request().method()).toBe("GET");
+    return r.fulfill({
+      json: {
+        zone: "hall",
+        state: "observed",
+        observation_only: true,
+        basis: "delivered_heat",
+        candidate: 0.125,
+        configured: null,
+        persistence: 0.4,
+        training: 35,
+        validation: 15,
+      },
+    });
+  });
+  await page.goto(base + "#/models");
+  const check = page.getByRole("button", { name: "Evaluate history" });
+  await expect(check).toBeDisabled();
+  expect(reads).toBe(0);
+  await page.getByRole("checkbox", { name: /meter measures/ }).check();
+  await check.click();
+  await expect(page.getByText("0.125 K")).toBeVisible();
+  expect(reads).toBe(1);
+  expect(app.calls.every((x) => x.startsWith("GET "))).toBe(true);
+  app.check();
+});

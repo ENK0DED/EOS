@@ -755,3 +755,58 @@ async fn numeric_transfer_checks_destination_before_importing() {
         );
     }
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn observed_heat_is_compared_without_adopting_the_fit() {
+    let world = support::World::new("observed-heat");
+    let now = instant_us("2026-03-26T12:00:00Z").unwrap();
+    let (_owner, app, _) = start(&world, Pins::new(now)).await;
+    let settings = r#"{
+        "devices":{"heat_sources":{"hp":{"device_id":"hp","enabled":true,"kind":"heat_pump","zone_ids":["living"],
+            "heat_pump":{"preset":"aira_6","delivery_temperature_c":35},
+            "max_electric_power_w":3000,"electric_power_measurement_key":"power","thermal_power_measurement_key":"heat"}}},
+        "thermal":{"zones":{"living":{"zone_id":"living","enabled":true,"model_reference":"building",
+            "model_parameters":{"room_loss_per_hour":0.2,"room_mass_exchange_per_hour":0.6,"mass_capacity_ratio":4,"heat_gain_kelvin_per_kwh":1.8},
+            "comfort":{"min_temperature_c":20,"target_temperature_c":21,"max_temperature_c":23},
+            "room_temperature_measurement_key":"room","outdoor_temperature_measurement_key":"outside"}}},
+        "measurement":{"channels":{"room":{"quantity":"temperature","unit":"degC"},"outside":{"quantity":"temperature","unit":"degC"},
+            "power":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":600},
+            "heat":{"quantity":"power","unit":"kW","integration_method":"hold","max_gap_seconds":600}}}
+    }"#;
+    let put = app.handle(request("PUT", CONFIG, settings)).await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let before = json(&read(&app, CONFIG).await);
+    let path = "/v1/thermal/identification/living";
+    let empty = json(&read(&app, path).await);
+    assert_eq!(empty["state"], "insufficient", "{empty}");
+    let mut samples = Vec::new();
+    let (mut air, mut mass) = (20., 20.);
+    for i in 0..=576 {
+        let outside = 6. + 3. * (f64::from(i) / 46.).sin();
+        let heat = if i % 42 < 19 { 2.1 } else { 0. };
+        for (key, value) in [("room", air), ("outside", outside), ("heat", heat)] {
+            samples.push(serde_json::json!({"key":key,"date_time":now/1_000_000-i64::from(576-i)*300,"value":value}));
+        }
+        for _ in 0..60 {
+            let flux = 0.6 * (air - mass);
+            air += (0.12 * (outside - air) - flux + 1.8 * heat) / 720.;
+            mass += flux / (4. * 720.);
+        }
+    }
+    let put = app
+        .handle(request(
+            "PUT",
+            "/v1/measurement/samples",
+            &Json::Array(samples).to_string(),
+        ))
+        .await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let result = json(&read(&app, path).await);
+    assert_eq!(result["state"], "observed", "{result}");
+    assert!(result["candidate"].as_f64().unwrap() < 0.05);
+    for baseline in ["persistence", "configured"] {
+        assert!(result[baseline].as_f64().unwrap() > result["candidate"].as_f64().unwrap());
+    }
+    assert_eq!(json(&read(&app, CONFIG).await), before);
+    assert_eq!(read(&app, PLAN).await.status, 404);
+}
