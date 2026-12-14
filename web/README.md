@@ -7,6 +7,13 @@ Ordinary edits can wait up to ten minutes behind a running plan. If a connection
 reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits normally take effect on Apply. Save writes the config file, and EOS can also save
 automatically. Use a disposable EOS instance for development and import providers for test data.
 
+Open **Models** to inspect local training, available history and accuracy against the
+baseline. Each settings link opens the relevant provider or heating section. The native
+server decides which models can be retrained or reset. Both actions require confirmation.
+Reset discards learned parameters and keeps observations. Training may continue in the
+background. The page refreshes every 30 seconds while visible, or every five seconds
+during training. Older servers without `/v1/models` can still serve the other pages.
+
 ## Develop and verify
 
 Run these commands from `web/` with Bun 1.4.5 or compatible.

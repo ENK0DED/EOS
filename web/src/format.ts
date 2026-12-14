@@ -50,6 +50,13 @@ export function formats(locale: string, timeZone: string, minor = false) {
     date: dateTime({ weekday: "long", day: "numeric", month: "long" }),
     time: dateTime(clock),
     stamp: dateTime({ ...clock, day: "numeric", month: "short", timeZoneName: "shortOffset" }),
+    fullStamp: dateTime({
+      ...clock,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZoneName: "shortOffset",
+    }),
     day: dateTime({ year: "numeric", month: "numeric", day: "numeric" }),
   };
 }
@@ -71,6 +78,7 @@ export function useFormat() {
     date: (ms: number) => f.value.date(ms),
     time: (ms: number) => f.value.time(ms),
     stamp: (ms: number) => f.value.stamp(ms),
+    fullStamp: (ms: number) => f.value.fullStamp(ms),
     day: (ms: number) => f.value.day(ms),
   };
 }

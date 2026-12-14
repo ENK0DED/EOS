@@ -11,6 +11,7 @@ import {
   ChartSplineIcon,
   DashboardSquare02Icon,
   ElectricPlugsIcon,
+  BrainCircuitIcon,
   Settings01Icon,
   ServerStack01Icon,
   LoaderCircleIcon,
@@ -57,6 +58,7 @@ const navigation = {
   overview: DashboardSquare02Icon,
   forecast: ChartSplineIcon,
   devices: ElectricPlugsIcon,
+  models: BrainCircuitIcon,
   settings: Settings01Icon,
   system: ServerStack01Icon,
 };

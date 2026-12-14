@@ -12,7 +12,7 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(page.locator(".plans")).toContainText("dishwasher");
   await expect(page.locator(".totals")).toContainText("€");
   await expect(page.locator(".reading")).toHaveCount(5);
-  await expect(page.locator(".main-nav a > svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
+  await expect(page.locator(".main-nav a > svg[aria-hidden=true]:not(:empty)")).toHaveCount(6);
   await expect(page.locator(".reading svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
   await page.getByRole("link", { name: "Forecast", exact: true }).click();
   await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
@@ -125,6 +125,7 @@ for (const [width, language] of [
       "devices/bat1",
       "devices/ev1",
       "devices/dishwasher",
+      "models",
       "settings",
       "settings/setup",
       "settings/location",
@@ -143,7 +144,8 @@ for (const [width, language] of [
       await page.goto(base + "#/" + path);
       await expect(page.locator("main")).toHaveAttribute("data-page", "/" + path);
       await expect(page.locator("main h1").first()).toBeAttached();
-      await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings)\.\w+/, {
+      if (path === "models") await expect(page.locator("main h2")).toHaveCount(4);
+      await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
         useInnerText: true,
       });
       await fits(page);

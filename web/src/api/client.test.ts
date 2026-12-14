@@ -59,6 +59,52 @@ function failure<A>(effect: Effect.Effect<A, ApiError>): Promise<ApiError> {
 }
 
 describe("requests", () => {
+  it("uses the native model action contract under the ingress prefix", async () => {
+    const snapshot = {
+      models: [
+        {
+          id: "adaptive-pv",
+          state: "learning",
+          reason: null,
+          fallback: "Uncorrected forecast",
+          last_trained_at: null,
+          progress: { completed: 0, total: 14, unit: "days" },
+          coverage: [],
+          metrics: [{ label: "MAE", value: 0, baseline: null, unit: "W" }],
+          actions: ["retrain", "reset"],
+        },
+      ],
+    };
+    const { api, sent } = fake(
+      Response.json(snapshot),
+      Response.json(snapshot),
+      Response.json(snapshot),
+    );
+    expect(await Effect.runPromise(api.models())).toEqual(snapshot);
+    expect(await Effect.runPromise(api.modelAction("adaptive-pv", "retrain"))).toEqual(snapshot);
+    expect(await Effect.runPromise(api.modelAction("adaptive-pv", "reset"))).toEqual(snapshot);
+    expect(
+      sent.map(({ url, method, body, headers }) => [url, method, body, headers["Content-Type"]]),
+    ).toEqual([
+      [BASE + "v1/models", "GET", undefined, undefined],
+      [BASE + "v1/models/adaptive-pv/retrain", "POST", "{}", "application/json"],
+      [BASE + "v1/models/adaptive-pv/reset", "POST", '{"confirm":true}', "application/json"],
+    ]);
+  });
+
+  it("rejects unexpected model responses and propagates model conflicts", async () => {
+    const { api } = fake(
+      Response.json({ models: [{ id: "thermal", actions: ["delete"] }] }),
+      Response.json({ detail: "No retained model" }, { status: 409 }),
+    );
+    expect((await failure(api.models()))._tag).toBe("DecodeError");
+    expect(await failure(api.modelAction("thermal", "reset"))).toMatchObject({
+      _tag: "ProblemError",
+      status: 409,
+      message: "No retained model",
+    });
+  });
+
   it("sends relative URLs under the base, with JSON headers", async () => {
     const { api, sent } = fake("health");
     const health = await Effect.runPromise(api.health());
@@ -105,6 +151,8 @@ describe("requests", () => {
       api.deleteAbsence("../config"),
       api.deleteAbsence("a/b"),
       api.update("x/../y"),
+      api.modelAction("../config" as never, "reset"),
+      api.modelAction("presence", "clear" as never),
       api.revertConfig(" "),
       api.setMeasurement("load0_mr", "2026-09-16T08:00:00Z", Number.NaN),
       api.setMeasurement("load0_mr", "now-ish", 1),

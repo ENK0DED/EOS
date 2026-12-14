@@ -1,0 +1,146 @@
+/** Model management copy. Native server diagnostics stay intact. */
+const en = {
+  name: {
+    "adaptive-pv": "Adaptive PV",
+    "residual-load": "Residual-load prices",
+    presence: "Presence",
+    thermal: "Thermal",
+  },
+  state: {
+    ready: "Ready",
+    learning: "Learning",
+    training: "Training",
+    disabled: "Disabled",
+    unavailable: "Unavailable",
+    error: "Error",
+  },
+  loading: "Loading models…",
+  unsupported: "This server does not offer model management.",
+  empty: "The server reported no models.",
+  trained: "Last successful training",
+  progress: "History required for training",
+  savedFits: "Saved monthly models",
+  count: "{completed} of {total} {unit}",
+  history: "Available history",
+  noEvidence: "Training history and accuracy are unavailable.",
+  accuracy: "Accuracy",
+  mae: "MAE is the mean absolute error. Lower is better.",
+  pvBaseline: "The baseline is the uncorrected PV forecast.",
+  model: "Model",
+  baseline: "Baseline",
+  fallback: "Active fallback",
+  settings: "Open {section} settings",
+  retrain: {
+    label: "Retrain",
+    title: "Retrain {name}?",
+    hint: "Fit this model again using the measurements available on this server. This can take a few minutes.",
+    pending: "Retraining…",
+    started: "Training started. Status updates automatically.",
+    done: "Training run finished.",
+  },
+  reset: {
+    label: "Reset",
+    title: "Reset {name}?",
+    hint: "This permanently removes what this model has learned. Measurements are kept and can be used to train it again.",
+    month:
+      "This permanently removes the fitted price models for the selected forecast month. Market and weather history are kept.",
+    pending: "Resetting…",
+    done: "Model reset. Measurements were kept.",
+  },
+};
+
+const de: typeof en = {
+  name: {
+    "adaptive-pv": "Adaptive PV-Prognose",
+    "residual-load": "Strompreise nach Residuallast",
+    presence: "Anwesenheit",
+    thermal: "Gebäudethermik",
+  },
+  state: {
+    ready: "Bereit",
+    learning: "Lernt",
+    training: "Im Training",
+    disabled: "Deaktiviert",
+    unavailable: "Nicht verfügbar",
+    error: "Fehler",
+  },
+  loading: "Modelle werden geladen…",
+  unsupported: "Dieser Server bietet keine Modellverwaltung an.",
+  empty: "Der Server hat keine Modelle gemeldet.",
+  trained: "Letztes erfolgreiches Training",
+  progress: "Benötigte Trainingsdaten",
+  savedFits: "Gespeicherte Monatsmodelle",
+  count: "{completed} von {total} {unit}",
+  history: "Verfügbare Historie",
+  noEvidence: "Trainingsverlauf und Genauigkeit sind nicht verfügbar.",
+  accuracy: "Genauigkeit",
+  mae: "MAE ist der mittlere absolute Fehler. Je kleiner, desto besser.",
+  pvBaseline: "Die Referenz ist die unkorrigierte PV-Prognose.",
+  model: "Modell",
+  baseline: "Referenz",
+  fallback: "Aktiver Ersatz",
+  settings: "Einstellungen für {section} öffnen",
+  retrain: {
+    label: "Neu trainieren",
+    title: "„{name}“ neu trainieren?",
+    hint: "Das Modell wird mit den vorhandenen Messdaten auf diesem Server neu trainiert. Das kann einige Minuten dauern.",
+    pending: "Training läuft…",
+    started: "Training gestartet. Der Status wird automatisch aktualisiert.",
+    done: "Trainingslauf abgeschlossen.",
+  },
+  reset: {
+    label: "Zurücksetzen",
+    title: "„{name}“ zurücksetzen?",
+    hint: "Das Modell verliert dauerhaft, was es bisher gelernt hat. Die Messdaten bleiben für ein neues Training erhalten.",
+    month:
+      "Die trainierten Preismodelle für den ausgewählten Prognosemonat werden dauerhaft gelöscht. Bisherige Markt- und Wetterdaten bleiben erhalten.",
+    pending: "Wird zurückgesetzt…",
+    done: "Modell zurückgesetzt. Die Messdaten bleiben erhalten.",
+  },
+};
+
+export const modelsMessages = { en, de };
+
+// The native endpoint sends English labels. Leave new labels and technical units intact.
+const labelsDe = new Map([
+  ["Archived readings", "Archivierte Messwerte"],
+  ["Eligible training history", "Nutzbare Trainingsdaten"],
+  ["Completed comparisons", "Abgeschlossene Vergleiche"],
+  ["Market history", "Marktdaten"],
+  ["Reconstructed issues", "Rekonstruierte Prognosen"],
+  ["Historical residual-load MAE", "Historischer MAE der Residuallast"],
+  ["Configured areas", "Konfigurierte Bereiche"],
+  ["Least supported area", "Bereich mit den wenigsten Daten"],
+  ["Enabled zones", "Aktive Zonen"],
+  ["With configured parameters", "Mit festgelegten Parametern"],
+  ["Weather forecast", "Wetterprognose"],
+  ["Calibrated weather forecast", "Kalibrierte Wetterprognose"],
+  ["Previous month's price model", "Preismodell des Vormonats"],
+  ["ETS price forecast", "ETS-Preisprognose"],
+]);
+
+/** Translate known coverage labels and preserve the server's horizon and sample count. */
+export function modelLabel(text: string, locale: string) {
+  if (locale !== "de") return text;
+  return (
+    labelsDe.get(text) ??
+    text.replace(/^Plant MAE · (\d+) min \((\d+) pairs\)$/, "Anlagen-MAE · $1 min ($2 Paare)")
+  );
+}
+
+const unitsDe = new Map([
+  ["days", ["Tag", "Tage"]],
+  ["hours", ["Stunde", "Stunden"]],
+  ["samples", ["Messwert", "Messwerte"]],
+  ["pairs", ["Paar", "Paare"]],
+  ["zones", ["Zone", "Zonen"]],
+]);
+
+/** Counts use the singular for one observation. The German progress phrase uses the dative. */
+export function modelUnit(unit: string, count: number, locale: string, progress = false) {
+  const forms = unitsDe.get(unit);
+  if (locale !== "de") return forms && count === 1 ? unit.slice(0, -1) : unit;
+  if (!forms) return unit.replace(/^fits for (\d{4}-\d{2})$/, "Modellen für $1");
+  if (count === 1) return forms[0];
+  return progress && !forms[1].endsWith("n") ? forms[1] + "n" : forms[1];
+}

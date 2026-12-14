@@ -64,6 +64,38 @@ export const Health = open({
 export type Health = typeof Health.Type;
 
 // ---------------------------------------------------------------------------------------------
+// Local learning models (native server)
+
+export const ModelId = Schema.Literals(["adaptive-pv", "residual-load", "presence", "thermal"]);
+export const ModelAction = Schema.Literals(["retrain", "reset"]);
+export type ModelAction = typeof ModelAction.Type;
+const measurement = { label: Schema.String, value: Schema.Finite, unit: Schema.String };
+
+/** Snapshot of one model. Only advertised actions are available for this model. */
+export const Model = Schema.Struct({
+  id: ModelId,
+  state: Schema.Literals(["disabled", "unavailable", "learning", "training", "ready", "error"]),
+  reason: Schema.NullOr(Schema.String),
+  fallback: Schema.NullOr(Schema.String),
+  last_trained_at: Schema.NullOr(DateTimeString),
+  progress: Schema.NullOr(
+    Schema.Struct({
+      completed: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+      total: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+      unit: Schema.String,
+    }),
+  ),
+  coverage: Schema.Array(Schema.Struct(measurement)),
+  metrics: Schema.Array(Schema.Struct({ ...measurement, baseline: Schema.NullOr(Schema.Finite) })),
+  actions: Schema.Array(ModelAction),
+});
+export type Model = typeof Model.Type;
+
+/** GET /v1/models and the refreshed snapshot after a model action. */
+export const Models = Schema.Struct({ models: Schema.Array(Model) });
+export type Models = typeof Models.Type;
+
+// ---------------------------------------------------------------------------------------------
 // Configuration
 
 /** Battery or electric vehicle (`BatteriesCommonSettings-Output`). */

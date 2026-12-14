@@ -18,6 +18,8 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
   const port = String(20000 + (process.pid % 20000));
   const config = JSON.parse(readFileSync("../tests_wattwerk/server_config.json", "utf8"));
   config.ems.startup_delay = 3600;
+  config.measurement = { channels: { motion: { quantity: "presence", unit: "1" } } };
+  config.presence = { provider: "PresenceHistory", zones: { hall: { measurement_key: "motion" } } };
   writeFileSync(join(home, "EOS.config.json"), JSON.stringify(config));
   const server = spawn(resolve(binary!), ["--host", "127.0.0.1", "--port", port], {
     cwd: home,
@@ -68,6 +70,22 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".totals")).toContainText("€");
     await expect(page.locator(".plans")).toContainText("dishwasher");
+    await page.getByRole("link", { name: "Models", exact: true }).click();
+    await expect(page.locator("main h2")).toHaveText([
+      "Adaptive PV",
+      "Residual-load prices",
+      "Presence",
+      "Thermal",
+    ]);
+    await page.reload();
+    const presence = page.getByRole("region", { name: "Presence" });
+    await expect(presence).toContainText("Available history");
+    await expect(presence.getByRole("button", { name: "Reset" })).toHaveCount(0);
+    await presence.getByRole("button", { name: "Retrain" }).click();
+    const retrained = page.waitForResponse(base + "v1/models/presence/retrain");
+    await page.getByRole("dialog").getByRole("button", { name: "Retrain" }).click();
+    expect((await retrained).status()).toBe(200);
+    await expect(presence.getByRole("status")).toContainText("Training run finished");
     expect(errors).toEqual([]);
   } finally {
     await page.unrouteAll({ behavior: "wait" });

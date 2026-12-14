@@ -22,6 +22,7 @@ void Effect.runPromise(
         },
         { path: "/devices", name: "devices", component: devices },
         { path: "/devices/:id", name: "device", component: devices },
+        { path: "/models", name: "models", component: () => import("./models/Models.vue") },
         {
           path: "/settings/:section?",
           name: "settings",

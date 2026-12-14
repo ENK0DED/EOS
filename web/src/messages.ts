@@ -1,5 +1,6 @@
 /** Combine the dashboard, devices and settings messages for each supported language. */
 import { devicesMessages } from "@/devices/messages";
+import { modelsMessages } from "@/models/messages";
 import { settingsMessages } from "@/settings/messages";
 
 const copy: Record<string, [string, string]> = {
@@ -11,6 +12,7 @@ const copy: Record<string, [string, string]> = {
   overview: ["Overview", "Übersicht"],
   forecast: ["Forecast", "Prognose"],
   devices: ["Devices", "Geräte"],
+  models: ["Models", "Modelle"],
   settings: ["Settings", "Einstellungen"],
   system: ["System", "System"],
   title: ["Home overview", "Mein Zuhause"],
@@ -171,6 +173,7 @@ function messages(lang: "en" | "de") {
       Object.entries(copy).map(([key, pair]) => [key, pair[lang === "en" ? 0 : 1]]),
     ),
     devices: devicesMessages[lang],
+    models: modelsMessages[lang],
     settings: settingsMessages[lang],
   };
 }

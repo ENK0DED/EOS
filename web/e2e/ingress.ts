@@ -2,6 +2,57 @@
 import { expect, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
+import type { Model, Models } from "../src/api";
+
+// Model management is native-only, so the Python recordings have no model snapshots.
+const disabled: Model = {
+  id: "thermal",
+  state: "disabled",
+  reason: "No heating zones configured.",
+  fallback: null,
+  last_trained_at: null,
+  progress: null,
+  coverage: [],
+  metrics: [],
+  actions: [],
+};
+export const models: Models = {
+  models: [
+    {
+      ...disabled,
+      id: "adaptive-pv",
+      state: "ready",
+      reason: null,
+      last_trained_at: "2026-09-16T08:12:34Z",
+      coverage: [
+        { label: "Archived readings", value: 8064, unit: "samples" },
+        { label: "Eligible training history", value: 84, unit: "days" },
+      ],
+      metrics: [
+        { label: "Plant MAE · 30 min (25 pairs)", value: 102.5, baseline: 124.3, unit: "W" },
+        { label: "Plant MAE · 60 min (4 pairs)", value: 0, baseline: null, unit: "W" },
+      ],
+      actions: ["retrain", "reset"],
+    },
+    {
+      ...disabled,
+      id: "residual-load",
+      state: "learning",
+      reason: "More price history needed.",
+      fallback: "ETS price forecast",
+      progress: { completed: 12, total: 30, unit: "fits for 2026-09" },
+      coverage: [{ label: "Market history", value: 288, unit: "hours" }],
+    },
+    {
+      ...disabled,
+      id: "presence",
+      state: "unavailable",
+      reason: "No occupancy measurements.",
+      coverage: [{ label: "Samples", value: 0, unit: "" }],
+    },
+    disabled,
+  ],
+};
 
 export const base = "https://ha.test/api/hassio_ingress/eos-test/";
 const folder = "src/domain/fixtures/configured/";
@@ -40,6 +91,7 @@ export async function ingress(page: Page) {
     const method = request.method();
     calls.push(method + " " + name + url.search);
     if (state.offline) return route.abort("connectionfailed");
+    if (name === "models" && method === "GET") return route.fulfill({ json: models });
     const reply = (a: (typeof answers)[keyof typeof answers]) =>
       route.fulfill({
         status: a.status,

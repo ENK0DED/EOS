@@ -30,6 +30,10 @@ import {
   Health,
   Keys,
   Logs,
+  type Model,
+  ModelAction,
+  ModelId,
+  Models,
   Ohmrakel42Solution,
   Plan,
   RestartReport,
@@ -431,6 +435,10 @@ export interface AbsenceInput {
 export interface EosApiShape {
   /** `GET /v1/health`. */
   readonly health: () => Effect.Effect<Health, ApiError>;
+  /** `GET /v1/models`. */
+  readonly models: () => Effect.Effect<Models, ApiError>;
+  /** `POST /v1/models/{id}/{action}`. Call only after explicit user confirmation. */
+  readonly modelAction: (id: Model["id"], action: ModelAction) => Effect.Effect<Models, ApiError>;
   /** `GET /v1/config`, secrets masked. */
   readonly config: () => Effect.Effect<Config, ApiError>;
   /** `GET /v1/config/{path}`: one value, raw. */
@@ -557,6 +565,17 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
 
   return {
     health: () => get("v1/health", Health),
+    models: () => get("v1/models", Models),
+    modelAction: (id, action) => {
+      if (!Schema.is(ModelId)(id)) return Effect.fail(refuse("id", "Unknown model"));
+      if (!Schema.is(ModelAction)(action)) return Effect.fail(refuse("action", "Unknown action"));
+      return send(transport, {
+        method: "POST",
+        path: `v1/models/${id}/${action}`,
+        body: action === "reset" ? { confirm: true } : {},
+        schema: Models,
+      });
+    },
     config: () => get("v1/config", Config),
     configValue: (path) =>
       configPath(path).pipe(Effect.flatMap((encoded) => get(`v1/config/${encoded}`, AnyJson))),
