@@ -11271,8 +11271,8 @@ and exposes paired errors and daily energy. The `pvadapt` cases include late
 readings, an outage, a hybrid plant and the Berlin spring clock change.
 
 The caller supplies ordered validated settings dumps, recent measurements, monthly
-Linke turbidity and an optional cached reply. The provider integration still needs
-to bind the cache and returned update time. Route updates and imports for one
+Linke turbidity and an optional cached reply. The live provider binds the cache
+and returned update time. Route updates and imports for one
 archive to one owning worker. Separate archives can run independently. The store
 uses `eos-database` SQLite directly in memory or in a dedicated file. It omits
 Python's backend mirroring, legacy import, work files and thread scheduling.
@@ -11289,7 +11289,31 @@ be unique and fit pvlib's nanosecond range. Gaps never expand the grid. Elevatio
 is bounded to −500 through 10000 m. There are at most 64 planes and 32 weather
 models. Snapshots are limited to 256 KiB and metadata to 4 MiB per entry.
 Short archive reads have a 64 MiB payload budget. Long histories stream in pages
-of 128 with a 200000-row limit.
+of 128 with no cumulative row limit. The fit keeps one winner per target and
+lead group. Validation accumulates daily totals as each target closes.
+See `large_archive_keeps_every_hourly_issue` and
+`response_winners_cross_pages_and_keep_only_one_vote_per_target_and_lead`.
+
+Automatic daily fits expire long targets outside both the learning and
+validation windows. The validation window accounts for local midnight and
+clock changes. Inactive configurations keep up to 32 days within the raw
+retention setting. A manual refit never prunes. Increasing a window cannot
+recover previously expired snapshots.
+
+The private SQLite archive adds a summary table on first open and backfills
+from available paired forecasts. **Before upgrading, keep a copy of the
+stopped application's adaptive archive if you might downgrade.** Older
+versions reject the new schema. This does not change the main record store.
+The model view shows allocated database pages, including unused space but
+excluding journal files. Deleting rows need not reduce file size.
+
+The server retains up to 730 UTC calendar days of whole-plant errors by
+configuration and lead time. A pair needs an issued raw and adaptive forecast
+for the same target, a measured outcome, and actual or raw power above 50 W.
+Curtailment counts. Each pair has equal weight. Late observations replace
+the provisional error. An unavailable comparison has no percentage.
+See `paired_accuracy_survives_upgrade_prune_reset_and_restart` and
+`late_reference_replaces_provisional_error_without_counting_twice`.
 
 ## The HTTP layer (`eos-http`)
 
@@ -12257,7 +12281,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
 | 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed hours can shift forecasts and solar radiation. Extra labels are allowed, invalid readings are rejected and a partial response cannot overwrite a good forecast. Unusable coverage triggers fallback or explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
-| 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
+| 8.6 Adaptive PV | Uses Python's archive and cache formats. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models and 250,000 readings per sync. Long snapshots stream in pages. | A fresh installation learns from new observations. Forecast errors can outlive training snapshots. Remote Akkudoktor offsets are reproducible by site and hour. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
 | 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone and 366 days forward. | Live sensors stream into time buckets. A missing, stale or provisional occupancy signal is distinguished from a heating device left out of a plan. The shared comfort limit remains. |
 | 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and the PDF during a run. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | Retrieval needs less work, but the run pays the rendering cost even if nobody requests the report. A rendering failure could block publication. No such failure was observed. |

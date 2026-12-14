@@ -80,7 +80,7 @@ fn pv_history(row: &mut Model, data: &Json) {
         row.count(label, archive[key].clone(), "records");
     }
     row.count("Archived readings", data["samples"].clone(), "samples");
-    let usable = data.get("usable_days").unwrap_or(&data["days"]);
+    let usable = &data["usable_days"];
     row.count("Eligible training history", usable.clone(), "days");
     if let (Some(days), Some(minimum)) = (usable.as_f64(), data["minimum"].as_f64()) {
         row.progress(days, minimum, "days");

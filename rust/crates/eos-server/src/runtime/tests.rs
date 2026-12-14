@@ -484,6 +484,16 @@ async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
     assert_eq!(before["price_forecast"]["keep_history"], true);
     let rows = &before["models"];
     assert_eq!(rows[0]["state"], "learning", "{before}");
+    assert_eq!(rows[0]["accuracy_history"], serde_json::json!([]));
+    let allocated = rows[0]["coverage"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["label"] == "Archive allocation")
+        .unwrap();
+    assert_eq!(allocated["unit"], "MiB");
+    assert!(allocated["value"].as_f64().unwrap() > 0.);
+    assert!(rows[1].get("accuracy_history").is_none());
     assert_eq!(rows[1]["state"], "unavailable");
     assert_eq!(rows[2]["actions"], serde_json::json!(["retrain"]));
     assert_eq!(rows[2]["progress"], Json::Null);
