@@ -853,6 +853,9 @@ mod settings_tests {
             ],
         );
         let file = world.root.join("measurement.json");
+        fs::write(&file, "{").unwrap();
+        assert!(app.data.stores().load().is_err());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "{");
         fs::write(
             &file,
             r#"{"records":[{"date_time":"2026-03-29T01:00:00Z"}]}"#,

@@ -1135,6 +1135,20 @@ impl ConfigEos {
             let backup_id = suffix_of(&file_name).get(1..).unwrap_or("").to_owned();
             let data = match self.files.read_json(&file).and_then(|v| {
                 if verify {
+                    let Value::Dict(settings) = &v else {
+                        return Err(value_error("Invalid backup"));
+                    };
+                    if let Some(general) = settings.get_str("general") {
+                        let Value::Dict(fields) = general else {
+                            return Err(value_error("Invalid backup metadata"));
+                        };
+                        if fields
+                            .get_str("version")
+                            .is_some_and(|version| version.as_str_like().is_none())
+                        {
+                            return Err(value_error("Invalid backup version"));
+                        }
+                    }
                     self.scoped(|| migrate_config_data(&self.classes, &v, &self.inputs.version))?;
                 }
                 Ok(v)

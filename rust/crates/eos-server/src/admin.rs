@@ -41,7 +41,16 @@ impl Stores<'_> {
     /// Propagates a load failure without calling the subsequent stores.
     pub fn load(&mut self) -> Result<()> {
         cache_load(self.cache).map_err(DataError::from_core)?;
-        self.measurement.load(self.fs, self.folder)?;
+        let loaded = self.measurement.load(self.fs, self.folder)?;
+        if !loaded
+            && !self.measurement.sequence.db_enabled()
+            && let Some(folder) = self.folder
+            && self.fs.exists(&folder.join("measurement.json"))?
+        {
+            return Err(DataError::runtime(
+                "Cannot load measurement.json. Preserve or repair the snapshot before starting Wattwerk.",
+            ));
+        }
         self.prediction.load()?;
         Ok(())
     }

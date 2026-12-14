@@ -122,7 +122,18 @@ fn broken_backup_does_not_hide_restorable_settings() {
     let path = world.root.join("EOS.config.json");
     std::fs::copy(&path, world.root.join("EOS.config.123")).unwrap();
     std::fs::write(world.root.join("EOS.config.456"), "{").unwrap();
+    for (i, body) in ["null", r#"{"general":3}"#, r#"{"general":{"version":[]}}"#]
+        .iter()
+        .enumerate()
+    {
+        std::fs::write(world.root.join(format!("EOS.config.90{i}")), body).unwrap();
+    }
     let list = config.verified_backups().unwrap();
+    for key in ["900", "901", "902"] {
+        assert!(
+            matches!(list.get_str(key),Some(Value::Dict(item)) if matches!(item.get_str("invalid"), Some(Value::Bool(true))))
+        );
+    }
     assert!(list.get_str("123").is_some());
     assert!(
         matches!(list.get_str("456"), Some(Value::Dict(item)) if matches!(item.get_str("invalid"), Some(Value::Bool(true))))
