@@ -507,12 +507,13 @@ impl ResidualLoadEngine {
     pub fn model_status(&mut self) -> Json {
         self.poll();
         let month = self.model_month();
-        self.cache.load_month(&mut self.stage, month);
-        let saved = self
-            .cache
-            .folder
-            .join(format!("stage_a_{}.rl", month.year_month()))
-            .is_file();
+        // An in-memory fit is still usable after a failed save. Only offer
+        // reset for a persisted fit that passes the same check as reset_model.
+        let saved = if self.stage.has_month(month) {
+            self.cache.load_month(&mut StageA::default(), month)
+        } else {
+            self.cache.load_month(&mut self.stage, month)
+        };
         let fitted = self
             .stage
             .models

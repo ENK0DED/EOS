@@ -855,6 +855,15 @@ fn models_refit_and_reset_are_local_and_scoped_to_the_current_month() {
         assert_eq!(trained["fitted"], 16, "{trained}");
         assert_eq!(trained["last_fit"], iso_utc(issue_time(today)));
         assert_eq!(trained["can_reset"], true);
+        let path = cache
+            .folder
+            .join(format!("stage_a_{}.rl", trained["month"].as_str().unwrap()));
+        let bytes = fs::read(&path).unwrap();
+        fs::write(&path, b"incomplete fit").unwrap();
+        assert_eq!(engine.model_status()["can_reset"], false);
+        assert!(engine.reset_model().is_err());
+        assert_eq!(engine.model_status()["fitted"], 16);
+        fs::write(path, bytes).unwrap();
         engine.reset_model().unwrap();
         assert_eq!(engine.model_status()["fitted"], 0);
         assert!(engine.stage.models.is_empty());
