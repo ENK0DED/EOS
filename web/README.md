@@ -4,7 +4,7 @@ Wattwerk displays the home's energy flow, forecast, optimizer results and device
 Use **Settings → Set-up** to select providers. **Plan now** submits runtime overrides to
 EOS. A run can take several minutes. Only one write operation runs at a time in this tab.
 Ordinary edits can wait up to ten minutes behind a running plan. If a connection drops,
-reload and check the value before retrying. Edits in Settings take effect on Apply. Save writes the config file, and EOS can also save
+reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits normally take effect on Apply. Save writes the config file, and EOS can also save
 automatically. Use a disposable EOS instance for development and import providers for test data.
 
 ## Develop and verify
@@ -67,7 +67,7 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
   and aliases to their first current tender currency. The plan setting
   `eosdash.plan.price_minor_unit` selects minor units for prices where available.
   Unknown territories show a currency warning.
-- `src/settings/schema.json` is generated from the repository's `openapi.json` and Python
+- `src/settings/schema.json` is generated from `rust/crates/eos-http/data/openapi.json` and Python
   provider definitions. After changing them, run `bun src/settings/schemagen.ts` then
   `bun --bun oxfmt --write src/settings/schema.json`. The schema test checks for drift.
 

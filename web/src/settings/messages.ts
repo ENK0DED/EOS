@@ -75,8 +75,8 @@ const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
     "Jede Einstellung der Konfiguration, erzeugt aus ihrem Schema.",
   ],
   backups: [
-    "Changes take effect at once. Save them so they survive a restart.",
-    "Änderungen gelten sofort. Speichere sie, damit sie einen Neustart überstehen.",
+    "Save changes before restarting. Database selection and storage paths take effect on restart.",
+    "Speichere Änderungen vor dem Neustart. Datenbankauswahl und Speicherpfade gelten ab dem Neustart.",
   ],
 };
 
@@ -262,12 +262,12 @@ const settings: Copy = {
   refused: ["Not applied: {path}: {message}", "Nicht übernommen: {path}: {message}"],
   fixFirst: ["Correct {n} values first.", "Korrigiere zuerst {n} Werte."],
   autosave: [
-    "Changes are in effect and saved automatically every {n} s.",
-    "Änderungen gelten und werden alle {n} s automatisch gespeichert.",
+    "Changes are saved automatically every {n} s.",
+    "Änderungen werden alle {n} s automatisch gespeichert.",
   ],
   notSaved: [
-    "Changes are in effect but not saved. A restart would discard them.",
-    "Änderungen gelten, sind aber nicht gespeichert. Ein Neustart verwirft sie.",
+    "Changes are unsaved. A restart would discard them.",
+    "Änderungen sind nicht gespeichert. Ein Neustart verwirft sie.",
   ],
   applyFirst: [
     "Apply or discard the {n} open changes first.",
@@ -396,8 +396,8 @@ const settings: Copy = {
   file: {
     title: ["Configuration file", "Konfigurationsdatei"],
     hint: [
-      "Applied changes are in effect at once. Saving writes them to the file, so they survive a restart.",
-      "Übernommene Änderungen gelten sofort. Speichern schreibt sie in die Datei, damit sie einen Neustart überstehen.",
+      "Save to keep changes. Restart to apply database and storage location changes. History stays in the original folder.",
+      "Speichere die Änderungen. Datenbank und Speicherort ändern sich erst nach einem Neustart. Der Verlauf bleibt im bisherigen Ordner.",
     ],
     path: ["File", "Datei"],
   },

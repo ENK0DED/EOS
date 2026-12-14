@@ -8,7 +8,9 @@ type Raw = Record<string, unknown>;
 
 /** The compact schema of the configuration and the settings each provider reads. */
 export function generate(root: string): CompactSchema {
-  const openapi = JSON.parse(readFileSync(`${root}openapi.json`, "utf8")) as {
+  const openapi = JSON.parse(
+    readFileSync(`${root}rust/crates/eos-http/data/openapi.json`, "utf8"),
+  ) as {
     components: { schemas: Record<string, Raw> };
   };
   const schemas = openapi.components.schemas;

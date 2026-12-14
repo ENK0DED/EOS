@@ -17,8 +17,14 @@ import {
 import { generate, repositoryRoot } from "./schemagen";
 
 describe("schema.json", () => {
-  it("is generated from the checked-in openapi.json and provider sources", () => {
+  it("is generated from the native openapi.json and provider sources", () => {
     expect(generate(repositoryRoot)).toEqual(schema);
+  });
+
+  it("offers only SQLite and disabled storage", () => {
+    const node = nodeAt(["database", "provider"])!;
+    expect(node.enum).toEqual(["SQLite", "NoDB"]);
+    expect(check(node, "LMDB")).toEqual({ code: "choice" });
   });
 
   it("knows every section and value of a recorded configuration answer", () => {

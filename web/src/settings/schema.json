@@ -156,9 +156,10 @@
         "provider": {
           "nullable": true,
           "type": "string",
+          "enum": ["SQLite", "NoDB"],
           "title": "Provider",
-          "description": "Database provider id of provider to be used.",
-          "example": "LMDB"
+          "description": "Select SQLite to persist records or NoDB to disable the database. Save and restart to apply this change. Existing history stays in its original folder.",
+          "example": "SQLite"
         },
         "compression_level": {
           "type": "integer",
@@ -174,7 +175,7 @@
           "type": "integer",
           "min": 0,
           "title": "Initial Load Window H",
-          "description": "Specifies the default duration of the initial load window when loading records from the database, in hours. If set to None, the full available range is loaded. The window is centered around the current time by default, unless a different center time is specified. Different database namespaces may define their own default windows.",
+          "description": "Hours of recent history to preload, measured back from the latest stored timestamp. Null uses 48 hours. Zero skips preloading. Older records remain available on demand.",
           "example": "48"
         },
         "keep_duration_h": {
@@ -220,7 +221,7 @@
       },
       "required": ["providers"],
       "title": "DatabaseCommonSettings",
-      "description": "Configuration model for database settings.\n\nAttributes:\n    provider: Optional provider identifier (e.g. \"LMDB\").\n    max_records_in_memory: Maximum records kept in memory before auto-save.\n    auto_save: Whether to auto-save when threshold exceeded.\n    batch_size: Batch size for batch operations."
+      "description": "SQLite storage for measurements and forecasts."
     },
     "EnergyManagementCommonSettings-Output": {
       "type": "object",
