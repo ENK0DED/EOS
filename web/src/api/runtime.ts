@@ -23,6 +23,9 @@ export const Runtime = Schema.Struct({
   dashboard: flag,
   probe_bound: flag,
   solar: flag,
+  settings_unreadable: flag,
+  storage_imported: flag,
+  network_unsupported: flag,
   database_failed: flag,
   utc_fallback: flag,
   storage: Schema.Struct({

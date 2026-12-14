@@ -42,6 +42,30 @@ function remedy(reason: string) {
         )
       }}
     </p>
+    <p v-if="info.settings_unreadable">
+      {{
+        label(
+          "Settings could not be read. Check the original file before saving.",
+          "Einstellungen nicht lesbar. Vor dem Speichern die Originaldatei prüfen.",
+        )
+      }}
+    </p>
+    <p v-if="info.storage_imported">
+      {{
+        label(
+          "The EOS storage setting was mapped to SQLite. Existing LMDB history was left in place.",
+          "EOS-Speicher auf SQLite umgestellt. Der bisherige LMDB-Verlauf bleibt am alten Ort.",
+        )
+      }}
+    </p>
+    <p v-if="info.network_unsupported">
+      {{
+        label(
+          "Online feeds require direct access. Check proxy, custom CA and automatic credential settings.",
+          "Online-Anbieter brauchen direkten Zugriff. Proxy, eigene Zertifikate und automatische Anmeldung prüfen.",
+        )
+      }}
+    </p>
     <p v-if="info.database_failed">
       {{
         label(

@@ -292,6 +292,19 @@ impl Application {
         let monitor = connections.notifications.1.clone();
         monitor.set("started_at", serde_json::json!(started));
         monitor.set(
+            "settings_unreadable",
+            serde_json::json!(config.load_error().is_some()),
+        );
+        monitor.set(
+            "storage_imported",
+            serde_json::json!(warning.0.load(std::sync::atomic::Ordering::Relaxed)),
+        );
+        let unsupported = !offline && connections.transport.check_environment().is_err();
+        monitor.set("network_unsupported", serde_json::json!(unsupported));
+        if unsupported {
+            log.event(Level::Warning,"Online providers require direct access. Check proxy, custom CA and automatic credential settings.");
+        }
+        monitor.set(
             "database_failed",
             serde_json::json!(
                 !data.measurement.sequence.db_enabled()
@@ -621,6 +634,17 @@ impl Service for Application {
                 self.monitor.set("running", serde_json::json!(row.1));
             }
             let reply = self.dispatch(row, request, &mut changes);
+            if row.0 != "GET" && self.pins.is_none() {
+                // Only the compiled operation name. Never include request fields, identifiers or URLs.
+                self.log.event(
+                    if reply.is_err() {
+                        Level::Warning
+                    } else {
+                        Level::Info
+                    },
+                    row.2,
+                );
+            }
             if row.2 == "fastapi_admin_database_save_post" {
                 self.monitor.saved(reply.is_ok());
             }

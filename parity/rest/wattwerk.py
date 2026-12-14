@@ -216,6 +216,9 @@ def _runtime(document: dict[str, Any]) -> None:
     status["properties"].update(
         dict.fromkeys(
             (
+                "settings_unreadable",
+                "storage_imported",
+                "network_unsupported",
                 "database_failed",
                 "solar",
                 "utc_fallback",
