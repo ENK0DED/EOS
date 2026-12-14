@@ -115,7 +115,7 @@ describe("devices page", () => {
     expect(html).toContain("Run");
     expect(html).toContain("Energy per run");
     expect(html).toContain("1.5 kWh");
-    expect(html).toContain("dishwasher.cycles_completed");
+    expect(html).not.toContain("dishwasher.cycles_completed");
   });
 
   it("shows a heat source with its room plan and the absences", async () => {

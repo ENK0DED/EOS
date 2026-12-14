@@ -411,11 +411,7 @@ export function readingKeys(config: unknown, kind: DeviceKind, id: string): Read
     add(keys.discharge, "dischargePower", "w");
     add(settings.measurement_key_temperature_degc, "temperature", "degc");
   } else if (kind === "appliance") {
-    const configured = stringOf(settings.cycles_completed_measurement_key);
-    const fallback = strings(settings.measurement_keys).find((key) =>
-      key.endsWith(".cycles_completed"),
-    );
-    add(configured ?? fallback, "cycles", "count");
+    add(settings.cycles_completed_measurement_key, "cycles", "count");
   } else if (kind === "heat") {
     add(settings.electric_power_measurement_key, "electricPower", "w");
     add(settings.thermal_power_measurement_key, "heatPower", "w");

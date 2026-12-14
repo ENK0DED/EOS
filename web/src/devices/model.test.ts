@@ -73,7 +73,7 @@ const config = {
         effective_num_cycles: 1,
         schedule_mode: "ONCE",
         time_windows: null,
-        cycles_completed_measurement_key: null,
+        cycles_completed_measurement_key: "dishwasher.cycles_completed",
         measurement_keys: ["dishwasher.cycles_completed", "dishwasher.run_started_at"],
       },
     },
@@ -209,6 +209,13 @@ describe("configured devices", () => {
 });
 
 describe("readings", () => {
+  it("never infers permission to write an appliance cycle count", () => {
+    const appliance = config.devices.home_appliances.dishwasher;
+    const devices = {
+      home_appliances: { dishwasher: { ...appliance, cycles_completed_measurement_key: null } },
+    };
+    expect(readingKeys({ ...config, devices }, "appliance", "dishwasher")).toEqual([]);
+  });
   it("offers the configured keys with their units", () => {
     expect(
       readingKeys(config, "battery", "bat1").map((item) => [item.key, item.unit, item.scale]),
