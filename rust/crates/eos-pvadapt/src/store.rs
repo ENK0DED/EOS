@@ -986,7 +986,7 @@ impl Store {
                 } else if table == "forecasts" && days > 0 {
                     // A late observation rebuilds a whole UTC day's summary.
                     // Keep the entire boundary day until it can be removed intact.
-                    oldest.saturating_sub(oldest.rem_euclid(86400000))
+                    crate::time::floor_div(oldest, 86400000).saturating_mul(86400000)
                 } else {
                     oldest
                 };
