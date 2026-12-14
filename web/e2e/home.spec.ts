@@ -735,3 +735,42 @@ test("disabled and import-only weather keep their primary selection when staging
   await expect(page.getByRole("button", { name: "Add BrightSky" })).toHaveCount(0);
   app.check();
 });
+
+test("a lost planning response is recovered after reload without another POST", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const app = await ingress(page);
+  let id = "";
+  let completed = false;
+  app.state.run = async (route) => {
+    id = route.request().headers()["idempotency-key"] ?? "";
+    await route.abort("connectionreset");
+  };
+  await page.route("**/v1/operations/*", async (route) => {
+    expect(route.request().url()).toBe(base + "v1/operations/" + id);
+    await route.fulfill({
+      json: {
+        id,
+        operation: "fastapi_energy_management_run_post",
+        state: completed ? "completed" : "running",
+        accepted_at: "2026-09-16T08:20:30Z",
+        finished_at: completed ? "2026-09-16T08:20:34Z" : null,
+      },
+    });
+  });
+  await page.goto(base);
+  await page.getByRole("button", { name: "Plan now" }).click();
+  const firstLookup = page.waitForResponse("**/v1/operations/*");
+  await page.getByRole("button", { name: "Start planning" }).click();
+  await firstLookup;
+  expect(id).toMatch(/^[a-f0-9]{32}$/);
+  await page.reload();
+  const receipt = page.locator('[role="status"] code');
+  await expect(receipt).toHaveText(id);
+  completed = true;
+  await page.clock.fastForward(5000);
+  await expect(receipt).toHaveCount(0);
+  expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
+  app.check();
+});

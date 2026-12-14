@@ -1,11 +1,31 @@
 import { Effect, Schema } from "effect";
 import { it, expect, vi, afterEach } from "vitest";
 import { api, Config, Health, Plan, Solution, Ohmrakel42Solution } from "@/api";
-import { NetworkError } from "@/api/errors";
+import { HttpError, NetworkError } from "@/api/errors";
 import { answers } from "@/api/fixtures/recorded.json";
 import { createHome } from "./state";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const runtime = (revision: number) =>
+  Effect.succeed({
+    started_at: "2026-03-26T00:00:00Z",
+    revision,
+    draining: false,
+    queued: 0,
+    storage: {
+      active: "SQLite",
+      requested: "SQLite",
+      pending: 0,
+      folder_changed: false,
+      restart_required: false,
+    },
+    operations: [],
+    jobs: [],
+  });
 
 function setup() {
   const plan = Schema.decodeUnknownSync(Plan)(JSON.parse(answers.plan.body));
@@ -44,22 +64,6 @@ it("joins by report IDs when the server serializes the plan and solution millise
 });
 it("retries a mixed first snapshot once and keeps status polling separate", async () => {
   const { home } = setup();
-  const runtime = (revision: number) =>
-    Effect.succeed({
-      started_at: "2026-03-26T00:00:00Z",
-      revision,
-      draining: false,
-      queued: 0,
-      storage: {
-        active: "SQLite",
-        requested: "SQLite",
-        pending: 0,
-        folder_changed: false,
-        restart_required: false,
-      },
-      operations: [],
-      jobs: [],
-    });
   const status = vi
     .spyOn(api, "runtime")
     .mockReturnValueOnce(runtime(1))
@@ -139,23 +143,7 @@ it("checks a disconnected forecast receipt without submitting the work twice", a
   expect(key).toMatch(/^[a-f0-9]{32}$/);
   await home.updateForecast();
   expect(send).toHaveBeenCalledTimes(1);
-  vi.spyOn(api, "runtime").mockReturnValue(
-    Effect.succeed({
-      started_at: "2026-03-26T00:00:00Z",
-      revision: 1,
-      draining: false,
-      queued: 0,
-      storage: {
-        active: "SQLite",
-        requested: "SQLite",
-        pending: 0,
-        folder_changed: false,
-        restart_required: false,
-      },
-      operations: [],
-      jobs: [],
-    }),
-  );
+  vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
   read.mockReturnValue(
     Effect.succeed({
       id: key,
@@ -169,5 +157,106 @@ it("checks a disconnected forecast receipt without submitting the work twice", a
   expect(read).toHaveBeenCalledWith(key);
   expect(home.pendingRun.value).toBeNull();
   expect(send).toHaveBeenCalledTimes(1);
+  home.dispose();
+});
+
+function rejected(status: number) {
+  return Effect.fail(
+    new HttpError({ status, message: "Rejected", method: "POST", url: "forecast", body: "" }),
+  );
+}
+
+it("releases a rejected write but keeps a conflict until the user checks it", async () => {
+  const { home } = setup();
+  vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
+  vi.spyOn(api, "operation").mockReturnValue(rejected(404));
+  const send = vi
+    .spyOn(api, "update")
+    .mockReturnValueOnce(rejected(422))
+    .mockReturnValueOnce(rejected(409))
+    .mockReturnValue(Effect.void);
+  await home.updateForecast();
+  expect(home.pendingRun.value).toBeNull();
+  await home.updateForecast();
+  await home.checkRuntime();
+  expect(home.pendingRun.value).toBeTruthy();
+  expect(await home.run({})).toBe(false);
+  home.forgetRun();
+  expect(await home.updateForecast()).toBe(true);
+  expect(home.pendingRun.value).toBeNull();
+  expect(send).toHaveBeenCalledTimes(3);
+  home.dispose();
+});
+
+it("recovers a failed plan after a reload without sending another plan", async () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => storage.get(key),
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  const { home } = setup();
+  vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
+  const lookup = vi.spyOn(api, "operation").mockReturnValue(rejected(404));
+  const send = vi.spyOn(api, "run").mockReturnValue(rejected(503));
+  expect(await home.run({})).toBe(false);
+  const id = home.pendingRun.value!;
+  home.dispose();
+
+  const reloaded = createHome((key) => key);
+  expect(reloaded.pendingRun.value).toBe(id);
+  expect(await reloaded.run({})).toBe(false);
+  lookup.mockReturnValue(
+    Effect.succeed({
+      id,
+      operation: "run",
+      state: "failed",
+      accepted_at: null,
+      finished_at: null,
+    }),
+  );
+  await reloaded.checkRuntime();
+  expect(reloaded.error.value).toBe("ui.runFailed");
+  expect(reloaded.pendingRun.value).toBeNull();
+  expect(storage.size).toBe(0);
+  expect(send).toHaveBeenCalledTimes(1);
+  reloaded.dispose();
+});
+
+it("ignores an old receipt after acknowledgement and a new submission", async () => {
+  const { home } = setup();
+  vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
+  const entered = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<void>();
+  const lookup = vi.spyOn(api, "operation").mockReturnValue(rejected(404));
+  vi.spyOn(api, "update").mockReturnValue(rejected(503));
+  await home.updateForecast();
+  await home.checkRuntime();
+  const id = home.pendingRun.value!;
+  lookup.mockReturnValueOnce(
+    Effect.promise(() => {
+      entered.resolve();
+      return finish.promise;
+    }).pipe(
+      Effect.as({
+        id,
+        operation: "forecast",
+        state: "completed" as const,
+        accepted_at: null,
+        finished_at: null,
+      }),
+    ),
+  );
+  const late = home.checkRuntime();
+  await entered.promise;
+  home.forgetRun();
+  await home.updateForecast();
+  const current = home.pendingRun.value;
+  expect(current).toBeTruthy();
+  expect(current).not.toBe(id);
+  finish.resolve();
+  await late;
+  expect(home.pendingRun.value).toBe(current);
+  expect(api.update).toHaveBeenCalledTimes(2);
   home.dispose();
 });

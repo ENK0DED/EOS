@@ -17,6 +17,7 @@ import {
   type Series,
   type Status,
 } from "@/api";
+import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys, requests } from "@/domain";
 
@@ -39,13 +40,7 @@ export function provideHome() {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh(false);
   };
   useIntervalFn(poll, 30000);
-  useIntervalFn(() => {
-    if (
-      visibility.value === "visible" &&
-      (home.busy.value || home.pendingRun.value || home.runtime.value?.running)
-    )
-      void home.checkRuntime();
-  }, 5000);
+  home.pollOperations(() => visibility.value === "visible");
   const shown = () => {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh();
   };
@@ -79,42 +74,6 @@ export function createHome(t: (key: string) => string) {
   const loadError = shallowRef<string | null>(null);
   const incomplete = shallowRef(false);
   const lastCharts = shallowRef<number | null>(null);
-  const runtime = shallowRef<Runtime | null>(null);
-  const storageKey = "wattwerk-pending-run:" + globalThis.location?.pathname;
-  const pendingRun = shallowRef<string | null>(null);
-  try {
-    pendingRun.value = globalThis.sessionStorage?.getItem(storageKey) ?? null;
-  } catch {
-    /* Storage can be disabled. */
-  }
-  function remember(id: string | null) {
-    pendingRun.value = id;
-    try {
-      if (id) globalThis.sessionStorage?.setItem(storageKey, id);
-      else globalThis.sessionStorage?.removeItem(storageKey);
-    } catch {
-      /* Keep the in-memory receipt. */
-    }
-  }
-  async function checkRuntime() {
-    try {
-      runtime.value = await read(api.runtime());
-      const key = pendingRun.value;
-      if (key && !busy.value) {
-        const receipt = await read(api.operation(key));
-        if (
-          pendingRun.value === key &&
-          (receipt.state === "completed" || receipt.state === "failed")
-        ) {
-          remember(null);
-          error.value = receipt.state === "failed" ? t("ui.runFailed") : null;
-          await refresh();
-        }
-      }
-    } catch {
-      /* An uncertain write must not be automatically repeated. */
-    }
-  }
   const timezone = computed(() => config.value?.general?.timezone || "UTC");
   const model = computed(() =>
     deriveHome({
@@ -189,35 +148,23 @@ export function createHome(t: (key: string) => string) {
       busy.value = null;
     }
   }
-  async function tracked<A>(
-    action: "run" | "forecast",
-    work: (id: string) => Effect.Effect<A, ApiError>,
-  ) {
-    if (busy.value || pendingRun.value) return;
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    const key = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
-    remember(key);
-    const next = await execute(
-      work(key).pipe(
-        Effect.tapError((e) =>
-          Effect.sync(() => {
-            if (e.status >= 400 && e.status < 500 && e.status !== 409) remember(null);
-          }),
-        ),
-      ),
-      action,
-    );
-    if (next !== undefined) remember(null);
-    else if (pendingRun.value) void checkRuntime();
-    return next;
-  }
+  const operations = createOperations({
+    busy,
+    signal: lifetime.signal,
+    read,
+    execute,
+    async settled(state) {
+      error.value = state === "failed" ? t("ui.runFailed") : null;
+      await refresh();
+    },
+  });
   async function updateForecast(provider?: string) {
-    return tracked("forecast", (operationId) =>
+    return operations.submit("forecast", (operationId) =>
       api.update(provider, { forceUpdate: true, operationId }).pipe(Effect.as(true)),
     );
   }
   async function run(body: Record<string, unknown>) {
-    const next = await tracked("run", (key) => api.run(body, key));
+    const next = await operations.submit("run", (key) => api.run(body, key));
     if (!next) return false;
     plan.value = next;
     solution.value = null;
@@ -358,7 +305,7 @@ export function createHome(t: (key: string) => string) {
         lastFull = 0;
         return;
       }
-      runtime.value = after;
+      operations.runtime.value = after;
       applied = after;
       if (details) {
         const { cfg, sol, heat, detail, status, meters, forecasts, actions } = details;
@@ -423,11 +370,12 @@ export function createHome(t: (key: string) => string) {
     loadError,
     incomplete,
     lastCharts,
-    runtime,
-    pendingRun,
+    runtime: operations.runtime,
+    pendingRun: operations.pending,
     updateForecast,
-    checkRuntime,
-    forgetRun: () => remember(null),
+    checkRuntime: operations.recover,
+    forgetRun: operations.acknowledge,
+    pollOperations: operations.pollWhile,
     refresh,
     execute,
     read,
