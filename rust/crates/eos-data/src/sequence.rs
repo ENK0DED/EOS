@@ -9,7 +9,7 @@
 //! The configuration the reference reads is [`SequenceSettings`]; the clock and the local
 //! zone are those of the `eos-time` context. Without a [`RecordStore`] the sequence is the
 //! reference with its database closed (memory only). A store supplies missing windows
-//! on demand. An explicit load reads the whole namespace.
+//! on demand. Startup warms a bounded window. Explicit queries cover their full range.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -134,6 +134,30 @@ fn freq_us(freq: &str) -> Result<i64> {
         .ok_or_else(|| DataError::not_supported(format!("frequency {freq}")))
 }
 
+/// Maximum number of clean rows kept per database sequence.
+pub const CACHE_ROWS: usize = 4096;
+/// Budget for the serialized and expanded values in each sequence's clean window.
+pub const CACHE_BYTES: usize = 8 << 20;
+const DEFAULT_INITIAL_HOURS: i64 = 48;
+
+// Writes and memory stores lack the decoder's cost. Charge the dumped values
+// recursively, including configured data, lists, and measurement quality.
+fn value_bytes(value: &Value) -> usize {
+    size_of::<Value>()
+        + match value {
+            Value::Str(s) => s.len(),
+            Value::Bytes(b) => b.len(),
+            Value::Dict(d) => d.iter().map(|(k, v)| value_bytes(k) + value_bytes(v)).sum(),
+            Value::List(items) | Value::Tuple(items) => items.iter().map(value_bytes).sum(),
+            _ => 0,
+        }
+}
+
+fn charge(remaining: &mut usize, bytes: usize) -> Result<()> {
+    *remaining = remaining.checked_sub(bytes).ok_or_else(range_too_large)?;
+    Ok(())
+}
+
 /// A sequence of records of one record class.
 pub struct DataSequence {
     class: RecordClass,
@@ -146,8 +170,8 @@ pub struct DataSequence {
     store: Option<Box<dyn RecordStore>>,
     // Most recent complete database window, including confirmed empty space.
     loaded: Option<(Bound, Bound)>,
-    // A measurement restart deferred history that could not fit in one range.
-    deferred_history: bool,
+    // Conservative until the window is evicted. Dirty rows are always pinned.
+    clean_bytes: usize,
     // Out-of-order writes append to an indexed tail. Merge it before ordered reads.
     pending: BTreeMap<DbTimestamp, usize>,
     metadata: Vec<(String, String)>,
@@ -201,7 +225,7 @@ impl DataSequence {
             new: BTreeSet::new(),
             store: None,
             loaded: None,
-            deferred_history: false,
+            clean_bytes: 0,
             pending: BTreeMap::new(),
             metadata: Vec::new(),
             settings: SequenceSettings::default(),
@@ -212,90 +236,12 @@ impl DataSequence {
     /// The sequence over a store (`db_enabled`); the records load at the first access.
     #[must_use]
     pub fn with_store(mut self, store: Box<dyn RecordStore>) -> Self {
-        self.attach_store(Some(store));
-        self
-    }
-
-    fn attach_store(&mut self, store: Option<Box<dyn RecordStore>>) {
-        if let Some(config) = store.as_ref().and_then(|s| s.config()) {
+        if let Some(config) = store.config() {
             self.settings.keep_duration_h = config.keep_duration_h;
             self.settings.autosave_interval_sec = config.autosave_interval_sec;
         }
-        self.metadata.clear();
-        self.loaded = None;
-        self.store = store;
-    }
-
-    /// Save to the previous backend and switch stores without discarding in-memory data.
-    /// The next save copies the retained records into the new backend. If
-    /// startup deferred an oversized history, stream its uncached rows first.
-    ///
-    /// # Errors
-    /// If saving fails, the current store stays attached.
-    pub fn replace_store(&mut self, store: Option<Box<dyn RecordStore>>) -> Result<()> {
-        self.prepare_store(store)?();
-        Ok(())
-    }
-
-    /// Flush the current store and prepare a replacement without detaching it.
-    /// Call the returned function only when all namespaces are ready. Dropping
-    /// it keeps the original binding, including any deferred history.
-    ///
-    /// # Errors
-    /// A failed flush, deferred copy or target lookup leaves the source attached.
-    pub fn prepare_store(
-        &mut self,
-        mut store: Option<Box<dyn RecordStore>>,
-    ) -> Result<impl FnOnce() + '_> {
-        self.db_save_records()?;
-        let mut new = BTreeSet::new();
-        if let Some(target) = store.as_mut() {
-            if self.deferred_history {
-                self.transfer_history(target.as_mut())?;
-            }
-            let empty = target.count_records(&self.namespace, Bound::Start, Bound::End)? == 0;
-            for &ts in &self.timestamps {
-                if empty
-                    || target.count_records(
-                        &self.namespace,
-                        Bound::At(ts),
-                        Bound::At(ts.after()),
-                    )? == 0
-                {
-                    new.insert(ts);
-                }
-            }
-        }
-        Ok(move || {
-            self.deferred_history &= store.is_some();
-            self.attach_store(store);
-            self.deleted.clear();
-            self.new = new;
-            self.dirty.extend(self.timestamps.iter().copied());
-        })
-    }
-
-    fn transfer_history(&mut self, target: &mut dyn RecordStore) -> Result<()> {
-        let batch = batch_size(target.config().as_ref());
-        let mut rows = Vec::new();
-        let mut bytes = 0usize;
-        self.visit_stored(Bound::Start, Bound::End, |seq, ts, dump, cost| {
-            if seq.position(ts).is_some() {
-                return Ok(());
-            }
-            seq.validate_stored(ts, &dump)?;
-            bytes = bytes.saturating_add(cost);
-            rows.push((ts, dump));
-            if rows.len() == batch || bytes >= 16 << 20 {
-                target.save_records(&seq.namespace, std::mem::take(&mut rows))?;
-                bytes = 0;
-            }
-            Ok(())
-        })?;
-        if !rows.is_empty() {
-            target.save_records(&self.namespace, rows)?;
-        }
-        Ok(())
+        self.store = Some(store);
+        self
     }
 
     /// `db_enabled`.
@@ -346,42 +292,56 @@ impl DataSequence {
         self.records.is_empty()
     }
 
-    /// The records in memory, in order (`sequence.records`).
+    /// All logical records in order, as a borrowed slice. For larger database
+    /// histories use [`Self::visit_records`] or [`Self::collect_records`].
     ///
     /// # Errors
-    ///
-    /// An error of the store at the first access.
+    /// Store errors, or a full history that cannot fit in the clean cache.
     pub fn records(&mut self) -> Result<&[DataRecord]> {
-        self.ensure_loaded()?;
+        self.order_records();
+        if self.db_enabled() && self.loaded != Some((Bound::Start, Bound::End)) {
+            let mut rows = self.records.len() - self.dirty.len();
+            let mut remaining = CACHE_BYTES.saturating_sub(self.clean_bytes);
+            self.scan(Bound::Start, Bound::End, false, |_, _, cost| {
+                if cost != 0 {
+                    rows += 1;
+                    if rows > CACHE_ROWS {
+                        return Err(range_too_large());
+                    }
+                    charge(&mut remaining, cost)?;
+                }
+                Ok(true)
+            })?;
+            if self.loaded != Some((Bound::Start, Bound::End)) {
+                return Err(range_too_large());
+            }
+            self.order_records();
+        }
         Ok(&self.records)
     }
 
+    /// Materialize an owned, complete snapshot without pinning it in the cache.
+    ///
+    /// # Errors
+    /// Store errors or a result above the materialization budget.
+    pub fn collect_records(&mut self) -> Result<Vec<DataRecord>> {
+        let mut records = Vec::new();
+        let class = self.class.clone();
+        let mut remaining = MAX_RANGE_BYTES;
+        self.scan(Bound::Start, Bound::End, false, |_, row, cost| {
+            let cost = if cost == 0 {
+                value_bytes(&class.dump(row)?)
+            } else {
+                cost
+            };
+            charge(&mut remaining, cost)?;
+            records.push(row.clone());
+            Ok(true)
+        })?;
+        Ok(records)
+    }
+
     // ---------------------------------------------------------------- store
-
-    fn ensure_loaded(&mut self) -> Result<()> {
-        self.ensure_range(Bound::Start, Bound::End)
-    }
-
-    fn ensure_window(
-        &mut self,
-        start: Option<DbTimestamp>,
-        end: Option<DbTimestamp>,
-    ) -> Result<()> {
-        if start.is_none() && end.is_none() && self.fetch_initial(None)? {
-            self.order_records();
-            return Ok(());
-        }
-        self.ensure_range(
-            start.map_or(Bound::Start, Bound::At),
-            end.map_or(Bound::End, Bound::At),
-        )
-    }
-
-    fn ensure_range(&mut self, start: Bound, end: Bound) -> Result<()> {
-        self.fetch(start, end)?;
-        self.order_records();
-        Ok(())
-    }
 
     fn validate_stored(&self, ts: DbTimestamp, dump: &Value) -> Result<DataRecord> {
         let record = self.class.validate(dump)?;
@@ -393,105 +353,171 @@ impl DataSequence {
         Ok(record)
     }
 
-    // Let the visitor update the index without borrowing the store twice.
-    // Restore the handle before propagating any error from a page or visitor.
-    fn visit_stored(
+    fn evict_clean(&mut self) {
+        self.loaded = None;
+        self.clean_bytes = 0;
+        self.order_records();
+        let mut timestamps = self.timestamps.iter();
+        self.records
+            .retain(|_| timestamps.next().is_some_and(|ts| self.dirty.contains(ts)));
+        self.timestamps.retain(|ts| self.dirty.contains(ts));
+        self.records.shrink_to(CACHE_ROWS);
+        self.timestamps.shrink_to(CACHE_ROWS);
+    }
+
+    /// Visit every visible record in `[start, end)` in UTC order, including
+    /// pending edits. A visitor may see a prefix before a later page fails.
+    ///
+    /// # Errors
+    /// The first store, validation or visitor error. Failed reads do not
+    /// publish partially loaded windows.
+    pub fn visit_records(
         &mut self,
         start: Bound,
         end: Bound,
-        mut visit: impl FnMut(&mut Self, DbTimestamp, Value, usize) -> Result<()>,
+        mut visit: impl FnMut(&DataRecord) -> Result<()>,
     ) -> Result<()> {
+        self.scan(start, end, false, |_, record, _| {
+            visit(record)?;
+            Ok(true)
+        })
+    }
+
+    // Merge the ordered resident index with a paginated scan. A resident
+    // edit wins ties, including changes to just one channel of a stored row.
+    // Stage at most one clean window and publish only on success.
+    pub(crate) fn scan(
+        &mut self,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+        mut visit: impl FnMut(DbTimestamp, &DataRecord, usize) -> Result<bool>,
+    ) -> Result<()> {
+        if start >= end {
+            return Ok(());
+        }
+        self.order_records();
+        let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
+        let hi = self.timestamps.partition_point(|ts| Bound::At(*ts) < end);
+        let mut range = lo..hi;
+        let mut memory = std::iter::from_fn(|| {
+            if reverse {
+                range.next_back()
+            } else {
+                range.next()
+            }
+        })
+        .peekable();
+        if self.store.is_none() || self.loaded.is_some_and(|(a, b)| a <= start && end <= b) {
+            for i in memory {
+                if !visit(self.timestamps[i], &self.records[i], 0)? {
+                    break;
+                }
+            }
+            return Ok(());
+        }
         let Some(mut store) = self.store.take() else {
             return Ok(());
         };
-        let namespace = self.namespace.clone();
-        let result = store.visit_range(&namespace, start, end, &mut |ts, dump, cost| {
-            visit(self, ts, dump, cost)
-        });
+        let mut staged = Vec::new();
+        let mut bytes = 0usize;
+        let mut complete = true;
+        let mut more = true;
+        let result = store.scan(
+            &self.namespace,
+            start,
+            end,
+            reverse,
+            &mut |ts, dump, cost| {
+                while let Some(&i) = memory.peek() {
+                    let t = self.timestamps[i];
+                    if (reverse && t < ts) || (!reverse && t > ts) {
+                        break;
+                    }
+                    memory.next();
+                    more = visit(t, &self.records[i], 0)?;
+                    if !more || t == ts {
+                        return Ok(more);
+                    }
+                }
+                if self.deleted.contains(&ts) {
+                    return Ok(true);
+                }
+                let record = self.validate_stored(ts, &dump)?;
+                let cost = if cost == 0 { value_bytes(&dump) } else { cost };
+                more = visit(ts, &record, cost)?;
+                if staged.len() >= CACHE_ROWS || bytes.saturating_add(cost) > CACHE_BYTES {
+                    if !more {
+                        return Ok(false);
+                    }
+                    staged.clear();
+                    bytes = 0;
+                    complete = false;
+                }
+                if cost <= CACHE_BYTES {
+                    staged.push((ts, record));
+                    bytes += cost;
+                }
+                Ok(more)
+            },
+        );
         self.store = Some(store);
-        result
-    }
-
-    fn fetch(&mut self, start: Bound, end: Bound) -> Result<()> {
-        if self.store.is_none()
-            || start >= end
-            || self.loaded.is_some_and(|(lo, hi)| lo <= start && end <= hi)
+        result?;
+        if more {
+            for i in memory {
+                if !visit(self.timestamps[i], &self.records[i], 0)? {
+                    break;
+                }
+            }
+        }
+        if self.clean_bytes.saturating_add(bytes) > CACHE_BYTES
+            || self.records.len() - self.dirty.len() + staged.len() > CACHE_ROWS
         {
-            return Ok(());
+            self.evict_clean();
+            complete = false;
         }
-        // Only append while scanning. A late I/O or validation error can then
-        // roll back the entire request without staging another history in RAM.
-        let before = self.records.len();
-        let mut remaining = MAX_RANGE_BYTES;
-        let result = self.visit_stored(start, end, |seq, ts, dump, cost| {
-            remaining = remaining.checked_sub(cost).ok_or_else(range_too_large)?;
-            if seq.deleted.contains(&ts) || seq.position(ts).is_some() {
-                return Ok(());
-            }
-            let record = seq.validate_stored(ts, &dump)?;
-            seq.append(ts, record);
-            Ok(())
-        });
-        if let Err(error) = result {
-            self.records.truncate(before);
-            for ts in self.timestamps.drain(before..) {
-                self.pending.remove(&ts);
-            }
-            return Err(error);
+        self.clean_bytes += bytes;
+        for (ts, record) in staged {
+            self.append(ts, record);
         }
-        self.loaded = Some(match self.loaded {
-            Some((lo, hi)) if lo <= end && start <= hi => (lo.min(start), hi.max(end)),
-            _ => (start, end),
-        });
-        if self.loaded == Some((Bound::Start, Bound::End)) {
-            self.deferred_history = false;
+        if more && complete {
+            self.loaded = Some(match self.loaded {
+                Some((lo, hi)) if lo <= end && start <= hi => (lo.min(start), hi.max(end)),
+                _ => (start, end),
+            });
         }
         Ok(())
-    }
-
-    /// Keep a measurement database available after a full read exceeded the
-    /// range budget. Never label the partial cache as a complete history.
-    pub(crate) fn defer_history(&mut self) -> Result<()> {
-        if let Some(ts) = self.stored_edge(Bound::Start, Bound::End, true)? {
-            self.fetch_point(ts)?;
-        }
-        self.deferred_history = true;
-        Ok(())
-    }
-
-    fn fetch_initial(&mut self, center: Option<DbTimestamp>) -> Result<bool> {
-        if self.loaded.is_some() {
-            return Ok(false);
-        }
-        let Some(hours) = self
-            .store
-            .as_ref()
-            .and_then(|s| s.config())
-            .and_then(|c| c.initial_load_window_h)
-        else {
-            return Ok(false);
-        };
-        let target = match center {
-            Some(ts) => ts,
-            None => DbTimestamp::from_datetime(&now()?)?,
-        };
-        let half = hours
-            .checked_mul(1800)
-            .ok_or_else(|| DataError::value("Initial load window is too large"))?;
-        let lo = DbTimestamp(target.0.saturating_sub(half));
-        let hi = DbTimestamp(target.0.saturating_add(half));
-        lo.to_datetime()?;
-        hi.to_datetime()?;
-        self.fetch(Bound::At(lo), Bound::At(hi))?;
-        if lo == hi {
-            self.loaded = Some((Bound::At(lo), Bound::At(hi)));
-        }
-        Ok(true)
     }
 
     fn fetch_point(&mut self, ts: DbTimestamp) -> Result<()> {
-        if self.position(ts).is_none() && !self.deleted.contains(&ts) {
-            self.fetch(Bound::At(ts), Bound::At(ts.after()))?;
+        if self.position(ts).is_some() || self.deleted.contains(&ts) || self.store.is_none() {
+            return Ok(());
+        }
+        let end = Bound::At(ts.after());
+        if self
+            .loaded
+            .is_some_and(|(lo, hi)| lo <= Bound::At(ts) && end <= hi)
+        {
+            return Ok(());
+        }
+        let mut found = None;
+        if let Some(store) = self.store.as_mut() {
+            store.visit_range(&self.namespace, Bound::At(ts), end, &mut |_, dump, cost| {
+                let cost = if cost == 0 { value_bytes(&dump) } else { cost };
+                found = Some((dump, cost));
+                Ok(())
+            })?;
+        }
+        if let Some((dump, cost)) = found {
+            let record = self.validate_stored(ts, &dump)?;
+            // A single oversized borrowed record may occupy the cache alone.
+            if self.clean_bytes.saturating_add(cost) > CACHE_BYTES
+                || self.records.len() - self.dirty.len() >= CACHE_ROWS
+            {
+                self.evict_clean();
+            }
+            self.append(ts, record);
+            self.clean_bytes += cost;
         }
         Ok(())
     }
@@ -592,28 +618,6 @@ impl DataSequence {
         })
     }
 
-    /// Half-open database window for measurement queries.
-    pub(crate) fn records_between(
-        &mut self,
-        start: DbTimestamp,
-        end: DbTimestamp,
-    ) -> Result<&[DataRecord]> {
-        self.ensure_range(Bound::At(start), Bound::At(end))?;
-        Ok(&self.records[self.range_positions(Some(start), Some(end))])
-    }
-
-    fn range_positions(
-        &self,
-        start: Option<DbTimestamp>,
-        end: Option<DbTimestamp>,
-    ) -> std::ops::Range<usize> {
-        let lo = start.map_or(0, |s| self.timestamps.partition_point(|t| *t < s));
-        let hi = end.map_or(self.timestamps.len(), |e| {
-            self.timestamps.partition_point(|t| *t < e)
-        });
-        lo..hi.max(lo)
-    }
-
     /// `db_get_record(target, time_window=..., record_filter=...)`: the position of the
     /// record at or nearest to `target`.
     fn find(
@@ -622,89 +626,51 @@ impl DataSequence {
         window: &TimeWindow,
         filter: &dyn Fn(&RecordClass, &DataRecord) -> bool,
     ) -> Result<Option<usize>> {
-        let (search_start, search_end, half) = match window {
-            TimeWindow::Exact => {
-                self.fetch_point(target)?;
-                return Ok(self
-                    .position(target)
-                    .filter(|p| filter(&self.class, &self.records[*p])));
-            }
-            TimeWindow::Unbound => {
-                self.fetch_initial(Some(target))?;
-                self.fetch_point(target)?;
-                // Unbounded callers have no record filter, so only two neighbours
-                // can be candidates, even when the initial window was empty.
-                if self.position(target).is_none() {
-                    let before = self.db_previous_timestamp(target)?;
-                    let after = self.db_next_timestamp(target)?;
-                    for ts in [before, after].into_iter().flatten() {
-                        self.fetch_point(ts)?;
-                    }
-                }
-                self.order_records();
-                (Bound::Start, Bound::End, None)
-            }
-            TimeWindow::Width(width) => {
-                let width = normalize_duration(width)?;
-                let (s, e) = search_window(target, &width)?;
-                self.ensure_range(Bound::At(s), Bound::At(e.after()))?;
-                (
-                    Bound::At(s),
-                    Bound::At(e),
-                    Some(width.total_seconds() / 2.0),
-                )
-            }
+        let width = match window {
+            TimeWindow::Width(width) => Some(normalize_duration(width)?),
+            _ => None,
         };
-        let accepted = |pos: usize| {
-            self.records
-                .get(pos)
-                .is_some_and(|r| filter(&self.class, r))
-        };
-        let exact = self.position(target);
-        if let Some(p) = exact.filter(|p| accepted(*p)) {
-            return Ok(Some(p));
-        }
-        let in_window = |i: isize| -> bool {
-            usize::try_from(i)
-                .ok()
-                .and_then(|i| self.timestamps.get(i))
-                .is_some_and(|ts| search_start <= Bound::At(*ts) && search_end >= Bound::At(*ts))
-        };
-        let mut after =
-            isize::try_from(self.timestamps.partition_point(|t| *t < target)).unwrap_or(isize::MAX);
-        let mut before = after - 1;
-        while in_window(after) && !accepted(usize::try_from(after).unwrap_or(0)) {
-            after += 1;
-        }
-        while in_window(before) && !accepted(usize::try_from(before).unwrap_or(0)) {
-            before -= 1;
-        }
-        let target_us = target.instant();
-        let mut best: Option<(usize, f64)> = None;
-        for i in [after, before] {
-            if !in_window(i) {
-                continue;
-            }
-            let pos = usize::try_from(i).unwrap_or(0);
-            let Some(record) = self.records.get(pos) else {
-                continue;
-            };
-            let dt = self.require_date_time(record)?;
-            #[allow(clippy::cast_precision_loss)]
-            let distance = ((instant_us(&dt)? - target_us) as f64 / 1e6).abs();
-            if best.is_none_or(|(_, d)| distance < d) {
-                best = Some((pos, distance));
-            }
-        }
-        let Some((pos, distance)) = best else {
-            return Ok(None);
-        };
-        if let Some(half) = half
-            && distance > half
+        let bounds = width
+            .as_ref()
+            .map(|w| search_window(target, w))
+            .transpose()?;
+        self.fetch_point(target)?;
+        if let Some(pos) = self.position(target)
+            && filter(&self.class, &self.records[pos])
         {
+            return Ok(Some(pos));
+        }
+        if matches!(window, TimeWindow::Exact) {
             return Ok(None);
         }
-        Ok(Some(pos))
+        let class = self.class.clone();
+        let mut best: Option<(DbTimestamp, f64)> = None;
+        let mut consider = |ts: DbTimestamp, row: &DataRecord, _: usize| {
+            if filter(&class, row)
+                && let Some(dt) = row.date_time()
+            {
+                let distance = ((instant_us(dt)? - target.instant()) as f64 / 1e6).abs();
+                // A tie goes to the later second.
+                if best.is_none_or(|(t, d)| distance < d || (distance == d && ts > t)) {
+                    best = Some((ts, distance));
+                }
+                return Ok(false);
+            }
+            Ok(true)
+        };
+        let (start, end) = bounds.map_or((Bound::Start, Bound::End), |(s, e)| {
+            (Bound::At(s), Bound::At(e.after()))
+        });
+        self.scan(Bound::At(target.after()), end, false, &mut consider)?;
+        self.scan(start, Bound::At(target), true, &mut consider)?;
+        let Some((ts, distance)) = best else {
+            return Ok(None);
+        };
+        if width.is_some_and(|w| distance > w.total_seconds() / 2.0) {
+            return Ok(None);
+        }
+        self.fetch_point(ts)?;
+        Ok(self.position(ts))
     }
 
     fn insert_new(&mut self, record: DataRecord, mark_dirty: bool) -> Result<()> {
@@ -745,13 +711,11 @@ impl DataSequence {
         self.order_records();
         let mut min = self.timestamps.first().copied();
         let mut max = self.timestamps.last().copied();
-        if let Some(store) = self.store.as_mut() {
-            if let Some(ts) = store.edge(&self.namespace, Bound::Start, Bound::End, false)? {
-                min = Some(min.map_or(ts, |m| m.min(ts)));
-            }
-            if let Some(ts) = store.edge(&self.namespace, Bound::Start, Bound::End, true)? {
-                max = Some(max.map_or(ts, |m| m.max(ts)));
-            }
+        if let Some(ts) = self.stored_edge(Bound::Start, Bound::End, false)? {
+            min = Some(min.map_or(ts, |m| m.min(ts)));
+        }
+        if let Some(ts) = self.stored_edge(Bound::Start, Bound::End, true)? {
+            max = Some(max.map_or(ts, |m| m.max(ts)));
         }
         Ok((min, max))
     }
@@ -1063,12 +1027,35 @@ impl DataSequence {
         dt.map(DbTimestamp::from_datetime).transpose()
     }
 
-    fn value_of(&self, record: &DataRecord, key: &str) -> Result<Value> {
-        match self.class.get(record, key) {
+    fn value_of(class: &RecordClass, record: &DataRecord, key: &str) -> Result<Value> {
+        match class.get(record, key) {
             Ok(v) => Ok(v),
             Err(e) if e.class == "AttributeError" => Ok(Value::None),
             Err(e) => Err(e),
         }
+    }
+
+    fn visit_key(
+        &mut self,
+        key: &str,
+        start: Option<&DateTime>,
+        end: Option<&DateTime>,
+        dropna: bool,
+        mut visit: impl FnMut(&DateTime, Value) -> Result<()>,
+    ) -> Result<()> {
+        self.validate_key(key)?;
+        let start = Self::bound_ts(start)?.map_or(Bound::Start, Bound::At);
+        let end = Self::bound_ts(end)?.map_or(Bound::End, Bound::At);
+        let class = self.class.clone();
+        self.visit_records(start, end, |record| {
+            if let Some(dt) = record.date_time() {
+                let value = Self::value_of(&class, record, key)?;
+                if !dropna || !is_na(&value) {
+                    visit(dt, value)?;
+                }
+            }
+            Ok(())
+        })
     }
 
     /// `key_to_dict(key, start, end, dropna)`: ISO texts (`to_datetime(dt, as_string=True)`)
@@ -1084,23 +1071,13 @@ impl DataSequence {
         end: Option<&DateTime>,
         dropna: bool,
     ) -> Result<Vec<(String, Value)>> {
-        self.validate_key(key)?;
-        let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_window(s, e)?;
         let mut out = Vec::new();
-        for pos in self.range_positions(s, e) {
-            let Some(record) = self.records.get(pos) else {
-                continue;
-            };
-            let Some(dt) = record.date_time() else {
-                continue;
-            };
-            let value = self.value_of(record, key)?;
-            if dropna && is_na(&value) {
-                continue;
-            }
+        let mut remaining = MAX_RANGE_BYTES;
+        self.visit_key(key, start, end, dropna, |dt, value| {
+            charge(&mut remaining, size_of::<DateTime>() + value_bytes(&value))?;
             out.push((iso_string(dt)?, value));
-        }
+            Ok(())
+        })?;
         Ok(out)
     }
 
@@ -1127,7 +1104,7 @@ impl DataSequence {
         };
         let pos = self.find(ts, &window, &filter)?;
         Ok(match pos.and_then(|p| self.records.get(p)) {
-            Some(record) => self.value_of(record, key)?,
+            Some(record) => Self::value_of(&self.class, record, key)?,
             None => Value::None,
         })
     }
@@ -1144,25 +1121,15 @@ impl DataSequence {
         end: Option<&DateTime>,
         dropna: bool,
     ) -> Result<(Vec<DateTime>, Vec<Value>)> {
-        self.validate_key(key)?;
-        let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_window(s, e)?;
         let mut dates = Vec::new();
         let mut values = Vec::new();
-        for pos in self.range_positions(s, e) {
-            let Some(record) = self.records.get(pos) else {
-                continue;
-            };
-            let Some(dt) = record.date_time() else {
-                continue;
-            };
-            let value = self.value_of(record, key)?;
-            if dropna && is_na(&value) {
-                continue;
-            }
+        let mut remaining = MAX_RANGE_BYTES;
+        self.visit_key(key, start, end, dropna, |dt, value| {
+            charge(&mut remaining, size_of::<DateTime>() + value_bytes(&value))?;
             dates.push(dt.clone());
             values.push(value);
-        }
+            Ok(())
+        })?;
         Ok((dates, values))
     }
 
@@ -1180,8 +1147,15 @@ impl DataSequence {
     ) -> Result<Series> {
         let start = start.map(to_local).transpose()?;
         let end = end.map(to_local).transpose()?;
-        let (dates, values) = self.key_to_lists(key, start.as_ref(), end.as_ref(), dropna)?;
-        let index = dates.iter().map(instant_us).collect::<Result<Vec<_>>>()?;
+        let mut index = Vec::new();
+        let mut values = Vec::new();
+        let mut remaining = MAX_RANGE_BYTES;
+        self.visit_key(key, start.as_ref(), end.as_ref(), dropna, |dt, value| {
+            charge(&mut remaining, size_of::<DateTime>() + value_bytes(&value))?;
+            index.push(instant_us(dt)?);
+            values.push(value);
+            Ok(())
+        })?;
         Ok(Series::new(
             Some(key.to_owned()),
             index,
@@ -1259,71 +1233,80 @@ impl DataSequence {
                 });
             }
         }
-        let raw =
-            self.key_to_raw_series(key, query_start.as_ref(), query_end.as_ref(), query.dropna)?;
-        let resample_start: Option<i64> = match &start {
-            Some(s) => Some(instant_us(s)?),
-            None => raw.index.first().copied(),
-        };
-        let (mut index, mut values) = (raw.index, raw.values);
-        if index.is_empty() {
-            let dummy = match (&start, &end) {
-                (Some(s), _) => s.clone(),
-                (None, Some(e)) => e.clone(),
-                (None, None) => now()?,
-            };
-            index = vec![instant_us(&dummy)?];
-            values = Column::Object(vec![Value::None]);
-        }
-        if let Some(qs) = &query_start {
-            let qs_us = instant_us(qs)?;
-            let start_index = index.partition_point(|t| *t < qs_us);
-            if start_index == 0 {
-                let prepend_at = instant_us(&qs.minus_duration(&interval)?)?;
-                let first = values.take(&[0]);
-                index.insert(0, prepend_at);
-                values = first.concat(&values);
-            } else if start_index > 1 {
-                let keep: Vec<usize> = (start_index - 1..index.len()).collect();
-                index = keep.iter().filter_map(|p| index.get(*p).copied()).collect();
-                values = values.take(&keep);
-            }
-        }
-        if let Some(qe) = &query_end {
-            let qe_us = instant_us(qe)?;
-            if index.last().is_some_and(|last| *last < qe_us) {
-                let last = values.take(&[values.len().saturating_sub(1)]);
-                index.push(qe_us);
-                values = values.concat(&last);
-            }
-        }
-        let origin = match resample_start {
-            Some(rs) if query.align_to_interval => {
-                let interval_sec = crate::timestamp::int_of_seconds(interval.total_seconds())?;
-                if interval_sec > 0 {
-                    // `int(resample_start.timestamp())` truncates toward zero.
-                    let start_dt = datetime_utc(rs)?;
-                    let epoch = crate::timestamp::int_of_seconds(start_dt.timestamp()?)?;
-                    floor_div(epoch, interval_sec)
-                        .checked_mul(interval_sec)
-                        .and_then(|v| v.checked_mul(US_PER_SECOND))
-                        .ok_or_else(|| DataError::not_supported("interval alignment overflow"))?
-                } else {
-                    rs
+        let mut bins = None;
+        let mut last = None;
+        let mut push = |time: i64, value: Value, dummy: bool| -> Result<()> {
+            let boolean = matches!(value, Value::Bool(_));
+            let x = crate::series::numeric_of(&value);
+            if bins.is_none() {
+                let origin = match &start {
+                    None if dummy => {
+                        floor_div(time, 86_400 * US_PER_SECOND) * 86_400 * US_PER_SECOND
+                    }
+                    _ => {
+                        let stamp = start.as_ref().map(instant_us).transpose()?.unwrap_or(time);
+                        let seconds = crate::timestamp::int_of_seconds(interval.total_seconds())?;
+                        if query.align_to_interval && seconds > 0 {
+                            let epoch = crate::timestamp::int_of_seconds(
+                                datetime_utc(stamp)?.timestamp()?,
+                            )?;
+                            floor_div(epoch, seconds)
+                                .checked_mul(seconds)
+                                .and_then(|v| v.checked_mul(US_PER_SECOND))
+                                .ok_or_else(|| {
+                                    DataError::not_supported("interval alignment overflow")
+                                })?
+                        } else {
+                            stamp
+                        }
+                    }
+                };
+                // The lower bound is rounded down to a whole second. At most
+                // one real sample can precede the requested fractional instant.
+                let prepend = match &query_start {
+                    Some(qs) if time >= instant_us(qs)? => {
+                        Some(instant_us(&qs.minus_duration(&interval)?)?)
+                    }
+                    _ => None,
+                };
+                let mut aggregation =
+                    resample::Aggregation::new(method, prepend.unwrap_or(time), freq, origin)?;
+                if let Some(t) = prepend {
+                    aggregation.push(t, x, boolean)?;
                 }
+                bins = Some(aggregation);
             }
-            Some(rs) => rs,
-            // origin "start_day": midnight (UTC) of the first instant.
-            None => index.first().map_or(0, |t| {
-                floor_div(*t, 86_400 * US_PER_SECOND) * 86_400 * US_PER_SECOND
-            }),
+            if let Some(aggregation) = &mut bins {
+                aggregation.push(time, x, boolean)?;
+            }
+            last = Some((time, x, boolean));
+            Ok(())
         };
-        let numeric = values.to_numeric();
-        let resampled = match method {
-            "first" => resample::first(&index, &numeric, freq, origin)?,
-            "mean" => resample::mean(&index, &numeric, freq, origin)?,
-            _ => resample::interval_mean(&index, &numeric, freq, origin)?,
-        };
+        let mut empty = true;
+        self.visit_key(
+            key,
+            query_start.as_ref(),
+            query_end.as_ref(),
+            query.dropna,
+            |dt, value| {
+                empty = false;
+                push(instant_us(dt)?, value, false)
+            },
+        )?;
+        if empty {
+            let dummy = match start.as_ref().or(end.as_ref()) {
+                Some(dt) => instant_us(dt)?,
+                None => instant_us(&now()?)?,
+            };
+            push(dummy, Value::None, true)?;
+        }
+        let mut bins = bins.ok_or_else(|| DataError::runtime("Missing resampling origin"))?;
+        if let (Some(qe), Some((time, x, boolean))) = (&query_end, last)
+            && time < instant_us(qe)?
+        {
+            bins.push(instant_us(qe)?, x, boolean)?;
+        }
+        let resampled = bins.finish()?;
         let filled = match fill.unwrap_or("time") {
             "linear" | "time" => resample::interpolate_time(&resampled.index, &resampled.values),
             "ffill" => resample::ffill(&resampled.values),
@@ -1360,7 +1343,12 @@ impl DataSequence {
     // ---------------------------------------------------------------- deletion
 
     fn delete_range(&mut self, start: Bound, end: Bound) -> Result<usize> {
-        self.ensure_range(start, end)?;
+        let mut removed = BTreeSet::new();
+        self.scan(start, end, false, |ts, _, _| {
+            removed.insert(ts);
+            Ok(true)
+        })?;
+        self.order_records();
         let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
         let hi = self
             .timestamps
@@ -1368,12 +1356,19 @@ impl DataSequence {
             .max(lo);
         self.records.drain(lo..hi);
         for ts in self.timestamps.drain(lo..hi) {
-            // Keep a pending insert in the logical count until its matching
-            // deletion is flushed. A re-insert cancels the tombstone.
-            self.deleted.insert(ts);
             self.dirty.remove(&ts);
         }
-        Ok(hi - lo)
+        let count = removed.len();
+        if self.db_enabled() {
+            // Pending inserts stay in the logical count until their matching
+            // deletion is flushed. Reinsertion cancels the tombstone.
+            self.deleted.append(&mut removed);
+        } else {
+            for ts in removed {
+                self.new.remove(&ts);
+            }
+        }
+        Ok(count)
     }
 
     /// `delete_by_datetime(start, end)`: deletes the records in `[start, end)`; returns how
@@ -1406,23 +1401,31 @@ impl DataSequence {
         end: Option<&DateTime>,
     ) -> Result<()> {
         self.validate_key_writable(key)?;
-        let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_window(s, e)?;
+        let start = Self::bound_ts(start)?.map_or(Bound::Start, Bound::At);
+        let end = Self::bound_ts(end)?.map_or(Bound::End, Bound::At);
         let is_field = self.class.model.fields.iter().any(|f| f.name == key);
         let class = self.class.clone();
-        for pos in self.range_positions(s, e) {
-            let Some(record) = self.records.get_mut(pos) else {
-                continue;
+        let mut changed = Vec::new();
+        self.scan(start, end, false, |ts, record, _| {
+            let present = if is_field {
+                !matches!(class.get_or_none(record, key), Value::None)
+            } else {
+                record.configured_value(key).is_some()
             };
-            if is_field {
-                if matches!(class.get_or_none(record, key), Value::None) {
-                    continue;
-                }
-            } else if record.configured_value(key).is_none() {
-                continue;
+            if present {
+                let mut row = record.clone();
+                class.delete(&mut row, key)?;
+                changed.push((ts, row));
             }
-            class.delete(record, key)?;
-            self.mark_dirty(pos);
+            Ok(true)
+        })?;
+        for (ts, row) in changed {
+            if let Some(pos) = self.position(ts) {
+                self.records[pos] = row;
+            } else {
+                self.append(ts, row);
+            }
+            self.dirty.insert(ts);
         }
         Ok(())
     }
@@ -1435,12 +1438,15 @@ impl DataSequence {
     ///
     /// The exception of a computed field; an error of the store.
     pub fn to_dict(&mut self) -> Result<Value> {
-        self.ensure_loaded()?;
-        let records = self
-            .records
-            .iter()
-            .map(|r| self.class.dump(r))
-            .collect::<Result<Vec<_>>>()?;
+        let class = self.class.clone();
+        let mut records = Vec::new();
+        let mut remaining = MAX_RANGE_BYTES;
+        self.visit_records(Bound::Start, Bound::End, |record| {
+            let dump = class.dump(record)?;
+            charge(&mut remaining, value_bytes(&dump))?;
+            records.push(dump);
+            Ok(())
+        })?;
         Ok(Value::Dict(Dict::from_str_pairs(vec![(
             "records".to_owned(),
             Value::List(records),
@@ -1508,6 +1514,9 @@ impl DataSequence {
         };
         let result = self.flush_records(store.as_mut());
         self.store = Some(store);
+        if self.records.len() - self.dirty.len() > CACHE_ROWS || self.clean_bytes > CACHE_BYTES {
+            self.evict_clean();
+        }
         result
     }
 
@@ -1530,7 +1539,11 @@ impl DataSequence {
                 rows.push((ts, self.class.dump(record)?));
             }
             let count = rows.len();
-            store.save_records(&self.namespace, rows)?;
+            let bytes: usize = rows.iter().map(|(_, v)| value_bytes(v)).sum();
+            if store.save_records(&self.namespace, rows)? != count {
+                return Err(DataError::runtime("Incomplete database write"));
+            }
+            self.clean_bytes = self.clean_bytes.saturating_add(bytes);
             for _ in 0..count {
                 if let Some(ts) = self.dirty.pop_first() {
                     self.new.remove(&ts);
@@ -1559,19 +1572,41 @@ impl DataSequence {
         Ok(self.db_save_records()? > 0)
     }
 
-    /// `load()`: whether records were loaded (`False` without a store).
+    /// Warm a bounded window ending at the newest stored second. Returns
+    /// whether any uncached records were read. Zero hours disables warming.
     ///
     /// # Errors
-    ///
-    /// An error of the store.
+    /// A backend or validation error in the recent window.
     pub fn load(&mut self) -> Result<bool> {
-        if self.store.is_none() {
+        let hours = self
+            .store
+            .as_ref()
+            .and_then(|s| s.config())
+            .and_then(|c| c.initial_load_window_h)
+            .unwrap_or(DEFAULT_INITIAL_HOURS);
+        if hours <= 0 {
             return Ok(false);
         }
-        let before = self.records.len();
-        self.loaded = None;
-        self.ensure_loaded()?;
-        Ok(self.records.len() > before)
+        let Some(last) = self.stored_edge(Bound::Start, Bound::End, true)? else {
+            return Ok(false);
+        };
+        let end = last.after();
+        let start = DbTimestamp(end.0.saturating_sub(hours.saturating_mul(3600)));
+        let capacity = CACHE_ROWS.saturating_sub(self.records.len() - self.dirty.len());
+        let mut remaining = CACHE_BYTES.saturating_sub(self.clean_bytes);
+        if capacity == 0 || remaining == 0 {
+            return Ok(false);
+        }
+        let mut rows = 0;
+        self.scan(Bound::At(start), Bound::At(end), true, |_, _, cost| {
+            if cost > 0 {
+                rows += 1;
+                remaining = remaining.saturating_sub(cost);
+            }
+            Ok(rows < capacity && remaining > 0)
+        })?;
+        self.order_records();
+        Ok(rows != 0)
     }
 
     /// `db_keep_duration()` in whole hours (`keep_duration_h`), `None` forever.
@@ -1601,6 +1636,7 @@ impl DataSequence {
         let cutoff = if let Some(hours) = keep_hours {
             let (_, max) = self.db_timestamp_range()?;
             let Some(max) = max else {
+                self.db_save_records()?;
                 return Ok(0);
             };
             if hours <= 0 {
@@ -1617,7 +1653,48 @@ impl DataSequence {
         } else {
             keep_timestamp.unwrap_or(Bound::Start)
         };
-        let deleted = self.delete_range(Bound::Start, cutoff)?;
+        if !self.db_enabled() {
+            return self.delete_range(Bound::Start, cutoff);
+        }
+        self.order_records();
+        // Keep only timestamps from one page. Drop an expired dirty row or
+        // tombstone only after the backend has committed its deletion.
+        let mut deleted = 0;
+        let mut next = Bound::Start;
+        let result = (|| -> Result<()> {
+            while next < cutoff {
+                let Some(store) = self.store.as_mut() else {
+                    break;
+                };
+                let batch = batch_size(store.config().as_ref());
+                let keys = store.timestamps(&self.namespace, next, cutoff, batch)?;
+                if keys.is_empty() {
+                    break;
+                }
+                if store.delete_records(&self.namespace, &keys)? != keys.len() {
+                    return Err(DataError::runtime("Incomplete database deletion"));
+                }
+                for ts in keys {
+                    next = Bound::At(ts.after());
+                    if !self.deleted.remove(&ts) {
+                        deleted += 1;
+                    }
+                }
+            }
+            next = cutoff;
+            Ok(())
+        })();
+        // Drain the committed prefix once. Removing individual records from
+        // a long sorted vector would make an expired import quadratic.
+        let expired = self.timestamps.partition_point(|t| Bound::At(*t) < next);
+        self.records.drain(..expired);
+        for ts in self.timestamps.drain(..expired) {
+            self.dirty.remove(&ts);
+            if self.new.remove(&ts) {
+                deleted += 1;
+            }
+        }
+        result?;
         self.db_save_records()?;
         Ok(deleted)
     }
@@ -1720,6 +1797,9 @@ impl DataSequence {
     pub fn db_compact(&mut self, compact_tiers: Option<&[(Duration, Duration)]>) -> Result<usize> {
         let tiers: Vec<(Duration, Duration)> =
             compact_tiers.map_or_else(|| self.compact_tiers.clone(), <[_]>::to_vec);
+        if !tiers.is_empty() {
+            self.db_save_records()?;
+        }
         let mut total = 0;
         for (age, interval) in tiers.iter().rev() {
             total += self.compact_tier(age, interval)?;
@@ -1768,7 +1848,6 @@ impl DataSequence {
         }
         let window_start = DbTimestamp(floor_div(raw_start.0, interval_sec) * interval_sec);
         let window_end = new_cutoff;
-        self.ensure_range(Bound::At(window_start), Bound::At(window_end))?;
         let existing = match self.store.as_mut() {
             Some(store) => store.count_records(
                 &self.namespace,
@@ -1784,66 +1863,48 @@ impl DataSequence {
             self.set_compact_state(interval_sec, new_cutoff)?;
             return Ok(0);
         }
-        let (ws_us, we_us) = (window_start.instant(), window_end.instant());
         if existing <= resampled_count {
-            let mut in_window: Vec<(i64, usize)> = Vec::new();
-            for (pos, record) in self.records.iter().enumerate() {
-                let us = instant_us(&self.require_date_time(record)?)?;
-                if ws_us <= us && us < we_us {
-                    in_window.push((us, pos));
-                }
-            }
             let mut misaligned = false;
-            for (_, pos) in &in_window {
-                if let Some(record) = self.records.get(*pos) {
-                    let dt = self.require_date_time(record)?;
+            self.visit_records(Bound::At(window_start), Bound::At(window_end), |row| {
+                if let Some(dt) = row.date_time() {
                     let epoch = crate::timestamp::int_of_seconds(dt.timestamp()?)?;
-                    if epoch - floor_div(epoch, interval_sec) * interval_sec != 0 {
-                        misaligned = true;
-                    }
+                    misaligned |= epoch % interval_sec != 0;
+                }
+                Ok(())
+            })?;
+            let mut deleted = 0;
+            if misaligned {
+                let mut next = Bound::At(window_start);
+                let end = Bound::At(window_end);
+                let class = self.class.clone();
+                let writable = class.record_keys_writable();
+                while let Some(first) = self.stored_edge(next, end, false)? {
+                    let start = floor_div(first.0, interval_sec) * interval_sec;
+                    let stop = DbTimestamp(start.saturating_add(interval_sec.saturating_mul(128)));
+                    let hi = end.min(Bound::At(stop));
+                    let mut buckets: BTreeMap<i64, Vec<(String, Value)>> = BTreeMap::new();
+                    self.visit_records(next, hi, |record| {
+                        let Some(dt) = record.date_time() else {
+                            return Ok(());
+                        };
+                        let epoch = crate::timestamp::int_of_seconds(dt.timestamp()?)?;
+                        let snapped = floor_div(epoch, interval_sec) * interval_sec;
+                        let bucket = buckets.entry(snapped).or_default();
+                        for key in &writable {
+                            if key != DATE_TIME
+                                && !bucket.iter().any(|(k, _)| k == key)
+                                && let Ok(value) = class.get(record, key)
+                                && !matches!(value, Value::None)
+                            {
+                                bucket.push((key.clone(), value));
+                            }
+                        }
+                        Ok(())
+                    })?;
+                    deleted += self.replace_buckets(next, hi, buckets)?;
+                    next = hi;
                 }
             }
-            if !misaligned {
-                self.set_compact_state(interval_sec, new_cutoff)?;
-                return Ok(0);
-            }
-            in_window.sort_by_key(|(us, _)| *us);
-            let mut buckets: BTreeMap<i64, Vec<(String, Value)>> = BTreeMap::new();
-            let writable = self.record_keys_writable();
-            for (_, pos) in &in_window {
-                let Some(record) = self.records.get(*pos) else {
-                    continue;
-                };
-                let dt = self.require_date_time(record)?;
-                let epoch = crate::timestamp::int_of_seconds(dt.timestamp()?)?;
-                let snapped = floor_div(epoch, interval_sec) * interval_sec;
-                let bucket = buckets.entry(snapped).or_default();
-                for key in &writable {
-                    if key == DATE_TIME {
-                        continue;
-                    }
-                    let Ok(value) = self.class.get(record, key) else {
-                        continue;
-                    };
-                    if !matches!(value, Value::None) && !bucket.iter().any(|(k, _)| k == key) {
-                        bucket.push((key.clone(), value));
-                    }
-                }
-            }
-            let deleted = self.delete_range(Bound::At(window_start), Bound::At(window_end))?;
-            for (epoch, values) in buckets {
-                if values.is_empty() {
-                    continue;
-                }
-                let mut data = vec![(
-                    DATE_TIME.to_owned(),
-                    from_datetime(DbTimestamp(epoch).to_datetime()?),
-                )];
-                data.extend(values);
-                let record = self.class.create(data)?;
-                self.insert_new(record, true)?;
-            }
-            self.db_save_records()?;
             self.set_compact_state(interval_sec, new_cutoff)?;
             return Ok(deleted);
         }
@@ -1886,28 +1947,56 @@ impl DataSequence {
             self.set_compact_state(interval_sec, new_cutoff)?;
             return Ok(0);
         }
-        let deleted = self.delete_range(Bound::At(window_start), Bound::At(window_end))?;
-        for (i, epoch) in stamps.iter().enumerate() {
-            let values: Vec<(String, Value)> = compacted
-                .iter()
-                .filter_map(|(k, column)| match column.get(i) {
-                    Some(Value::None) | None => None,
-                    Some(v) => Some((k.clone(), v)),
-                })
-                .collect();
-            if values.is_empty() {
-                continue;
+        // Keep interpolation global (gaps can span pages) but never stage the
+        // full set of replacement records or deletions as pending writes.
+        let mut deleted = 0;
+        for (page, times) in stamps.chunks(128).enumerate() {
+            let mut buckets = BTreeMap::new();
+            for (offset, &epoch) in times.iter().enumerate() {
+                let values = compacted
+                    .iter()
+                    .filter_map(|(k, column)| match column.get(page * 128 + offset) {
+                        Some(Value::None) | None => None,
+                        Some(v) => Some((k.clone(), v)),
+                    })
+                    .collect();
+                buckets.insert(epoch, values);
             }
-            let mut data = vec![(
-                DATE_TIME.to_owned(),
-                from_datetime(DbTimestamp(*epoch).to_datetime()?),
-            )];
-            data.extend(values);
-            let record = self.class.create(data)?;
-            self.insert_new(record, true)?;
+            let start = Bound::At(DbTimestamp(times[0]));
+            let end = Bound::At(DbTimestamp(
+                stamps
+                    .get((page + 1) * 128)
+                    .copied()
+                    .unwrap_or(window_end.0),
+            ));
+            deleted += self.replace_buckets(start, end, buckets)?;
+        }
+        self.set_compact_state(interval_sec, new_cutoff)?;
+        Ok(deleted)
+    }
+
+    fn replace_buckets(
+        &mut self,
+        start: Bound,
+        end: Bound,
+        buckets: BTreeMap<i64, Vec<(String, Value)>>,
+    ) -> Result<usize> {
+        let mut rows = Vec::new();
+        for (epoch, values) in buckets {
+            if !values.is_empty() {
+                let mut data = vec![(
+                    DATE_TIME.to_owned(),
+                    from_datetime(DbTimestamp(epoch).to_datetime()?),
+                )];
+                data.extend(values);
+                rows.push(self.class.create(data)?);
+            }
+        }
+        let deleted = self.delete_range(start, end)?;
+        for row in rows {
+            self.insert_new(row, true)?;
         }
         self.db_save_records()?;
-        self.set_compact_state(interval_sec, new_cutoff)?;
         Ok(deleted)
     }
 }

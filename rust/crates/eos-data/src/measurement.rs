@@ -7,7 +7,7 @@ use crate::quality::{
 use crate::record::{DataRecord, RecordClass};
 use crate::sequence::{DataSequence, SequenceSettings};
 use crate::settings::{Settings, field};
-use crate::timestamp::{DbTimestamp, duration_us, instant_us, now, to_local};
+use crate::timestamp::{Bound, DbTimestamp, duration_us, instant_us, now, to_local};
 use crate::{DataError, Result};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_measurement::energy::{self, EnergyInterval, MeasurementChannelSettings, Quantity};
@@ -75,8 +75,17 @@ fn merge_quality(seq: &mut DataSequence, dt: &DateTime, updates: &Dict) -> Resul
 }
 
 /// db_iterate_records uses whole UTC seconds even for a fractional bound.
-pub(crate) fn window(seq: &mut DataSequence, lo: i64, hi: i64) -> Result<&[DataRecord]> {
-    seq.records_between(DbTimestamp::from_instant(lo), DbTimestamp::from_instant(hi))
+pub(crate) fn window(
+    seq: &mut DataSequence,
+    lo: i64,
+    hi: i64,
+    visit: impl FnMut(&DataRecord) -> Result<()>,
+) -> Result<()> {
+    seq.visit_records(
+        Bound::At(DbTimestamp::from_instant(lo)),
+        Bound::At(DbTimestamp::from_instant(hi)),
+        visit,
+    )
 }
 
 fn valid(record: &DataRecord, key: &str) -> Result<bool> {
@@ -142,7 +151,7 @@ impl Measurement {
         Ok(())
     }
 
-    /// Validate channel settings before a coordinated change of storage.
+    /// Validate channel settings before applying a configuration change.
     ///
     /// # Errors
     /// Malformed settings instance.
@@ -260,29 +269,35 @@ impl Measurement {
                 DataError::value("max_samples must be a positive integer at most 250000.")
             })?;
         let mut out = Vec::new();
-        for r in window(&mut self.sequence, instant_us(start)?, instant_us(end)?)? {
-            if let (Some(v), Some(dt)) = (r.configured_value(key), r.date_time()) {
-                if out.len() >= limit {
-                    return Err(DataError::value(format!(
-                        "More than {limit} samples; request a shorter range."
-                    )));
+        window(
+            &mut self.sequence,
+            instant_us(start)?,
+            instant_us(end)?,
+            |r| {
+                if let (Some(v), Some(dt)) = (r.configured_value(key), r.date_time()) {
+                    if out.len() >= limit {
+                        return Err(DataError::value(format!(
+                            "More than {limit} samples; request a shorter range."
+                        )));
+                    }
+                    let mut fields = Dict::from_str_pairs(vec![
+                        ("key".into(), Value::from(key)),
+                        (
+                            "date_time".into(),
+                            eos_pydantic_time::objects::from_datetime(dt.clone()),
+                        ),
+                        ("value".into(), v.clone()),
+                    ]);
+                    if let Some(q) = qualities(r).and_then(|d| d.get_str(key)) {
+                        fields.insert(Value::from("quality"), q.clone());
+                    }
+                    let sample = model_validate(measurement_sample(), &Value::Dict(fields), None)
+                        .map_err(DataError::from_model)?;
+                    out.push(MeasurementSample::from_instance(&sample).map_err(sample_error)?);
                 }
-                let mut fields = Dict::from_str_pairs(vec![
-                    ("key".into(), Value::from(key)),
-                    (
-                        "date_time".into(),
-                        eos_pydantic_time::objects::from_datetime(dt.clone()),
-                    ),
-                    ("value".into(), v.clone()),
-                ]);
-                if let Some(q) = qualities(r).and_then(|d| d.get_str(key)) {
-                    fields.insert(Value::from("quality"), q.clone());
-                }
-                let sample = model_validate(measurement_sample(), &Value::Dict(fields), None)
-                    .map_err(DataError::from_model)?;
-                out.push(MeasurementSample::from_instance(&sample).map_err(sample_error)?);
-            }
-        }
+                Ok(())
+            },
+        )?;
         Ok(out)
     }
 
@@ -297,15 +312,21 @@ impl Measurement {
         end: &DateTime,
     ) -> Result<BTreeMap<String, Vec<DateTime>>> {
         let mut result: BTreeMap<_, _> = keys.iter().map(|k| (k.clone(), Vec::new())).collect();
-        for r in window(&mut self.sequence, instant_us(start)?, instant_us(end)?)? {
-            for key in keys {
-                if valid(r, key)?
-                    && let (Some(dt), Some(list)) = (r.date_time(), result.get_mut(key))
-                {
-                    list.push(to_local(dt)?);
+        window(
+            &mut self.sequence,
+            instant_us(start)?,
+            instant_us(end)?,
+            |r| {
+                for key in keys {
+                    if valid(r, key)?
+                        && let (Some(dt), Some(list)) = (r.date_time(), result.get_mut(key))
+                    {
+                        list.push(to_local(dt)?);
+                    }
                 }
-            }
-        }
+                Ok(())
+            },
+        )?;
         Ok(result)
     }
 
@@ -321,20 +342,8 @@ impl Measurement {
         if wanted.is_empty() {
             return Ok(out);
         }
-        let (Some(mut lo), Some(newest)) = self.sequence.db_timestamp_range()? else {
-            return Ok(out);
-        };
-        let mut hi = newest.after();
-        let mut step = 86_400;
-        while lo < hi && !wanted.is_empty() {
-            let (start, end) = if last {
-                (DbTimestamp((hi.0 - step).max(lo.0)), hi)
-            } else {
-                (lo, DbTimestamp((lo.0 + step).min(hi.0)))
-            };
-            let records = self.sequence.records_between(start, end)?;
-            for i in 0..records.len() {
-                let r = &records[if last { records.len() - 1 - i } else { i }];
+        self.sequence
+            .scan(Bound::Start, Bound::End, last, |_, r, _| {
                 for key in &wanted {
                     if valid(r, key)?
                         && let Some(dt) = r.date_time()
@@ -343,17 +352,8 @@ impl Measurement {
                     }
                 }
                 wanted.retain(|key| !out.contains_key(*key));
-                if wanted.is_empty() {
-                    break;
-                }
-            }
-            if last {
-                hi = start;
-            } else {
-                lo = end;
-            }
-            step *= 2;
-        }
+                Ok(!wanted.is_empty())
+            })?;
         Ok(out)
     }
 
@@ -473,13 +473,13 @@ impl Measurement {
         })?)
     }
 
-    /// Measurement.save falls back to measurement.json even if a store saved zero rows.
+    /// Save pending database writes, or use measurement.json for a memory-only sequence.
     ///
     /// # Errors
     /// Store error. Like Python, a file write failure still returns true.
     pub fn save(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
-        if self.sequence.save()? {
-            return Ok(true);
+        if self.sequence.db_enabled() {
+            return self.sequence.save();
         }
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);
@@ -510,27 +510,14 @@ impl Measurement {
         Ok(true)
     }
 
-    /// Measurement.load validates the entire file before inserting any records.
-    /// If a database history exceeds the materialization budget, keep its
-    /// newest reading available and fetch older windows on demand.
+    /// Warm the recent database window. Without a database, validate
+    /// the entire measurement.json file before inserting any records.
     ///
     /// # Errors
     /// Store or path lookup errors. Invalid files return false.
     pub fn load(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
-        const DEFERRED: &str = "measurement-history-deferred";
-        match self.sequence.load() {
-            Err(error) if error == crate::store::range_too_large() => {
-                self.sequence.defer_history()?;
-                self.warnings.insert(DEFERRED.into());
-                return Ok(true);
-            }
-            Err(error) => return Err(error),
-            Ok(loaded) => {
-                self.warnings.remove(DEFERRED);
-                if loaded {
-                    return Ok(true);
-                }
-            }
+        if self.sequence.db_enabled() {
+            return self.sequence.load();
         }
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);
@@ -579,6 +566,46 @@ pub(crate) struct History {
 }
 
 impl History {
+    fn new(channel: MeasurementChannelSettings) -> Self {
+        Self {
+            channel,
+            stamps: Vec::new(),
+            samples: Vec::new(),
+            quality: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, key: &str, row: &DataRecord, dt: &DateTime, value: &Value) -> Result<()> {
+        let stamp = dt.timestamp()?;
+        if self.channel.quantity == Quantity::IntervalEnergy
+            && let Some(duration) = &self.channel.interval_seconds
+            && self
+                .stamps
+                .last()
+                .is_some_and(|last| stamp - last < duration.to_f64_saturating())
+        {
+            return Err(DataError::value(format!(
+                "Overlapping source energy intervals for {}.",
+                Value::from(key).repr()
+            )));
+        }
+        self.stamps.push(stamp);
+        self.samples.push((dt.clone(), value.clone()));
+        self.quality.push((stamp, quality(row, key)?));
+        Ok(())
+    }
+
+    // Keep the predecessor used by convert() for the next batch, even in a
+    // long gap. Each channel advances independently of unrelated readings.
+    fn trim_before(&mut self, start: &DateTime) -> Result<()> {
+        let left = start.timestamp()?;
+        let keep = self.stamps.partition_point(|t| *t < left).saturating_sub(1);
+        self.stamps.drain(..keep);
+        self.samples.drain(..keep);
+        self.quality.drain(..keep);
+        Ok(())
+    }
+
     pub fn convert(
         &self,
         start: &DateTime,
@@ -599,6 +626,34 @@ impl History {
             &Int::Small(seconds),
             Some(quality),
         )?)
+    }
+}
+
+// Accumulate through a complete output interval, never splitting an energy
+// integration or losing the pair of samples that straddles the boundary.
+struct Meter {
+    history: History,
+    next: DateTime,
+    values: Vec<f64>,
+}
+
+const METER_BATCH: usize = 4096;
+
+impl Meter {
+    fn flush_through(&mut self, until: i64, step: i64) -> Result<()> {
+        let mut left = instant_us(&self.next)?;
+        while until - left >= step {
+            let slots = ((until - left) / step).min(METER_BATCH as i64);
+            let stop = crate::timestamp::datetime_utc(left + slots * step)?;
+            let rows = self.history.convert(&self.next, &stop, step / 1_000_000)?;
+            self.values.extend(
+                rows.into_iter()
+                    .map(|slot| slot.energy_wh.unwrap_or(f64::NAN) / 1000.0),
+            );
+            self.next = stop;
+            left += slots * step;
+        }
+        self.history.trim_before(&self.next)
     }
 }
 
@@ -655,41 +710,25 @@ impl Measurement {
         }
         let mut data = BTreeMap::new();
         for key in keys {
-            data.insert(
-                key.clone(),
-                History {
-                    channel: self.energy_channel(key)?.clone(),
-                    stamps: Vec::new(),
-                    samples: Vec::new(),
-                    quality: Vec::new(),
-                },
-            );
+            data.insert(key.clone(), History::new(self.energy_channel(key)?.clone()));
         }
         let context = self.settings.context * 1_000_000;
-        for r in window(&mut self.sequence, left - context, right + context + 1)? {
-            let Some(dt) = r.date_time() else { continue };
-            for (key, h) in &mut data {
-                if let Some(value) = r.configured_value(key) {
-                    let stamp = dt.timestamp()?;
-                    h.stamps.push(stamp);
-                    h.samples.push((dt.clone(), value.clone()));
-                    h.quality.push((stamp, quality(r, key)?));
+        window(
+            &mut self.sequence,
+            left - context,
+            right + context + 1,
+            |r| {
+                let Some(dt) = r.date_time() else {
+                    return Ok(());
+                };
+                for (key, h) in &mut data {
+                    if let Some(value) = r.configured_value(key) {
+                        h.push(key, r, dt, value)?;
+                    }
                 }
-            }
-        }
-        for (key, h) in &data {
-            if h.channel.quantity == Quantity::IntervalEnergy
-                && let Some(duration) = &h.channel.interval_seconds
-                && h.stamps
-                    .windows(2)
-                    .any(|p| p[1] - p[0] < duration.to_f64_saturating())
-            {
-                return Err(DataError::value(format!(
-                    "Overlapping source energy intervals for {}.",
-                    Value::from(key.as_str()).repr()
-                )));
-            }
-        }
+                Ok(())
+            },
+        )?;
         Ok(data)
     }
 
@@ -746,16 +785,50 @@ impl Measurement {
             ),
             ..Default::default()
         })?;
-        let histories = self.histories(&keys, start, &period_end)?;
-        keys.into_iter()
-            .map(|key| {
-                let h = histories.get(&key).ok_or_else(|| DataError::key(&key))?;
-                let values = h
-                    .convert(start, &period_end, seconds)?
-                    .into_iter()
-                    .map(|slot| slot.energy_wh.unwrap_or(f64::NAN) / 1000.0)
-                    .collect();
-                Ok((key, values))
+        let mut meters = Vec::new();
+        for key in keys {
+            let history = History::new(self.energy_channel(&key)?.clone());
+            meters.push((
+                key,
+                Meter {
+                    history,
+                    next: start.clone(),
+                    values: Vec::new(),
+                },
+            ));
+        }
+        let context = self.settings.context * 1_000_000;
+        let right = instant_us(&period_end)?;
+        window(
+            &mut self.sequence,
+            instant_us(start)? - context,
+            right + context + 1,
+            |row| {
+                let Some(dt) = row.date_time() else {
+                    return Ok(());
+                };
+                for (key, meter) in &mut meters {
+                    if let Some(value) = row.configured_value(key) {
+                        meter.history.push(key, row, dt, value)?;
+                        if meter.history.stamps.len() >= METER_BATCH {
+                            let stamp = instant_us(dt)?;
+                            meter.flush_through(stamp.min(right), step)?;
+                            // Keep checking overlaps throughout the trailing context
+                            // without retaining samples after the requested period.
+                            if stamp > right {
+                                meter.history.trim_before(dt)?;
+                            }
+                        }
+                    }
+                }
+                Ok(())
+            },
+        )?;
+        meters
+            .into_iter()
+            .map(|(key, mut meter)| {
+                meter.flush_through(right, step)?;
+                Ok((key, meter.values))
             })
             .collect()
     }
@@ -770,7 +843,7 @@ impl Measurement {
         end: Option<&DateTime>,
         interval: Option<&Duration>,
     ) -> Result<Vec<f64>> {
-        if self.sequence.is_empty() && (start.is_none() || end.is_none()) {
+        if (start.is_none() || end.is_none()) && self.sequence.db_count_records()? == 0 {
             return Ok(Vec::new());
         }
         let first = match start {

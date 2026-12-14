@@ -17,7 +17,7 @@ pub(crate) fn batch_size(config: Option<&eos_database::backend::DatabaseConfig>)
     config.map_or(100, |c| c.batch_size.clamp(1, 128) as usize)
 }
 
-// Limit conversions that retain the whole result. A streaming transfer can
+// Limit conversions that retain the whole result. A streaming query can
 // discard each batch and keep walking the key range.
 pub(crate) const MAX_RANGE_BYTES: usize = 2 << 30;
 
@@ -59,6 +59,56 @@ pub trait RecordStore {
             visit(ts, record, 0)?;
         }
         Ok(())
+    }
+
+    /// Scan in either order. The visitor returns false to stop at the current row.
+    /// Persistent implementations stop reading pages immediately.
+    ///
+    /// # Errors
+    /// The first store or visitor error.
+    fn scan(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+    ) -> Result<()> {
+        if reverse {
+            for (ts, record) in self.load_range(namespace, start, end)?.into_iter().rev() {
+                if !visit(ts, record, 0)? {
+                    break;
+                }
+            }
+        } else {
+            let mut more = true;
+            self.visit_range(namespace, start, end, &mut |ts, record, cost| {
+                if more {
+                    more = visit(ts, record, cost)?;
+                }
+                Ok(())
+            })?;
+        }
+        Ok(())
+    }
+
+    /// The first at most `limit` keys of a half-open range, for batched deletions.
+    ///
+    /// # Errors
+    /// A backend error.
+    fn timestamps(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        limit: usize,
+    ) -> Result<Vec<DbTimestamp>> {
+        Ok(self
+            .load_range(namespace, start, end)?
+            .into_iter()
+            .take(limit)
+            .map(|(ts, _)| ts)
+            .collect())
     }
 
     /// First (or last in reverse) timestamp in a half-open range.
@@ -163,6 +213,49 @@ impl MemoryStore {
 }
 
 impl RecordStore for MemoryStore {
+    fn scan(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+    ) -> Result<()> {
+        if let Some(rows) = self.records.get(namespace) {
+            let mut rows = rows
+                .iter()
+                .filter(|(ts, _)| Self::in_range(**ts, start, end));
+            while let Some((&ts, row)) = if reverse {
+                rows.next_back()
+            } else {
+                rows.next()
+            } {
+                if !visit(ts, row.clone(), 0)? {
+                    break;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn timestamps(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        limit: usize,
+    ) -> Result<Vec<DbTimestamp>> {
+        Ok(self
+            .records
+            .get(namespace)
+            .into_iter()
+            .flat_map(|rows| rows.keys())
+            .copied()
+            .filter(|ts| Self::in_range(*ts, start, end))
+            .take(limit)
+            .collect())
+    }
+
     fn edge(
         &mut self,
         namespace: &str,

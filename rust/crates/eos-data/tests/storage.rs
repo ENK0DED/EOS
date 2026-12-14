@@ -1,7 +1,7 @@
 //! DatabaseRecordProtocolMixin bookkeeping and data conversion limits.
 mod common;
 use common::{datetime, parity_record};
-use eos_data::sequence::DataSequence;
+use eos_data::sequence::{CACHE_ROWS, DataSequence, SeriesQuery};
 use eos_data::store::{MemoryStore, RecordStore};
 use eos_data::timestamp::DbTimestamp;
 use eos_data::{resample, series::Column};
@@ -306,8 +306,8 @@ fn persisted_windows_metadata_vacuum_and_deletions() -> TestResult {
     let times = (0..6)
         .map(|h| datetime(&format!("2025-01-01T0{h}:00Z"), "UTC"))
         .collect::<Result<Vec<_>, _>>()?;
-    for backend in ["SQLite", "LMDB"] {
-        let env = dir.env(backend);
+    {
+        let env = dir.env("SQLite");
         let db = DatabaseStore::new(env.clone())?;
         let mut p = provider(&db)?;
         for i in [3, 0, 4, 1, 2, 5] {
@@ -511,7 +511,7 @@ fn failed_later_batches_resume_without_double_counting() -> TestResult {
 }
 
 #[test]
-fn changing_compression_and_folder_preserves_records() -> TestResult {
+fn changing_compression_preserves_records() -> TestResult {
     let dir = Folder::new();
     let env = dir.env("SQLite");
     let db = DatabaseStore::new(env.clone())?;
@@ -530,19 +530,16 @@ fn changing_compression_and_folder_preserves_records() -> TestResult {
             .is_err()
     );
     p.update_value(&b, vec![("power_w".into(), 21.75.into())])?;
-    let new = DatabaseStore::configured(dir.0.join("other"), &cfg)?;
-    p.replace_store(new.store("LoadImport")?)?;
-    assert_eq!(p.db_count_records()?, 2);
-    assert_eq!(p.db_save_records()?, 2);
+    assert_eq!(p.db_save_records()?, 1);
     let mut old = provider(&db)?;
     assert!(old.get_nearest_by_datetime(&a, None)?.is_some());
-    assert_eq!(old.len(), 2);
+    assert_eq!(old.len(), 1);
     db.close()?;
     let mut disk = Database::new(env);
     let raw = disk.iterate_records(None, None, Some("LoadImport"), false)?;
     assert!(raw[0].1.starts_with(b"\x1f\x8b"));
     assert!(raw[1].1.starts_with(b"\x80\x05"));
-    assert!(provider(&new)?.load()?);
+    assert!(old.get_by_datetime(&b, None)?.is_some());
     Ok(())
 }
 
@@ -651,17 +648,17 @@ fn first_and_last_measurements_skip_unrelated_history() -> TestResult {
 
 #[test]
 #[ignore = "on-disk stress test, run separately with --ignored and TMPDIR under /var/tmp"]
-fn long_measurement_history_survives_restart_and_transfer() -> TestResult {
+fn long_measurement_history_stays_bounded_across_restart_and_eviction() -> TestResult {
     use eos_pydantic::value::Dict;
     use eos_pydantic_time::objects::from_datetime;
 
     const COUNT: usize = 250_001;
     let dir = Folder::new();
-    let env = |backend: &str| {
-        let mut env = dir.env(backend);
+    let env = || {
+        let mut env = dir.env("SQLite");
         env.database.keep_duration_h = None;
         env.database.batch_size = 100;
-        env.database.compression_level = if backend == "SQLite" { 0 } else { 1 };
+        env.database.compression_level = 0;
         env
     };
     let start = DbTimestamp::from_datetime(&datetime("2023-01-01T00:00Z", "UTC")?)?;
@@ -670,7 +667,7 @@ fn long_measurement_history_survives_restart_and_transfer() -> TestResult {
     // chunks so even the old writer can build the database for the regression.
     let tag = "meter-".repeat(180);
     {
-        let db = DatabaseStore::new(env("SQLite"))?;
+        let db = DatabaseStore::new(env())?;
         let mut store = db.store("Measurement")?.unwrap();
         let mut rows = Vec::new();
         for i in 0..COUNT {
@@ -696,184 +693,424 @@ fn long_measurement_history_survives_restart_and_transfer() -> TestResult {
         }
         db.close()?;
     }
-    let fs = Fs::current()?;
-    {
-        let db = DatabaseStore::new(env("SQLite"))?;
-        let mut m = measurement(&db)?;
-        assert!(m.load(&fs, None)?);
-        assert_eq!(m.sequence.records()?.len(), COUNT);
-        let destination = DatabaseStore::new(env("LMDB"))?;
-        m.sequence
-            .replace_store(destination.store("Measurement")?)?;
-        assert_eq!(m.sequence.db_count_records()?, COUNT);
-        assert_eq!(m.sequence.db_save_records()?, COUNT);
-        assert_eq!(m.sequence.db_save_records()?, 0);
-        destination.close()?;
-    }
-    let db = DatabaseStore::new(env("LMDB"))?;
+    let db = DatabaseStore::new(env())?;
     let mut m = measurement(&db)?;
+    assert!(m.load(&Fs::current()?, None)?);
+    assert_eq!(m.sequence.len(), 48 * 12);
     assert_eq!(m.sequence.db_count_records()?, COUNT);
+    let mean = m.sequence.key_to_series("meter", &SeriesQuery::default())?;
+    assert_eq!(mean.index.len(), COUNT.div_ceil(12));
+    assert_eq!(mean.values.as_floats()[0], 5.5);
+    assert_eq!(mean.values.as_floats().last(), Some(&249_998.0));
+    assert!(m.sequence.len() <= CACHE_ROWS);
+    let total = m.load_total_kwh(None, None, None)?;
+    assert_eq!(total.len(), COUNT.div_ceil(12));
+    assert!(total[..total.len() - 1].iter().all(|v| *v == 12.0));
+    assert!(total.last().unwrap().is_nan());
+    assert!(m.sequence.len() <= CACHE_ROWS);
     let at = time(100_000).to_datetime()?;
-    assert!(py_eq(
-        &m.sequence.key_to_value("meter", &at, None)?,
-        &100_000.0.into()
-    ));
-    assert_eq!(m.sequence.len(), 1);
     m.sequence
         .update_value(&at, vec![("meter".into(), (-1.0).into())])?;
-    let rows = m.sequence.records()?;
-    assert_eq!(rows.len(), COUNT);
-    for (i, row) in rows.iter().enumerate() {
-        assert_eq!(
-            DbTimestamp::from_datetime(row.date_time().unwrap())?,
-            time(i)
-        );
-        let expected = if i == 100_000 { -1.0 } else { i as f64 };
-        assert!(py_eq(
-            row.configured_value("meter").unwrap(),
-            &expected.into()
-        ));
-        assert_eq!(
-            row.configured_value("tag").and_then(Value::as_str_like),
-            Some(tag.as_str())
-        );
+    let deleted = time(199_999).to_datetime()?;
+    assert_eq!(
+        m.sequence
+            .delete_by_datetime(Some(&deleted), Some(&time(200_000).to_datetime()?))?,
+        1
+    );
+    let mut seen = 0;
+    for start in (0..COUNT).step_by(8000) {
+        m.sequence.visit_records(
+            Bound::At(time(start)),
+            Bound::At(time(start + 8000)),
+            |row| {
+                if seen == 199_999 {
+                    seen += 1;
+                }
+                assert_eq!(
+                    DbTimestamp::from_datetime(row.date_time().unwrap())?,
+                    time(seen)
+                );
+                let expected = if seen == 100_000 { -1.0 } else { seen as f64 };
+                assert!(py_eq(
+                    row.configured_value("meter").unwrap(),
+                    &expected.into()
+                ));
+                assert_eq!(
+                    row.configured_value("tag").and_then(Value::as_str_like),
+                    Some(tag.as_str())
+                );
+                seen += 1;
+                Ok(())
+            },
+        )?;
+        assert!(m.sequence.len() <= CACHE_ROWS + 1);
     }
-    assert_eq!(m.sequence.db_save_records()?, 1);
+    assert_eq!(seen, COUNT);
+    assert_eq!(m.sequence.db_save_records()?, 2);
     db.close()?;
-    let db = DatabaseStore::new(env("LMDB"))?;
+    let db = DatabaseStore::new(env())?;
+    let mut m = measurement(&db)?;
     assert!(py_eq(
-        &measurement(&db)?
-            .sequence
-            .key_to_value("meter", &at, None)?,
+        &m.sequence.key_to_value("meter", &at, None)?,
         &(-1.0).into()
+    ));
+    assert!(m.sequence.get_by_datetime(&deleted, None)?.is_none());
+    assert_eq!(m.sequence.db_vacuum(Some(1), None)?, COUNT - 2);
+    assert_eq!(measurement(&db)?.sequence.db_count_records()?, 1);
+    Ok(())
+}
+
+#[test]
+fn startup_skips_old_corruption_but_full_queries_report_it() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.initial_load_window_h = Some(2);
+    let mut raw = Database::new(env.clone());
+    for name in ["LoadImport", "Measurement"] {
+        raw.save_records(
+            &[(b"20240201T010000Z".to_vec(), b"broken".to_vec())],
+            Some(name),
+        )?;
+    }
+    raw.close()?;
+    let db = DatabaseStore::new(env)?;
+    let t = datetime("2026-03-04T11:00Z", "UTC")?;
+    let mut writer = measurement(&db)?;
+    writer
+        .sequence
+        .update_value(&t, vec![("meter".into(), 15.0.into())])?;
+    writer.sequence.save()?;
+    let mut forecast = provider(&db)?;
+    forecast.update_value(&t, vec![("power_w".into(), 15.0.into())])?;
+    forecast.save()?;
+    for (mut seq, key) in [
+        (measurement(&db)?.sequence, "meter"),
+        (provider(&db)?, "power_w"),
+    ] {
+        assert!(seq.load()?);
+        assert_eq!(seq.len(), 1);
+        assert_eq!(seq.db_count_records()?, 2);
+        assert!(seq.key_to_lists(key, None, None, true).is_err());
+        assert!(seq.collect_records().is_err());
+        assert!(seq.records().is_err());
+        assert_eq!(seq.len(), 1);
+        assert!(py_eq(&seq.key_to_value(key, &t, None)?, &15.0.into()));
+        assert_eq!(seq.db_vacuum(Some(1), None)?, 1);
+        assert_eq!(seq.db_count_records()?, 1);
+    }
+    Ok(())
+}
+
+#[test]
+fn disabled_warming_does_not_hide_history_or_trigger_file_fallback() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.initial_load_window_h = Some(0);
+    let fs = Fs::new(dir.0.clone());
+    let folder = fs.cwd();
+    let path = dir.0.join("measurement.json");
+    let t = datetime("2025-03-01T04:30Z", "UTC")?;
+    let mut memory = Measurement::new(&meter(), &[])?;
+    memory
+        .sequence
+        .update_value(&t, vec![("meter".into(), 99.0.into())])?;
+    assert!(memory.save(&fs, Some(&folder))?);
+    let file = std::fs::read(&path)?;
+    let db = DatabaseStore::new(env)?;
+    let mut first = measurement(&db)?;
+    assert!(!first.load(&fs, Some(&folder))?);
+    assert_eq!(first.sequence.db_count_records()?, 0);
+    first
+        .sequence
+        .update_value(&t, vec![("meter".into(), 12.0.into())])?;
+    assert!(first.save(&fs, Some(&folder))?);
+    assert!(!first.save(&fs, Some(&folder))?);
+    assert_eq!(std::fs::read(&path)?, file);
+    let mut cold = measurement(&db)?;
+    assert!(!cold.load(&fs, Some(&folder))?);
+    assert!(cold.sequence.is_empty());
+    assert_eq!(cold.load_total_kwh(None, None, None)?.len(), 1);
+    assert!(py_eq(
+        &cold.sequence.key_to_value("meter", &t, None)?,
+        &12.0.into()
+    ));
+    let mut restored = Measurement::new(&meter(), &[])?;
+    assert!(restored.load(&fs, Some(&folder))?);
+    assert!(py_eq(
+        &restored.sequence.key_to_value("meter", &t, None)?,
+        &99.0.into()
     ));
     Ok(())
 }
 
-// Exercise the range budget without allocating a multi-gigabyte result.
-#[derive(Default)]
-struct HighCostStore(MemoryStore);
-
-impl RecordStore for HighCostStore {
-    fn load_range(
-        &mut self,
-        ns: &str,
-        start: Bound,
-        end: Bound,
-    ) -> eos_data::Result<Vec<(DbTimestamp, Value)>> {
-        self.0.load_range(ns, start, end)
+#[test]
+fn historical_edits_shadow_disk_in_both_directions_and_survive_eviction() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.initial_load_window_h = Some(1);
+    env.database.compression_level = 0;
+    env.database.batch_size = 100;
+    let db = DatabaseStore::new(env.clone())?;
+    let mut p = provider(&db)?;
+    let time = |i: i64| DbTimestamp(1_750_000_000 + i * 3600);
+    let dt = |i| time(i).to_datetime();
+    let count = CACHE_ROWS as i64 + 200;
+    for i in (0..count).rev() {
+        p.update_value(
+            &dt(i)?,
+            vec![
+                ("power_w".into(), (i as f64).into()),
+                ("label".into(), "kept".into()),
+            ],
+        )?;
     }
-
-    fn visit_range(
-        &mut self,
-        ns: &str,
-        start: Bound,
-        end: Bound,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> eos_data::Result<()>,
-    ) -> eos_data::Result<()> {
-        self.0.visit_range(ns, start, end, &mut |ts, dump, _| {
-            visit(ts, dump, 128 << 20)
-        })
-    }
-
-    fn save_records(
-        &mut self,
-        ns: &str,
-        rows: Vec<(DbTimestamp, Value)>,
-    ) -> eos_data::Result<usize> {
-        self.0.save_records(ns, rows)
-    }
-
-    fn delete_records(&mut self, ns: &str, keys: &[DbTimestamp]) -> eos_data::Result<usize> {
-        self.0.delete_records(ns, keys)
-    }
-
-    fn count_records(&mut self, ns: &str, start: Bound, end: Bound) -> eos_data::Result<usize> {
-        self.0.count_records(ns, start, end)
-    }
-
-    fn metadata(&mut self, ns: &str, key: &str) -> eos_data::Result<Option<String>> {
-        self.0.metadata(ns, key)
-    }
-
-    fn set_metadata(&mut self, ns: &str, key: &str, text: &str) -> eos_data::Result<()> {
-        self.0.set_metadata(ns, key, text)
-    }
-
-    fn backend_name(&self) -> &'static str {
-        "HighCostStore"
-    }
+    assert_eq!(p.len(), count as usize);
+    assert_eq!(p.db_save_records()?, count as usize);
+    assert!(p.len() <= CACHE_ROWS);
+    let mut p = provider(&db)?;
+    assert!(p.load()?);
+    assert_eq!(p.len(), 1);
+    assert!(p.records().is_err());
+    assert_eq!(p.len(), 1);
+    assert_eq!(p.delete_by_datetime(None, Some(&dt(2)?))?, 2);
+    assert_eq!(p.delete_by_datetime(Some(&dt(count - 1)?), None)?, 1);
+    assert_eq!(
+        p.db_timestamp_range()?,
+        (Some(time(2)), Some(time(count - 2)))
+    );
+    p.update_value(&dt(3)?, vec![("power_w".into(), (-1.0).into())])?;
+    let inserted = DbTimestamp(time(2).0 + 1800);
+    p.update_value(
+        &inserted.to_datetime()?,
+        vec![("power_w".into(), 2.5.into())],
+    )?;
+    p.key_delete_by_datetime("power_w", Some(&dt(4)?), Some(&dt(6)?))?;
+    assert_eq!(p.db_next_timestamp(time(2))?, Some(inserted));
+    assert_eq!(p.db_previous_timestamp(time(3))?, Some(inserted));
+    assert_eq!(p.db_count_records()?, (count - 2) as usize);
+    let rows = p.collect_records()?;
+    assert_eq!(rows.len(), (count - 2) as usize);
+    let class = p.record_class().clone();
+    assert!(py_eq(&class.get(&rows[2], "power_w")?, &(-1.0).into()));
+    assert!(py_eq(&class.get(&rows[3], "power_w")?, &Value::None));
+    assert!(py_eq(&class.get(&rows[3], "label")?, &"kept".into()));
+    assert!(p.len() <= CACHE_ROWS + 4);
+    let (dates, values) = p.key_to_lists("power_w", None, None, true)?;
+    assert_eq!(dates.len(), (count - 4) as usize);
+    assert!(py_eq(&values[1], &2.5.into()));
+    assert!(py_eq(&values[2], &(-1.0).into()));
+    assert!(py_eq(&values[3], &6.0.into()));
+    assert_eq!(p.key_to_dict("label", None, Some(&dt(7)?), true)?.len(), 5);
+    assert_eq!(
+        p.key_to_raw_series("power_w", Some(&dt(4)?), None, false)?
+            .index
+            .len(),
+        (count - 5) as usize
+    );
+    let width = common::duration(&"6 hours".into())?;
+    assert!(py_eq(
+        &p.key_to_value("power_w", &dt(5)?, Some(&width))?,
+        &6.0.into()
+    ));
+    assert_eq!(p.db_save_records()?, 7);
+    db.close()?;
+    let db = DatabaseStore::new(env)?;
+    let mut cold = provider(&db)?;
+    assert_eq!(cold.db_count_records()?, (count - 2) as usize);
+    assert!(cold.get_by_datetime(&dt(0)?, None)?.is_none());
+    assert!(py_eq(
+        &cold.key_to_value("power_w", &dt(3)?, None)?,
+        &(-1.0).into()
+    ));
+    assert!(py_eq(
+        &cold.key_to_value("label", &dt(4)?, None)?,
+        &"kept".into()
+    ));
+    assert!(py_eq(
+        &cold.key_to_value("power_w", &dt(4)?, None)?,
+        &Value::None
+    ));
+    Ok(())
 }
 
 #[test]
-fn oversized_restart_defers_history_and_transfers_uncached_rows() -> TestResult {
+fn failed_vacuum_drops_only_committed_prefix_and_retries_with_pending_edits() -> TestResult {
     let dir = Folder::new();
     let db = DatabaseStore::new(dir.env("SQLite"))?;
-    let mut m = Measurement::new(&meter(), &[])?;
-    let start = DbTimestamp::from_datetime(&datetime("2023-01-01T00:00Z", "UTC")?)?;
-    let mut store = HighCostStore::default();
-    let mut times = Vec::new();
-    for i in 0..20 {
-        let ts = DbTimestamp(start.0 + i * 300);
-        let dt = ts.to_datetime()?;
-        let class = m.sequence.record_class();
-        let record = class.create(vec![
-            (
-                "date_time".into(),
-                eos_pydantic_time::objects::from_datetime(dt.clone()),
-            ),
-            ("meter".into(), Value::Float(i as f64)),
-        ])?;
-        store.save_records("Measurement", vec![(ts, class.dump(&record)?)])?;
-        times.push(dt);
+    let time = |h: i64| DbTimestamp(1_735_689_600 + h * 3600);
+    let mut p = provider(&db)?;
+    for h in 0..6 {
+        p.update_value(
+            &time(h).to_datetime()?,
+            vec![("power_w".into(), 1.0.into())],
+        )?;
     }
-    m.sequence = m.sequence.with_store(Box::new(store));
-    assert!(m.load(&Fs::current()?, None)?);
-    assert!(
-        m.reported_warnings()
-            .contains("measurement-history-deferred")
-    );
-    assert_eq!(m.sequence.len(), 1);
-    assert_eq!(m.sequence.db_count_records()?, 20);
-    assert!(py_eq(
-        &m.sequence.key_to_value("meter", &times[19], None)?,
-        &19.0.into()
-    ));
-    assert_eq!(m.sequence.len(), 1);
-    assert!(m.sequence.records().is_err());
-    assert_eq!(m.sequence.len(), 1);
-    m.sequence
-        .update_value(&times[0], vec![("meter".into(), (-1.0).into())])?;
-    assert_eq!(m.sequence.len(), 2);
+    p.save()?;
+    let mut p = provider(&db)?;
+    p.delete_by_datetime(Some(&time(1).to_datetime()?), Some(&time(2).to_datetime()?))?;
+    p.update_value(
+        &time(3).to_datetime()?,
+        vec![("power_w".into(), 3.0.into())],
+    )?;
+    p.update_value(
+        &time(5).to_datetime()?,
+        vec![("power_w".into(), 5.0.into())],
+    )?;
+    let extra = DbTimestamp(time(2).0 + 1);
+    p.update_value(&extra.to_datetime()?, vec![("power_w".into(), 2.5.into())])?;
     let mut conn = sqlite_connection(&dir)?;
     conn.execute(
-        "CREATE TRIGGER reject_copy BEFORE INSERT ON records
-         WHEN CAST(NEW.key AS TEXT) = '20230101T005000Z'
-         BEGIN SELECT RAISE(ABORT, 'copy failed'); END",
+        "CREATE TRIGGER reject_vacuum BEFORE DELETE ON records
+         WHEN CAST(OLD.key AS TEXT) = '20250101T030000Z'
+         BEGIN SELECT RAISE(ABORT, 'vacuum failed'); END",
         &[],
     )?;
     assert_eq!(
-        m.sequence
-            .replace_store(db.store("Measurement")?)
-            .unwrap_err()
-            .message,
-        "copy failed"
+        p.db_vacuum(Some(1), None).unwrap_err().message,
+        "vacuum failed"
     );
-    assert_eq!(measurement(&db)?.sequence.db_count_records()?, 9);
-    assert_eq!(m.sequence.db_count_records()?, 20);
-    conn.execute("DROP TRIGGER reject_copy", &[])?;
-    m.sequence.replace_store(db.store("Measurement")?)?;
-    assert_eq!(m.sequence.db_count_records()?, 20);
-    assert_eq!(m.sequence.db_save_records()?, 2);
-    let mut fresh = measurement(&db)?;
-    let rows = fresh.sequence.records()?;
-    assert_eq!(rows.len(), 20);
-    for (i, row) in rows.iter().enumerate() {
-        let expected = if i == 0 { -1.0 } else { i as f64 };
-        assert!(py_eq(
-            row.configured_value("meter").unwrap(),
-            &expected.into()
-        ));
+    assert_eq!(provider(&db)?.db_count_records()?, 4);
+    assert_eq!(p.db_count_records()?, 5);
+    assert!(p.get_by_datetime(&time(0).to_datetime()?, None)?.is_none());
+    assert!(py_eq(
+        &p.key_to_value("power_w", &time(3).to_datetime()?, None)?,
+        &3.0.into()
+    ));
+    conn.execute("DROP TRIGGER reject_vacuum", &[])?;
+    assert_eq!(p.db_vacuum(Some(1), None)?, 4);
+    assert_eq!(p.db_count_records()?, 1);
+    let mut fresh = provider(&db)?;
+    assert_eq!(fresh.db_count_records()?, 1);
+    assert!(py_eq(
+        &fresh.key_to_value("power_w", &time(5).to_datetime()?, None)?,
+        &5.0.into()
+    ));
+    Ok(())
+}
+
+#[test]
+fn resampling_and_compaction_preserve_page_crossing_gaps_and_late_nans() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.batch_size = 64;
+    env.database.compression_level = 0;
+    let db = DatabaseStore::new(env)?;
+    let mut writer = provider(&db)?;
+    let start = DbTimestamp(1_735_689_600);
+    let at = |i: i64| DbTimestamp(start.0 + i * 60).to_datetime();
+    let mut indexes = Vec::new();
+    let mut values = Vec::new();
+    // A long gap straddles the 128th output bucket. Compaction must interpolate
+    // using the observations on both sides before writing the first page.
+    for i in (0..3000).filter(|i| !(1820..2010).contains(i)) {
+        let v = if i == 2999 {
+            f64::NAN
+        } else {
+            (i as f64) / 7.0
+        };
+        writer.update_value(&at(i)?, vec![("power_w".into(), v.into())])?;
+        indexes.push(instant_us(&at(i)?)?);
+        values.push(v);
     }
+    writer.save()?;
+    let mut p = provider(&db)?;
+    let interval = common::duration(&"15 minutes".into())?;
+    for method in ["first", "mean", "interval_mean"] {
+        let query = SeriesQuery {
+            interval: Some(interval.clone()),
+            fill_method: Some("none".into()),
+            resample_method: method.into(),
+            dropna: false,
+            ..Default::default()
+        };
+        let observed = p.key_to_series("power_w", &query)?;
+        let aggregate = match method {
+            "first" => resample::first,
+            "mean" => resample::mean,
+            _ => resample::interval_mean,
+        };
+        let expected = aggregate(
+            &indexes,
+            &Column::Float(values.clone()),
+            900_000_000,
+            start.instant(),
+        )?;
+        assert_eq!(observed.index, expected.index);
+        for (a, b) in observed
+            .values
+            .as_floats()
+            .iter()
+            .zip(expected.values.as_floats())
+        {
+            assert!(a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan()));
+        }
+    }
+    let end = at(2985)?;
+    let expected = p.key_to_series(
+        "power_w",
+        &SeriesQuery {
+            start: Some(at(0)?),
+            end: Some(end.clone()),
+            interval: Some(interval.clone()),
+            align_to_interval: true,
+            ..Default::default()
+        },
+    )?;
+    let tiers = [(common::duration(&"0 seconds".into())?, interval)];
+    let mut cold = provider(&db)?;
+    assert_eq!(cold.db_compact(Some(&tiers))?, indexes.len() - 15);
+    let mut after = provider(&db)?;
+    let actual = after.key_to_raw_series("power_w", None, Some(&end), false)?;
+    assert_eq!(actual.index, expected.index);
+    assert_eq!(actual.values.as_floats(), expected.values.as_floats());
+    assert_eq!(after.db_compact(Some(&tiers))?, 0);
+    Ok(())
+}
+
+#[test]
+fn large_values_limit_clean_bytes_even_for_few_rows() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.compression_level = 0;
+    let db = DatabaseStore::new(env)?;
+    let mut seq = provider(&db)?;
+    let dt = |i: i64| DbTimestamp(1_750_000_000 + i).to_datetime();
+    let wide = "x".repeat(300_000);
+    for i in 0..32 {
+        seq.update_value(
+            &dt(i)?,
+            vec![
+                ("label".into(), Value::from(wide.as_str())),
+                ("power_w".into(), (i as f64).into()),
+            ],
+        )?;
+    }
+    assert_eq!(seq.db_save_records()?, 32);
+    assert!(seq.len() < 32);
+    let mut cold = provider(&db)?;
+    assert!(cold.load()?);
+    assert!((1..32).contains(&cold.len()));
+    assert_eq!(
+        cold.record_at(cold.len() - 1)
+            .unwrap()
+            .date_time()
+            .unwrap()
+            .int_timestamp()?,
+        1_750_000_031
+    );
+    cold.update_value(&dt(0)?, vec![("power_w".into(), (-1.0).into())])?;
+    assert_eq!(cold.key_to_lists("power_w", None, None, true)?.1.len(), 32);
+    assert!(cold.len() < 32);
+    assert!(cold.records().is_err());
+    assert_eq!(cold.db_save_records()?, 1);
+    let mut fresh = provider(&db)?;
+    assert!(py_eq(
+        &fresh.key_to_value("power_w", &dt(0)?, None)?,
+        &(-1.0).into()
+    ));
+    assert_eq!(
+        fresh.key_to_value("label", &dt(0)?, None)?.as_str_like(),
+        Some(wide.as_str())
+    );
     Ok(())
 }

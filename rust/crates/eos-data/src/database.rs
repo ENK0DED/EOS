@@ -67,13 +67,13 @@ impl DatabaseStore {
     /// reporting and retention settings with [`Self::sequence_settings`] too.
     ///
     /// # Errors
-    /// Invalid settings or a provider change, which needs a new store.
+    /// Invalid settings or a provider change, which requires a restart.
     pub fn reconfigure(&self, settings: &Value) -> Result<()> {
         let config = database_config(settings)?;
         let mut db = self.0.borrow_mut();
         if db.config.database.provider != config.provider {
             return Err(DataError::value(
-                "Changing database provider requires a new store",
+                "Changing database provider requires a restart",
             ));
         }
         db.config.database = config;
@@ -309,22 +309,65 @@ impl RecordStore for Handle {
         end: Bound,
         visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<()>,
     ) -> Result<()> {
-        let mut next = start;
+        self.scan(ns, start, end, false, &mut |ts, record, cost| {
+            visit(ts, record, cost)?;
+            Ok(true)
+        })
+    }
+
+    fn timestamps(
+        &mut self,
+        ns: &str,
+        start: Bound,
+        end: Bound,
+        limit: usize,
+    ) -> Result<Vec<DbTimestamp>> {
+        if start >= end {
+            return Ok(Vec::new());
+        }
+        self.0
+            .borrow_mut()
+            .ensure_open(Some(ns))?
+            .get_mut()
+            .record_page(key(start).as_ref(), key(end).as_ref(), ns, false, limit)?
+            .into_iter()
+            .map(|(k, _)| timestamp(&k))
+            .collect()
+    }
+
+    fn scan(
+        &mut self,
+        ns: &str,
+        mut start: Bound,
+        mut end: Bound,
+        reverse: bool,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+    ) -> Result<()> {
         let page_size = batch_size(self.config().as_ref()).min(64);
-        while next < end {
+        while start < end {
             let page = self
                 .0
                 .borrow_mut()
                 .ensure_open(Some(ns))?
                 .get_mut()
-                .record_page(key(next).as_ref(), key(end).as_ref(), ns, false, page_size)?;
+                .record_page(
+                    key(start).as_ref(),
+                    key(end).as_ref(),
+                    ns,
+                    reverse,
+                    page_size,
+                )?;
             let finished = page.len() < page_size;
             for (k, bytes) in page {
                 let ts = timestamp(&k)?;
-                if Bound::At(ts) < next || Bound::At(ts) >= end {
+                if Bound::At(ts) < start || Bound::At(ts) >= end {
                     return Err(DataError::value("Unordered database timestamp"));
                 }
-                next = Bound::At(ts.after());
+                if reverse {
+                    end = Bound::At(ts);
+                } else {
+                    start = Bound::At(ts.after());
+                }
                 let raw = if bytes.starts_with(b"\x1f\x8b") {
                     gzip_decompress_limited(&bytes, MAX_RECORD_BYTES)?
                 } else {
@@ -332,7 +375,9 @@ impl RecordStore for Handle {
                 };
                 let mut left = MAX_DECODE_BYTES;
                 let record = decode(&pickle::loads_record(&raw)?, 0, &mut left)?;
-                visit(ts, record, raw.len() + MAX_DECODE_BYTES - left)?;
+                if !visit(ts, record, raw.len() + MAX_DECODE_BYTES - left)? {
+                    return Ok(());
+                }
             }
             if finished {
                 break;

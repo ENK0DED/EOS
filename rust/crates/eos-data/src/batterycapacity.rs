@@ -426,20 +426,22 @@ impl Measurement {
             .ok_or_else(|| DataError::new("OverflowError", "date value out of range"))?;
         let (start, end) = anchors(request)?;
         let mut samples = Vec::new();
-        for r in window(
+        window(
             &mut self.sequence,
             instant_us(start)?.saturating_sub(context),
             instant_us(end)?.saturating_add(context).saturating_add(1),
-        )? {
-            if let (Some(dt), Some(v)) = (r.date_time(), r.configured_value(key)) {
-                if samples.len() >= 250_000 {
-                    return Err(DataError::value(
-                        "More than 250000 power samples; request a shorter period.",
-                    ));
+            |r| {
+                if let (Some(dt), Some(v)) = (r.date_time(), r.configured_value(key)) {
+                    if samples.len() >= 250_000 {
+                        return Err(DataError::value(
+                            "More than 250000 power samples; request a shorter period.",
+                        ));
+                    }
+                    samples.push((dt.clone(), v.clone(), quality(r, key)?));
                 }
-                samples.push((dt.clone(), v.clone(), quality(r, key)?));
-            }
-        }
+                Ok(())
+            },
+        )?;
         estimate_capacity(
             request,
             settings,

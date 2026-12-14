@@ -156,16 +156,7 @@ impl Column {
             );
         }
         #[allow(clippy::cast_precision_loss)]
-        Self::Float(
-            items
-                .iter()
-                .map(|n| match n {
-                    Numeric::Int(i) => *i as f64,
-                    Numeric::Float(f) => *f,
-                    Numeric::Nan => f64::NAN,
-                })
-                .collect(),
-        )
+        Self::Float(items.iter().map(|n| n.as_float()).collect())
     }
 
     /// The values as floats (a numeric column), NaN for missing.
@@ -239,7 +230,7 @@ impl Column {
 
 /// A number of `to_numeric`.
 #[derive(Clone, Copy, Debug)]
-enum Numeric {
+pub(crate) enum Numeric {
     Int(i64),
     Float(f64),
     Nan,
@@ -254,8 +245,19 @@ fn number_or_nan(value: &Value) -> f64 {
     }
 }
 
+impl Numeric {
+    #[allow(clippy::cast_precision_loss)]
+    pub(crate) fn as_float(self) -> f64 {
+        match self {
+            Self::Int(i) => i as f64,
+            Self::Float(f) => f,
+            Self::Nan => f64::NAN,
+        }
+    }
+}
+
 /// `maybe_convert_numeric` of one object with `coerce_numeric=True`.
-fn numeric_of(value: &Value) -> Numeric {
+pub(crate) fn numeric_of(value: &Value) -> Numeric {
     match value {
         Value::Bool(b) => Numeric::Int(i64::from(*b)),
         Value::Int(Int::Small(i)) => Numeric::Int(*i),
