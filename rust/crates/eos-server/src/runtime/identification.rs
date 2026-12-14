@@ -120,7 +120,7 @@ fn evaluate(
     }
     out["source"] = json!(source.id);
     out["channels"] = json!([room, outside, heat]);
-    let end = eos_numeric::py::floor_div_int(now,STEP).map_err(|_|"Invalid grid")? * STEP;
+    let end = eos_numeric::py::floor_div_int(now, STEP).map_err(|_| "Invalid grid")? * STEP;
     let start = end - 7 * DAY;
     let mut times = Vec::new();
     let mut indoor = Vec::new();

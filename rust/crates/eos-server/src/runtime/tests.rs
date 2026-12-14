@@ -753,6 +753,19 @@ async fn numeric_transfer_checks_destination_before_importing() {
                 .is_some_and(|d| d.values().any(|v| v == 7.5)),
             "{value}"
         );
+        let mut deletion = request(
+            "DELETE",
+            &format!(
+                "/v1/{src}/range?key={key}&start_datetime=2026-03-26T10:00:00Z&end_datetime=2026-03-26T12:00:00Z"
+            ),
+            "",
+        );
+        deletion
+            .headers
+            .push((b"prefer".to_vec(), b"return=minimal".to_vec()));
+        let receipt = app.handle(deletion).await;
+        assert_eq!(json(&receipt), serde_json::json!({"deleted":true}), "{src}");
+        assert_eq!(json(&read(&app, &url).await)["data"], serde_json::json!({}));
     }
 }
 

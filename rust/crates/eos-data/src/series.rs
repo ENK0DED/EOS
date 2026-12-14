@@ -316,6 +316,43 @@ pub struct Series {
 }
 
 impl Series {
+    /// Project the raw response to a half-open range deletion before committing it.
+    /// Return None if the response would exceed the supplied value limit.
+    ///
+    /// # Errors
+    /// Invalid endpoints or a malformed source column.
+    pub fn after_deletion(
+        &self,
+        start: Option<&DateTime>,
+        end: Option<&DateTime>,
+        limit: usize,
+    ) -> Result<Option<Self>> {
+        use crate::timestamp::DbTimestamp;
+        let lo = start.map(DbTimestamp::from_datetime).transpose()?;
+        let hi = end.map(DbTimestamp::from_datetime).transpose()?;
+        let mut index = Vec::new();
+        let mut values = Vec::new();
+        for (i, &us) in self.index.iter().enumerate() {
+            let ts = DbTimestamp::from_instant(us);
+            if lo.is_some_and(|s| ts < s) || hi.is_some_and(|e| ts >= e) {
+                if index.len() == limit {
+                    return Ok(None);
+                }
+                index.push(us);
+                values.push(
+                    self.values
+                        .get(i)
+                        .ok_or_else(|| crate::DataError::runtime("Incomplete raw series"))?,
+                );
+            }
+        }
+        Ok(Some(Self::new(
+            self.name.clone(),
+            index,
+            Column::infer(values),
+        )))
+    }
+
     /// A series.
     #[must_use]
     pub fn new(name: Option<String>, index: Vec<i64>, values: Column) -> Self {

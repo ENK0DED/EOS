@@ -338,37 +338,17 @@ pub(super) fn delete(row: &RouteRow, request: &Request, state: &mut State<'_>) -
             .prediction
             .key_to_raw_series(state.config, key, None, None, true)
             .map_err(|e| data_problem(TITLE, e))?;
-        let bounds = |d: Option<&DateTime>| {
-            d.map(DbTimestamp::from_datetime)
-                .transpose()
-                .map_err(|e| data_problem(TITLE, e))
-        };
-        let (lo, hi) = (bounds(start.as_ref())?, bounds(end.as_ref())?);
-        let mut index = Vec::new();
-        let mut values = Vec::new();
-        for (i, &us) in before.index.iter().enumerate() {
-            let ts = DbTimestamp::from_instant(us);
-            if lo.is_some_and(|s| ts < s) || hi.is_some_and(|e| ts >= e) {
-                if index.len() == 500_000 {
-                    return Err(problem(
-                        413,
-                        TITLE,
-                        "More than 500000 values would remain. Retry with Prefer: return=minimal.",
-                    ));
-                }
-                index.push(us);
-                values.push(before.values.get(i).ok_or_else(|| internal(()))?);
-            }
-        }
-        series_response(
-            row,
-            Ok(Series::new(
-                Some(key.to_owned()),
-                index,
-                Column::infer(values),
-            )),
-            TITLE,
-        )
+        let after = before
+            .after_deletion(start.as_ref(), end.as_ref(), 500_000)
+            .map_err(|e| data_problem(TITLE, e))?
+            .ok_or_else(|| {
+                problem(
+                    413,
+                    TITLE,
+                    "More than 500000 values would remain. Retry with Prefer: return=minimal.",
+                )
+            })?;
+        series_response(row, Ok(after), TITLE)
     }?;
     state
         .prediction

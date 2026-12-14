@@ -233,7 +233,26 @@ fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Han
             check_key(sequence, key, title)?;
             let start = delete_bound(&args, "start_datetime", "start")?;
             let end = delete_bound(&args, "end_datetime", "end")?;
-            sequence.key_delete_by_datetime(key, start.as_ref(), end.as_ref())
+            let reply = if request.header("prefer").as_deref() == Some("return=minimal") {
+                Reply::Response(eos_http::response::Response::json_bytes(
+                    200,
+                    br#"{"deleted":true}"#.to_vec(),
+                    &[("preference-applied", "return=minimal")],
+                ))
+            } else {
+                let projected=sequence.key_to_raw_series(key,None,None,true)
+                    .and_then(|s|s.after_deletion(start.as_ref(),end.as_ref(),500_000))
+                    .map_err(|e|failure(title,e))?.ok_or_else(||EosProblem::new(413,DELETE,"More than 500000 values would remain. Retry with Prefer: return=minimal."))?;
+                respond(
+                    row,
+                    series::from_series(projected).map_err(|e| failure(title, e))?,
+                    Type::Any,
+                )?
+            };
+            sequence
+                .key_delete_by_datetime(key, start.as_ref(), end.as_ref())
+                .map_err(|e| failure(title, e))?;
+            return Ok(reply);
         }
     };
     let snapshot = changed

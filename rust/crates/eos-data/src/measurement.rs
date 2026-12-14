@@ -583,7 +583,7 @@ impl Measurement {
     /// Save pending database writes, or use measurement.json for a memory-only sequence.
     ///
     /// # Errors
-    /// Store error. Like Python, a file write failure still returns true.
+    /// Store, serialization and snapshot write failures are returned to the caller.
     pub fn save(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
         if self.sequence.db_enabled() {
             return self.sequence.save();
