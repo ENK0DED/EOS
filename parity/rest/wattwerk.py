@@ -59,6 +59,7 @@ def _models(document: dict[str, Any]) -> None:
                     models=_array({"$ref": "#/components/schemas/ForecastModel"}),
                     price_forecast=_object(
                         provider=optional,
+                        benchmark_source=text,
                         lookback_days={"type": "integer"},
                         keep_history={"type": "boolean"},
                         benchmark=_array(

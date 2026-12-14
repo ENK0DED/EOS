@@ -21,7 +21,7 @@ const en = {
     title: "Price forecast",
     provider: "Configured electricity price provider",
     none: "No provider selected",
-    ets: "Uses this lookback for ETS extrapolation when needed.",
+    ets: "Uses this lookback for ETS extrapolation when needed. Only available price history is used.",
     unused: "This provider does not use the ETS lookback.",
     window: "Lookback",
     history: "Price retention with SQLite",
@@ -90,7 +90,7 @@ const de: typeof en = {
     title: "Preisprognose",
     provider: "Gewählter Strompreisanbieter",
     none: "Kein Anbieter ausgewählt",
-    ets: "Nutzt diesen Zeitraum bei Bedarf für die ETS-Extrapolation.",
+    ets: "Nutzt diesen Zeitraum bei Bedarf für die ETS-Extrapolation. Die Prognose verwendet nur bereits verfügbare Preise."
     unused: "Dieser Anbieter nutzt den ETS-Rückblick nicht.",
     window: "Rückblick",
     history: "Preisverlauf in SQLite",

@@ -109,6 +109,7 @@ impl Application {
         ];
         json!({
             "provider": text(&self.config, "elecprice/provider"),
+            "benchmark_source": "DE-LU hourly wholesale prices, 2024, 48-hour extrapolation (SMARD / Energy-Charts)",
             "lookback_days": integer(&self.config, "prediction/price_lookback_days").unwrap_or(35),
             "keep_history": matches!(self.config.get_nested_value("prediction/keep_price_history"), Ok(Value::Bool(true))),
             "benchmark": benchmark.map(|(days, mae)| json!({"days":days, "mae_eur_mwh":mae}))

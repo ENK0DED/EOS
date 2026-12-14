@@ -251,8 +251,8 @@ const settings: Copy = {
   field,
   hint: {
     price_lookback_days: [
-      "Choose 1 to 365 days of past prices for ETS extrapolation of electricity prices and feed-in tariffs. The default is 35 days.",
-      "Wähle für die ETS-Extrapolation von Strompreisen und Einspeisetarifen einen Rückblick von 1 bis 365 Tagen. Voreingestellt sind 35 Tage.",
+      "Choose 1 to 365 days of past prices for ETS extrapolation of electricity prices and feed-in tariffs. The default is 35 days. Longer windows fill as prices accumulate.",
+      "Wähle für die ETS-Extrapolation von Strompreisen und Einspeisetarifen einen Rückblick von 1 bis 365 Tagen. Voreingestellt sind 35 Tage. Längere Zeiträume füllen sich mit den gespeicherten Preisen.",
     ],
     keep_price_history: [
       "Only with SQLite. This overrides automatic cleanup for electricity prices and feed-in tariffs without changing the forecast lookback.",
