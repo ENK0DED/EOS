@@ -178,6 +178,157 @@ def _models(document: dict[str, Any]) -> None:
     }
 
 
+def _runtime(document: dict[str, Any]) -> None:
+    """Describe native observations, bounded write receipts and numeric transfers."""
+    text = {"type": "string"}
+    timestamp = {"type": ["string", "null"], "format": "date-time"}
+    count = {"type": "integer", "minimum": 0}
+    flag = {"type": "boolean"}
+    receipt = _object(
+        id=text,
+        operation=text,
+        state={"enum": ["queued", "running", "completed", "failed"]},
+        accepted_at=timestamp,
+        finished_at=timestamp,
+    )
+    status = _object(
+        started_at=text,
+        revision=count,
+        queued=count,
+        draining=flag,
+        storage=_object(
+            active=text, requested=text, folder_changed=flag, restart_required=flag, pending=count
+        ),
+        jobs=_array(
+            _object(
+                name=text,
+                running=flag,
+                runs=count,
+                failed=flag,
+                **dict.fromkeys(
+                    ("interval_s", "last_duration_s", "last_seen_s", "due_in_s"),
+                    {"type": ["number", "null"]},
+                ),
+            )
+        ),
+        operations=_array(receipt),
+    )
+    status["properties"].update(
+        dict.fromkeys(
+            (
+                "database_failed",
+                "solar",
+                "utc_fallback",
+                "probe_bound",
+                "dashboard",
+                "writable",
+                "save_failed",
+            ),
+            flag,
+        ),
+        **dict.fromkeys(
+            (
+                "last_save_at",
+                "last_run_at",
+                "last_dispatch_at",
+                "last_notification_at",
+                "last_acquisition_at",
+            ),
+            timestamp,
+        ),
+        **dict.fromkeys(("missed_notifications", "mapping_errors", "dispatch_errors"), count),
+        running={"type": ["string", "null"]},
+        providers=_array(
+            _object(id=text, updated_at=timestamp, failure={"type": ["string", "null"]})
+        ),
+    )
+    report = _object(
+        zone=text,
+        state={"enum": ["insufficient", "observed"]},
+        basis={"const": "delivered_heat"},
+        observation_only={"const": True},
+    )
+    report["properties"].update(
+        source=text,
+        reason=text,
+        channels=_array(text),
+        start=timestamp,
+        end=timestamp,
+        examined=count,
+        negative=count,
+        usable=count,
+        training=count,
+        validation=count,
+        candidate={"type": "number"},
+        persistence={"type": "number"},
+        configured={"type": ["number", "null"]},
+        parameters=_object(
+            **dict.fromkeys(("loss", "exchange", "capacity_ratio", "gain"), {"type": "number"})
+        ),
+    )
+    paths = document["paths"]
+    for path, param, schema, description in [
+        ("/v1/runtime", None, status, "Current process, queue and storage health"),
+        ("/v1/operations/{id}", "id", receipt, "Look up a write in the current process"),
+        (
+            "/v1/thermal/identification/{zone}",
+            "zone",
+            report,
+            "Evaluate measured heat without changing the configured model",
+        ),
+    ]:
+        responses = {
+            "200": {"description": description, "content": {"application/json": {"schema": schema}}}
+        }
+        parameters = []
+        if param:
+            parameters.append({"name": param, "in": "path", "required": True, "schema": text})
+            responses["404"] = {"description": "Unknown identifier"}
+        paths[path] = {
+            "get": {"summary": description, "parameters": parameters, "responses": responses}
+        }
+    document["components"]["schemas"]["ForecastModel"]["properties"]["zones"] = _array(text)
+    for path, methods in paths.items():
+        for method, operation in methods.items():
+            if method not in ("put", "post", "delete") or not path.startswith("/v1/"):
+                continue
+            operation.setdefault("parameters", []).append(
+                {
+                    "name": "Idempotency-Key",
+                    "in": "header",
+                    "schema": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{8,80}$"},
+                    "description": "Process-local ID. Reuse returns 409 while retained. Check /v1/operations/{id} before retrying.",
+                }
+            )
+            if path in ("/v1/measurement/dataframe", "/v1/prediction/import/{provider_id}"):
+                operation["parameters"].append(
+                    {
+                        "name": "X-Wattwerk-Column",
+                        "in": "header",
+                        "schema": text,
+                        "description": "Require a writable destination column.",
+                    }
+                )
+            if method == "delete" and path in ("/v1/prediction/range", "/v1/measurement/range"):
+                operation["parameters"].append(
+                    {
+                        "name": "Prefer",
+                        "in": "header",
+                        "schema": {"const": "return=minimal"},
+                        "description": "Return a deletion receipt instead of the remaining series.",
+                    }
+                )
+    for key in ("view", "component"):
+        paths["/v1/logging/log"]["get"]["parameters"].append(
+            {
+                "name": key,
+                "in": "query",
+                "schema": text,
+                "description": "Use view=flat for level, time and message. Filter by component name.",
+            }
+        )
+
+
 def openapi(source: bytes) -> bytes:
     """Apply the native settings and dashboard operations to the reference API."""
     document = json.loads(source)
@@ -252,6 +403,7 @@ def openapi(source: bytes) -> bytes:
             "Null uses 48 hours. Zero skips preloading. Older records remain available on demand."
         )
     _models(document)
+    _runtime(document)
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode()
 
 
