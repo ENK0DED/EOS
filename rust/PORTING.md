@@ -11158,6 +11158,14 @@ The reader handles UTF-8 markup with up to 65,536 opening delimiters.
 Other encodings and BeautifulSoup's table dumps in errors are outside the port.
 The one-hour cache validates responses before writing, reparses hits and
 retries a damaged entry once. See `failed_refresh_preserves_the_page_and_a_hit_does_not_refresh_its_time`.
+All three direct update functions can append a partial result on a fresh
+failure only if it cannot replace earlier records. Python can instead
+overwrite an earlier forecast with the partial result. The ClearOutside
+reader accepts additional labels alongside the 18 known rows. Unlike
+Python, it rejects non-finite readings, invalid percentages and wind
+angles outside 0–360 degrees. See
+`rolling_forecast_handles_an_empty_final_day_and_half_hour_zone` for the
+empty final block and an offset expressed in decimal hours.
 
 ### Online source selection (`eos-solar`, `eos-server`)
 
@@ -12247,7 +12255,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.1 Price history | Fits the retained series, subject to available resources. | Keeps the fit separate from storage. Uses up to 35 days by default and supports 1–365 days. | Storing years in SQLite no longer requires a fit over years. A single grid or forecast still has a 40,000-slot budget. |
 | 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
 | 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
-| 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed ClearOutside hours can shift forecasts and derived solar radiation relative to Python. Unusable coverage triggers fallback or an explicit failure. |
+| 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed hours can shift forecasts and solar radiation. Extra labels are allowed, invalid readings are rejected and a partial response cannot overwrite a good forecast. Unusable coverage triggers fallback or explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |

@@ -579,6 +579,33 @@ mod tests {
     }
 
     #[test]
+    fn rolling_forecast_handles_an_empty_final_day_and_half_hour_zone() {
+        // The published New Delhi heading uses decimal UTC+5.50. Keep the
+        // fixture's 16:00 first hour but model the empty final block from Exeter.
+        let (prefix, last) = PAGE.split_once("id=\"day_6\"").unwrap();
+        let lists = regex::Regex::new(r"(?s)<ul>.*?</ul>").unwrap();
+        let last = lists.replace_all(last, "<ul></ul>");
+        let html = format!("{prefix}id=\"day_6\"{last}").replace("UTC+2.00", "UTC+5.50");
+        with_cache("rolling", |inputs| {
+            inputs.latitude = Some(28.61);
+            inputs.longitude = Some(77.21);
+            inputs.timezone = Some("Asia/Kolkata");
+            let fixture = reply(
+                "https://clearoutside.com/forecast/28.61/77.21",
+                html.as_bytes(),
+            );
+            let mut seq = empty();
+            weatherclearoutside::update_rolling(&mut seq, inputs, &fixture).unwrap();
+            let rows = seq.records().unwrap();
+            assert_eq!(rows.len(), 144);
+            assert_eq!(
+                eos_data::timestamp::instant_us(rows[0].date_time().unwrap()).unwrap(),
+                1_729_938_600_000_000
+            );
+        });
+    }
+
+    #[test]
     #[ignore = "set EOS_CLEAROUTSIDE_PAGE to the saved 14 Dec 2026 forecast for Exeter"]
     fn saved_forecast_with_an_empty_seventh_day() {
         let page = std::fs::read(std::env::var_os("EOS_CLEAROUTSIDE_PAGE").unwrap()).unwrap();
