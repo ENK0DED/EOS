@@ -74,3 +74,27 @@ fn full_volume_preserves_previous_snapshot() -> io::Result<()> {
     fs::remove_file(path)?;
     fs::remove_dir(dir)
 }
+
+#[test]
+fn unwritable_directory_preserves_previous_snapshot() -> io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("wattwerk-readonly-{}", std::process::id()));
+    fs::create_dir(&dir)?;
+    let path = dir.join("state");
+    replace(&path, b"saved")?;
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o500))?;
+    let writable = fs::File::create_new(dir.join("probe")).is_ok();
+    let result = replace(&path, b"changed");
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
+    // A privileged test runner may bypass ordinary Unix directory permissions.
+    if writable {
+        fs::remove_file(dir.join("probe"))?;
+        result?;
+    } else {
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(fs::read(&path)?, b"saved");
+    }
+    assert_eq!(fs::read_dir(&dir)?.count(), 1);
+    fs::remove_file(path)?;
+    fs::remove_dir(dir)
+}
