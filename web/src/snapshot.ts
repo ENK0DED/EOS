@@ -4,9 +4,11 @@ import type { ApiError, Config, EosApiShape, Health, Plan, Series } from "@/api"
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
 
+/** Missing means a confirmed 404. Unavailable means the read failed. */
+type ReadingState = "current" | "missing" | "retained" | "unavailable";
 export interface ReadingFreshness {
-  measurements: Record<string, "current" | "missing" | "retained">;
-  predictions: Record<string, "current" | "missing" | "retained">;
+  measurements: Record<string, ReadingState>;
+  predictions: Record<string, ReadingState>;
 }
 
 interface Previous {
@@ -57,7 +59,7 @@ export async function loadSnapshot(
             }),
             Effect.catch(() => {
               partial = true;
-              if (states) states[id] = prior?.[id] === undefined ? "missing" : "retained";
+              if (states) states[id] = prior?.[id] === undefined ? "unavailable" : "retained";
               return Effect.succeed(prior?.[id] ?? null);
             }),
             Effect.map((value) => [id, value] as const),
@@ -70,12 +72,15 @@ export async function loadSnapshot(
         ),
       );
     const fetch = Effect.gen(function* () {
-      const runtimeRead = () => api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
+      // A missing endpoint permits a fresh read without retaining old series.
+      // A transient failure cannot establish the publication identity.
+      const runtimeRead = () => nullable(api.runtime());
       const before = yield* runtimeRead();
       const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
       const full =
         force ||
-        before?.revision !== previous.runtime?.revision ||
+        !before ||
+        before.revision !== previous.runtime?.revision ||
         before?.started_at !== previous.runtime?.started_at ||
         !previous.config ||
         previous.offline ||
@@ -118,7 +123,8 @@ export async function loadSnapshot(
         { concurrency: 3 },
       );
       const unchanged =
-        before?.started_at === previous.runtime?.started_at &&
+        before !== null &&
+        before.started_at === previous.runtime?.started_at &&
         JSON.stringify(cfg) === JSON.stringify(previous.config);
       if (unchanged) {
         if (!mk)

@@ -33,6 +33,7 @@ function setup() {
   const detail = Schema.decodeUnknownSync(Ohmrakel42Solution)(JSON.parse(answers.ohmrakel42.body));
   const health = Schema.decodeUnknownSync(Health)(JSON.parse(answers.health.body));
   const config = Schema.decodeUnknownSync(Config)(JSON.parse(answers.configDefault.body));
+  vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
   vi.spyOn(api, "health").mockReturnValue(Effect.succeed(health));
   vi.spyOn(api, "config").mockReturnValue(Effect.succeed(config));
   vi.spyOn(api, "solution").mockReturnValue(Effect.succeed(solution));
@@ -89,6 +90,54 @@ it("refreshes the details when a restarted server repeats its revision", async (
   home.dispose();
 });
 
+it("discards a cancelled chart read when a write changes the configuration", async () => {
+  const { home } = setup();
+  const prior = Schema.decodeUnknownSync(Config)({ weather: { provider: "WeatherImport" } });
+  const next = Schema.decodeUnknownSync(Config)({ weather: { provider: "OpenMeteo" } });
+  const entered = Promise.withResolvers<void>();
+  const delayed = Promise.withResolvers<void>();
+  vi.mocked(api.config)
+    .mockReturnValueOnce(Effect.succeed(prior))
+    .mockReturnValue(Effect.succeed(next));
+  vi.mocked(api.predictionKeys).mockReturnValue(Effect.succeed(["weather_temp_air"]));
+  vi.spyOn(api, "prediction")
+    .mockReturnValueOnce(
+      Effect.promise(() => {
+        entered.resolve();
+        return delayed.promise;
+      }).pipe(Effect.as({ data: { "2026-03-26T10:00:00Z": 7 } })),
+    )
+    .mockReturnValue(Effect.succeed({ data: { "2026-03-26T10:00:00Z": 12 } }));
+  const pending = home.refresh();
+  await entered.promise;
+  home.applyConfig(next, true);
+  await home.refresh();
+  delayed.resolve();
+  await pending;
+  expect(home.config.value?.weather?.provider).toBe("OpenMeteo");
+  expect(home.predictions.value.weather_temp_air?.data).toEqual({ "2026-03-26T10:00:00Z": 12 });
+  home.dispose();
+});
+
+it("requires a known server identity before retaining charts", async () => {
+  const { home } = setup();
+  const cfg = Schema.decodeUnknownSync(Config)({ weather: { provider: "WeatherImport" } });
+  vi.mocked(api.runtime).mockReturnValue(rejected(404));
+  vi.mocked(api.config).mockReturnValue(Effect.succeed(cfg));
+  vi.mocked(api.predictionKeys).mockReturnValue(Effect.succeed(["weather_temp_air"]));
+  vi.spyOn(api, "prediction")
+    .mockReturnValueOnce(Effect.succeed({ data: { "2026-03-26T10:00:00Z": 7 } }))
+    .mockReturnValue(rejected(503));
+  await home.refresh();
+  expect(home.predictions.value.weather_temp_air).toBeDefined();
+  await home.refresh(false);
+  expect(home.predictions.value.weather_temp_air).toBeUndefined();
+  vi.mocked(api.runtime).mockReturnValueOnce(runtime(1)).mockReturnValue(rejected(503));
+  await home.refresh();
+  expect(home.loadError.value).toBeTruthy();
+  home.dispose();
+});
+
 it("locks writes across pages while planning", async () => {
   const { home, plan } = setup();
   const wait = Promise.withResolvers<void>();
@@ -141,10 +190,12 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   const changed = Schema.decodeUnknownSync(Config)({ ...cfg, general: { latitude: 42 } });
   home.applyConfig(changed, true);
+  series.mockImplementation((key) => rejected(key === "weather_temp_air" ? 503 : 404));
   vi.mocked(api.config).mockReturnValue(Effect.succeed(changed));
   await home.refresh();
   expect(home.lastCharts.value).toBeNull();
-  expect(home.freshness.value.predictions.weather_temp_air).toBe("missing");
+  expect(home.freshness.value.predictions.weather_temp_air).toBe("unavailable");
+  expect(home.freshness.value.predictions.elecfee_consumption_amt_wh).toBe("missing");
   expect(home.missingProviders.value).toEqual(["WeatherImport", "ElecFeeFixed"]);
   home.dispose();
 });
