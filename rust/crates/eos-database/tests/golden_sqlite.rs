@@ -4,8 +4,8 @@
 //!
 //! The bytes of a file differ in one place, which the test states: bytes 96..100 of the
 //! header hold the version of the SQLite library that last wrote the file, 3.50.4 for
-//! the reference's Python and 3.50.2 for this port. The test replaces exactly that
-//! field of a file this port wrote, after checking it holds 3.50.2.
+//! the reference's Python and 3.54.1 for this port. The test replaces exactly that
+//! field of a file this port wrote, after checking it holds 3.54.1.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ const ROOT: &str = "<root>";
 const PYTHON_SQLITE_VERSION: &str = "3.50.4";
 
 /// The version of SQLite this port builds.
-const PORT_SQLITE_VERSION: &str = "3.50.2";
+const PORT_SQLITE_VERSION: &str = "3.54.1";
 
 /// `SQLITE_VERSION_NUMBER` of a version text such as `"3.50.4"`.
 fn version_number(version: &str) -> u32 {

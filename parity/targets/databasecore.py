@@ -651,7 +651,7 @@ def compare(left: Any, right: Any) -> list[Any]:
 
 
 def compare_key(key: bytes, right: Any) -> list[Any]:
-    """Return ``key < b``, ``<=``, ``>``, ``>=`` of an LMDB key with a timestamp or sentinel."""
+    """Return ``key < b``, ``<=``, ``>``, ``>=`` of a byte key with a timestamp or sentinel."""
     b = _timestamp(right)
     return [
         _outcome(lambda: key < b),
@@ -745,7 +745,7 @@ def _timestamp_cases() -> list[Case]:
     keys = Case(
         "database/core/timestamp/compare_key",
         compare_key,
-        "Comparisons of an LMDB key (bytes) with a sentinel (the reflected method) and "
+        "Comparisons of a byte key (bytes) with a sentinel (the reflected method) and "
         "with a DatabaseTimestamp (TypeError).",
     )
     for key in (b"20241027T123456Z", b"", b"\xff", b"UNBOUND_START"):

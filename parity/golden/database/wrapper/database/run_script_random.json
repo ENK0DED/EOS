@@ -40,13 +40,7 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$bytes": "p1BFXtn+InV02XAovpo+2p/RnyYbJP8NO1VeWDZdXkea8D1QOQ=="},
-  "s1": {"$bytes": "lMGKJl0vkseJ1qRyGFE85kp7yUwvbkGFPqZ6zeeQvsbzohWY156X"},
-  "s2": {"$bytes": "Z2Zl5ksCtWwrPzyQzeczCbJBB9HiQiNfi7MBHN1pch52RE7eYFqo"},
-  "s3": {"$bytes": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////////"},
-  "s4": {"$bytes": "AGLX4l21LJuYTdb9xLy0RPGhAhIDctkgjqmH+aPJy0akBIstZw=="},
-  "s5": {"$bytes": "SPuZdAyEmBMNTcshupKnxFe7QoY8JBZxVpzSS9xcBqxkm2rtFZR0"},
-  "s6": {"$bytes": "Ay+SkmbhUmD28u+Qe0wGMgpUnFxwf6tSznM3TLR1wpesI1vJZvYi"}
+  "s0": {"$bytes": "kmTi7RijDbyuyxEutTtYQUTKtfX/tQ7C3OdWvXrJ6HtY+WIiuWcm"}
  },
  "calls": [
   {
@@ -85,7 +79,7 @@
       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
       "a"
      ],
-     ["provider", null],
+     ["provider", "NoDB"],
      [
       "iterate",
       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
@@ -118,19 +112,20 @@
       ],
       null
      ],
-     ["provider", "SQLite"],
+     ["provider", null],
+     ["level", 1],
+     ["flush", null],
+     ["set_metadata", null, "b"],
+     ["provider", null],
+     ["level", 9],
+     ["close"],
      [
       "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
       null,
       null,
       false
      ],
-     ["range", null],
-     ["provider", null],
-     ["level", 1],
-     ["flush", null],
-     ["is_open"],
      [
       "save",
       [
@@ -175,17 +170,6 @@
       "b"
      ],
      ["flush", null],
-     ["reset"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -246,22 +230,25 @@
      "value": null
     },
     {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
      "value": []
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": false
     },
     {
      "value": 0
@@ -291,9 +278,6 @@
      "value": null
     },
     {
-     "value": null
-    },
-    {
      "value": []
     },
     {
@@ -318,37 +302,7 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
@@ -356,7 +310,14 @@
    "label": "random script 1",
    "args": {
     "ops": [
-     ["range", "b"],
+     ["is_open"],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+      null,
+      "a",
+      false
+     ],
      ["range", null],
      [
       "save",
@@ -391,6 +352,7 @@
      ["open", null],
      ["flush", "b"],
      ["provider", null],
+     ["get_metadata", "b"],
      [
       "save",
       [
@@ -437,7 +399,7 @@
       ],
       "a"
      ],
-     ["provider", null],
+     ["provider", "NoDB"],
      ["range", "a"],
      [
       "delete",
@@ -511,16 +473,17 @@
      ["is_open"],
      ["is_open"],
      ["range", null],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     ["range", "b"],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
+     ["is_open"],
+     ["reset"],
+     ["open", null],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -536,7 +499,10 @@
    },
    "result": [
     {
-     "value": [null, null]
+     "value": false
+    },
+    {
+     "value": []
     },
     {
      "value": [null, null]
@@ -563,6 +529,9 @@
      "value": null
     },
     {
+     "value": null
+    },
+    {
      "value": 0
     },
     {
@@ -632,6 +601,21 @@
      "value": [null, null]
     },
     {
+     "value": [null, null]
+    },
+    {
+     "value": []
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
      "value": null
     },
     {
@@ -662,37 +646,7 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
@@ -700,43 +654,26 @@
    "label": "random script 2",
    "args": {
     "ops": [
-     [
-      "set_metadata",
-      {"$bytes": "oLEZ7P0G+j/7u4OW"},
-      "b"
-     ],
-     ["is_open"],
-     ["reset"],
-     ["open", null],
-     ["stats", null],
-     ["provider", "SQLite"],
-     ["set_metadata", null, "b"],
-     [
-      "set_metadata",
-      {"$bytes": "zkyOWT8XCkRMlSIr"},
-      null
-     ],
+     ["get_metadata", null],
      ["provider", null],
-     ["level", 0],
-     ["provider", "NoDB"],
-     ["open", "b"],
-     ["flush", "a"],
-     ["close"],
-     ["provider", "NoDB"],
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "xNw5oyHD4EA="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "WQ=="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "IngKSOvyMhaI3dbhDHIDv8xGQQMqaCu5"}
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "TJUiK78HTFDiB/gWQTdYIr4="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": "YpUOtesnu+BmidmLuZhaswTAyO5BgzAW2y5TigEmkGqTXkK3ifLH"}
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "6hbKq5YNJaLvVirpvE1K0pdiZLcks/yu"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "fvS5Opp77Qd2/Ac="}
        ]
       ],
       "b"
@@ -744,12 +681,43 @@
      [
       "delete",
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="}
       ],
+      "b"
+     ],
+     ["provider", null],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
       null
      ],
      ["range", null],
-     ["provider", null],
+     ["is_open"],
+     ["is_open"],
+     ["level", 9],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+      null,
+      "b",
+      true
+     ],
+     ["is_open"],
+     ["is_open"],
+     ["open", "b"],
+     ["stats", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "ur00CMYDGYOl58ooMXY="}
+       ]
+      ],
+      null
+     ],
      [
       "save",
       [
@@ -769,7 +737,7 @@
       null
      ],
      ["open", "a"],
-     ["provider", "LMDB"],
+     ["provider", "SQLite"],
      ["provider", "SQLite"],
      ["folder", "other"],
      [
@@ -811,197 +779,11 @@
       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
       null
      ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["tree"]
-    ]
-   },
-   "result": [
-    {
-     "value": null
-    },
-    {
-     "value": false
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      ["backend", "none"],
-      ["namespace", null],
-      ["persistent", false],
-      ["records", 0]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 3
-    },
-    {
-     "value": true
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
-    }
-   ]
-  },
-  {
-   "label": "random script 3",
-   "args": {
-    "ops": [
-     ["provider", "LMDB"],
+     ["flush", null],
+     ["stats", null],
+     ["reset"],
      ["flush", "a"],
-     ["provider", "LMDB"],
+     ["provider", "SQLite"],
      [
       "delete",
       [
@@ -1064,9 +846,251 @@
       ],
       "b"
      ],
-     ["provider", null],
+     ["provider", "NoDB"],
      ["close"],
      ["provider", "SQLite"],
+     ["folder", "data"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["provider", "SQLite"],
+     ["folder", "other"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": false
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 3
+    },
+    {
+     "value": true
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 4],
+      ["page_size", 4096],
+      ["database_size", 16384],
+      ["file_path", "<root>/other/db/sqlitedatabase/data.db"],
+      ["namespace", "b"],
+      ["namespace_count", 0]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": 4
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+       {"$bytes": "TQZPuAuJEqlg9hp76mB6KjDmy+VPMiwyk8o="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "mTIfBVdwt2xi4YLbY61Lz+dp"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+       {"$bytes": "5484"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+       {"$bytes": "A1bJLdZcRSVyUHwHJFl2E6qHiGfbToY6eBfJb/LlQUMwVg=="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": ""}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+       {"$bytes": "wOX7RIhAVoRl51o88izfmryP"}
+      ]
+     ]
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+       {"$bytes": "TQZPuAuJEqlg9hp76mB6KjDmy+VPMiwyk8o="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "mTIfBVdwt2xi4YLbY61Lz+dp"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+       {"$bytes": "5484"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+       {"$bytes": "A1bJLdZcRSVyUHwHJFl2E6qHiGfbToY6eBfJb/LlQUMwVg=="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": ""}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+       {"$bytes": "wOX7RIhAVoRl51o88izfmryP"}
+      ]
+     ]
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
+    }
+   ]
+  },
+  {
+   "label": "random script 3",
+   "args": {
+    "ops": [
+     ["range", null],
      ["open", "b"],
      [
       "save",
@@ -1077,11 +1101,11 @@
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$shared": "s0"}
+        {"$bytes": "p1BFXtn+InV02XAovpo+2p/RnyYbJP8NO1VeWDZdXkea8D1QOQ=="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$shared": "s1"}
+        {"$bytes": "lMGKJl0vkseJ1qRyGFE85kp7yUwvbkGFPqZ6zeeQvsbzohWY156X"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
@@ -1149,63 +1173,7 @@
      ["count", null, null, null],
      ["provider", "NoDB"],
      ["close"],
-     ["provider", "LMDB"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "Fm0Fy4RX7JoFtvyS9vKanDau031watc+XZiUlzN9hy2msG70G3v8"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "NlcwSw/vh6klASFWQb3WgzJK4R93Y8kmmv2o8w=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-        {"$bytes": "vwwImLI="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "F5quSEL0GzAYMqK2Eo509tUPSCZuNalMLFb83B2rkuk="}
-       ]
-      ],
-      null
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["stats", null],
-     ["stats", null],
-     ["get_metadata", "b"],
-     ["is_open"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-      null
-     ],
-     [
-      "set_metadata",
-      {"$bytes": "Wu7PP/k4eLFyEVhN"},
-      "a"
-     ],
-     ["reset"],
-     ["reset"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     ["provider", "SQLite"],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -1221,22 +1189,7 @@
    },
    "result": [
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
+     "value": [null, null]
     },
     {
      "value": null
@@ -1245,34 +1198,10 @@
      "value": 0
     },
     {
-     "value": null
+     "value": 0
     },
     {
-     "value": 4
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": 1
+     "value": 0
     },
     {
      "value": null
@@ -1287,91 +1216,31 @@
      "value": [null, null]
     },
     {
-     "value": [
-      {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="}
-     ]
+     "value": [null, null]
     },
     {
      "value": []
     },
     {
-     "value": true
+     "value": false
     },
     {
      "value": []
     },
     {
-     "value": 1
+     "value": 0
     },
     {
-     "value": 1
+     "value": 0
     },
     {
-     "value": [
-      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
-     ]
+     "value": [null, null]
     },
     {
      "value": null
     },
     {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": [
-      ["backend", "lmdb"],
-      ["entries", 3],
-      ["page_size", 4096],
-      ["depth", 1],
-      ["branch_pages", 0],
-      ["leaf_pages", 1],
-      ["overflow_pages", 0],
-      ["map_size", 10737418240],
-      ["last_pgno", 4],
-      ["last_txnid", 2],
-      ["namespace", null]
-     ]
-    },
-    {
-     "value": [
-      ["backend", "lmdb"],
-      ["entries", 3],
-      ["page_size", 4096],
-      ["depth", 1],
-      ["branch_pages", 0],
-      ["leaf_pages", 1],
-      ["overflow_pages", 0],
-      ["map_size", 10737418240],
-      ["last_pgno", 4],
-      ["last_txnid", 2],
-      ["namespace", null]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": true
-    },
-    {
-     "value": 1
+     "value": 0
     },
     {
      "value": null
@@ -1392,32 +1261,7 @@
      "value": []
     },
     {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "TQZPuAuJEqlg9hp76mB6KjDmy+VPMiwyk8o="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "mTIfBVdwt2xi4YLbY61Lz+dp"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "5484"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "A1bJLdZcRSVyUHwHJFl2E6qHiGfbToY6eBfJb/LlQUMwVg=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": ""}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "wOX7RIhAVoRl51o88izfmryP"}
-      ]
-     ]
+     "value": []
     },
     {
      "value": []
@@ -1432,114 +1276,13 @@
      "value": []
     },
     {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "TQZPuAuJEqlg9hp76mB6KjDmy+VPMiwyk8o="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "mTIfBVdwt2xi4YLbY61Lz+dp"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "5484"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "A1bJLdZcRSVyUHwHJFl2E6qHiGfbToY6eBfJb/LlQUMwVg=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": ""}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "wOX7RIhAVoRl51o88izfmryP"}
-      ]
-     ]
+     "value": []
     },
     {
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-       {"$bytes": "8Qk="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "gjxcMw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$shared": "s0"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$shared": "s1"}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-       {"$bytes": "8Qk="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-       {"$bytes": "8Qk="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "gjxcMw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$shared": "s0"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$shared": "s1"}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-       {"$bytes": "8Qk="}
-      ]
-     ]
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/lmdbdatabase/", "other/db/lmdbdatabase/data.mdb", "other/db/lmdbdatabase/lock.mdb"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
@@ -1547,87 +1290,125 @@
    "label": "random script 4",
    "args": {
     "ops": [
-     ["open", "a"],
-     [
-      "set_metadata",
-      {"$bytes": "TIJoeXcg+rcyM3IS"},
-      "b"
-     ],
-     ["is_open"],
-     ["get_metadata", "a"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "AaP5PONMuE4MTSWzr6WtQ13RqRIgvkwW8o71SpEpnA=="}
-       ]
-      ],
-      "a"
-     ],
-     ["range", null],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "IVBSOJbpwknzaWmkcHpYL76un6jyj+9ZV8PcBQ=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "RDU52/KRf+e1S8/Ndg=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "fh75eqOE4YnVYs7a18zG0W48U1PTezRLbtVhg2vQT2duUJWS"}
-       ]
-      ],
-      null
-     ],
-     ["range", null],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "SZUQImQYrLHdh6YLk8sqqSRCwg=="}
-       ]
-      ],
-      "b"
-     ],
-     ["range", null],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "ol1VwFselMWKANt/1iBulZQL2g=="}
-       ]
-      ],
-      null
-     ],
-     ["level", 9],
+     ["provider", "SQLite"],
+     ["provider", null],
+     ["reset"],
      [
       "delete",
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="}
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="}
       ],
       null
      ],
-     ["reset"],
+     ["range", null],
      [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "Or5B9hh5hwe69H0/rN9t"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "tgV5trtMndo+NA=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "g9dCupu/OtzmILR+TiBduRwrcy/8SDj2ip9WTwyBDps="}
+       ]
+      ],
       null
      ],
-     ["range", null],
-     ["get_metadata", null],
-     ["level", 1],
      [
-      "set_metadata",
-      {"$bytes": "/ew0xyWkr0a2vQwh"},
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "ItnnwhEya+2vnGmrVCAplDaibKFIvfvtYFXgzsbyXH93UEKe4pM="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": ""}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+        {"$bytes": "25r4jcMApECEmJ94rjORb0yCaHl3IPq3MjNyErrhYw=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "06eLgf/tr1sWv2vzgu2/IW/ylUGW"}
+       ]
+      ],
       "a"
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "IL5MFg=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "OJEpnL9xr1dhNBE7xHEXMw/5"}
+       ]
+      ],
+      "b"
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "GaM8cCFQUjiW6cJJ82lppHB6WC++rp+o8o/vWVfD3AU="}
+       ]
+      ],
+      "a"
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "blCVkvt45nByvZYAoe5c8fAZ6OabzXcYgg=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "u7LDYt19pAToxDarm5AFopIJ109JlRAiZBissd2HpgsqqQ=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "bGKryn9La5nqQBQboIBqzrf+TyQn"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "N6krnHyMTg=="}
+       ]
+      ],
+      "b"
+     ],
+     ["flush", "b"],
+     ["close"],
+     ["is_open"],
+     ["get_metadata", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": ""}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "uWurojB6TZau9ccMBqLDqtknWkQl7SLxLS4DUbzH6M0="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+        {"$bytes": "MBlG5egXTbeXhY5e/ew0xyWkr0a2vQwhBtytU3/A"}
+       ]
+      ],
+      null
      ],
      ["flush", null],
      [
@@ -1675,65 +1456,19 @@
      ["reset"],
      ["provider", null],
      [
-      "set_metadata",
-      {"$bytes": "7JybJga6pJqW3vcF"},
-      null
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      null,
+      "b",
+      true
      ],
+     ["provider", "SQLite"],
      [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="}
-      ],
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
       "a"
      ],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-      null,
-      "a",
-      false
-     ],
-     ["is_open"],
-     ["range", "b"],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "I7NC/5nQmb8WDWo2Iczaphz9O+KUbBbn3oGQk0H9T51aeQ=="}
-       ]
-      ],
-      null
-     ],
-     ["stats", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -1755,6 +1490,36 @@
      "value": null
     },
     {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
      "value": false
     },
     {
@@ -1764,48 +1529,6 @@
      "value": 0
     },
     {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
      "value": null
     },
     {
@@ -1825,35 +1548,12 @@
     },
     {
      "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
     },
     {
      "value": []
     },
     {
-     "value": false
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [
-      ["backend", "none"],
-      ["namespace", null],
-      ["persistent", false],
-      ["records", 0]
-     ]
+     "value": null
     },
     {
      "value": 0
@@ -1889,37 +1589,7 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
@@ -1927,7 +1597,36 @@
    "label": "random script 5",
    "args": {
     "ops": [
-     ["is_open"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "oDT++sK10337LmXRGSHDP2HYnpSj7fQtPf63cw=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "QuVYjmoGWBhEdUs0XOgZGrokHEGJ"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "Iczaphz9O+KUbBbnkw=="}
+       ]
+      ],
+      "b"
+     ],
+     ["reset"],
+     ["stats", null],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     ["stats", "a"],
      [
       "save",
       [
@@ -1950,7 +1649,7 @@
       "b"
      ],
      ["folder", "data"],
-     ["provider", "LMDB"],
+     ["provider", "SQLite"],
      ["folder", "other"],
      [
       "count",
@@ -1960,488 +1659,139 @@
      ],
      ["reset"],
      ["provider", null],
-     ["is_open"],
-     ["provider", "SQLite"],
-     ["reset"],
-     ["reset"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-      null
-     ],
+     ["range", null],
+     ["provider", null],
      [
       "delete",
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     ["stats", null],
+     ["level", 9],
+     ["get_metadata", null],
+     ["provider", "NoDB"],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
+      ],
+      "b"
+     ],
+     ["iterate", null, null, null, false],
+     ["get_metadata", null],
+     ["provider", null],
+     ["reset"],
+     ["reset"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "rfqzmwi3SkLjwXmqUTDWpZk7CffF1IXHebU6gzwL/XkB1ZzeAA=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "cCgZVwGfIkMgvI7YnGRE2mWYPoE="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "Zh8tJr8ld4ujaEO1XeFbH5HSLg5bcEDW0n8k3r0="}
+       ]
       ],
       "a"
      ],
-     ["close"],
-     ["range", "a"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "kLDmCpTv6Fdn29IL1UR2OFsZtHUH6hFaCYIPWQHRBvFWcd0="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "qhqtK5nUzck9xuZo5LISKPcmboZTSNMvgUJkhn6kGfLv2p7Stg=="}
+       ]
+      ],
+      "a"
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "BYSob/E7oQfiNM8vrIDGpM9YwyZp8gzyEw=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "25mkA/bBXkT6egiSdg+4SdS6"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+        {"$bytes": "MDZJaIKHJy/X8eYrVLZlEs1vNVVFEMeetv7KEIrtJA=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "Y2zNTOai+L2fS4Ur5Rw="}
+       ]
+      ],
+      null
+     ],
      ["close"],
      [
       "save",
       [
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "toU="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-        {"$bytes": "4hs2ENvlf9c="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "ajQ5wfWxcK0rOqGYoVVkOKnGnA=="}
-       ]
-      ],
-      null
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "Liv6eDBpAZSt+rObCLdKQuPBeapRMNalmTsJ99SFxw=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$bytes": "PAv9eQHVnN7RN4UAeR6ZrV4lvlNwKBlXAZ8iQyC8jtg="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "whL0d2YfLSa/JXeLo2hDtV3hWx+R0i4OW3BA1tJ/JN4="}
-       ]
-      ],
-      null
-     ],
-     ["is_open"],
-     ["iterate", null, null, null, false],
-     ["open", null],
-     ["range", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="}
-      ],
-      "b"
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "fqQZ8u/antLkms22Dpj4KtozaRA+w1ZvpfI6rb1TW9XR"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "vucVDD+E9+AOqUMCto+GZwWEqG/xO6EHNM8v"}
-       ]
-      ],
-      "b"
-     ],
-     ["folder", "data"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-      null
-     ],
-     ["close"],
-     ["is_open"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-      null
-     ],
-     ["provider", "LMDB"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "FH6zcD6QSBkxyHB4fjmR409LamJiK8HXPD/oJjokybkiCo9y"}
+        {"$bytes": "dsIJx5x2Pjk9qy8qgxhXbcc4VQdCGXh/vvLWw0+5gK6oQIykLzo="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "uO8="}
+        {"$bytes": "fzWIU6xbZoMJ49PhoipXlnwW"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "TLW24iz0OPzl8B5NHKLlmK/P+uVPxcsvIXH/"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "Ss09mHbCCcd2Pjk="}
-       ]
-      ],
-      null
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$bytes": "n/kMSH81iFOsW2aD0+E="}
+        {"$bytes": "vCKTmRcjvqwhE7L+KSNBOiU6U5nqB+Xk8g=="}
        ]
       ],
       "b"
      ],
-     ["close"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-      "a"
-     ],
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "0g=="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "7ZkxkSkRujQnQA=="}
        ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "MZUWVbmzLQyOtt0rkQ=="}
-       ]
-      ],
-      "b"
-     ],
-     [
-      "save",
-      [
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": "wo+mUaHcJLVOMsyeNw=="}
+        {"$bytes": "hxM8Vfg="}
+       ]
+      ],
+      null
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "FaI99ubrZrEjVl0a/w=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "DXP/yyCguUeVH8HMo+8XZ2FrqwqOikFeig=="}
        ]
       ],
       "a"
      ],
-     ["get_metadata", null],
-     ["stats", null],
-     ["flush", "b"],
-     ["iterate", null, null, "b", false],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["tree"]
-    ]
-   },
-   "result": [
-    {
-     "value": false
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": false
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 3
-    },
-    {
-     "value": 3
-    },
-    {
-     "value": true
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-       {"$bytes": "toU="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "Liv6eDBpAZSt+rObCLdKQuPBeapRMNalmTsJ99SFxw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "4hs2ENvlf9c="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "PAv9eQHVnN7RN4UAeR6ZrV4lvlNwKBlXAZ8iQyC8jtg="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "whL0d2YfLSa/JXeLo2hDtV3hWx+R0i4OW3BA1tJ/JN4="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "ajQ5wfWxcK0rOqGYoVVkOKnGnA=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-      {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="}
-     ]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 2
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": false
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 3
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 2
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      ["backend", "lmdb"],
-      ["entries", 1],
-      ["page_size", 4096],
-      ["depth", 1],
-      ["branch_pages", 0],
-      ["leaf_pages", 1],
-      ["overflow_pages", 0],
-      ["map_size", 10737418240],
-      ["last_pgno", 10],
-      ["last_txnid", 6],
-      ["namespace", "a"]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "0g=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "n/kMSH81iFOsW2aD0+E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MZUWVbmzLQyOtt0rkQ=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "wo+mUaHcJLVOMsyeNw=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "0g=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "n/kMSH81iFOsW2aD0+E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MZUWVbmzLQyOtt0rkQ=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "wo+mUaHcJLVOMsyeNw=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "wo+mUaHcJLVOMsyeNw=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "0g=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "n/kMSH81iFOsW2aD0+E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MZUWVbmzLQyOtt0rkQ=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "wo+mUaHcJLVOMsyeNw=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/lmdbdatabase/", "other/db/lmdbdatabase/data.mdb", "other/db/lmdbdatabase/lock.mdb", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
-    }
-   ]
-  },
-  {
-   "label": "random script 6",
-   "args": {
-    "ops": [
-     ["stats", "a"],
+     ["range", "a"],
      [
       "save",
       [
@@ -2531,83 +1881,6 @@
       "b"
      ],
      ["close"],
-     ["folder", "other"],
-     ["provider", "LMDB"],
-     ["close"],
-     ["get_metadata", null],
-     ["folder", "data"],
-     ["is_open"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-      null
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
-      ],
-      "b"
-     ],
-     ["reset"],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-      "a"
-     ],
-     ["range", null],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-        {"$shared": "s2"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-        {"$bytes": "nw=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-       ]
-      ],
-      null
-     ],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-      null,
-      null,
-      false
-     ],
-     [
-      "set_metadata",
-      {"$bytes": "r2TFm4CLt0weHbDd"},
-      "b"
-     ],
-     ["is_open"],
-     ["range", "b"],
-     ["flush", null],
-     ["open", "b"],
-     ["level", 1],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -2623,12 +1896,121 @@
    },
    "result": [
     {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": 0
+    },
+    {
      "value": [
       ["backend", "none"],
       ["namespace", "a"],
       ["persistent", false],
       ["records", 0]
      ]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
     },
     {
      "value": 0
@@ -2667,174 +2049,6 @@
      "value": null
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": true
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "nw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": true
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$shared": "s2"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "nw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$shared": "s2"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "nw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$shared": "s2"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "nw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$shared": "s2"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "nw=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
      "value": []
     },
     {
@@ -2859,15 +2073,87 @@
      "value": []
     },
     {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/lmdbdatabase/", "other/db/lmdbdatabase/data.mdb", "other/db/lmdbdatabase/lock.mdb"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 7",
+   "label": "random script 6",
    "args": {
     "ops": [
-     ["open", null],
+     ["reset"],
+     ["set_metadata", null, null],
+     ["close"],
+     ["get_metadata", null],
+     ["folder", "data"],
+     ["is_open"],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+      null
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+      ],
+      "b"
+     ],
+     ["reset"],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      "a"
+     ],
+     ["range", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "Z2Zl5ksCtWwrPzyQzeczCbJBB9HiQiNfi7MBHN1pch52RE7eYFqo"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "nw=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "9rR7i9XvrVW3WdrjQW/t7c/fDRgctG8="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+        {"$bytes": "NCu6wJ91iflV2Uqz+TS9ZtXebZl6JkFrk38crOR+Nw=="}
+       ]
+      ],
+      null
+     ],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "r2TFm4CLt0weHbDd"},
+      "b"
+     ],
+     ["is_open"],
+     ["range", "b"],
+     ["flush", null],
+     ["open", "b"],
+     ["level", 1],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+      null
+     ],
      ["level", 9],
      [
       "count",
@@ -3029,56 +2315,6 @@
      ["folder", "data"],
      ["level", 9],
      ["reset"],
-     ["reset"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "eUrM/Pll5Zpbqvptm2dE9Juxfi4Uxxnq6BI="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-        {"$bytes": "5H94rw+b2Tp+EnK2cQ=="}
-       ]
-      ],
-      null
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "SQLite"],
-     ["reset"],
-     ["get_metadata", "b"],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["range", "b"],
-     ["set_metadata", null, null],
-     ["range", "b"],
-     ["open", null],
-     ["provider", null],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -3100,54 +2336,6 @@
      "value": null
     },
     {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
      "value": null
     },
     {
@@ -3157,19 +2345,13 @@
      "value": null
     },
     {
-     "value": null
+     "value": false
     },
     {
      "value": 0
     },
     {
      "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
     },
     {
      "value": null
@@ -3181,7 +2363,16 @@
      "value": [null, null]
     },
     {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
      "value": null
+    },
+    {
+     "value": false
     },
     {
      "value": [null, null]
@@ -3196,6 +2387,72 @@
      "value": null
     },
     {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
      "value": null
     },
     {
@@ -3223,57 +2480,62 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 8",
+   "label": "random script 7",
    "args": {
     "ops": [
+     ["provider", null],
+     ["get_metadata", null],
      [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-      null,
-      null,
-      false
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
+      ],
+      "b"
      ],
-     ["get_metadata", "a"],
+     ["reset"],
      [
-      "set_metadata",
-      {"$bytes": "3efv8ccgZ/oF861i"},
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "FX1ry0ojBV/pM54RWiJ6yHNsIPqdW5Bf5XHsfQ=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "YRVG+bZiP9AK9vjsdrCgFFY4hw=="}
+       ]
+      ],
+      null
+     ],
+     ["level", 9],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "5n8T4t3cDWgbxjrPZjXHe4IQJMVaxTCXsFB1GjQ="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "PM5BI3idTVR5cOH7J/uelignJfwDiRls"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+        {"$bytes": "GV81LvkExAxLWgNUnDOJdfsVmo7Hld9l/lwQ5IWDwjtTCZg="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "NKIks8ZbD8+ZjrJQBRagewa0Nl/d5+/xxyBn+gXzrWL0"}
+       ]
+      ],
       "a"
      ],
+     ["stats", "a"],
      ["range", "b"],
      [
       "save",
@@ -3340,7 +2602,7 @@
       null
      ],
      ["close"],
-     ["provider", "LMDB"],
+     ["provider", "SQLite"],
      [
       "delete",
       [
@@ -3370,6 +2632,7 @@
       "a"
      ],
      ["provider", null],
+     ["stats", "b"],
      ["range", null],
      ["folder", "data"],
      [
@@ -3483,33 +2746,6 @@
       ],
       "a"
      ],
-     ["open", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="}
-      ],
-      "b"
-     ],
-     ["stats", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -3525,33 +2761,6 @@
    },
    "result": [
     {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
      "value": null
     },
     {
@@ -3559,75 +2768,6 @@
     },
     {
      "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      ["backend", "lmdb"],
-      ["entries", 0],
-      ["page_size", 4096],
-      ["depth", 0],
-      ["branch_pages", 0],
-      ["leaf_pages", 0],
-      ["overflow_pages", 0],
-      ["map_size", 10737418240],
-      ["last_pgno", 2],
-      ["last_txnid", 1],
-      ["namespace", "a"]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
     },
     {
      "value": null
@@ -3644,10 +2784,113 @@
     {
      "value": [
       ["backend", "none"],
-      ["namespace", null],
+      ["namespace", "a"],
       ["persistent", false],
       ["records", 0]
      ]
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "sqlite"],
+      ["page_count", 4],
+      ["page_size", 4096],
+      ["database_size", 16384],
+      ["file_path", "<root>/data/db/sqlitedatabase/data.db"],
+      ["namespace", "a"],
+      ["namespace_count", 0]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 1
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", "b"],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
     },
     {
      "value": 0
@@ -3703,44 +2946,26 @@
      ]
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 9",
+   "label": "random script 8",
    "args": {
     "ops": [
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="}
+      ],
+      "a"
+     ],
+     ["provider", "NoDB"],
+     ["open", null],
+     ["flush", null],
+     ["stats", null],
      ["folder", "other"],
      ["iterate", null, null, null, false],
      [
@@ -3820,7 +3045,8 @@
       ],
       "a"
      ],
-     ["provider", "NoDB"],
+     ["provider", null],
+     ["stats", "a"],
      ["open", "b"],
      [
       "save",
@@ -3851,7 +3077,7 @@
      ],
      ["close"],
      ["is_open"],
-     ["provider", null],
+     ["provider", "NoDB"],
      [
       "count",
       null,
@@ -3877,16 +3103,45 @@
       null,
       false
      ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+        {"$bytes": "n726ZTBetyzBbmM2QTPGBXxtTwJIQ5Z3n4uUyauO8Cw="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "1CqFoT/T7mzJpqo="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "cY76XkZhloLAOXxA4IU+gM+mvRzLeQ=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+        {"$bytes": "5COkZZa/rVHtUOtNNPZGZeWk3B6NZUUr/osINw=="}
+       ]
+      ],
+      "a"
+     ],
+     ["provider", "NoDB"],
+     ["count", null, "UNBOUND_END", "a"],
+     ["stats", "b"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "4Rmp8bgnrw9607HgAXvMj7tT1FV4SBmT"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "sQ6OpsPxGXntfcs0ke6M96OtsiJoWQLHvcow6Cf4"}
+       ]
+      ],
+      null
+     ],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -3901,6 +3156,26 @@
     ]
    },
    "result": [
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
     {
      "value": null
     },
@@ -3936,6 +3211,14 @@
     },
     {
      "value": null
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", "a"],
+      ["persistent", false],
+      ["records", 0]
+     ]
     },
     {
      "value": null
@@ -3985,245 +3268,10 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
-    }
-   ]
-  },
-  {
-   "label": "random script 10",
-   "args": {
-    "ops": [
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-      "b"
-     ],
-     ["is_open"],
-     ["folder", "other"],
-     ["get_metadata", "b"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "n4uUyauO8CydQj0u1CqFoT/T7mwcyaaq5U+yw1o="}
-       ]
-      ],
-      null
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="}
-      ],
-      "a"
-     ],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-      null,
-      "a",
-      false
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "tWbWeHIcW0sgZLOGEbk4SX+BFQ=="}
-       ]
-      ],
-      null
-     ],
-     ["stats", "b"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": "4Rmp8bgnrw9607HgAXvMj7tT1FV4SBmT"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "sQ6OpsPxGXntfcs0ke6M96OtsiJoWQLHvcow6Cf4"}
-       ]
-      ],
-      null
-     ],
-     ["range", "a"],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
-      ],
-      "a"
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "NMPb8XFPBG/UAItoepskud1N+fgWV5Le4mE6A7plfURFWe0="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "qQ3nkRqtBd6vsbJ22Xhl8UfO3ostZSjIju/ElAQ="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-        {"$bytes": "/YAwwOtmQQ3uqvTC"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "bJKLXDXHawOeGw=="}
-       ]
-      ],
-      "a"
-     ],
-     ["get_metadata", "b"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "5N0lNXT5vqvu1C9dLgWfjZkhee4="}
-       ]
-      ],
-      null
-     ],
-     [
-      "set_metadata",
-      {"$bytes": "B84tvB2DDsSrViB5"},
-      "a"
-     ],
-     ["reset"],
-     ["level", 0],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-      null,
-      "b",
-      false
-     ],
-     ["reset"],
-     ["provider", "SQLite"],
-     ["provider", "NoDB"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["tree"]
-    ]
-   },
-   "result": [
-    {
      "value": 0
     },
     {
-     "value": false
-    },
-    {
      "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
     },
     {
      "value": 0
@@ -4240,45 +3288,6 @@
      "value": 0
     },
     {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
      "value": null
     },
     {
@@ -4309,74 +3318,129 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 11",
+   "label": "random script 9",
    "args": {
     "ops": [
-     ["stats", null],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="}
+      ],
+      "b"
+     ],
+     ["close"],
+     ["iterate", null, null, "b", true],
+     ["provider", null],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+      "b"
+     ],
+     ["provider", "NoDB"],
+     ["close"],
+     ["open", null],
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "Xg=="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "I/5VgnZ5"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "5k6atwcn"}
        ]
       ],
       null
      ],
      ["provider", null],
+     ["range", null],
+     ["level", 9],
+     [
+      "set_metadata",
+      {"$bytes": "B84tvB2DDsSrViB5"},
+      "a"
+     ],
+     ["reset"],
+     ["level", 0],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+      null,
+      "b",
+      false
+     ],
+     ["reset"],
+     ["provider", null],
      [
       "save",
       [
        [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+        {"$bytes": "DjF1h6Wp"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "riWZ6Z3REQ=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "Xg=="}
+       ],
+       [
         {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "vBgmY5F3wVn1c+GV/AOGpP69PQ=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "IwxRNrUz90uI4qWdpGuPG1euepGuU1vMGHz+OtE+Q1yCHq52lg=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "RFjo/PaWBJ3dolhmdUeyjoE2WQY="}
+        {"$bytes": "JsQ="}
        ]
       ],
-      "b"
+      null
      ],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+      null,
+      "b",
+      false
+     ],
+     ["reset"],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+      null,
+      "a",
+      false
+     ],
+     ["is_open"],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+      null
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="}
+      ],
+      "a"
+     ],
+     ["reset"],
+     ["open", null],
      ["close"],
      ["range", "b"],
      ["close"],
@@ -4401,32 +3465,192 @@
       null
      ],
      ["reset"],
-     ["reset"],
-     ["stats", "b"],
+     ["provider", "SQLite"],
+     ["folder", "data"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["provider", "SQLite"],
+     ["folder", "other"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": false
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+    }
+   ]
+  },
+  {
+   "label": "random script 10",
+   "args": {
+    "ops": [
+     ["count", null, "UNBOUND_END", "b"],
+     ["range", "b"],
      [
-      "save",
+      "delete",
       [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "DFtHCtAEx2qEQqpWWNcJ"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": "sWSjc4RoSkOx48Z+YnvhYQJo+57VxiNF0KRf653MSAnV"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "TVAjfCNQSj4Uk53DjA=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "pRhrp+msxyg="}
-       ]
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="}
       ],
-      "b"
+      "a"
      ],
-     ["reset"],
-     ["provider", null],
+     ["range", null],
+     ["get_metadata", "b"],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+      null,
+      "b",
+      false
+     ],
+     ["provider", "NoDB"],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     ["provider", "NoDB"],
      ["folder", "other"],
      [
       "save",
@@ -4482,7 +3706,7 @@
      ],
      ["get_metadata", null],
      ["provider", null],
-     ["flush", "a"],
+     ["range", "a"],
      [
       "save",
       [
@@ -4494,8 +3718,9 @@
       null
      ],
      ["set_metadata", null, null],
-     ["provider", "NoDB"],
-     ["folder", "other"],
+     ["provider", null],
+     ["range", null],
+     ["get_metadata", "b"],
      ["open", null],
      [
       "delete",
@@ -4562,16 +3787,6 @@
       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
       null
      ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -4587,24 +3802,13 @@
    },
    "result": [
     {
-     "value": [
-      ["backend", "none"],
-      ["namespace", null],
-      ["persistent", false],
-      ["records", 0]
-     ]
-    },
-    {
      "value": 0
     },
     {
-     "value": null
+     "value": [null, null]
     },
     {
      "value": 0
-    },
-    {
-     "value": null
     },
     {
      "value": [null, null]
@@ -4613,30 +3817,13 @@
      "value": null
     },
     {
-     "value": 0
-    },
-    {
-     "value": 0
+     "value": []
     },
     {
      "value": null
     },
     {
-     "value": null
-    },
-    {
-     "value": [
-      ["backend", "none"],
-      ["namespace", "b"],
-      ["persistent", false],
-      ["records", 0]
-     ]
-    },
-    {
      "value": 0
-    },
-    {
-     "value": null
     },
     {
      "value": null
@@ -4663,7 +3850,7 @@
      "value": null
     },
     {
-     "value": null
+     "value": [null, null]
     },
     {
      "value": 0
@@ -4673,6 +3860,9 @@
     },
     {
      "value": null
+    },
+    {
+     "value": [null, null]
     },
     {
      "value": null
@@ -4764,42 +3954,12 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 12",
+   "label": "random script 11",
    "args": {
     "ops": [
      [
@@ -4985,7 +4145,8 @@
       null
      ],
      ["provider", null],
-     ["provider", "LMDB"],
+     ["open", "b"],
+     ["provider", "SQLite"],
      [
       "delete",
       [
@@ -4995,24 +4156,6 @@
       ],
       null
      ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -5096,60 +4239,12 @@
      "value": null
     },
     {
+     "value": null
+    },
+    {
      "value": 0
     },
     {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "YQ=="},
-       {"$shared": "s3"}
-      ],
-      [
-       {"$bytes": "Yg=="},
-       {"$shared": "s3"}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "YQ=="},
-       {"$shared": "s3"}
-      ],
-      [
-       {"$bytes": "Yg=="},
-       {"$shared": "s3"}
-      ]
-     ]
-    },
-    {
      "value": null
     },
     {
@@ -5180,29 +4275,38 @@
      "value": []
     },
     {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 13",
+   "label": "random script 12",
    "args": {
     "ops": [
-     ["provider", "LMDB"],
-     ["stats", null],
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$bytes": "wWgjfcgInHGKq9Q="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "qNw="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "Q4jdPfcj6BGMhz62r4mm/DuiWdL1rO0M6DDBMJDvPNjVWFM="}
+       ]
+      ],
+      "a"
+     ],
+     ["range", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
         {"$bytes": "rRk1nXm0rhnDLIwewWrNiCZGC8VYuU/IqRkN3ogfUP98soM="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
         {"$bytes": "EjD4QbSvbqjwlrLdIwy2rDSO+Ro8DKcxsDRTRhE="}
        ]
       ],
@@ -5344,27 +4448,6 @@
      ["provider", "NoDB"],
      ["provider", "SQLite"],
      ["close"],
-     ["provider", null],
-     ["folder", "data"],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -5380,34 +4463,19 @@
    },
    "result": [
     {
-     "value": null
+     "value": 0
     },
     {
-     "value": [
-      ["backend", "lmdb"],
-      ["entries", 0],
-      ["page_size", 4096],
-      ["depth", 0],
-      ["branch_pages", 0],
-      ["leaf_pages", 0],
-      ["overflow_pages", 0],
-      ["map_size", 10737418240],
-      ["last_pgno", 1],
-      ["last_txnid", 0],
-      ["namespace", null]
-     ]
+     "value": [null, null]
     },
     {
-     "value": 3
+     "value": 0
     },
     {
-     "value": [
-      {"$bytes": "YQ=="},
-      {"$bytes": "YQ=="}
-     ]
+     "value": [null, null]
     },
     {
-     "value": 3
+     "value": 0
     },
     {
      "value": 0
@@ -5428,19 +4496,10 @@
      "value": null
     },
     {
-     "value": [
-      [
-       {"$bytes": "YQ=="},
-       {"$bytes": "AAAAAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAMAAAAAAAAA"}
-      ],
-      [
-       {"$bytes": "Yg=="},
-       {"$bytes": "AAAAAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAIAAAAAAAAA"}
-      ]
-     ]
+     "value": []
     },
     {
-     "value": 3
+     "value": 0
     },
     {
      "value": null
@@ -5483,147 +4542,6 @@
     },
     {
      "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "wWgjfcgInHGKq9Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "rRk1nXm0rhnDLIwewWrNiCZGC8VYuU/IqRkN3ogfUP98soM="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "EjD4QbSvbqjwlrLdIwy2rDSO+Ro8DKcxsDRTRhE="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "pl1Lt+HgdL1NPTDmK/o1ROSgXQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "b/W/kpuPG+pVImYQ+Q9VPDXMyTmV"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "86/OFWA+CPMcV9MAd968Zxnt"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "MwAEqj/2aelZf74PW0QYFXc="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "4SO888nDUQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "Nub1DGbqSp1PP91xASW6GEJ/AfCo9Q=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "wWgjfcgInHGKq9Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "rRk1nXm0rhnDLIwewWrNiCZGC8VYuU/IqRkN3ogfUP98soM="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "EjD4QbSvbqjwlrLdIwy2rDSO+Ro8DKcxsDRTRhE="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "wWgjfcgInHGKq9Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "rRk1nXm0rhnDLIwewWrNiCZGC8VYuU/IqRkN3ogfUP98soM="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "EjD4QbSvbqjwlrLdIwy2rDSO+Ro8DKcxsDRTRhE="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "pl1Lt+HgdL1NPTDmK/o1ROSgXQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "b/W/kpuPG+pVImYQ+Q9VPDXMyTmV"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "86/OFWA+CPMcV9MAd968Zxnt"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "MwAEqj/2aelZf74PW0QYFXc="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "4SO888nDUQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "Nub1DGbqSp1PP91xASW6GEJ/AfCo9Q=="}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "wWgjfcgInHGKq9Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "rRk1nXm0rhnDLIwewWrNiCZGC8VYuU/IqRkN3ogfUP98soM="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "EjD4QbSvbqjwlrLdIwy2rDSO+Ro8DKcxsDRTRhE="}
-      ]
-     ]
     },
     {
      "value": null
@@ -5656,33 +4574,49 @@
      "value": []
     },
     {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 14",
+   "label": "random script 13",
    "args": {
     "ops": [
-     ["get_metadata", "a"],
+     ["is_open"],
      [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "FuGlorOfGHlNSk7RIpSQXb2wKRfzFAlvaQ=="}
-       ]
-      ],
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
       null
      ],
+     ["provider", "SQLite"],
+     ["level", 1],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
+      ],
+      "a"
+     ],
+     ["provider", null],
      [
       "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
       null,
-      null,
-      false
+      "b",
+      true
      ],
-     ["provider", "LMDB"],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      "b"
+     ],
+     ["is_open"],
+     ["flush", null],
+     ["range", null],
      ["is_open"],
      [
       "save",
@@ -5721,8 +4655,9 @@
       null
      ],
      ["provider", "NoDB"],
-     ["provider", "LMDB"],
-     ["provider", "SQLite"],
+     ["provider", null],
+     ["provider", "NoDB"],
+     ["flush", null],
      [
       "delete",
       [
@@ -5738,25 +4673,148 @@
       ],
       null
      ],
+     ["provider", null],
+     ["reset"],
      ["provider", "SQLite"],
-     ["get_metadata", null],
+     ["folder", "data"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["provider", "SQLite"],
+     ["folder", "other"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": false
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": false
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+    }
+   ]
+  },
+  {
+   "label": "random script 14",
+   "args": {
+    "ops": [
      [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-      "b"
-     ],
-     ["provider", "SQLite"],
-     ["count", null, "UNBOUND_END", "b"],
-     ["provider", "SQLite"],
-     ["open", null],
-     [
-      "delete",
+      "save",
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "1iDRSUhP62E="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+        {"$bytes": "9R089bYQ"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "n6Yl5NL+vqRpAXPcMn8dVEpveqRWoWwnBL72icdG/S92XVo="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
+        {"$bytes": "7TTRpxFbg/mrEhuOEgK2mYD1dohceIIA3PIefM4I956EPw=="}
+       ]
       ],
-      null
+      "b"
      ],
      ["range", null],
      ["folder", "other"],
@@ -5809,344 +4867,29 @@
       false
      ],
      ["close"],
-     ["provider", null],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "SQLite"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["tree"]
-    ]
-   },
-   "result": [
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": false
-    },
-    {
-     "value": 2
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "rvGrD7Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "f6ou0HCK8MlZ1ZhN2AgiD7Y="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "Vagj1A=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "OJs1dA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$bytes": "Jpf2Hbfv5OLqI5FeEOMa/2lSw2N6dcs="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "cwhWfuprUTmesWnOzc/NQMnlRsoqwVMDXATxfrybZA=="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "rvGrD7Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "f6ou0HCK8MlZ1ZhN2AgiD7Y="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "Vagj1A=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "OJs1dA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$bytes": "Jpf2Hbfv5OLqI5FeEOMa/2lSw2N6dcs="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "cwhWfuprUTmesWnOzc/NQMnlRsoqwVMDXATxfrybZA=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "rvGrD7Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "f6ou0HCK8MlZ1ZhN2AgiD7Y="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "Vagj1A=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "OJs1dA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$bytes": "Jpf2Hbfv5OLqI5FeEOMa/2lSw2N6dcs="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "cwhWfuprUTmesWnOzc/NQMnlRsoqwVMDXATxfrybZA=="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "rvGrD7Q="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-       {"$bytes": "f6ou0HCK8MlZ1ZhN2AgiD7Y="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-       {"$bytes": "Vagj1A=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "OJs1dA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$bytes": "Jpf2Hbfv5OLqI5FeEOMa/2lSw2N6dcs="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": "cwhWfuprUTmesWnOzc/NQMnlRsoqwVMDXATxfrybZA=="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "IRG2UKkR1GwmtQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "q926JiJb/GpP8UZt1Q=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "CF6FaLyBKKcVNdVslFpnY+KdKhyo3dKUnQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "fGwHlmTE8+GVFgoIo++s/SU="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-       {"$bytes": "IRG2UKkR1GwmtQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "q926JiJb/GpP8UZt1Q=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "CF6FaLyBKKcVNdVslFpnY+KdKhyo3dKUnQ=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "fGwHlmTE8+GVFgoIo++s/SU="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
-    }
-   ]
-  },
-  {
-   "label": "random script 15",
-   "args": {
-    "ops": [
+     ["provider", "NoDB"],
      [
       "save",
       [
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "TsSIM6YBgkxOcPLAyApQ1Xy9q7Jcve1PFgHkZVGQxJnXcyftgFw="}
+        {"$bytes": "uCCdQwGrN5oz"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "T0M5V0pIXNEZ/tyUx4Fb2q04ea3XWo8="}
+        {"$bytes": "TnDywMgKUNV8vauyXL3tTwHkZQ=="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": "8U8ueXaGzA2vxzJABm9ESFMPu9fKc3dKgeaR0p36"}
+        {"$bytes": "13Mn7f+OgFxYeFhcT0M5V0pIXNEZ/tyUx4Fb2q04ea0511qPAXk="}
        ]
       ],
-      "a"
+      null
+     ],
+     [
+      "set_metadata",
+      {"$bytes": "r8cyQAZvREhTD7vX"},
+      null
      ],
      ["folder", "other"],
      ["close"],
@@ -6206,69 +4949,38 @@
       ],
       "b"
      ],
-     ["provider", "NoDB"],
+     ["provider", null],
      [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "pBEKn4v1MFWL8cLixzpKmsYTs0O0kam8wAs="}
-       ]
-      ],
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
       null
      ],
-     ["provider", "NoDB"],
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
-        {"$bytes": "8XcpWcnZohNwO8puzZva"}
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "xhOzQ7SRqbx11sALmGcwFXQMIHWQNwJMQnzBJ9ia3t5/gU7Z86M="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "D8+oLNUQAlmc/OVOmA4Hz0WHiPex4zArAg=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$bytes": "/sqZkTgGtys9pJJEJUZzEA=="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "b8TIye/+N3TXgndyznr2CCzqyJPlTg=="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "XX2Bl4OLjyEf6tJeYGVsd3FBePY="}
-       ]
-      ],
-      "a"
-     ],
-     ["range", "a"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "YCxV6z0="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "blrYvISJg0tO2ZT29Kdc/Fw="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-        {"$bytes": ""}
+        {"$bytes": "8XcpWcnZohNwO8puzZva"}
        ]
       ],
       null
      ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -6285,6 +4997,45 @@
    "result": [
     {
      "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
     },
     {
      "value": null
@@ -6347,30 +5098,9 @@
      "value": 0
     },
     {
-     "value": null
-    },
-    {
      "value": 0
     },
     {
-     "value": [null, null]
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
      "value": []
     },
     {
@@ -6404,30 +5134,40 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 16",
+   "label": "random script 15",
    "args": {
     "ops": [
-     ["close"],
+     ["provider", null],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "g4uPIR/q0l5gZWx3cUF49l3dclTy7rC+ZoZqVr8TVhmAn0UDUw=="}
+       ]
+      ],
+      "a"
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+        {"$bytes": "blrYvISJg0tO2ZT29Kdc/Fw="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": ""}
+       ]
+      ],
+      "a"
+     ],
+     ["range", "a"],
      [
       "save",
       [
@@ -6451,7 +5191,7 @@
       null
      ],
      ["range", "b"],
-     ["provider", "LMDB"],
+     ["provider", "SQLite"],
      ["range", null],
      [
       "delete",
@@ -6552,63 +5292,6 @@
       ],
       null
      ],
-     ["reset"],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-      null,
-      null,
-      false
-     ],
-     ["provider", "SQLite"],
-     [
-      "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-      null,
-      "b",
-      false
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
-      ],
-      "a"
-     ],
-     ["folder", "other"],
-     ["open", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["range", "a"],
-     ["get_metadata", null],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
-      ],
-      null
-     ],
-     ["provider", "NoDB"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -6625,6 +5308,15 @@
    "result": [
     {
      "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
     },
     {
      "value": 0
@@ -6693,42 +5385,6 @@
      "value": null
     },
     {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": [null, null]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
      "value": null
     },
     {
@@ -6756,107 +5412,104 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 17",
+   "label": "random script 16",
    "args": {
     "ops": [
      [
       "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
       null,
       "b",
       false
-     ],
-     ["level", 9],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-        {"$bytes": "7I5Zx13BM+F/"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-        {"$bytes": "9jarj7mOwhOxZdOufAVTe6V10JHp9bg="}
-       ]
-      ],
-      null
-     ],
-     [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
-      ],
-      null
      ],
      [
       "save",
       [
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
-        {"$bytes": "xg=="}
+        {"$bytes": "OWtO5SP7aTk6U+73SkfvTtc7hayWmVQ="}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": "/E/MqQ7gLWA="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+        {"$bytes": "yn+u7D0jCisn0EvfOfwoot2OX13T2UT0fQtFyg=="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$bytes": "cIh3Ke0R+Hw310/f0oWmgsir/oAb9eSh09K7"}
+        {"$bytes": "+q7riJikirM17FCajdkoopQrYL5FMM+4ZR0z"}
        ],
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "KHmU4BQ="}
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$bytes": "jGMI+ivM6AHVAvOotMGh"}
        ]
       ],
       null
      ],
-     ["is_open"],
+     ["close"],
+     ["range", "a"],
+     ["get_metadata", null],
      [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+      ],
       null
      ],
-     ["is_open"],
+     ["provider", "NoDB"],
+     ["range", "a"],
      [
-      "count",
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
       null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+      "b",
+      true
+     ],
+     ["range", null],
+     ["provider", "NoDB"],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     ["open", null],
+     ["provider", "SQLite"],
+     ["level", 9],
+     ["level", 1],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+        {"$bytes": "ibx+04ppbm1wiHcp7RH4fDfXT9/ShaaC"}
+       ]
+      ],
+      "b"
+     ],
+     ["get_metadata", null],
+     ["provider", "NoDB"],
+     ["stats", null],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+      ],
       "b"
      ],
      ["folder", "other"],
@@ -6978,54 +5631,6 @@
       "b"
      ],
      ["get_metadata", "b"],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-        {"$bytes": "RwITl/pNUjvij5Q7Hw=="}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$bytes": ""}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-        {"$bytes": "a1H8Arguujtf9QthtogeuK/VwlEfQ9r+"}
-       ],
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-        {"$bytes": "ijtO"}
-       ]
-      ],
-      "a"
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-        {"$bytes": "DiugcM6BocJYEikx"}
-       ]
-      ],
-      "a"
-     ],
-     ["close"],
-     ["level", 0],
-     ["provider", "SQLite"],
-     ["level", 1],
-     ["range", null],
-     ["stats", "a"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -7044,40 +5649,16 @@
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": false
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": false
-    },
-    {
      "value": 0
     },
     {
      "value": null
     },
     {
-     "value": 0
+     "value": [null, null]
     },
     {
-     "value": 0
-    },
-    {
-     "value": 0
+     "value": null
     },
     {
      "value": 0
@@ -7089,37 +5670,16 @@
      "value": [null, null]
     },
     {
-     "value": 0
+     "value": []
     },
     {
      "value": [null, null]
     },
     {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
      "value": null
     },
     {
-     "value": null
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 0
+     "value": []
     },
     {
      "value": 0
@@ -7137,20 +5697,97 @@
      "value": null
     },
     {
-     "value": [null, null]
+     "value": 1
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
     },
     {
      "value": [
-      ["backend", "sqlite"],
-      ["page_count", 4],
-      ["page_size", 4096],
-      ["database_size", 16384],
-      ["file_path", "<root>/other/db/sqlitedatabase/data.db"],
-      ["namespace", "a"],
-      ["namespace_count", 0]
+      ["backend", "none"],
+      ["namespace", null],
+      ["persistent", false],
+      ["records", 0]
      ]
     },
     {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "ibx+04ppbm1wiHcp7RH4fDfXT9/ShaaC"}
+      ]
+     ]
+    },
+    {
+     "value": []
+    },
+    {
      "value": null
     },
     {
@@ -7160,66 +5797,72 @@
      "value": []
     },
     {
-     "value": []
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+       {"$bytes": "ibx+04ppbm1wiHcp7RH4fDfXT9/ShaaC"}
+      ]
+     ]
     },
     {
      "value": []
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/sqlitedatabase/", "other/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
   {
-   "label": "random script 18",
+   "label": "random script 17",
    "args": {
     "ops": [
-     ["provider", "LMDB"],
+     ["close"],
+     ["level", 1],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+      ],
+      null
+     ],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
+     ["range", null],
+     [
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+      null
+     ],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "VOatY6ycoNXVUuSq+A2jzCBcMn8g+ioW5WL3A3ONpph+xpTu0A=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
+        {"$bytes": "/wu3N2Bpu9u+41Ws1tU6YU1v"}
+       ]
+      ],
+      null
+     ],
+     ["range", null],
+     ["stats", "a"],
+     ["set_metadata", null, null],
      ["is_open"],
      ["open", null],
      [
@@ -7249,7 +5892,7 @@
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-        {"$shared": "s4"}
+        {"$bytes": "AGLX4l21LJuYTdb9xLy0RPGhAhIDctkgjqmH+aPJy0akBIstZw=="}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
@@ -7292,7 +5935,7 @@
       [
        [
         {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-        {"$shared": "s5"}
+        {"$bytes": "SPuZdAyEmBMNTcshupKnxFe7QoY8JBZxVpzSS9xcBqxkm2rtFZR0"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
@@ -7301,56 +5944,177 @@
       ],
       "a"
      ],
+     ["provider", "SQLite"],
+     ["folder", "data"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["provider", "SQLite"],
+     ["folder", "other"],
+     ["iterate", null, null, "a", false],
+     ["iterate", null, null, "b", false],
+     ["iterate", null, null, null, false],
+     ["tree"]
+    ]
+   },
+   "result": [
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": [null, null]
+    },
+    {
+     "value": [
+      ["backend", "none"],
+      ["namespace", "a"],
+      ["persistent", false],
+      ["records", 0]
+     ]
+    },
+    {
+     "value": null
+    },
+    {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": null
+    },
+    {
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
+    },
+    {
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+    }
+   ]
+  },
+  {
+   "label": "random script 18",
+   "args": {
+    "ops": [
      [
       "save",
       [
        [
-        {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$bytes": "LaItx+0/8MU="}
+        {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+        {"$bytes": "YCay7snj"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "PNVwrIg4I+t8YiYaYCay7sHeyeOPrIg="}
+        {"$bytes": "1xeji2Eq6d2k/xYrSINx6dtSDmmw37iae5GNlj5WOu9UQw=="}
        ]
       ],
       null
      ],
-     ["open", null],
-     [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
-      "a"
-     ],
-     [
-      "save",
-      [
-       [
-        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
-        {"$bytes": "Ld43oGDLmJsD2SPYigRFUvPXmT8snB5f"}
-       ]
-      ],
-      null
-     ],
+     ["range", null],
+     ["is_open"],
+     ["provider", null],
+     ["reset"],
      [
       "delete",
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzozMDowMCswMDowMA=="},
-       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="}
+       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
       ],
-      null
+      "a"
      ],
+     ["count", null, null, "b"],
      ["folder", "other"],
      ["close"],
      ["range", null],
      ["level", 0],
      ["provider", null],
+     ["folder", "data"],
      [
-      "delete",
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="}
-      ],
-      "b"
+      "count",
+      null,
+      {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
+      null
      ],
      ["stats", "a"],
      ["flush", null],
@@ -7372,7 +6136,7 @@
       ],
       "b"
      ],
-     ["provider", null],
+     ["provider", "NoDB"],
      [
       "save",
       [
@@ -7403,16 +6167,8 @@
       ],
       "b"
      ],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     ["provider", null],
+     ["get_metadata", null],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -7428,7 +6184,10 @@
    },
    "result": [
     {
-     "value": null
+     "value": 0
+    },
+    {
+     "value": [null, null]
     },
     {
      "value": false
@@ -7437,82 +6196,10 @@
      "value": null
     },
     {
-     "value": 0
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": 4
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "+DPi1vC6pCUUnH8="}
-      ]
-     ]
+     "value": null
     },
     {
      "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$bytes": "ctR18nSSfkC+9H5j"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$shared": "s4"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "dtepdmxLQVAkYeMLneRHl9NUOFa1w3s="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "TfsC/nu6UQ=="}
-      ],
-      [
-       {"$bytes": "YQ=="},
-       {"$bytes": "AAAAAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAUAAAAAAAAA"}
-      ],
-      [
-       {"$bytes": "Yg=="},
-       {"$shared": "s3"}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 2
-    },
-    {
-     "value": 2
-    },
-    {
-     "value": null
-    },
-    {
-     "value": 1
-    },
-    {
-     "value": 1
     },
     {
      "value": 0
@@ -7525,6 +6212,9 @@
     },
     {
      "value": [null, null]
+    },
+    {
+     "value": null
     },
     {
      "value": null
@@ -7574,82 +6264,6 @@
      "value": null
     },
     {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$shared": "s5"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "JlbcOC519DkIy8FQGA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "+DPi1vC6pCUUnH8="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$shared": "s5"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "JlbcOC519DkIy8FQGA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "+DPi1vC6pCUUnH8="}
-      ]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$shared": "s5"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "JlbcOC519DkIy8FQGA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "+DPi1vC6pCUUnH8="}
-      ]
-     ]
-    },
-    {
-     "value": []
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
-       {"$shared": "s5"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDowMDowMCswMDowMA=="},
-       {"$bytes": "JlbcOC519DkIy8FQGA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$bytes": "+DPi1vC6pCUUnH8="}
-      ]
-     ]
-    },
-    {
      "value": null
     },
     {
@@ -7680,7 +6294,7 @@
      "value": []
     },
     {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db", "other/", "other/db/", "other/db/lmdbdatabase/", "other/db/lmdbdatabase/data.mdb", "other/db/lmdbdatabase/lock.mdb"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   },
@@ -7688,32 +6302,30 @@
    "label": "random script 19",
    "args": {
     "ops": [
+     ["is_open"],
+     ["open", "a"],
      [
       "iterate",
-      {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="},
+      {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
       null,
-      null,
+      "a",
       false
      ],
      [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
-      "a"
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMjowMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="}
+      ],
+      null
      ],
      [
-      "count",
-      null,
-      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+      "set_metadata",
+      {"$bytes": "UXJtEo8kbcB7Hjby"},
       "b"
      ],
-     ["open", "a"],
-     ["stats", null],
-     ["level", 9],
-     ["flush", null],
-     ["flush", "b"],
-     ["reset"],
-     ["provider", "LMDB"],
+     ["get_metadata", null],
      ["is_open"],
      [
       "delete",
@@ -7744,7 +6356,7 @@
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-        {"$shared": "s6"}
+        {"$bytes": "Ay+SkmbhUmD28u+Qe0wGMgpUnFxwf6tSznM3TLR1wpesI1vJZvYi"}
        ],
        [
         {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
@@ -7763,7 +6375,7 @@
       ],
       "b"
      ],
-     ["provider", null],
+     ["provider", "NoDB"],
      ["is_open"],
      ["level", 1],
      ["folder", "data"],
@@ -7783,16 +6395,55 @@
       null
      ],
      ["open", "a"],
-     ["provider", "LMDB"],
-     ["folder", "data"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
-     ["provider", "LMDB"],
-     ["folder", "other"],
-     ["iterate", null, null, "a", false],
-     ["iterate", null, null, "b", false],
-     ["iterate", null, null, null, false],
+     ["provider", null],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+      null,
+      null,
+      true
+     ],
+     [
+      "delete",
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
+       {"$bytes": "MjAyNC0wNi0xNVQwMTowMDowMCswMDowMA=="}
+      ],
+      "b"
+     ],
+     [
+      "iterate",
+      {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
+      null,
+      null,
+      false
+     ],
+     ["range", null],
+     ["provider", "SQLite"],
+     [
+      "save",
+      [
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+        {"$bytes": "s+2yOVpY9N5voOnBH+clBvQYyM3z5fbAAnpL"}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+        {"$bytes": "0Uw="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+        {"$bytes": "o72mxqT6ENNFMA=="}
+       ],
+       [
+        {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+        {"$shared": "s0"}
+       ]
+      ],
+      null
+     ],
+     ["provider", "NoDB"],
      ["provider", "SQLite"],
      ["folder", "data"],
      ["iterate", null, null, "a", false],
@@ -7808,33 +6459,16 @@
    },
    "result": [
     {
+     "value": false
+    },
+    {
+     "value": null
+    },
+    {
      "value": []
     },
     {
      "value": 0
-    },
-    {
-     "value": 0
-    },
-    {
-     "value": null
-    },
-    {
-     "value": [
-      ["backend", "none"],
-      ["namespace", null],
-      ["persistent", false],
-      ["records", 0]
-     ]
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": null
     },
     {
      "value": null
@@ -7852,25 +6486,25 @@
      "value": 0
     },
     {
-     "value": 4
+     "value": 0
     },
     {
-     "value": 1
-    },
-    {
-     "value": null
-    },
-    {
-     "value": true
+     "value": 0
     },
     {
      "value": null
     },
     {
+     "value": false
+    },
+    {
      "value": null
     },
     {
-     "value": true
+     "value": null
+    },
+    {
+     "value": false
     },
     {
      "value": 0
@@ -7882,55 +6516,22 @@
      "value": null
     },
     {
+     "value": []
+    },
+    {
+     "value": 0
+    },
+    {
+     "value": []
+    },
+    {
+     "value": [null, null]
+    },
+    {
      "value": null
     },
     {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "x9zq/Pd7Jt+5x4E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "bA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$shared": "s6"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": ""}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "a06Apjzqr59WrK+h/zM4"}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "x9zq/Pd7Jt+5x4E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "bA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$shared": "s6"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": ""}
-      ]
-     ]
+     "value": 4
     },
     {
      "value": null
@@ -7939,50 +6540,31 @@
      "value": null
     },
     {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "x9zq/Pd7Jt+5x4E="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "bA=="}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$shared": "s6"}
-      ],
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": ""}
-      ]
-     ]
+     "value": null
+    },
+    {
+     "value": []
+    },
+    {
+     "value": []
     },
     {
      "value": [
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "a06Apjzqr59WrK+h/zM4"}
-      ]
-     ]
-    },
-    {
-     "value": [
-      [
-       {"$bytes": "MjAyNC0wNi0xNVQwMjozMDowMCswMDowMA=="},
-       {"$bytes": "x9zq/Pd7Jt+5x4E="}
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "s+2yOVpY9N5voOnBH+clBvQYyM3z5fbAAnpL"}
       ],
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwMzowMDowMCswMDowMA=="},
-       {"$bytes": "bA=="}
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+       {"$bytes": "0Uw="}
       ],
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwNDozMDowMCswMDowMA=="},
-       {"$shared": "s6"}
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+       {"$bytes": "o72mxqT6ENNFMA=="}
       ],
       [
-       {"$bytes": "MjAyNC0wNi0xNVQwNTozMDowMCswMDowMA=="},
-       {"$bytes": ""}
+       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+       {"$shared": "s0"}
       ]
      ]
     },
@@ -7999,25 +6581,27 @@
      "value": []
     },
     {
-     "value": []
+     "value": [
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDowMDowMCswMDowMA=="},
+       {"$bytes": "s+2yOVpY9N5voOnBH+clBvQYyM3z5fbAAnpL"}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMDozMDowMCswMDowMA=="},
+       {"$bytes": "0Uw="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwMTozMDowMCswMDowMA=="},
+       {"$bytes": "o72mxqT6ENNFMA=="}
+      ],
+      [
+       {"$bytes": "MjAyNC0wNi0xNVQwNTowMDowMCswMDowMA=="},
+       {"$shared": "s0"}
+      ]
+     ]
     },
     {
-     "value": null
-    },
-    {
-     "value": null
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": []
-    },
-    {
-     "value": ["data/", "data/db/", "data/db/lmdbdatabase/", "data/db/lmdbdatabase/data.mdb", "data/db/lmdbdatabase/lock.mdb", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
+     "value": ["data/", "data/db/", "data/db/sqlitedatabase/", "data/db/sqlitedatabase/data.db"]
     }
    ]
   }

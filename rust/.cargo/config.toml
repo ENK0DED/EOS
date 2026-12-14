@@ -1,7 +1,0 @@
-# Cargo reads this file when it runs in `rust/` or below.
-
-[env]
-# Build LMDB from the sources `lmdb-rkv-sys` bundles, never a `liblmdb` of the system:
-# its build script asks pkg-config first, and this variable makes the pkg-config crate
-# skip that lookup (`<NAME>_NO_PKG_CONFIG`). `force` overrides a value set outside.
-LIBLMDB_NO_PKG_CONFIG = { value = "1", force = true }

@@ -11,13 +11,13 @@ use crate::backend::DatabaseConfig;
 use crate::error::{DbError, DbResult};
 
 /// `database_providers`.
-pub const DATABASE_PROVIDERS: [&str; 3] = ["LMDB", "SQLite", "NoDB"];
+pub const DATABASE_PROVIDERS: [&str; 2] = ["SQLite", "NoDB"];
 
 /// `DatabaseCommonSettings.__doc__`.
 const DOC: &str = "Configuration model for database settings.
 
     Attributes:
-        provider: Optional provider identifier (e.g. \"LMDB\").
+        provider: Optional provider identifier (e.g. \"SQLite\").
         max_records_in_memory: Maximum records kept in memory before auto-save.
         auto_save: Whether to auto-save when threshold exceeded.
         batch_size: Batch size for batch operations.
@@ -66,7 +66,7 @@ fn build() -> Arc<ModelClass> {
             Type::Optional(Box::new(Type::Str)),
             Field::default(Value::None).json_schema_extra(extra(
                 "Database provider id of provider to be used.",
-                vec![Value::from("LMDB")],
+                vec![Value::from("SQLite")],
             )),
         )
         .field(
@@ -81,12 +81,9 @@ fn build() -> Arc<ModelClass> {
             "initial_load_window_h",
             optional_int(),
             Field::default(Value::None).ge(0).json_schema_extra(extra(
-                "Specifies the default duration of the initial load window when \
-                 loading records from the database, in hours. \
-                 If set to None, the full available range is loaded. \
-                 The window is centered around the current time by default, \
-                 unless a different center time is specified. \
-                 Different database namespaces may define their own default windows.",
+                "Hours of recent history to preload, measured back from the latest stored \
+                 timestamp. Null uses 48 hours. Zero skips preloading. Older records remain \
+                 available on demand.",
                 vec![Value::from("48"), Value::from("None")],
             )),
         )

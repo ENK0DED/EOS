@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "database/core/timestamp/compare_key",
  "function": "parity.targets.databasecore:compare_key",
- "description": "Comparisons of an LMDB key (bytes) with a sentinel (the reflected method) and with a DatabaseTimestamp (TypeError).",
+ "description": "Comparisons of a byte key (bytes) with a sentinel (the reflected method) and with a DatabaseTimestamp (TypeError).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

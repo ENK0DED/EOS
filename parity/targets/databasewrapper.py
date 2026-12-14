@@ -31,11 +31,10 @@ from unittest import mock
 
 from pydantic import BaseModel, ValidationError
 
-from akkudoktoreos.core import coreabc
+from akkudoktoreos.core import coreabc, database
 from akkudoktoreos.core.database import (
     Database,
     DatabaseCommonSettings,
-    LMDBDatabase,
     SQLiteDatabase,
 )
 from akkudoktoreos.core.databaseabc import UNBOUND_END, UNBOUND_START
@@ -74,8 +73,7 @@ def _reset_singletons() -> None:
     that lock to make a new instance, so without a ``NoDB`` instance it deadlocks.
     """
     Database.reset_instance()
-    for cls in (LMDBDatabase, SQLiteDatabase):
-        cls.reset_instance()
+    SQLiteDatabase.reset_instance()
 
 
 def _bound(bound: Any) -> Any:
@@ -206,8 +204,7 @@ def run_script(ops: list[list[Any]]) -> list[Any]:
                     outcome = {"error": [type(error).__name__, str(error).replace(root, ROOT)]}
                 out.append(outcome)
             asyncio.run(state["db"].close())
-            for backend in (LMDBDatabase(), SQLiteDatabase()):
-                backend.close()
+            SQLiteDatabase().close()
             _reset_singletons()
     finally:
         shutil.rmtree(root)
@@ -253,28 +250,22 @@ def _hand_made_scripts() -> list[tuple[str, list[list[Any]]]]:
         *_looks(),
         ["save", _records(range(3)), None],
         ["stats", None],
-        ["provider", "LMDB"],
-        *_looks(),
-        ["save", _records(range(4)), None],
-        ["set_metadata", b"lmdb metadata", None],
-        *_looks(),
-        ["stats", None],
         ["provider", "SQLite"],
         ["is_open"],
         ["provider_id"],
         ["save", _records(range(2, 6), 1), None],
         *_looks(),
         ["stats", None],
-        ["provider", "LMDB"],
-        *_looks(),
         ["provider", "NoDB"],
+        *_looks(),
+        ["provider", "SQLite"],
         *_looks(),
         ["provider", None],
         *_looks(),
         ["tree"],
     ]
     namespaces: list[list[Any]] = []
-    for provider in ("LMDB", "SQLite", None):
+    for provider in ("SQLite", None):
         namespaces += [
             ["provider", provider],
             ["open", "first"],
@@ -306,22 +297,22 @@ def _hand_made_scripts() -> list[tuple[str, list[list[Any]]]]:
         ["open", None],
         ["is_open"],
         ["provider_id"],
-        ["provider", "LMDB"],
+        ["provider", "SQLite"],
         ["save", _records(range(2)), None],
-        ["provider", "lmdb"],
+        ["provider", "sqlite"],
         ["save", _records(range(2, 4)), None],
         ["count", None, None, None],
         ["close"],
         ["is_open"],
         ["provider_id"],
-        ["provider", "LMDB"],
+        ["provider", "SQLite"],
         ["count", None, None, None],
         ["provider", ""],
         ["ensure_open", None],
         ["is_open"],
     ]
     compression: list[list[Any]] = []
-    for provider in (None, "LMDB", "SQLite"):
+    for provider in (None, "SQLite"):
         compression += [
             ["provider", provider],
             ["open", None],
@@ -341,55 +332,46 @@ def _hand_made_scripts() -> list[tuple[str, list[list[Any]]]]:
         ]
     compression += [
         ["level", 6],
-        ["provider", "LMDB"],
+        ["provider", "SQLite"],
         ["compression_level"],
         ["serialize", b"x", 5.0],
         ["deserialize", gzip.compress(b"x", mtime=5)],
     ]
-    reset: list[list[Any]] = []
-    for provider in ("LMDB", "SQLite"):
-        reset += [
-            ["provider", provider],
-            ["save", _records(range(3)), "kept"],
-            ["reset"],
-            ["is_open"],
-            ["provider_id"],
-            ["storage_path"],
-            ["iterate", None, None, "kept", False],
-            ["is_open"],
-            ["save", _records(range(3, 5)), "kept"],
-            ["reset"],
-            ["reset"],
-            ["close"],
-            ["count", None, None, "kept"],
-            ["close"],
-        ]
-    folders: list[list[Any]] = []
-    for provider in ("LMDB", "SQLite"):
-        folders += [
-            ["provider", provider],
-            ["folder", "first"],
-            ["save", _records(range(2)), None],
-            ["folder", "second"],
-            ["storage_path"],
-            ["save", _records(range(2, 3)), None],
-            ["iterate", None, None, None, False],
-            ["stats", None],
-            ["close"],
-            ["iterate", None, None, None, False],
-            ["tree"],
-            ["close"],
-            ["provider", "NoDB"],
-            ["storage_path"],
-        ]
+    reset: list[list[Any]] = [
+        ["provider", "SQLite"],
+        ["save", _records(range(3)), "kept"],
+        ["reset"],
+        ["is_open"],
+        ["provider_id"],
+        ["storage_path"],
+        ["iterate", None, None, "kept", False],
+        ["is_open"],
+        ["save", _records(range(3, 5)), "kept"],
+        ["reset"],
+        ["reset"],
+        ["close"],
+        ["count", None, None, "kept"],
+        ["close"],
+    ]
+    folders: list[list[Any]] = [
+        ["provider", "SQLite"],
+        ["folder", "first"],
+        ["save", _records(range(2)), None],
+        ["folder", "second"],
+        ["storage_path"],
+        ["save", _records(range(2, 3)), None],
+        ["iterate", None, None, None, False],
+        ["stats", None],
+        ["close"],
+        ["iterate", None, None, None, False],
+        ["tree"],
+        ["close"],
+        ["provider", "NoDB"],
+        ["storage_path"],
+    ]
     in_the_way: list[list[Any]] = [
         ["write", "file", b"a file"],
         ["folder", "file/data"],
-        ["provider", "LMDB"],
-        ["open", None],
-        ["is_open"],
-        ["provider_id"],
-        ["save", _records(range(1)), None],
         ["provider", "SQLite"],
         ["open", None],
         ["is_open"],
@@ -397,7 +379,7 @@ def _hand_made_scripts() -> list[tuple[str, list[list[Any]]]]:
         ["folder", "data"],
         ["open", None],
         ["is_open"],
-        ["provider", "LMDB"],
+        ["close"],
         ["is_open"],
         ["provider_id"],
         ["folder", "file/data"],
@@ -445,7 +427,7 @@ def _random_script(rng: random.Random) -> list[list[Any]]:
         name = rng.choice(_RANDOM_OPS)
         ns = rng.choice(namespaces)
         if name == "provider":
-            ops.append(["provider", rng.choice(["LMDB", "SQLite", "NoDB", None])])
+            ops.append(["provider", rng.choice(["SQLite", "NoDB", None])])
         elif name == "save":
             chosen = sorted(rng.sample(keys, rng.randrange(1, 5)))
             ops.append(["save", [[key, rng.randbytes(rng.randrange(0, 40))] for key in chosen], ns])
@@ -465,10 +447,9 @@ def _random_script(rng: random.Random) -> list[list[Any]]:
             ops.append([name])
         else:
             ops.append([name, ns])
-    for provider in ("LMDB", "SQLite"):
-        for folder in ("data", "other"):
-            ops += [["provider", provider], ["folder", folder]]
-            ops += [["iterate", None, None, ns, False] for ns in ("a", "b", None)]
+    for folder in ("data", "other"):
+        ops += [["provider", "SQLite"], ["folder", folder]]
+        ops += [["iterate", None, None, ns, False] for ns in ("a", "b", None)]
     ops.append(["tree"])
     return ops
 
@@ -490,7 +471,26 @@ def record() -> list[Case]:
     )
     for index in range(20):
         sweep.call(f"random script {index}", _random_script(rng))
-    return [hand, sweep, *_settings_cases()]
+    # The native build intentionally offers only SQLite and disabled persistence.
+    # Exercise the original validator, computed field and serializers with that
+    # provider list and native schema metadata, restoring them afterwards.
+    extra = DatabaseCommonSettings.model_fields["provider"].json_schema_extra
+    window = DatabaseCommonSettings.model_fields["initial_load_window_h"].json_schema_extra
+    if not isinstance(extra, dict) or not isinstance(window, dict):
+        raise TypeError("expected database schema metadata")
+    with (
+        mock.patch.object(database, "database_providers", ["SQLite", "NoDB"]),
+        mock.patch.dict(extra, examples=["SQLite"]),
+        mock.patch.dict(
+            window,
+            description=(
+                "Hours of recent history to preload, measured back from the latest stored "
+                "timestamp. Null uses 48 hours. Zero skips preloading. Older records remain "
+                "available on demand."
+            ),
+        ),
+    ):
+        return [hand, sweep, *_settings_cases()]
 
 
 # ---------------------------------------------------------------- settings
@@ -562,7 +562,7 @@ def _settings_cases() -> list[Case]:
         ("NoDB", {"provider": "NoDB"}),
         ("provider None", {"provider": None}),
         ("unknown provider", {"provider": "Postgres"}),
-        ("provider in lower case", {"provider": "lmdb"}),
+        ("provider in lower case", {"provider": "sqlite"}),
         ("empty provider", {"provider": ""}),
         ("provider not a str", {"provider": 5}),
         (
@@ -599,7 +599,8 @@ def _settings_cases() -> list[Case]:
         valid.call(label + " (strict)", model, data, "strict")
     for label, text in [
         ("json defaults", "{}"),
-        ("json provider", '{"provider": "LMDB", "compression_level": 3}'),
+        ("json provider", '{"provider": "SQLite", "compression_level": 3}'),
+        ("json retired provider", '{"provider": "LMDB"}'),
         ("json unknown provider", '{"provider": "Redis"}'),
         ("json level as text", '{"compression_level": "3"}'),
         ("json null provider", '{"provider": null, "batch_size": 7}'),
@@ -640,8 +641,8 @@ def _settings_cases() -> list[Case]:
     for label, data, options in [
         ("defaults", {}, {}),
         ("defaults in json mode", {}, {"mode": "json"}),
-        ("set fields", {"provider": "LMDB", "keep_duration_h": 24}, {"indent": 2}),
-        ("exclude unset", {"provider": "LMDB"}, {"exclude_unset": True}),
+        ("set fields", {"provider": "SQLite", "keep_duration_h": 24}, {"indent": 2}),
+        ("exclude unset", {"provider": "SQLite"}, {"exclude_unset": True}),
         (
             "exclude defaults",
             {"batch_size": 100, "compression_level": 3},

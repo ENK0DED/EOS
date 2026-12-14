@@ -799,7 +799,7 @@ def _hand_made_scripts() -> list[tuple[str, dict[str, Any], list[list[Any]]]]:
     scripts.append(
         (
             "the configured provider opens the database once",
-            _setup(open=False, opens=True, config={"provider": "LMDB"}),
+            _setup(open=False, opens=True, config={"provider": "SQLite"}),
             [["insert", h(1, 10), 1.0, True], ["save"], ["count"]],
         )
     )

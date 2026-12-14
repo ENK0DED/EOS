@@ -63,7 +63,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "description": "Database provider id of provider to be used.",
-       "examples": ["list", "LMDB"]
+       "examples": ["list", "SQLite"]
       },
       "exclude": false,
       "frozen": false,
@@ -114,7 +114,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Specifies the default duration of the initial load window when loading records from the database, in hours. If set to None, the full available range is loaded. The window is centered around the current time by default, unless a different center time is specified. Different database namespaces may define their own default windows.",
+       "description": "Hours of recent history to preload, measured back from the latest stored timestamp. Null uses 48 hours. Zero skips preloading. Older records remain available on demand.",
        "examples": ["list", "48", "None"]
       },
       "exclude": false,

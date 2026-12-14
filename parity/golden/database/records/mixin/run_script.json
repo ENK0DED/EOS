@@ -16626,7 +16626,7 @@
      "namespace": "test",
      "keys": ["date_time", "value"],
      "config": {
-      "provider": "LMDB",
+      "provider": "SQLite",
       "compression_level": 0,
       "initial_load_window_h": null,
       "keep_duration_h": null,

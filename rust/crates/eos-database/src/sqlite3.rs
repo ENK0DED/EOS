@@ -1,39 +1,15 @@
-//! The parts of Python's `sqlite3` module (CPython 3.13, `Modules/_sqlite`) that
-//! `SQLiteDatabase` uses, over the SQLite library that `libsqlite3-sys` builds from its
-//! bundled sources.
-//!
-//! - [`Connection::connect`] is `sqlite3.connect(path, isolation_level=None)`:
-//!   `sqlite3_open_v2` with `SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE` and a busy
-//!   timeout of 5000 ms (`timeout=5.0`). With `isolation_level=None` the module never
-//!   begins a transaction itself.
-//! - [`Connection::execute`] and [`Connection::executemany`] prepare with
-//!   `sqlite3_prepare_v2`, bind `str` as text and `bytes` as a blob (`SQLITE_TRANSIENT`),
-//!   and step to the end. Rows come as [`SqlValue`]s, as `_pysqlite_fetch_one_row`
-//!   converts the column types.
-//! - [`Connection::commit`] and [`Connection::rollback`] run `COMMIT` and `ROLLBACK`
-//!   only inside a transaction (`sqlite3_get_autocommit`), as the module does in its
-//!   legacy transaction control.
-//! - An error is the exception `_pysqlite_seterror` raises: the class of the primary
-//!   result code (`get_exception_class` of `util.c`) with `sqlite3_errmsg` as text.
-//!
-//! The module caches prepared statements; this port finalizes each one when its
-//! rows are read. The difference is not visible: the module resets a statement once its
-//! last row is fetched, and the database code always reads to the end.
+//! Python's `sqlite3` interface used by `core/database.py` and the adaptive PV store.
+//! Statements share a bounded per-connection cache. Like `isolation_level=None`,
+//! calls run in autocommit mode unless the caller explicitly starts a transaction.
 
-#![allow(unsafe_code)]
+use std::ffi::OsStr;
+use std::os::unix::ffi::OsStrExt;
 
-use std::ffi::{CStr, CString, c_int};
-use std::ptr;
-
-use libsqlite3_sys as ffi;
+use rusqlite::fallible_iterator::FallibleIterator;
+use rusqlite::types::{ToSql, ToSqlOutput, ValueRef};
+use rusqlite::{Error, ErrorCode, OpenFlags, Row, TransactionBehavior, params_from_iter};
 
 use crate::error::{DbError, DbResult};
-
-unsafe extern "C" {
-    /// `sqlite3_close_v2`, which the module calls and the bindings of the crate leave
-    /// out; the library it builds has it.
-    fn sqlite3_close_v2(db: *mut ffi::sqlite3) -> c_int;
-}
 
 /// A value of a column or a parameter.
 #[derive(Debug, Clone, PartialEq)]
@@ -59,185 +35,241 @@ pub enum Param<'a> {
     Blob(&'a [u8]),
 }
 
-/// `get_exception_class` of `Modules/_sqlite/util.c`: the class of a primary result
-/// code. `None` for `SQLITE_OK`, where the module raises nothing.
-fn exception_class(code: c_int) -> Option<&'static str> {
-    Some(match code {
-        ffi::SQLITE_OK => return None,
-        ffi::SQLITE_INTERNAL | ffi::SQLITE_NOTFOUND => "InternalError",
-        ffi::SQLITE_NOMEM => "MemoryError",
-        ffi::SQLITE_ERROR
-        | ffi::SQLITE_PERM
-        | ffi::SQLITE_ABORT
-        | ffi::SQLITE_BUSY
-        | ffi::SQLITE_LOCKED
-        | ffi::SQLITE_READONLY
-        | ffi::SQLITE_INTERRUPT
-        | ffi::SQLITE_IOERR
-        | ffi::SQLITE_FULL
-        | ffi::SQLITE_CANTOPEN
-        | ffi::SQLITE_PROTOCOL
-        | ffi::SQLITE_EMPTY
-        | ffi::SQLITE_SCHEMA => "OperationalError",
-        ffi::SQLITE_TOOBIG => "DataError",
-        ffi::SQLITE_CONSTRAINT | ffi::SQLITE_MISMATCH => "IntegrityError",
-        ffi::SQLITE_MISUSE | ffi::SQLITE_RANGE => "InterfaceError",
-        // SQLITE_CORRUPT and every other code.
-        _ => "DatabaseError",
-    })
+impl ToSql for Param<'_> {
+    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
+        match self {
+            Self::Text(text) => text.to_sql(),
+            Self::Blob(bytes) => bytes.to_sql(),
+        }
+    }
 }
 
-/// `_pysqlite_seterror(db)`: the exception of the last error of a connection.
-fn last_error(db: *mut ffi::sqlite3) -> DbError {
-    // SAFETY: `db` is a handle `sqlite3_open_v2` gave (also after a failed open), not
-    // yet closed; `sqlite3_errmsg` returns a NUL-terminated UTF-8 text the handle owns,
-    // copied before the next call on it.
-    let (code, message) = unsafe {
-        let code = ffi::sqlite3_errcode(db);
-        let text = ffi::sqlite3_errmsg(db);
-        let message = if text.is_null() {
-            String::new()
-        } else {
-            String::from_utf8_lossy(CStr::from_ptr(text).to_bytes()).into_owned()
-        };
-        (code, message)
+impl SqlValue {
+    pub(crate) fn read(row: &Row<'_>, index: usize) -> DbResult<Self> {
+        Ok(match row.get_ref(index)? {
+            ValueRef::Null => Self::Null,
+            ValueRef::Integer(value) => Self::Int(value),
+            ValueRef::Real(value) => Self::Float(value),
+            ValueRef::Text(bytes) => Self::Text(
+                std::str::from_utf8(bytes)
+                    .map_err(|_| DbError::unsupported("a TEXT column of SQLite that is not UTF-8"))?
+                    .to_owned(),
+            ),
+            ValueRef::Blob(bytes) => Self::Blob(bytes.to_vec()),
+        })
+    }
+}
+
+/// Map the primary result code as CPython does in `Modules/_sqlite/util.c`.
+fn sqlite_error(code: ErrorCode, message: String) -> DbError {
+    let class = match code {
+        ErrorCode::InternalMalfunction | ErrorCode::NotFound => "InternalError",
+        ErrorCode::OutOfMemory => return DbError::new("MemoryError", ""),
+        ErrorCode::PermissionDenied
+        | ErrorCode::OperationAborted
+        | ErrorCode::DatabaseBusy
+        | ErrorCode::DatabaseLocked
+        | ErrorCode::ReadOnly
+        | ErrorCode::OperationInterrupted
+        | ErrorCode::SystemIoFailure
+        | ErrorCode::DiskFull
+        | ErrorCode::CannotOpen
+        | ErrorCode::FileLockingProtocolFailed
+        | ErrorCode::SchemaChanged
+        | ErrorCode::Unknown => "OperationalError",
+        ErrorCode::TooBig => "DataError",
+        ErrorCode::ConstraintViolation | ErrorCode::TypeMismatch => "IntegrityError",
+        ErrorCode::ApiMisuse | ErrorCode::ParameterOutOfRange => "InterfaceError",
+        _ => "DatabaseError",
     };
-    match exception_class(code) {
-        // `PyErr_NoMemory()`: a `MemoryError` without text.
-        Some("MemoryError") => DbError::new("MemoryError", ""),
-        Some(class_name) => DbError::new(class_name, message),
-        // The module returns NULL without an exception: CPython's `SystemError`, whose
-        // text names the method and its address.
-        None => DbError::unsupported("an SQLite error with result code SQLITE_OK"),
+    DbError::new(class, message)
+}
+
+impl From<Error> for DbError {
+    fn from(error: Error) -> Self {
+        match error {
+            Error::SqliteFailure(code, msg) => {
+                sqlite_error(code.code, msg.unwrap_or_else(|| code.to_string()))
+            }
+            Error::SqlInputError { error, msg, .. } => sqlite_error(error.code, msg),
+            Error::MultipleStatement => Self::new(
+                "ProgrammingError",
+                "You can only execute one statement at a time.",
+            ),
+            Error::InvalidParameterCount(given, wanted) => Self::new(
+                "ProgrammingError",
+                format!(
+                    "Incorrect number of bindings supplied. The current statement uses \
+                     {wanted}, and there are {given} supplied."
+                ),
+            ),
+            other => Self::new("DatabaseError", other.to_string()),
+        }
     }
 }
 
 /// A connection: `sqlite3.Connection`.
 #[derive(Debug)]
 pub struct Connection {
-    db: *mut ffi::sqlite3,
+    db: rusqlite::Connection,
 }
 
 impl Connection {
-    /// `sqlite3.connect(path, isolation_level=None, check_same_thread=False)`.
+    /// Open a filename as raw Unix bytes, without interpreting it as a URI.
     ///
     /// # Errors
     ///
-    /// `ValueError` for a path with a NUL byte (`PyUnicode_FSConverter`); the exception
-    /// of `sqlite3_open_v2`, such as `OperationalError("unable to open database file")`.
+    /// `ValueError` on an embedded NUL or the exception from SQLite.
     pub fn connect(path: &[u8]) -> DbResult<Self> {
-        let Ok(name) = CString::new(path) else {
+        if path.contains(&0) {
             return Err(DbError::value("embedded null byte"));
-        };
-        let mut db: *mut ffi::sqlite3 = ptr::null_mut();
-        // SAFETY: `name` is NUL-terminated and outlives the call; `db` receives a handle
-        // (or NULL when SQLite cannot allocate one).
-        let code = unsafe {
-            ffi::sqlite3_open_v2(
-                name.as_ptr(),
-                &raw mut db,
-                ffi::SQLITE_OPEN_READWRITE | ffi::SQLITE_OPEN_CREATE,
-                ptr::null(),
-            )
-        };
-        if code == ffi::SQLITE_OK {
-            // SAFETY: `db` is the open handle.
-            unsafe { ffi::sqlite3_busy_timeout(db, 5000) };
-            return Ok(Self { db });
         }
-        if db.is_null() {
-            return Err(DbError::new("MemoryError", ""));
+        let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE;
+        // rusqlite installs the same five-second busy timeout as sqlite3.connect.
+        let db = rusqlite::Connection::open_with_flags(OsStr::from_bytes(path), flags).map_err(
+            |error| {
+                // rusqlite appends the filename to SQLite's message on open failure.
+                if error.sqlite_error_code() == Some(ErrorCode::CannotOpen) {
+                    DbError::new("OperationalError", "unable to open database file")
+                } else {
+                    error.into()
+                }
+            },
+        )?;
+        Ok(Self { db })
+    }
+
+    fn prepare(&self, sql: &str) -> DbResult<rusqlite::CachedStatement<'_>> {
+        if sql.contains('\0') {
+            return Err(DbError::new(
+                "ProgrammingError",
+                "the query contains a null character",
+            ));
         }
-        let error = last_error(db);
-        // SAFETY: the handle of the failed open is closed once, as the module does.
-        unsafe { sqlite3_close_v2(db) };
-        Err(error)
+        if sql.len() > i32::MAX as usize {
+            return Err(DbError::new("DataError", "query string is too large"));
+        }
+        self.db.prepare_cached(sql).map_err(|error| {
+            // rusqlite prepares the tail too. If it is invalid (e.g. references
+            // a table created by the first statement), Python still reports
+            // multiple statements. Let SQLite parse the first statement alone.
+            if sql.contains(';')
+                && matches!(rusqlite::Batch::new(&self.db, sql).next(), Ok(Some(_)))
+            {
+                Error::MultipleStatement.into()
+            } else {
+                error.into()
+            }
+        })
+    }
+
+    /// Convert records as SQLite produces them, avoiding a temporary vector per row.
+    pub(crate) fn query<T>(
+        &self,
+        sql: &str,
+        params: &[Param<'_>],
+        read: impl Fn(&Row<'_>) -> DbResult<T>,
+    ) -> DbResult<Vec<T>> {
+        let mut statement = self.prepare(sql)?;
+        let mut rows = Self::bind(&mut statement, params)?;
+        let mut result = Vec::new();
+        while let Some(row) = rows.next()? {
+            result.push(read(row)?);
+        }
+        Ok(result)
+    }
+
+    fn bind<'stmt>(
+        statement: &'stmt mut rusqlite::Statement<'_>,
+        params: &[Param<'_>],
+    ) -> DbResult<rusqlite::Rows<'stmt>> {
+        let wanted = statement.parameter_count();
+        if params.len() != wanted {
+            return Err(Error::InvalidParameterCount(params.len(), wanted).into());
+        }
+        Ok(statement.query(params_from_iter(params))?)
     }
 
     /// `connection.execute(sql, params).fetchall()`.
     ///
     /// # Errors
     ///
-    /// The exception of preparing or of a step.
+    /// The exception of preparing, binding or stepping the statement.
     pub fn execute(&mut self, sql: &str, params: &[Param<'_>]) -> DbResult<Vec<Vec<SqlValue>>> {
-        let statement = Statement::prepare(self.db, sql)?;
-        statement.bind(params)?;
-        let rows = statement.rows();
-        drop(statement);
-        rows
+        self.query(sql, params, |row| {
+            (0..row.as_ref().column_count())
+                .map(|column| SqlValue::read(row, column))
+                .collect()
+        })
     }
 
-    /// `connection.executemany(sql, rows).rowcount`: the sum of `sqlite3_changes` of the
-    /// steps.
+    /// `connection.executemany(sql, rows).rowcount`.
     ///
     /// # Errors
     ///
-    /// The exception of preparing or of a step; the rows before it stay applied.
+    /// The exception of preparing or of a step. Earlier rows stay applied.
     pub fn executemany(&mut self, sql: &str, rows: &[Vec<Param<'_>>]) -> DbResult<i64> {
-        let statement = Statement::prepare(self.db, sql)?;
+        let mut statement = self.prepare(sql)?;
         let mut count = 0;
         for params in rows {
-            statement.reset();
-            statement.bind(params)?;
-            statement.rows()?;
-            // SAFETY: the connection is open.
-            count += i64::from(unsafe { ffi::sqlite3_changes(self.db) });
+            let mut result = Self::bind(&mut statement, params)?;
+            while let Some(row) = result.next()? {
+                for index in 0..row.as_ref().column_count() {
+                    SqlValue::read(row, index)?;
+                }
+            }
+            count += self.db.changes() as i64;
         }
         Ok(count)
     }
 
-    /// `not sqlite3_get_autocommit(db)`: a transaction is open.
-    pub fn in_transaction(&self) -> bool {
-        // SAFETY: the connection is open.
-        unsafe { ffi::sqlite3_get_autocommit(self.db) == 0 }
-    }
-
-    /// Runs `COMMIT` or `ROLLBACK` as `pysqlite_connection_commit_impl` does: prepare,
-    /// step, and the error of `sqlite3_finalize`.
-    fn end_transaction(&mut self, sql: &CStr) -> DbResult<()> {
-        if !self.in_transaction() {
-            return Ok(());
-        }
-        let mut statement: *mut ffi::sqlite3_stmt = ptr::null_mut();
-        // SAFETY: the connection is open and `sql` is NUL-terminated; the statement is
-        // finalized once.
-        let code = unsafe {
-            let mut code = ffi::sqlite3_prepare_v2(
-                self.db,
-                sql.as_ptr(),
-                -1,
-                &raw mut statement,
-                ptr::null_mut(),
-            );
-            if code == ffi::SQLITE_OK {
-                ffi::sqlite3_step(statement);
-                code = ffi::sqlite3_finalize(statement);
+    /// Write a record batch with one lock, one statement and no per-row allocation.
+    pub(crate) fn write_batch<'a, const N: usize>(
+        &mut self,
+        sql: &str,
+        rows: impl Iterator<Item = [Param<'a>; N]>,
+    ) -> DbResult<i64> {
+        let transaction = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut count = 0;
+        {
+            let mut statement = transaction.prepare_cached(sql)?;
+            for params in rows {
+                count += statement.execute(params_from_iter(params))? as i64;
             }
-            code
-        };
-        if code == ffi::SQLITE_OK {
-            Ok(())
-        } else {
-            Err(last_error(self.db))
         }
+        transaction.commit()?;
+        Ok(count)
     }
 
-    /// `connection.commit()`.
+    /// Whether a transaction is open.
+    pub fn in_transaction(&self) -> bool {
+        !self.db.is_autocommit()
+    }
+
+    /// Commit the current transaction, if any.
     ///
     /// # Errors
     ///
     /// The exception of `COMMIT`.
     pub fn commit(&mut self) -> DbResult<()> {
-        self.end_transaction(c"COMMIT")
+        if self.in_transaction() {
+            self.prepare("COMMIT")?.execute([])?;
+        }
+        Ok(())
     }
 
-    /// `connection.rollback()`.
+    /// Roll back the current transaction, if any.
     ///
     /// # Errors
     ///
     /// The exception of `ROLLBACK`.
     pub fn rollback(&mut self) -> DbResult<()> {
-        self.end_transaction(c"ROLLBACK")
+        if self.in_transaction() {
+            self.prepare("ROLLBACK")?.execute([])?;
+        }
+        Ok(())
     }
 
     /// `with connection: body` (`pysqlite_connection_exit_impl`): commit when the body
@@ -265,249 +297,7 @@ impl Connection {
     }
 }
 
-impl Drop for Connection {
-    /// `connection.close()`: `sqlite3_close_v2`, which the module asserts succeeds.
-    fn drop(&mut self) {
-        // SAFETY: the handle is open, every statement of this port is finalized, and it
-        // is closed once.
-        unsafe { sqlite3_close_v2(self.db) };
-    }
-}
-
-/// Whether `sql` holds only whitespace and comments (`lstrip_sql` of `sqlite3`).
-fn only_comments(mut sql: &[u8]) -> bool {
-    loop {
-        match sql {
-            [] => return true,
-            [b' ' | b'\t' | b'\n' | b'\r' | b'\x0c', rest @ ..] => sql = rest,
-            [b'-', b'-', rest @ ..] => {
-                let end = rest
-                    .iter()
-                    .position(|&b| b == b'\n')
-                    .map_or(rest.len(), |i| i + 1);
-                sql = rest.get(end..).unwrap_or_default();
-            }
-            [b'/', b'*', rest @ ..] => {
-                let Some(end) = rest.windows(2).position(|pair| pair == b"*/") else {
-                    return true;
-                };
-                sql = rest.get(end + 2..).unwrap_or_default();
-            }
-            _ => return false,
-        }
-    }
-}
-
-/// A prepared statement, finalized when dropped.
-struct Statement {
-    db: *mut ffi::sqlite3,
-    statement: *mut ffi::sqlite3_stmt,
-}
-
-impl Statement {
-    /// `sqlite3_prepare_v2` of one statement, refused as `sqlite3` refuses them: SQL
-    /// with a NUL character, and SQL with more than one statement (anything but
-    /// whitespace and comments after the first).
-    fn prepare(db: *mut ffi::sqlite3, sql: &str) -> DbResult<Self> {
-        if sql.contains('\0') {
-            return Err(DbError::new(
-                "ProgrammingError",
-                "the query contains a null character",
-            ));
-        }
-        let Ok(length) = c_int::try_from(sql.len()) else {
-            return Err(DbError::new("DataError", "query string is too large"));
-        };
-        let mut statement: *mut ffi::sqlite3_stmt = ptr::null_mut();
-        let mut tail: *const std::ffi::c_char = ptr::null();
-        // SAFETY: `sql` is valid for `length` bytes; `statement` receives the statement
-        // or NULL and `tail` a pointer into `sql` after the first statement.
-        let code = unsafe {
-            ffi::sqlite3_prepare_v2(
-                db,
-                sql.as_ptr().cast(),
-                length,
-                &raw mut statement,
-                &raw mut tail,
-            )
-        };
-        if code != ffi::SQLITE_OK {
-            return Err(last_error(db));
-        }
-        let prepared = Self { db, statement };
-        let consumed = if tail.is_null() {
-            sql.len()
-        } else {
-            (tail as usize).saturating_sub(sql.as_ptr() as usize)
-        };
-        if !only_comments(sql.as_bytes().get(consumed..).unwrap_or_default()) {
-            return Err(DbError::new(
-                "ProgrammingError",
-                "You can only execute one statement at a time.",
-            ));
-        }
-        Ok(prepared)
-    }
-
-    /// `sqlite3_reset`, whose result the module ignores before binding.
-    fn reset(&self) {
-        // SAFETY: the statement is prepared and not finalized.
-        unsafe { ffi::sqlite3_reset(self.statement) };
-    }
-
-    /// Binds the parameters `1..=n` as `bind_param` of `cursor.c` binds `str` and
-    /// `bytes`.
-    fn bind(&self, params: &[Param<'_>]) -> DbResult<()> {
-        // SAFETY: the statement is prepared and not finalized.
-        let wanted = unsafe { ffi::sqlite3_bind_parameter_count(self.statement) };
-        if usize::try_from(wanted).ok() != Some(params.len()) {
-            return Err(DbError::new(
-                "ProgrammingError",
-                format!(
-                    "Incorrect number of bindings supplied. The current statement uses \
-                     {wanted}, and there are {} supplied.",
-                    params.len()
-                ),
-            ));
-        }
-        for (index, param) in params.iter().enumerate() {
-            let position = c_int::try_from(index + 1).unwrap_or(c_int::MAX);
-            let code = match param {
-                Param::Text(text) => {
-                    let Ok(length) = c_int::try_from(text.len()) else {
-                        return Err(DbError::new(
-                            "OverflowError",
-                            "string longer than INT_MAX bytes",
-                        ));
-                    };
-                    // SAFETY: the text is valid for `length` bytes; SQLite copies it.
-                    unsafe {
-                        ffi::sqlite3_bind_text(
-                            self.statement,
-                            position,
-                            text.as_ptr().cast(),
-                            length,
-                            ffi::SQLITE_TRANSIENT(),
-                        )
-                    }
-                }
-                Param::Blob(data) => {
-                    let Ok(length) = c_int::try_from(data.len()) else {
-                        return Err(DbError::new(
-                            "OverflowError",
-                            "BLOB longer than INT_MAX bytes",
-                        ));
-                    };
-                    // SAFETY: the bytes are valid for `length` bytes and the pointer is
-                    // never NULL (an empty slice has a dangling, non-NULL pointer, so
-                    // `b""` binds an empty blob as the module binds it); SQLite copies
-                    // them.
-                    unsafe {
-                        ffi::sqlite3_bind_blob(
-                            self.statement,
-                            position,
-                            data.as_ptr().cast(),
-                            length,
-                            ffi::SQLITE_TRANSIENT(),
-                        )
-                    }
-                }
-            };
-            if code != ffi::SQLITE_OK {
-                return Err(last_error(self.db));
-            }
-        }
-        Ok(())
-    }
-
-    /// Steps to the end and returns the rows; an error resets the statement first, as
-    /// `_pysqlite_query_execute` does.
-    fn rows(&self) -> DbResult<Vec<Vec<SqlValue>>> {
-        let mut rows = Vec::new();
-        loop {
-            // SAFETY: the statement is prepared and bound.
-            let code = unsafe { ffi::sqlite3_step(self.statement) };
-            match code {
-                ffi::SQLITE_ROW => rows.push(self.row()?),
-                ffi::SQLITE_DONE => return Ok(rows),
-                _ => {
-                    self.reset();
-                    return Err(last_error(self.db));
-                }
-            }
-        }
-    }
-
-    /// `_pysqlite_fetch_one_row`: the columns of the current row.
-    fn row(&self) -> DbResult<Vec<SqlValue>> {
-        // SAFETY: the statement has a current row; the column pointers are read before
-        // the next call on the statement.
-        unsafe {
-            let count = ffi::sqlite3_column_count(self.statement);
-            let mut row = Vec::new();
-            for column in 0..count {
-                let value = match ffi::sqlite3_column_type(self.statement, column) {
-                    ffi::SQLITE_NULL => SqlValue::Null,
-                    ffi::SQLITE_INTEGER => {
-                        SqlValue::Int(ffi::sqlite3_column_int64(self.statement, column))
-                    }
-                    ffi::SQLITE_FLOAT => {
-                        SqlValue::Float(ffi::sqlite3_column_double(self.statement, column))
-                    }
-                    ffi::SQLITE_TEXT => {
-                        let bytes = self.column_bytes(column, true);
-                        match String::from_utf8(bytes) {
-                            Ok(text) => SqlValue::Text(text),
-                            Err(_) => {
-                                return Err(DbError::unsupported(
-                                    "a TEXT column of SQLite that is not UTF-8",
-                                ));
-                            }
-                        }
-                    }
-                    _ => SqlValue::Blob(self.column_bytes(column, false)),
-                };
-                row.push(value);
-            }
-            Ok(row)
-        }
-    }
-
-    /// The bytes of a text or blob column of the current row.
-    ///
-    /// # Safety
-    ///
-    /// The statement has a current row with the column.
-    unsafe fn column_bytes(&self, column: c_int, text: bool) -> Vec<u8> {
-        // SAFETY: as the caller guarantees; `sqlite3_column_bytes` is called after the
-        // pointer, as SQLite documents, and the pointer is valid for that many bytes.
-        unsafe {
-            let data: *const u8 = if text {
-                ffi::sqlite3_column_text(self.statement, column)
-            } else {
-                ffi::sqlite3_column_blob(self.statement, column).cast()
-            };
-            let length =
-                usize::try_from(ffi::sqlite3_column_bytes(self.statement, column)).unwrap_or(0);
-            if data.is_null() || length == 0 {
-                return Vec::new();
-            }
-            std::slice::from_raw_parts(data, length).to_vec()
-        }
-    }
-}
-
-impl Drop for Statement {
-    fn drop(&mut self) {
-        // SAFETY: the statement is prepared and finalized once.
-        unsafe { ffi::sqlite3_finalize(self.statement) };
-    }
-}
-
 /// `sqlite3.sqlite_version`: the version of the SQLite library.
 pub fn sqlite_version() -> String {
-    // SAFETY: `sqlite3_libversion` returns a static NUL-terminated text.
-    unsafe { CStr::from_ptr(ffi::sqlite3_libversion()) }
-        .to_string_lossy()
-        .into_owned()
+    rusqlite::version().to_owned()
 }

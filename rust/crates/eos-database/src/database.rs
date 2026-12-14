@@ -10,17 +10,15 @@
 //! closed after the new one is made), then `open`, then the method.
 //!
 //! **Singletons.** The backends are `SingletonMixin` singletons whose `__init__` runs
-//! on every `LMDBDatabase()` call and resets their state without closing anything.
+//! on every `SQLiteDatabase()` call and resets their state without closing anything.
 //! A backend is always closed before `Database` switches away from it, so the
 //! re-initialized singleton is as good as new; the port makes a new one.
 //!
 //! `Database.reset_instance()` closes the class attribute `Database._db`, a `NoDB`,
 //! not the backend of the instance. A second `Database()` sets `self._db = NoDB()`
 //! without closing it either. In Python the old backend stays open until the next
-//! `LMDBDatabase()` or `SQLiteDatabase()` resets it; its environment or connection is
-//! then closed when it is freed, without `sync` (`NOSYNC` in any case) or `commit`
-//! (autocommit). [`Database::reset_instance`] drops it at once. The files are the same
-//! either way.
+//! `SQLiteDatabase()` resets it and frees the connection in autocommit mode.
+//! [`Database::reset_instance`] drops it at once. The files are the same either way.
 
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
@@ -32,7 +30,6 @@ use crate::backend::{
 };
 use crate::compression;
 use crate::error::{DbError, DbResult};
-use crate::lmdbdb::LmdbDatabase;
 use crate::records::Storage;
 use crate::sqlitedb::SqliteDatabase;
 
@@ -41,8 +38,6 @@ use crate::sqlitedb::SqliteDatabase;
 pub enum Backend {
     /// `NoDB`.
     NoDb(NoDb),
-    /// `LMDBDatabase`.
-    Lmdb(LmdbDatabase),
     /// `SQLiteDatabase`.
     Sqlite(SqliteDatabase),
 }
@@ -56,7 +51,6 @@ impl Backend {
     fn of_provider(provider: Option<&str>, config: BackendConfig) -> DbResult<Self> {
         match provider {
             None | Some("NoDB") => Ok(Self::NoDb(NoDb::new(config))),
-            Some("LMDB") => Ok(Self::Lmdb(LmdbDatabase::new(config))),
             Some("SQLite") => Ok(Self::Sqlite(SqliteDatabase::new(config))),
             Some(other) => Err(DbError::runtime(format!(
                 "Invalid database provider '{other}'"
@@ -68,7 +62,6 @@ impl Backend {
     pub fn get(&self) -> &dyn DatabaseBackend {
         match self {
             Self::NoDb(backend) => backend,
-            Self::Lmdb(backend) => backend,
             Self::Sqlite(backend) => backend,
         }
     }
@@ -77,7 +70,6 @@ impl Backend {
     pub fn get_mut(&mut self) -> &mut dyn DatabaseBackend {
         match self {
             Self::NoDb(backend) => backend,
-            Self::Lmdb(backend) => backend,
             Self::Sqlite(backend) => backend,
         }
     }
@@ -87,7 +79,6 @@ impl Backend {
     fn set_config(&mut self, config: BackendConfig) {
         match self {
             Self::NoDb(backend) => backend.config = config,
-            Self::Lmdb(backend) => backend.config = config,
             Self::Sqlite(backend) => backend.config = config,
         }
     }
@@ -133,7 +124,7 @@ impl Database {
     }
 
     /// The backend in use, with the configuration of now, for what `Database` does
-    /// not wrap (`vacuum` of SQLite, `compact` of LMDB).
+    /// not wrap (`vacuum` of SQLite).
     pub fn backend_mut(&mut self) -> &mut Backend {
         self.db.set_config(self.config.backend_config());
         &mut self.db

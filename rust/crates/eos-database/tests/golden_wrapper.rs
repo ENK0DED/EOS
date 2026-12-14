@@ -6,7 +6,6 @@
 mod common;
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use eos_database::backend::{DatabaseConfig, KeyBound, Stat};
@@ -21,9 +20,6 @@ use eos_time::tzdb::TzSource;
 
 /// The marker of the temporary folder in paths and messages.
 const ROOT: &str = "<root>";
-
-/// One script at a time: LMDB maps 10 GiB per open environment.
-static ONE_SCRIPT: Mutex<()> = Mutex::new(());
 
 /// A fresh temporary folder below the target folder of the tests.
 fn temporary_folder() -> PathBuf {
@@ -260,9 +256,6 @@ fn run_script(ops: &Golden) -> Result<Golden, Error> {
 }
 
 fn replay(case: &str) -> Result<(), Error> {
-    let _one = ONE_SCRIPT
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut report = Report::new();
     for call in &Case::load(case)?.calls {
         let result = run_script(call.arg("ops")?)?;
@@ -344,4 +337,25 @@ fn database_config_of_settings() -> Result<(), Error> {
     assert_eq!(config.keep_duration_h, Some(48));
     assert_eq!(config.autosave_interval_sec, None);
     Ok(())
+}
+
+#[test]
+fn disabled_storage_and_a_retired_provider_never_create_files() {
+    let root = temporary_folder();
+    let mut db = Database::new(DatabaseEnv {
+        data_folder_path: root.clone(),
+        database: DatabaseConfig::default(),
+    });
+    for provider in [None, Some("NoDB")] {
+        db.config.database.provider = provider.map(str::to_owned);
+        assert_eq!(db.save_records(&[(vec![1], vec![2])], None).unwrap(), 0);
+        assert_eq!(db.provider_id(), "NoDB");
+        assert_eq!(db.count_records(None, None, None).unwrap(), 0);
+    }
+    db.config.database.provider = Some("LMDB".to_owned());
+    let error = db.open(None).unwrap_err();
+    assert_eq!(error.class_name, "RuntimeError");
+    assert_eq!(error.message, "Invalid database provider 'LMDB'");
+    assert_eq!(db.provider_id(), "NoDB");
+    std::fs::remove_dir(root).expect("no storage created");
 }

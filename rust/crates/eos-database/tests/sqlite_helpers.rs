@@ -88,6 +88,13 @@ fn several_statements_or_a_nul_are_refused_before_anything_runs() {
         "You can only execute one statement at a time."
     );
     let error = connection
+        .execute(
+            "INSERT INTO t VALUES ('a', 'b'); SELECT * FROM missing",
+            &[],
+        )
+        .expect_err("invalid second statement");
+    assert_eq!(error.class_name, "ProgrammingError");
+    let error = connection
         .execute("INSERT INTO t VALUES ('a', 'b')\0; DROP TABLE t", &[])
         .expect_err("a NUL");
     assert_eq!(error.class_name, "ProgrammingError");
@@ -160,4 +167,62 @@ fn a_write_waits_for_a_held_lock_and_a_failed_body_rolls_back() {
             vec![SqlValue::Text("waited".into()), SqlValue::Text("2".into())],
         ]
     );
+}
+
+#[test]
+fn cached_statements_rebind_every_value_after_a_constraint_error() {
+    let mut db = Connection::connect(b":memory:").unwrap();
+    db.execute("CREATE TABLE t (a TEXT PRIMARY KEY, b BLOB)", &[])
+        .unwrap();
+    let sql = "INSERT INTO t VALUES (?, ?)";
+    db.execute(sql, &[Param::Text("a"), Param::Blob(&[0, 1])])
+        .unwrap();
+    let error = db
+        .execute(sql, &[Param::Text("a"), Param::Blob(&[2])])
+        .unwrap_err();
+    assert_eq!(error.class_name, "IntegrityError");
+    assert_eq!(error.message, "UNIQUE constraint failed: t.a");
+    db.execute(sql, &[Param::Text("b\0c"), Param::Blob(&[])])
+        .unwrap();
+    assert_eq!(
+        rows(&mut db),
+        [
+            vec![SqlValue::Text("a".into()), SqlValue::Blob(vec![0, 1])],
+            vec![SqlValue::Text("b\0c".into()), SqlValue::Blob(vec![])],
+        ]
+    );
+}
+
+#[test]
+fn failed_record_batch_restores_prior_values_and_releases_the_write_lock() {
+    use eos_database::backend::{BackendConfig, DatabaseBackend};
+    use eos_database::sqlitedb::SqliteDatabase;
+
+    let folder = database_file("batch").with_file_name("data");
+    let mut db = SqliteDatabase::new(BackendConfig {
+        data_folder_path: folder,
+        compression_level: 0,
+    });
+    db.open(None).unwrap();
+    let original = [(vec![1], vec![42])];
+    db.save_records(&original, None).unwrap();
+    let mut observer = connect(&db.storage_path().join("data.db"));
+    observer
+        .execute(
+            "CREATE TRIGGER reject_second BEFORE INSERT ON records WHEN NEW.key = x'02'
+             BEGIN SELECT RAISE(FAIL, 'second row rejected'); END",
+            &[],
+        )
+        .unwrap();
+    let batch = [(vec![1], vec![0]), (vec![2], vec![1])];
+    let error = db.save_records(&batch, None).unwrap_err();
+    assert_eq!(error.class_name, "IntegrityError");
+    assert_eq!(error.message, "second row rejected");
+    assert_eq!(
+        db.iterate_records(None, None, None, false).unwrap(),
+        original
+    );
+    observer.execute("DROP TRIGGER reject_second", &[]).unwrap();
+    assert_eq!(db.save_records(&batch, None).unwrap(), 2);
+    assert_eq!(db.iterate_records(None, None, None, false).unwrap(), batch);
 }

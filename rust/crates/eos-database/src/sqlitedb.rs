@@ -2,7 +2,7 @@
 //! folder, a `namespace` column for the namespaces, and the metadata in a table of its
 //! own.
 //!
-//! The statements are the texts of the reference, character for character: SQLite
+//! The schema statements are the texts of the reference, character for character: SQLite
 //! keeps the text of each `CREATE` statement in the file, so the bytes of the file
 //! follow them.
 //!
@@ -111,14 +111,17 @@ impl SqliteDatabase {
         start_key: Option<&'a KeyBound>,
         end_key: Option<&'a KeyBound>,
     ) -> (String, Vec<Param<'a>>) {
-        let mut clauses = vec!["namespace = ?", "key != ?"];
+        // With STAT4, plain parameters on indexed comparisons trigger a reprepare
+        // on every rebind. Unary + on the parameter preserves its storage class
+        // (including text sentinels), while the bare column stays indexable.
+        let mut clauses = vec!["namespace = +?", "key != +?"];
         let mut params = vec![Param::Text(ns), Param::Blob(DATABASE_METADATA_KEY)];
         if let Some(start) = start_key {
-            clauses.push("key >= ?");
+            clauses.push("key >= +?");
             params.push(bound_param(start));
         }
         if let Some(end) = end_key {
-            clauses.push("key < ?");
+            clauses.push("key < +?");
             params.push(bound_param(end));
         }
         (clauses.join(" AND "), params)
@@ -141,6 +144,14 @@ fn blob(value: SqlValue) -> DbResult<Vec<u8>> {
             "an SQLite key or value that is not a blob: {other:?}"
         ))),
     }
+}
+
+/// Read the record straight into its final key/value pair.
+fn record(row: &rusqlite::Row<'_>) -> DbResult<(Vec<u8>, Vec<u8>)> {
+    Ok((
+        blob(SqlValue::read(row, 0)?)?,
+        blob(SqlValue::read(row, 1)?)?,
+    ))
 }
 
 /// A column the reference reads as `bytes` or `None`.
@@ -227,7 +238,7 @@ impl DatabaseBackend for SqliteDatabase {
             conn.execute(CREATE_METADATA, &[])?;
             match metadata {
                 None => conn.execute(
-                    "DELETE FROM metadata WHERE namespace=?",
+                    "DELETE FROM metadata WHERE namespace=+?",
                     &[Param::Text(&ns)],
                 )?,
                 Some(data) => {
@@ -246,7 +257,7 @@ impl DatabaseBackend for SqliteDatabase {
             conn.execute(
                 &format!(
                     "SELECT CASE WHEN value IS NULL OR (typeof(value) = 'blob' AND length(value) <= {})
-                     THEN value ELSE -1 END FROM metadata WHERE namespace=?",
+                     THEN value ELSE -1 END FROM metadata WHERE namespace=+?",
                     crate::backend::MAX_RECORD_BYTES
                 ),
                 &[Param::Text(&ns)],
@@ -268,18 +279,14 @@ impl DatabaseBackend for SqliteDatabase {
         if records.is_empty() {
             return Ok(0);
         }
-        let rows: Vec<Vec<Param<'_>>> = records
+        let rows = records
             .iter()
-            .map(|(key, value)| vec![Param::Text(&ns), Param::Blob(key), Param::Blob(value)])
-            .collect();
-        conn.transaction(|conn| {
-            conn.execute("BEGIN IMMEDIATE", &[])?;
-            conn.executemany(
-                "INSERT OR REPLACE INTO records (namespace, key, value) VALUES (?, ?, ?)",
-                &rows,
-            )
-        })?;
-        Ok(i64::try_from(rows.len()).unwrap_or(i64::MAX))
+            .map(|(key, value)| [Param::Text(&ns), Param::Blob(key), Param::Blob(value)]);
+        conn.write_batch(
+            "INSERT OR REPLACE INTO records (namespace, key, value) VALUES (?, ?, ?)",
+            rows,
+        )?;
+        Ok(i64::try_from(records.len()).unwrap_or(i64::MAX))
     }
 
     fn delete_records(&mut self, keys: &[Vec<u8>], namespace: Option<&str>) -> DbResult<i64> {
@@ -288,14 +295,11 @@ impl DatabaseBackend for SqliteDatabase {
         if keys.is_empty() {
             return Ok(0);
         }
-        let rows: Vec<Vec<Param<'_>>> = keys
-            .iter()
-            .map(|key| vec![Param::Text(&ns), Param::Blob(key)])
-            .collect();
-        conn.transaction(|conn| {
-            conn.execute("BEGIN IMMEDIATE", &[])?;
-            conn.executemany("DELETE FROM records WHERE namespace = ? AND key = ?", &rows)
-        })
+        let rows = keys.iter().map(|key| [Param::Text(&ns), Param::Blob(key)]);
+        conn.write_batch(
+            "DELETE FROM records WHERE namespace = +? AND key = +?",
+            rows,
+        )
     }
 
     fn iterate_records(
@@ -310,10 +314,7 @@ impl DatabaseBackend for SqliteDatabase {
         let order = if reverse { "DESC" } else { "ASC" };
         let (where_sql, params) = Self::bounds(&ns, start_key, end_key);
         let sql = format!("SELECT key, value FROM records WHERE {where_sql} ORDER BY key {order}");
-        let rows = conn.execute(&sql, &params)?;
-        rows.into_iter()
-            .map(|mut row| Ok((blob(column(&mut row, 0))?, blob(column(&mut row, 1))?)))
-            .collect()
+        conn.query(&sql, &params, record)
     }
 
     fn record_page(
@@ -335,10 +336,7 @@ impl DatabaseBackend for SqliteDatabase {
                     CASE WHEN typeof(value) = 'blob' AND length(value) <= {max} THEN value END
              FROM records WHERE {where_sql} ORDER BY key {order} LIMIT {limit}"
         );
-        conn.execute(&sql, &params)?
-            .into_iter()
-            .map(|mut row| Ok((blob(column(&mut row, 0))?, blob(column(&mut row, 1))?)))
-            .collect()
+        conn.query(&sql, &params, record)
     }
 
     fn count_records(
@@ -358,7 +356,7 @@ impl DatabaseBackend for SqliteDatabase {
         let ns = self.ns(namespace);
         let conn = self.connection(|| DbError::value(NO_CONNECTION))?;
         let mut row = first_row(conn.execute(
-            "SELECT MIN(key), MAX(key) FROM records WHERE namespace = ? and key != ?",
+            "SELECT MIN(key), MAX(key) FROM records WHERE namespace = +? and key != +?",
             &[Param::Text(&ns), Param::Blob(DATABASE_METADATA_KEY)],
         )?)?;
         Ok((
@@ -380,7 +378,7 @@ impl DatabaseBackend for SqliteDatabase {
         let page_count = int(&pages[0])?;
         let page_size = int(&pages[1])?;
         let namespace_count = int(&first_row(conn.execute(
-            "SELECT COUNT(*) FROM records WHERE namespace = ?",
+            "SELECT COUNT(*) FROM records WHERE namespace = +?",
             &[Param::Text(&ns)],
         )?)?[0])?;
         // Python's int does not overflow; SQLite's page count and size keep the

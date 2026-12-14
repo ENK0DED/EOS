@@ -161,7 +161,7 @@ impl Timestamp {
         self.cmp_op(Op::Ge, other)
     }
 
-    /// `key <op> self` with `key` a `bytes` key of LMDB: `bytes` does not compare with
+    /// `key <op> self` with `key` a `bytes` key: `bytes` does not compare with
     /// `str`, so Python calls the reflected method of a sentinel, and raises `TypeError`
     /// for a timestamp.
     ///
