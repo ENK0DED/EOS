@@ -63,6 +63,33 @@ it("joins by report IDs when the server serializes the plan and solution millise
   expect(home.incomplete.value).toBe(true);
   home.dispose();
 });
+it("refreshes unchanged details exactly at the five-minute boundary", async () => {
+  const start = Date.parse("2026-03-26T09:00:00Z");
+  const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+  const { home } = setup();
+  await home.refresh();
+  clock.mockReturnValue(start + 299_999);
+  await home.refresh(false);
+  expect(api.config).toHaveBeenCalledTimes(1);
+  clock.mockReturnValue(start + 300_000);
+  await home.refresh(false);
+  expect(api.config).toHaveBeenCalledTimes(2);
+  home.dispose();
+});
+
+it("discards mismatched solution details while keeping the plan", async () => {
+  const { home, detail, plan } = setup();
+  vi.mocked(api.ohmrakel42).mockReturnValue(
+    Effect.succeed({ ...detail, optimization_solution_id: "another-solution" }),
+  );
+  await home.refresh();
+  expect(home.plan.value?.id).toBe(plan.id);
+  expect(home.incomplete.value).toBe(true);
+  expect(home.solution.value).toBeNull();
+  expect(home.report.value).toBeNull();
+  home.dispose();
+});
+
 it("retries a mixed first snapshot once and keeps status polling separate", async () => {
   const { home } = setup();
   const status = vi

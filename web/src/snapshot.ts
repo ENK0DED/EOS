@@ -1,6 +1,15 @@
 /** Assemble one dashboard view without publishing intermediate requests. */
 import { Effect, Result } from "effect";
-import type { ApiError, Config, EosApiShape, Health, Plan, Series } from "@/api";
+import type {
+  ApiError,
+  Config,
+  EosApiShape,
+  Health,
+  Ohmrakel42Solution,
+  Plan,
+  Series,
+  Solution,
+} from "@/api";
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
 
@@ -38,6 +47,38 @@ interface Previous {
   loadError: string | null;
   lastFull: number;
   now: number;
+}
+
+function needsFullRefresh(
+  previous: Previous,
+  runtime: Runtime | null,
+  health: Health,
+  plan: Plan | null,
+) {
+  if (!runtime || !previous.config || previous.offline || previous.loadError) return true;
+  return (
+    runtime.revision !== previous.runtime?.revision ||
+    runtime.started_at !== previous.runtime?.started_at ||
+    previous.now - previous.lastFull >= 5 * 60_000 ||
+    health["energy-management"]?.last_run_datetime !==
+      previous.health?.["energy-management"]?.last_run_datetime ||
+    plan?.id !== previous.plan?.id ||
+    plan?.generated_at !== previous.plan?.generated_at
+  );
+}
+
+// Each object has its own generation timestamp. The report links the run by ID.
+function matchesReport(
+  report: Ohmrakel42Solution | null,
+  plan: Plan | null,
+  solution: Solution | null,
+) {
+  if (!report) return true;
+  if (report.energy_management_plan_id && report.energy_management_plan_id !== plan?.id)
+    return false;
+  return (
+    !solution || !report.optimization_solution_id || report.optimization_solution_id === solution.id
+  );
 }
 
 /** Discard a crossed publication. Retry once with a fresh configuration. */
@@ -103,20 +144,7 @@ export async function loadSnapshot(
       const runtimeRead = () => nullable(api.runtime());
       const before = yield* runtimeRead();
       const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
-      const full =
-        force ||
-        !before ||
-        before.revision !== previous.runtime?.revision ||
-        before?.started_at !== previous.runtime?.started_at ||
-        !previous.config ||
-        previous.offline ||
-        !!previous.loadError ||
-        previous.now - previous.lastFull >= 300000 ||
-        h["energy-management"]?.last_run_datetime !==
-          previous.health?.["energy-management"]?.last_run_datetime ||
-        p?.id !== previous.plan?.id ||
-        p?.generated_at !== previous.plan?.generated_at;
-      if (!full)
+      if (!force && !needsFullRefresh(previous, before, h, p))
         return {
           h,
           p,
@@ -187,11 +215,7 @@ export async function loadSnapshot(
         { concurrency: 2 },
       );
       const after = before ? yield* runtimeRead() : null;
-      // Each object has its own generation timestamp. The report links the run by ID.
-      const consistent =
-        !detail ||
-        ((!detail.energy_management_plan_id || detail.energy_management_plan_id === p?.id) &&
-          (!sol || !detail.optimization_solution_id || detail.optimization_solution_id === sol.id));
+      const consistent = matchesReport(detail, p, sol);
       return {
         consistent,
         partial: freshness.failures.length > 0,
