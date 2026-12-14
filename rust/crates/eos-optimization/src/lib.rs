@@ -27,5 +27,6 @@ pub mod solution;
 pub mod solutionmodel;
 pub mod task;
 pub mod thermal;
+pub mod workload;
 
 pub use error::{Error, Result};

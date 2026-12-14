@@ -4,8 +4,7 @@
 use crate::error::{Error, Result};
 use eos_numeric::py::{max as py_max, min as py_min, modulo};
 
-/// Longest grid of one call: 400 days of 15-minute slots, far beyond any configured
-/// horizon (`prediction.hours` is the end of the grid).
+/// Inclusive control grid bound and exclusive live forecast array bound.
 pub const MAX_FORECAST_SLOTS: usize = 400 * 96;
 
 /// The raw series of one prediction key as the store returns it
@@ -53,7 +52,7 @@ pub trait PredictionSource {
 /// # Errors
 ///
 /// `ValueError("Forecast bounds must contain a positive whole number of slots.")`; the
-/// error of the port for a grid of more than [`MAX_FORECAST_SLOTS`] slots.
+/// same class for a grid of [`MAX_FORECAST_SLOTS`] slots or more.
 pub fn bounded_forecast_array(
     series: Option<&RawSeries>,
     start: f64,
@@ -69,8 +68,8 @@ pub fn bounded_forecast_array(
     }
     let count = (end - start) / seconds_f;
     if !count.is_finite() || count >= MAX_FORECAST_SLOTS as f64 {
-        return Err(Error::undefined(format!(
-            "A forecast of {count} slots is beyond the limit of the port ({MAX_FORECAST_SLOTS})."
+        return Err(Error::value(format!(
+            "A live forecast of {count} slots must have fewer than {MAX_FORECAST_SLOTS} slots."
         )));
     }
     let count = count as usize;

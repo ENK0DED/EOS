@@ -3,7 +3,7 @@ use crate::live::integer;
 use crate::{Error, Result};
 use eos_appliance::appliancescheduling::{ApplianceSettings, DeadlinePolicy, ScheduleMode};
 use eos_appliance::pynum::Int;
-use eos_devsettings::common::{field, float_of, instance};
+use eos_devsettings::common::{field, float_of, instance, int_of};
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_pydantic_time::objects::as_datetime;
 use eos_time::datetime::DateTime;
@@ -18,6 +18,31 @@ pub(crate) fn windows(value: &Value) -> Result<Option<SequenceFields>> {
     SequenceFields::of(m)
         .map(Some)
         .map_err(|e| Error::value(e.message))
+}
+
+pub(crate) fn check_profile(model: &ModelInstance) -> Result<()> {
+    let Value::List(values) = field(model, "load_profile_power_w") else {
+        return Ok(());
+    };
+    let interval = field(model, "load_profile_interval_seconds");
+    // Keep the existing conservative hourly bound for an unspecified interval.
+    let seconds = match interval {
+        Value::None => Some(3600),
+        value => int_of(value),
+    };
+    if seconds.is_none_or(|step| (values.len() as i64).saturating_mul(step) > 900 * 1_000_000) {
+        return Err(Error::value(format!(
+            "devices.home_appliances.{} has {} load_profile_power_w entries at load_profile_interval_seconds={}. The maximum profile span is 900000000 seconds.",
+            field(model, "device_id").str(),
+            values.len(),
+            if matches!(interval, Value::None) {
+                "None (checked at 3600 seconds)".into()
+            } else {
+                interval.str()
+            }
+        )));
+    }
+    Ok(())
 }
 
 /// One appliance with its validated scheduling windows.
@@ -76,6 +101,7 @@ impl<'a> ApplianceSchedule<'a> {
                     Some(w) => Int::from(w.num_cycles().map_err(|e| Error::of(&e))?),
                     None => Int::from(integer(model, "num_cycles")?),
                 };
+                check_profile(model)?;
                 let profile = match get("load_profile_power_w") {
                     Value::List(items) => Some(
                         items
@@ -88,14 +114,6 @@ impl<'a> ApplianceSchedule<'a> {
                     _ => None,
                 };
                 let interval = optional("load_profile_interval_seconds")?;
-                if let Some(values) = &profile
-                    && (values.len() as i64).saturating_mul(interval.unwrap_or(3600))
-                        > 900 * 1_000_000
-                {
-                    return Err(Error::undefined(
-                        "appliance load profile exceeds supported size",
-                    ));
-                }
                 Ok(Self {
                     model,
                     id,

@@ -19,7 +19,9 @@ use eos_optimization::requestdevices::Devices;
 use eos_optimization::solution::{OptimizationSolution, PlanningOutcome};
 use eos_optimization::task::PlanningTask;
 use eos_optimization::thermal::ThermalResolver;
-pub use eos_optimization::{Error, Result, requestmodel::RunInputs, solution::Published};
+pub use eos_optimization::{
+    Error, Result, requestmodel::RunInputs, solution::Published, workload::Workload,
+};
 use eos_profile::profilestore::ProfileStore;
 use eos_pydantic::value::Value;
 use eos_time::datetime::DateTime;
@@ -238,6 +240,27 @@ fn slot_start(observation: &DateTime, interval: i64) -> Result<DateTime> {
     let slot = eos_numeric::py::floor_div_int(elapsed, interval)
         .map_err(|e| Error::value(e.to_string()))?;
     Ok(from_timestamp(Num::Int(midnight + slot * interval), &zone)?)
+}
+
+/// Estimate a configured optimization without reading providers or changing the EMS.
+/// Pass the unrounded observation in the site's time zone.
+#[must_use]
+pub fn workload(config: &ConfigEos, observation: &DateTime) -> Workload {
+    Settings::from_config(config)
+        .and_then(|settings| {
+            let start = slot_start(observation, settings.sizes.interval_seconds)?;
+            Workload::estimate(
+                config,
+                &settings.sizes,
+                &start,
+                observation,
+                &Default::default(),
+            )
+        })
+        .unwrap_or_else(|e| Workload {
+            errors: vec![e.message],
+            ..Workload::default()
+        })
 }
 
 impl RunTimes {
@@ -463,6 +486,26 @@ impl EnergyManagement {
             options.force_enable,
         );
         let config = access.config();
+        // Acquisition can change the grid and devices. Check the settings the
+        // planner will consume before even the best-effort provider refresh.
+        let settings = if mode == Mode::Optimization {
+            let settings = Settings::from_config(config)?;
+            settings.validate_optimization_horizons(&mut self.log);
+            let work = Workload::estimate(
+                config,
+                &settings.sizes,
+                &start,
+                &observation,
+                &options.request.forecasts,
+            )?;
+            if let Some(message) = work.errors.into_iter().next() {
+                return Err(Error::value(message));
+            }
+            self.log.extend(work.warnings);
+            Some(settings)
+        } else {
+            None
+        };
         self.stage = Stage::ForecastRetrieval;
         if let Err(e) = services.update_prediction_with_config(
             config,
@@ -476,9 +519,9 @@ impl EnergyManagement {
                 self.stage.as_str()
             ));
         }
-        if mode == Mode::Prediction {
+        let Some(settings) = settings else {
             return Ok(false);
-        }
+        };
         self.stage = Stage::Optimization;
         let began = DateTime::now(&TzArg::Local)?;
         let device_settings = section(config, "devices")?;
@@ -491,8 +534,6 @@ impl EnergyManagement {
                 }
             }
         }
-        let settings = Settings::from_config(config)?;
-        settings.validate_optimization_horizons(&mut self.log);
         let profiles = Arc::new(EosProfileStore::new(Arc::new(ProfileStore::new(
             field(section(config, "general")?, "data_folder_path").str(),
             &self.package_root,

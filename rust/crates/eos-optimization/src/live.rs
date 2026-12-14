@@ -61,13 +61,13 @@ impl Settings {
             hours => {
                 let prediction = hours.map_or_else(|| "None".into(), |h| h.to_string());
                 log.push(format!(
-                    "Prediction horizon {prediction} h is shorter than the {control} h control horizon. Optimization runs will fail until prediction.hours covers the control horizon."
+                    "Prediction horizon {prediction} h is shorter than the {control} h control horizon. Increase prediction.hours to cover the control horizon when using live forecasts."
                 ));
             }
         }
     }
 
-    /// Read settings after the adapter and prediction update.
+    /// Read planning settings after adapter acquisition.
     ///
     /// # Errors
     /// A blocked migration or invalid settings.
@@ -76,6 +76,17 @@ impl Settings {
             return Err(Error::value(reason));
         }
         let opt = section(config, "optimization")?;
+        // Keep representable values for the slot diagnostics, including
+        // oversized requests. A missing or wider integer has no slot count.
+        let hours = |group: &str, key: &str, minimum| {
+            let value = field(section(config, group)?, key);
+            int_of(value).filter(|n| *n >= minimum).ok_or_else(|| {
+                Error::value(format!(
+                    "{group}.{key}={} must be a whole number of hours of at least {minimum} that fits in 64 bits.",
+                    value.str()
+                ))
+            })
+        };
         let limits = instance(field(section(config, "devices")?, "grid_connection"))
             .ok_or_else(|| Error::value("Missing grid connection settings."))?;
         let search = instance(field(opt, "search"))
@@ -127,9 +138,9 @@ impl Settings {
             },
             sizes: GridSizes {
                 interval_seconds: integer(opt, "interval_sec")?,
-                horizon_hours: integer(opt, "horizon_hours")?,
-                tail_horizon_hours: integer(opt, "tail_horizon_hours")?,
-                prediction_hours: int_of(field(section(config, "prediction")?, "hours")),
+                horizon_hours: hours("optimization", "horizon_hours", 1)?,
+                tail_horizon_hours: hours("optimization", "tail_horizon_hours", 0)?,
+                prediction_hours: Some(hours("prediction", "hours", 1)?),
             },
             max_age_seconds: integer(opt, "measurement_max_age_seconds")?,
             plan_ttl_seconds: integer(section(config, "thermal")?, "plan_ttl_seconds")?,

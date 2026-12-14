@@ -85,20 +85,13 @@ impl DeviceResolver<'_> {
                 .filter(|s| !s.is_empty())
                 .unwrap_or_else(|| format!("{name}.{suffix}"))
         };
-        let reports = self.reports(&channel(&a.run_started_key, "run_started_at"))?;
         let cycles = a
             .settings
             .effective_num_cycles()
             .map_err(|e| Error::of(&e))?;
         let slots = grid.control_slots;
-        if cycles
-            .to_i64()
-            .is_none_or(|n| !(1..=4096).contains(&n) || n.saturating_mul(slots) > 1_000_000)
-        {
-            return Err(Error::undefined(
-                "appliance cycle grid exceeds supported size",
-            ));
-        }
+        crate::workload::check_cycles(name, cycles.to_i64(), grid, || cycles.to_string())?;
+        let reports = self.reports(&channel(&a.run_started_key, "run_started_at"))?;
         let now = &grid.observation;
         let stamp = now.timestamp()?;
         let mut counts = vec![];

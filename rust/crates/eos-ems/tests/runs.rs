@@ -302,6 +302,7 @@ struct Hooks {
     events: Vec<&'static str>,
     reject: bool,
     fail_notify: bool,
+    prediction_hours: Option<i64>,
 }
 impl Services for Hooks {
     fn adapter_mut(
@@ -318,6 +319,11 @@ impl Services for Hooks {
         assert!(start.timestamp()? < observation.timestamp()?);
         self.events.push(stage.as_str());
         if stage == Stage::DataAcquisition {
+            if let Some(hours) = self.prediction_hours {
+                config
+                    .assign("prediction", "hours", Py::from(hours))
+                    .unwrap();
+            }
             config
                 .assign(
                     "ems",
@@ -365,6 +371,72 @@ impl Services for Hooks {
             Ok(())
         }
     }
+}
+
+#[test]
+fn workload_checks_acquired_settings_before_refresh_and_keeps_the_last_plan() {
+    let now = date("2026-09-16T00:12:34+02:00");
+    with_clock(&now, || {
+        let world = World::new("run-size");
+        let (mut ems, mut config, mut measurement) = setup(
+            &world,
+            r#"{"ems":{"interval":60,"mode":"OPTIMIZATION"},
+                "optimization":{"horizon_hours":2,"tail_horizon_hours":0,"interval_sec":3600},
+                "devices":{"inverters":{"inv1":{"profile_adjustment":{"nominal_power_w":8000}}}}}"#,
+        );
+        let mut opts = options(
+            r#"{"forecasts":{"pv_forecast_wh":[0,0],"total_load":[500,500],
+            "electricity_price_per_wh":[0.0003,0.0003],"feed_in_tariff_per_wh":[0,0]}}"#,
+        );
+        opts.start_datetime = Some(now.clone());
+        opts.force_enable = true;
+        opts.force_update = true;
+        opts.binary_discharge = true;
+        let mut hooks = Hooks::default();
+        // All four overrides bypass live arrays, including a short prediction budget.
+        for hours in [1, 38400] {
+            hooks.prediction_hours = Some(hours);
+            assert!(
+                ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+                    .unwrap()
+                    .is_some()
+            );
+        }
+        let old = json(&json_dump(ems.plan().unwrap()).unwrap());
+        let completed = ems.last_run_datetime().unwrap().timestamp().unwrap();
+        config.assign("prediction", "hours", Py::from(48)).unwrap();
+        opts.request.forecasts.total_load = None;
+        hooks.events.clear();
+        let e = ems
+            .run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+            .err()
+            .unwrap();
+        assert!(e.is_value_error() && e.message.contains("38400"), "{e}");
+        assert_eq!(hooks.events, ["DATA_AQUISITION"]);
+        let mut schedule = Schedule::default();
+        let e = schedule
+            .tick(|| 60., &mut ems, &config, &mut measurement, &mut hooks)
+            .unwrap_err();
+        assert!(
+            e.is_value_error() && e.message.contains("prediction.hours"),
+            "{e}"
+        );
+        assert_eq!(schedule.run_count, 1);
+        assert_eq!(hooks.events, ["DATA_AQUISITION"]);
+        assert_eq!(ems.stage(), Stage::Idle);
+        assert_eq!(
+            ems.last_run_datetime().unwrap().timestamp().unwrap(),
+            completed
+        );
+        assert_eq!(json(&json_dump(ems.plan().unwrap()).unwrap()), old);
+        opts.mode = Some(Mode::Prediction);
+        ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+            .unwrap();
+        assert_eq!(
+            hooks.events,
+            ["DATA_AQUISITION", "DATA_AQUISITION", "update"]
+        );
+    });
 }
 
 #[test]
@@ -662,7 +734,7 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
     let now = date("2026-09-16T00:00:00+02:00");
     with_clock(&now, || {
         let world = World::new("heating");
-        let (mut ems, config, mut measurement) = setup(
+        let (mut ems, mut config, mut measurement) = setup(
             &world,
             r#"{
             "prediction":{"hours":48},
@@ -768,5 +840,167 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
                 )
                 .unwrap();
         }
+        // Complete electrical overrides leave weather optional. A live array
+        // failure must omit the heat pump without blocking the electrical plan.
+        config
+            .assign("prediction", "hours", Py::from(38400))
+            .unwrap();
+        let published = ems
+            .run(&config, &mut measurement, &mut (), &opts)
+            .unwrap()
+            .unwrap();
+        assert!(published.thermal_plans.is_empty());
+        let warning = &published.task.warnings[0];
+        assert_eq!(warning.code, "thermal_not_planned");
+        assert!(warning.message.contains("38400"), "{warning:?}");
+
+        config
+            .assign("prediction", "hours", Py::from(5000))
+            .unwrap();
+        for (hours, bound) in [(73, "288"), (4097, "4096")] {
+            config
+                .assign("optimization", "horizon_hours", Py::from(hours))
+                .unwrap();
+            let work = eos_ems::workload(&config, &now);
+            assert!(work.errors.is_empty(), "{work:?}");
+            assert!(
+                work.warnings
+                    .iter()
+                    .any(|w| w.contains("hp") && w.contains(bound)),
+                "{work:?}"
+            );
+        }
     });
+}
+
+#[test]
+fn workload_uses_elapsed_local_slots_and_the_forecast_budget() {
+    let world = World::new("workload");
+    let (_, mut config, _) = setup(
+        &world,
+        r#"{"prediction":{"hours":48},
+            "optimization":{"horizon_hours":24,"tail_horizon_hours":50000,"interval_sec":900}}"#,
+    );
+    for (timestamp, expected) in [
+        ("2026-03-29T03:44:59+02:00", 202),
+        ("2026-10-25T02:44:59+02:00", 202),
+        ("2026-10-25T02:44:59+01:00", 206),
+    ] {
+        let w = eos_ems::workload(&config, &date(timestamp));
+        assert_eq!(w.control_slots, Some(96));
+        assert_eq!(w.tail_slots, Some(96));
+        assert_eq!(w.forecast_slots, Some(expected));
+        assert_eq!(w.cycle_slots, Some(0));
+        assert!(w.errors.is_empty() && w.warnings.is_empty(), "{w:?}");
+    }
+    config
+        .assign("prediction", "hours", Py::from(9597))
+        .unwrap();
+    let w = eos_ems::workload(&config, &date("2026-10-25T02:59:59+02:00"));
+    assert_eq!(w.forecast_slots, Some(38399));
+    assert!(w.errors.is_empty() && !w.warnings.is_empty(), "{w:?}");
+    let w = eos_ems::workload(&config, &date("2026-10-25T02:00:00+01:00"));
+    assert_eq!(w.forecast_slots, Some(38400));
+    for detail in ["prediction.hours", "9597", "38400", "midnight"] {
+        assert!(w.errors[0].contains(detail), "{w:?}");
+    }
+}
+
+#[test]
+fn workload_counts_effective_cycles_and_limits_each_appliance_separately() {
+    let world = World::new("cycles");
+    let now = date("2026-09-16T00:00:00+02:00");
+    let (_, mut config, _) = setup(
+        &world,
+        r#"{"prediction":{"hours":251},
+            "optimization":{"horizon_hours":250,"interval_sec":3600},
+            "devices":{"home_appliances":{
+                "dryer":{"num_cycles":4000},
+                "washer":{"num_cycles":9999,"cycle_time_windows":{"windows":[
+                    {"start_time":"07:00","duration":"2 hours","value":0},
+                    {"start_time":"12:00","duration":"2 hours","value":0},
+                    {"start_time":"17:00","duration":"2 hours","value":1}]}}
+            }}}"#,
+    );
+    let w = eos_ems::workload(&config, &now);
+    assert_eq!(w.cycle_slots, Some(1_000_500));
+    assert!(w.errors.is_empty(), "{w:?}");
+    assert!(w.warnings.iter().any(|s| s.contains("1000500")), "{w:?}");
+
+    config
+        .assign("optimization", "horizon_hours", Py::from(251))
+        .unwrap();
+    let w = eos_ems::workload(&config, &now);
+    for detail in ["dryer", "4000", "251", "1004000", "1000000"] {
+        assert!(w.errors[0].contains(detail), "{w:?}");
+    }
+    let (mut ems, config, mut measurement) = setup(
+        &world,
+        r#"{"devices":{"home_appliances":{"washer":{"num_cycles":4097}}}}"#,
+    );
+    let w = eos_ems::workload(&config, &now);
+    for detail in ["washer", "num_cycles", "4097", "4096"] {
+        assert!(w.errors[0].contains(detail), "{w:?}");
+    }
+    let mut hooks = Hooks::default();
+    let e = ems
+        .run(&config, &mut measurement, &mut hooks, &options("{}"))
+        .err()
+        .unwrap();
+    assert!(e.is_value_error());
+    assert_eq!(e.message, w.errors[0]);
+    assert!(hooks.events.is_empty());
+}
+
+#[test]
+fn workload_rejects_unrepresentable_dimensions_and_oversized_profiles() {
+    let world = World::new("bounds");
+    let now = date("2026-09-16T00:00:00+02:00");
+    for (settings, field, actual, bound) in [
+        (
+            r#"{"optimization":{"interval_sec":900,"horizon_hours":9601}}"#,
+            "optimization.horizon_hours",
+            "38404",
+            "38400",
+        ),
+        (
+            r#"{"prediction":{"hours":38401}}"#,
+            "prediction.hours",
+            "38401",
+            "38400",
+        ),
+        (
+            r#"{"prediction":{"hours":0}}"#,
+            "prediction.hours",
+            "0",
+            "1",
+        ),
+        (
+            r#"{"optimization":{"horizon_hours":0}}"#,
+            "optimization.horizon_hours",
+            "0",
+            "1",
+        ),
+        (
+            r#"{"optimization":{"interval_sec":900,"tail_horizon_hours":9223372036854775807}}"#,
+            "optimization.tail_horizon_hours",
+            "9223372036854775807",
+            "2305843009213693951",
+        ),
+        (
+            r#"{"devices":{"home_appliances":{"washer":{"load_profile_power_w":[1],"load_profile_interval_seconds":900000001}}}}"#,
+            "load_profile_interval_seconds",
+            "900000001",
+            "900000000",
+        ),
+    ] {
+        let (_, config, _) = setup(&world, settings);
+        let work = eos_ems::workload(&config, &now);
+        assert!(
+            work.errors
+                .iter()
+                .any(|e| [field, actual, bound].iter().all(|v| e.contains(v))),
+            "{settings}: {work:?}"
+        );
+    }
 }

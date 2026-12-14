@@ -13,7 +13,7 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 
 use crate::error::{Error, Result};
-use crate::forecast::{PredictionSource, bounded_forecast_array};
+use crate::forecast::{MAX_FORECAST_SLOTS, PredictionSource, bounded_forecast_array};
 use crate::pyops::{ceil_int, floor_int, format_g, trunc_int};
 
 /// `(later - earlier).total_seconds()` of two pendulum date-times (an `Interval`).
@@ -73,6 +73,53 @@ pub struct TimeGrid {
 }
 
 impl TimeGrid {
+    // The control bound is inclusive. A prediction horizon is bounded in hours
+    // even when runtime overrides avoid building all four live arrays.
+    pub(crate) fn check_size(&self) -> Result<()> {
+        let per_hour = self.slots_per_hour();
+        if self.control_slots > MAX_FORECAST_SLOTS as i64 {
+            return Err(Error::value(format!(
+                "optimization.horizon_hours={} at optimization.interval_sec={} requires {} control slots. The maximum is {MAX_FORECAST_SLOTS}.",
+                self.control_slots / per_hour,
+                self.interval_seconds,
+                self.control_slots
+            )));
+        }
+        if self.prediction_hours > MAX_FORECAST_SLOTS as i64 {
+            return Err(Error::value(format!(
+                "prediction.hours={} exceeds the maximum of {MAX_FORECAST_SLOTS} hours.",
+                self.prediction_hours
+            )));
+        }
+        if self.configured_tail_slots < 0 {
+            return Err(Error::value(format!(
+                "optimization.tail_horizon_hours={} must be at least 0.",
+                self.configured_tail_slots / per_hour
+            )));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn forecast_slots(&self) -> Option<i64> {
+        self.prediction_hours
+            .checked_mul(self.slots_per_hour())?
+            .checked_add(self.first)
+    }
+
+    pub(crate) fn check_live_forecast(&self) -> Result<()> {
+        let slots = self.forecast_slots().ok_or_else(|| Error::value(format!(
+            "prediction.hours={} overflows the live forecast grid. Use fewer than {MAX_FORECAST_SLOTS} slots.",
+            self.prediction_hours
+        )))?;
+        if slots >= MAX_FORECAST_SLOTS as i64 {
+            return Err(Error::value(format!(
+                "prediction.hours={} at optimization.interval_sec={} requires {slots} live forecast slots, including {} from local midnight. Reduce prediction.hours to use fewer than {MAX_FORECAST_SLOTS} slots.",
+                self.prediction_hours, self.interval_seconds, self.first
+            )));
+        }
+        Ok(())
+    }
+
     /// `slot_duration_h`: the slot duration \[h\].
     #[must_use]
     pub fn slot_duration_h(&self) -> f64 {
@@ -152,9 +199,19 @@ pub struct GridSizes {
 ///
 /// # Errors
 ///
-/// `ValueError` for an unsupported interval, a nonpositive horizon or a missing
-/// prediction horizon; the error of the port for sizes beyond 64 bits.
+/// `ValueError` for an unsupported interval or an invalid or oversized horizon.
 pub fn build_time_grid(
+    sizes: &GridSizes,
+    start: &DateTime,
+    observation: &DateTime,
+) -> Result<TimeGrid> {
+    let grid = measure_grid(sizes, start, observation)?;
+    grid.check_size()?;
+    Ok(grid)
+}
+
+// Keep representable counts available to diagnostics, even for an oversized run.
+pub(crate) fn measure_grid(
     sizes: &GridSizes,
     start: &DateTime,
     observation: &DateTime,
@@ -170,35 +227,34 @@ pub fn build_time_grid(
         _ => return Err(Error::value("Configure a positive prediction horizon.")),
     };
     let per_hour = 3600 / interval_seconds;
-    let too_large = || Error::undefined("The horizon of the grid exceeds 64 bits.");
-    let control = sizes
-        .horizon_hours
-        .checked_mul(per_hour)
-        .ok_or_else(too_large)?;
+    let slots = |name, hours: i64, maximum| {
+        hours.checked_mul(per_hour).ok_or_else(|| {
+            Error::value(format!(
+                "{name}={hours} exceeds the maximum of {maximum} hours at \
+                 optimization.interval_sec={interval_seconds}."
+            ))
+        })
+    };
+    let limit = MAX_FORECAST_SLOTS as i64;
+    let control = slots(
+        "optimization.horizon_hours",
+        sizes.horizon_hours,
+        limit / per_hour,
+    )?;
     if control <= 0 {
         return Err(Error::value(
             "Forecast does not cover the positive control horizon.",
         ));
     }
-    let budget = 0_i64.max(
-        prediction_hours
-            .checked_mul(per_hour)
-            .ok_or_else(too_large)?
-            - control,
-    );
-    let configured_tail = sizes
-        .tail_horizon_hours
-        .checked_mul(per_hour)
-        .ok_or_else(too_large)?;
-    if control > crate::forecast::MAX_FORECAST_SLOTS as i64
-        || configured_tail < 0
-        || prediction_hours > crate::forecast::MAX_FORECAST_SLOTS as i64
-    {
-        return Err(Error::undefined("forecast grid outside supported size"));
-    }
+    let budget = 0_i64.max(slots("prediction.hours", prediction_hours, limit)? - control);
+    let configured_tail = slots(
+        "optimization.tail_horizon_hours",
+        sizes.tail_horizon_hours,
+        i64::MAX / per_hour,
+    )?;
     let origin = start.start_of("day")?;
     let first = trunc_int(seconds_between(start, &origin)? / interval_seconds as f64)
-        .ok_or_else(too_large)?;
+        .ok_or_else(|| Error::value("Invalid local forecast start."))?;
     Ok(TimeGrid {
         interval_seconds,
         start: start.clone(),
@@ -264,6 +320,7 @@ pub fn read_series(
     if let Some(values) = supplied {
         return Ok(values.to_vec());
     }
+    grid.check_live_forecast()?;
     if let Some(flag) = updated
         && !*flag
     {

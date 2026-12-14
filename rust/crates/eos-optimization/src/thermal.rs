@@ -423,20 +423,44 @@ fn presence_warnings(
     }
 }
 
-fn presence(data: &dyn ThermalData, area: &str, g: &TimeGrid, allow: bool) -> Result<ZonePresence> {
+fn presence_span(g: &TimeGrid) -> Result<(f64, usize, usize)> {
     let quarter = (g.observation.timestamp()? / 900.0).floor() * 900.0;
     let first = ((quarter - g.start.timestamp()?) / 900.0).floor() as usize;
     let total = count(g)? * (g.interval_seconds as usize / 900);
-    if total.saturating_sub(first) > 288 {
-        return Err(Error::value(
-            "The presence forecast covers at most 288 quarter hours (72 h); shorten the control horizon.",
-        ));
+    let remaining = total.saturating_sub(first);
+    if remaining > 288 {
+        return Err(Error::value(format!(
+            "optimization.horizon_hours={} needs {remaining} remaining quarter hours. The presence forecast covers at most 288 quarter hours (72 h).",
+            g.control_slots / g.slots_per_hour()
+        )));
     }
     if first >= total {
         return Err(Error::value(
             "The presence observation is outside the thermal control horizon.",
         ));
     }
+    Ok((quarter, first, total))
+}
+
+// Keep these limits local to a source. The live builder independently checks
+// its private MAX_SLOTS in eos_thermal::planninginput.
+pub(crate) fn check_horizon(grid: &TimeGrid, with_presence: bool) -> Result<()> {
+    if count(grid)? > 4096 {
+        return Err(Error::value(format!(
+            "optimization.horizon_hours={} at optimization.interval_sec={} requires {} thermal control slots. The maximum is 4096.",
+            grid.control_slots / grid.slots_per_hour(),
+            grid.interval_seconds,
+            grid.control_slots
+        )));
+    }
+    if with_presence {
+        presence_span(grid)?;
+    }
+    Ok(())
+}
+
+fn presence(data: &dyn ThermalData, area: &str, g: &TimeGrid, allow: bool) -> Result<ZonePresence> {
+    let (quarter, first, total) = presence_span(g)?;
     let utc = |s| from_timestamp(Num::Float(s), &TzArg::Tz(tz::utc()));
     let mut starts = vec![g.observation.clone()];
     for i in first + 1..total {
@@ -552,6 +576,7 @@ impl ThermalResolver<'_> {
                 "Thermal zone {quoted} needs a comfort band (thermal.zones)."
             ))
         })?;
+        check_horizon(g, zone.presence_area.is_some())?;
         let data = self
             .data
             .ok_or_else(|| Error::value("Thermal data unavailable"))?;
