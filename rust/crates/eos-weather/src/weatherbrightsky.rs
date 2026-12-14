@@ -75,32 +75,45 @@ pub fn update(
             .map_or_else(|| iso_string(&eos_data::timestamp::now()?), iso_string)?,
         inputs.timezone.unwrap_or("None")
     );
-    let response = forecast(seq, inputs, transport, Source::BrightSky, &url, None)?;
-    let rows = match &response {
-        Value::List(items) => items.as_slice(),
-        Value::Dict(d) if d.is_empty() => &[],
-        Value::Str(s) if s.is_empty() => &[],
-        Value::Dict(_) | Value::Str(_) => {
-            return Err(DataError::type_error(
-                "string indices must be integers, not 'str'",
-            ));
-        }
-        _ => {
-            return Err(DataError::type_error(format!(
-                "'{}' object is not iterable",
-                response.type_name()
-            )));
-        }
-    };
-    if rows.len() > MAX_ROWS {
-        return Err(DataError::not_supported("Too many BrightSky hours"));
-    }
     let class = seq.record_class().clone();
-    for row in rows {
-        let mut record = class.create(vec![])?;
-        for (key, value) in parse_row(row, inputs.timezone)? {
-            class.set(&mut record, key, value)?;
-        }
+    let (_, records) = forecast(
+        seq,
+        inputs,
+        transport,
+        Source::BrightSky,
+        &url,
+        None,
+        |response, records| {
+            let rows = match response {
+                Value::List(items) => items.as_slice(),
+                Value::Dict(d) if d.is_empty() => &[],
+                Value::Str(s) if s.is_empty() => &[],
+                Value::Dict(_) | Value::Str(_) => {
+                    return Err(DataError::type_error(
+                        "string indices must be integers, not 'str'",
+                    ));
+                }
+                _ => {
+                    return Err(DataError::type_error(format!(
+                        "'{}' object is not iterable",
+                        response.type_name()
+                    )));
+                }
+            };
+            if rows.len() > MAX_ROWS {
+                return Err(DataError::not_supported("Too many BrightSky hours"));
+            }
+            for row in rows {
+                let mut record = class.create(vec![])?;
+                for (key, value) in parse_row(row, inputs.timezone)? {
+                    class.set(&mut record, key, value)?;
+                }
+                records.push(record);
+            }
+            Ok(())
+        },
+    )?;
+    for record in records {
         seq.insert_by_datetime(record)?;
     }
     let clouds = seq.key_to_raw_series("weather_total_clouds", None, None, true)?;

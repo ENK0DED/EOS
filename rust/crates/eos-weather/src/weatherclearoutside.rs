@@ -1,5 +1,6 @@
 //! `prediction/weatherclearoutside.py:WeatherClearOutside`.
 
+use eos_data::record::{DataRecord, RecordClass};
 use eos_data::sequence::DataSequence;
 use eos_data::timestamp::instant_us;
 use eos_data::{DataError, Result};
@@ -24,11 +25,12 @@ use crate::weatherabc::{
 pub const PROVIDER_ID: &str = "ClearOutside";
 
 static DATES: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"Forecast: (\d{2}/\d{2}/\d{2}) to \d{2}/\d{2}/\d{2}")
+    Regex::new(r"Forecast: (\d{2}/\d{2}/\d{2}) to (\d{2}/\d{2}/\d{2})\b")
         .expect("constant dates pattern")
 });
-static ZONE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"Timezone: UTC[+-]\d+\.\d+").expect("constant zone pattern"));
+static ZONE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"Timezone: UTC([+-][0-9]{1,2}\.[0-9]{1,2})\b").expect("constant zone pattern")
+});
 
 fn start(header: &str, latitude: f64, longitude: f64) -> Result<DateTime> {
     let dates = DATES.captures(header).ok_or_else(|| {
@@ -36,31 +38,25 @@ fn start(header: &str, latitude: f64, longitude: f64) -> Result<DateTime> {
             "Could not extract forecast start and end dates from <h2>{header}</h2>."
         ))
     })?;
-    if !ZONE.is_match(header) {
+    let offset = ZONE.captures(header).and_then(|m| m[1].parse::<f64>().ok());
+    if !offset.is_some_and(|hours| (-12.0..=14.0).contains(&hours)) {
         return Err(schema("Could not extract forecast timezone."));
     }
     let location = Input::Tuple(vec![Input::Float(latitude), Input::Float(longitude)]);
     let Formatted::Text(zone) = to_timezone(&Input::None, &location, true, &Input::None)? else {
         return Err(schema("Missing timezone."));
     };
-    datetime(&Value::from(&dates[1]), Some(&zone))
+    let first = datetime(&Value::from(&dates[1]), Some(&zone))?;
+    let last = datetime(&Value::from(&dates[2]), Some(&zone))?;
+    if last.n.ordinal() < first.n.ordinal() {
+        return Err(schema("Forecast ends before it starts."));
+    }
+    Ok(first)
 }
 
 type Columns = Vec<(&'static str, Vec<Value>)>;
 
 fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
-    let count = day.labels.len();
-    if count < 18 {
-        return Err(schema(format!(
-            "Unexpected number ({count}) of `fc_detail_label`."
-        )));
-    }
-    if day.tables.len() != count + 1 {
-        return Err(schema(format!(
-            "Unexpected number ({}) of 'ul' for details {count}. Should be one extra only.",
-            day.tables.len()
-        )));
-    }
     // A changed label is warned about first. Python reads the three required
     // columns before looking up any unknown label while building the first row.
     for required in [
@@ -68,13 +64,42 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
         "Temperature (°C)",
         "Relative Humidity (%)",
     ] {
-        if !day.labels.iter().any(|label| label == required) {
+        if !day.iter().any(|(label, _)| label == required) {
             return Err(DataError::key(required));
         }
     }
     let mut columns = vec![];
+    // Only ignore new rows when they supplement the existing forecast.
+    // Unknown replacements must not silently drop a measurement.
+    let mut unknown = None;
+    let mut known = 0;
     let mut hours = None;
-    for (name, items) in day.labels.into_iter().zip(day.tables.into_iter().skip(1)) {
+    for (name, items) in day {
+        let field = match name.as_str() {
+            "ISS Passover" => None,
+            "Visibility (miles)" => Some(("weather_visibility", 1609.34)),
+            "Wind Speed/Direction (mph)" => Some(("weather_wind_speed", 1.60934)),
+            _ => {
+                let Some(&(key, _)) = FIELDS.iter().find(|(_, desc)| *desc == name) else {
+                    unknown.get_or_insert(name);
+                    continue;
+                };
+                if matches!(
+                    key,
+                    "weather_visibility"
+                        | "weather_wind_speed"
+                        | "weather_wind_direction"
+                        | "weather_preciptable_water"
+                        | "weather_ghi"
+                        | "weather_dni"
+                        | "weather_dhi"
+                ) {
+                    return Err(DataError::key(name));
+                }
+                Some((key, 1.0))
+            }
+        };
+        known += 1;
         let len = items.len();
         if len > 24 || (number < 6 && len != 24) {
             return Err(schema(format!(
@@ -87,23 +112,7 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
                 "Number ({len}) of `li` for detail `{name}` data is different than last one {previous}. Table is invalid."
             )));
         }
-        let (key, factor) = match name.as_str() {
-            "ISS Passover" => continue,
-            "Visibility (miles)" => ("weather_visibility", 1609.34),
-            "Wind Speed/Direction (mph)" => ("weather_wind_speed", 1.60934),
-            "Visibility (m)" | "Wind Speed (kmph)" | "Precipitable Water (cm)" => {
-                return Err(DataError::key(&name));
-            }
-            "Preciptable Water (cm)" => ("weather_preciptable_water", 1.0),
-            _ => (
-                FIELDS
-                    .iter()
-                    .find(|(_, desc)| *desc == name)
-                    .map(|&(key, _)| key)
-                    .ok_or_else(|| DataError::key(&name))?,
-                1.0,
-            ),
-        };
+        let Some((key, factor)) = field else { continue };
         let mut values = Vec::with_capacity(len);
         let mut directions = vec![];
         for item in items {
@@ -113,11 +122,7 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
                 })?;
                 directions.push(Value::Float(angle));
             }
-            let text = if matches!(key, "weather_precip_type" | "weather_frost_chance") {
-                item.title.unwrap_or(item.text)
-            } else {
-                item.text
-            };
+            let text = item.text;
             let value = float(&text).map(Value::Float).unwrap_or(Value::Str(text));
             values.push(scaled(&value, factor)?);
         }
@@ -125,6 +130,11 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
         if !directions.is_empty() {
             columns.push(("weather_wind_direction", directions));
         }
+    }
+    if known < 18
+        && let Some(name) = unknown
+    {
+        return Err(DataError::key(name));
     }
     Ok((hours.unwrap_or(0), columns))
 }
@@ -147,13 +157,18 @@ fn numbers(columns: &Columns, key: &str, name: &str, operation: &str) -> Result<
 }
 
 fn write_day(
-    seq: &mut DataSequence,
+    class: &RecordClass,
+    rows: &mut Vec<DataRecord>,
     inputs: &WeatherInputs<'_>,
     first: &DateTime,
     day: Day,
     number: usize,
 ) -> Result<()> {
     let (hours, columns) = parse_day(day, number)?;
+    // The rolling seven-day page can end with an entirely empty last day.
+    if hours == 0 {
+        return Ok(());
+    }
     // to_duration("N days M hours") constructs elapsed seconds, even across DST.
     let dates = (0..hours)
         .map(|hour| add_hours(first, (number * 24 + hour) as i64))
@@ -173,7 +188,6 @@ fn write_day(
         "Relative Humidity (%)",
         "*",
     )?;
-    let class = seq.record_class().clone();
     for (i, date) in dates.into_iter().enumerate() {
         let mut row = class.create(vec![])?;
         for (key, values) in &columns {
@@ -192,14 +206,14 @@ fn write_day(
         ] {
             class.set(&mut row, key, Value::Float(x))?;
         }
-        seq.insert_by_datetime(row)?;
+        rows.push(row);
     }
     Ok(())
 }
 
 // WAITING (eos-data provider)
 /// `WeatherClearOutside._update_data`. Replace the range after checking the
-/// header and day count. An error on a later day leaves earlier days stored.
+/// entire response. A partial reply never replaces a prior forecast.
 pub fn update(
     seq: &mut DataSequence,
     inputs: &WeatherInputs<'_>,
@@ -215,21 +229,29 @@ pub fn update(
         float_repr(round_digits(latitude, 2)),
         float_repr(round_digits(longitude, 2))
     );
-    let Value::Bytes(bytes) = forecast(seq, inputs, transport, Source::ClearOutside, &url, None)?
-    else {
-        return Err(schema("Missing page."));
-    };
-    let (header, days) = page::read(&bytes)?;
-    let first = start(&header, latitude, longitude)?;
-    if days.len() != 7 {
-        return Err(schema(format!(
-            "Found {} day tables, expected 7.",
-            days.len()
-        )));
-    }
+    let class = seq.record_class().clone();
+    let (first, rows) = forecast(
+        seq,
+        inputs,
+        transport,
+        Source::ClearOutside,
+        &url,
+        None,
+        |data, rows| {
+            let Value::Bytes(bytes) = data else {
+                return Err(schema("Missing page."));
+            };
+            let (header, days) = page::read(bytes)?;
+            let first = start(&header, latitude, longitude)?;
+            for (n, day) in days.into_iter().enumerate() {
+                write_day(&class, rows, inputs, &first, day?, n)?;
+            }
+            Ok(first)
+        },
+    )?;
     seq.delete_by_datetime(Some(&first), None)?;
-    for (n, day) in days.into_iter().enumerate() {
-        write_day(seq, inputs, &first, day, n)?;
+    for row in rows {
+        seq.insert_by_datetime(row)?;
     }
     Ok(())
 }

@@ -95,7 +95,9 @@ pub struct WeatherInputs<'a> {
     pub registry: &'a Registry,
     /// Bypass the request cache.
     pub force_update: bool,
-    /// Provider state. A fresh request sets this even if processing later fails.
+    /// A fresh response sets this even if processing later fails. Initialize
+    /// to None per call. After success, None means a hit, so keep the previous
+    /// success time. Ignore this cell on failure.
     pub update_datetime: &'a Cell<Option<DateTime>>,
 }
 

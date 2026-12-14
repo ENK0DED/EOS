@@ -1,13 +1,14 @@
 //! The shared `predictionabc.py:cache_request` and weather response boundaries.
 
-use crate::weatherabc::{WeatherInputs, datetime};
+use crate::weatherabc::{FIELDS, HOUR, MAX_HOURS, WeatherInputs, datetime};
 use eos_cache::cache_in_file::{CacheInFile, Control, Function, Options, Signature};
 use eos_cache::digest::Md5;
 use eos_cache::filestore::Validity;
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson;
+use eos_data::record::DataRecord;
 use eos_data::sequence::DataSequence;
-use eos_data::timestamp::Bound;
+use eos_data::timestamp::{Bound, instant_us};
 use eos_data::{DataError, Result};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Params, Seconds, Timeout, Transport};
@@ -92,7 +93,8 @@ fn cached(
             name: "_request_forecast".into(),
             qualname: format!("{class}._request_forecast"),
             signature: Signature(vec![]),
-            code_hash: format!("{class}-v1-{}", digest.hexdigest()),
+            // v1 could contain HTTP successes that failed during row parsing.
+            code_hash: format!("{class}-v2-{}", digest.hexdigest()),
         },
         Options {
             validity: Validity {
@@ -107,34 +109,119 @@ fn cached(
     .map_err(DataError::from_core)
 }
 
-/// Cache only what _update_data reads. JSON schema checks precede the cache write,
-/// while the HTML schema is checked after it, as in the two kinds of request.
-pub(crate) fn forecast(
+// Reject non-finite weather measurements even where the model accepts NaN.
+// Empty BrightSky replies and null timestamps have direct Python semantics
+// (no rows and a synthesized "now", respectively) but must never be reused.
+fn reusable(data: &Value, rows: &[DataRecord]) -> Result<bool> {
+    // Open-Meteo's direct call ignores trailing values beyond its time
+    // column. Do not retain such a misaligned response in the file cache.
+    let aligned = !matches!(data, Value::Dict(hourly) if hourly.iter().any(|(_, value)|
+        matches!(value, Value::List(values) if values.len() != rows.len())));
+    let mut previous = None;
+    let mut first = None;
+    let mut ordered = true;
+    let mut measured = false;
+    for row in rows {
+        if let Some(dt) = row.date_time() {
+            let time = instant_us(dt)?;
+            if time.abs_diff(*first.get_or_insert(time)) > ((MAX_HOURS + 24) * HOUR) as u64 {
+                return Err(DataError::not_supported(
+                    "Weather time span exceeds one year",
+                ));
+            }
+            if previous.is_some_and(|prev| time <= prev) {
+                ordered = false;
+            }
+            previous = Some(time);
+        } else {
+            ordered = false;
+        }
+        let model = row
+            .model()
+            .ok_or_else(|| DataError::value("Missing weather record"))?;
+        for &(key, _) in FIELDS {
+            if let Some(Value::Float(x)) = model.get(key) {
+                if !x.is_finite() {
+                    return Err(DataError::value(format!("Non-finite {key}")));
+                }
+                match key {
+                    "weather_total_clouds"
+                    | "weather_low_clouds"
+                    | "weather_medium_clouds"
+                    | "weather_high_clouds"
+                    | "weather_relative_humidity"
+                    | "weather_fog"
+                    | "weather_precip_prob"
+                        if !(0.0..=100.0).contains(x) =>
+                    {
+                        return Err(DataError::value(format!("Invalid percentage for {key}")));
+                    }
+                    "weather_wind_direction" if !(0.0..=360.0).contains(x) => {
+                        return Err(DataError::value("Invalid wind direction"));
+                    }
+                    _ => {}
+                }
+                measured = true;
+            }
+        }
+    }
+    if !rows.is_empty() && !measured {
+        return Err(DataError::value(
+            "Weather response contains no measurements",
+        ));
+    }
+    Ok(aligned && ordered && measured)
+}
+
+// A fresh partial reply is observable on direct calls in the reference. Never
+// let its prefix overwrite an earlier forecast covering the same range.
+fn append_prefix(seq: &mut DataSequence, rows: Vec<DataRecord>) -> Result<()> {
+    if let Some(last) = seq.db_timestamp_range()?.1 {
+        for row in &rows {
+            let Some(dt) = row.date_time() else {
+                return Ok(());
+            };
+            if instant_us(dt)? <= last.instant() {
+                return Ok(());
+            }
+        }
+    }
+    for row in rows {
+        seq.insert_by_datetime(row)?;
+    }
+    Ok(())
+}
+
+/// Stage provider records before either replacing the forecast or caching its
+/// bytes. Revalidate hits and retry a corrupt entry once without publishing it.
+pub(crate) fn forecast<T>(
     seq: &mut DataSequence,
     inputs: &WeatherInputs<'_>,
     transport: &dyn Transport,
     source: Source,
     url: &str,
     params: Option<Params>,
-) -> Result<Value> {
+    parse: impl Fn(&Value, &mut Vec<DataRecord>) -> Result<T>,
+) -> Result<(T, Vec<DataRecord>)> {
     let cache = cached(seq, inputs, source)?;
-    let control = Control {
-        force_update: Some(inputs.force_update),
-        ..Control::default()
+    let arguments = Arguments {
+        params,
+        timeout: Timeout::both(Seconds::Int(10)),
+        ..Arguments::default()
     };
-    let mut parsed = None;
-    let value = cache
-        .call(inputs.registry, &[], &[], &control, |_, _| {
-            let response = eos_requests::get(
-                transport,
-                url,
-                &Arguments {
-                    params,
-                    timeout: Timeout::both(Seconds::Int(10)),
-                    ..Arguments::default()
-                },
-            )
-            .map_err(http)?;
+    let decode_body = |bytes: &[u8]| match source {
+        Source::ClearOutside if bytes.len() <= MAX_BYTES => Ok(Value::Bytes(bytes.to_vec())),
+        _ => decode(source, bytes),
+    };
+    for force in [inputs.force_update, true] {
+        let control = Control {
+            force_update: Some(force),
+            ..Control::default()
+        };
+        let mut rows = Vec::new();
+        let mut fresh = None;
+        let result = cache.call(inputs.registry, &[], &[], &control, |_, _| {
+            let response = eos_requests::get(transport, url, &arguments).map_err(http)?;
             response.raise_for_status().map_err(http)?;
             if response.content.len() > MAX_BYTES {
                 return Err(PyError::value("Weather response exceeds 2 MiB"));
@@ -143,23 +230,50 @@ pub(crate) fn forecast(
                 Source::OpenMeteo => response.text().map_err(http)?.into_bytes(),
                 _ => response.content,
             };
-            if !matches!(source, Source::ClearOutside) {
-                parsed = Some(decode(source, &bytes)?);
-            }
+            let data = decode_body(&bytes)?;
             let now =
                 datetime(&Value::None, inputs.timezone).map_err(|e| PyError::value(e.message))?;
             inputs.update_datetime.set(Some(now));
+            let parsed = parse(&data, &mut rows);
+            let prepared = match reusable(&data, &rows) {
+                Ok(reuse) => parsed.map(|value| (value, reuse)),
+                Err(error) => {
+                    rows.clear();
+                    Err(error)
+                }
+            };
+            let reuse = matches!(&prepared, Ok((_, true)));
+            fresh = Some(prepared);
+            if !reuse {
+                // CacheInFile writes only when its body succeeds. Preserve the
+                // original provider result below, including its exception class.
+                return Err(PyError::value("Weather response is not reusable"));
+            }
             Ok(Value::Bytes(bytes))
-        })
-        .map_err(DataError::from_core)?;
-    match value {
-        Value::Bytes(bytes) if matches!(source, Source::ClearOutside) => Ok(Value::Bytes(bytes)),
-        Value::Bytes(bytes) => match parsed {
-            Some(v) => Ok(v),
-            None => decode(source, &bytes).map_err(DataError::from_core),
-        },
-        _ => Err(DataError::value("Invalid weather cache entry")),
+        });
+        if let Some(parsed) = fresh {
+            return match parsed {
+                Err(error) => {
+                    append_prefix(seq, rows)?;
+                    Err(error)
+                }
+                Ok((value, reuse)) => {
+                    if reuse {
+                        result.map_err(DataError::from_core)?;
+                    }
+                    Ok((value, rows))
+                }
+            };
+        }
+        if let Value::Bytes(bytes) = result.map_err(DataError::from_core)?
+            && let Ok(data) = decode_body(&bytes)
+            && let Ok(value) = parse(&data, &mut rows)
+            && matches!(reusable(&data, &rows), Ok(true))
+        {
+            return Ok((value, rows));
+        }
     }
+    Err(DataError::value("Invalid weather cache entry"))
 }
 
 // Bound nesting, object widths (insertion-ordered Python dicts) and total
@@ -284,6 +398,69 @@ pub(crate) fn scaled(value: &Value, factor: f64) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{
+        weatherabc::{SkyData, record_class},
+        weatherbrightsky, weatherclearoutside, weatheropenmeteo,
+    };
+    use eos_cache::{
+        coreabc::{ConfigInit, Global, Registry},
+        filestore,
+    };
+    use eos_data::timestamp::datetime_utc;
+    use eos_requests::{Fixture, Fixtures};
+    use eos_time::{
+        context::{Clock, Context, Environ, with_context},
+        tzdb::TzSource,
+    };
+    use std::cell::Cell;
+
+    const NOW: i64 = 1_729_850_400_000_000;
+    const CLEAR: &str = "https://clearoutside.com/forecast/50.0/10.0";
+    const PAGE: &str = include_str!("../../../../tests/testdata/weatherforecast_clearout_1.html");
+
+    fn at<T>(time: i64, run: impl FnOnce() -> T) -> T {
+        let zone = std::env::var("TZ").unwrap_or_else(|_| "UTC".into());
+        with_context(
+            Context::new(TzSource::Bundled, Environ::tz(&zone), Clock::Frozen(time)),
+            run,
+        )
+    }
+
+    fn with_cache(name: &str, run: impl FnOnce(&mut WeatherInputs<'_>)) {
+        let registry = Registry::new();
+        let root = std::env::temp_dir().join(format!("eos-weather-{}-{name}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        registry.register(Global::Config, Arc::new(|_| Ok(Arc::new(()))));
+        registry.get_config(&ConfigInit::Bool(true)).unwrap();
+        let path = root.clone();
+        filestore::register_cache_path(&registry, Arc::new(move |_| Ok(Some(path.clone()))));
+        at(NOW, || {
+            run(&mut WeatherInputs {
+                latitude: Some(50.0),
+                longitude: Some(10.0),
+                timezone: Some("Europe/Berlin"),
+                start: datetime_utc(NOW).unwrap(),
+                hours: Some(48),
+                registry: &registry,
+                force_update: false,
+                update_datetime: &Cell::new(None),
+                sky: Some(SkyData {
+                    altitude: 26,
+                    turbidity: [72, 74, 85, 88, 90, 90, 85, 91, 85, 71, 68, 71],
+                }),
+            })
+        });
+        drop(registry);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    fn reply(url: &str, bytes: &[u8]) -> Fixtures {
+        Fixtures::new(vec![Fixture::reply("GET", url, 200, bytes)])
+    }
+
+    fn empty() -> DataSequence {
+        DataSequence::new(record_class(), "weather")
+    }
 
     #[test]
     fn json_limits_precede_deserialization_and_ignore_quoted_delimiters() {
@@ -292,5 +469,133 @@ mod tests {
         assert!(decode(Source::OpenMeteo, b"\xff").is_err());
         let wide = format!("{{{}null}}", r#""a":1,"#.repeat(257));
         assert!(check_json(wide.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn failed_refresh_preserves_the_page_and_a_hit_does_not_refresh_its_time() {
+        with_cache("expiry", |inputs| {
+            let good = reply(CLEAR, PAGE.as_bytes());
+            let mut seq = empty();
+            weatherclearoutside::update(&mut seq, inputs, &good).unwrap();
+            assert_eq!(
+                instant_us(&inputs.update_datetime.take().unwrap()).unwrap(),
+                NOW
+            );
+            assert_eq!(seq.len(), 165);
+            let final_day = PAGE.find("id=\"day_6\"").unwrap();
+            let broken = format!(
+                "{}{}",
+                &PAGE[..final_day],
+                PAGE[final_day..].replacen("Relative Humidity (%)", "Humidity", 1)
+            );
+            let bad = reply(CLEAR, broken.as_bytes());
+            inputs.force_update = true;
+            at(NOW + HOUR / 3, || {
+                // Both the existing sequence and the originally empty cache key.
+                assert!(weatherclearoutside::update(&mut seq, inputs, &bad).is_err());
+                assert_eq!(seq.len(), 165);
+                assert!(weatherclearoutside::update(&mut empty(), inputs, &bad).is_err());
+            });
+            inputs.update_datetime.take();
+            inputs.force_update = false;
+            at(NOW + HOUR / 2, || {
+                let mut hit = empty();
+                weatherclearoutside::update(&mut hit, inputs, &good).unwrap();
+                assert_eq!(hit.len(), 165);
+                assert!(inputs.update_datetime.take().is_none());
+                assert_eq!(good.outgoing().len(), 1);
+            });
+            at(NOW + HOUR + 1_000_000, || {
+                weatherclearoutside::update(&mut empty(), inputs, &good).unwrap();
+                assert_eq!(good.outgoing().len(), 2);
+                assert_eq!(
+                    instant_us(&inputs.update_datetime.take().unwrap()).unwrap(),
+                    NOW + HOUR + 1_000_000
+                );
+            });
+        });
+    }
+
+    #[test]
+    fn invalid_cache_hit_and_invalid_new_bodies_do_not_delay_recovery() {
+        with_cache("recover", |inputs| {
+            let cache = cached(&mut empty(), inputs, Source::ClearOutside).unwrap();
+            cache
+                .call(inputs.registry, &[], &[], &Control::default(), |_, _| {
+                    Ok(Value::Bytes(b"<html>maintenance</html>".to_vec()))
+                })
+                .unwrap();
+            for body in ["NaN", "101", "bad"] {
+                let page = PAGE.replacen(">76</li>", &format!(">{body}</li>"), 1);
+                let bad = reply(CLEAR, page.as_bytes());
+                assert!(weatherclearoutside::update(&mut empty(), inputs, &bad).is_err());
+                assert_eq!(bad.outgoing().len(), 1);
+            }
+            let extra = r#"<div class=fc_detail_row><span class=fc_detail_label>Astronomy</span><ul><li>info</li></ul></div>"#;
+            let page = PAGE.replacen(
+                "<div class=\"fc_detail_row\">",
+                &format!("{extra}<div class=\"fc_detail_row\">"),
+                1,
+            );
+            let good = reply(CLEAR, page.as_bytes());
+            weatherclearoutside::update(&mut empty(), inputs, &good).unwrap();
+            weatherclearoutside::update(&mut empty(), inputs, &good).unwrap();
+            assert_eq!(good.outgoing().len(), 1);
+        });
+    }
+
+    #[test]
+    fn malformed_structured_responses_are_not_cached() {
+        with_cache("structured", |inputs| {
+            let url = "https://api.open-meteo.com/v1/forecast";
+            for body in [
+                r#"{"hourly":{"time":["2024-10-25T01:00"]}}"#,
+                r#"{"hourly":{"time":["2024-10-25T01:00"],"temperature_2m":["NaN"]}}"#,
+                r#"{"hourly":{"time":["2024-10-25T01:00","2024-10-25T02:00"],"temperature_2m":[1]}}"#,
+            ] {
+                let bad = reply(url, body.as_bytes());
+                assert!(weatheropenmeteo::update(&mut empty(), inputs, &bad).is_err());
+                assert_eq!(bad.outgoing().len(), 1);
+            }
+            let long = reply(
+                url,
+                br#"{"hourly":{"time":["2024-10-25T01:00"],"temperature_2m":[1,2]}}"#,
+            );
+            weatheropenmeteo::update(&mut empty(), inputs, &long).unwrap();
+            let good = reply(
+                url,
+                br#"{"hourly":{"time":["2024-10-25T01:00"],"temperature_2m":[5]}}"#,
+            );
+            weatheropenmeteo::update(&mut empty(), inputs, &good).unwrap();
+            weatheropenmeteo::update(&mut empty(), inputs, &good).unwrap();
+            assert_eq!(good.outgoing().len(), 1);
+            let url = "https://api.brightsky.dev/weather";
+            let bad = reply(url, br#"{"weather":[{"timestamp":"2024-10-26T01:00"}]}"#);
+            for _ in 0..2 {
+                assert!(weatherbrightsky::update(&mut empty(), inputs, &bad).is_err());
+            }
+            assert_eq!(bad.outgoing().len(), 2);
+        });
+    }
+
+    #[test]
+    #[ignore = "set EOS_CLEAROUTSIDE_PAGE to the saved 14 Dec 2026 forecast for Exeter"]
+    fn saved_forecast_with_an_empty_seventh_day() {
+        let page = std::fs::read(std::env::var_os("EOS_CLEAROUTSIDE_PAGE").unwrap()).unwrap();
+        with_cache("public", |inputs| {
+            inputs.latitude = Some(50.70);
+            inputs.longitude = Some(-3.52);
+            inputs.timezone = Some("Europe/London");
+            let fixture = reply("https://clearoutside.com/forecast/50.7/-3.52", &page);
+            let mut seq = empty();
+            weatherclearoutside::update(&mut seq, inputs, &fixture).unwrap();
+            let rows = seq.records().unwrap();
+            assert_eq!(rows.len(), 144);
+            assert_eq!(rows[0].date_time().unwrap().n.date_iso(), "2026-12-14");
+            assert!(matches!(
+                rows[0].model().unwrap().get("weather_total_clouds"),
+                Some(Value::Float(95.0))
+            ));
+        });
     }
 }

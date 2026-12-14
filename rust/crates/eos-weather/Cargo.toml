@@ -23,6 +23,7 @@ eos-pydantic-time.workspace = true
 eos-requests.workspace = true
 eos-time.workspace = true
 regex.workspace = true
+scraper.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

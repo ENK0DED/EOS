@@ -131,47 +131,54 @@ pub fn update(
     inputs: &WeatherInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<()> {
-    let response = forecast(
+    let class = seq.record_class().clone();
+    let ((first, last), records) = forecast(
         seq,
         inputs,
         transport,
         Source::OpenMeteo,
         URL,
         Some(parameters(inputs)?),
+        |response, records| {
+            let hourly = object(response)?;
+            let times = match hourly
+                .get_str("time")
+                .ok_or_else(|| DataError::key("time"))?
+            {
+                Value::List(values) => values,
+                other => {
+                    return Err(DataError::type_error(format!(
+                        "'{}' object is not subscriptable",
+                        other.type_name()
+                    )));
+                }
+            };
+            if times.len() > MAX_ROWS {
+                return Err(DataError::not_supported("Too many Open-Meteo hours"));
+            }
+            let first = datetime(times.first().ok_or_else(short)?, inputs.timezone)?;
+
+            for (i, time) in times.iter().enumerate() {
+                let mut row = class.create(vec![])?;
+                let value = if matches!(time, Value::None) {
+                    Value::None
+                } else {
+                    from_datetime(datetime(time, inputs.timezone)?)
+                };
+                class.set(&mut row, "date_time", value)?;
+                for (key, value) in parse_row(hourly, i)? {
+                    class.set(&mut row, key, value)?;
+                }
+                records.push(row);
+            }
+            let last = datetime(times.last().ok_or_else(short)?, inputs.timezone)?;
+            Ok((first, last))
+        },
     )?;
-    let hourly = object(&response)?;
-    let times = match hourly
-        .get_str("time")
-        .ok_or_else(|| DataError::key("time"))?
-    {
-        Value::List(values) => values,
-        other => {
-            return Err(DataError::type_error(format!(
-                "'{}' object is not subscriptable",
-                other.type_name()
-            )));
-        }
-    };
-    if times.len() > MAX_ROWS {
-        return Err(DataError::not_supported("Too many Open-Meteo hours"));
-    }
-    let first = datetime(times.first().ok_or_else(short)?, inputs.timezone)?;
     seq.delete_by_datetime(Some(&first), None)?;
-    let class = seq.record_class().clone();
-    for (i, time) in times.iter().enumerate() {
-        let mut row = class.create(vec![])?;
-        let value = if matches!(time, Value::None) {
-            Value::None
-        } else {
-            from_datetime(datetime(time, inputs.timezone)?)
-        };
-        class.set(&mut row, "date_time", value)?;
-        for (key, value) in parse_row(hourly, i)? {
-            class.set(&mut row, key, value)?;
-        }
-        seq.insert_by_datetime(row)?;
+    for record in records {
+        seq.insert_by_datetime(record)?;
     }
-    let last = datetime(times.last().ok_or_else(short)?, inputs.timezone)?;
     water(seq, first, Some(add_hours(&last, 1)?))
 }
 
