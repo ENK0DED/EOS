@@ -323,14 +323,58 @@ pub(super) fn delete(row: &RouteRow, request: &Request, state: &mut State<'_>) -
     let key = keys.first().ok_or_else(|| internal(()))?;
     let start = bound(&args, "start", Some(TITLE), true)?;
     let end = bound(&args, "end", Some(TITLE), true)?;
+    // Finish encoding before changing any provider. A client asking for a
+    // receipt never needs to materialize the rest of the history.
+    let reply = if request.header("prefer").as_deref() == Some("return=minimal") {
+        Ok(eos_http::app::Reply::Response(
+            eos_http::response::Response::json_bytes(
+                200,
+                br#"{"deleted":true}"#.to_vec(),
+                &[("preference-applied", "return=minimal")],
+            ),
+        ))
+    } else {
+        let before = state
+            .prediction
+            .key_to_raw_series(state.config, key, None, None, true)
+            .map_err(|e| data_problem(TITLE, e))?;
+        let bounds = |d: Option<&DateTime>| {
+            d.map(DbTimestamp::from_datetime)
+                .transpose()
+                .map_err(|e| data_problem(TITLE, e))
+        };
+        let (lo, hi) = (bounds(start.as_ref())?, bounds(end.as_ref())?);
+        let mut index = Vec::new();
+        let mut values = Vec::new();
+        for (i, &us) in before.index.iter().enumerate() {
+            let ts = DbTimestamp::from_instant(us);
+            if lo.is_some_and(|s| ts < s) || hi.is_some_and(|e| ts >= e) {
+                if index.len() == 500_000 {
+                    return Err(problem(
+                        413,
+                        TITLE,
+                        "More than 500000 values would remain. Retry with Prefer: return=minimal.",
+                    ));
+                }
+                index.push(us);
+                values.push(before.values.get(i).ok_or_else(|| internal(()))?);
+            }
+        }
+        series_response(
+            row,
+            Ok(Series::new(
+                Some(key.to_owned()),
+                index,
+                Column::infer(values),
+            )),
+            TITLE,
+        )
+    }?;
     state
         .prediction
         .key_delete_by_datetime(state.config, key, start.as_ref(), end.as_ref())
         .map_err(|e| data_problem(TITLE, e))?;
-    let series = state
-        .prediction
-        .key_to_raw_series(state.config, key, None, None, true);
-    series_response(row, series, TITLE)
+    Ok(reply)
 }
 
 fn series_response(row: &RouteRow, series: DataResult<Series>, title: &str) -> HandlerResult {

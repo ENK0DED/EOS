@@ -906,7 +906,7 @@ impl ConfigEos {
             );
             self.files.copy2(&path, &unreadable)?;
         }
-        std::fs::write(self.files.on_disk(&path), config_json.as_bytes())
+        eos_coremodel::persistence::replace(&self.files.on_disk(&path), config_json.as_bytes())
             .map_err(|e| os_error(&e, &path))?;
         self.load_error = None;
         Ok(())
@@ -1091,6 +1091,19 @@ impl ConfigEos {
     /// The `OSError` of the folder or a file, what `json.load` raises, `AttributeError` of
     /// a backup that is no object.
     pub fn list_backups(&self) -> Result<Dict, Error> {
+        self.backup_inventory(false)
+    }
+
+    /// Check each backup through the restore decoder without applying its settings.
+    /// Broken files do not hide the rest of the inventory.
+    ///
+    /// # Errors
+    /// The configuration directory cannot be read.
+    pub fn verified_backups(&self) -> Result<Dict, Error> {
+        self.backup_inventory(true)
+    }
+
+    fn backup_inventory(&self, verify: bool) -> Result<Dict, Error> {
         let Some(path) = self.config_file_path() else {
             return Err(raised(
                 "AssertionError",
@@ -1120,7 +1133,25 @@ impl ConfigEos {
                 continue;
             }
             let backup_id = suffix_of(&file_name).get(1..).unwrap_or("").to_owned();
-            let data = self.files.read_json(&file)?;
+            let data = match self.files.read_json(&file).and_then(|v| {
+                if verify {
+                    self.scoped(|| migrate_config_data(&self.classes, &v, &self.inputs.version))?;
+                }
+                Ok(v)
+            }) {
+                Ok(data) => data,
+                Err(_) if verify => {
+                    result.insert(
+                        Value::Str(backup_id),
+                        Value::Dict(Dict::from_str_pairs(vec![(
+                            "invalid".into(),
+                            Value::Bool(true),
+                        )])),
+                    );
+                    continue;
+                }
+                Err(e) => return Err(e),
+            };
             let Value::Dict(data) = data else {
                 return Err(raised(
                     "AttributeError",

@@ -1114,8 +1114,9 @@ fn len_i64(items: &[Value]) -> i64 {
 }
 
 /// Read the regular JSON files EOS uses, excluding devices and unbounded streams.
+pub(crate) const FILE_LIMIT: u64 = 128 * 1024 * 1024;
 pub(crate) fn read_data_file(fs: &Fs, path: &PyPath) -> Result<String> {
-    const LIMIT: u64 = 128 * 1024 * 1024;
+    const LIMIT: u64 = FILE_LIMIT;
     if !path.as_bytes().contains(&0) {
         let meta = fs.stat(path)?;
         if (!meta.is_file() && !meta.is_dir()) || meta.len() > LIMIT {

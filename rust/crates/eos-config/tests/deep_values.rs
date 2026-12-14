@@ -115,6 +115,22 @@ fn oversize_configuration_and_backup() {
 }
 
 #[test]
+fn broken_backup_does_not_hide_restorable_settings() {
+    let world = World::new("backup-check");
+    let mut config = configuration(&world, None);
+    config.to_config_file().unwrap();
+    let path = world.root.join("EOS.config.json");
+    std::fs::copy(&path, world.root.join("EOS.config.123")).unwrap();
+    std::fs::write(world.root.join("EOS.config.456"), "{").unwrap();
+    let list = config.verified_backups().unwrap();
+    assert!(list.get_str("123").is_some());
+    assert!(
+        matches!(list.get_str("456"), Some(Value::Dict(item)) if matches!(item.get_str("invalid"), Some(Value::Bool(true))))
+    );
+    config.revert_settings("123").unwrap();
+}
+
+#[test]
 fn deep_configuration_file() {
     in_child("deep_configuration_file", || {
         // Deeper than `json.loads` reads: the reference starts with the defaults.

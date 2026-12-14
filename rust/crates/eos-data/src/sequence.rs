@@ -694,6 +694,19 @@ impl DataSequence {
         Ok(())
     }
 
+    /// Record edits and deletions still awaiting persistence.
+    pub fn pending_writes(&self) -> usize {
+        self.dirty.len() + self.deleted.len()
+    }
+
+    pub(crate) fn snapshot_saved(&mut self) {
+        if self.store.is_none() {
+            self.dirty.clear();
+            self.new.clear();
+            self.deleted.clear();
+        }
+    }
+
     fn mark_dirty(&mut self, pos: usize) {
         if let Some(ts) = self.timestamps.get(pos) {
             self.dirty.insert(*ts);
@@ -1413,6 +1426,20 @@ impl DataSequence {
         start: Option<&DateTime>,
         end: Option<&DateTime>,
     ) -> Result<()> {
+        self.prepare_delete(key, start, end)?();
+        Ok(())
+    }
+
+    /// Validate and stage a deletion without changing any visible value.
+    ///
+    /// # Errors
+    /// Invalid keys, values, bounds or failed storage reads.
+    pub fn prepare_delete<'a>(
+        &'a mut self,
+        key: &str,
+        start: Option<&DateTime>,
+        end: Option<&DateTime>,
+    ) -> Result<impl FnOnce() + use<'a>> {
         self.validate_key_writable(key)?;
         let start = Self::bound_ts(start)?.map_or(Bound::Start, Bound::At);
         let end = Self::bound_ts(end)?.map_or(Bound::End, Bound::At);
@@ -1441,15 +1468,16 @@ impl DataSequence {
             }
             Ok(true)
         })?;
-        for (ts, row) in changed {
-            if let Some(pos) = self.position(ts) {
-                self.records[pos] = row;
-            } else {
-                self.append(ts, row);
+        Ok(move || {
+            for (ts, row) in changed {
+                if let Some(pos) = self.position(ts) {
+                    self.records[pos] = row;
+                } else {
+                    self.append(ts, row);
+                }
+                self.dirty.insert(ts);
             }
-            self.dirty.insert(ts);
-        }
-        Ok(())
+        })
     }
 
     // ---------------------------------------------------------------- dict and JSON

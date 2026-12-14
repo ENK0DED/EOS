@@ -927,7 +927,12 @@ fn disabled_warming_does_not_hide_history_or_trigger_file_fallback() -> TestResu
     memory
         .sequence
         .update_value(&t, vec![("meter".into(), 99.0.into())])?;
+    std::fs::create_dir(&path)?;
+    assert!(memory.save(&fs, Some(&folder)).is_err());
+    assert_eq!(memory.sequence.pending_writes(), 1);
+    std::fs::remove_dir(&path)?;
     assert!(memory.save(&fs, Some(&folder))?);
+    assert_eq!(memory.sequence.pending_writes(), 0);
     let file = std::fs::read(&path)?;
     let db = DatabaseStore::new(env)?;
     let mut first = measurement(&db)?;

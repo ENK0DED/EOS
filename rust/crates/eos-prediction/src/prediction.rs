@@ -391,7 +391,31 @@ impl Prediction {
         start: Option<&DateTime>,
         end: Option<&DateTime>,
     ) -> Result<()> {
-        self.data.key_delete_by_datetime(c, key, start, end)
+        let mut edits = Vec::new();
+        for provider in self.data.providers.iter_mut().filter(|p| p.enabled(c)) {
+            match provider.sequence_mut().prepare_delete(key, start, end) {
+                Ok(edit) => edits.push(edit),
+                Err(e) if e.is_key_error() => {}
+                Err(e) => return Err(e),
+            }
+        }
+        if edits.is_empty() {
+            return Err(DataError::key(format!("key `{key}` is not in predictions")));
+        }
+        for edit in edits {
+            edit();
+        }
+        Ok(())
+    }
+    /// Unsaved edits in providers backed by a database.
+    pub fn pending_writes(&self) -> usize {
+        self.data
+            .providers
+            .iter()
+            .map(|p| p.sequence())
+            .filter(|s| s.db_enabled())
+            .map(DataSequence::pending_writes)
+            .sum()
     }
     /// Save all providers.
     pub fn save(&mut self) -> Result<bool> {

@@ -591,29 +591,34 @@ impl Measurement {
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);
         };
-        if fs.exists(&path).unwrap_or(false) && !fs.is_file(&path).unwrap_or(false) {
-            return Ok(true);
-        }
         use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
         let options = DumpsOptions {
             indent: Some(Indent::Width(4)),
             default: JsonDefault::Str,
             ..Default::default()
         };
-        if let Ok(Value::Dict(mut data)) = self.sequence.to_dict() {
-            for (name, keys) in [
-                ("record_keys", self.sequence.record_keys()),
-                ("record_keys_writable", self.sequence.record_keys_writable()),
-            ] {
-                data.insert(
-                    Value::from(name),
-                    Value::List(keys.into_iter().map(Value::Str).collect()),
-                );
-            }
-            if let Ok(json) = pyjson::dumps(&Value::Dict(data), &options) {
-                let _ = std::fs::write(fs.os_path(&path), json);
-            }
+        let Value::Dict(mut data) = self.sequence.to_dict()? else {
+            return Err(DataError::runtime("Expected measurement object"));
+        };
+        for (name, keys) in [
+            ("record_keys", self.sequence.record_keys()),
+            ("record_keys_writable", self.sequence.record_keys_writable()),
+        ] {
+            data.insert(
+                Value::from(name),
+                Value::List(keys.into_iter().map(Value::Str).collect()),
+            );
         }
+        let json = pyjson::dumps(&Value::Dict(data), &options).map_err(DataError::from_core)?;
+        if json.len() > crate::import::FILE_LIMIT as usize {
+            return Err(DataError::value(
+                "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
+            ));
+        }
+        eos_coremodel::persistence::replace(&fs.os_path(&path), json.as_bytes()).map_err(|e| {
+            DataError::runtime(format!("Measurement snapshot failed: {}", e.kind()))
+        })?;
+        self.sequence.snapshot_saved();
         Ok(true)
     }
 
@@ -635,7 +640,11 @@ impl Measurement {
         let Ok(text) = crate::import::read_data_file(fs, &path) else {
             return Ok(false);
         };
-        Ok(self.restore_json(&text).is_ok())
+        if self.restore_json(&text).is_err() {
+            return Ok(false);
+        }
+        self.sequence.snapshot_saved();
+        Ok(true)
     }
 
     /// File-validation part of Measurement.load.
