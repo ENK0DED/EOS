@@ -11943,7 +11943,12 @@ The server keeps one `Legacy` beside the EMS. Use `optimize_hourly` for
 request-local devices and `before_publish` on every configured run while
 appliance settings are still available. GENETIC follows the configured run.
 GENETIC0 follows the latest successful run of either kind. Each PDF stays
-with its own last success. These snapshots are in memory as in Python.
+with its own last success. The run stores a timestamp and scalar totals.
+The first successful GET caches the rendered bytes for that publication.
+A rendering failure returns 500 and can be retried. A failed plan keeps the
+previous report. Hourly and configured runs invalidate independent caches.
+See `reports_render_once_per_successful_publication` and
+`pdf_render_failure_is_an_internal_error_even_for_value_errors`.
 `f/optimize` and `e/compatibility` test the Pydantic JSON and PDF bytes.
 Hourly controls start at civil midnight. The simulation starts at the
 requested hour. Quarter-hour prices preserve the bill by weighting imports.
@@ -11954,6 +11959,9 @@ Pydantic classes. Request validation uses the workspace models. Hourly
 planning is bounded to 1,024 hours, 256 charge rates per planned storage,
 1,024 appliance windows and 4,096 bytes per ID. The optimizer's 38,400-slot
 bound applies to compatibility forecast overrides and display arrays.
+Validate these sizes before expanding windows or building the hourly grid.
+The horizon counts the midnight prefix, as tested in
+`hourly_limits_include_the_prefix_and_apply_per_planned_device`.
 
 ## Solar data and provider registration (`eos-solar`)
 
@@ -12288,7 +12296,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.6 Adaptive PV | Uses Python's archive and cache formats. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models and 250,000 readings per sync. Long snapshots stream in pages. | A fresh installation learns from new observations. Forecast errors can outlive training snapshots. Remote Akkudoktor offsets are reproducible by site and hour. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
 | 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone and 366 days forward. | Live sensors stream into time buckets. A missing, stale or provisional occupancy signal is distinguished from a heating device left out of a plan. The shared comfort limit remains. |
-| 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and the PDF during a run. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | Retrieval needs less work, but the run pays the rendering cost even if nobody requests the report. A rendering failure could block publication. No such failure was observed. |
+| 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and report totals during a run. Renders each PDF on demand. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | The first download renders the report. Later downloads reuse the bytes. A rendering failure cannot prevent publication. |
 
 For numerical comparisons see the section on numerical precision in forecasts
 and fitted models. For fixed and timed searches see the [optimizer measurements](../parity/bench.md).
