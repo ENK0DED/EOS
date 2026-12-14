@@ -120,6 +120,22 @@ describe("rebase", () => {
   });
 });
 
+it("keeps all edits when the first selected write fails", async () => {
+  const changes = ["latitude", "longitude"].map((key) => ({ path: ["general", key], value: 11 }));
+  const result = await Effect.runPromise(
+    applyEdits(changes, [["general", "longitude"]], (path) =>
+      Effect.fail(new NetworkError({ method: "PUT", url: path, status: 0, message: "lost reply" })),
+    )!,
+  );
+  expect(result).toEqual({
+    last: null,
+    accepted: new Set(),
+    remaining: changes,
+    failed: { path: "general/longitude", message: "lost reply" },
+    persistence: "unchanged",
+  });
+});
+
 it("retries only unconfirmed paths after a partial settings apply", async () => {
   const server = Schema.decodeUnknownSync(Config)(fresh);
   const changes = ["latitude", "longitude"].map((key) => ({ path: ["general", key], value: 11 }));
@@ -134,12 +150,16 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
     return Effect.succeed(server);
   };
   const partial = await Effect.runPromise(applyEdits(changes, [[]], send)!);
+  expect(partial.last).toBe(server);
+  expect(partial.persistence).toBe("pending");
+  expect(partial.accepted).toEqual(new Set(["general/latitude"]));
   expect(partial.failed?.path).toBe("general/longitude");
   expect(partial.remaining).toHaveLength(2);
   const { base, draft } = acceptServer(server, partial.remaining);
   expect(base.prediction.price_lookback_days).toBe(35);
   expect(draft.prediction?.price_lookback_days).toBe(45);
   const retry = await Effect.runPromise(applyEdits(partial.remaining, [[]], send)!);
+  expect(retry.failed).toBeNull();
   expect(retry.remaining).toEqual([]);
   expect(retry.persistence).toBe("pending");
   const failed = saveEdits(() =>

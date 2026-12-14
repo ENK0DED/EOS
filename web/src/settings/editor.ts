@@ -32,26 +32,22 @@ export function applyEdits(
   return Effect.gen(function* () {
     let last: Config | null = null;
     const accepted = new Set<string>();
-    const remaining = () => open.filter((change) => !accepted.has(pathText(change.path)));
+    let failed: { path: string; message: string } | null = null;
     for (const change of selected) {
       const path = pathText(change.path);
       const result = yield* Effect.result(write(path, change.value));
-      if (Result.isFailure(result))
-        return {
-          last,
-          persistence: last ? ("pending" as const) : ("unchanged" as const),
-          accepted,
-          remaining: remaining(),
-          failed: { path, message: result.failure.message },
-        };
+      if (Result.isFailure(result)) {
+        failed = { path, message: result.failure.message };
+        break;
+      }
       last = result.success;
       accepted.add(path);
     }
     return {
       last,
       accepted,
-      remaining: remaining(),
-      failed: null,
+      remaining: open.filter((change) => !accepted.has(pathText(change.path))),
+      failed,
       persistence: last ? ("pending" as const) : ("unchanged" as const),
     };
   });
