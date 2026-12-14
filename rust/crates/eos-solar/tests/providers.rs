@@ -127,21 +127,62 @@ fn shared_id_dispatch_uses_live_settings_and_checks_planes() -> Result<()> {
     Ok(())
 }
 
-#[cfg(feature = "packaged-data")]
-mod packaged {
+mod production {
     use super::*;
     use eos_data::quality::{MeasurementSample, SampleQuality, SampleStatus};
-    use eos_data::timestamp::datetime_in;
+    use eos_data::store::RecordStore;
+    use eos_data::timestamp::{Bound, DbTimestamp};
+
+    // The old load history predates the model. Only recent pending rows are
+    // needed. Represent the lifetime count without allocating a million rows.
+    struct OldLoadHistory {
+        lookback_days: i64,
+    }
+    impl RecordStore for OldLoadHistory {
+        fn count_records(&mut self, _: &str, _: Bound, _: Bound) -> Result<usize> {
+            Ok(1_000_001)
+        }
+
+        fn load_range(
+            &mut self,
+            _: &str,
+            start: Bound,
+            end: Bound,
+        ) -> Result<Vec<(DbTimestamp, Value)>> {
+            // One extra day of energy conversion context.
+            let earliest = START - (self.lookback_days + 1) * 24 * HOUR;
+            let latest = START + (self.lookback_days + 2) * 24 * HOUR;
+            assert!(start >= Bound::At(DbTimestamp::from_instant(earliest)));
+            assert!(end <= Bound::At(DbTimestamp::from_instant(latest)));
+            Ok(vec![])
+        }
+
+        fn save_records(&mut self, _: &str, _: Vec<(DbTimestamp, Value)>) -> Result<usize> {
+            unreachable!()
+        }
+        fn delete_records(&mut self, _: &str, _: &[DbTimestamp]) -> Result<usize> {
+            unreachable!()
+        }
+        fn metadata(&mut self, _: &str, _: &str) -> Result<Option<String>> {
+            Ok(None)
+        }
+        fn set_metadata(&mut self, _: &str, _: &str, _: &str) -> Result<()> {
+            unreachable!()
+        }
+        fn backend_name(&self) -> &str {
+            "OldLoadHistory"
+        }
+    }
 
     #[test]
-    fn calibration_needs_twelve_hours_of_valid_production_on_both_meters() -> Result<()> {
+    fn calibration_still_needs_twelve_valid_hours_with_long_load_history() -> Result<()> {
         let w = World::new("calibration");
         let c = config(
             &w,
             r#"{
             "general":{"latitude":52.52,"longitude":13.405,"timezone_override":"UTC"},
             "prediction":{"hours":13,"historic_hours":0},
-            "measurement":{"pv_production_emr_keys":["pv1","pv2"]},
+            "measurement":{"pv_production_emr_keys":["pv1","pv2"],"load_emr_keys":["load"]},
             "pvforecast":{"provider":"PVForecastAkkudoktor",
               "akkudoktor":{"backend":"local","weather_models":["icon_seamless"],
               "resolution_minutes":60,"snow_enabled":false,"calibration_enabled":true,
@@ -164,12 +205,19 @@ mod packaged {
             }
         }
         m.import_samples(&samples)?;
+        m.sequence.update_value(
+            &datetime_utc(START + 7 * HOUR / 2)?,
+            vec![("load".into(), 330.0.into())],
+        )?;
+        m.sequence = m
+            .sequence
+            .with_store(Box::new(OldLoadHistory { lookback_days: 30 }));
         let times = (6..18)
             .map(|h| format!(r#""2024-06-21T{h:02}:00""#))
             .collect::<Vec<_>>()
             .join(",");
         let body = format!(
-            r#"{{"hourly":{{
+            r#"{{"elevation":54,"hourly":{{
             "time":[{times}],"temperature_2m":{:?},"relative_humidity_2m":{:?},
             "wind_speed_10m":{:?},"shortwave_radiation":{:?},
             "diffuse_radiation":{:?},"direct_normal_irradiance":{:?}
@@ -196,6 +244,72 @@ mod packaged {
         }
         Ok(())
     }
+
+    #[test]
+    fn snow_feedback_uses_its_own_lookback_and_only_complete_meter_slots() -> Result<()> {
+        let w = World::new("snow");
+        let c = config(
+            &w,
+            r#"{
+            "general":{"latitude":52.52,"longitude":13.405,"timezone_override":"UTC"},
+            "prediction":{"hours":13,"historic_hours":0},
+            "measurement":{"pv_production_emr_keys":["east","west"]},
+            "pvforecast":{"provider":"PVForecastAkkudoktor",
+              "akkudoktor":{"backend":"local","weather_models":["icon_seamless"],
+              "resolution_minutes":60,"snow_enabled":true,"snow_feedback_enabled":true,
+              "snow_lookback_days":2,"snow_feedback_gain":1.0,"calibration_enabled":false},
+              "planes":[{"peakpower":5,"surface_tilt":30,"surface_azimuth":180}]}
+        }"#,
+        );
+        let mut p = Prediction::new(&c)?;
+        register_akkudoktor(&mut p, |_| panic!("remote provider"))?;
+        let mut m = Measurement::new(c.section("measurement").unwrap(), &[])?;
+        let first = datetime_utc(START + 11 * HOUR)?;
+        let last = datetime_utc(START + 12 * HOUR)?;
+        m.sequence.update_value(
+            &first,
+            vec![("east".into(), 5.0.into()), ("west".into(), 2.0.into())],
+        )?;
+        m.sequence
+            .update_value(&last, vec![("east".into(), 5.0.into())])?;
+        m.sequence = m
+            .sequence
+            .with_store(Box::new(OldLoadHistory { lookback_days: 2 }));
+        let t = Fixtures::new(vec![Fixture::reply(
+            "GET",
+            URL,
+            200,
+            br#"{
+            "elevation":54,"hourly":{"time":["2024-06-21T12:00","2024-06-21T13:00"],
+            "temperature_2m":[-20,-20],"relative_humidity_2m":[50,50],"wind_speed_10m":[3,3],
+            "shortwave_radiation":[800,800],"diffuse_radiation":[100,100],
+            "direct_normal_irradiance":[750,750],"snowfall":[0,0],"snow_depth":[0.05,0.05]}}"#,
+        )]);
+        let cache = cache(&w);
+        let start = datetime_utc(START)?;
+        let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
+        for complete in [false, true] {
+            if complete {
+                inputs
+                    .measurement
+                    .sequence
+                    .update_value(&last, vec![("west".into(), 2.0.into())])?;
+            }
+            frozen(START, || p.update_provider(LOCAL, &mut inputs, false, true))?;
+            let series = p.key_to_raw_series(&c, "pvforecast_ac_power", None, None, true)?;
+            let ac = series.values.as_floats();
+            // A complete zero-production slot confirms snow only for the next hour.
+            assert!(ac[0] > 3000.0);
+            assert_eq!(ac[1] == 0.0, complete);
+        }
+        Ok(())
+    }
+}
+
+#[cfg(feature = "packaged-data")]
+mod packaged {
+    use super::*;
+    use eos_data::timestamp::datetime_in;
 
     #[test]
     fn upstream_weather_replies_use_configured_grid_cache_and_force() -> Result<()> {

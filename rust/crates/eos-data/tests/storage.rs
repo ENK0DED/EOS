@@ -657,6 +657,77 @@ fn corrupt_record_does_not_partially_populate_the_cache() -> TestResult {
 }
 
 #[test]
+fn scoped_meter_budget_counts_only_requested_channels_and_their_context() -> TestResult {
+    use eos_time::{duration::Duration, timedelta::Num};
+
+    let dir = Folder::new();
+    let db = DatabaseStore::new(dir.env("SQLite"))?;
+    let settings = model(
+        measurement_settings(),
+        r#"{"pv_production_emr_keys":["east","west"],"load_emr_keys":["load"]}"#,
+    );
+    let open = || -> eos_data::Result<Measurement> {
+        let mut m = Measurement::new(&settings, &[])?;
+        m.sequence = m.sequence.with_store(db.store("Measurement")?.unwrap());
+        Ok(m)
+    };
+    let mut writer = open()?;
+    for (date, key, value) in [
+        ("2015-01-01T00:00Z", "east", 0.0),
+        ("2025-01-01T00:30Z", "west", 4.0),
+        ("2025-01-01T01:00Z", "east", 1.0),
+        ("2025-01-01T01:15Z", "load", 100.0),
+        ("2025-01-01T02:00Z", "east", 3.0),
+        ("2025-01-01T02:00Z", "west", 7.0),
+        ("2025-01-10T02:00Z", "west", 12.0),
+    ] {
+        writer
+            .sequence
+            .update_value(&datetime(date, "UTC")?, vec![(key.into(), value.into())])?;
+    }
+    writer.sequence.save()?;
+    let mut m = open()?;
+    m.import_samples(&[MeasurementSample {
+        date_time: datetime("2025-01-01T01:30Z", "UTC")?,
+        key: "east".into(),
+        value: Some(2.0),
+        quality: SampleQuality {
+            status: SampleStatus::Invalid,
+            ..Default::default()
+        },
+    }])?;
+    let keys = ["west".into(), "east".into(), "west".into()];
+    let start = datetime("2025-01-01T01:00Z", "UTC")?;
+    let end = datetime("2025-01-01T02:00Z", "UTC")?;
+    let (a, b) = (instant_us(&start)?, instant_us(&end)?);
+    let period = m.meter_period_in(&keys, "test", a..b)?.unwrap();
+    assert_eq!(
+        (instant_us(&period.first)?, instant_us(&period.last)?),
+        (a, b)
+    );
+    assert_eq!(m.meter_instants(&keys, a, b, 2)?, [vec![], vec![a]]);
+    assert_eq!(
+        m.meter_instants(&keys, a, b, 1).unwrap_err().class,
+        "NotSupported"
+    );
+    let hour = Duration::from_seconds(Num::Int(3600))?;
+    let values = m.meter_energy_kwh_limited(&keys, &start, &end, &hour, 5)?;
+    assert_eq!(values.len(), 2);
+    // West interpolates from the predecessor. The pending invalid east
+    // reading breaks continuity even though resolution selection skips it.
+    assert_eq!(values[0].1, [2.0]);
+    assert!(values[1].1[0].is_nan());
+    assert_eq!(
+        m.meter_energy_kwh_limited(&keys, &start, &end, &hour, 4)
+            .unwrap_err()
+            .class,
+        "NotSupported"
+    );
+    assert_eq!(m.sequence.len(), 5);
+    Ok(())
+}
+
+#[test]
 fn first_and_last_measurements_skip_unrelated_history() -> TestResult {
     let dir = Folder::new();
     let db = DatabaseStore::new(dir.env("SQLite"))?;

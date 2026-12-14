@@ -204,13 +204,25 @@ pub fn forecast_frame(
         return Ok(frame);
     }
     let meters = &inputs.measurements;
-    let period = if s.calibrate || (s.snow && s.feedback) {
-        meters.period()?
+    let zone = inputs.site.timezone.as_deref().unwrap_or("UTC");
+    let calibration_days = if s.calibrate { s.history() } else { 0 };
+    let snow_days = if s.snow && s.feedback { s.lookback } else { 0 };
+    let days = calibration_days.max(snow_days);
+    let period = if days > 0
+        && let (Some(&first), Some(&last)) = (weather.times.first(), weather.times.last())
+    {
+        // A meter lookback can overlap the model only if its end reaches the
+        // first slot and its start precedes the final slot's end. Keep the
+        // entire lookback for resolution selection, even before the model.
+        let earliest = calibration::lookback_start(first - s.step(), days, zone)?;
+        let latest = calibration::lookback_start(last, -days, zone)?;
+        meters
+            .period_in(earliest..latest)?
+            .filter(|&(start, end)| end >= first && start < last && end < latest)
     } else {
         None
     };
     let (capacity, peak) = capacities(inputs.planes);
-    let zone = inputs.site.timezone.as_deref().unwrap_or("UTC");
     if let Some(fit) = calibration::fit(s, &frame, meters, period, capacity, zone)? {
         let raw = frame.ac.clone();
         calibration::apply_calibration(&mut frame, &fit.factors, capacity, Some(fit.global), zone)?;

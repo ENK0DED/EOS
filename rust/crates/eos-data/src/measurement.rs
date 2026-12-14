@@ -4,7 +4,7 @@ use crate::quality::{
     MeasurementSample, SampleQuality, measurement_sample, qualities, quality, sample_error,
     sample_quality,
 };
-use crate::record::{DataRecord, RecordClass};
+use crate::record::{CONFIGURED_DATA, DataRecord, RecordClass};
 use crate::sequence::{DataSequence, SequenceSettings};
 use crate::settings::{Settings, field};
 use crate::timestamp::{Bound, DbTimestamp, duration_us, instant_us, now, to_local};
@@ -19,6 +19,7 @@ use eos_time::duration::Duration;
 use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 use std::sync::Arc;
 
 /// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
@@ -88,12 +89,51 @@ pub(crate) fn window(
     )
 }
 
-fn valid(record: &DataRecord, key: &str) -> Result<bool> {
-    let Some(value) = record.configured_value(key) else {
-        return Ok(false);
+fn valid(record: &DataRecord, key: &str, value: &Value) -> Result<bool> {
+    Ok(energy::valid_reading(value, Some(&quality(record, key)?))?.is_some())
+}
+
+fn channels(row: &DataRecord) -> Option<(&DateTime, &Dict)> {
+    let Value::Dict(data) = row.model()?.get(CONFIGURED_DATA)? else {
+        return None;
     };
-    Ok(record.date_time().is_some()
-        && energy::valid_reading(value, Some(&quality(record, key)?))?.is_some())
+    Some((row.date_time()?, data))
+}
+
+fn distinct_keys(keys: &[String]) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    keys.iter().filter(|k| seen.insert(*k)).cloned().collect()
+}
+
+// Project the sparse channel dictionary once per row. The key index keeps the
+// caller's order even if channels arrive in a different order in each record.
+fn meter_readings(
+    seq: &mut DataSequence,
+    keys: &[String],
+    lo: i64,
+    hi: i64,
+    mut remaining: usize,
+    mut visit: impl FnMut(usize, &DataRecord, &DateTime, &Value) -> Result<()>,
+) -> Result<()> {
+    let indices: BTreeMap<_, _> = keys
+        .iter()
+        .enumerate()
+        .map(|(i, k)| (k.as_str(), i))
+        .collect();
+    window(seq, lo, hi, |row| {
+        let Some((dt, data)) = channels(row) else {
+            return Ok(());
+        };
+        for (key, value) in data.iter() {
+            if let Some(&i) = key.as_str_like().and_then(|k| indices.get(k)) {
+                remaining = remaining.checked_sub(1).ok_or_else(|| {
+                    DataError::not_supported("Too many meter readings in requested window")
+                })?;
+                visit(i, row, dt, value)?;
+            }
+        }
+        Ok(())
+    })
 }
 
 impl Measurement {
@@ -318,8 +358,9 @@ impl Measurement {
             instant_us(end)?,
             |r| {
                 for key in keys {
-                    if valid(r, key)?
+                    if let Some(value) = r.configured_value(key)
                         && let (Some(dt), Some(list)) = (r.date_time(), result.get_mut(key))
+                        && valid(r, key, value)?
                     {
                         list.push(to_local(dt)?);
                     }
@@ -330,8 +371,44 @@ impl Measurement {
         Ok(result)
     }
 
-    fn edge(&mut self, keys: &[String], last: bool) -> Result<BTreeMap<String, DateTime>> {
-        let mut wanted: BTreeSet<_> = keys.iter().collect();
+    /// Valid UTC microsecond timestamps per distinct channel in [start, end),
+    /// in order of first appearance in `keys`.
+    /// The budget counts present readings, including invalid ones, before collection.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error, or more than `limit` readings.
+    pub fn meter_instants(
+        &mut self,
+        keys: &[String],
+        start: i64,
+        end: i64,
+        limit: usize,
+    ) -> Result<Vec<Vec<i64>>> {
+        let keys = distinct_keys(keys);
+        let mut stamps = vec![Vec::new(); keys.len()];
+        meter_readings(
+            &mut self.sequence,
+            &keys,
+            start,
+            end,
+            limit,
+            |i, row, dt, value| {
+                if valid(row, &keys[i], value)? {
+                    stamps[i].push(instant_us(dt)?);
+                }
+                Ok(())
+            },
+        )?;
+        Ok(stamps)
+    }
+
+    fn edge(
+        &mut self,
+        keys: &[String],
+        range: Range<Bound>,
+        last: bool,
+    ) -> Result<BTreeMap<String, DateTime>> {
+        let mut wanted: BTreeSet<_> = keys.iter().map(String::as_str).collect();
         let zone = self
             .sequence
             .settings
@@ -343,15 +420,19 @@ impl Measurement {
             return Ok(out);
         }
         self.sequence
-            .scan(Bound::Start, Bound::End, last, |_, r, _| {
-                for key in &wanted {
-                    if valid(r, key)?
-                        && let Some(dt) = r.date_time()
+            .scan(range.start, range.end, last, |_, r, _| {
+                let Some((dt, data)) = channels(r) else {
+                    return Ok(true);
+                };
+                for (key, value) in data.iter() {
+                    if let Some(key) = key.as_str_like()
+                        && wanted.contains(key)
+                        && valid(r, key, value)?
                     {
-                        out.insert((*key).clone(), dt.in_timezone(&zone)?);
+                        out.insert(key.to_owned(), dt.in_timezone(&zone)?);
+                        wanted.remove(key);
                     }
                 }
-                wanted.retain(|key| !out.contains_key(*key));
                 Ok(!wanted.is_empty())
             })?;
         Ok(out)
@@ -362,14 +443,14 @@ impl Measurement {
     /// # Errors
     /// Store, time or value conversion error.
     pub fn keys_first_datetime(&mut self, keys: &[String]) -> Result<BTreeMap<String, DateTime>> {
-        self.edge(keys, false)
+        self.edge(keys, Bound::Start..Bound::End, false)
     }
     /// Measurement.keys_last_datetime.
     ///
     /// # Errors
     /// Store, time or value conversion error.
     pub fn keys_last_datetime(&mut self, keys: &[String]) -> Result<BTreeMap<String, DateTime>> {
-        self.edge(keys, true)
+        self.edge(keys, Bound::Start..Bound::End, true)
     }
 
     /// Measurement.keys_common_period. Ties follow the caller's key order.
@@ -381,10 +462,36 @@ impl Measurement {
         keys: &[String],
         consumer: &str,
     ) -> Result<Option<MeterPeriod>> {
+        self.common_period(keys, consumer, Bound::Start..Bound::End)
+    }
+
+    /// Shared coverage in a model window (UTC microseconds), including the
+    /// configured context for readings straddling either boundary.
+    ///
+    /// # Errors
+    /// Store, time or value conversion error.
+    pub fn meter_period_in(
+        &mut self,
+        keys: &[String],
+        consumer: &str,
+        range: Range<i64>,
+    ) -> Result<Option<MeterPeriod>> {
+        let context = self.settings.context * 1_000_000;
+        let lo = DbTimestamp::from_instant(range.start.saturating_sub(context));
+        let hi = DbTimestamp::from_instant(range.end.saturating_add(context));
+        self.common_period(keys, consumer, Bound::At(lo)..Bound::At(hi))
+    }
+
+    fn common_period(
+        &mut self,
+        keys: &[String],
+        consumer: &str,
+        range: Range<Bound>,
+    ) -> Result<Option<MeterPeriod>> {
         let Some(initial) = keys.first() else {
             return Ok(None);
         };
-        let firsts = self.keys_first_datetime(keys)?;
+        let firsts = self.edge(keys, range.clone(), false)?;
         let mut silent = false;
         for key in keys {
             let topic = format!("meter-silent:{consumer}:{key}");
@@ -398,7 +505,7 @@ impl Measurement {
         if silent {
             return Ok(None);
         }
-        let lasts = self.keys_last_datetime(keys)?;
+        let lasts = self.edge(keys, range, true)?;
         let (Some(mut first), Some(mut last)) = (firsts.get(initial), lasts.get(initial)) else {
             return Ok(None);
         };
@@ -761,6 +868,22 @@ impl Measurement {
         end: &DateTime,
         interval: &Duration,
     ) -> Result<Vec<(String, Vec<f64>)>> {
+        self.meter_energy_kwh_limited(keys, start, end, interval, usize::MAX)
+    }
+
+    /// Convert in batches, charging only actual readings on the requested
+    /// channels, including invalid readings and interpolation context.
+    ///
+    /// # Errors
+    /// As for [Self::meter_energy_kwh], or more than `limit` input readings.
+    pub fn meter_energy_kwh_limited(
+        &mut self,
+        keys: &[String],
+        start: &DateTime,
+        end: &DateTime,
+        interval: &Duration,
+        limit: usize,
+    ) -> Result<Vec<(String, Vec<f64>)>> {
         let step = duration_us(interval);
         if step <= 0 || step % 1_000_000 != 0 {
             return Err(DataError::value(
@@ -769,8 +892,7 @@ impl Measurement {
         }
         let seconds = step / 1_000_000;
         let size = count(start, end, interval)?;
-        let mut seen = BTreeSet::new();
-        let keys: Vec<_> = keys.iter().filter(|k| seen.insert(*k)).cloned().collect();
+        let keys = distinct_keys(keys);
         if size == 0 {
             return Ok(keys.into_iter().map(|k| (k, Vec::new())).collect());
         }
@@ -786,46 +908,39 @@ impl Measurement {
             ..Default::default()
         })?;
         let mut meters = Vec::new();
-        for key in keys {
-            let history = History::new(self.energy_channel(&key)?.clone());
-            meters.push((
-                key,
-                Meter {
-                    history,
-                    next: start.clone(),
-                    values: Vec::new(),
-                },
-            ));
+        for key in &keys {
+            let history = History::new(self.energy_channel(key)?.clone());
+            meters.push(Meter {
+                history,
+                next: start.clone(),
+                values: Vec::new(),
+            });
         }
         let context = self.settings.context * 1_000_000;
         let right = instant_us(&period_end)?;
-        window(
+        meter_readings(
             &mut self.sequence,
+            &keys,
             instant_us(start)? - context,
             right + context + 1,
-            |row| {
-                let Some(dt) = row.date_time() else {
-                    return Ok(());
-                };
-                for (key, meter) in &mut meters {
-                    if let Some(value) = row.configured_value(key) {
-                        meter.history.push(key, row, dt, value)?;
-                        if meter.history.stamps.len() >= METER_BATCH {
-                            let stamp = instant_us(dt)?;
-                            meter.flush_through(stamp.min(right), step)?;
-                            // Keep checking overlaps throughout the trailing context
-                            // without retaining samples after the requested period.
-                            if stamp > right {
-                                meter.history.trim_before(dt)?;
-                            }
-                        }
+            limit,
+            |i, row, dt, value| {
+                let meter = &mut meters[i];
+                meter.history.push(&keys[i], row, dt, value)?;
+                if meter.history.stamps.len() >= METER_BATCH {
+                    let stamp = instant_us(dt)?;
+                    meter.flush_through(stamp.min(right), step)?;
+                    // Keep checking overlaps throughout the trailing context
+                    // without retaining samples after the requested period.
+                    if stamp > right {
+                        meter.history.trim_before(dt)?;
                     }
                 }
                 Ok(())
             },
         )?;
-        meters
-            .into_iter()
+        keys.into_iter()
+            .zip(meters)
             .map(|(key, mut meter)| {
                 meter.flush_through(right, step)?;
                 Ok((key, meter.values))

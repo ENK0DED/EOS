@@ -23,6 +23,7 @@ use eos_pvlocal::{
 use eos_pydantic::value::Value;
 use eos_time::{duration::Duration, timedelta::Num};
 use std::cell::RefCell;
+use std::ops::Range;
 
 const PATHS: &[&str] = &[
     "general/latitude",
@@ -42,6 +43,9 @@ struct Production<'a> {
     store: RefCell<&'a mut Measurement>,
     keys: Vec<String>,
 }
+
+// Per resolution or energy scan, across the configured production channels.
+const MAX_READINGS: usize = 2_000_000;
 
 impl<'a> Production<'a> {
     fn new(store: &'a mut Measurement, config: &ConfigEos) -> Result<Self> {
@@ -64,44 +68,43 @@ impl<'a> Production<'a> {
             keys,
         })
     }
+
+    fn coverage(&self, range: Option<Range<i64>>) -> Result<Period> {
+        let mut store = self.store.borrow_mut();
+        let consumer = "PVForecastAkkudoktorLocal";
+        let period = match range {
+            Some(range) => store.meter_period_in(&self.keys, consumer, range)?,
+            None => store.keys_common_period(&self.keys, consumer)?,
+        };
+        period
+            .map(|p| Ok((instant_us(&p.first)?, instant_us(&p.last)?)))
+            .transpose()
+    }
 }
 
 impl MeterSource for Production<'_> {
     fn period(&self) -> Result<Period> {
-        if self.keys.is_empty() {
-            return Ok(None);
-        }
-        let mut store = self.store.borrow_mut();
-        if store
-            .sequence
-            .db_count_records()?
-            .saturating_mul(self.keys.len())
-            > 2_000_000
-        {
-            return Err(DataError::not_supported("PV meter history too large"));
-        }
-        store
-            .keys_common_period(&self.keys, "PVForecastAkkudoktorLocal")?
-            .map(|p| Ok((instant_us(&p.first)?, instant_us(&p.last)?)))
-            .transpose()
+        self.coverage(None)
+    }
+
+    fn period_in(&self, range: Range<i64>) -> Result<Period> {
+        self.coverage(Some(range))
     }
 
     fn stamps(&self, start: i64, end: i64) -> Result<Vec<Vec<i64>>> {
         self.store
             .borrow_mut()
-            .keys_valid_datetimes(&self.keys, &datetime_utc(start)?, &datetime_utc(end)?)?
-            .into_values()
-            .map(|dates| dates.iter().map(instant_us).collect())
-            .collect()
+            .meter_instants(&self.keys, start, end, MAX_READINGS)
     }
 
     fn energy(&self, grid: Window) -> Result<Vec<f64>> {
         let interval = Duration::from_seconds(Num::Int(grid.step / 1_000_000))?;
-        let rows = self.store.borrow_mut().meter_energy_kwh(
+        let rows = self.store.borrow_mut().meter_energy_kwh_limited(
             &self.keys,
             &datetime_utc(grid.start)?,
             &datetime_utc(grid.end)?,
             &interval,
+            MAX_READINGS,
         )?;
         let mut total = Vec::new();
         for (_, slots) in rows {

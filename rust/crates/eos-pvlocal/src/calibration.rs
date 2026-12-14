@@ -130,6 +130,11 @@ pub type Period = Option<(i64, i64)>;
 pub trait MeterSource {
     /// Common period, or None if any configured meter lacks coverage.
     fn period(&self) -> Result<Period>;
+    /// An on-demand store can restrict period discovery to the possible
+    /// resolution windows (UTC microseconds), plus its own boundary context.
+    fn period_in(&self, _range: std::ops::Range<i64>) -> Result<Period> {
+        self.period()
+    }
     /// Sorted valid timestamps per meter in a half-open range (UTC microseconds).
     fn stamps(&self, start: i64, end: i64) -> Result<Vec<Vec<i64>>>;
     /// Quality-aware sum per slot in kWh, with NaN for incomplete slots.
@@ -140,7 +145,7 @@ pub trait MeterSource {
 
 // Measurement.keys_last_datetime returns a zoned timestamp. Subtract calendar
 // days there before snapping back to UTC slots, including on 23/25-hour days.
-fn lookback_start(last: i64, days: i64, zone: &str) -> Result<i64> {
+pub(crate) fn lookback_start(last: i64, days: i64, zone: &str) -> Result<i64> {
     let start = datetime_in(last, zone)?.subtract(&Units {
         days: Num::Int(days),
         ..Default::default()
@@ -204,9 +209,14 @@ fn interval(series: &[Vec<i64>], native: i64) -> i64 {
             return 60;
         }
         let mut deltas: Vec<_> = stamps.windows(2).map(|p| p[1].abs_diff(p[0])).collect();
-        deltas.sort_unstable();
         let n = deltas.len();
-        if deltas[n / 2].saturating_add(deltas[(n - 1) / 2]) > (native * 3 * MINUTE) as u64 {
+        let (left, &mut upper, _) = deltas.select_nth_unstable(n / 2);
+        let lower = if n % 2 == 0 {
+            left.iter().copied().max().unwrap_or(upper)
+        } else {
+            upper
+        };
+        if upper.saturating_add(lower) > (native * 3 * MINUTE) as u64 {
             return 60;
         }
     }
