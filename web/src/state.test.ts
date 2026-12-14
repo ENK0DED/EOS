@@ -77,6 +77,18 @@ it("retries a mixed first snapshot once and keeps status polling separate", asyn
   expect(api.config).toHaveBeenCalledTimes(3);
   home.dispose();
 });
+it("refreshes the details when a restarted server repeats its revision", async () => {
+  const { home } = setup();
+  const status = vi.spyOn(api, "runtime").mockReturnValue(runtime(1));
+  await home.refresh();
+  status.mockReturnValue(
+    runtime(1).pipe(Effect.map((row) => ({ ...row, started_at: "2026-03-27T00:00:00Z" }))),
+  );
+  await home.refresh(false);
+  expect(api.config).toHaveBeenCalledTimes(2);
+  home.dispose();
+});
+
 it("locks writes across pages while planning", async () => {
   const { home, plan } = setup();
   const wait = Promise.withResolvers<void>();

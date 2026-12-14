@@ -19,7 +19,8 @@ import {
 } from "@/api";
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
-import { deriveHome, predictionKeys, requests } from "@/domain";
+import { deriveHome, predictionKeys } from "@/domain";
+import { loadSnapshot } from "./snapshot";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
 
@@ -176,151 +177,50 @@ export function createHome(t: (key: string) => string) {
 
   // A refresh publishes one snapshot. A write invalidates any older read in flight.
   let applied: Runtime | null = null;
-  async function refresh(force = true, retryPublication = true): Promise<void> {
+  async function refresh(force = true): Promise<void> {
     if (lifetime.signal.aborted || busy.value || (!force && request)) return;
     request?.abort();
     const active = new AbortController();
     request = active;
     now.value = Date.now();
-    let partial = false;
-    const optional = <A>(effect: Effect.Effect<A, ApiError>, missing = false) =>
-      effect.pipe(
-        Effect.catch((e) => {
-          if (!missing || e.status !== 404) partial = true;
-          return Effect.succeed(null);
-        }),
-      );
-    const nullable = <A>(effect: Effect.Effect<A, ApiError>) =>
-      effect.pipe(Effect.catch((e) => (e.status === 404 ? Effect.succeed(null) : Effect.fail(e))));
-    const many = <A>(
-      keys: readonly string[],
-      make: (id: string) => Effect.Effect<A, ApiError>,
-      prior?: Readonly<Record<string, A>>,
-    ) =>
-      Effect.forEach(
-        keys,
-        (id) =>
-          nullable(make(id)).pipe(
-            Effect.catch(() => {
-              partial = true;
-              return Effect.succeed(prior?.[id] ?? null);
-            }),
-            Effect.map((value) => [id, value] as const),
-          ),
-        { concurrency: 3 },
-      ).pipe(
-        Effect.map(
-          (pairs) =>
-            Object.fromEntries(pairs.filter((pair) => pair[1] !== null)) as Record<string, A>,
-        ),
-      );
-    const fetch = Effect.gen(function* () {
-      const runtimeRead = () => api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
-      const before = yield* runtimeRead();
-      const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
-      const full =
-        force ||
-        before?.revision !== applied?.revision ||
-        before?.started_at !== applied?.started_at ||
-        !config.value ||
-        offline.value ||
-        !!loadError.value ||
-        now.value - lastFull >= 300000 ||
-        h["energy-management"]?.last_run_datetime !==
-          health.value?.["energy-management"]?.last_run_datetime ||
-        p?.id !== plan.value?.id ||
-        p?.generated_at !== plan.value?.generated_at;
-      if (!full) return { h, p, before, after: before, details: null };
-      const [cfg, sol, heat, detail, mk, pk, actions] = yield* Effect.all(
-        [
-          api.config(),
-          optional(api.solution(), true),
-          optional(api.thermal(), true),
-          p
-            ? optional(
-                api
-                  .ohmrakel42()
-                  .pipe(
-                    Effect.catch((e) => (e.status === 409 ? Effect.succeed(null) : Effect.fail(e))),
-                  ),
-                true,
-              )
-            : Effect.succeed(null),
-          optional(api.measurementKeys()),
-          optional(api.predictionKeys()),
-          optional(api.capabilities()),
-        ],
-        { concurrency: 3 },
-      );
-      const unchanged = JSON.stringify(cfg) === JSON.stringify(config.value);
-      const selected = requests(cfg, mk ?? [], pk ?? []);
-      const history = cfg.prediction?.historic_hours ?? 24;
-      const since = new Date(now.value - (Math.max(1, history) + 1) * 3600000).toISOString();
-      const [status, meters, forecasts] = yield* Effect.all(
-        [
-          many(selected.statuses, (id) => api.status(id)),
-          mk === null && unchanged
-            ? Effect.succeed(measurements.value)
-            : many(
-                selected.measurements,
-                (id) => api.measurement(id, since),
-                unchanged ? measurements.value : undefined,
-              ),
-          pk === null && unchanged
-            ? Effect.succeed(predictions.value)
-            : many(
-                selected.predictions,
-                (id) => api.prediction(id),
-                unchanged ? predictions.value : undefined,
-              ),
-        ],
-        { concurrency: 2 },
-      );
-      const after = before ? yield* runtimeRead() : null;
-      return {
-        h,
-        p,
-        before,
-        after,
-        details: { cfg, sol, heat, detail, status, meters, forecasts, actions },
-      };
-    });
     try {
-      const result = await Effect.runPromise(Effect.result(fetch), { signal: active.signal });
+      const result = await loadSnapshot(
+        api,
+        {
+          config: config.value,
+          health: health.value,
+          plan: plan.value,
+          runtime: applied,
+          predictions: predictions.value,
+          measurements: measurements.value,
+          now: now.value,
+          lastFull,
+          offline: offline.value,
+          loadError: loadError.value,
+        },
+        force,
+        active.signal,
+      );
       if (active.signal.aborted) return;
+      if (!result) {
+        incomplete.value = true;
+        lastFull = 0;
+        return;
+      }
       if (Result.isFailure(result)) {
         offline.value = isUnreachable(result.failure);
         loadError.value = describe(result.failure);
         return;
       }
-      const { h, p, details, before, after } = result.success;
-      if (
-        before &&
-        (before.revision !== after?.revision || before.started_at !== after.started_at)
-      ) {
-        // A first read can initialize the EMS slot. Retry once immediately instead of
-        // leaving a new tab empty until the next polling interval.
-        if (after && retryPublication) return refresh(true, false);
-        incomplete.value = true;
-        lastFull = 0;
-        return;
-      }
+      const { h, p, details, after, sameConfig, partial, consistent } = result.success;
       operations.runtime.value = after;
       applied = after;
       if (details) {
         const { cfg, sol, heat, detail, status, meters, forecasts, actions } = details;
-        const sameConfig = JSON.stringify(config.value) === JSON.stringify(cfg);
         if (force || !sameConfig) config.value = cfg;
-        // Each object has its own generation timestamp. The report links the run by ID.
-        const consistent =
-          !detail ||
-          ((!detail.energy_management_plan_id || detail.energy_management_plan_id === p?.id) &&
-            (!sol ||
-              !detail.optimization_solution_id ||
-              detail.optimization_solution_id === sol.id));
-        solution.value = consistent ? sol : null;
-        thermal.value = consistent ? heat : null;
-        report.value = consistent ? detail : null;
+        solution.value = sol;
+        thermal.value = heat;
+        report.value = detail;
         capabilities.value = actions;
         statuses.value = status;
         measurements.value = meters;

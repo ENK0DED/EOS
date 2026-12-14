@@ -1,0 +1,169 @@
+/** Assemble one dashboard view without publishing intermediate requests. */
+import { Effect, Result } from "effect";
+import type { ApiError, Config, EosApiShape, Health, Plan, Series } from "@/api";
+import type { Runtime } from "@/api/runtime";
+import { requests } from "@/domain";
+
+interface Previous {
+  config: Config | null;
+  plan: Plan | null;
+  health: Health | null;
+  predictions: Record<string, Series>;
+  measurements: Record<string, Series>;
+  runtime: Runtime | null;
+  offline: boolean;
+  loadError: string | null;
+  lastFull: number;
+  now: number;
+}
+
+/** Discard a crossed publication. Retry once with a fresh configuration. */
+export async function loadSnapshot(
+  api: EosApiShape,
+  previous: Previous,
+  force: boolean,
+  signal: AbortSignal,
+) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let partial = false;
+    const optional = <A>(effect: Effect.Effect<A, ApiError>, missing = false) =>
+      effect.pipe(
+        Effect.catch((e) => {
+          if (!missing || e.status !== 404) partial = true;
+          return Effect.succeed(null);
+        }),
+      );
+    const nullable = <A>(effect: Effect.Effect<A, ApiError>) =>
+      effect.pipe(Effect.catch((e) => (e.status === 404 ? Effect.succeed(null) : Effect.fail(e))));
+    const many = <A>(
+      keys: readonly string[],
+      make: (id: string) => Effect.Effect<A, ApiError>,
+      prior?: Readonly<Record<string, A>>,
+    ) =>
+      Effect.forEach(
+        keys,
+        (id) =>
+          nullable(make(id)).pipe(
+            Effect.catch(() => {
+              partial = true;
+              return Effect.succeed(prior?.[id] ?? null);
+            }),
+            Effect.map((value) => [id, value] as const),
+          ),
+        { concurrency: 3 },
+      ).pipe(
+        Effect.map(
+          (pairs) =>
+            Object.fromEntries(pairs.filter((pair) => pair[1] !== null)) as Record<string, A>,
+        ),
+      );
+    const fetch = Effect.gen(function* () {
+      const runtimeRead = () => api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
+      const before = yield* runtimeRead();
+      const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
+      const full =
+        force ||
+        before?.revision !== previous.runtime?.revision ||
+        before?.started_at !== previous.runtime?.started_at ||
+        !previous.config ||
+        previous.offline ||
+        !!previous.loadError ||
+        previous.now - previous.lastFull >= 300000 ||
+        h["energy-management"]?.last_run_datetime !==
+          previous.health?.["energy-management"]?.last_run_datetime ||
+        p?.id !== previous.plan?.id ||
+        p?.generated_at !== previous.plan?.generated_at;
+      if (!full)
+        return {
+          h,
+          p,
+          before,
+          after: before,
+          partial: false,
+          sameConfig: true,
+          consistent: true,
+          details: null,
+        };
+      const [cfg, sol, heat, detail, mk, pk, actions] = yield* Effect.all(
+        [
+          api.config(),
+          optional(api.solution(), true),
+          optional(api.thermal(), true),
+          p
+            ? optional(
+                api
+                  .ohmrakel42()
+                  .pipe(
+                    Effect.catch((e) => (e.status === 409 ? Effect.succeed(null) : Effect.fail(e))),
+                  ),
+                true,
+              )
+            : Effect.succeed(null),
+          optional(api.measurementKeys()),
+          optional(api.predictionKeys()),
+          optional(api.capabilities()),
+        ],
+        { concurrency: 3 },
+      );
+      const unchanged =
+        before?.started_at === previous.runtime?.started_at &&
+        JSON.stringify(cfg) === JSON.stringify(previous.config);
+      const selected = requests(cfg, mk ?? [], pk ?? []);
+      const history = cfg.prediction?.historic_hours ?? 24;
+      const since = new Date(previous.now - (Math.max(1, history) + 1) * 3600000).toISOString();
+      const [status, meters, forecasts] = yield* Effect.all(
+        [
+          many(selected.statuses, (id) => api.status(id)),
+          mk === null && unchanged
+            ? Effect.succeed(previous.measurements)
+            : many(
+                selected.measurements,
+                (id) => api.measurement(id, since),
+                unchanged ? previous.measurements : undefined,
+              ),
+          pk === null && unchanged
+            ? Effect.succeed(previous.predictions)
+            : many(
+                selected.predictions,
+                (id) => api.prediction(id),
+                unchanged ? previous.predictions : undefined,
+              ),
+        ],
+        { concurrency: 2 },
+      );
+      const after = before ? yield* runtimeRead() : null;
+      // Each object has its own generation timestamp. The report links the run by ID.
+      const consistent =
+        !detail ||
+        ((!detail.energy_management_plan_id || detail.energy_management_plan_id === p?.id) &&
+          (!sol || !detail.optimization_solution_id || detail.optimization_solution_id === sol.id));
+      return {
+        consistent,
+        partial,
+        sameConfig: unchanged,
+        h,
+        p,
+        before,
+        after,
+        details: {
+          cfg,
+          sol: consistent ? sol : null,
+          heat: consistent ? heat : null,
+          detail: consistent ? detail : null,
+          status,
+          meters,
+          forecasts,
+          actions,
+        },
+      };
+    });
+    const result = await Effect.runPromise(Effect.result(fetch), { signal });
+    if (Result.isFailure(result) || signal.aborted) return result;
+    const { before, after } = result.success;
+    if (!before || (before.revision === after?.revision && before.started_at === after.started_at))
+      return result;
+    if (!after) return null;
+    force = true;
+  }
+  return null;
+}
