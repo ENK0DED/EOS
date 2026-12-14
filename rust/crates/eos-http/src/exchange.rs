@@ -23,11 +23,16 @@ pub fn deletion<T>(
             &[("preference-applied", "return=minimal")],
         )));
     }
-    let remaining = project(500_000)?.ok_or_else(|| {
+    const MAX_VALUES: usize = 500_000;
+    let limit = request
+        .range_response_limit
+        .unwrap_or(MAX_VALUES)
+        .min(MAX_VALUES);
+    let remaining = project(limit)?.ok_or_else(|| {
         EosProblem::new(
             413,
             title,
-            "More than 500000 values would remain. Retry with Prefer: return=minimal.",
+            &format!("More than {limit} values would remain. Retry with Prefer: return=minimal."),
         )
     })?;
     encode(remaining)

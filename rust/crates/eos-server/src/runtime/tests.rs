@@ -762,6 +762,14 @@ async fn numeric_transfer_checks_destination_before_importing() {
     let settings = r#"{"measurement":{"channels":{"probe":{"quantity":"temperature","unit":"degC"}}},"weather":{"provider":"WeatherImport"}}"#;
     let put = app.handle(request("PUT", CONFIG, settings)).await;
     assert_eq!(put.status, 200, "{}", json(&put));
+    let runtime = json(&read(&app, "/v1/runtime").await);
+    assert!(
+        runtime["provider_capabilities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|entry| entry["id"] == "WeatherImport" && entry["enabled"] == true)
+    );
     for (dst, src, key) in [
         ("/v1/measurement/dataframe", "measurement", "probe"),
         (
@@ -770,7 +778,11 @@ async fn numeric_transfer_checks_destination_before_importing() {
             "weather_temp_air",
         ),
     ] {
-        let body = serde_json::json!({"tz":"UTC","dtypes":{(key):"float64"},"data":{"2026-03-26T11:00:00.000Z":{(key):7.5}}});
+        let body = serde_json::json!({"tz":"UTC","dtypes":{(key):"float64"},"data":{
+            "2026-03-26T10:00:00.000Z":{(key):1.0},
+            "2026-03-26T11:00:00.000Z":{(key):7.5},
+            "2026-03-26T12:00:00.000Z":{(key):2.0}
+        }});
         for (name, status) in [("bad_column", 422), (key, 200)] {
             let mut input = request("PUT", dst, &body.to_string());
             input
@@ -785,7 +797,7 @@ async fn numeric_transfer_checks_destination_before_importing() {
             );
         }
         let url = format!(
-            "/v1/{src}/series?key={key}&processing=raw&start_datetime=2026-03-26T10:00:00Z&end_datetime=2026-03-26T12:00:00Z"
+            "/v1/{src}/series?key={key}&processing=raw&start_datetime=2026-03-26T10:00:00Z&end_datetime=2026-03-26T13:00:00Z"
         );
         let value = json(&read(&app, &url).await);
         assert!(
@@ -797,16 +809,27 @@ async fn numeric_transfer_checks_destination_before_importing() {
         let mut deletion = request(
             "DELETE",
             &format!(
-                "/v1/{src}/range?key={key}&start_datetime=2026-03-26T10:00:00Z&end_datetime=2026-03-26T12:00:00Z"
+                "/v1/{src}/range?key={key}&start_datetime=2026-03-26T11:00:00Z&end_datetime=2026-03-26T12:00:00Z"
             ),
             "",
         );
+        // The same handlers and sequences with a small projection budget.
+        deletion.range_response_limit = Some(1);
+        let refused = app.handle(deletion.clone()).await;
+        assert_eq!(refused.status, 413, "{src}: {}", json(&refused));
+        assert_eq!(json(&read(&app, &url).await), value, "{src}");
         deletion
             .headers
             .push((b"prefer".to_vec(), b"return=minimal".to_vec()));
         let receipt = app.handle(deletion).await;
         assert_eq!(json(&receipt), serde_json::json!({"deleted":true}), "{src}");
-        assert_eq!(json(&read(&app, &url).await)["data"], serde_json::json!({}));
+        let remaining = json(&read(&app, &url).await);
+        let data = remaining["data"].as_object().unwrap();
+        assert_eq!(data.len(), 2, "{src}: {remaining}");
+        assert!(
+            data.values().any(|v| v == 1.0) && data.values().any(|v| v == 2.0),
+            "{src}: {remaining}"
+        );
     }
 }
 

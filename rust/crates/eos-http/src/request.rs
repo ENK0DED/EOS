@@ -35,6 +35,9 @@ pub struct Request {
     /// The validated arguments of the handler: [`crate::params::Signature::solve`] of the
     /// route's signature, solved before the handler runs.
     pub arguments: Arguments,
+    /// Optional tighter server-side budget for a projected range response.
+    /// Never populated from the client or allowed to raise a route limit.
+    pub range_response_limit: Option<usize>,
 }
 
 /// `host` of a valid `Host` header, as `starlette._utils.ParsedHost`.
@@ -197,6 +200,7 @@ impl Request {
             path_params: Vec::new(),
             body: Vec::new(),
             arguments: Arguments::default(),
+            range_response_limit: None,
         };
         request.apply_proxy_headers();
         request
