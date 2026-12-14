@@ -20,7 +20,7 @@ import {
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
-import { loadSnapshot, type ReadingFreshness } from "./snapshot";
+import { createReadingFreshness, loadSnapshot } from "./snapshot";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
 
@@ -116,11 +116,7 @@ export function createHome(t: (key: string) => string) {
     () => !!plan.value?.valid_until && Date.parse(plan.value.valid_until) <= now.value,
   );
   let request: AbortController | undefined;
-  const freshness = shallowRef<ReadingFreshness>({
-    measurements: {},
-    predictions: {},
-    failures: [],
-  });
+  const freshness = shallowRef(createReadingFreshness());
   let lastFull = 0;
   const lifetime = new AbortController();
   const describe = (e: ApiError) =>
@@ -137,7 +133,7 @@ export function createHome(t: (key: string) => string) {
       measurements.value = {};
       predictions.value = {};
       statuses.value = {};
-      freshness.value = { measurements: {}, predictions: {}, failures: [] };
+      freshness.value = createReadingFreshness();
       lastCharts.value = null;
       incomplete.value = true;
     }

@@ -208,12 +208,18 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   );
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   const changed = Schema.decodeUnknownSync(Config)({ ...cfg, general: { latitude: 42 } });
+  const previous = home.freshness.value;
   home.applyConfig(changed, true);
+  expect(home.freshness.value).toEqual({ measurements: {}, predictions: {}, failures: [] });
+  expect(home.freshness.value.measurements).not.toBe(previous.measurements);
+  expect(home.freshness.value.predictions).not.toBe(previous.predictions);
+  expect(home.freshness.value.failures).not.toBe(previous.failures);
   series.mockImplementation((key) => rejected(key === "weather_temp_air" ? 503 : 404));
   vi.mocked(api.config).mockReturnValue(Effect.succeed(changed));
   await home.refresh();
   expect(home.lastCharts.value).toBeNull();
   expect(home.freshness.value.predictions.weather_temp_air).toBe("unavailable");
+  expect(previous.predictions.weather_temp_air).toBe("retained");
   expect(home.freshness.value.predictions.elecfee_consumption_amt_wh).toBe("missing");
   expect(home.missingProviders.value).toEqual(["WeatherImport", "ElecFeeFixed"]);
   home.dispose();

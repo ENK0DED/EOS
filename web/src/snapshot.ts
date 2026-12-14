@@ -16,10 +16,15 @@ type Source =
   | "status"
   | "measurements"
   | "predictions";
-export interface ReadingFreshness {
+interface ReadingFreshness {
   failures: { source: Source; key?: string; kind: ApiError["_tag"]; status: number }[];
   measurements: Record<string, ReadingState>;
   predictions: Record<string, ReadingState>;
+}
+
+/** Each refresh attempt and configuration starts with independent reading state. */
+export function createReadingFreshness(): ReadingFreshness {
+  return { measurements: {}, predictions: {}, failures: [] };
 }
 
 interface Previous {
@@ -43,7 +48,7 @@ export async function loadSnapshot(
   signal: AbortSignal,
 ) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const freshness: ReadingFreshness = { measurements: {}, predictions: {}, failures: [] };
+    const freshness = createReadingFreshness();
     // Record the failed input without keeping response bodies or request URLs.
     const failed = (source: Source, error: ApiError, key?: string) => {
       freshness.failures.push({
