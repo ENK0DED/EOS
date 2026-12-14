@@ -182,12 +182,7 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     owner.monitor.scheduler(&scheduler);
     let result = async {
         let (listeners, bound_port) = bind_host(&host, port).await?;
-        let loopback = listeners
-            .iter()
-            .filter_map(|s| s.local_addr().ok())
-            .any(|a| {
-                a.is_ipv4() && (a.ip().is_unspecified() || a.ip() == std::net::Ipv4Addr::LOCALHOST)
-            });
+        let loopback = listeners.iter().any(accepts_probe);
         owner
             .monitor
             .set("probe_bound", serde_json::json!(loopback));
@@ -217,6 +212,34 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     }
     result?;
     Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
+}
+
+// The packaged probe always uses 127.0.0.1. A wildcard IPv6 listener
+// receives it only when the operating system enabled dual-stack service.
+fn accepts_probe(listener: &TcpListener) -> bool {
+    use std::net::{IpAddr, Ipv4Addr};
+    match listener.local_addr().map(|addr| addr.ip()) {
+        Ok(IpAddr::V4(ip)) => ip.is_unspecified() || ip == Ipv4Addr::LOCALHOST,
+        Ok(IpAddr::V6(ip)) => {
+            (ip.is_unspecified() || ip.to_ipv4_mapped() == Some(Ipv4Addr::LOCALHOST))
+                && matches!(socket2::SockRef::from(listener).only_v6(), Ok(false))
+        }
+        Err(_) => false,
+    }
+}
+
+#[tokio::test]
+async fn probe_readiness_matches_dual_stack_listeners() {
+    for only_v6 in [true, false] {
+        let Ok(socket) = tokio::net::TcpSocket::new_v6() else {
+            return;
+        };
+        socket2::SockRef::from(&socket)
+            .set_only_v6(only_v6)
+            .unwrap();
+        socket.bind("[::]:0".parse().unwrap()).unwrap();
+        assert_eq!(accepts_probe(&socket.listen(1).unwrap()), !only_v6);
+    }
 }
 
 async fn bind_host(host: &str, mut port: u16) -> io::Result<(Vec<TcpListener>, u16)> {

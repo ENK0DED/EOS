@@ -99,6 +99,7 @@ webpki-roots = "=1.0.11"
 rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
 # The server of eos-http: its event loop, sockets, timers and signals (rust/PORTING.md,
 # "The HTTP layer").
+socket2 = "=0.6.7"
 tokio = { version = "=1.48.0", default-features = false, features = ["rt", "net", "io-util", "time", "sync", "signal", "macros"] }
 
 # Warnings are errors: a crate inherits these with `[lints] workspace = true`.

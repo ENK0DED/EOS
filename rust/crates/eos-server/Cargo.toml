@@ -38,6 +38,7 @@ eos-time.workspace = true
 eos-config.workspace = true
 eos-commonsettings.workspace = true
 eos-http.workspace = true
+socket2.workspace = true
 tokio.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true

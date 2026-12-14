@@ -1077,6 +1077,7 @@ dependencies = [
  "num-bigint",
  "serde",
  "serde_json",
+ "socket2",
  "tokio",
 ]
 
