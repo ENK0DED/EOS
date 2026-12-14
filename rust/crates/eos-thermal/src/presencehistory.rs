@@ -1211,8 +1211,9 @@ pub trait HistorySource {
         1
     }
 
-    /// Visit each key in timestamp order. Deliver area-specific errors via
-    /// the visitor so preceding areas still publish in configuration order.
+    /// Visit each key in timestamp order. In a multi-area batch deliver
+    /// area-specific errors via the visitor so preceding areas still publish
+    /// in configuration order. A single-key source can return its error directly.
     ///
     /// # Errors
     /// A failed store read aborts this scan.
