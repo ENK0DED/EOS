@@ -500,10 +500,8 @@ impl EnergyManagement {
                 )?
             }
         };
-        let start = self.set_start_datetime(
-            observation.clone(),
-            integer(section(config, "optimization")?, "interval_sec")?,
-        )?;
+        let interval = integer(section(config, "optimization")?, "interval_sec")?;
+        let mut start = self.set_start_datetime(observation.clone(), interval)?;
         CacheEnergyManagementStore::clear(&self.cache);
         self.adapter(
             &mut access,
@@ -514,6 +512,10 @@ impl EnergyManagement {
             options.force_enable,
         );
         let config = access.config();
+        let acquired_interval = integer(section(config, "optimization")?, "interval_sec")?;
+        if acquired_interval != interval {
+            start = self.set_start_datetime(observation.clone(), acquired_interval)?;
+        }
         // Acquisition can change the grid and devices. Check the settings the
         // planner will consume before even the best-effort provider refresh.
         let settings = if mode == Mode::Optimization {

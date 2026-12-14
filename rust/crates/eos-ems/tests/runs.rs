@@ -303,6 +303,7 @@ struct Hooks {
     reject: bool,
     fail_notify: bool,
     prediction_hours: Option<i64>,
+    acquired_interval: Option<i64>,
 }
 impl Services for Hooks {
     fn adapter_mut(
@@ -319,6 +320,11 @@ impl Services for Hooks {
         assert!(start.timestamp()? < observation.timestamp()?);
         self.events.push(stage.as_str());
         if stage == Stage::DataAcquisition {
+            if let Some(interval) = self.acquired_interval {
+                config
+                    .assign("optimization", "interval_sec", Py::from(interval))
+                    .unwrap();
+            }
             if let Some(hours) = self.prediction_hours {
                 config
                     .assign("prediction", "hours", Py::from(hours))
@@ -374,6 +380,32 @@ impl Services for Hooks {
             Ok(())
         }
     }
+}
+
+#[test]
+fn acquisition_realigns_the_start_for_the_updated_grid() {
+    let now = date("2026-09-16T08:40:00+02:00");
+    with_clock(&now, || {
+        let world = World::new("retime");
+        let (mut ems, mut config, mut measurement) =
+            setup(&world, r#"{"optimization":{"interval_sec":3600}}"#);
+        let mut opts = options("{}");
+        opts.mode = Some(Mode::Prediction);
+        opts.start_datetime = Some(now.clone());
+        opts.force_enable = true;
+        opts.force_update = true;
+        let mut hooks = Hooks {
+            acquired_interval: Some(900),
+            ..Default::default()
+        };
+        ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+            .unwrap();
+        assert_eq!(
+            ems.start_datetime().unwrap().timestamp().unwrap(),
+            date("2026-09-16T08:30:00+02:00").timestamp().unwrap()
+        );
+        assert_eq!(hooks.events, ["DATA_AQUISITION", "update"]);
+    });
 }
 
 #[test]
