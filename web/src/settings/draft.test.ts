@@ -1,3 +1,7 @@
+import { Effect, Schema } from "effect";
+import { Config } from "@/api";
+import { NetworkError } from "@/api/errors";
+import { acceptServer, applyEdits } from "./editor";
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
@@ -114,4 +118,33 @@ describe("rebase", () => {
       getAt(configured, ["devices", "batteries", "bat1", "measurement_keys"]),
     );
   });
+});
+
+it("retries only unconfirmed paths after a partial settings apply", async () => {
+  const server = Schema.decodeUnknownSync(Config)(fresh);
+  const changes = ["latitude", "longitude"].map((key) => ({ path: ["general", key], value: 11 }));
+  changes.push({ path: ["prediction", "price_lookback_days"], value: 45 });
+  const calls: string[] = [];
+  const send = (path: string) => {
+    calls.push(path);
+    if (calls.length === 2)
+      return Effect.fail(
+        new NetworkError({ method: "PUT", url: path, status: 0, message: "lost reply" }),
+      );
+    return Effect.succeed(server);
+  };
+  const partial = await Effect.runPromise(applyEdits(changes, [[]], send)!);
+  expect(partial.failed?.path).toBe("general/longitude");
+  expect(partial.remaining).toHaveLength(2);
+  const { base, draft } = acceptServer(server, partial.remaining);
+  expect(base.prediction.price_lookback_days).toBe(35);
+  expect(draft.prediction?.price_lookback_days).toBe(45);
+  const retry = await Effect.runPromise(applyEdits(partial.remaining, [[]], send)!);
+  expect(retry.remaining).toEqual([]);
+  expect(calls).toEqual([
+    "general/latitude",
+    "general/longitude",
+    "general/longitude",
+    "prediction/price_lookback_days",
+  ]);
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Effect, Result } from "effect";
+import { acceptServer, applyEdits } from "./editor";
 import { computed, provide, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
@@ -30,7 +30,7 @@ import ConfirmDialog from "./ConfirmDialog.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import SetupWizard from "./SetupWizard.vue";
-import { changes, getAt, pathText, rebase, setAt, touches, type Change } from "./draft";
+import { changes, getAt, pathText, setAt, type Change } from "./draft";
 import { nodeAt, problemsOf, providerSettings, rootNode, titleOf, type Path } from "./schema";
 import {
   changesIn,
@@ -62,19 +62,9 @@ const open = computed<Change[]>(() =>
 );
 
 function loadDraft(next: Config, pending: readonly Change[]) {
-  // The server omits default prediction settings, including after a reset. Compare
-  // edits with their effective values while keeping the wire response intact.
-  base.value = {
-    ...next,
-    prediction: {
-      price_lookback_days: 35,
-      keep_price_history: false,
-      weather_fallback_providers: [],
-      weather_max_age_hours: 0,
-      ...next.prediction,
-    },
-  };
-  draft.value = rebase(base.value, pending) as Config;
+  const accepted = acceptServer(next, pending);
+  base.value = accepted.base;
+  draft.value = accepted.draft;
 }
 
 watch(
@@ -130,32 +120,12 @@ function stageWeatherPreset() {
 
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
-  const list = open.value.filter((change) => paths.some((path) => touches(change, path)));
-  if (list.length === 0) return true;
-  if (list.some((change) => problemsOf(nodeAt(change.path), change.value, change.path).length > 0))
-    return false;
-  const program = Effect.gen(function* () {
-    let last: Config | null = null;
-    for (const change of list) {
-      const result = yield* Effect.result(api.setConfig(pathText(change.path), change.value));
-      if (Result.isFailure(result)) {
-        return { last, failed: { path: pathText(change.path), message: result.failure.message } };
-      }
-      last = result.success;
-    }
-    return { last, failed: null };
-  });
+  const program = applyEdits(open.value, paths, api.setConfig);
+  if (!program) return false;
   const outcome = await execute(program, "settings");
   if (!outcome) return false;
   if (outcome.last) {
-    // Retain edits outside this step or after the first rejection. Applied
-    // credentials must be replaced with the server's masked response.
-    const count = outcome.failed
-      ? list.findIndex((c) => pathText(c.path) === outcome.failed?.path)
-      : list.length;
-    const accepted = new Set(list.slice(0, count));
-    const pending = open.value.filter((change) => !accepted.has(change));
-    loadDraft(outcome.last, pending);
+    loadDraft(outcome.last, outcome.remaining);
     applyConfig(outcome.last, true);
   }
   errors.value = outcome.failed ? { [outcome.failed.path]: outcome.failed.message } : {};

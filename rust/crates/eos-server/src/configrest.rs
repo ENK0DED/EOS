@@ -218,7 +218,13 @@ fn arguments(row: &RouteRow, request: &Request, config: &ConfigEos) -> Result<Ar
 /// Returns request validation errors, EOS problem details or an internal error
 /// for an unexpected filesystem or configuration failure.
 pub fn handle(row: &RouteRow, request: Request, config: &mut ConfigEos) -> HandlerResult {
-    handle_with_logger(row, request, config, None)
+    handle_with_logger(row, request, config, None, &mut false)
+}
+
+enum Change {
+    Read,
+    Edited,
+    Saved,
 }
 
 pub(crate) fn handle_with_logger(
@@ -226,6 +232,7 @@ pub(crate) fn handle_with_logger(
     request: Request,
     config: &mut ConfigEos,
     logger: Option<&eos_logging::Logger>,
+    pending: &mut bool,
 ) -> HandlerResult {
     let args = arguments(row, &request, config)?;
     let argument = |name| {
@@ -237,32 +244,49 @@ pub(crate) fn handle_with_logger(
             .as_str_like()
             .ok_or_else(|| Raised::other("TypeError", name))
     };
-    match row.2 {
+    let generation = config.settings_generation();
+    let change = match row.2 {
         "fastapi_config_backup_get" => {
             return Ok(Reply::Content(Value::Dict(
                 config.verified_backups().map_err(unexpected)?,
             )));
         }
-        "fastapi_config_reset_post" => config.reset_settings().map_err(unexpected)?,
-        "fastapi_config_revert_put" => config
-            .revert_settings(text("backup_id")?)
-            .map_err(unexpected)?,
+        "fastapi_config_reset_post" => {
+            config.reset_settings().map_err(unexpected)?;
+            Change::Saved
+        }
+        "fastapi_config_revert_put" => {
+            config
+                .revert_settings(text("backup_id")?)
+                .map_err(unexpected)?;
+            Change::Edited
+        }
         "fastapi_config_file_put" => {
             if let Some(reason) = config.planning_block() {
                 return Err(EosProblem::new(409, "Configuration not saved", reason).into());
             }
             config.to_config_file().map_err(unexpected)?;
+            Change::Saved
         }
-        "fastapi_config_get" => (),
-        "fastapi_config_put" => write_settings(config, argument("settings")?, &request)
-            .map_err(|e| update_error(e, ""))?,
+        "fastapi_config_get" => Change::Read,
+        "fastapi_config_put" => {
+            write_settings(config, argument("settings")?, &request)
+                .map_err(|e| update_error(e, ""))?;
+            Change::Edited
+        }
         "fastapi_config_get_key" => return read_key(config, text("path")?),
         "fastapi_config_put_key" => {
             let path = text("path")?;
             write_key(config, path, argument("value")?, logger)
                 .map_err(|e| update_error(e, path))?;
+            Change::Edited
         }
         _ => return Err(Raised::other("KeyError", row.2)),
+    };
+    match change {
+        Change::Saved => *pending = false,
+        Change::Edited => *pending |= config.settings_generation() != generation,
+        Change::Read => {}
     }
     let encoded = config.to_json_data().map_err(unexpected)?;
     response(&redact(&encoded).map_err(config_error).map_err(unexpected)?)

@@ -411,7 +411,13 @@ impl Application {
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
-            return configrest::handle_with_logger(row, request, config, Some(&self.log));
+            return configrest::handle_with_logger(
+                row,
+                request,
+                config,
+                Some(&self.log),
+                &mut self.pending_config_edit,
+            );
         }
         if path.starts_with("/v1/logging/") {
             return eos_logging::handle(row, request, config);
@@ -537,19 +543,6 @@ impl Application {
         response: Option<(&RouteRow, &HandlerResult)>,
     ) {
         let settings_changed = self.config.settings_generation() != self.settings_generation;
-        if let Some((row, Ok(_))) = response {
-            match row.2 {
-                "fastapi_config_put" | "fastapi_config_put_key" | "fastapi_config_revert_put"
-                    if settings_changed =>
-                {
-                    self.pending_config_edit = true
-                }
-                "fastapi_config_file_put" | "fastapi_config_reset_post" => {
-                    self.pending_config_edit = false
-                }
-                _ => {}
-            }
-        }
         self.refresh(settings_changed);
         self.commit(publication::Outcome::Finished {
             settings_changed,
