@@ -325,6 +325,15 @@ test("settings apply a single scalar, then save to the file", async ({ page }) =
 test("manual state of charge uses a factor, and a run uses percentages", async ({ page }) => {
   const app = await ingress(page);
   await page.goto(base + "#/devices/bat1");
+  await expect(page.locator('[aria-labelledby="reading-title"] .lead')).toHaveCSS(
+    "margin-bottom",
+    "16px",
+  );
+  const link = page.locator(".facts .field-link").first();
+  const color = () => link.evaluate((el) => getComputedStyle(el).color);
+  const resting = await color();
+  await link.hover();
+  await expect.poll(color).not.toBe(resting);
   await page.locator('input[name="value"]').fill("62,5");
   await page.getByRole("button", { name: "Save reading" }).click();
   await expect(page.getByText(/Reading saved for/)).toBeVisible();

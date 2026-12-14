@@ -136,6 +136,7 @@ const zones = computed(() =>
     </section>
 
     <DeviceSchedule
+      class="detail-panel"
       :kind="kind"
       :name="name"
       :device="device"
@@ -155,10 +156,10 @@ const zones = computed(() =>
       </Button>
     </section>
 
-    <DeviceRooms v-if="kind === 'heat'" :id="id" :zones="zones" />
+    <DeviceRooms v-if="kind === 'heat'" class="detail-panel" :id="id" :zones="zones" />
     <AbsencesPanel v-if="kind === 'heat' && zones.length" :zones="zones" />
 
-    <DeviceFacts :kind="kind" :id="id" />
+    <DeviceFacts class="detail-panel" :kind="kind" :id="id" />
     <ReadingForm :readings="readings" />
   </div>
 </template>
@@ -242,12 +243,14 @@ const zones = computed(() =>
   height: 42px;
   border-radius: 24px;
 }
-.panel :deep(h2) {
+.panel h2,
+.detail-panel :deep(h2) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.panel :deep(.hint) {
+.hint,
+.detail-panel :deep(.hint) {
   color: var(--quiet);
   font-size: 13px;
   margin: 4px 0 12px;
@@ -275,47 +278,49 @@ const zones = computed(() =>
   color: var(--quiet);
   font-size: 13px;
 }
-.panel :deep(.scroll) {
+.detail-panel :deep(.scroll) {
   overflow-x: auto;
   margin: 0 -4px;
   padding: 0 4px;
 }
-.panel :deep(table) {
+.detail-panel :deep(table) {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
 }
-.panel :deep(th) {
+.detail-panel :deep(th) {
   text-align: left;
   font-weight: 600;
   color: var(--quiet);
   padding: 6px 10px 6px 0;
   white-space: nowrap;
 }
-.panel :deep(td) {
+.detail-panel :deep(td) {
   padding: 7px 10px 7px 0;
   border-top: 1px solid var(--border);
   white-space: nowrap;
 }
-.panel :deep(.num) {
+.detail-panel :deep(.num) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.panel :deep(tr[aria-current] td) {
+.detail-panel :deep(tr[aria-current] td) {
   background: var(--muted);
   font-weight: 600;
 }
-.panel :deep(.edit),
-.panel :deep(.field-link) {
+.detail-panel :deep(.edit),
+.detail-panel :deep(.field-link) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
+}
+.detail-panel :deep(.edit) {
   color: var(--primary);
 }
-.panel :deep(.edit svg),
-.panel :deep(.field-link svg) {
+.detail-panel :deep(.edit svg),
+.detail-panel :deep(.field-link svg) {
   width: 15px;
   height: 15px;
 }
