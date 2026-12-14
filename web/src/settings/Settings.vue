@@ -57,13 +57,20 @@ const open = computed<Change[]>(() =>
   base.value && draft.value ? changes(root, base.value, draft.value) : [],
 );
 
+function loadDraft(next: Config, pending: readonly Change[]) {
+  // The server omits default price settings, including after a reset. Compare
+  // edits with their effective values while keeping the wire response intact.
+  base.value = {
+    ...next,
+    prediction: { price_lookback_days: 35, keep_price_history: false, ...next.prediction },
+  };
+  draft.value = rebase(base.value, pending) as Config;
+}
+
 watch(
   config,
   (next) => {
-    if (!next) return;
-    const pending = open.value;
-    base.value = next;
-    draft.value = pending.length > 0 ? (rebase(next, pending) as Config) : structuredClone(next);
+    if (next) loadDraft(next, open.value);
   },
   { immediate: true },
 );
@@ -132,8 +139,7 @@ async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
       : list.length;
     const accepted = new Set(list.slice(0, count));
     const pending = open.value.filter((change) => !accepted.has(change));
-    base.value = outcome.last;
-    draft.value = rebase(outcome.last, pending) as Config;
+    loadDraft(outcome.last, pending);
     applyConfig(outcome.last, true);
   }
   errors.value = outcome.failed ? { [outcome.failed.path]: outcome.failed.message } : {};

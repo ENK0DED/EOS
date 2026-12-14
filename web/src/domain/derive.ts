@@ -278,6 +278,14 @@ function instructionEntries(
   });
 }
 
+const heatingWarnings = new Set([
+  "thermal_not_planned",
+  "thermal_heat_plan_failed",
+  "presence_missing",
+  "presence_stale",
+  "presence_insufficient_history",
+]);
+
 /** Group planning warnings by the devices they name. */
 function notices(report: Wire | null): readonly Notice[] {
   return list(report?.["warnings"]).flatMap((value) => {
@@ -797,7 +805,7 @@ export function deriveHome(input: DeriveInput): Home {
   });
   const known = new Set(all.map((device) => device.id));
   const warnings = allNotices.filter(
-    (notice) => !notice.devices.length || !notice.devices.some((id) => known.has(id)),
+    (notice) => heatingWarnings.has(notice.code) || !notice.devices.some((id) => known.has(id)),
   );
 
   const instructionTimes = list(plan?.["instructions"]).flatMap((item) => {

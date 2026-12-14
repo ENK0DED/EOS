@@ -80,7 +80,11 @@ const kind = computed(() =>
   props.options ? (resolved.value.type === "array" ? "choices" : "enum") : kindOf(resolved.value),
 );
 const id = computed(() => pathText(props.path) || "config");
-const hint = computed(() => (locale.value === "de" ? undefined : resolved.value.description));
+const hint = computed(() => {
+  const message = `settings.hint.${key.value}`;
+  if (te(message)) return t(message);
+  return locale.value === "de" ? undefined : resolved.value.description;
+});
 const changed = computed(() => !deepEqual(props.value, props.base));
 const secret = computed(() => isSecretKey(key.value) && kind.value === "string");
 const masked = computed(() => secret.value && isMasked(key.value, props.base));

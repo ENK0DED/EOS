@@ -94,6 +94,11 @@ export const sections: readonly Section[] = [
     icon: EuroIcon,
     blocks: [
       { kind: "provider", section: "elecprice" },
+      {
+        kind: "fields",
+        path: ["prediction"],
+        fields: ["price_lookback_days", "keep_price_history"],
+      },
       { kind: "provider", section: "feedintariff" },
       { kind: "provider", section: "elecfee" },
     ],

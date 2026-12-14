@@ -50,8 +50,14 @@ const today = computed(() => {
       }}</span
     >
   </div>
-  <div v-for="notice in model.warnings" :key="notice.code + notice.message" class="notice warning">
-    {{ notice.message }}
+  <div v-for="notice in model.warnings" :key="JSON.stringify(notice)" class="notice warning">
+    <strong v-if="te('devices.warning.' + notice.code)">{{
+      t("devices.warning." + notice.code)
+    }}</strong>
+    <span
+      ><b v-if="notice.devices.length">{{ notice.devices.join(", ") }} · </b
+      >{{ notice.message }}</span
+    >
   </div>
   <div class="overview">
     <Flow />

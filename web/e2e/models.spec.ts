@@ -175,3 +175,100 @@ test("model failures leave the rest of the app usable and stale actions disabled
   await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
   app.check();
 });
+
+test("price windows compare offline errors and presence names each data gap", async ({ page }) => {
+  const app = await ingress(page);
+  const forecast = {
+    provider: "ElecPriceEnergyCharts",
+    lookback_days: 56,
+    keep_history: true,
+    benchmark: [
+      { days: 35, mae_eur_mwh: 12.35 },
+      { days: 56, mae_eur_mwh: 11.12 },
+      { days: 90, mae_eur_mwh: 0 },
+    ],
+  };
+  const diagnostics = {
+    missing_areas: ["Study", "Hall"],
+    insufficient_areas: ["Kitchen"],
+    stale_areas: ["Bedroom"],
+  };
+  await page.route(base + "v1/models", (route) =>
+    route.fulfill({
+      json: {
+        price_forecast: forecast,
+        models: models.models.map((row) => (row.id === "presence" ? { ...row, diagnostics } : row)),
+      },
+    }),
+  );
+  await page.goto(base + "#/models");
+  const price = page.getByRole("region", { name: "Price forecast", exact: true });
+  await expect(price.locator("dd")).toHaveText([
+    "ElecPriceEnergyCharts Uses this lookback for ETS extrapolation when needed.",
+    "56 days",
+    "Indefinitely",
+  ]);
+  const table = price.getByRole("table", { name: "Offline price forecast comparison" });
+  await expect(table).toContainText("MAE (€/MWh)");
+  await expect(table).toContainText("Hourly wholesale prices for Germany and Luxembourg");
+  await expect(table).toContainText("48-hour windows covering 2024");
+  await expect(table).toContainText("do not measure live performance at your home");
+  await expect(table.getByRole("rowheader")).toHaveText(["35 days", "56 days", "90 days"]);
+  await expect(table.getByRole("cell")).toHaveText(["12.35", "11.12", "0"]);
+  const presence = page.getByRole("region", { name: "Presence" });
+  await expect(presence.getByRole("listitem")).toHaveText([
+    "No presence readings Study, Hall",
+    "Too few presence readings Kitchen",
+    "Outdated presence readings Bedroom",
+  ]);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  const german = page.getByRole("region", { name: "Preisprognose", exact: true });
+  await expect(german.getByRole("cell")).toHaveText(["12,35", "11,12", "0"]);
+  await expect(german).toContainText("48-Stunden-Fenstern");
+  await expect(page.getByText("Veraltete Anwesenheitsdaten")).toBeVisible();
+  await fits(page);
+  await german.getByRole("link").click();
+  await expect(page).toHaveURL(/#\/settings\/prices/);
+  app.check();
+});
+
+test("a forecast with no active provider or benchmark still shows its settings", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  await page.route(base + "v1/models", (route) =>
+    route.fulfill({
+      json: {
+        models: [],
+        price_forecast: { provider: null, lookback_days: 1, keep_history: false, benchmark: [] },
+      },
+    }),
+  );
+  await page.goto(base + "#/models");
+  const price = page.getByRole("region", { name: "Price forecast" });
+  await expect(price.locator("dd")).toHaveText([
+    "No provider selected",
+    "1 day",
+    "Standard cleanup",
+  ]);
+  await expect(price.getByRole("table")).toHaveCount(0);
+  await expect(page.getByText("The server reported no models.")).toHaveCount(0);
+  await page.route(base + "v1/models", (route) =>
+    route.fulfill({
+      json: {
+        models: [],
+        price_forecast: {
+          provider: "ElecPriceFixed",
+          lookback_days: 35,
+          keep_history: false,
+          benchmark: [],
+        },
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(price).toContainText("ElecPriceFixed");
+  await expect(price).toContainText("This provider does not use the ETS lookback.");
+  app.check();
+});

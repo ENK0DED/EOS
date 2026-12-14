@@ -44,6 +44,12 @@ const details = {
   thermal: { icon: ThermometerIcon, section: "heating" },
 };
 const detail = computed(() => details[props.model.id]);
+const gaps = computed(() => {
+  const { id, diagnostics } = props.model;
+  return id === "presence" && diagnostics
+    ? Object.entries(diagnostics).filter(([, areas]) => areas.length > 0)
+    : [];
+});
 const settingsLabel = computed(() =>
   t("models.settings", {
     section: t(
@@ -168,6 +174,11 @@ const progress = computed(() => {
     <p v-if="model.reason" lang="en" :class="{ error: model.state === 'error' }">
       {{ model.reason }}
     </p>
+    <ul v-if="gaps.length" class="fallback">
+      <li v-for="[key, areas] in gaps" :key="key">
+        <strong>{{ t("models.gaps." + key) }}</strong> {{ areas.join(", ") }}
+      </li>
+    </ul>
     <p v-if="model.fallback" class="fallback">
       <strong>{{ t("models.fallback") }}</strong> {{ label(model.fallback) }}
     </p>

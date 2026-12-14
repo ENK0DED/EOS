@@ -147,7 +147,7 @@ export interface Home {
     readonly lossKwh: number | null;
   };
   readonly solarConfigured: boolean;
-  /** Planning warnings that name no configured device. */
+  /** Heating and presence warnings, plus warnings without a known device. */
   readonly warnings: readonly Notice[];
   /** Length of a slot [ms]. */
   readonly interval: number;

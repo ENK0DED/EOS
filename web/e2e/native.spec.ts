@@ -72,6 +72,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.locator(".plans")).toContainText("dishwasher");
     await page.getByRole("link", { name: "Models", exact: true }).click();
     await expect(page.locator("main h2")).toHaveText([
+      "Price forecast",
       "Adaptive PV",
       "Residual-load prices",
       "Presence",

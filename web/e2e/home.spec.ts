@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { base, ingress, fits } from "./ingress";
+import { base, ingress, fits, recording } from "./ingress";
 import { answers } from "../src/api/fixtures/recorded.json";
 
 test("the built app loads through HA ingress and shares a home-zone cursor with the schedule", async ({
@@ -357,5 +357,114 @@ test("a six-node home can submit heat blocks, plug-in slots and a temporary abse
   expect(body.vehicle_available.ev1).toHaveLength(96);
   expect(body.vehicle_available.ev1.filter(Boolean)).toHaveLength(49);
   await expect(dialog).toHaveCount(0);
+  app.check();
+});
+
+test("price defaults survive edits, explicit resets and omitted response keys", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const writes: string[] = [];
+  await page.route("**/v1/config/prediction/*", (route) => {
+    const request = route.request();
+    const key = request.url().split("/").at(-1)!;
+    const value = request.postDataJSON();
+    writes.push(`${request.method()} ${key} ${value}`);
+    if (value === 35 || value === false) delete config.prediction[key];
+    else config.prediction[key] = value;
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/prices");
+  const days = page.getByLabel("Price forecast lookback (days)", { exact: true });
+  const keep = page.getByRole("switch", { name: "Keep price history indefinitely" });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await expect(days).toHaveValue("35");
+  await expect(keep).not.toBeChecked();
+  await expect(keep).toHaveAccessibleDescription(
+    /Only with SQLite.*electricity prices and feed-in tariffs/,
+  );
+  await keep.press("Space");
+  await keep.press("Space");
+  await expect(apply).toHaveCount(0);
+  await days.fill("");
+  await days.press("Tab");
+  await expect(apply).toBeDisabled();
+  await days.fill("90");
+  await keep.press("Space");
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await expect(days).toHaveValue("90");
+  await expect(keep).toBeChecked();
+  await days.fill("35");
+  await keep.press("Space");
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await expect(days).toHaveValue("35");
+  await expect(keep).not.toBeChecked();
+  expect(writes).toEqual([
+    "PUT price_lookback_days 90",
+    "PUT keep_price_history true",
+    "PUT price_lookback_days 35",
+    "PUT keep_price_history false",
+  ]);
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(
+    page.getByRole("switch", { name: "Preisverlauf dauerhaft speichern" }),
+  ).toHaveAccessibleDescription(/Nur mit SQLite/);
+  app.check();
+});
+
+test("the overview names skipped heat sources and preserves the planning reason", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.devices.heat_sources = { hp1: { device_id: "hp1", kind: "heat_pump", enabled: true } };
+  const report = JSON.parse(recording("report"));
+  report.warnings = [
+    {
+      code: "thermal_not_planned",
+      devices: ["hp1", "hp2"],
+      message: "No recent room temperature for the hall.",
+    },
+    { code: "presence_missing", devices: ["hp1"], message: "No readings for Kitchen." },
+    { code: "presence_stale", devices: ["hp1"], message: "Hall readings are stale." },
+    {
+      code: "presence_insufficient_history",
+      devices: ["hp1"],
+      message: "Short history for Study.",
+    },
+    { code: "thermal_heat_plan_failed", devices: ["hp1"], message: "Solver failed." },
+  ];
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/energy-management/optimization/solution/OHMRAKEL42", (route) =>
+    route.fulfill({ json: report }),
+  );
+  await page.goto(base);
+  const notice = page
+    .locator(".notice")
+    .filter({ hasText: "No recent room temperature for the hall." });
+  await expect(notice).toContainText("Heating not planned");
+  await expect(notice).toContainText("hp1, hp2");
+  await expect(page.locator(".notice.warning").filter({ hasText: "hp1" })).toContainText([
+    "Heating not planned",
+    "No presence readings for heating",
+    "Outdated presence readings for heating",
+    "Too little presence history for heating",
+    "Heat plan could not be computed",
+  ]);
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(notice).toContainText("Heizung nicht eingeplant");
+  await page.goto(base + "#/devices/hp1");
+  const notes = page.getByRole("region", { name: "Hinweise der Planung" });
+  await expect(notes.getByRole("listitem")).toContainText([
+    "No recent room temperature for the hall.",
+    "No readings for Kitchen.",
+    "Hall readings are stale.",
+    "Short history for Study.",
+    "Solver failed.",
+  ]);
+  await expect(notes).toContainText("Veraltete Anwesenheitsdaten für die Heizung");
   app.check();
 });

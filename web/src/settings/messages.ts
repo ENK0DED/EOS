@@ -166,6 +166,8 @@ const field: Record<string, Pair> = {
   interval_sec: ["Plan interval (s)", "Planintervall (s)"],
   hours: ["Forecast hours", "Prognosestunden"],
   historic_hours: ["History kept (h)", "Aufbewahrte Historie (h)"],
+  price_lookback_days: ["Price forecast lookback (days)", "Zeitraum für die Preisprognose (Tage)"],
+  keep_price_history: ["Keep price history indefinitely", "Preisverlauf dauerhaft speichern"],
   host: ["Host", "Host"],
   port: ["Port", "Port"],
   loadakkudoktor_year_energy_kwh: ["Yearly consumption (kWh)", "Jahresverbrauch (kWh)"],
@@ -247,6 +249,16 @@ const settings: Copy = {
   part,
   partLabel: ["Part of the configuration", "Teil der Konfiguration"],
   field,
+  hint: {
+    price_lookback_days: [
+      "Choose 1 to 365 days of past prices for ETS extrapolation of electricity prices and feed-in tariffs. The default is 35 days.",
+      "Wähle für die ETS-Extrapolation von Strompreisen und Einspeisetarifen einen Rückblick von 1 bis 365 Tagen. Voreingestellt sind 35 Tage.",
+    ],
+    keep_price_history: [
+      "Only with SQLite. This overrides automatic cleanup for electricity prices and feed-in tariffs without changing the forecast lookback.",
+      "Nur mit SQLite. Strompreise und Einspeisetarife bleiben von der automatischen Bereinigung ausgenommen. Der Rückblick für die Prognose bleibt gleich.",
+    ],
+  },
   option,
   group,
   status: {

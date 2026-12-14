@@ -12,6 +12,7 @@ import {
   Instruction,
   Keys,
   Logs,
+  Models,
   Ohmrakel42Solution,
   Plan,
   RestartReport,
@@ -44,6 +45,28 @@ function fails(schema: Schema.Codec<unknown, unknown, never, never>, value: unkn
     return true;
   }
 }
+
+describe("native price forecasts", () => {
+  it("validates optional price settings without inserting missing keys", () => {
+    expect(decode(Config, { prediction: {} })).toEqual({ prediction: {} });
+    for (const days of [1, 35, 365]) {
+      const prediction = { price_lookback_days: days, keep_price_history: false };
+      expect(decode(Config, { prediction }).prediction).toEqual(prediction);
+    }
+    for (const days of [0, 366, 1.5, "35", null]) {
+      expect(fails(Config, { prediction: { price_lookback_days: days } })).toBe(true);
+    }
+    expect(fails(Config, { prediction: { keep_price_history: "false" } })).toBe(true);
+  });
+
+  it("allows an inactive provider and rejects negative absolute errors", () => {
+    const forecast = { provider: null, lookback_days: 35, keep_history: false, benchmark: [] };
+    const snapshot = { models: [], price_forecast: forecast };
+    expect(decode(Models, snapshot)).toEqual(snapshot);
+    const benchmark = [{ days: 56, mae_eur_mwh: -1 }];
+    expect(fails(Models, { models: [], price_forecast: { ...forecast, benchmark } })).toBe(true);
+  });
+});
 
 describe("recorded answers of the reference server", () => {
   it("decodes the health answer", () => {

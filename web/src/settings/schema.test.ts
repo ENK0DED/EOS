@@ -68,6 +68,21 @@ describe("kinds", () => {
 });
 
 describe("check", () => {
+  it("bounds the price lookback independently of SQLite retention", () => {
+    const window = nodeAt(["prediction", "price_lookback_days"])!;
+    expect(window.default).toBe(35);
+    expect(check(window, 1)).toBeNull();
+    expect(check(window, 365)).toBeNull();
+    expect(check(window, 0)).toEqual({ code: "min", limit: 1 });
+    expect(check(window, 366)).toEqual({ code: "max", limit: 365 });
+    expect(check(window, 1.5)).toEqual({ code: "integer" });
+    expect(check(window, null)).toEqual({ code: "required" });
+    expect(nodeAt(["prediction", "keep_price_history"])).toMatchObject({
+      type: "boolean",
+      default: false,
+    });
+  });
+
   it("applies the bounds of the schema before a write", () => {
     const latitude = nodeAt(["general", "latitude"])!;
     expect(check(latitude, 48.1)).toBeNull();

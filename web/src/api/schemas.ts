@@ -70,6 +70,7 @@ export const ModelId = Schema.Literals(["adaptive-pv", "residual-load", "presenc
 export const ModelAction = Schema.Literals(["retrain", "reset"]);
 export type ModelAction = typeof ModelAction.Type;
 const measurement = { label: Schema.String, value: Schema.Finite, unit: Schema.String };
+const lookbackDays = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 365 }));
 
 /** Snapshot of one model. Only advertised actions are available for this model. */
 export const Model = Schema.Struct({
@@ -88,11 +89,33 @@ export const Model = Schema.Struct({
   coverage: Schema.Array(Schema.Struct(measurement)),
   metrics: Schema.Array(Schema.Struct({ ...measurement, baseline: Schema.NullOr(Schema.Finite) })),
   actions: Schema.Array(ModelAction),
+  diagnostics: Schema.optionalKey(
+    Schema.Struct({
+      missing_areas: Strings,
+      insufficient_areas: Strings,
+      stale_areas: Strings,
+    }),
+  ),
 });
 export type Model = typeof Model.Type;
 
 /** GET /v1/models and the refreshed snapshot after a model action. */
-export const Models = Schema.Struct({ models: Schema.Array(Model) });
+export const Models = Schema.Struct({
+  models: Schema.Array(Model),
+  price_forecast: Schema.optionalKey(
+    Schema.Struct({
+      provider: Schema.NullOr(Schema.String),
+      lookback_days: lookbackDays,
+      keep_history: Schema.Boolean,
+      benchmark: Schema.Array(
+        Schema.Struct({
+          days: lookbackDays,
+          mae_eur_mwh: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+        }),
+      ),
+    }),
+  ),
+});
 export type Models = typeof Models.Type;
 
 // ---------------------------------------------------------------------------------------------
@@ -257,6 +280,8 @@ export const Config = open({
     open({
       hours: maybe(Schema.Number),
       historic_hours: maybe(Schema.Number),
+      price_lookback_days: Schema.optionalKey(lookbackDays),
+      keep_price_history: Schema.optionalKey(Schema.Boolean),
     }),
   ),
   elecprice: Schema.optionalKey(open(ProviderSection)),

@@ -8,6 +8,7 @@ import { api, isApiError, isNotFound, type Model, type ModelAction, type Models 
 import { Button } from "@/components/ui/button";
 import { useHome } from "@/state";
 import ModelPanel from "./ModelPanel.vue";
+import PriceForecast from "./PriceForecast.vue";
 
 type Operation = { id: Model["id"]; action: ModelAction };
 const { t } = useI18n();
@@ -88,10 +89,15 @@ async function confirm(id: Model["id"], action: ModelAction) {
   <div v-if="failure" class="notice warning" role="alert">
     {{ t(failure) }} <b v-if="snapshot">{{ t("ui.cached") }}</b>
   </div>
-  <div v-else-if="!snapshot || !snapshot.models.length" class="notice" role="status">
+  <div
+    v-else-if="!snapshot || (!snapshot.models.length && !snapshot.price_forecast)"
+    class="notice"
+    role="status"
+  >
     {{ t(snapshot ? "models.empty" : "models.loading") }}
   </div>
   <div class="grid gap-4">
+    <PriceForecast v-if="snapshot?.price_forecast" :forecast="snapshot.price_forecast" />
     <ModelPanel
       v-for="model in snapshot?.models"
       :key="model.id"

@@ -19,6 +19,9 @@ const en = {
   warningCount: "{count} planning notes",
   warning: {
     thermal_not_planned: "Heating not planned",
+    presence_missing: "No presence readings for heating",
+    presence_stale: "Outdated presence readings for heating",
+    presence_insufficient_history: "Too little presence history for heating",
     thermal_heat_plan_failed: "Heat plan could not be computed",
     thermal_protection_violated: "Room below its protection minimum",
     vehicle_target_unreachable: "Charging target not reached",
@@ -273,6 +276,9 @@ const de: Shape<typeof en> = {
   warningCount: "{count} Hinweise der Planung",
   warning: {
     thermal_not_planned: "Heizung nicht eingeplant",
+    presence_missing: "Keine Anwesenheitsdaten für die Heizung",
+    presence_stale: "Veraltete Anwesenheitsdaten für die Heizung",
+    presence_insufficient_history: "Zu wenige Anwesenheitsdaten für die Heizung",
     thermal_heat_plan_failed: "Wärmeplan nicht berechenbar",
     thermal_protection_violated: "Raum unter seinem Schutzminimum",
     vehicle_target_unreachable: "Ladeziel nicht erreicht",
