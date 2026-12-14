@@ -271,6 +271,7 @@ test("price windows compare offline errors and presence names each data gap", as
   const forecast = {
     ...models.price_forecast,
     provider: "ElecPriceEnergyCharts",
+    uses_price_history: true,
     lookback_days: 56,
     last_fit: { samples: 840, interval_seconds: 60 * 60, forecast_slots: 24 },
     keep_history: true,

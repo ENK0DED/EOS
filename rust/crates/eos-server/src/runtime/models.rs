@@ -135,6 +135,7 @@ impl Application {
         ];
         json!({
             "provider": provider,
+            "uses_price_history": provider.as_deref().is_some_and(eos_prediction::uses_price_history),
             "last_fit": last_fit,
             "benchmark_source": "DE-LU hourly wholesale prices, 2024, 48-hour extrapolation (SMARD / Energy-Charts)",
             "lookback_days": lookback,

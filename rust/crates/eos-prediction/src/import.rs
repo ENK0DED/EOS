@@ -6,15 +6,22 @@ use eos_core::pathlib::{Fs, PyPath};
 use eos_data::{DataError, Result, import::ImportOptions};
 use eos_pydantic::value::Value;
 
+const IMPORTS: &[(&str, &str, &str)] = &[
+    ("WeatherImport", "weather", "weatherimport"),
+    ("ElecFeeImport", "elecfee", "elecfeeimport"),
+    ("ElecPriceImport", "elecprice", "elecpriceimport"),
+    ("FeedInTariffImport", "feedintariff", "feedintariffimport"),
+    ("LoadImport", "load", "loadimport"),
+    ("PVForecastImport", "pvforecast", "pvforecastimport"),
+];
+
+/// Whether the registry installs a dataframe import handler for this provider.
+pub fn supports_import(id: &str) -> bool {
+    IMPORTS.iter().any(|entry| entry.0 == id)
+}
+
 pub(crate) fn register(p: &mut Prediction) -> Result<()> {
-    for (id, section, field) in [
-        ("WeatherImport", "weather", "weatherimport"),
-        ("ElecFeeImport", "elecfee", "elecfeeimport"),
-        ("ElecPriceImport", "elecprice", "elecpriceimport"),
-        ("FeedInTariffImport", "feedintariff", "feedintariffimport"),
-        ("LoadImport", "load", "loadimport"),
-        ("PVForecastImport", "pvforecast", "pvforecastimport"),
-    ] {
+    for &(id, section, field) in IMPORTS {
         p.set_updater(id, move |u| update(u, section, field))?;
     }
     Ok(())

@@ -8,13 +8,6 @@ import { Button } from "@/components/ui/button";
 import { modelUnit } from "./messages";
 
 defineProps<{ forecast: Models["price_forecast"] }>();
-const etsProviders = new Set([
-  "ElecPriceAkkudoktor",
-  "ElecPriceEnergyCharts",
-  "ElecPriceSMARD",
-  "ElecPriceTibber",
-  "ElecPriceResidualLoad",
-]);
 const { t, locale } = useI18n();
 const numbers = computed(
   () => new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 6 }),
@@ -45,9 +38,7 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
           <dd>
             {{ forecast.provider ?? t("models.price.none") }}
             <span v-if="forecast.provider" class="block muted font-normal">
-              {{
-                t(etsProviders.has(forecast.provider) ? "models.price.ets" : "models.price.unused")
-              }}
+              {{ t(forecast.uses_price_history ? "models.price.ets" : "models.price.unused") }}
             </span>
           </dd>
         </div>

@@ -94,6 +94,7 @@ def _models(document: dict[str, Any]) -> None:
                     ),
                     price_forecast=_object(
                         provider=optional,
+                        uses_price_history={"type": "boolean"},
                         benchmark_source=text,
                         last_fit={
                             "anyOf": [
@@ -250,6 +251,9 @@ def _runtime(document: dict[str, Any]) -> None:
                 "CONTROL_DISPATCH",
             ]
         },
+        provider_capabilities=_array(
+            _object(id=text, enabled=flag, price_history=flag, **{"import": flag})
+        ),
         providers=_array(
             _object(id=text, updated_at=timestamp, failure={"type": ["string", "null"]})
         ),

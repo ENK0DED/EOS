@@ -132,6 +132,7 @@ export const Models = Schema.Struct({
     reason: Schema.NullOr(Schema.String),
   }),
   price_forecast: Schema.Struct({
+    uses_price_history: Schema.Boolean,
     provider: Schema.NullOr(Schema.String),
     lookback_days: lookbackDays,
     benchmark_source: Schema.String,

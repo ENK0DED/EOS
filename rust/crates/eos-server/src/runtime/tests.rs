@@ -485,6 +485,21 @@ async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
     assert_eq!(get.header("cache-control"), Some(b"no-store".as_slice()));
     let initial = json(&get);
     assert_eq!(initial["price_forecast"]["lookback_days"], 35);
+    assert_eq!(initial["price_forecast"]["uses_price_history"], false);
+    let status = json(&read(&app, "/v1/runtime").await);
+    let providers = status["provider_capabilities"].as_array().unwrap();
+    assert_eq!(providers.len(), 34);
+    assert_eq!(providers.iter().filter(|p| p["import"] == true).count(), 6);
+    for p in providers {
+        let id = p["id"].as_str().unwrap();
+        assert_eq!(p["import"], id.ends_with("Import"));
+        assert_eq!(p["enabled"], false);
+    }
+    assert!(
+        providers
+            .iter()
+            .any(|p| p["id"] == "FeedInTariffTibber" && p["price_history"] == true)
+    );
     assert_eq!(
         initial["price_forecast"]["benchmark"]
             .as_array()

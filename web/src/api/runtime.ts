@@ -50,6 +50,16 @@ export const Runtime = Schema.Struct({
   missed_notifications: Schema.optionalKey(Schema.Int),
   mapping_errors: Schema.optionalKey(Schema.Int),
   dispatch_errors: Schema.optionalKey(Schema.Int),
+  provider_capabilities: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        enabled: Schema.Boolean,
+        import: Schema.Boolean,
+        price_history: Schema.Boolean,
+      }),
+    ),
+  ),
   providers: Schema.optionalKey(
     Schema.Array(Schema.Struct({ id: Schema.String, failure: text, updated_at: text })),
   ),

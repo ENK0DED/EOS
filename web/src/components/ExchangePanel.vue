@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Effect } from "effect";
 import { api } from "@/api";
@@ -16,6 +16,15 @@ const column = ref(""),
   status = ref("");
 const working = ref(false),
   ready = shallowRef<Row[][]>([]);
+const destinations = computed(
+  () =>
+    runtime.value?.provider_capabilities
+      ?.filter((source) => source.enabled && source.import)
+      .map((source) => source.id) ?? [],
+);
+watch(destinations, (available) => {
+  if (target.value && !available.includes(target.value)) target.value = "";
+});
 let generation = 0;
 watch([column, target], () => {
   generation++;
@@ -150,17 +159,7 @@ async function download() {
           >{{ l("Destination", "Ziel")
           }}<select v-model="target">
             <option value="">{{ l("Measurement", "Messwert") }}</option>
-            <option
-              v-for="name in [
-                'WeatherImport',
-                'ElecFeeImport',
-                'ElecPriceImport',
-                'FeedInTariffImport',
-                'LoadImport',
-                'PVForecastImport',
-              ]"
-              :key="name"
-            >
+            <option v-for="name in destinations" :key="name">
               {{ name }}
             </option>
           </select></label

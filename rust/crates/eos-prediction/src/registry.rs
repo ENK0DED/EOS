@@ -103,7 +103,8 @@ pub fn historic_hours_min(id: &str) -> i64 {
     }
 }
 
-pub(crate) fn uses_price_history(id: &str) -> bool {
+/// Whether this provider can extrapolate prices from market history.
+pub fn uses_price_history(id: &str) -> bool {
     matches!(
         id,
         "ElecPriceAkkudoktor"

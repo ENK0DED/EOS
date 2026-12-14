@@ -210,16 +210,7 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
             pyjson::dumps(body, &Default::default()).map_err(|e| problem(400, TITLE, &e.message))?
         }
     };
-    // These are the six PredictionImportProvider subclasses in prediction.py.
-    if !matches!(
-        id,
-        "WeatherImport"
-            | "ElecFeeImport"
-            | "ElecPriceImport"
-            | "FeedInTariffImport"
-            | "LoadImport"
-            | "PVForecastImport"
-    ) {
+    if !eos_prediction::supports_import(id) {
         return Err(problem(
             400,
             TITLE,

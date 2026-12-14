@@ -12,6 +12,7 @@ export const forecasts = {
     reason: null,
   },
   price_forecast: {
+    uses_price_history: false,
     provider: null,
     lookback_days: 35,
     keep_history: false,

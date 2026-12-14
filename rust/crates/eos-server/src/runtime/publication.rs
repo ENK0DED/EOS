@@ -119,6 +119,22 @@ impl Application {
     }
 
     fn publish_snapshot(&mut self, plan: bool, response: Option<Response<'_>>) {
+        let enabled = self.data.prediction.enabled_provider_ids(&self.config);
+        let capabilities = self
+            .data
+            .prediction
+            .provider_ids()
+            .into_iter()
+            .map(|id| {
+                serde_json::json!({"id": id, "enabled": enabled.contains(&id),
+                "import": eos_prediction::supports_import(id),
+                "price_history": eos_prediction::uses_price_history(id)})
+            })
+            .collect();
+        self.monitor.set(
+            "provider_capabilities",
+            serde_json::Value::Array(capabilities),
+        );
         let mut next = self.published.0.borrow().clone();
         for row in ROUTES {
             let update = match row.2 {
