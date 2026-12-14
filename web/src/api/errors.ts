@@ -88,7 +88,7 @@ export type ApiError =
   | RequestError;
 
 /** Tags of {@link ApiError}, for `Effect.catchTag` and switch statements. */
-export type ApiErrorTag = ApiError["_tag"];
+type ApiErrorTag = ApiError["_tag"];
 
 const API_ERROR_TAGS: ReadonlySet<string> = new Set<ApiErrorTag>([
   "NetworkError",

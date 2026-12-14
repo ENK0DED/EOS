@@ -21,7 +21,7 @@ const Rest = Schema.Record(Schema.String, Schema.Unknown);
  * @param fields - The declared fields.
  * @returns A struct schema with a string index signature of unknown values.
  */
-export function open<const Fields extends Schema.Struct.Fields>(fields: Fields) {
+function open<const Fields extends Schema.Struct.Fields>(fields: Fields) {
   return Schema.StructWithRest(Schema.Struct(fields), [Rest]);
 }
 
@@ -31,7 +31,7 @@ function maybe<S extends Schema.Top>(schema: S) {
 }
 
 /** An ISO 8601 date-time string as the server writes it, kept as a string. */
-export const DateTimeString = Schema.String.check(
+const DateTimeString = Schema.String.check(
   Schema.makeFilter((value: string) =>
     /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value) && !Number.isNaN(Date.parse(value))
       ? true
@@ -40,8 +40,7 @@ export const DateTimeString = Schema.String.check(
 );
 
 /** A scalar value of a series or data-frame cell (numbers, datetime strings, null for NaN). */
-export const Scalar = Schema.Union([Schema.Number, Schema.String, Schema.Boolean, Schema.Null]);
-export type Scalar = typeof Scalar.Type;
+const Scalar = Schema.Union([Schema.Number, Schema.String, Schema.Boolean, Schema.Null]);
 
 const Strings = Schema.Array(Schema.String);
 
@@ -171,7 +170,7 @@ export type Models = typeof Models.Type;
 // Configuration
 
 /** Battery or electric vehicle (`BatteriesCommonSettings-Output`). */
-export const BatterySettings = open({
+const BatterySettings = open({
   device_id: Schema.optionalKey(Schema.String),
   battery_profile: maybe(Schema.String),
   min_soc_percentage: maybe(Schema.Number),
@@ -190,10 +189,9 @@ export const BatterySettings = open({
   measurement_key_discharge_power_w: maybe(Schema.String),
   measurement_keys: maybe(Strings),
 });
-export type BatterySettings = typeof BatterySettings.Type;
 
 /** Inverter (`InverterCommonSettings-Output`). */
-export const InverterSettings = open({
+const InverterSettings = open({
   device_id: Schema.optionalKey(Schema.String),
   inverter_profile: maybe(Schema.String),
   battery_id: maybe(Schema.String),
@@ -201,10 +199,9 @@ export const InverterSettings = open({
   effective_max_power_w: maybe(Schema.Number),
   measurement_keys: maybe(Strings),
 });
-export type InverterSettings = typeof InverterSettings.Type;
 
 /** Shiftable home appliance (`HomeApplianceCommonSettings-Output`). */
-export const HomeApplianceSettings = open({
+const HomeApplianceSettings = open({
   device_id: Schema.optionalKey(Schema.String),
   consumption_wh: maybe(Schema.Number),
   duration_h: maybe(Schema.Number),
@@ -217,10 +214,9 @@ export const HomeApplianceSettings = open({
   deadline_policy: maybe(Schema.String),
   measurement_keys: maybe(Strings),
 });
-export type HomeApplianceSettings = typeof HomeApplianceSettings.Type;
 
 /** Heat source such as a heat pump (`HeatSourceSettings`). */
-export const HeatSourceSettings = open({
+const HeatSourceSettings = open({
   device_id: Schema.optionalKey(Schema.String),
   kind: maybe(Schema.String),
   enabled: maybe(Schema.Boolean),
@@ -229,15 +225,13 @@ export const HeatSourceSettings = open({
   electric_power_measurement_key: maybe(Schema.String),
   zone_ids: maybe(Strings),
 });
-export type HeatSourceSettings = typeof HeatSourceSettings.Type;
 
 /** Thermal zone (`ThermalZoneSettings`). */
-export const ThermalZoneSettings = open({
+const ThermalZoneSettings = open({
   zone_id: Schema.optionalKey(Schema.String),
   enabled: maybe(Schema.Boolean),
   room_temperature_measurement_key: maybe(Schema.String),
 });
-export type ThermalZoneSettings = typeof ThermalZoneSettings.Type;
 
 /**
  * Devices of one kind. The reference server answers a map keyed by device id, or `null` when
@@ -248,14 +242,13 @@ function devicesOf<S extends Schema.Top>(item: S) {
 }
 
 /** PV plane of `pvforecast.planes`. */
-export const PvPlaneSettings = open({
+const PvPlaneSettings = open({
   name: maybe(Schema.String),
   peakpower: maybe(Schema.Number),
   surface_azimuth: maybe(Schema.Number),
   surface_tilt: maybe(Schema.Number),
   measurement_key: maybe(Schema.String),
 });
-export type PvPlaneSettings = typeof PvPlaneSettings.Type;
 
 /** A provider section: the selected provider and the ids available. */
 const ProviderSection = {
@@ -481,7 +474,6 @@ export const Instruction = Schema.Union([
   PEBCInstruction,
   OtherInstruction,
 ]);
-export type Instruction = typeof Instruction.Type;
 
 /** `GET /v1/energy-management/plan` and the answer of `POST /v1/energy-management/run`. */
 export const Plan = open({
@@ -511,17 +503,15 @@ export type Workload = typeof Workload.Type;
 // Optimization solution
 
 /** A row of a data frame: column name to cell value. */
-export const DataFrameRow = Schema.Record(Schema.String, Scalar);
-export type DataFrameRow = typeof DataFrameRow.Type;
+const DataFrameRow = Schema.Record(Schema.String, Scalar);
 
 /** `PydanticDateTimeDataFrame`: rows keyed by their ISO timestamp. */
-export const DataFrame = open({
+const DataFrame = open({
   data: Schema.Record(Schema.String, DataFrameRow),
   dtypes: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
   tz: maybe(Schema.String),
   datetime_columns: Schema.optionalKey(Strings),
 });
-export type DataFrame = typeof DataFrame.Type;
 
 /**
  * `GET /v1/energy-management/optimization/solution`. See `solution_frames` in
@@ -543,12 +533,11 @@ export const Solution = open({
 export type Solution = typeof Solution.Type;
 
 /** A note that part of the planning was left out or degraded (`PlanningWarning`). */
-export const PlanningWarning = open({
+const PlanningWarning = open({
   code: Schema.String,
   message: Schema.String,
   devices: Schema.optionalKey(Strings),
 });
-export type PlanningWarning = typeof PlanningWarning.Type;
 
 /**
  * `GET /v1/energy-management/optimization/solution/OHMRAKEL42` (`Ohmrakel42Solution`): the
@@ -592,7 +581,7 @@ export type Ohmrakel42Solution = typeof Ohmrakel42Solution.Type;
 // Thermal plan
 
 /** One slot of a thermal plan. */
-export const TemperatureInterval = open({
+const TemperatureInterval = open({
   start_datetime: DateTimeString,
   end_datetime: DateTimeString,
   min_temperature_c: Schema.Number,
@@ -600,10 +589,9 @@ export const TemperatureInterval = open({
   max_temperature_c: Schema.Number,
   heating_allowed: Schema.optionalKey(Schema.Boolean),
 });
-export type TemperatureInterval = typeof TemperatureInterval.Type;
 
 /** The room temperature plan of one zone (`ThermalPlan`). */
-export const ThermalPlan = open({
+const ThermalPlan = open({
   zone_id: Schema.String,
   plan_id: Schema.String,
   source: Schema.String,
@@ -614,7 +602,6 @@ export const ThermalPlan = open({
   intervals: Schema.Array(TemperatureInterval),
   defrost_flags: Schema.optionalKey(Strings),
 });
-export type ThermalPlan = typeof ThermalPlan.Type;
 
 /** `GET /v1/energy-management/thermal-plan`: one plan per zone. */
 export const Thermal = Schema.Array(ThermalPlan);
@@ -624,11 +611,10 @@ export type Thermal = typeof Thermal.Type;
 // Resource status
 
 /** A measured value with its commodity quantity, such as `ELECTRIC.POWER.L1` in W. */
-export const PowerValue = open({
+const PowerValue = open({
   commodity_quantity: Schema.String,
   value: Schema.Number,
 });
-export type PowerValue = typeof PowerValue.Type;
 
 /** Power measured at a resource. */
 const PowerMeasurement = open({
@@ -721,12 +707,11 @@ export type Keys = typeof Keys.Type;
 // Logging and administration
 
 /** One entry of `GET /v1/logging/log`. */
-export const LogEntry = open({
+const LogEntry = open({
   time: Schema.String,
   level: Schema.Union([open({ name: Schema.String }), Schema.String]),
   message: Schema.String,
 });
-export type LogEntry = typeof LogEntry.Type;
 
 /** `GET /v1/logging/log`. */
 export const Logs = Schema.Array(LogEntry);

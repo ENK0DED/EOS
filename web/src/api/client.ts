@@ -62,12 +62,10 @@ export interface TransportShape {
 }
 
 /** The transport service of the API client. */
-export class Transport extends Context.Service<Transport, TransportShape>()(
-  "wattwerk/api/Transport",
-) {}
+class Transport extends Context.Service<Transport, TransportShape>()("wattwerk/api/Transport") {}
 
 /** Default timeout of ordinary reads. */
-export const DEFAULT_TIMEOUT_MS = 30_000;
+const DEFAULT_TIMEOUT_MS = 30_000;
 const WRITE_TIMEOUT_MS = 600_000;
 
 /**
@@ -109,7 +107,7 @@ function refuse(argument: string, message: string): RequestError {
  * @param value - The raw segment.
  * @returns The encoded segment or a `RequestError`.
  */
-export function pathSegment(argument: string, value: string): Effect.Effect<string, RequestError> {
+function pathSegment(argument: string, value: string): Effect.Effect<string, RequestError> {
   if (typeof value !== "string" || value.trim() === "") {
     return Effect.fail(refuse(argument, `${argument} must not be empty`));
   }
@@ -128,7 +126,7 @@ export function pathSegment(argument: string, value: string): Effect.Effect<stri
  * @param path - Path of `/v1/config/{path}`.
  * @returns The encoded path or a `RequestError`.
  */
-export function configPath(path: string): Effect.Effect<string, RequestError> {
+function configPath(path: string): Effect.Effect<string, RequestError> {
   if (typeof path !== "string") {
     return Effect.fail(refuse("path", "path must be a string"));
   }
@@ -202,7 +200,7 @@ function validationIssues(value: unknown): readonly ValidationIssue[] | null {
  * @param url - Request URL.
  * @returns The matching tagged error.
  */
-export function errorFromAnswer(
+function errorFromAnswer(
   status: number,
   statusText: string,
   text: string,
@@ -431,7 +429,7 @@ export interface Capabilities {
 }
 
 /** Capabilities of the current servers. */
-export const CAPABILITIES: Capabilities = { skipToday: false, startNow: false };
+const CAPABILITIES: Capabilities = { skipToday: false, startNow: false };
 
 /** Body of `POST` and `PUT /v1/thermal/absences`. */
 export interface AbsenceInput {
@@ -787,7 +785,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
 }
 
 /** The API service built on the {@link Transport} service. */
-export const EosApiLive: Layer.Layer<EosApi, never, Transport> = Layer.effect(
+const EosApiLive: Layer.Layer<EosApi, never, Transport> = Layer.effect(
   EosApi,
   Effect.gen(function* () {
     return makeEosApi(yield* Transport);
