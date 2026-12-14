@@ -160,6 +160,10 @@ fn evaluate(
     }
     out["examined"] = json!(times.len());
     out["negative"] = json!(power.iter().flatten().filter(|n| **n < 0.).count());
+    // Invalid heat must not count towards the minimum training variation.
+    for sample in &mut power {
+        *sample = sample.filter(|p| *p >= 0.);
+    }
     let complete =
         |i: usize| indoor[i].is_some() && outdoor[i].is_some() && power[i].is_some_and(|p| p >= 0.);
     let usable = (0..times.len())
@@ -192,10 +196,12 @@ fn evaluate(
     out["candidate"] = json!(scores.candidate);
     out["configured"] = json!(scores.configured);
     out["persistence"] = json!(scores.persistence);
+    let model = scores
+        .model
+        .ok_or("Known-input held-out room model does not meet the 0.75 K admission bound")?;
     if scores.at_bound {
         return Err("Estimate reached a fitting limit. Collect more varied heating data.".into());
     }
-    let model = scores.model;
     out["parameters"] = json!({"loss":model.room_loss_per_hour,"exchange":model.room_mass_exchange_per_hour,"capacity_ratio":model.mass_capacity_ratio,"gain":model.gain_kelvin_per_kwh});
     out["state"] = json!("observed");
     Ok(())

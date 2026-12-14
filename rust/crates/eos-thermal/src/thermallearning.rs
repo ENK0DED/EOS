@@ -819,8 +819,8 @@ fn rollout_errors(
 
 /// Observational scores for the same half-hour windows, with known measured inputs.
 pub struct Comparison {
-    /// Fitted rates for delivered heat. Never installed by this report.
-    pub model: RoomModel,
+    /// Delivered-heat rates only when the fit passed admission. Never installed here.
+    pub model: Option<RoomModel>,
     /// Number of training windows.
     pub training: usize,
     /// Number of chronological holdout windows.
@@ -966,7 +966,9 @@ fn fitted(
     let heldout = fit_errors(&fit.x, &test, basis, &room, &power, &outside)?;
     let absolute: Vec<f64> = heldout.iter().map(|value| value.abs()).collect();
     let score = np::mean(&absolute);
-    if !fit.success || !score.is_finite() || score > 0.75 {
+    let admitted = fit.success && score.is_finite() && score <= 0.75;
+    // Keep finite held-out errors visible to observers even on rejection.
+    if !admitted && (comparison.is_none() || !score.is_finite()) {
         return Err(Error::value(
             "Known-input held-out room model does not meet the 0.75 K admission bound",
         ));
@@ -986,7 +988,7 @@ fn fitted(
             .map(|errors| np::mean(&errors.iter().map(|e| e.abs()).collect::<Vec<_>>()))
             .filter(|x| x.is_finite());
         *scores = Some(Comparison {
-            model: candidate,
+            model: admitted.then_some(candidate),
             training: train.len(),
             validation: test.len(),
             candidate: score,
@@ -998,6 +1000,10 @@ fn fitted(
                 .zip(lower.iter().zip(upper.iter()))
                 .any(|(x, (lo, hi))| x - lo < 1e-4 || hi - x < 1e-4),
         });
+    }
+    if !admitted {
+        // Only the observational caller reaches this branch. No model is returned.
+        return Ok(Value::None);
     }
     let count = |items: usize| Value::from(i64::try_from(items).unwrap_or(i64::MAX));
     build(

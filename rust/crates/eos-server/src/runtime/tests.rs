@@ -820,6 +820,29 @@ async fn observed_heat_is_compared_without_adopting_the_fit() {
     for baseline in ["persistence", "configured"] {
         assert!(result[baseline].as_f64().unwrap() > result["candidate"].as_f64().unwrap());
     }
+    // An abrupt temperature shift in the held-out third must not hide the
+    // comparison or expose rejected parameters as an accepted model.
+    let shifted = (420..=576)
+        .map(|i| {
+            serde_json::json!({
+                "key":"room","date_time":now/1_000_000-i64::from(576-i)*300,
+                "value":if i / 6 % 2 == 0 { 14.0 } else { 26.0 }
+            })
+        })
+        .collect();
+    let put = app
+        .handle(request(
+            "PUT",
+            "/v1/measurement/samples",
+            &Json::Array(shifted).to_string(),
+        ))
+        .await;
+    assert_eq!(put.status, 200);
+    let rejected = json(&read(&app, path).await);
+    assert_eq!(rejected["state"], "insufficient", "{rejected}");
+    assert!(rejected["candidate"].as_f64().unwrap() > 0.75);
+    assert!(rejected["configured"].is_number() && rejected["persistence"].is_number());
+    assert!(rejected.get("parameters").is_none());
     assert_eq!(json(&read(&app, CONFIG).await), before);
     assert_eq!(read(&app, PLAN).await.status, 404);
 }
