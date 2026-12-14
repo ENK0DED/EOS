@@ -118,7 +118,10 @@ impl JsonEntry for Entry {
     }
 }
 
-struct Lines;
+struct Lines {
+    flat: bool,
+    component: Option<String>,
+}
 
 impl JsonLoads for Lines {
     type Value = Entry;
@@ -135,9 +138,33 @@ impl JsonLoads for Lines {
                 };
             }
         };
-        let mut entry = Entry::project(&value, &["level", "message", "time"]);
+        let mut flat;
+        let searchable = if let Value::Dict(outer) = &value
+            && let Some(Value::Dict(record)) = outer.get_str("record")
+        {
+            flat = record.clone();
+            if let Some(Value::Dict(time)) = record.get_str("time")
+                && let Some(Value::Float(stamp)) = time.get_str("timestamp")
+                && let Ok(dt) = eos_time::datetimeutil::from_timestamp(
+                    eos_time::timedelta::Num::Float(*stamp),
+                    &eos_time::tz::TzArg::Name("UTC".into()),
+                )
+                && let Ok(iso) = dt.to_iso8601_string()
+            {
+                flat.insert("time".into(), Value::Str(iso));
+            }
+            &Value::Dict(flat)
+        } else {
+            &value
+        };
+        if let Some(component) = &self.component
+            && !matches!(searchable,Value::Dict(d) if d.get_str("name").and_then(Value::as_str_like)==Some(component.as_str()))
+        {
+            return Ok(None);
+        }
+        let mut entry = Entry::project(searchable, &["level", "message", "time"]);
         // JSONResponse rejects non-finite floats only if the entry survives filtering.
-        entry.json = render_json(&value);
+        entry.json = render_json(if self.flat { searchable } else { &value });
         Ok(Some(entry))
     }
 }
@@ -188,7 +215,7 @@ fn check_size(file: &mut std::fs::File) -> Result<(), Raised> {
 /// # Errors
 ///
 /// Query validation uses the HTTP layer's 422 handler. As in EOS, only
-/// ValueError becomes a 400 problem. Missing files and bad regexes reach the
+/// ValueError becomes a 400 problem. Unsupported searches return 400. Missing files reach the
 /// unexpected-exception handler.
 pub fn handle(row: &RouteRow, request: Request, config: &ConfigEos) -> HandlerResult {
     if row.2 != "fastapi_logging_get_log" {
@@ -199,16 +226,31 @@ pub fn handle(row: &RouteRow, request: Request, config: &ConfigEos) -> HandlerRe
     let path = file_path(config).ok_or_else(|| bad_value("Log file path is not configured"))?;
     let mut file = files::open(Path::new(path.as_os_str()), false).map_err(|_| failed())?;
     if options.regex.is_some_and(|pattern| pattern.len() > 4096) {
-        return Err(failed());
+        return Err(bad_value("Search patterns allow up to 4096 bytes."));
     }
     check_size(&mut file)?;
     // Reopen the checked inode, even if a concurrent rotation replaces eos.log.
     let pinned = PyPath::new(format!("/proc/self/fd/{}", file.as_raw_fd()));
-    let entries = logread::read_file_log(&Fs::new(config.cwd()), &pinned, &options, &mut Lines)
-        .map_err(|error| match error {
-            ReadError::Py(error) if error.is_value_error() => bad_value(&error.message),
-            _ => failed(),
-        })?;
+    let entries = logread::read_file_log(
+        &Fs::new(config.cwd()),
+        &pinned,
+        &options,
+        &mut Lines {
+            flat: request.query_param("view").as_deref() == Some("flat"),
+            component: request.query_param("component"),
+        },
+    )
+    .map_err(|error| match error {
+        ReadError::Py(error) if error.is_value_error() => bad_value(&error.message),
+        ReadError::Py(error)
+            if error.kind == Kind::NotImplementedError
+                && options.regex.is_some()
+                && request.query_param("view").as_deref() == Some("flat") =>
+        {
+            bad_value("Unsupported search pattern. Use plain text or alternatives separated by |.")
+        }
+        _ => failed(),
+    })?;
     let mut body = vec![b'['];
     for entry in entries {
         if body.len() > 1 {

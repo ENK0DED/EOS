@@ -264,9 +264,20 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     assert_eq!(records[1]["record"]["name"], "uvicorn.access");
     assert!(records[1]["record"]["time"]["timestamp"].is_number());
     assert_eq!(records[3]["record"]["level"]["name"], "ERROR");
-    // Python checks top-level fields, even for its own nested Loguru lines.
-    assert_eq!(get(&config, "/v1/logging/log?level=INFO").body, b"[]");
-    assert_eq!(get(&config, "/v1/logging/log?contains=GET").body, b"[]");
+    let selected = get(
+        &config,
+        "/v1/logging/log?level=INFO&component=uvicorn.access&contains=GET&view=flat",
+    );
+    let rows: Vec<Json> = serde_json::from_slice(&selected.body).unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|r| r["name"] == "uvicorn.access"
+        && r["level"]["name"] == "INFO"
+        && r["message"].as_str().unwrap().contains("GET")
+        && r["time"].is_string()));
+    assert_eq!(
+        get(&config, "/v1/logging/log?view=flat&regex=%5Cw").status,
+        400
+    );
 }
 
 #[test]

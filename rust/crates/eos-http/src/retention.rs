@@ -446,14 +446,15 @@ impl RetentionManager {
     /// No exception text or configuration values are exposed.
     pub fn diagnostics(&self) -> serde_json::Value {
         let now = (self.clock)();
+        let elapsed = |s: f64| if s > 0.0 { s } else { 0.0 };
         serde_json::Value::Array(self.jobs().into_iter().filter_map(|job|{
             let s=lock(&job.state);
             if s.name=="supervise_eosdash"{return None;}
             let interval=s.interval(&self.getter,self.log.as_ref()).map(PyNum::seconds);
             Some(serde_json::json!({"name":s.name,"running":s.is_running,"runs":s.run_count,
                 "failed":s.last_error.is_some(),"interval_s":interval,"last_duration_s":s.last_duration,
-                "last_seen_s":(s.run_count>0).then_some((now-s.last_run_at).max(0.0)),
-                "due_in_s":interval.filter(|_|!s.is_running).map(|d|(d+s.last_run_at-now).max(0.0))}))
+                "last_seen_s":(s.run_count>0).then_some(elapsed(now-s.last_run_at)),
+                "due_in_s":interval.filter(|_|!s.is_running).map(|d|elapsed(d+s.last_run_at-now))}))
         }).collect())
     }
 

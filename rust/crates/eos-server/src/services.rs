@@ -31,7 +31,10 @@ pub struct Connections {
 }
 
 /// A single bounded sender keeps a slow notification target off the planning worker.
-pub struct Notifications(mpsc::SyncSender<UrlRequest>);
+pub struct Notifications(
+    mpsc::SyncSender<UrlRequest>,
+    pub(crate) crate::monitor::Monitor,
+);
 
 impl Notifications {
     /// Send optimization events using the reference five-second timeout.
@@ -55,12 +58,22 @@ impl Notifications {
         send: impl Fn(&UrlRequest) -> bool + Send + 'static,
     ) -> std::io::Result<Self> {
         let (sender, queue) = mpsc::sync_channel(32);
+        let monitor = crate::monitor::Monitor::default();
+        let observer = monitor.clone();
         thread::Builder::new()
             .name("eos-notify".into())
             .spawn(move || {
                 let mut failing = false;
                 for request in queue {
                     let success = send(&request);
+                    if success {
+                        observer.set(
+                            "last_notification_at",
+                            serde_json::json!(crate::admin::timestamp(None).ok()),
+                        );
+                    } else {
+                        observer.increment("missed_notifications");
+                    }
                     if success == failing {
                         let (level, message) = if success {
                             (Level::Info, "Optimization notification works again.")
@@ -72,7 +85,7 @@ impl Notifications {
                     failing = !success;
                 }
             })?;
-        Ok(Self(sender))
+        Ok(Self(sender, monitor))
     }
 
     /// Queue a completion event as JSON. Fails if the queue cannot accept it.
@@ -86,7 +99,10 @@ impl Notifications {
                 headers: vec![("Content-Type".into(), "application/json".into())],
                 data: Some(data),
             })
-            .map_err(|_| Error::new("RuntimeError", "Notification queue unavailable"))
+            .map_err(|_| {
+                self.1.increment("missed_notifications");
+                Error::new("RuntimeError", "Notification queue unavailable")
+            })
     }
 }
 
@@ -164,6 +180,31 @@ impl Services for Run<'_> {
             ),
             _ => return Ok(()),
         };
+        if force_enable || !c.adapter.enabled_providers(config).is_empty() {
+            let monitor = &c.notifications.1;
+            let failures = (0..c.adapter.diagnostics().len())
+                .filter(|&i| c.adapter.diagnostic_is_error(i))
+                .count();
+            let dispatch = stage == Stage::ControlDispatch;
+            monitor.set(
+                if dispatch {
+                    "dispatch_errors"
+                } else {
+                    "mapping_errors"
+                },
+                serde_json::json!(failures + usize::from(result.is_err())),
+            );
+            if failures == 0 && result.is_ok() {
+                monitor.set(
+                    if dispatch {
+                        "last_dispatch_at"
+                    } else {
+                        "last_acquisition_at"
+                    },
+                    serde_json::json!(crate::admin::timestamp(None).ok()),
+                );
+            }
+        }
         for index in 0..c.adapter.diagnostics().len() {
             let (level, summary) = if c.adapter.diagnostic_is_error(index) {
                 (Level::Error, "Home Assistant entity update failed")

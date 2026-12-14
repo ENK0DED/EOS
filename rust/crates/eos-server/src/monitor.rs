@@ -43,6 +43,15 @@ impl Monitor {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
+    pub(crate) fn increment(&self, key: &str) {
+        let mut state = self.lock();
+        state.status[key] = json!(
+            state.status[key]
+                .as_u64()
+                .unwrap_or_default()
+                .saturating_add(1)
+        );
+    }
     pub(crate) fn set(&self, key: &str, value: Value) {
         self.lock().status[key] = value;
     }

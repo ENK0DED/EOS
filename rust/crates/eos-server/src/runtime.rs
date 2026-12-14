@@ -280,7 +280,7 @@ impl Application {
         };
         settings.send_replace(Settings::read(&config, offline));
         let generation = config.settings_generation();
-        let monitor = crate::monitor::Monitor::default();
+        let monitor = connections.notifications.1.clone();
         monitor.set("started_at", serde_json::json!(started));
         monitor.set(
             "database_failed",
@@ -523,6 +523,11 @@ impl Application {
             response,
         );
         self.monitor.set("storage", self.data.status(&self.config));
+        let providers=self.data.prediction.observations(&self.config).map(|(id,at,failure)|{
+            serde_json::json!({"id":id,"updated_at":at.and_then(|t|admin::timestamp(Some(t)).ok()),"failure":failure})
+        }).collect::<Vec<_>>();
+        self.monitor
+            .set("providers", serde_json::Value::Array(providers));
         if let Some((url, event)) = changes.notification
             && self.connections.notifications.submit(&url, &event).is_err()
         {

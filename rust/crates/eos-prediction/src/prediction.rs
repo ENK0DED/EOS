@@ -96,6 +96,7 @@ fn archive_prices(config: &ConfigEos) -> bool {
 /// configuration for reads. The update view additionally borrows the run's services.
 pub struct Prediction {
     data: DataContainer<ConfigEos>,
+    failures: BTreeMap<&'static str, &'static str>,
     handlers: BTreeMap<&'static str, Handler>,
 }
 
@@ -136,7 +137,11 @@ impl Prediction {
                 );
             }
         }
-        let mut prediction = Self { data, handlers };
+        let mut prediction = Self {
+            data,
+            handlers,
+            failures: BTreeMap::new(),
+        };
         crate::fixed::register(&mut prediction)?;
         crate::import::register(&mut prediction)?;
         prediction.configure(config)?;
@@ -204,6 +209,25 @@ impl Prediction {
             }
         }
         Ok(())
+    }
+
+    /// Enabled sources with safe error categories and provider-reported data timestamps.
+    pub fn observations<'a>(
+        &'a self,
+        config: &'a ConfigEos,
+    ) -> impl Iterator<Item = (&'a str, Option<&'a DateTime>, Option<&'static str>)> {
+        self.data
+            .providers
+            .iter()
+            .filter(|p| p.enabled(config))
+            .map(|p| {
+                let id = p.provider_id();
+                (
+                    id,
+                    p.base().update_datetime.as_ref(),
+                    self.failures.get(id).copied(),
+                )
+            })
     }
 
     /// Every provider in update order.
@@ -285,6 +309,19 @@ impl Prediction {
             others: self,
         };
         let result = active.update_data(inputs, force_enable, force_update);
+        if let Err(e) = &result {
+            let reason = match e.class.as_str() {
+                "Timeout" | "ReadTimeout" | "ConnectTimeout" => "timeout",
+                "ConnectionError" | "SSLError" | "RequestException" => "connection",
+                "HTTPError" => "http",
+                "NotSupported" | "MemoryError" => "limit",
+                "ValueError" | "JSONDecodeError" | "ValidationError" => "invalid",
+                _ => "update",
+            };
+            self.failures.insert(id, reason);
+        } else if force_enable || provider.enabled(inputs.config) {
+            self.failures.remove(id);
+        }
         self.data.providers.insert(index, provider);
         self.handlers.insert(id, handler);
         result
