@@ -188,7 +188,6 @@ impl Services for Run<'_> {
                 c.adapter.meter_keys_changed() || generation != config.settings_generation();
         }
         if enabled {
-            let monitor = &c.monitor;
             let failures = (0..c.adapter.diagnostics().len())
                 .filter(|&i| c.adapter.diagnostic_is_error(i))
                 .count();
@@ -196,13 +195,7 @@ impl Services for Run<'_> {
             if stage == Stage::ControlDispatch {
                 self.changes.delivery_errors = Some(errors);
             } else {
-                monitor.set("mapping_errors", serde_json::json!(errors));
-                if errors == 0 {
-                    monitor.set(
-                        "last_acquisition_at",
-                        serde_json::json!(crate::admin::timestamp(None).ok()),
-                    );
-                }
+                c.monitor.acquisition(errors);
             }
         }
         for index in 0..c.adapter.diagnostics().len() {

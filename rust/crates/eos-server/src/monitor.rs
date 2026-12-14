@@ -23,6 +23,24 @@ struct State {
     revision: u64,
 }
 
+enum AdapterPhase {
+    Acquisition,
+    Dispatch,
+}
+
+impl State {
+    fn adapter_result(&mut self, phase: AdapterPhase, errors: usize) {
+        let (count, success) = match phase {
+            AdapterPhase::Acquisition => ("mapping_errors", "last_acquisition_at"),
+            AdapterPhase::Dispatch => ("dispatch_errors", "last_dispatch_at"),
+        };
+        self.status[count] = json!(errors);
+        if errors == 0 {
+            self.status[success] = json!(timestamp());
+        }
+    }
+}
+
 /// Small shared state for probes, bounded independently of queued requests.
 #[derive(Clone, Default)]
 pub struct Monitor(Arc<Mutex<State>>);
@@ -70,6 +88,11 @@ impl Monitor {
     pub(crate) fn draining(&self) -> bool {
         self.lock().draining
     }
+    /// Acquisition is visible immediately. Dispatch must wait for its plan.
+    pub(crate) fn acquisition(&self, errors: usize) {
+        self.lock()
+            .adapter_result(AdapterPhase::Acquisition, errors);
+    }
     pub(crate) fn publication(
         &self,
         completed: Option<String>,
@@ -81,10 +104,7 @@ impl Monitor {
         publish();
         state.revision += 1;
         if let Some(errors) = delivery_errors {
-            state.status["dispatch_errors"] = json!(errors);
-            if errors == 0 {
-                state.status["last_dispatch_at"] = json!(timestamp());
-            }
+            state.adapter_result(AdapterPhase::Dispatch, errors);
         }
         state.status["provider_capabilities"] = Value::Array(capabilities);
         state.status["revision"] = json!(state.revision);
@@ -292,6 +312,33 @@ mod tests {
             panic!("expected response")
         };
         serde_json::from_slice(&response.body).unwrap()
+    }
+
+    #[test]
+    fn adapter_failures_keep_the_last_success_of_each_phase() {
+        let m = Monitor::default();
+        m.acquisition(0);
+        let acquired = json_body(m.status(0));
+        assert_eq!(acquired["mapping_errors"], 0);
+        assert!(acquired["last_acquisition_at"].is_string());
+        assert!(acquired["dispatch_errors"].is_null());
+
+        m.publication(None, vec![], Some(0), || {});
+        let delivered = json_body(m.status(0));
+        assert_eq!(delivered["dispatch_errors"], 0);
+        assert!(delivered["last_dispatch_at"].is_string());
+
+        m.acquisition(2);
+        m.publication(None, vec![], Some(1), || {});
+        m.publication(None, vec![], None, || {});
+        let failed = json_body(m.status(0));
+        assert_eq!(failed["mapping_errors"], 2);
+        assert_eq!(failed["dispatch_errors"], 1);
+        assert_eq!(
+            failed["last_acquisition_at"],
+            acquired["last_acquisition_at"]
+        );
+        assert_eq!(failed["last_dispatch_at"], delivered["last_dispatch_at"]);
     }
 
     #[test]
