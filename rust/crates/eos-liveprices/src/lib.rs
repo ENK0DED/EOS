@@ -34,19 +34,28 @@ use std::{
     rc::Rc,
 };
 
+struct Fit {
+    generation: u64,
+    window: TrainingWindow,
+}
+
 /// Access to the same worker-owned engine that issues price forecasts.
 #[derive(Clone)]
 pub struct PriceModels {
     engine: Rc<RefCell<Option<ResidualLoadEngine>>>,
     background: Option<Background>,
-    training: Rc<RefCell<HashMap<String, TrainingWindow>>>,
+    training: Rc<RefCell<HashMap<String, Fit>>>,
 }
 
 impl PriceModels {
-    /// Most recent successful base extrapolation by provider. A covered
+    /// Last extrapolation for the active provider settings. A covered
     /// horizon, direct mirror or failed update clears the previous window.
-    pub fn training(&self, provider: &str) -> Option<TrainingWindow> {
-        self.training.borrow().get(provider).copied()
+    pub fn training(&self, provider: &str, config: &ConfigEos) -> Option<TrainingWindow> {
+        self.training
+            .borrow()
+            .get(provider)
+            .filter(|fit| fit.generation == config.settings_generation())
+            .map(|fit| fit.window)
     }
 
     fn update(
@@ -58,7 +67,13 @@ impl PriceModels {
         let mut training = training_policy(u.inputs.config.section("prediction"))?;
         run(u, &mut training)?;
         if let Some(window) = training.window() {
-            self.training.borrow_mut().insert(u.id.to_owned(), window);
+            self.training.borrow_mut().insert(
+                u.id.to_owned(),
+                Fit {
+                    generation: u.inputs.config.settings_generation(),
+                    window,
+                },
+            );
         }
         Ok(())
     }

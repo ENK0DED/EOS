@@ -218,7 +218,7 @@ fn retained_leap_year_and_48_hour_quarter_hour_forecast_with_shared_fees() {
         run.update("FeedInTariffEnergyCharts", false).unwrap();
         assert_eq!(run.values(RAW_KEY), raw);
         for id in ["ElecPriceEnergyCharts", "FeedInTariffEnergyCharts"] {
-            let window = run.models.training(id).unwrap();
+            let window = run.models.training(id, &run.config).unwrap();
             assert_eq!(window.end_us, START + 95 * QUARTER);
             assert_eq!(window.start_us, window.end_us - 35 * 96 * QUARTER);
             assert_eq!(window.samples, 35 * 96);
@@ -514,21 +514,23 @@ fn covered_horizons_clear_training_and_skip_model_refresh() {
         run.update(id, false).unwrap();
         assert_eq!(run.transport.outgoing().len(), 2);
         assert!(run.transport.unanswered().is_empty());
-        assert!(run.models.training(id).is_none());
+        assert!(run.models.training(id, &run.config).is_none());
         assert_eq!(run.values(KEYS.gross).len(), 96);
 
         let mut run = energy_with_fees();
         for id in ["ElecPriceEnergyCharts", "FeedInTariffEnergyCharts"] {
             run.set("prediction/hours", 48);
             run.update(id, false).unwrap();
-            let fit = run.models.training(id).unwrap();
+            let fit = run.models.training(id, &run.config).unwrap();
             assert_eq!(fit.samples, 95);
             assert!(fit.training_rmse_wh.is_some_and(|x| x > 0.0));
             run.set("prediction/hours", 12);
+            // Until the next fetch, never label the old fit with new settings.
+            assert!(run.models.training(id, &run.config).is_none());
             let before = run.transport.outgoing().len();
             at(3601, || run.update(id, false)).unwrap();
             assert_eq!(run.transport.outgoing().len(), before);
-            assert!(run.models.training(id).is_none());
+            assert!(run.models.training(id, &run.config).is_none());
         }
     });
 }

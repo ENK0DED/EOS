@@ -129,8 +129,7 @@ impl Application {
         let lookback = integer(&self.config, "prediction/price_lookback_days").unwrap_or(35);
         let last_fit = provider
             .as_deref()
-            .and_then(|id| self.price_models.training(id))
-            .filter(|window| window.lookback_days == lookback)
+            .and_then(|id| self.price_models.training(id, &self.config))
             .map(|w| {
                 json!({
                     "samples":w.samples,
