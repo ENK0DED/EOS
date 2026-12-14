@@ -52,6 +52,13 @@ The check starts the packaged entrypoint on loopback with scheduling disabled.
 It exercises the health probe, dashboard, provider list, configuration save,
 restart and shutdown. It needs no Docker daemon or Home Assistant instance.
 
+## Shared container runtime
+
+Both build contexts append `Dockerfile.runtime` unchanged. The source stage
+compiles the server and places it at `/wattwerk`. The prebuilt stage supplies
+the tested binary at the same path. The release script runs the isolated
+container checks on both images before writing the archives.
+
 ## Standalone Docker
 
 The build needs locally available `rust:1.99.1-trixie` and `debian:trixie-slim`

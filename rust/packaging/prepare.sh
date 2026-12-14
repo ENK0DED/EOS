@@ -16,7 +16,8 @@ export UV_OFFLINE=1 DO_NOT_TRACK=1
 # and untracked files. Preserve the paths used by include_bytes! in eos-loadfeed.
 git ls-files -z -- rust/Cargo.toml rust/Cargo.lock rust/crates \
     src/akkudoktoreos/data | tar --null -T - -cf - | tar -xf - -C "$out"
-cp rust/packaging/{Dockerfile,run.sh,DOCS.md} "$out/"
+cat rust/packaging/Dockerfile.{source,runtime} > "$out/Dockerfile"
+cp rust/packaging/{run.sh,DOCS.md} "$out/"
 cp rust/packaging/config.yaml.in "$out/config.yaml"
 (
     cd "$out/rust"

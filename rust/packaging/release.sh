@@ -36,6 +36,7 @@ build() {
 }
 build "$context"
 image=$(cat "$work/image")
+rust/packaging/check-container.sh "$image"
 arch=$(docker image inspect -f '{{.Architecture}}' "$image")
 [[ $arch == amd64 || $arch == arm64 ]] || { echo "Unsupported CPU: $arch" >&2; exit 1; }
 if [[ $arch == arm64 ]]; then arch=aarch64; fi
@@ -48,9 +49,7 @@ docker cp "$container:/usr/local/bin/wattwerk" "$app/wattwerk"
 chmod 755 "$app/wattwerk"
 docker rm -v "$container" >/dev/null
 container=
-# Reuse the same runtime stage, with the tested binary instead of the compiler.
-sed -n '/^FROM debian:trixie-slim$/,$p' "$context/Dockerfile" |
-    sed 's@^COPY --from=builder [^ ]* @COPY wattwerk @' > "$app/Dockerfile"
+cat rust/packaging/Dockerfile.{prebuilt,runtime} > "$app/Dockerfile"
 sed -E "/^  - (amd64|aarch64)$/ { /$arch$/!d; }" "$context/config.yaml" > "$app/config.yaml"
 build "$app" "$arch"
 rust/packaging/check-container.sh "$(cat "$work/image")"

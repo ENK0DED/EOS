@@ -37,8 +37,18 @@ class TestWattwerkPackage(TestCase):
         """Check the persistent volume, unprivileged services and shared native probe."""
         self.assertEqual(set(self.app["arch"]), {"amd64", "aarch64"})
         self.assertNotIn("BUILD_FROM", self.dockerfile)
-        runtime = self.dockerfile.split("FROM debian:trixie-slim\n", 1)[1]
-        self.assertNotIn("FROM ", runtime)
+        packaging = Path(__file__).parent
+        runtime = (packaging / "Dockerfile.runtime").read_text()
+        source = (packaging / "Dockerfile.source").read_text()
+        prebuilt = (packaging / "Dockerfile.prebuilt").read_text()
+        self.assertEqual(self.dockerfile, source + runtime)
+        self.assertIn("AS builder", source)
+        self.assertIn("cp target/release/wattwerk /wattwerk", source)
+        self.assertEqual(
+            prebuilt.splitlines(), ["FROM scratch AS builder", "COPY wattwerk /wattwerk"]
+        )
+        self.assertRegex(runtime, r"(?m)^FROM debian:")
+        self.assertEqual(len(re.findall(r"^FROM ", runtime, re.M)), 1)
         for line in (
             "ARG START_USER=0:0",
             "USER ${START_USER}",
@@ -48,7 +58,7 @@ class TestWattwerkPackage(TestCase):
             "EOS_HEALTHCHECK_PORT_FILE=/data/health-port",
             'ENTRYPOINT ["/usr/local/bin/wattwerk-run"]',
             'CMD ["/usr/local/bin/wattwerk-run", "--healthcheck"]',
-            "COPY --from=builder /build/rust/target/release/wattwerk /usr/local/bin/wattwerk",
+            "COPY --from=builder /wattwerk /usr/local/bin/wattwerk",
         ):
             self.assertIn(line, runtime)
         self.assertNotRegex(runtime.lower(), r"python|eosdash|node_modules")

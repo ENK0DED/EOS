@@ -1,11 +1,3 @@
-# Build only from the self-contained context produced by prepare.sh.
-FROM rust:1.99.1-trixie AS builder
-WORKDIR /build/rust
-COPY rust/ ./
-COPY src/akkudoktoreos/data/ /build/src/akkudoktoreos/data/
-ENV CARGO_BUILD_JOBS=2
-RUN cargo build --locked --offline --release -p eos-server --bin wattwerk
-
 # Supervisor can supply a musl base. The native executable needs glibc.
 FROM debian:trixie-slim
 ARG BUILD_VERSION=dev
@@ -20,7 +12,7 @@ LABEL io.hass.type="addon" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 WORKDIR /opt/wattwerk
-COPY --from=builder /build/rust/target/release/wattwerk /usr/local/bin/wattwerk
+COPY --from=builder /wattwerk /usr/local/bin/wattwerk
 COPY run.sh /usr/local/bin/wattwerk-run
 COPY web/ web/
 COPY solar/ solar/

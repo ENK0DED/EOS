@@ -1,0 +1,7 @@
+# Build only from the self-contained context produced by prepare.sh.
+FROM rust:1.99.1-trixie AS builder
+WORKDIR /build/rust
+COPY rust/ ./
+COPY src/akkudoktoreos/data/ /build/src/akkudoktoreos/data/
+ENV CARGO_BUILD_JOBS=2
+RUN cargo build --locked --offline --release -p eos-server --bin wattwerk && cp target/release/wattwerk /wattwerk
