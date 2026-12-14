@@ -162,3 +162,39 @@ but slowed batch writes by 11% (1.7% in a write-only repeat). WAL is a
 local-filesystem optimization. A lock preventing the change can leave the
 durable rollback journal active. Disk load and checkpoint timing affect
 throughput. No comparison across all Rust SQLite bindings is implied.
+
+## Price extrapolation window (`eos-pricefeed`)
+
+The default uses the most recent **35 elapsed days** of available prices.
+In two evaluations this had the lowest mean absolute error of the five
+windows tested. The choice is independent of historical storage.
+
+| Days used | 2024 MAE (€/MWh) | 2025 validation MAE (€/MWh) |
+| ---: | ---: | ---: |
+| 35 | 25.357 | 25.997 |
+| 56 | 26.603 | 28.388 |
+| 90 | 28.263 | 30.226 |
+| 180 | 29.840 | 30.022 |
+| 365 | 30.131 | 30.315 |
+
+Source data from Bundesnetzagentur / SMARD.de via Fraunhofer ISE
+[Energy-Charts](https://api.energy-charts.info/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Download [2023–24](https://api.energy-charts.info/price?bzn=DE-LU&start=2023-01-01&end=2024-12-31)
+and [2 January 2024 through 30 September 2025](https://api.energy-charts.info/price?bzn=DE-LU&start=2024-01-02&end=2025-09-30).
+From `rust/`, run the following for each downloaded JSON file.
+
+```sh
+cargo run --locked --release -p eos-pricefeed --example lookback -- /path/to/prices.json > forecasts.csv
+```
+
+The example checks for a continuous hourly series and converts €/MWh to
+€/Wh before calling the production price extrapolator. After 365 days for
+initial history, each fit sees only observations before the next 48-hour
+block. The five forecasts cover the same timestamps. We scored all 183
+complete blocks in 2024 (8,784 hours), then 136 in the independent 2025
+period (6,528 hours). The last incomplete block is excluded. No future
+prices are used to estimate model parameters. The dashboard shows the
+2024 results as a reproducible reference. This tests wholesale extrapolation
+alone. A live provider normally knows some future prices and uses them
+directly. Errors for another market, quarter-hour data, a household tariff
+or a residual-load forecast may differ.
