@@ -247,23 +247,28 @@ pub(crate) fn samples(
             s.history(),
         )
     };
+    let failed = |e: DataError| {
+        meters.conversion(
+            consumer,
+            Some(format!(
+                "{consumer}: PV meter energy conversion failed - using the {fallback}: {}",
+                e.py_str()
+            )),
+        );
+        Ok(None)
+    };
     let lower = lookback_start(last, days, zone)?;
-    let minutes = interval(&meters.stamps(min.max(lower), last)?, s.minutes);
+    let minutes = match meters.stamps(min.max(lower), last) {
+        Ok(stamps) => interval(&stamps, s.minutes),
+        Err(e) if e.class == "NotSupported" => return failed(e),
+        Err(e) => return Err(e),
+    };
     let Some(grid) = slot_window(minutes, lower, last, &[first, min]) else {
         return Ok(None);
     };
     let values = match meters.energy(grid) {
         Ok(v) => v,
-        Err(e) if e.is_value_error() => {
-            meters.conversion(
-                consumer,
-                Some(format!(
-                    "{consumer}: PV meter energy conversion failed - using the {fallback}: {}",
-                    e.py_str()
-                )),
-            );
-            return Ok(None);
-        }
+        Err(e) if e.is_value_error() || e.class == "NotSupported" => return failed(e),
         Err(e) => return Err(e),
     };
     meters.conversion(consumer, None);
@@ -587,4 +592,48 @@ pub fn apply_calibration(
         }
     }
     Ok(())
+}
+
+#[test]
+fn meter_budget_preserves_uncalibrated_and_weather_only_forecasts() {
+    struct Dense {
+        resolution_limit: bool,
+        warning: std::cell::RefCell<Option<String>>,
+    }
+    impl MeterSource for Dense {
+        fn period(&self) -> Result<Period> {
+            Ok(Some((0, 24 * HOUR)))
+        }
+        fn stamps(&self, _: i64, _: i64) -> Result<Vec<Vec<i64>>> {
+            if self.resolution_limit {
+                Err(DataError::not_supported("Too many meter readings"))
+            } else {
+                Ok(vec![vec![0, HOUR]])
+            }
+        }
+        fn energy(&self, _: Window) -> Result<Vec<f64>> {
+            Err(DataError::not_supported("Too many meter readings"))
+        }
+        fn conversion(&self, _: &'static str, warning: Option<String>) {
+            self.warning.replace(warning);
+        }
+    }
+    let settings = Settings::new(&eos_coremodel::pyjson::loads("{}").unwrap()).unwrap();
+    for resolution_limit in [true, false] {
+        let meters = Dense {
+            resolution_limit,
+            warning: Default::default(),
+        };
+        for (snow, fallback) in [
+            (false, "uncalibrated model"),
+            (true, "weather-only snow model"),
+        ] {
+            assert!(
+                samples(&meters, &settings, meters.period().unwrap(), 0, snow, "UTC")
+                    .unwrap()
+                    .is_none()
+            );
+            assert!(meters.warning.take().unwrap().contains(fallback));
+        }
+    }
 }

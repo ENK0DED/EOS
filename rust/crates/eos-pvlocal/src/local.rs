@@ -212,7 +212,9 @@ pub fn forecast_frame(
         && let (Some(&first), Some(&last)) = (weather.times.first(), weather.times.last())
     {
         // A meter lookback can overlap the model only if its end reaches the
-        // first slot and its start precedes the final slot's end. Keep the
+        // first slot and its start precedes the final slot's end. Weather
+        // timestamps denote slot ends. Frame::starts subtracts one step
+        // unless the frame already took that shift when it was built. Keep the
         // entire lookback for resolution selection, even before the model.
         let earliest = calibration::lookback_start(first - s.step(), days, zone)?;
         let latest = calibration::lookback_start(last, -days, zone)?;
