@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { computed, inject, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Check, ChevronDown, Plus, Trash2, Eye, EyeOff, LockKeyhole } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  Tick02Icon,
+  ArrowDown01Icon,
+  Add01Icon,
+  Delete02Icon,
+  ViewIcon,
+  ViewOffSlashIcon,
+  LockKeyholeIcon,
+} from "@hugeicons/core-free-icons";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { Textarea } from "@ui-sdk/vue/textarea";
@@ -280,19 +289,31 @@ const shown = (value: unknown) =>
       /></FieldLabel>
       <Select v-if="kind === 'enum'" :value="selected" @value-change="choose">
         <SelectTrigger class="control select"
-          ><SelectValue /><ChevronDown aria-hidden="true"
+          ><SelectValue /><HugeiconsIcon
+            :icon="ArrowDown01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
         /></SelectTrigger>
         <SelectContent class="popup">
           <SelectItem v-if="resolved.nullable" :value="unset" class="option"
             >{{ t("settings.unset")
-            }}<SelectItemIndicator class="check"><Check /></SelectItemIndicator
+            }}<SelectItemIndicator class="check"
+              ><HugeiconsIcon
+                :icon="Tick02Icon"
+                :stroke-width="2"
+                aria-hidden="true" /></SelectItemIndicator
           ></SelectItem>
           <SelectItem
             v-for="choice in choices"
             :key="choice.value"
             :value="choice.value"
             class="option"
-            >{{ choice.label }}<SelectItemIndicator class="check"><Check /></SelectItemIndicator
+            >{{ choice.label
+            }}<SelectItemIndicator class="check"
+              ><HugeiconsIcon
+                :icon="Tick02Icon"
+                :stroke-width="2"
+                aria-hidden="true" /></SelectItemIndicator
           ></SelectItem>
         </SelectContent>
       </Select>
@@ -307,7 +328,10 @@ const shown = (value: unknown) =>
         "
       >
         <SelectTrigger class="control select"
-          ><SelectValue /><ChevronDown aria-hidden="true"
+          ><SelectValue /><HugeiconsIcon
+            :icon="ArrowDown01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
         /></SelectTrigger>
         <SelectContent class="popup">
           <SelectItem
@@ -315,7 +339,12 @@ const shown = (value: unknown) =>
             :key="choice.value"
             :value="choice.value"
             class="option"
-            >{{ choice.label }}<SelectItemIndicator class="check"><Check /></SelectItemIndicator
+            >{{ choice.label
+            }}<SelectItemIndicator class="check"
+              ><HugeiconsIcon
+                :icon="Tick02Icon"
+                :stroke-width="2"
+                aria-hidden="true" /></SelectItemIndicator
           ></SelectItem>
         </SelectContent>
       </Select>
@@ -358,8 +387,11 @@ const shown = (value: unknown) =>
       :invalid="problem ? true : undefined"
     >
       <FieldLabel class="label"
-        ><LockKeyhole class="lock" aria-hidden="true" />{{ label
-        }}<span v-if="changed" class="dot" :title="t('settings.changed')"
+        ><HugeiconsIcon
+          :icon="LockKeyholeIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+          class="lock" />{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')"
       /></FieldLabel>
       <div class="secret">
         <PasswordInput :value="secretText" @value-change="typeSecret">
@@ -373,7 +405,11 @@ const shown = (value: unknown) =>
               class="icon"
               :aria-label="t('settings.secret.show')"
             >
-              <EyeOff v-if="state.visible" aria-hidden="true" /><Eye v-else aria-hidden="true" />
+              <HugeiconsIcon
+                :icon="state.visible ? ViewOffSlashIcon : ViewIcon"
+                :stroke-width="2"
+                aria-hidden="true"
+              />
             </PasswordInputToggle>
           </div>
         </PasswordInput>
@@ -451,7 +487,7 @@ const shown = (value: unknown) =>
             class="more"
           >
             <CollapsibleTrigger class="more-trigger"
-              ><ChevronDown aria-hidden="true" />{{
+              ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
                 t("settings.more", { n: rest.length })
               }}</CollapsibleTrigger
             >
@@ -478,7 +514,8 @@ const shown = (value: unknown) =>
               class="more"
             >
               <CollapsibleTrigger class="more-trigger"
-                ><ChevronDown aria-hidden="true" />{{ labelOf(field.name, resolve(field.node))
+                ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
+                  labelOf(field.name, resolve(field.node))
                 }}<span
                   v-if="!deepEqual(getAt(value, [field.name]), getAt(base, [field.name]))"
                   class="dot"
@@ -536,7 +573,9 @@ const shown = (value: unknown) =>
             :disabled="disabled"
             :aria-label="t('settings.entry.remove', { name })"
             @click="removeEntry(name)"
-            ><Trash2 aria-hidden="true" />{{ t("settings.entry.removeShort") }}</Button
+            ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.entry.removeShort")
+            }}</Button
           >
         </div>
         <SettingsField
@@ -569,7 +608,9 @@ const shown = (value: unknown) =>
           type="submit"
           variant="outline"
           :disabled="disabled || !newKey.trim() || !!keyProblem"
-          ><Plus aria-hidden="true" />{{ t("settings.entry.add") }}</Button
+          ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.entry.add")
+          }}</Button
         >
       </form>
       <p v-if="errors[pathText(path)]" class="error" role="alert">{{ errors[pathText(path)] }}</p>
@@ -590,7 +631,9 @@ const shown = (value: unknown) =>
         <div v-if="resolved.items && kindOf(resolved.items) === 'object'" class="entry-head">
           <h4>{{ itemLabel(index) }}</h4>
           <Button variant="ghost" size="sm" :disabled="disabled" @click="removeItem(index)"
-            ><Trash2 aria-hidden="true" />{{ t("settings.entry.removeShort") }}</Button
+            ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.entry.removeShort")
+            }}</Button
           >
         </div>
         <SettingsField
@@ -614,11 +657,13 @@ const shown = (value: unknown) =>
           :disabled="disabled"
           :aria-label="t('settings.entry.removeItem', { n: index + 1 })"
           @click="removeItem(index)"
-          ><Trash2 aria-hidden="true"
+          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
         /></Button>
       </div>
       <Button v-if="canAdd" variant="outline" size="sm" :disabled="disabled" @click="addItem"
-        ><Plus aria-hidden="true" />{{ t("settings.entry.addItem") }}</Button
+        ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.entry.addItem")
+        }}</Button
       >
       <p v-if="errors[pathText(path)]" class="error" role="alert">{{ errors[pathText(path)] }}</p>
     </fieldset>

@@ -3,20 +3,21 @@ import { computed, watchEffect, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { usePreferredDark, useStorage } from "@vueuse/core";
+import { HugeiconsIcon } from "@hugeicons/vue";
 import {
-  Sun,
-  Moon,
-  Info,
-  ChartSpline,
-  LayoutDashboard,
-  Cable,
-  Settings,
-  Server,
-  LoaderCircle,
-  CloudOff,
-  AlertCircle,
-  X,
-} from "@lucide/vue";
+  Sun03Icon,
+  Moon02Icon,
+  InformationCircleIcon,
+  ChartSplineIcon,
+  DashboardSquare02Icon,
+  ElectricPlugsIcon,
+  Settings01Icon,
+  ServerStack01Icon,
+  LoaderCircleIcon,
+  CloudOffIcon,
+  AlertCircleIcon,
+  Cancel01Icon,
+} from "@hugeicons/core-free-icons";
 import Brand from "./components/Brand.vue";
 import { Button } from "./components/ui/button";
 import {
@@ -53,11 +54,11 @@ const preferred = usePreferredDark();
 const dark = computed(() => (theme.value === "auto" ? preferred.value : theme.value === "dark"));
 const about = shallowRef(false);
 const navigation = {
-  overview: LayoutDashboard,
-  forecast: ChartSpline,
-  devices: Cable,
-  settings: Settings,
-  system: Server,
+  overview: DashboardSquare02Icon,
+  forecast: ChartSplineIcon,
+  devices: ElectricPlugsIcon,
+  settings: Settings01Icon,
+  system: ServerStack01Icon,
 };
 const setup = computed(() => !plan.value && config.value && needsSetup(config.value));
 watchEffect(() => {
@@ -81,7 +82,7 @@ watchEffect(() => {
             active: route.name === name || (name === 'devices' && route.name === 'device'),
           }"
         >
-          <component :is="icon" />{{ t("ui." + name)
+          <HugeiconsIcon :icon="icon" :stroke-width="2" aria-hidden="true" />{{ t("ui." + name)
           }}<i v-if="name === 'settings' && unsaved" :aria-label="t('ui.dirty')" />
         </RouterLink>
       </nav>
@@ -98,20 +99,32 @@ watchEffect(() => {
           variant="ghost"
           :aria-label="t(dark ? 'ui.light' : 'ui.dark')"
           @click="theme = dark ? 'light' : 'dark'"
-          ><Sun v-if="dark" /><Moon v-else
+          ><HugeiconsIcon
+            :icon="dark ? Sun03Icon : Moon02Icon"
+            :stroke-width="2"
+            aria-hidden="true"
         /></Button>
         <Button size="icon-lg" variant="ghost" :aria-label="t('ui.about')" @click="about = true"
-          ><Info
+          ><HugeiconsIcon :icon="InformationCircleIcon" :stroke-width="2" aria-hidden="true"
         /></Button>
       </div>
     </div>
   </header>
   <main class="wrap" :data-page="route.path">
     <div v-if="loading" role="status" class="notice">
-      <LoaderCircle class="animate-spin" />{{ t("ui.loading") }}
+      <HugeiconsIcon
+        :icon="LoaderCircleIcon"
+        :stroke-width="2"
+        aria-hidden="true"
+        class="animate-spin"
+      />{{ t("ui.loading") }}
     </div>
     <div v-if="loadError || incomplete" role="alert" class="notice warning">
-      <CloudOff v-if="offline" /><AlertCircle v-else />
+      <HugeiconsIcon
+        :icon="offline ? CloudOffIcon : AlertCircleIcon"
+        :stroke-width="2"
+        aria-hidden="true"
+      />
       <span
         >{{ loadError || t("ui.partial") }}
         <b v-if="loadError && config">{{ t("ui.cached") }}</b></span
@@ -119,20 +132,33 @@ watchEffect(() => {
       <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>
     </div>
     <div v-if="error" role="alert" class="notice warning">
-      <AlertCircle /><span>{{ error }}</span
+      <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" /><span>{{
+        error
+      }}</span
       ><Button variant="ghost" size="icon" :aria-label="t('ui.close')" @click="error = null"
-        ><X
+        ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
       /></Button>
     </div>
     <div v-if="busy" class="notice" role="status">
-      <LoaderCircle class="animate-spin" />{{ t(busy === "run" ? "ui.running" : "ui.saving") }}
+      <HugeiconsIcon
+        :icon="LoaderCircleIcon"
+        :stroke-width="2"
+        aria-hidden="true"
+        class="animate-spin"
+      />{{ t(busy === "run" ? "ui.running" : "ui.saving") }}
     </div>
     <template v-if="config">
       <div v-if="setup && route.name !== 'settings'" class="notice">
-        <Settings /><span>{{ t("ui.intro") }}</span
+        <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" /><span>{{
+          t("ui.intro")
+        }}</span
         ><Button as-child><RouterLink to="/settings/setup">{{ t("ui.setup") }}</RouterLink></Button>
       </div>
-      <div v-if="expired" class="notice warning"><AlertCircle />{{ t("ui.expired") }}</div>
+      <div v-if="expired" class="notice warning">
+        <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.expired")
+        }}
+      </div>
       <div
         v-if="!currency && (route.name === 'overview' || route.name === 'forecast')"
         class="notice warning"

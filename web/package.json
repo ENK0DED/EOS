@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
-    "@lucide/vue": "^1.91.0",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/vue": "^1.0.9",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/vue": "0.1.0-beta.25",
     "@vueuse/core": "^15.1.0",

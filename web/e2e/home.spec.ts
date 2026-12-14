@@ -12,6 +12,8 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(page.locator(".plans")).toContainText("dishwasher");
   await expect(page.locator(".totals")).toContainText("€");
   await expect(page.locator(".reading")).toHaveCount(5);
+  await expect(page.locator(".main-nav a > svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
+  await expect(page.locator(".reading svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
   await page.getByRole("link", { name: "Forecast", exact: true }).click();
   await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
   await page.reload();
@@ -38,6 +40,12 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   const app = await ingress(page);
   await page.goto(base);
   await page.getByRole("button", { name: "Plan now" }).click();
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close", exact: true })
+      .locator("svg[aria-hidden=true]:not(:empty)"),
+  ).toBeVisible();
   const hold = Promise.withResolvers<void>();
   app.state.run = async (route) => {
     await hold.promise;

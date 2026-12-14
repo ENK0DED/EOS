@@ -1,19 +1,18 @@
 /** Map common settings and their pending changes to navigation sections. */
-import type { Component } from "vue";
 import {
-  Archive,
-  BatteryCharging,
-  Braces,
-  CalendarClock,
-  CloudSun,
-  Euro,
-  Flame,
-  House,
-  MapPin,
-  Plug,
-  SunMedium,
-  Wand2,
-} from "@lucide/vue";
+  Archive02Icon,
+  BatteryCharging01Icon,
+  BracesIcon,
+  CalendarClockIcon,
+  SunCloud01Icon,
+  EuroIcon,
+  FireIcon,
+  Home01Icon,
+  Location01Icon,
+  Plug01Icon,
+  SolarPanel01Icon,
+  MagicWand01Icon,
+} from "@hugeicons/core-free-icons";
 import type { Change } from "./draft";
 import { touches } from "./draft";
 import type { Path } from "./schema";
@@ -41,7 +40,7 @@ export type SectionId =
 
 export interface Section {
   id: SectionId;
-  icon: Component;
+  icon: typeof Archive02Icon;
   blocks: readonly Block[];
 }
 
@@ -66,10 +65,10 @@ const batteryFields = [
 ];
 
 export const sections: readonly Section[] = [
-  { id: "setup", icon: Wand2, blocks: [] },
+  { id: "setup", icon: MagicWand01Icon, blocks: [] },
   {
     id: "location",
-    icon: MapPin,
+    icon: Location01Icon,
     blocks: [
       {
         kind: "fields",
@@ -86,23 +85,23 @@ export const sections: readonly Section[] = [
   },
   {
     id: "solar",
-    icon: SunMedium,
+    icon: SolarPanel01Icon,
     blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
   },
-  { id: "consumption", icon: House, blocks: [{ kind: "provider", section: "load" }] },
+  { id: "consumption", icon: Home01Icon, blocks: [{ kind: "provider", section: "load" }] },
   {
     id: "prices",
-    icon: Euro,
+    icon: EuroIcon,
     blocks: [
       { kind: "provider", section: "elecprice" },
       { kind: "provider", section: "feedintariff" },
       { kind: "provider", section: "elecfee" },
     ],
   },
-  { id: "weather", icon: CloudSun, blocks: [{ kind: "provider", section: "weather" }] },
+  { id: "weather", icon: SunCloud01Icon, blocks: [{ kind: "provider", section: "weather" }] },
   {
     id: "devices",
-    icon: BatteryCharging,
+    icon: BatteryCharging01Icon,
     blocks: [
       { kind: "entries", path: ["devices", "batteries"], fields: batteryFields },
       {
@@ -144,7 +143,7 @@ export const sections: readonly Section[] = [
   },
   {
     id: "heating",
-    icon: Flame,
+    icon: FireIcon,
     blocks: [
       {
         kind: "entries",
@@ -165,7 +164,7 @@ export const sections: readonly Section[] = [
   },
   {
     id: "planning",
-    icon: CalendarClock,
+    icon: CalendarClockIcon,
     blocks: [
       { kind: "fields", path: ["ems"], fields: ["mode", "interval", "startup_delay"] },
       { kind: "fields", path: ["optimization"], fields: ["horizon_hours", "interval_sec"] },
@@ -174,14 +173,14 @@ export const sections: readonly Section[] = [
   },
   {
     id: "adapters",
-    icon: Plug,
+    icon: Plug01Icon,
     blocks: [
       { kind: "provider", section: "adapter" },
       { kind: "fields", path: ["adapter", "nodered"], fields: ["host", "port"] },
     ],
   },
-  { id: "advanced", icon: Braces, blocks: [] },
-  { id: "backups", icon: Archive, blocks: [] },
+  { id: "advanced", icon: BracesIcon, blocks: [] },
+  { id: "backups", icon: Archive02Icon, blocks: [] },
 ];
 
 /** Sections whose settings a provider may read and that a settings page shows. */

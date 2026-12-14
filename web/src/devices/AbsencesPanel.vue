@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { CheckIcon, Plane } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Tick02Icon, Airplane01Icon } from "@hugeicons/core-free-icons";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -106,7 +107,7 @@ async function revoke(item: Absence) {
     <p v-else-if="shown.length === 0" class="hint">{{ t("devices.absences.empty") }}</p>
     <ul v-else class="absences">
       <li v-for="item in shown" :key="item.id">
-        <Plane aria-hidden="true" />
+        <HugeiconsIcon :icon="Airplane01Icon" :stroke-width="2" aria-hidden="true" />
         <span class="when">
           <strong>{{ stamp(item.start) }}</strong>
           {{
@@ -176,7 +177,9 @@ async function revoke(item: Absence) {
             :checked="chosen.includes(zone)"
             @checked-change="(on) => toggleZone(zone, on === true)"
           >
-            <CheckboxIndicator><CheckIcon aria-hidden="true" /></CheckboxIndicator>
+            <CheckboxIndicator
+              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
+            /></CheckboxIndicator>
           </Checkbox>
           {{ zone }}
         </label>

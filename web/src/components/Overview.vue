@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { ChevronRight, CalendarDays, Zap, CalendarPlus } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  ArrowRight01Icon,
+  CalendarDaysIcon,
+  EnergyIcon,
+  CalendarAdd01Icon,
+} from "@hugeicons/core-free-icons";
 import { Button } from "./ui/button";
 import Flow from "./Flow.vue";
 import Forecast from "./Forecast.vue";
@@ -38,7 +44,11 @@ const today = computed(() => {
 <template>
   <div class="page-title line">
     <h1>{{ t("ui.title") }}</h1>
-    <span><CalendarDays />{{ date(now) }}</span>
+    <span
+      ><HugeiconsIcon :icon="CalendarDaysIcon" :stroke-width="2" aria-hidden="true" />{{
+        date(now)
+      }}</span
+    >
   </div>
   <div v-for="notice in model.warnings" :key="notice.code + notice.message" class="notice warning">
     {{ notice.message }}
@@ -49,7 +59,12 @@ const today = computed(() => {
       <div class="line">
         <h2>{{ t("ui.today") }}</h2>
         <Button variant="link" :disabled="!!busy || offline" @click="open = true"
-          >{{ t("ui.start") }}<CalendarPlus data-icon="inline-end"
+          >{{ t("ui.start")
+          }}<HugeiconsIcon
+            :icon="CalendarAdd01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+            data-icon="inline-end"
         /></Button>
       </div>
       <p v-if="!plan">{{ t("ui.noPlan") }}</p>
@@ -71,11 +86,15 @@ const today = computed(() => {
             >
             <small v-else>{{ t(plan ? "ui.emptyAgenda" : "ui.noPlan") }}</small>
           </span>
-          <ChevronRight />
+          <HugeiconsIcon :icon="ArrowRight01Icon" :stroke-width="2" aria-hidden="true" />
         </RouterLink>
       </div>
       <RouterLink class="tariff" to="/forecast?metric=prices"
-        ><Zap />{{ t("ui.price") }} <b>{{ price(model.current?.price) }}</b><ChevronRight
+        ><HugeiconsIcon :icon="EnergyIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.price")
+        }}
+        <b>{{ price(model.current?.price) }}</b
+        ><HugeiconsIcon :icon="ArrowRight01Icon" :stroke-width="2" aria-hidden="true"
       /></RouterLink>
     </section>
     <Forecast class="panel" />

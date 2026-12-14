@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { History, RotateCcw, Save } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { HistoryIcon, RotateCcwIcon, FloppyDiskIcon } from "@hugeicons/core-free-icons";
 import { api, type ConfigBackups } from "@/api";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
@@ -59,10 +60,14 @@ defineExpose({ load });
       </p>
       <div class="actions">
         <Button size="lg" :disabled="disabled || props.pending > 0" @click="emit('save')"
-          ><Save aria-hidden="true" />{{ t("settings.save") }}</Button
+          ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.save")
+          }}</Button
         >
         <Button variant="outline" size="lg" :disabled="disabled" @click="resetting = true"
-          ><RotateCcw aria-hidden="true" />{{ t("settings.reset.action") }}</Button
+          ><HugeiconsIcon :icon="RotateCcwIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.reset.action")
+          }}</Button
         >
       </div>
       <p v-if="props.pending > 0" class="note">
@@ -83,7 +88,7 @@ defineExpose({ load });
       <p v-else-if="list.length === 0" class="note">{{ t("settings.backups.none") }}</p>
       <ul v-else class="list">
         <li v-for="backup in list" :key="backup.id">
-          <History aria-hidden="true" />
+          <HugeiconsIcon :icon="HistoryIcon" :stroke-width="2" aria-hidden="true" />
           <div class="grow">
             <strong>{{ Number.isFinite(backup.time) ? stamp(backup.time) : backup.id }}</strong>
             <small>{{

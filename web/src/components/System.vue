@@ -3,7 +3,8 @@ import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
-import { Power, RefreshCw, Server } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { PowerIcon, RefreshCwIcon, ServerStack01Icon } from "@hugeicons/core-free-icons";
 import { api } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
@@ -117,7 +118,9 @@ async function restart() {
         refresh();
         load();
       "
-      ><RefreshCw />{{ t("ui.refresh") }}</Button
+      ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+        t("ui.refresh")
+      }}</Button
     >
   </div>
   <div role="status" class="notice" v-if="notice || restarting || loading">
@@ -125,7 +128,11 @@ async function restart() {
   </div>
   <div class="sections">
     <section class="panel">
-      <h2><Server />{{ t("ui.health") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="ServerStack01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.health")
+        }}
+      </h2>
       <dl>
         <div v-for="(value, key) in facts" :key="key">
           <dt>{{ t("ui." + key) }}</dt>
@@ -133,7 +140,9 @@ async function restart() {
         </div>
       </dl>
       <Button variant="outline" :disabled="disabled" @click="confirming = true"
-        ><Power />{{ t("ui.restart") }}</Button
+        ><HugeiconsIcon :icon="PowerIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.restart")
+        }}</Button
       >
     </section>
     <section class="panel providers">
@@ -152,7 +161,7 @@ async function restart() {
             :disabled="disabled"
             :aria-label="t('ui.refresh') + ' ' + id"
             @click="update(id)"
-            ><RefreshCw
+            ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
           /></Button>
         </li>
       </ul>

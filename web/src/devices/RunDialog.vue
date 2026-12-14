@@ -2,7 +2,8 @@
 import "./form.css";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { CheckIcon, LoaderCircle } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Tick02Icon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -309,7 +310,9 @@ async function submit() {
                         (on) => (form.absence.zones = toggle(form.absence.zones, zone, on === true))
                       "
                     >
-                      <CheckboxIndicator><CheckIcon aria-hidden="true" /></CheckboxIndicator>
+                      <CheckboxIndicator
+                        ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
+                      /></CheckboxIndicator>
                     </Checkbox>
                     {{ zone }}
                   </label>
@@ -330,7 +333,9 @@ async function submit() {
                     (on) => (form.changed = toggle(form.changed, device.id, on === true))
                   "
                 >
-                  <CheckboxIndicator><CheckIcon aria-hidden="true" /></CheckboxIndicator>
+                  <CheckboxIndicator
+                    ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
+                  /></CheckboxIndicator>
                 </Checkbox>
                 {{ nameOf(device.id) }}
               </label>
@@ -342,9 +347,12 @@ async function submit() {
       <DialogFooter class="footer">
         <p class="hint" role="status" aria-live="polite">
           <template v-if="running"
-            ><LoaderCircle class="spin" aria-hidden="true" />{{
-              t("devices.run.running")
-            }}</template
+            ><HugeiconsIcon
+              :icon="LoaderCircleIcon"
+              :stroke-width="2"
+              aria-hidden="true"
+              class="spin"
+            />{{ t("devices.run.running") }}</template
           >
           <template v-else-if="overrides === 0">{{ t("devices.run.stored") }}</template>
           <template v-else>{{ t("devices.run.overrides", { count: overrides }) }}</template>

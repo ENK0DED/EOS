@@ -2,7 +2,14 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
-import { CalendarClock, ChevronLeft, RefreshCw, Settings2, TriangleAlert } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  CalendarClockIcon,
+  ArrowLeft01Icon,
+  RefreshCwIcon,
+  SlidersHorizontalIcon,
+  Alert02Icon,
+} from "@hugeicons/core-free-icons";
 import type { Device } from "@/domain";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
@@ -202,7 +209,9 @@ function settingsLink(path: string) {
 <template>
   <div class="detail">
     <RouterLink :to="{ name: 'devices' }" class="back"
-      ><ChevronLeft aria-hidden="true" />{{ t("devices.back") }}</RouterLink
+      ><HugeiconsIcon :icon="ArrowLeft01Icon" :stroke-width="2" aria-hidden="true" />{{
+        t("devices.back")
+      }}</RouterLink
     >
 
     <article class="feature" aria-labelledby="device-title">
@@ -223,7 +232,7 @@ function settingsLink(path: string) {
       </div>
 
       <div class="window">
-        <CalendarClock aria-hidden="true" />{{
+        <HugeiconsIcon :icon="CalendarClockIcon" :stroke-width="2" aria-hidden="true" />{{
           modeSource === "measured"
             ? t("devices.now.modeMeasured")
             : modeSource === "planned"
@@ -298,12 +307,21 @@ function settingsLink(path: string) {
         <template v-else>{{ t("devices.notPlanned") }}</template>
       </p>
       <Button v-if="kind !== 'inverter'" size="lg" @click="emit('plan', [id])">
-        <RefreshCw data-icon="inline-start" />{{ t("devices.run.openFor") }}
+        <HugeiconsIcon
+          :icon="RefreshCwIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+          data-icon="inline-start"
+        />{{ t("devices.run.openFor") }}
       </Button>
     </article>
 
     <section v-if="warnings.length" class="panel warnings" aria-labelledby="warnings-title">
-      <h2 id="warnings-title"><TriangleAlert aria-hidden="true" />{{ t("devices.warnings") }}</h2>
+      <h2 id="warnings-title">
+        <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("devices.warnings")
+        }}
+      </h2>
       <ul>
         <li v-for="warning in warnings" :key="`${warning.code}\n${warning.message}`">
           <strong>{{
@@ -367,7 +385,12 @@ function settingsLink(path: string) {
       <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>
       <p class="hint">{{ t("devices.plugged.hint") }}</p>
       <Button variant="outline" @click="emit('plan', [id])">
-        <CalendarClock data-icon="inline-start" />{{ t("devices.plugged.action") }}
+        <HugeiconsIcon
+          :icon="CalendarClockIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+          data-icon="inline-start"
+        />{{ t("devices.plugged.action") }}
       </Button>
     </section>
 
@@ -441,7 +464,9 @@ function settingsLink(path: string) {
             query: { path: `thermal/zones/${room.zone}` },
           }"
         >
-          <Settings2 aria-hidden="true" />{{ t("devices.settings.edit") }}
+          <HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("devices.settings.edit")
+          }}
         </RouterLink>
       </div>
     </section>
@@ -452,7 +477,9 @@ function settingsLink(path: string) {
       <div class="line">
         <h2 id="facts-title">{{ t("devices.settings.title") }}</h2>
         <RouterLink class="edit" :to="settingsLink(configPath(kind, deviceKey(config, kind, id)))">
-          <Settings2 aria-hidden="true" />{{ t("devices.settings.edit") }}
+          <HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("devices.settings.edit")
+          }}
         </RouterLink>
       </div>
       <p class="hint">{{ t("devices.settings.hint") }}</p>
@@ -468,7 +495,7 @@ function settingsLink(path: string) {
                 t('devices.settings.editField', { field: t(`devices.fact.${fact.key}`) })
               "
               class="field-link"
-              ><Settings2 aria-hidden="true"
+              ><HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true"
             /></RouterLink>
           </dd>
         </div>

@@ -4,7 +4,14 @@ import { computed, provide, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
-import { Check, ChevronDown, CircleAlert, Save, Undo2 } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  Tick02Icon,
+  ArrowDown01Icon,
+  AlertCircleIcon,
+  FloppyDiskIcon,
+  Undo02Icon,
+} from "@hugeicons/core-free-icons";
 import {
   Select,
   SelectContent,
@@ -215,8 +222,9 @@ const status = computed(() => {
         class="status"
         role="status"
       >
-        <CircleAlert v-if="status !== 'saved'" aria-hidden="true" /><Check
-          v-else
+        <HugeiconsIcon
+          :icon="status !== 'saved' ? AlertCircleIcon : Tick02Icon"
+          :stroke-width="2"
           aria-hidden="true"
         />
         {{ t(`settings.status.${status}`, { n: open.length }) }}
@@ -239,7 +247,7 @@ const status = computed(() => {
           class="section-link"
           :data-setup="item.id === 'setup' && setupNeeded ? '' : undefined"
         >
-          <component :is="item.icon" aria-hidden="true" />
+          <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
           <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
           <span
             v-if="counts[item.id]"
@@ -247,10 +255,12 @@ const status = computed(() => {
             :aria-label="t('settings.changes', { n: counts[item.id] })"
             >{{ counts[item.id] }}</span
           >
-          <CircleAlert
+          <HugeiconsIcon
+            :icon="AlertCircleIcon"
+            :stroke-width="2"
+            aria-hidden="true"
             v-else-if="item.id === 'setup' && setupNeeded"
             class="alert"
-            aria-hidden="true"
           />
         </RouterLink>
       </nav>
@@ -287,14 +297,20 @@ const status = computed(() => {
             <FieldLabel class="part-label">{{ t("settings.partLabel") }}</FieldLabel>
             <Select :value="part" @value-change="choosePart">
               <SelectTrigger class="part-trigger"
-                ><SelectValue /><ChevronDown aria-hidden="true"
+                ><SelectValue /><HugeiconsIcon
+                  :icon="ArrowDown01Icon"
+                  :stroke-width="2"
+                  aria-hidden="true"
               /></SelectTrigger>
               <SelectContent class="popup">
                 <SelectItem v-for="key in parts" :key="key" :value="key" class="option"
                   >{{ partLabel(key)
                   }}<span v-if="changesIn(open, [[key]]).length" class="dot" /><SelectItemIndicator
                     class="check"
-                    ><Check /></SelectItemIndicator
+                    ><HugeiconsIcon
+                      :icon="Tick02Icon"
+                      :stroke-width="2"
+                      aria-hidden="true" /></SelectItemIndicator
                 ></SelectItem>
               </SelectContent>
             </Select>
@@ -353,7 +369,9 @@ const status = computed(() => {
         <div class="bar-actions">
           <template v-if="open.length > 0">
             <Button variant="ghost" size="lg" :disabled="disabled" @click="confirmDiscard = true"
-              ><Undo2 aria-hidden="true" />{{ t("settings.discard") }}</Button
+              ><HugeiconsIcon :icon="Undo02Icon" :stroke-width="2" aria-hidden="true" />{{
+                t("settings.discard")
+              }}</Button
             >
             <Button
               variant="outline"
@@ -364,7 +382,7 @@ const status = computed(() => {
             >
           </template>
           <Button size="lg" :disabled="disabled || problems.length > 0" @click="save"
-            ><Save aria-hidden="true" />{{
+            ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
               open.length > 0 ? t("settings.applySave") : t("settings.save")
             }}</Button
           >

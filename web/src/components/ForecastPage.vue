@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { RefreshCw } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { shallowRef } from "vue";
@@ -24,7 +25,12 @@ async function update() {
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.forecast") }}</h1>
     <Button size="lg" variant="outline" :disabled="!!busy || offline" @click="update"
-      ><RefreshCw data-icon="inline-start" />{{ t("ui.update") }}</Button
+      ><HugeiconsIcon
+        :icon="RefreshCwIcon"
+        :stroke-width="2"
+        aria-hidden="true"
+        data-icon="inline-start"
+      />{{ t("ui.update") }}</Button
     >
   </div>
   <p v-if="done" role="status" class="notice">{{ t("ui.updated") }}</p>

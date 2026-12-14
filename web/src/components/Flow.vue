@@ -2,7 +2,15 @@
 import { computed, useTemplateRef } from "vue";
 import { useElementSize } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import { BatteryCharging, House, Sun, UtilityPole, CarFront, Heater } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  BatteryCharging01Icon,
+  Home01Icon,
+  Sun03Icon,
+  ElectricTower01Icon,
+  CarFrontIcon,
+  HeaterIcon,
+} from "@hugeicons/core-free-icons";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import SolarHome from "./SolarHome.vue";
@@ -16,12 +24,12 @@ const has = (kind: string) => model.value.devices.some((d) => d.configured && d.
 const scene = useTemplateRef("scene");
 const { width, height } = useElementSize(scene);
 const icons = {
-  solar: Sun,
-  load: House,
-  grid: UtilityPole,
-  battery: BatteryCharging,
-  vehicle: CarFront,
-  heat: Heater,
+  solar: Sun03Icon,
+  load: Home01Icon,
+  grid: ElectricTower01Icon,
+  battery: BatteryCharging01Icon,
+  vehicle: CarFrontIcon,
+  heat: HeaterIcon,
 };
 type Node = keyof typeof icons;
 const nodes = computed(() => {
@@ -128,13 +136,17 @@ const source = computed(() => {
         :class="['reading', node.label]"
         :style="{ left: node.x + 'px', top: node.y + 'px' }"
       >
-        <span><component :is="icons[node.key]" />{{ t("ui." + node.label) }}</span>
+        <span
+          ><HugeiconsIcon :icon="icons[node.key]" :stroke-width="2" aria-hidden="true" />{{
+            t("ui." + node.label)
+          }}</span
+        >
         <b>{{ node.value == null ? "–" : num(Math.abs(node.value)) }} <small>kW</small></b>
         <small>{{ t("ui." + (node.source ?? "noData")) }}</small>
       </div>
     </div>
     <div v-if="has('battery')" class="charge-level">
-      <BatteryCharging />{{
+      <HugeiconsIcon :icon="BatteryCharging01Icon" :stroke-width="2" aria-hidden="true" />{{
         t(
           "ui." +
             (storage == null

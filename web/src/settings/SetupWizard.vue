@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { ArrowLeft, ArrowRight, Check, CircleAlert } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  Tick02Icon,
+  AlertCircleIcon,
+} from "@hugeicons/core-free-icons";
 import type { Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import SettingsBlock from "./SettingsBlock.vue";
@@ -84,7 +90,12 @@ async function complete() {
       >
         <button type="button" :disabled="disabled" @click="index = position">
           <span class="number">
-            <CircleAlert v-if="missing(step.id)" aria-hidden="true" />
+            <HugeiconsIcon
+              :icon="AlertCircleIcon"
+              :stroke-width="2"
+              aria-hidden="true"
+              v-if="missing(step.id)"
+            />
             <template v-else>{{ position + 1 }}</template>
           </span>
           <span>{{ t(`settings.setup.${step.id}`) }}</span>
@@ -96,7 +107,7 @@ async function complete() {
     </ol>
 
     <div v-if="done" class="done" role="status">
-      <Check aria-hidden="true" />
+      <HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
       <div>
         <h2>{{ t("settings.setup.doneTitle") }}</h2>
         <p>
@@ -138,13 +149,18 @@ async function complete() {
       />
       <div class="actions">
         <Button v-if="index > 0" variant="ghost" size="lg" :disabled="disabled" @click="index -= 1"
-          ><ArrowLeft aria-hidden="true" />{{ t("settings.setup.back") }}</Button
+          ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.setup.back")
+          }}</Button
         >
         <Button v-if="!last" size="lg" :disabled="disabled" @click="next"
-          >{{ t("settings.setup.next") }}<ArrowRight aria-hidden="true"
+          >{{ t("settings.setup.next")
+          }}<HugeiconsIcon :icon="ArrowRightIcon" :stroke-width="2" aria-hidden="true"
         /></Button>
         <Button v-else size="lg" :disabled="disabled" @click="complete"
-          ><Check aria-hidden="true" />{{ t("settings.setup.finish") }}</Button
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.setup.finish")
+          }}</Button
         >
       </div>
     </template>

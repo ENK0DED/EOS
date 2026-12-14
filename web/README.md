@@ -52,6 +52,9 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
 
 - Vue 3, Tailwind, shadcn-vue and Vercel UI SDK render the interface. English and German
   labels are in the message modules. Server diagnostics and provider identifiers stay intact.
+- shadcn-vue uses Hugeicons. Import individual icons from `@hugeicons/core-free-icons`
+  and render them with `HugeiconsIcon` from `@hugeicons/vue` at stroke width 2.
+  Keep the icon decorative when the control already has a text label or accessible name.
 - `src/api/` decodes the wire format with Effect Schema. The Effect service returns tagged
   errors. `src/state.ts` checks health and the plan every 30 seconds in a visible tab and
   reloads details on change, return to the tab or after five minutes.

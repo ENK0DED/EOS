@@ -2,7 +2,13 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute } from "vue-router";
-import { ChevronRight, Play, Settings2, TriangleAlert } from "@lucide/vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  ArrowRight01Icon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  Alert02Icon,
+} from "@hugeicons/core-free-icons";
 import type { Device } from "@/domain";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
@@ -84,7 +90,12 @@ function openRun(ids: string[] = []) {
         :disabled="busy !== null"
         @click="openRun()"
       >
-        <Play data-icon="inline-start" />{{ t("devices.run.open") }}
+        <HugeiconsIcon
+          :icon="PlayIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+          data-icon="inline-start"
+        />{{ t("devices.run.open") }}
       </Button>
     </div>
 
@@ -93,7 +104,9 @@ function openRun(ids: string[] = []) {
       <h2>{{ t("devices.none") }}</h2>
       <p>{{ t("devices.noneHint") }}</p>
       <RouterLink class="edit" :to="{ name: 'settings', params: { section: 'devices' } }">
-        <Settings2 aria-hidden="true" />{{ t("devices.openSettings") }}
+        <HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("devices.openSettings")
+        }}
       </RouterLink>
     </section>
     <template v-else>
@@ -120,12 +133,12 @@ function openRun(ids: string[] = []) {
                 <small>{{ summary(item) }}</small>
               </span>
               <Badge v-if="item.warnings.length" variant="outline" class="warn">
-                <TriangleAlert aria-hidden="true" /><span class="sr-only">{{
-                  t("devices.warningCount", { count: item.warnings.length })
-                }}</span
+                <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" /><span
+                  class="sr-only"
+                  >{{ t("devices.warningCount", { count: item.warnings.length }) }}</span
                 >{{ item.warnings.length }}
               </Badge>
-              <ChevronRight aria-hidden="true" />
+              <HugeiconsIcon :icon="ArrowRight01Icon" :stroke-width="2" aria-hidden="true" />
             </RouterLink>
           </section>
         </nav>
