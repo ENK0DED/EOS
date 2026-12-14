@@ -318,14 +318,52 @@ fn is_zero(part: &[f64]) -> Result<bool, Error> {
     Ok(truth_element(part)? == 0.0)
 }
 
+// The search simulates one slot per action and state-of-charge node. Keep the
+// fourteen short work arrays of those calls on the stack. Preserve the exact
+// slice length, including for a problem without storages or inverters.
+const INLINE_LEN: usize = 8;
+
+enum Scratch {
+    Inline { data: [f64; INLINE_LEN], len: usize },
+    Heap(Vec<f64>),
+}
+
+impl std::ops::Deref for Scratch {
+    type Target = [f64];
+
+    fn deref(&self) -> &[f64] {
+        match self {
+            Self::Inline { data, len } => &data[..*len],
+            Self::Heap(data) => data,
+        }
+    }
+}
+
+impl std::ops::DerefMut for Scratch {
+    fn deref_mut(&mut self) -> &mut [f64] {
+        match self {
+            Self::Inline { data, len } => &mut data[..*len],
+            Self::Heap(data) => data,
+        }
+    }
+}
+
 /// Returns `np.zeros(length)` of compiled code.
 ///
 /// # Errors
 ///
 /// What [`NdArray::try_filled_compiled`] returns: the lengths here are those of arrays, and
 /// an array without elements can have a length no memory holds.
-fn zeros(length: usize) -> Result<Vec<f64>, Error> {
-    Ok(NdArray::try_filled_compiled(&[length], 0.0)?.into_vec())
+fn zeros(length: usize) -> Result<Scratch, Error> {
+    if length <= INLINE_LEN {
+        return Ok(Scratch::Inline {
+            data: [0.0; INLINE_LEN],
+            len: length,
+        });
+    }
+    Ok(Scratch::Heap(
+        NdArray::try_filled_compiled(&[length], 0.0)?.into_vec(),
+    ))
 }
 
 /// Returns `array[index]` of a one-dimensional array as compiled code reads it.
@@ -701,8 +739,7 @@ pub fn run_plan(
 /// checked to exist and that can have more dimensions (see [`run_batch`]).
 #[expect(
     clippy::too_many_arguments,
-    clippy::needless_range_loop,
-    reason = "the parameters and the loops of the Python function"
+    reason = "the parameters of the Python function"
 )]
 fn run_plan_into(
     start_slot: usize,
@@ -1068,7 +1105,7 @@ fn run_plan_into(
                 )?;
             }
             let mut spare_total = 0.0;
-            for &left in &spare {
+            for &left in spare.iter() {
                 spare_total += left;
             }
             let pv_feed_in = if spare_total < remaining_surplus {
@@ -1077,7 +1114,7 @@ fn run_plan_into(
                 remaining_surplus
             };
             feed_in += pv_feed_in;
-            for left in &mut spare {
+            for left in spare.iter_mut() {
                 if inverters == 1 {
                     *left = py::max(*left - pv_feed_in, 0.0);
                 } else if spare_total > 0.0 {
@@ -1495,4 +1532,20 @@ pub fn run_batch_plan(
         None,
         f64::INFINITY,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scratch_has_exact_length_and_stays_inline_for_small_simulations() {
+        for size in [0, 1, 8, 9, 96] {
+            let mut values = zeros(size).unwrap();
+            assert_eq!(matches!(values, Scratch::Inline { .. }), size <= 8);
+            assert_eq!(&*values, vec![0.0; size]);
+            values.fill(1.0);
+            assert_eq!(&*values, vec![1.0; size]);
+        }
+    }
 }
