@@ -219,32 +219,10 @@ pub fn check_span(sequence: &mut DataSequence, query: &SeriesQuery) -> Result<()
     Ok(())
 }
 
-// WAITING (eos-data): key_from_series currently inserts into a sorted Vec.
-// Count the records that would move before accepting a large interleaved write.
-// Appending a history or replacing existing values requires no shifts.
-/// Write a sorted series after bounding the work of interleaving it with stored prices.
+/// Write a bounded series. DataSequence orders interleaved records in its pending tree.
 pub fn write_series(sequence: &mut DataSequence, key: &str, series: &Series) -> Result<()> {
     if series.len() > MAX_SLOTS {
         return Err(not_supported("too many price records"));
-    }
-    if let Some(last) = sequence.max_datetime()? {
-        let last = instant_us(&last)?;
-        let mut shifts = 0;
-        for &stamp in series.index.iter().take_while(|&&t| t < last) {
-            let t = datetime_utc(stamp)?;
-            if sequence.position_at(&t)?.is_none() {
-                let records = sequence.records()?;
-                let pos = records.partition_point(|r| {
-                    r.date_time()
-                        .and_then(|d| instant_us(d).ok())
-                        .is_some_and(|us| us < stamp)
-                });
-                shifts += records.len() - pos;
-                if shifts > 4_000_000 {
-                    return Err(not_supported("too many interleaved record insertions"));
-                }
-            }
-        }
     }
     sequence.key_from_series(key, series)
 }
@@ -522,10 +500,15 @@ mod tests {
         for t in &mut history.index {
             *t += 450 * US_PER_SECOND;
         }
-        assert!(
-            matches!(write_series(&mut sequence, keys.raw, &history), Err(e) if e.class == "NotSupported")
-        );
-        assert_eq!(sequence.records()?.len(), 3360);
+        write_series(&mut sequence, keys.raw, &history)?;
+        let records = sequence.records()?;
+        assert_eq!(records.len(), 6720);
+        for (i, row) in records.iter().enumerate() {
+            assert_eq!(
+                instant_us(row.date_time().unwrap())?,
+                i as i64 * 450 * US_PER_SECOND
+            );
+        }
         Ok(())
     }
 }

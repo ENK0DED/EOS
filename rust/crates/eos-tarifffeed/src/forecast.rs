@@ -144,15 +144,22 @@ mod tests {
             Ok(rows)
         };
         accept(&mut sequence, &mut state, &start, series(0), true)?;
+        accept(&mut sequence, &mut state, &start, series(450), true)?;
         let previous = instant_us(state.highest_orig_datetime.as_ref().unwrap())?;
-        let error = accept(&mut sequence, &mut state, &start, series(450), true)
-            .expect_err("over four million record shifts");
+        let error = accept(
+            &mut sequence,
+            &mut state,
+            &start,
+            Err(DataError::not_supported("input too large")),
+            true,
+        )
+        .expect_err("a provider limit must propagate");
         assert_eq!(error.class, "NotSupported");
         assert_eq!(
             instant_us(state.highest_orig_datetime.as_ref().unwrap())?,
             previous
         );
-        assert_eq!(sequence.len(), 3000);
+        assert_eq!(sequence.len(), 6000);
         Ok(())
     }
 }

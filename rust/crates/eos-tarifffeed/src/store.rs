@@ -17,8 +17,6 @@ use crate::common::{PriceSeries, Result, US_PER_SECOND};
 /// # Errors
 ///
 /// The errors of `key_from_series`.
-// WAITING (eos-data): a `key_from_series` whose cost does not grow with the square of the
-// records of an unsorted series.
 pub fn key_from_price_series(
     sequence: &mut DataSequence,
     key: &str,

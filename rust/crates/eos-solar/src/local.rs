@@ -11,7 +11,7 @@ use eos_data::{
     DataError, Result,
     measurement::Measurement,
     sequence::DataSequence,
-    timestamp::{datetime_utc, instant_us},
+    timestamp::{Bound, datetime_utc, instant_us},
 };
 use eos_prediction::{Update, cache_request};
 use eos_pvlocal::{
@@ -129,7 +129,7 @@ impl MeterSource for Production<'_> {
 // As in eos-weather, repr(self) contributes the records to the base cache key.
 fn function(sequence: &mut DataSequence) -> Result<Function> {
     let mut digest = Md5::new();
-    for row in sequence.records()? {
+    sequence.visit_records(Bound::Start, Bound::End, |row| {
         digest.update(
             row.0
                 .try_repr()
@@ -137,7 +137,8 @@ fn function(sequence: &mut DataSequence) -> Result<Function> {
                 .as_bytes(),
         );
         digest.update(b"\n");
-    }
+        Ok(())
+    })?;
     Ok(Function {
         name: "_request_local_forecast".into(),
         qualname: "PVForecastAkkudoktorLocal._request_local_forecast".into(),

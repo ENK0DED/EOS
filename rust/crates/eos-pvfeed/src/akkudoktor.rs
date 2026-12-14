@@ -1,5 +1,6 @@
 //! prediction/pvforecastakkudoktor.py. Remote hourly forecasts and measured AC.
 use super::*;
+use eos_data::timestamp::Bound;
 use eos_numeric::py;
 use eos_pydantic::schema::{FieldValidatorFn, ModelBuilder, ModelClass};
 use eos_requests::{Arguments, ParamValue, Params, Transport};
@@ -362,10 +363,11 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
             ],
         )?;
     }
-    if (seq.len() as i64) < count {
+    let hours = seq.db_count_records()?;
+    if (hours as i64) < count {
         return Err(DataError::value(format!(
             "The forecast must cover at least {count} hours, but only {} hours starting from {} were predicted.\n{}",
-            seq.len(),
+            hours,
             i.start.str()?,
             data.str()
         )));
@@ -376,7 +378,7 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
 pub fn report_ac_power_and_measurement(seq: &mut DataSequence) -> Result<String> {
     let class = seq.record_class().clone();
     let mut lines = vec![];
-    for record in seq.records()? {
+    seq.visit_records(Bound::Start, Bound::End, |record| {
         let time = record
             .date_time()
             .map(|dt| dt.str())
@@ -395,6 +397,7 @@ pub fn report_ac_power_and_measurement(seq: &mut DataSequence) -> Result<String>
             fmt(MEASURED),
             fmt(ANY)
         ));
-    }
+        Ok(())
+    })?;
     Ok(lines.join("\n"))
 }

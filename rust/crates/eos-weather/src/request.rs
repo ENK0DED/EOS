@@ -7,6 +7,7 @@ use eos_cache::filestore::Validity;
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson;
 use eos_data::sequence::DataSequence;
+use eos_data::timestamp::Bound;
 use eos_data::{DataError, Result};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Params, Seconds, Timeout, Transport};
@@ -73,7 +74,7 @@ fn cached(
     source: Source,
 ) -> Result<CacheInFile> {
     let mut digest = Md5::new();
-    for row in seq.records()? {
+    seq.visit_records(Bound::Start, Bound::End, |row| {
         digest.update(
             row.0
                 .try_repr()
@@ -81,7 +82,8 @@ fn cached(
                 .as_bytes(),
         );
         digest.update(b"\n");
-    }
+        Ok(())
+    })?;
     let class = source.class();
     let context = source.context(inputs).map_err(DataError::from_core)?;
     let ttl = Input::Str("1 hour".into());

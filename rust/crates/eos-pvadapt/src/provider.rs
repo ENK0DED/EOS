@@ -18,7 +18,7 @@ use crate::{
 use eos_data::{
     record::RecordClass,
     sequence::DataSequence,
-    timestamp::{datetime_utc, instant_us},
+    timestamp::{Bound, DbTimestamp, datetime_utc, instant_us},
 };
 use eos_numeric::{np, py};
 use eos_pydantic::{
@@ -106,15 +106,21 @@ pub struct AdaptiveInputs<'a> {
 
 fn usable(sequence: &mut DataSequence, start: Us) -> Result<bool> {
     let class = sequence.record_class().clone();
-    for r in sequence.records()? {
-        if let Some(dt) = r.date_time()
-            && instant_us(dt)? >= start
-            && matches!(class.get_or_none(r,FIELDS[0]),Py::Float(f) if f.is_finite())
-        {
-            return Ok(true);
-        }
-    }
-    Ok(false)
+    let mut found = false;
+    sequence.visit_records(
+        Bound::At(DbTimestamp::from_instant(start)),
+        Bound::End,
+        |r| {
+            if let Some(dt) = r.date_time()
+                && instant_us(dt)? >= start
+                && matches!(class.get_or_none(r,FIELDS[0]),Py::Float(f) if f.is_finite())
+            {
+                found = true;
+            }
+            Ok(())
+        },
+    )?;
+    Ok(found)
 }
 
 fn sync(store: &mut Store, c: &Config, samples: &[Sample], issue: Us) -> Result<()> {
