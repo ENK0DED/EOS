@@ -32,11 +32,12 @@ pub(crate) fn numbers(value: &Value) -> Result<Vec<f64>> {
     let Value::List(items) = value else {
         return Err(invalid());
     };
-    if items.len() > MAX_FORECAST_SLOTS {
-        return Err(Error::value(
-            "Optimization series exceeds the supported forecast grid.",
-        ));
-    }
+    check_count(
+        "Optimization series",
+        items.len(),
+        MAX_FORECAST_SLOTS,
+        "values",
+    )?;
     items
         .iter()
         .map(|v| float_of(v).ok_or_else(invalid))
@@ -157,9 +158,6 @@ fn storage(m: &ModelInstance, vehicle: bool) -> Result<StorageParams> {
     if let Value::List(values) = field(m, "charge_rates")
         && !values.is_empty()
     {
-        if values.len() > 256 {
-            return Err(Error::value("Too many charge rates."));
-        }
         s.charge_rates = numbers(field(m, "charge_rates"))?;
         if s.charge_rates.iter().any(|r| !(0.0..=1.0).contains(r)) {
             return Err(Error::value(format!(
@@ -249,10 +247,10 @@ fn hourly_appliance(m: &ModelInstance, start: &DateTime, control: i64) -> Result
     let windows = instance(field(m, "time_windows"))
         .map(|model| {
             let sequence = SequenceFields::of(model).map_err(|e| Error::value(e.message))?;
-            if sequence.len() > 1024 {
-                return Err(Error::value("Too many time windows."));
-            }
-            Ok(sequence.to_plain().ok_or_else(invalid)?.windows)
+            sequence
+                .to_plain()
+                .map(|plain| plain.windows)
+                .ok_or_else(invalid)
         })
         .transpose()?;
     let device = Dishwasher {
@@ -296,6 +294,47 @@ fn hourly_appliance(m: &ModelInstance, start: &DateTime, control: i64) -> Result
     })
 }
 
+fn check_count(name: &str, count: usize, maximum: usize, unit: &str) -> Result<()> {
+    if count > maximum {
+        return Err(Error::value(format!(
+            "{name} has {count} {unit}. Reduce it to at most {maximum} {unit}."
+        )));
+    }
+    Ok(())
+}
+
+fn list_size(model: Option<&ModelInstance>, key: &str) -> usize {
+    match model.map(|m| field(m, key)) {
+        Some(Value::List(items) | Value::Tuple(items)) => items.len(),
+        _ => 0,
+    }
+}
+
+// Check counts before copying forecast series or converting per-window models.
+// The equal-length hourly series include the prefix before start_hour.
+fn check_hourly_workload(
+    hours: usize,
+    first: usize,
+    battery_rates: usize,
+    vehicle_rates: usize,
+    windows: usize,
+) -> Result<()> {
+    if hours <= first {
+        return Err(Error::value(format!(
+            "The hourly forecasts must cover start_hour {first} and at least one slot."
+        )));
+    }
+    if hours > 1024 {
+        return Err(Error::value(format!(
+            "Hourly ems forecasts span {hours} hours ({} control slots from start_hour {first}). Shorten all forecast lists to at most 1024 hours.",
+            hours - first
+        )));
+    }
+    check_count("pv_battery.charge_rates", battery_rates, 256, "rates")?;
+    check_count("ev.charge_rates", vehicle_rates, 256, "rates")?;
+    check_count("dishwasher.time_windows", windows, 1024, "windows")
+}
+
 /// Build a request-local task and the start named for a dishwasher beyond its horizon.
 pub(crate) fn hourly_task(
     body: &Value,
@@ -306,10 +345,8 @@ pub(crate) fn hourly_task(
         ["pv_battery", "ev", "inverter", "dishwasher"].map(|k| instance(field(m, k)));
     let mut ids = std::collections::HashSet::new();
     for d in [battery, ev, inverter, dishwasher].into_iter().flatten() {
-        let id = field(d, "device_id").str();
-        if id.len() > 4096 {
-            return Err(Error::value("Device ID exceeds 4096 bytes."));
-        }
+        let id = field(d, "device_id").as_str_like().ok_or_else(invalid)?;
+        check_count("device_id", id.len(), 4096, "bytes")?;
         if !ids.insert(id) {
             return Err(Error::value("Device IDs in the request must be unique."));
         }
@@ -326,28 +363,22 @@ pub(crate) fn hourly_task(
     }
     // Display-only inputs are kept with the snapshot, including the unused genome.
     for key in ["temperature_forecast", "start_solution"] {
-        if matches!(field(m, key), Value::List(v) if v.len() > MAX_FORECAST_SLOTS) {
-            return Err(Error::value(
-                "Hourly display series exceeds the supported forecast grid.",
-            ));
-        }
+        check_count(key, list_size(Some(m), key), MAX_FORECAST_SLOTS, "values")?;
     }
     let supplied = instance(field(m, "ems")).ok_or_else(invalid)?;
     let first = i64::from(start.n.hour);
     let Value::List(pv) = field(supplied, "pv_forecast_wh") else {
         return Err(invalid());
     };
+    let windows = dishwasher.and_then(|d| instance(field(d, "time_windows")));
+    check_hourly_workload(
+        pv.len(),
+        start.n.hour as usize,
+        list_size(battery, "charge_rates"),
+        list_size(ev, "charge_rates"),
+        list_size(windows, "windows"),
+    )?;
     let hours = pv.len() as i64;
-    if hours <= first {
-        return Err(Error::value(format!(
-            "The hourly forecasts must cover start_hour {first} and at least one slot."
-        )));
-    }
-    if hours > 1024 {
-        return Err(Error::value(
-            "Hourly optimization horizon exceeds 1024 hours.",
-        ));
-    }
     let mut grid = build_time_grid(
         &GridSizes {
             interval_seconds: 3600,
@@ -466,6 +497,27 @@ mod tests {
         task::PlanningWarning,
     };
     use eos_time::datetimeutil::{Formatted, Input, to_datetime};
+
+    #[test]
+    fn hourly_limits_include_the_prefix_and_apply_per_planned_device() {
+        check_hourly_workload(1024, 23, 256, 256, 1024).unwrap();
+        let error = check_hourly_workload(1025, 23, 0, 0, 0).unwrap_err();
+        assert_eq!(error.class, "ValueError");
+        assert!(error.message.contains("1025 hours (1002 control slots"));
+        assert!(error.message.contains("at most 1024 hours"));
+        for (battery, ev, windows, field, counts) in [
+            (257, 0, 0, "pv_battery.charge_rates", [257, 256]),
+            (0, 257, 0, "ev.charge_rates", [257, 256]),
+            (0, 0, 1025, "dishwasher.time_windows", [1025, 1024]),
+        ] {
+            let error = check_hourly_workload(24, 0, battery, ev, windows).unwrap_err();
+            assert_eq!(error.class, "ValueError");
+            assert!(error.message.contains(field));
+            for count in counts {
+                assert!(error.message.contains(&count.to_string()));
+            }
+        }
+    }
 
     #[test]
     fn configured_appliance_and_warning_policy() -> Result<()> {
