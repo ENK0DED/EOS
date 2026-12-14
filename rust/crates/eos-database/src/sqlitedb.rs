@@ -397,6 +397,15 @@ impl DatabaseBackend for SqliteDatabase {
 }
 
 impl SqliteDatabase {
+    /// Use durable WAL commits for the installation's local record store.
+    ///
+    /// # Errors
+    /// The backend is closed or the journal mode cannot be set.
+    pub fn enable_local_wal(&mut self) -> DbResult<()> {
+        self.connection(|| DbError::runtime(NO_CONNECTION))?
+            .enable_local_wal()
+    }
+
     /// `vacuum()`.
     ///
     /// # Errors

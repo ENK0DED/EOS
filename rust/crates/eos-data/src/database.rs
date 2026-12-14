@@ -7,7 +7,7 @@ use std::{cell::RefCell, path::PathBuf, rc::Rc};
 use eos_database::{
     backend::{DatabaseConfig, KeyBound, MAX_RECORD_BYTES, Stat},
     compression::gzip_decompress_limited,
-    database::{Database, DatabaseEnv},
+    database::{Backend, Database, DatabaseEnv},
     pickle::{self, PyInt, Value as Pickled, convert},
     records::Storage,
     settings::database_config,
@@ -36,6 +36,9 @@ impl DatabaseStore {
     pub fn new(env: DatabaseEnv) -> Result<Self> {
         let mut db = Database::new(env);
         db.open(None)?;
+        if let Backend::Sqlite(sqlite) = db.backend_mut() {
+            sqlite.enable_local_wal()?;
+        }
         Ok(Self(Rc::new(RefCell::new(db))))
     }
 

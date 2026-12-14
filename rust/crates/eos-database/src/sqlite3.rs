@@ -139,6 +139,20 @@ impl Connection {
         Ok(Self { db })
     }
 
+    /// Configure an owned local database for durable, append-only commits.
+    /// Keep SQLite's automatic checkpoints and five-second busy timeout.
+    ///
+    /// # Errors
+    /// SQLite cannot change modes or the file does not support WAL.
+    pub fn enable_local_wal(&mut self) -> DbResult<()> {
+        let mode = self.execute("PRAGMA journal_mode=WAL", &[])?;
+        if mode != [vec![SqlValue::Text("wal".into())]] {
+            return Err(DbError::runtime("SQLite WAL mode unavailable"));
+        }
+        self.execute("PRAGMA synchronous=FULL", &[])?;
+        Ok(())
+    }
+
     fn prepare(&self, sql: &str) -> DbResult<rusqlite::CachedStatement<'_>> {
         if sql.contains('\0') {
             return Err(DbError::new(

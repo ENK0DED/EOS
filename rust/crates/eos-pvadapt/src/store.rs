@@ -136,6 +136,9 @@ impl Store {
         {
             return Err(Error::port("Foreign adaptive PV database"));
         }
+        if path.is_some() {
+            db.enable_local_wal()?;
+        }
         Ok(Self {
             db,
             persistent: path.is_some(),

@@ -98,6 +98,36 @@ impl Folder {
     }
 }
 
+#[test]
+fn local_storage_uses_wal_and_preserves_a_readers_snapshot() -> TestResult {
+    use eos_database::sqlite3::SqlValue;
+    let folder = Folder::new();
+    let db = DatabaseStore::new(folder.env("SQLite"))?;
+    let mut reader = sqlite_connection(&folder)?;
+    assert_eq!(
+        reader.execute("PRAGMA journal_mode", &[])?,
+        [vec![SqlValue::Text("wal".into())]]
+    );
+    reader.enable_local_wal()?;
+    assert_eq!(
+        reader.execute("PRAGMA synchronous", &[])?,
+        [vec![SqlValue::Int(2)]]
+    );
+    let query = "SELECT COUNT(*) FROM records";
+    reader.execute("BEGIN", &[])?;
+    let before = reader.execute(query, &[])?;
+    let mut writer = provider(&db)?;
+    writer.update_value(
+        &datetime("2025-01-01T00:00Z", "UTC")?,
+        vec![("power_w".into(), 1.0.into())],
+    )?;
+    writer.db_save_records()?;
+    assert_eq!(reader.execute(query, &[])?, before);
+    reader.rollback()?;
+    assert_ne!(reader.execute(query, &[])?, before);
+    Ok(())
+}
+
 impl Drop for Folder {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
