@@ -15,16 +15,15 @@ never edited. Read these before porting anything:
   `uv.lock`.
 - Platform: x86-64, glibc, AVX2 (the machine the golden cases are recorded on). Results
   on other platforms are not a goal yet.
-- Parity is bit-identical. Only four parts may compare within 1e-9 relative, each
-  comparison naming its tolerance: the gradient-boosting price forecast, the
-  Holt-Winters fallback, the thermal model fitting and the pvlib PV model
-  (`eos_parity::Exempt`; `Tolerance::approved(part)` is that bound, relative only, also
-  around 0). A tolerance only compares the cases of its part: their names start with
-  `gbm/`, `holtwinters/`, `thermallearning/` or `pvlib/` (`Exempt::case_prefix`), so
-  the target of such a part records into that folder, and every other case is
-  bit-identical. If you believe another part cannot be bit-identical, or that one of
-  the four needs more than 1e-9, stop and report it with the evidence; do not add a
-  part or widen a tolerance (`Tolerance::wider`) on your own.
+- Compare exactly by default. The owner approved measured tolerances for
+  continuous numerical results. Use the named `eos_parity::Exempt` and
+  `Tolerance::approved` checks only in the cases and fields they accept.
+  The original gradient boosting, Holt-Winters, thermal fitting and pvlib
+  bounds are 1e-9 relative. Local and adaptive PV, presence and thermal
+  planning have narrower bounds documented under “Numerical precision in
+  forecasts and fitted models” in PORTING.md. Check discrete decisions,
+  time, safety limits, signed zeros and NaN positions exactly. Report the
+  evidence before adding another part or widening a bound.
 
 ## Commands
 

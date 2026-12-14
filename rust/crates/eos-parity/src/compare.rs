@@ -604,7 +604,7 @@ pub fn compare_identical(what: &str, expected: &Value, actual: &Value) -> Result
 /// Eligible floats (also in arrays) must be close as [`Tolerance::accepts`] defines it.
 /// Everything else must be the same. `case` is the name of the golden case the expected value is
 /// from: it must be a case of the exempt part of the tolerance
-/// ([`Exempt::case_prefix`]).
+/// (some parts also restrict the case names within their prefix).
 ///
 /// # Errors
 ///
@@ -622,7 +622,7 @@ pub fn compare_close(
         let difference = Difference {
             path: String::new(),
             expected: format!(
-                "a case of the {} (its name starts with {prefix:?})",
+                "an eligible case of the {} under {prefix:?}",
                 tolerance.name()
             ),
             actual: format!("the case {case:?}, which must be bit-identical"),

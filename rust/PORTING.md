@@ -414,8 +414,7 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   and is reproduced: "Maximum allowed dimension exceeded", "array is too big", a
   `MemoryError` for a size no address space holds. An allocation that fails for a size
   the address space can hold is outside parity: Rust ends the process, Python raises
-  `MemoryError`. A port may go further where a caller depends on it, and says so (the
-  Holt-Winters forecast: "Out of memory" in the section of `eos-holtwinters`). A test
+  `MemoryError`. The seasonal forecast checks its actual allocations. A test
   of such a limit never allocates by the size it checks (`rust/AGENTS.md`). The device
   models and the kernel go further as well: a size above 2^35 bytes, or one this
   machine does not reserve, is `eos_models::Error::Undefined` there (the bullet above
@@ -561,10 +560,8 @@ below.
    only element by element: a port that returns the elements of a transposed array or
    of a view in C order says so (`Array::as_recorded`), because a caller that reduces
    the result gets other bits (see "Memory layout" above).
-4. Only the four exempt parts (`rust/AGENTS.md`) compare within a tolerance:
-   `Tolerance::approved(Exempt::...)` is 1e-9 relative, without an absolute bound, and
-   only for the cases of its part (`gbm/`, `holtwinters/`, `thermallearning/`,
-   `pvlib/`).
+4. Compare exactly except for the named cases and fields in
+   `eos_parity::Exempt`. See “Numerical precision in forecasts and fitted models”.
 5. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
    change a default) and see a case fail. Smooth inputs like `0.95` and `5000.0` hide
    most rounding differences. Restore a changed file with a fresh modification time
@@ -840,18 +837,10 @@ What the port had to copy, each with the golden case that proves it:
   Python's: no overflow, numpy's "Maximum allowed dimension exceeded" above `2**63 - 1`
   elements, "array is too big" above `2**63 - 1` bytes, then a `MemoryError` with
   numpy's size text. Case: `holtwinters/priceabc/predict_ets`.
-- **Out of memory, the port fails where the reference fails.** Every array of
-  `_predict` whose size depends on the history or the horizon is allocated fallibly, in
-  the reference's order and kept as long as there, also those the port does not need
-  (the trend `b`, `phi_h` of `int64`), and the memory of the list of numpy scalars the
-  reference builds is reserved (Python's `MemoryError` without a message). An infallible
-  `Vec` aborts the process instead. Test: `tests/memory_limit.rs` (limits of the address
-  space in a child process, the outcomes measured with Python). Two things are not
-  modelled, because memory is no input of the port: a second forecast on one fitted
-  result finds the arrays of the first still alive in the reference (EOS forecasts once
-  per fit), and the buffers of the fit itself are allocated infallibly (their sizes
-  follow the history, which is in memory already). The general rule is in "Sizes and
-  memory" above.
+- **Out of memory.** Forecasting checks its output and seasonal buffers.
+  Allocation failure returns a typed error. Python can run out of memory
+  earlier because it retains extra arrays and a list of scalar objects.
+  See `tests/memory_limit.rs`.
 - **`minimize::OptimizeResult` holds a part of scipy's result**: `x`, `fun`, `jac`,
   `nfev`, `nit`, `status`, `message`, `success`. scipy's result also has `njev`,
   `hess_inv` and, with every variable fixed, `nhev`; the port does not count or build
@@ -8510,8 +8499,8 @@ presence settings use the local zone class for ignore windows and the dated abse
 device including shortened slots, fan changes, both defrost paths and electric limits.
 Water and buffer distributions still raise the reference error. Only the two- and
 three-state systems used by EOS are supported. The two fits use plain vectors and a
-pivoted solve in `solve.rs`. The replays allow 1e-9 relative or 1e-12 absolute error
-for fitted probabilities and steady-state results. All other fields compare exactly.
+pivoted solve in `solve.rs`. The replay applies a 1e-12 relative bound to fitted
+probabilities and specified thermal outputs. Other fields compare exactly.
 
 The port bounds a fit to 8 million samples, 366 days of forward steps, 256 ignore
 windows and 1,024 applicable absences. A provider allows 256 zones with IDs up to
@@ -10488,9 +10477,12 @@ kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entr
 
 ## The database (`eos-database`)
 
-`core/databaseabc.py` and `core/database.py`. The port reads back what it writes with
-the same values, and reads the folders and files Python writes. Golden cases:
-`parity/targets/database{core,records,sqlite,lmdb,wrapper}.py` (`database/...`).
+`core/databaseabc.py` and `core/database.py`. SQLite is the only persistent
+backend. NoDB or a null provider keeps database storage disabled. No import
+of Python database, cache or learning files runs at startup. Existing native
+SQLite files keep their paths and format. The Python reference and its own
+provider list remain unchanged. The native recorder substitutes the supported
+options for configuration tests. See `parity/targets/database{core,records,sqlite,wrapper}.py`.
 
 **Ported.**
 - `src/pickle/`: the pickle writer and reader of record values and metadata (protocols
@@ -10510,14 +10502,12 @@ the same values, and reads the folders and files Python writes. Golden cases:
   SQLite `libsqlite3-sys` bundles, and `SQLiteDatabase` with its statement texts. The
   helpers refuse a row with a wrong number of bindings, SQL with several statements
   and SQL with a NUL, as `sqlite3` does. The busy timeout is `sqlite3.connect`'s 5 s.
-- `src/lmdb.rs`, `src/lmdbdb.rs`: the part of py-lmdb the backend uses, over the LMDB
-  `lmdb-rkv-sys` bundles, and `LMDBDatabase` with `compact`. `rust/.cargo/config.toml`
-  sets `LIBLMDB_NO_PKG_CONFIG=1` (forced): a build in `rust/` always compiles the
-  bundled sources and links them statically, never a system `liblmdb` (a build from
-  outside `rust/` does not read that file). Opens and closes of environments are
-  serialized in the process, and a second open of an open environment raises
-  py-lmdb's "already open in this process" error. The main database is opened right
-  after `mdb_env_open`, as py-lmdb does; without it LMDB has no key compare function.
+- Native record and adaptive PV files use cached rusqlite statements,
+  write-ahead logging (WAL), automatic checkpoints and FULL synchronous
+  commits. Keep them on local storage. Stop Wattwerk before copying the
+  database directory so that no outstanding journal entries are missed.
+  For online backups use SQLite's backup API. The low-level replay preserves
+  the reference's default journal mode.
 - `src/database.rs`: `Database`, which switches to the configured provider on every
   call (an unknown one raises `RuntimeError` before the old backend is closed), opens
   it and passes the namespace on. `src/settings.rs`: `DatabaseCommonSettings` on
@@ -10546,15 +10536,12 @@ refused with `NotImplementedError`.
   blob after every text: `key >= 'UNBOUND_START'` holds for every key and `key <
   'UNBOUND_END'` for none. So the left neighbour below the loaded range is found and
   the right neighbour above it is never found, in Python and in the port.
-- With LMDB, `set_range` of a sentinel raises `TypeError`, and `count_records` tests
-  its bounds for truth (`b""` is no bound there), as py-lmdb and the reference do.
 - `Database.reset_instance()` closes the class attribute `_db`, not the instance's
   backend: Python frees that backend at the next switch to its provider, the port drops
   it at once; both leave the same files. After `NoDB.reset_instance()`, Python's
   `Database.reset_instance()` deadlocks on the one `SingletonMixin._lock`; the port has
   no singletons.
-- Files of LMDB data version 3 (LMDB 1.0) and `TEXT` columns or non-blob keys in SQLite
-  (files EOS does not write) are refused.
+- Unexpected SQLite TEXT columns and non-blob keys are refused.
 - A date-time whose zone is `pydantic_core.TzInfo` (`Tz::Core`) is written as the
   pendulum `FixedTimezone` of its offset and reads back as that zone: the same offset
   and instant (`tests/pickle_core_tz.rs`). Python pickles `TzInfo` as its own class.
@@ -10563,19 +10550,14 @@ refused with `NotImplementedError`.
 port's own; these differences stay as they are:
 - the physical bytes of the files and the page statistics after a mixin save (the
   order of its batches, see above);
-- a namespace with an embedded NUL (LMDB refuses it with `TypeError`, py-lmdb cuts the
-  name at the NUL);
 - the object identity of a fixed zone shared by two places of a record, and the bytes
   of a negative fixed offset in a pickle (`(0, -18000, 0)` against Python's normalized
   `(-1, 68400, 0)`); the values read back are equal;
-- `map_size` of `LMDBDatabase` (always 10 GiB; no call site of EOS passes one);
 - `configured_data` holding numpy or pandas objects (JSON cannot carry them);
 - `_db_clone_empty` (no call site; it comes with the container port);
 - the `OverflowError` of `database_config` for a `batch_size` beyond `i64`, such as a
   31-digit string;
-- the versions of the bundled libraries: SQLite 3.50.2 (Python links 3.50.4; files
-  differ in header bytes 96..100) and LMDB 0.9.24 (py-lmdb uses 0.9.36, same data and
-  lock format).
+- SQLite 3.54.1 from bundled rusqlite 0.41.1. The reference links SQLite 3.50.4.
 
 ## Outgoing HTTP (`eos-requests`)
 
@@ -10890,7 +10872,7 @@ compaction tiers. The file fallback includes both computed key lists. See
 
 `store::DatabaseStore::configured` takes the resolved data folder and the validated
 database section. Share it on one thread and pass `store(namespace)?` to each
-sequence. SQLite and LMDB use the existing eos-database paths, transactions,
+sequence. SQLite uses the existing eos-database paths, transactions,
 compression and pickle formats. Null and NoDB keep persistence off. A namespace
 has one metadata dict with a cutoff per compaction tier. An ambiguous date uses
 the datetime pickle form that preserves the fold. Open and decode failures
@@ -10898,14 +10880,11 @@ propagate to the caller. Migration of arbitrary Python files is outside scope.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
-For a different folder or provider, `replace_store` saves the previous store and
-marks retained records for the next save. Scheduling belongs to the caller.
+Changing the storage folder or enabling or disabling SQLite requires a restart.
 
 The on-disk tests in `eos-data/tests/storage.rs` cover restart, DST, quality,
-retention, compaction, retries and the admin statistics. Point and range reads
-fetch only the requested window. Initial unbounded queries use the configured
-window. Explicit `load()` reads the full namespace in pages. A read is limited
-to 250,000 records and a 256 MiB conversion budget. Each record is limited to
+retention, compaction, retries, reader snapshots and admin statistics.
+See “On-demand histories” for loading and eviction. Each record is limited to
 1 MiB before and after compression, 32 nesting levels and 4,096 fields per dict.
 Interleaved writes use an indexed tail until an ordered read. For spans over
 seven days, interval means weight runs of identical one-second samples by count,
@@ -11092,8 +11071,8 @@ items. Timestamp text is limited to 128 bytes and SMARD to 16 selected chunks.
 Histories, grids and forecasts allow 40,000 slots each, enough for a leap year
 of quarter-hours and the prediction horizon. Seasonal fits use the complete
 history and periods up to 672 with the existing single-threaded Holt-Winters
-solver. The port checks the resampling span including adjacent records and
-refuses writes requiring over four million record shifts. Revision snapshots
+solver. The port checks the resampling span including adjacent records.
+Interleaved writes use the ordered pending records. Revision snapshots
 allow 128 hours and 128 quantile bands.
 
 ## Residual-load electricity prices (`eos-residualload`)
@@ -11263,7 +11242,7 @@ Retries have no backoff here. The unused ratio-only `apply_nowcast` is omitted.
 Times are UTC microseconds with millisecond archive keys. Elapsed local days
 can have 92 or 100 quarters. Scalar reductions and a small dense solver can
 differ from NumPy in the low bits. The replay compares discrete results exactly
-and floats within 1e-9 relative or 1e-12 absolute.
+and specified continuous results within 1e-10 relative.
 
 Before ordered decoding, the provider limits replies to 4 MiB, eight container
 levels, 256 keys per object and 2048 entries per array. Weather timestamps must
@@ -11856,20 +11835,14 @@ this order. The database save endpoint explicitly stores measurements first.
 The cache load endpoint calls the save action in the Python reference too.
 The management and health tests replay `a/admin` and `a/health`.
 
-### Live settings and database switches
+### Live settings and startup storage (`eos-server`)
 
-As in `core/databaseabc.py:_db_ensure_initialized`, a failed backend open at
-startup logs once and leaves records in memory with the measurement JSON
-fallback. A settings change allows another attempt. Metadata and record
-errors still propagate.
-
-Python's `core/database.py` switches providers lazily on database use. The
-Rust owner also detects folder changes and prepares all namespaces together.
-It flushes the source, copies deferred history between enabled stores and
-queues resident rows for the next save. A preparation error leaves all live
-bindings on the source. Writes already committed to either database remain,
-including partial deferred copies that a retry can overwrite. Disabling
-storage leaves uncached rows in their original database.
+A failed database open at startup logs once and leaves records in memory
+with the measurement JSON fallback. Changing storage mode or folder requires
+saving settings and restarting. The running server keeps its original
+measurement, forecast and adaptive PV bindings. It never transfers data
+between folders. Compression, retention and channel settings update live.
+Python can switch database providers during a request.
 
 The scheduler, channel definitions, presence keys, time zone and cache path
 receive new settings even when a log or store refresh fails.
@@ -12040,9 +12013,8 @@ data, with a 250,000-reading guard and injected retry delays. The adjusted load
 profile uses the installation zone for hourly meter corrections.
 
 The worker uses the dedicated SQLite archive described above, in memory for
-NoDB and in separate files under `adaptive-pv/` for SQLite and LMDB settings.
-It reports the actual SQLite storage for both. It leaves Python's legacy file
-and backend namespaces untouched. Cache formats and random latitude offsets
+NoDB and in `adaptive-pv/rust-sqlite.sqlite3` for SQLite.
+It leaves Python's legacy file and backend namespaces untouched. Cache formats and random latitude offsets
 are specific to the Rust implementation.
 
 ## Wattwerk packaging
@@ -12120,20 +12092,74 @@ Unexpected failures omit Python tracebacks and input documents. The offline
 tests use the same CSV inputs as `eos-pvlocal`, with the old SAM tables under
 `EOS_PVLIB_DATA_DIR` or the shared Python environment's pvlib data directory.
 
-## Long measurement histories (eos-data)
+## On-demand histories (`eos-data`)
 
-This supersedes the row and range limits in “Persistent records”. SQLite and
-LMDB stream up to 64 rows per page. A failed scan rolls back its additions.
-Full reads retain the requested records, with a 2 GiB conversion budget per
-range (raw bytes plus expanded values, up to 128 MiB of expansion per record).
-The 1 MiB stored and uncompressed limits still apply. If the range is too
-large, `Measurement::load` loads the newest reading, exposes
-`measurement-history-deferred` in `reported_warnings()` and keeps older ranges
-available on demand. Explicit full reads return an error instead of a partial
-result. Switching between enabled stores also streams any deferred history.
+SQLite scans fetch up to 64 rows per page. Startup warms up to the latest
+48 hours ending at the last stored timestamp. Set `initial_load_window_h`
+to change this or zero to start cold. Queries include older records on demand
+and merge pending edits and deletions. A failed scan publishes no partial
+cache window. A visitor can see a prefix before the error.
 
-Writes and deletions commit in configured batches of 1–128 rows. Retry a
-failed save on the same sequence to finish pending batches. A failed deferred
-copy keeps the source attached and can safely overwrite partial copies on
-retry. The separate `long_measurement_history_survives_restart_and_transfer`
-test covers SQLite restart and compressed LMDB transfer beyond both old limits.
+Each sequence caches at most 4,096 clean rows and an estimated 8 MiB.
+A single oversized point can occupy the cache alone. Dirty rows and pending
+deletions remain until saved. In-memory sequences keep all records.
+`len` counts resident rows and `db_count_records` counts the logical history.
+Use `visit_records` for streaming. A borrowed `records` slice requires the
+complete set to fit. Owned dumps, projected values and edits clearing a key
+have a separate 2 GiB conversion budget. Large outputs, pending writes and
+timestamp sets for unsaved range deletions can still require substantial
+memory. These estimates are independent of total process RSS.
+
+Vacuum pages keys without decoding values. Writes and deletions commit
+in batches of 1–128 rows. Retry a failed save on the same sequence.
+Compaction writes up to 128 buckets together and retains projected columns
+for interpolation. Meter processing batches 4,096 output slots. A large
+individual interval can require its full input.
+`long_measurement_history_stays_bounded_across_restart_and_eviction` exercises
+250,001 records.
+
+## Model management (`eos-server`)
+
+`GET /v1/models` reports local history, current state, available metrics,
+fallbacks and actions. POST an empty object to `/v1/models/{id}/retrain`
+or `{"confirm":true}` to `/v1/models/{id}/reset`. Actions use local data and
+do not dispatch devices. Reset clears adaptive PV fits or the selected
+month's price fits. It keeps forecasts and observations, so a later update
+may rebuild the fit. Price training runs in the background. PV and presence
+refits run on the data owner and can delay queued requests. Presence has
+no persisted model to reset. Thermal planning uses configured parameters.
+These routes extend the native API and have separate server and browser tests.
+
+## Numerical precision in forecasts and fitted models
+
+The replay default is exact, including signs of zero, shapes, layouts, types,
+order, exceptions and NaN positions. Use a named `eos_parity::Tolerance` only
+for continuous results with measured reduction differences. The additional
+cases and map fields are restricted by `Exempt` in `eos-parity/src/compare.rs`.
+All bounds below are relative to the larger magnitude. None needed an absolute
+allowance near zero.
+
+| Replay | Eligible values | Bound | Largest observed relative error |
+| --- | --- | ---: | ---: |
+| `pvlocal/fit_azimuth_factors`, calibrated `pvlocal/forecast_frame` | Bin factors and AC/DC power in W | 1e-12 | 6.10e-16 |
+| `pvadapt/{calibration,train_trend,solar,validation,update_data}` | Recorded float list, including learned coefficients and power in W | 1e-10 | 4.51e-13 |
+| `presencehistory/{forecast,provider}` | Fitted probabilities | 1e-12 | 6.21e-15 |
+| `thermalplanninginput/build_thermal_device` | Reference temperature in °C and heat in W | 1e-12 | 7.94e-16 |
+
+Local PV fits accumulate two kWh totals per azimuth bin in input order. The
+global energy target, renormalization, clipping, outage and snow decisions are
+unchanged. Maximum measured power difference was 1.82e-12 W. At 10 kW the
+bound is 1e-8 W. Uncalibrated frames, rounded provider writes, meter history,
+timestamps and other fields still replay exactly. Adaptive PV compares the
+entire structure and numeric list through the same replay report. Transactions,
+direct nowcast, support, comfort, steady-reference fixtures and electrical cuts
+remain exact.
+
+Holt-Winters shares `ddot`, `dnrm2` and transposed matrix-vector multiplication
+with `eos-scipy`. Keep the reduction order through finite differences and solver
+decisions. Fitted parameters, iteration traces and forecasts still replay
+exactly. The additive forecast stores the current level and one seasonal cycle.
+Statsmodels repeats the season starting at observation `nobs - 1`, discarding
+the last seasonal update. Shape checks and fallible allocations remain. The
+port no longer allocates unused Python lists, trends and residual arrays to
+reproduce machine-dependent out-of-memory timing.
