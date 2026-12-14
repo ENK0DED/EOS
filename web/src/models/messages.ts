@@ -41,9 +41,9 @@ const en = {
   reset: {
     label: "Reset",
     title: "Reset {name}?",
-    hint: "This permanently removes what this model has learned. Measurements are kept and can be used to train it again.",
+    hint: "Clear the saved fit and keep measurements and forecast history. Current forecasts stay in place. The next update can train the model again.",
     month:
-      "This permanently removes the fitted price models for the selected forecast month. Market and weather history are kept.",
+      "Clear fitted prices for the selected forecast month. Current forecasts and market and weather history stay in place. The next update can train the model again.",
     pending: "Resetting…",
     done: "Model reset. Measurements were kept.",
   },
@@ -91,9 +91,9 @@ const de: typeof en = {
   reset: {
     label: "Zurücksetzen",
     title: "„{name}“ zurücksetzen?",
-    hint: "Das Modell verliert dauerhaft, was es bisher gelernt hat. Die Messdaten bleiben für ein neues Training erhalten.",
+    hint: "Die gespeicherte Anpassung wird gelöscht. Messdaten und Prognosen bleiben erhalten. Bei der nächsten Aktualisierung kann das Modell erneut trainiert werden.",
     month:
-      "Die trainierten Preismodelle für den ausgewählten Prognosemonat werden dauerhaft gelöscht. Bisherige Markt- und Wetterdaten bleiben erhalten.",
+      "Die Preismodelle für den ausgewählten Monat werden gelöscht. Prognosen, Markt- und Wetterdaten bleiben erhalten. Bei der nächsten Aktualisierung können die Modelle erneut trainiert werden.",
     pending: "Wird zurückgesetzt…",
     done: "Modell zurückgesetzt. Die Messdaten bleiben erhalten.",
   },
@@ -116,7 +116,7 @@ const labelsDe = new Map([
   ["Weather forecast", "Wetterprognose"],
   ["Calibrated weather forecast", "Kalibrierte Wetterprognose"],
   ["Previous month's price model", "Preismodell des Vormonats"],
-  ["ETS price forecast", "ETS-Preisprognose"],
+  ["Base price extrapolation", "Fortschreibung des Basispreises"],
 ]);
 
 /** Translate known coverage labels and preserve the server's horizon and sample count. */

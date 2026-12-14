@@ -507,7 +507,12 @@ impl ResidualLoadEngine {
     pub fn model_status(&mut self) -> Json {
         self.poll();
         let month = self.model_month();
-        let saved = self.cache.load_month(&mut self.stage, month);
+        self.cache.load_month(&mut self.stage, month);
+        let saved = self
+            .cache
+            .folder
+            .join(format!("stage_a_{}.rl", month.year_month()))
+            .is_file();
         let fitted = self
             .stage
             .models

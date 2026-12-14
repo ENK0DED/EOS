@@ -186,6 +186,10 @@ impl Application {
                 "error",
                 "The market data service limited requests. Automatic refresh will retry.",
             ),
+            Some("error") if ready => (
+                "error",
+                "The last training or refresh failed. Previously fitted prices are still available.",
+            ),
             Some("error") => (
                 "error",
                 "Price model refresh failed. Check market and weather history.",
@@ -321,7 +325,11 @@ impl Application {
         }
         let mut row = Model::new(
             id,
-            "unavailable",
+            if configured == total {
+                "ready"
+            } else {
+                "unavailable"
+            },
             "Thermal planning uses configured building parameters. The runtime has no automatic parameter training.",
         );
         row.count("Enabled zones", total, "zones");
@@ -342,7 +350,6 @@ impl Application {
         if !matches!(action, "reset" | "retrain") {
             return Err(unknown());
         }
-        validate_body(request, action)?;
         let model = match id {
             "adaptive-pv" => self.adaptive_pv(),
             "residual-load" => self.prices(),
@@ -350,6 +357,7 @@ impl Application {
             "thermal" => self.thermal(),
             _ => return Err(unknown()),
         };
+        validate_body(request, action)?;
         let unavailable = || {
             Raised::from(EosProblem::new(
                 409,

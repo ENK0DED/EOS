@@ -24,9 +24,15 @@ async function load() {
   if (loading.value || busy.value || visibility.value !== "visible") return;
   loading.value = true;
   try {
+    const previous = snapshot.value;
     snapshot.value = await read(api.models());
     failure.value = undefined;
-    completed.value = undefined;
+    const id = completed.value?.id;
+    const prior = previous?.models.find((row) => row.id === id);
+    const current = snapshot.value.models.find((row) => row.id === id);
+    if (prior?.state !== "training" || !current || current.state === "error") {
+      completed.value = undefined;
+    }
   } catch (error) {
     failure.value = isApiError(error) && isNotFound(error) ? "models.unsupported" : "ui.failed";
   } finally {

@@ -39,7 +39,7 @@ export const models: Models = {
       id: "residual-load",
       state: "learning",
       reason: "More price history needed.",
-      fallback: "ETS price forecast",
+      fallback: "Base price extrapolation",
       progress: { completed: 12, total: 30, unit: "fits for 2026-09" },
       coverage: [{ label: "Market history", value: 288, unit: "hours" }],
     },

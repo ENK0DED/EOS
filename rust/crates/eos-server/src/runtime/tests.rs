@@ -350,6 +350,7 @@ async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
     }
     for (suffix, body, status) in [
         ("other/retrain", "{}", 404),
+        ("other/retrain", "invalid", 404),
         ("presence/delete", "{}", 404),
         ("thermal/retrain", "{}", 409),
         ("presence/retrain", "{\"confirm\":true}", 422),

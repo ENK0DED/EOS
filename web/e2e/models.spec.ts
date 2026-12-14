@@ -16,7 +16,7 @@ test("models use home time, distinguish missing baselines from zero and localize
   );
   const prices = page.getByRole("region", { name: "Residual-load prices" });
   await expect(prices).toContainText("More price history needed.");
-  await expect(prices).toContainText("ETS price forecast");
+  await expect(prices).toContainText("Base price extrapolation");
   await expect(prices.getByRole("progressbar")).toHaveAccessibleName("Saved monthly models");
   await expect(prices.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",
@@ -34,7 +34,7 @@ test("models use home time, distinguish missing baselines from zero and localize
     "12 von 30 Modellen für 2026-09",
   );
   await page.getByRole("button", { name: "Zurücksetzen" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Die Messdaten bleiben");
+  await expect(page.getByRole("dialog")).toContainText("Messdaten und Prognosen bleiben erhalten");
   await fits(page);
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Einstellungen für Preise & Tarife öffnen" }).click();
@@ -105,6 +105,7 @@ test("actions require confirmation, serialize writes and replace the whole snaps
   const dialog = page.getByRole("dialog");
   await reset.click();
   await expect(dialog).toContainText("Reset Adaptive PV?");
+  await expect(dialog).toContainText("The next update can train the model again.");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(reset).toBeFocused();

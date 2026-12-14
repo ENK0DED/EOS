@@ -56,6 +56,17 @@ def _models(document: dict[str, Any]) -> None:
             }
         },
     }
+
+    def problem(description: str) -> dict[str, Any]:
+        return {
+            "description": description,
+            "content": {
+                "application/problem+json": {
+                    "schema": _object(status={"type": "integer"}, title=text, detail=text)
+                }
+            },
+        }
+
     document["paths"]["/v1/models"] = {
         "get": {"summary": "Inspect forecast models", "responses": {"200": response}}
     }
@@ -76,8 +87,14 @@ def _models(document: dict[str, Any]) -> None:
                 "content": {
                     "application/json": {
                         "schema": {
-                            "type": "object",
-                            "properties": {"confirm": {"type": "boolean"}},
+                            "oneOf": [
+                                {"type": "object", "maxProperties": 0, "title": "Retrain"},
+                                {
+                                    **_object(confirm={"const": True}),
+                                    "additionalProperties": False,
+                                    "title": "Reset",
+                                },
+                            ],
                         },
                         "examples": {
                             "retrain": {"value": {}},
@@ -89,9 +106,10 @@ def _models(document: dict[str, Any]) -> None:
             "description": "Use an advertised action. Reset requires explicit confirmation.",
             "responses": {
                 "200": response,
-                "404": {"description": "Unknown model or action"},
-                "409": {"description": "Action unavailable"},
-                "422": {"description": "Invalid request or missing confirmation"},
+                "404": problem("Unknown model or action"),
+                "409": problem("Action unavailable"),
+                "415": problem("Use application/json"),
+                "422": problem("Invalid request or missing confirmation"),
             },
         }
     }
