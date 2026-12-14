@@ -483,6 +483,19 @@ export const Plan = open({
 });
 export type Plan = typeof Plan.Type;
 
+const slotCount = Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)));
+
+/** GET /v1/energy-management/workload estimates work for the current settings. */
+export const Workload = Schema.Struct({
+  control_slots: slotCount,
+  tail_slots: slotCount,
+  forecast_slots: slotCount,
+  cycle_slots: slotCount,
+  warnings: Strings,
+  errors: Strings,
+});
+export type Workload = typeof Workload.Type;
+
 // ---------------------------------------------------------------------------------------------
 // Optimization solution
 

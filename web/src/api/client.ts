@@ -41,6 +41,7 @@ import {
   Solution,
   Status,
   Thermal,
+  Workload,
 } from "./schemas";
 
 // ---------------------------------------------------------------------------------------------
@@ -279,6 +280,7 @@ interface RequestSpec<S extends Schema.Top> {
   /** JSON body; `undefined` sends none. */
   readonly body?: unknown;
   readonly schema: S;
+  readonly cache?: RequestCache;
   /** Optional override of the deadline for the request method. Zero waits without limit. */
   readonly timeoutMs?: number;
 }
@@ -312,6 +314,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
           body,
           signal: controller.signal,
           credentials: "same-origin",
+          cache: spec.cache,
         });
         const text = await response.text();
         return { status: response.status, statusText: response.statusText, ok: response.ok, text };
@@ -445,6 +448,8 @@ export interface EosApiShape {
   readonly configValue: (path: string) => Effect.Effect<unknown, ApiError>;
   /** `GET /v1/energy-management/plan`; 404 problem before the first run. */
   readonly plan: () => Effect.Effect<Plan, ApiError>;
+  /** GET /v1/energy-management/workload before a manual run. */
+  readonly workload: () => Effect.Effect<Workload, ApiError>;
   /** `GET /v1/energy-management/optimization/solution`; 404 problem before the first run. */
   readonly solution: () => Effect.Effect<Solution, ApiError>;
   /** `GET /v1/energy-management/optimization/solution/OHMRAKEL42`, with planning warnings. */
@@ -580,6 +585,14 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
     configValue: (path) =>
       configPath(path).pipe(Effect.flatMap((encoded) => get(`v1/config/${encoded}`, AnyJson))),
     plan: () => get("v1/energy-management/plan", Plan),
+    workload: () =>
+      send(transport, {
+        method: "GET",
+        path: "v1/energy-management/workload",
+        schema: Workload,
+        cache: "no-store",
+        timeoutMs: 2_000,
+      }),
     solution: () => get("v1/energy-management/optimization/solution", Solution),
     ohmrakel42: () =>
       get("v1/energy-management/optimization/solution/OHMRAKEL42", Ohmrakel42Solution),

@@ -74,6 +74,7 @@ export async function ingress(page: Page) {
   const state = {
     fresh: false,
     offline: false,
+    workload: async (route: Route) => route.fulfill({ status: 404 }),
     run: async (route: Route) => route.fulfill({ json: JSON.parse(recording("plan")) }),
   };
   page.on("pageerror", (error) => errors.push(String(error)));
@@ -98,6 +99,7 @@ export async function ingress(page: Page) {
         body: a.body,
         contentType: a.contentType ?? "application/json",
       });
+    if (name === "energy-management/workload" && method === "GET") return state.workload(route);
     if (name === "energy-management/run" && method === "POST") return state.run(route);
     if (state.fresh && name === "config") return reply(answers.configDefault);
     if (state.fresh && name.startsWith("energy-management/")) return reply(answers.planMissing);

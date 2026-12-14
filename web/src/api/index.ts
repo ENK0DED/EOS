@@ -89,6 +89,7 @@ export {
   Thermal,
   ThermalPlan,
   ThermalZoneSettings,
+  Workload,
 } from "./schemas";
 
 /**

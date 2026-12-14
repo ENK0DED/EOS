@@ -250,6 +250,15 @@ const en = {
       slots: "The planning horizon of the configuration is empty.",
     },
     interval: "Time of the home ({zone}). The plan has {slots} intervals of {minutes} minutes.",
+    timing: "Home time ({zone}) · {minutes} minutes per interval",
+    checking: "Checking planning settings…",
+    workload: "Estimated workload",
+    control_slots: "Control intervals",
+    tail_slots: "Extra lookahead intervals",
+    forecast_slots: "Forecast intervals",
+    cycle_slots: "Appliance cycles × control intervals",
+    warning: "Planning warning",
+    settingsErrors: "Correct these settings before planning",
   },
 } as const;
 
@@ -509,6 +518,15 @@ const de: Shape<typeof en> = {
       slots: "Der Planungszeitraum der Konfiguration ist leer.",
     },
     interval: "Zeit des Zuhauses ({zone}). Der Plan hat {slots} Intervalle zu {minutes} Minuten.",
+    timing: "Zeit des Zuhauses ({zone}) · {minutes} Minuten pro Intervall",
+    checking: "Planungseinstellungen werden geprüft…",
+    workload: "Geschätzter Rechenaufwand",
+    control_slots: "Steuerintervalle",
+    tail_slots: "Zusätzliche Intervalle für den Ausblick",
+    forecast_slots: "Prognoseintervalle",
+    cycle_slots: "Gerätezyklen × Steuerintervalle",
+    warning: "Warnung zur Planung",
+    settingsErrors: "Korrigiere vor der Planung diese Einstellungen",
   },
 };
 

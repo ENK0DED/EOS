@@ -221,6 +221,30 @@ describe("requests", () => {
     expect(urls[4]?.search).toBe("?backup_id=20260916082030");
   });
 
+  it("reads uncached workload counts and diagnostics, rejecting malformed previews", async () => {
+    const preview = {
+      control_slots: 96,
+      tail_slots: 0,
+      forecast_slots: 192,
+      cycle_slots: null,
+      warnings: ["Large forecast"],
+      errors: ["Check dishwasher.num_cycles"],
+    };
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(preview))
+      .mockResolvedValueOnce(Response.json({ ...preview, errors: "invalid" }))
+      .mockResolvedValueOnce(Response.json({ ...preview, control_slots: -1 }));
+    const api = makeEosApi(makeTransport({ baseUrl: BASE, fetch }));
+    expect(await Effect.runPromise(api.workload())).toEqual(preview);
+    expect(fetch).toHaveBeenCalledWith(
+      BASE + "v1/energy-management/workload",
+      expect.objectContaining({ method: "GET", cache: "no-store" }),
+    );
+    expect((await failure(api.workload()))._tag).toBe("DecodeError");
+    expect((await failure(api.workload()))._tag).toBe("DecodeError");
+  });
+
   it("posts the run request and has no timeout for it", async () => {
     const { api, sent } = fake(
       () => new Promise((resolve) => setTimeout(() => resolve(answer("plan")), 1100)),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import "./form.css";
+import { Effect, Exit } from "effect";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
@@ -9,6 +10,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/fie
 import { Input } from "@ui-sdk/vue/input";
 import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
 import { useHome } from "@/state";
+import { api, type Workload } from "@/api";
+import { useFormat } from "@/format";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,6 +36,7 @@ import { toLocalInput } from "./zoned";
 const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { changed: () => [] });
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
+const { num } = useFormat();
 const { config, model, measurements, timezone, run, busy, error } = useHome();
 const failure = shallowRef<string | null>(null);
 
@@ -43,6 +47,26 @@ const form = ref<RunForm>(
 const problems = shallowRef<RunProblem[]>([]);
 const emit = defineEmits<{ planned: [] }>();
 const running = shallowRef(false);
+const slotFields = ["control_slots", "tail_slots", "forecast_slots", "cycle_slots"] as const;
+// Undefined while checking, null when the server cannot provide a preview.
+const workload = shallowRef<Workload | null>();
+const canStart = computed(
+  () =>
+    open.value &&
+    !running.value &&
+    !busy.value &&
+    workload.value !== undefined &&
+    !workload.value?.errors.length,
+);
+
+watch([open, config, running], async ([isOpen, , isRunning], _, onCleanup) => {
+  if (!isOpen || isRunning) return;
+  workload.value = undefined;
+  const request = new AbortController();
+  onCleanup(() => request.abort());
+  const result = await Effect.runPromiseExit(api.workload(), { signal: request.signal });
+  if (!request.signal.aborted) workload.value = Exit.isSuccess(result) ? result.value : null;
+});
 
 const names = computed(
   () => new Map(model.value.devices.map((device) => [device.id, device.name])),
@@ -99,7 +123,7 @@ function toggle(list: string[], id: string, on: boolean): string[] {
 }
 
 async function submit() {
-  if (running.value) return;
+  if (!canStart.value) return;
   const { body, problems: found } = buildRunBody(
     form.value,
     targets.value,
@@ -136,15 +160,37 @@ async function submit() {
       </DialogHeader>
       <form id="run-form" class="form" novalidate @submit.prevent="submit">
         <fieldset :disabled="running" class="sections">
-          <p class="hint">
-            {{
-              t("devices.run.interval", {
-                zone: timezone,
-                slots: targets.controlSlots,
-                minutes: Math.round(targets.intervalSeconds / 60),
-              })
-            }}
-          </p>
+          <div class="preview" aria-live="polite" aria-atomic="true">
+            <p class="hint">
+              {{
+                t(workload === null ? "devices.run.interval" : "devices.run.timing", {
+                  zone: timezone,
+                  slots: targets.controlSlots,
+                  minutes: Math.round(targets.intervalSeconds / 60),
+                })
+              }}
+            </p>
+            <p v-if="workload === undefined">{{ t("devices.run.checking") }}</p>
+            <template v-else-if="workload">
+              <h3 id="run-workload">{{ t("devices.run.workload") }}</h3>
+              <dl aria-labelledby="run-workload">
+                <div v-for="field in slotFields" :key="field">
+                  <dt>{{ t(`devices.run.${field}`) }}</dt>
+                  <dd>
+                    {{ workload[field] === null ? t("ui.unavailable") : num(workload[field], 0) }}
+                  </dd>
+                </div>
+              </dl>
+              <div v-if="workload.warnings.length" class="warning">
+                <strong>{{ t("devices.run.warning") }}</strong>
+                <p v-for="warning in workload.warnings" :key="warning">{{ warning }}</p>
+              </div>
+              <div v-if="workload.errors.length" id="run-settings-errors" class="problem">
+                <strong>{{ t("devices.run.settingsErrors") }}</strong>
+                <p v-for="message in workload.errors" :key="message">{{ message }}</p>
+              </div>
+            </template>
+          </div>
 
           <section v-if="targets.batteries.length" aria-labelledby="run-soc">
             <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
@@ -357,9 +403,14 @@ async function submit() {
           <template v-else-if="overrides === 0">{{ t("devices.run.stored") }}</template>
           <template v-else>{{ t("devices.run.overrides", { count: overrides }) }}</template>
         </p>
-        <Button type="submit" form="run-form" size="lg" :disabled="running || busy !== null">{{
-          t("devices.run.submit")
-        }}</Button>
+        <Button
+          type="submit"
+          form="run-form"
+          size="lg"
+          :disabled="!canStart"
+          :aria-describedby="workload?.errors.length ? 'run-settings-errors' : undefined"
+          >{{ t("devices.run.submit") }}</Button
+        >
       </DialogFooter>
     </DialogContent>
   </Dialog>
@@ -372,6 +423,23 @@ async function submit() {
   display: grid;
   gap: 18px;
   min-width: 0;
+}
+.preview {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.preview dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.preview dd {
+  font-weight: 650;
+}
+.warning {
+  border-inline-start: 3px solid var(--sun);
+  padding-inline-start: 10px;
 }
 section {
   display: grid;

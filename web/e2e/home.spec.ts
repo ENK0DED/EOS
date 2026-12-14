@@ -36,6 +36,102 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   app.check();
 });
 
+const workload = {
+  control_slots: 96,
+  tail_slots: 24,
+  forecast_slots: 192,
+  cycle_slots: 19200,
+  warnings: ["Many appliance cycles can slow down planning."],
+  errors: [],
+};
+
+test("Plan now shows the estimated work and allows a heavy run", async ({ page }) => {
+  const app = await ingress(page);
+  app.state.workload = (route) => route.fulfill({ json: workload });
+  await page.goto(base);
+  await expect(page.locator(".flow")).toBeVisible();
+  expect(app.calls).not.toContain("GET energy-management/workload");
+  await page.getByRole("button", { name: "Plan now" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Estimated workload" })).toBeVisible();
+  await expect(dialog.getByRole("term")).toHaveText([
+    "Control intervals",
+    "Extra lookahead intervals",
+    "Forecast intervals",
+    "Appliance cycles × control intervals",
+  ]);
+  await expect(dialog.getByRole("definition")).toHaveText(["96", "24", "192", "19,200"]);
+  await expect(dialog.getByText(workload.warnings[0]!)).toBeVisible();
+  await dialog.getByRole("button", { name: "Start planning" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(app.calls).toContain("POST energy-management/run");
+  app.check();
+});
+
+test("German setting errors prevent submission until a new preview clears them", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const error = "devices.home_appliances.dishwasher.num_cycles exceeds the limit.";
+  app.state.workload = (route) =>
+    route.fulfill({ json: { ...workload, tail_slots: 0, cycle_slots: null, errors: [error] } });
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(base + "#/devices/bat1");
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await page.getByRole("button", { name: "Mit Änderungen neu planen" }).click();
+  const dialog = page.getByRole("dialog");
+  const start = dialog.getByRole("button", { name: "Planung starten" });
+  await expect(dialog.getByText("Geschätzter Rechenaufwand")).toBeVisible();
+  await expect(dialog.getByRole("definition")).toHaveText(["96", "0", "192", "Nicht verfügbar"]);
+  await expect(dialog.getByText("Korrigiere vor der Planung diese Einstellungen")).toBeVisible();
+  await expect(dialog.getByText(error)).toBeVisible();
+  await expect(start).toBeDisabled();
+  await expect(start).toHaveAccessibleDescription(/dishwasher\.num_cycles/);
+  await dialog.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  app.state.workload = (route) => route.fulfill({ json: workload });
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(start).toBeEnabled();
+  await expect(start).toHaveAccessibleDescription("");
+  await expect(dialog.getByText(error)).toHaveCount(0);
+  await expect(dialog.getByText("19.200")).toBeVisible();
+  expect(app.calls).not.toContain("POST energy-management/run");
+  app.check();
+});
+
+test("a closed preview cannot block a later run when the new check times out", async ({ page }) => {
+  const app = await ingress(page);
+  const hold = Promise.withResolvers<void>();
+  app.state.workload = async (route) => {
+    await hold.promise;
+    await route.fulfill({ json: { ...workload, errors: ["Old setting error"] } });
+  };
+  await page.goto(base);
+  const open = page.getByRole("button", { name: "Plan now" });
+  const dialog = page.getByRole("dialog");
+  const start = dialog.getByRole("button", { name: "Start planning" });
+  const path = base + "v1/energy-management/workload";
+  const first = page.waitForRequest(path);
+  await open.click();
+  const request = await first;
+  const cancelled = page.waitForEvent("requestfailed", (r) => r === request);
+  await page.keyboard.press("Escape");
+  await cancelled;
+  await expect(dialog).toHaveCount(0);
+  const next = page.waitForRequest(path);
+  await open.click();
+  await next;
+  await expect(start).toBeDisabled();
+  await page.clock.fastForward(2_000);
+  await expect(start).toBeEnabled();
+  hold.resolve();
+  await expect(dialog).not.toContainText("Old setting error");
+  await start.click();
+  await expect(dialog).toHaveCount(0);
+  expect(app.calls).toContain("POST energy-management/run");
+  app.check();
+});
+
 test("a failed run retains the plan, blocks duplicates and can be retried", async ({ page }) => {
   const app = await ingress(page);
   await page.goto(base);
@@ -56,6 +152,7 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
     });
   };
   const start = page.getByRole("button", { name: "Start planning" });
+  await expect(page.getByRole("dialog")).toContainText("The plan has 96 intervals");
   await start.click();
   await expect(start).toBeDisabled();
   await expect(page.getByRole("dialog")).toContainText("Planning…");
