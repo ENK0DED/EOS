@@ -591,8 +591,11 @@ mod tests {
             weatherclearoutside::update_rolling(&mut seq, inputs, &fixture).unwrap();
             let rows = seq.records().unwrap();
             assert_eq!(rows.len(), 144);
-            assert_eq!(rows[0].date_time().unwrap().n.date_iso(), "2026-12-14");
-            assert_eq!(rows[0].date_time().unwrap().n.hour, 4);
+            // 14 December 2026 at 04:00 UTC, irrespective of the host's zone.
+            assert_eq!(
+                eos_data::timestamp::instant_us(rows[0].date_time().unwrap()).unwrap(),
+                1_797_220_800_000_000
+            );
             assert!(matches!(
                 rows[0].model().unwrap().get("weather_total_clouds"),
                 Some(Value::Float(95.0))

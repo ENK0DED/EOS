@@ -55,7 +55,8 @@ fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) ->
         // The website labels rolling blocks in the heading's fixed UTC
         // offset. Start there, then advance by elapsed hours across DST.
         let midnight = datetime(&Value::from(&dates[1]), Some("UTC"))?;
-        let delta = ((f64::from(hour) - offset) * 3_600_000_000.).round() as i64;
+        let delta = eos_numeric::py::round((f64::from(hour) - offset) * 3_600_000_000.)
+            .ok_or_else(|| schema("Invalid forecast offset."))?;
         return eos_data::timestamp::datetime_in(instant_us(&midnight)? + delta, &zone);
     }
     Ok(first)
