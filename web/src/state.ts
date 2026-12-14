@@ -216,7 +216,8 @@ export function createHome(t: (key: string) => string) {
   }
 
   // A refresh publishes one snapshot. A write invalidates any older read in flight.
-  async function refresh(force = true) {
+  let applied: Runtime | null = null;
+  async function refresh(force = true, retryPublication = true): Promise<void> {
     if (lifetime.signal.aborted || busy.value || (!force && request)) return;
     request?.abort();
     const active = new AbortController();
@@ -255,13 +256,13 @@ export function createHome(t: (key: string) => string) {
         ),
       );
     const fetch = Effect.gen(function* () {
-      const runtimeRead = api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
-      const before = yield* runtimeRead;
+      const runtimeRead = () => api.runtime().pipe(Effect.catch(() => Effect.succeed(null)));
+      const before = yield* runtimeRead();
       const [h, p] = yield* Effect.all([api.health(), nullable(api.plan())], { concurrency: 2 });
       const full =
         force ||
-        before?.revision !== runtime.value?.revision ||
-        before?.started_at !== runtime.value?.started_at ||
+        before?.revision !== applied?.revision ||
+        before?.started_at !== applied?.started_at ||
         !config.value ||
         offline.value ||
         !!loadError.value ||
@@ -316,7 +317,7 @@ export function createHome(t: (key: string) => string) {
         ],
         { concurrency: 2 },
       );
-      const after = before ? yield* runtimeRead : null;
+      const after = before ? yield* runtimeRead() : null;
       return {
         h,
         p,
@@ -338,11 +339,15 @@ export function createHome(t: (key: string) => string) {
         before &&
         (before.revision !== after?.revision || before.started_at !== after.started_at)
       ) {
+        // A first read can initialize the EMS slot. Retry once immediately instead of
+        // leaving a new tab empty until the next polling interval.
+        if (after && retryPublication) return refresh(true, false);
         incomplete.value = true;
         lastFull = 0;
         return;
       }
       runtime.value = after;
+      applied = after;
       if (details) {
         const { cfg, sol, heat, detail, status, meters, forecasts, actions } = details;
         const sameConfig = JSON.stringify(config.value) === JSON.stringify(cfg);

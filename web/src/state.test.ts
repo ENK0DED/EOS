@@ -42,6 +42,37 @@ it("joins by report IDs when the server serializes the plan and solution millise
   expect(home.incomplete.value).toBe(true);
   home.dispose();
 });
+it("retries a mixed first snapshot once and keeps status polling separate", async () => {
+  const { home } = setup();
+  const runtime = (revision: number) =>
+    Effect.succeed({
+      started_at: "2026-03-26T00:00:00Z",
+      revision,
+      draining: false,
+      queued: 0,
+      storage: {
+        active: "SQLite",
+        requested: "SQLite",
+        pending: 0,
+        folder_changed: false,
+        restart_required: false,
+      },
+      operations: [],
+      jobs: [],
+    });
+  const status = vi
+    .spyOn(api, "runtime")
+    .mockReturnValueOnce(runtime(1))
+    .mockReturnValue(runtime(2));
+  await home.refresh();
+  expect(api.config).toHaveBeenCalledTimes(2);
+  expect(home.config.value).not.toBeNull();
+  status.mockReturnValue(runtime(3));
+  await home.checkRuntime();
+  await home.refresh(false);
+  expect(api.config).toHaveBeenCalledTimes(3);
+  home.dispose();
+});
 it("locks writes across pages while planning", async () => {
   const { home, plan } = setup();
   const wait = Promise.withResolvers<void>();
