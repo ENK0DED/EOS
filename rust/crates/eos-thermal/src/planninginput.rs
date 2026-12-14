@@ -23,7 +23,8 @@ use crate::{Error, Result};
 
 /// Number of operating points per slot in the optimizer's tables.
 pub const MAX_OPERATING_POINTS: usize = 16;
-const MAX_SLOTS: usize = 4096;
+/// Maximum control slots per heat source, shared with the workload preview.
+pub const MAX_SLOTS: usize = 4096;
 
 impl From<eos_heatpump::error::Error> for Error {
     fn from(error: eos_heatpump::error::Error) -> Self {

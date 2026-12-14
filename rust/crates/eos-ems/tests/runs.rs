@@ -861,6 +861,17 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
         config
             .assign("prediction", "hours", Py::from(5000))
             .unwrap();
+        config
+            .assign("optimization", "horizon_hours", Py::from(72))
+            .unwrap();
+        let limit = eos_ems::workload(&config, &now);
+        assert!(
+            limit
+                .warnings
+                .iter()
+                .all(|w| !w.contains("hp will be omitted")),
+            "{limit:?}"
+        );
         for (hours, bound) in [
             (
                 73,

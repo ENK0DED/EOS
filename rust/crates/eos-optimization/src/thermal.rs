@@ -427,7 +427,7 @@ fn presence_span(g: &TimeGrid) -> Result<(f64, usize, usize)> {
     let quarter = (g.observation.timestamp()? / 900.0).floor() * 900.0;
     let first = ((quarter - g.start.timestamp()?) / 900.0).floor() as usize;
     let total = count(g)? * (g.interval_seconds as usize / 900);
-    if total.saturating_sub(first) > 288 {
+    if total.saturating_sub(first) > eos_thermal::presencehistory::MAX_STARTS {
         return Err(Error::value(
             "The presence forecast covers at most 288 quarter hours (72 h); shorten the control horizon.",
         ));
@@ -440,17 +440,23 @@ fn presence_span(g: &TimeGrid) -> Result<(f64, usize, usize)> {
     Ok((quarter, first, total))
 }
 
-// Keep these limits local to a source. The live builder independently checks
-// its private MAX_SLOTS in eos_thermal::planninginput.
-pub(crate) fn check_horizon(grid: &TimeGrid, with_presence: bool) -> Result<()> {
-    if count(grid)? > 4096 {
+fn check_slots(grid: &TimeGrid) -> Result<()> {
+    let limit = eos_thermal::planninginput::MAX_SLOTS;
+    if count(grid)? > limit {
         return Err(Error::value(format!(
-            "optimization.horizon_hours={} at optimization.interval_sec={} requires {} thermal control slots. The maximum is 4096.",
+            "optimization.horizon_hours={} at optimization.interval_sec={} requires {} thermal control slots. The maximum is {limit}.",
             grid.control_slots / grid.slots_per_hour(),
             grid.interval_seconds,
             grid.control_slots
         )));
     }
+    Ok(())
+}
+
+// The preview needs no history. Live resolution checks the same bounds at
+// their individual stages so earlier measurement errors retain precedence.
+pub(crate) fn preview_horizon(grid: &TimeGrid, with_presence: bool) -> Result<()> {
+    check_slots(grid)?;
     if with_presence {
         presence_span(grid)?;
     }
@@ -470,6 +476,27 @@ fn presence(data: &dyn ThermalData, area: &str, g: &TimeGrid, allow: bool) -> Re
         slots: slot_presence(g, &estimates, first, allow)?,
         diagnostics,
     })
+}
+
+/// Select the one enabled zone for both size estimation and live resolution.
+pub(crate) fn assigned_zone<'a, T>(
+    id: &str,
+    zones: &'a [String],
+    enabled: impl FnOnce(&str) -> Option<T>,
+) -> Result<(&'a String, T)> {
+    let [key] = zones else {
+        return Err(Error::value(format!(
+            "Heat source {id} needs exactly one zone in zone_ids, has {}.",
+            zones.len()
+        )));
+    };
+    let zone = enabled(key).ok_or_else(|| {
+        Error::value(format!(
+            "Thermal zone {} of heat source {id} is not configured or not enabled (thermal.zones).",
+            eos_time::pystr::repr(key)
+        ))
+    })?;
+    Ok((key, zone))
 }
 
 impl ThermalResolver<'_> {
@@ -538,23 +565,10 @@ impl ThermalResolver<'_> {
                 eos_time::pystr::repr(&s.kind)
             )));
         };
-        let [zone_id] = s.zones.as_slice() else {
-            return Err(Error::value(format!(
-                "Heat source {id} needs exactly one zone in zone_ids, has {}.",
-                s.zones.len()
-            )));
-        };
+        let (zone_id, zone) = assigned_zone(id, &s.zones, |key| {
+            self.zones.get(key).filter(|z| z.enabled)
+        })?;
         let quoted = eos_time::pystr::repr(zone_id);
-        let zone = self
-            .zones
-            .get(zone_id)
-            .filter(|z| z.enabled)
-            .ok_or_else(|| {
-                Error::value(format!(
-                    "Thermal zone {quoted} of heat source {id} is not configured or not \
-                enabled (thermal.zones)."
-                ))
-            })?;
         let pump = pump.as_ref().map_err(Clone::clone)?;
         let model = zone
             .model
@@ -579,7 +593,7 @@ impl ThermalResolver<'_> {
             .ok_or_else(|| Error::value("Thermal data unavailable"))?;
         // Presence checks run when the forecast is requested, after the
         // source's other inputs have been resolved in reference order.
-        check_horizon(g, false)?;
+        check_slots(g)?;
         let now = &g.observation;
         let end = add_seconds(now, 1)?;
         let target = if let Some(key) = &zone.target_key {

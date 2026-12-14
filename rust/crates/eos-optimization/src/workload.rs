@@ -96,41 +96,10 @@ impl Workload {
     // Estimate only the size-dependent omissions. Reading the heat pump
     // performance maps and measurement history belongs to thermal resolution.
     fn thermal_warnings(&mut self, config: &ConfigEos, devices: &ModelInstance, grid: &TimeGrid) {
-        let Value::Dict(sources) = field(devices, "heat_sources") else {
-            return;
-        };
-        let Ok(thermal) = section(config, "thermal") else {
-            return;
-        };
-        let Value::Dict(zones) = field(thermal, "zones") else {
-            return;
-        };
-        let presence = section(config, "presence").is_ok_and(|settings| {
-            field(settings, "provider").as_str_like() == Some("PresenceHistory")
-        });
-        for (id, value) in sources.iter() {
-            let Some(source) = instance(value) else {
-                continue;
-            };
-            if !matches!(field(source, "enabled"), Value::Bool(true))
-                || field(source, "kind").as_str_like() != Some("heat_pump")
-            {
-                continue;
-            }
-            let Value::List(ids) = field(source, "zone_ids") else {
-                continue;
-            };
-            let [key] = ids.as_slice() else { continue };
-            let Some(zone) = zones.get(key).and_then(instance) else {
-                continue;
-            };
-            if !matches!(field(zone, "enabled"), Value::Bool(true)) {
-                continue;
-            }
-            let uses_presence = presence && field(zone, "presence_area_id").as_str_like().is_some();
-            if let Err(e) = crate::thermal::check_horizon(grid, uses_presence) {
+        for (id, uses_presence) in crate::live_thermal::preview_sources(config, devices) {
+            if let Err(e) = crate::thermal::preview_horizon(grid, uses_presence) {
                 self.warnings
-                    .push(format!("Heat source {} will be omitted. {e}", id.str()));
+                    .push(format!("Heat source {id} will be omitted. {e}"));
             }
         }
     }

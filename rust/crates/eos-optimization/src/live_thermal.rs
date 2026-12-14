@@ -100,21 +100,79 @@ fn pump(m: &ModelInstance, files: &PackageFolder) -> Result<Pump> {
         source_key: text(m, "source_temperature_measurement_key"),
     })
 }
+// Shared with workload estimates. Reading these fields never loads a
+// performance map or touches the measurements.
+struct SourceFacts {
+    id: String,
+    enabled: bool,
+    kind: String,
+    zones: Vec<String>,
+}
+
+impl SourceFacts {
+    fn read(m: &ModelInstance) -> Self {
+        Self {
+            id: field(m, "device_id").str(),
+            enabled: flag(m, "enabled"),
+            kind: field(m, "kind").str(),
+            zones: match field(m, "zone_ids") {
+                Value::List(items) => items.iter().map(Value::str).collect(),
+                _ => vec![],
+            },
+        }
+    }
+}
+
+fn presence_enabled(settings: &ModelInstance) -> bool {
+    field(settings, "provider").as_str_like() == Some("PresenceHistory")
+}
+
+fn presence_area(zone: &ModelInstance, enabled: bool) -> Option<String> {
+    enabled.then(|| text(zone, "presence_area_id")).flatten()
+}
+
+pub(crate) fn preview_sources(config: &ConfigEos, devices: &ModelInstance) -> Vec<(String, bool)> {
+    let Value::Dict(sources) = field(devices, "heat_sources") else {
+        return vec![];
+    };
+    let Ok(thermal) = section(config, "thermal") else {
+        return vec![];
+    };
+    let Value::Dict(zones) = field(thermal, "zones") else {
+        return vec![];
+    };
+    let presence = section(config, "presence").is_ok_and(presence_enabled);
+    sources
+        .iter()
+        .filter_map(|(_, item)| {
+            let source = SourceFacts::read(instance(item)?);
+            if !source.enabled || source.kind != "heat_pump" {
+                return None;
+            }
+            let (_, zone) = crate::thermal::assigned_zone(&source.id, &source.zones, |key| {
+                zones
+                    .get(&Value::from(key))
+                    .and_then(instance)
+                    .filter(|zone| flag(zone, "enabled"))
+            })
+            .ok()?;
+            Some((source.id, presence_area(zone, presence).is_some()))
+        })
+        .collect()
+}
+
 impl HeatSource {
     /// Read a validated source, retaining per-pump errors for the solution warnings.
     ///
     /// # Errors
     /// Malformed source settings.
     pub fn from_settings(m: &ModelInstance, files: &PackageFolder) -> Result<Self> {
-        let zones = match field(m, "zone_ids") {
-            Value::List(items) => items.iter().map(Value::str).collect(),
-            _ => vec![],
-        };
+        let facts = SourceFacts::read(m);
         Ok(Self {
-            id: field(m, "device_id").str(),
-            enabled: flag(m, "enabled"),
-            kind: field(m, "kind").str(),
-            zones,
+            id: facts.id,
+            enabled: facts.enabled,
+            kind: facts.kind,
+            zones: facts.zones,
             pump: instance(field(m, "heat_pump")).map(|hp| pump(hp, files)),
             min_power_w: number(m, "min_electric_power_w")?,
             max_power_w: float_of(field(m, "max_electric_power_w")),
@@ -164,11 +222,7 @@ impl Zone {
             history_hours: integer(m, "state_history_hours")?,
             minimum_hours: integer(m, "minimum_state_history_hours")?,
             observation_window: float_of(field(m, "state_room_observation_window_seconds")),
-            presence_area: if presence {
-                text(m, "presence_area_id")
-            } else {
-                None
-            },
+            presence_area: presence_area(m, presence),
         })
     }
 }
@@ -192,7 +246,7 @@ impl ThermalSettings {
     pub fn from_config(config: &ConfigEos, package_root: &Path) -> Result<Self> {
         let thermal = section(config, "thermal")?;
         let presence = section(config, "presence")?;
-        let enabled = field(presence, "provider").as_str_like() == Some("PresenceHistory");
+        let enabled = presence_enabled(presence);
         let files = PackageFolder::new(
             Fs::new(config.cwd()),
             PyPath::new(package_root.as_os_str().as_bytes()),
