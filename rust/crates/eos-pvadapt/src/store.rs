@@ -4,12 +4,16 @@
 use crate::error::{Error, Result};
 use crate::quality::{Observations, stage};
 use crate::time::{
-    HOUR, QUARTER, Us, Zone, floor, from_milliseconds as instant, milliseconds as ms, parse_instant,
+    DAY, HOUR, QUARTER, Us, Zone, floor, from_milliseconds as instant, milliseconds as ms,
+    parse_instant,
 };
 use crate::trend::{FEATURES, TrendSample};
 use eos_database::sqlite3::{Connection, Param, SqlValue};
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 /// A measurement before import, with its source time.
 #[derive(Clone, Debug)]
@@ -46,7 +50,7 @@ const TABLES: [&str; 7] = [
     "longforecasts",
     "weather",
 ];
-const SCHEMA: [&str; 9] = [
+const SCHEMA: [&str; 8] = [
     "CREATE TABLE samples(key TEXT,time_ms INTEGER,value REAL,quality TEXT,available_ms INTEGER,PRIMARY KEY(key,time_ms))",
     "CREATE TABLE forecasts(id INTEGER PRIMARY KEY AUTOINCREMENT,signature TEXT,issue_ms INTEGER,target_ms INTEGER,stage INTEGER,lead_minutes REAL,payload TEXT,actual_w REAL,reference_actual_w REAL,available_ms INTEGER,updated_ms INTEGER,UNIQUE(signature,target_ms,stage))",
     "CREATE INDEX training ON forecasts(signature,issue_ms,target_ms)",
@@ -55,8 +59,40 @@ const SCHEMA: [&str; 9] = [
     "CREATE TABLE metadata(key TEXT PRIMARY KEY,payload TEXT)",
     "CREATE TABLE longforecasts(signature TEXT,target_ms INTEGER,issue_ms INTEGER,payload TEXT,PRIMARY KEY(signature,target_ms,issue_ms))",
     "CREATE TABLE weather(issue_ms INTEGER PRIMARY KEY,digest TEXT UNIQUE,payload TEXT)",
-    "PRAGMA application_id=1162826544",
 ];
+// Keep native summaries out of the reference storage counts. At most eight
+// rows per UTC day and signature survive for two years, even after reset.
+pub(crate) const ACCURACY_DAYS: i64 = 730;
+const ACCURACY_SCHEMA: &str = "CREATE TABLE accuracy(signature TEXT,day_ms INTEGER,stage INTEGER,n INTEGER,adaptive_error REAL,raw_error REAL,first_ms INTEGER,last_ms INTEGER,known_ms INTEGER,PRIMARY KEY(signature,day_ms,stage))";
+
+fn accuracy_start(now: Us) -> i64 {
+    ms(floor(now, DAY) - (ACCURACY_DAYS - 1) * DAY)
+}
+
+// Each forecast already holds the closest issue in its stage. Both errors
+// must use exactly the same targets, including the daylight filter. Keep
+// the last receipt/update so replay cannot see a later label.
+fn summarize(filter: &str) -> String {
+    format!(
+        "INSERT INTO accuracy
+         SELECT signature,day_ms,stage,count(*),sum(abs(adaptive-actual_w)),
+                sum(abs(raw-actual_w)),min(target_ms),max(target_ms),
+                max(max(updated_ms,coalesce(available_ms,updated_ms),target_ms+900000))
+         FROM (
+             SELECT signature,target_ms,stage,actual_w,available_ms,updated_ms,
+                    target_ms-((target_ms%86400000+86400000)%86400000) AS day_ms,
+                    json_extract(payload,'$.plant_raw_w') AS raw,
+                    json_extract(payload,'$.plant_adaptive_w') AS adaptive
+             FROM forecasts
+             WHERE issue_ms<target_ms AND stage IN (15,30,45,60,75,90,105,120)
+             AND actual_w>=0 AND updated_ms IS NOT NULL {filter}
+             AND json_type(payload,'$.plant_raw_w') IN ('real','integer')
+             AND json_type(payload,'$.plant_adaptive_w') IN ('real','integer')
+         )
+         WHERE actual_w>50 OR raw>50
+         GROUP BY signature,day_ms,stage"
+    )
+}
 
 /// PVLearningStore. Drop closes the connection.
 pub struct Store {
@@ -122,19 +158,29 @@ impl Store {
         )?;
         if schema.is_empty() {
             db.transaction(|db| {
-                for sql in SCHEMA {
+                for sql in SCHEMA
+                    .into_iter()
+                    .chain([ACCURACY_SCHEMA, "PRAGMA application_id=1162826544"])
+                {
                     db.execute(sql, &[])?;
                 }
                 Ok(())
             })?;
-        } else if schema.len() != SCHEMA.len() - 1
+        } else if !(SCHEMA.len()..=SCHEMA.len() + 1).contains(&schema.len())
             || schema
                 .iter()
-                .zip(SCHEMA)
+                .zip(SCHEMA.into_iter().chain([ACCURACY_SCHEMA]))
                 .any(|(row, sql)| !matches!(row.as_slice(),[SqlValue::Text(s)] if s==sql))
             || db.execute("PRAGMA application_id", &[])? != [vec![SqlValue::Int(1162826544)]]
         {
             return Err(Error::port("Foreign adaptive PV database"));
+        } else if schema.len() == SCHEMA.len() {
+            // Only the exact previous schema is eligible for the upgrade.
+            db.transaction(|db| {
+                db.execute(ACCURACY_SCHEMA, &[])?;
+                db.execute(&summarize(""), &[])?;
+                Ok(())
+            })?;
         }
         if path.is_some() {
             db.enable_local_wal()?;
@@ -173,16 +219,65 @@ impl Store {
         Ok(())
     }
 
-    /// Archive size and whether this installation has its own issued baselines.
-    pub(crate) fn training_history(&mut self, signature: &str) -> Result<(i64, bool)> {
+    /// Global sample count and retained rows for this physical installation.
+    pub(crate) fn training_history(&mut self, signature: &str) -> Result<(i64, Value)> {
         let rows = self.execute(
-            "SELECT (SELECT COUNT(*) FROM samples), EXISTS(SELECT 1 FROM baselines WHERE signature=?)",
+            "SELECT (SELECT COUNT(*) FROM samples),
+                    (SELECT COUNT(*) FROM baselines WHERE signature=?1),
+                    (SELECT COUNT(*) FROM forecasts WHERE signature=?1),
+                    (SELECT COUNT(*) FROM longforecasts WHERE signature=?1),
+                    (SELECT page_count FROM pragma_page_count),
+                    (SELECT page_size FROM pragma_page_size)",
             &[signature],
         )?;
-        let Some([count, available]) = rows.first().map(Vec::as_slice) else {
+        let Some([count, baselines, forecasts, long, pages, size]) =
+            rows.first().map(Vec::as_slice)
+        else {
             return Err(malformed());
         };
-        Ok((integer(count)?, integer(available)? == 1))
+        let bytes = integer(pages)?
+            .checked_mul(integer(size)?)
+            .ok_or_else(malformed)?;
+        Ok((
+            integer(count)?,
+            json!({
+                "baselines": integer(baselines)?,
+                "forecasts": integer(forecasts)?,
+                "longforecasts": integer(long)?,
+                "bytes": bytes
+            }),
+        ))
+    }
+
+    /// Weight the daily error sums by pair count, never by number of days.
+    pub(crate) fn accuracy(&mut self, signature: &str, now: Us) -> Result<Vec<Value>> {
+        let rows = self.execute(
+            "SELECT stage,sum(n),count(*),sum(adaptive_error)/sum(n),sum(raw_error)/sum(n),
+                    min(first_ms),max(last_ms)
+             FROM accuracy WHERE signature=? AND day_ms>=? AND known_ms<=?
+             GROUP BY stage ORDER BY stage",
+            &[
+                signature,
+                &accuracy_start(now).to_string(),
+                &ms(now).to_string(),
+            ],
+        )?;
+        rows.iter()
+            .map(|row| {
+                let [stage, n, days, adaptive, raw, first, last] = row.as_slice() else {
+                    return Err(malformed());
+                };
+                Ok(json!({
+                    "horizon_minutes": integer(stage)?,
+                    "n": integer(n)?,
+                    "days": integer(days)?,
+                    "adaptive_mae_w": number(adaptive)?,
+                    "raw_mae_w": number(raw)?,
+                    "target_from_ms": integer(first)?,
+                    "target_until_ms": integer(last)?
+                }))
+            })
+            .collect()
     }
 
     /// Domain record counts.
@@ -287,6 +382,7 @@ impl Store {
     ) -> Result<()> {
         let issued = ms(issue);
         self.atomic(|s| {
+            let mut changed = BTreeSet::new();
             for (time, data) in rows {
                 let target = ms(*time);
                 if target < issued {
@@ -324,15 +420,22 @@ impl Store {
                 if lead < 120. {
                     let bucket = stage(lead);
                     let distance = (lead - bucket as f64 + 7.5).abs();
-                    s.execute(
+                    let replaced = s.execute(
                         "DELETE
                          FROM forecasts
                          WHERE signature=?
                          AND target_ms=?
                          AND stage=?
-                         AND abs(lead_minutes-stage+7.5)>CAST(? AS REAL)",
+                         AND abs(lead_minutes-stage+7.5)>CAST(? AS REAL)
+                         RETURNING actual_w",
                         &[signature, &t, &bucket.to_string(), &distance.to_string()],
                     )?;
+                    if replaced
+                        .iter()
+                        .any(|r| !matches!(r.as_slice(), [SqlValue::Null]))
+                    {
+                        changed.insert(floor(*time, DAY));
+                    }
                     // A losing issue does not consume an autoincrement ID.
                     s.execute(
                         "INSERT INTO forecasts(signature,issue_ms,target_ms,stage,
@@ -354,7 +457,7 @@ impl Store {
                     )?;
                 }
             }
-            Ok(())
+            s.refresh_accuracy(signature, changed)
         })
     }
 
@@ -412,6 +515,7 @@ impl Store {
     pub fn resolve(&mut self, signature: &str, observed: &Observations, now: Us) -> Result<()> {
         let updated = ms(now);
         self.atomic(|s| {
+            let mut changed = BTreeSet::new();
             for (&time, r) in observed {
                 if ms(time) + 900000 > updated {
                     continue;
@@ -426,7 +530,7 @@ impl Store {
                 }
                 // The first complete reference fixes the training label and
                 // replaces any preliminary whole-plant value from an earlier run.
-                s.execute(
+                let resolved = s.execute(
                     "UPDATE forecasts SET
                      actual_w=CASE WHEN reference_actual_w IS NULL AND ?2<>''
                                    THEN NULLIF(?1,'') ELSE COALESCE(actual_w,NULLIF(?1,'')) END,
@@ -434,15 +538,42 @@ impl Store {
                                        THEN ?3 ELSE available_ms END,
                      reference_actual_w=COALESCE(reference_actual_w,NULLIF(?2,'')),updated_ms=?4
                      WHERE signature=?5 AND target_ms=?6
-                     AND ((actual_w IS NULL AND ?1<>'') OR (reference_actual_w IS NULL AND ?2<>''))",
+                     AND ((actual_w IS NULL AND ?1<>'') OR (reference_actual_w IS NULL AND ?2<>''))
+                     RETURNING stage",
                     &[
-                        &actual, &reference, &available.to_string(), &updated.to_string(),
-                        signature, &ms(time).to_string(),
+                        &actual,
+                        &reference,
+                        &available.to_string(),
+                        &updated.to_string(),
+                        signature,
+                        &ms(time).to_string(),
                     ],
                 )?;
+                if !resolved.is_empty() {
+                    changed.insert(floor(time, DAY));
+                }
             }
-            Ok(())
+            s.refresh_accuracy(signature, changed)
         })
+    }
+
+    // Replace changed days inside the label transaction. A later reference
+    // can revise or even withdraw an earlier provisional plant observation.
+    // Learning revisits up to 30 days, raw retention is at least 31 days.
+    fn refresh_accuracy(&mut self, signature: &str, days: BTreeSet<Us>) -> Result<()> {
+        if days.is_empty() {
+            return Ok(());
+        }
+        let sql = summarize("AND signature=? AND target_ms>=? AND target_ms<?");
+        for day in days {
+            let start = ms(day).to_string();
+            self.execute(
+                "DELETE FROM accuracy WHERE signature=? AND day_ms=?",
+                &[signature, &start],
+            )?;
+            self.execute(&sql, &[signature, &start, &ms(day + DAY).to_string()])?;
+        }
+        Ok(())
     }
 
     // All payload queries are paged. Limit accumulated decoded data for callers
@@ -498,7 +629,8 @@ impl Store {
         Ok(())
     }
 
-    /// Stream frozen long snapshots in target and issue order.
+    /// Stream frozen long snapshots in target and issue order. Each keyset
+    /// page holds at most 128 × 256 KiB of payload, decoded one row at a time.
     pub fn iter_long_rows(
         &mut self,
         signature: &str,
@@ -507,10 +639,9 @@ impl Store {
         mut visit: impl FnMut(Value) -> Result<()>,
     ) -> Result<()> {
         let mut after = (ms(start), i64::MIN);
-        let mut count = 0usize;
         loop {
             let rows = self.execute(
-                "SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END
+                "SELECT target_ms,issue_ms,CASE WHEN length(CAST(payload AS BLOB))<=262144 THEN payload END
                  FROM longforecasts WHERE signature=? AND (target_ms,issue_ms)>(?,?)
                  AND target_ms<? ORDER BY target_ms,issue_ms LIMIT 128",
                 &[
@@ -525,12 +656,8 @@ impl Store {
                     return Err(malformed());
                 };
                 let key = (integer(target)?, integer(issued)?);
-                count += 1;
                 if key <= after {
                     return Err(malformed());
-                }
-                if count > 200_000 {
-                    return Err(Error::port("PV long forecast read exceeds 200,000 rows"));
                 }
                 after = key;
                 let mut item = payload(data)?;
@@ -819,10 +946,31 @@ impl Store {
 
     /// Prune private records only, retaining the autoincrement sequence.
     pub fn prune(&mut self, cutoff: Us, days: i64) -> Result<()> {
-        let oldest = ms(cutoff)
-            .saturating_sub(days.saturating_mul(86400000))
-            .to_string();
+        self.prune_history(cutoff, days, None)
+    }
+
+    pub(crate) fn prune_history(
+        &mut self,
+        cutoff: Us,
+        days: i64,
+        active: Option<(&str, Us)>,
+    ) -> Result<()> {
+        let oldest = ms(cutoff).saturating_sub(days.saturating_mul(86400000));
         self.atomic(|s| {
+            s.execute(
+                "DELETE FROM accuracy WHERE day_ms<?",
+                &[&accuracy_start(cutoff).to_string()],
+            )?;
+            // An inactive signature can have a longer window. Keep up to
+            // 30 days plus a partial local day and a clock change for it.
+            let mut long_start = oldest;
+            if let Some((signature, start)) = active {
+                s.execute(
+                    "DELETE FROM longforecasts WHERE signature=? AND target_ms<?",
+                    &[signature, &ms(start).to_string()],
+                )?;
+                long_start = oldest.max(ms(cutoff - 32 * DAY)).min(ms(start));
+            }
             for table in TABLES {
                 let key = match table {
                     "metadata" => continue,
@@ -830,7 +978,15 @@ impl Store {
                     "weather" => "issue_ms",
                     _ => "target_ms",
                 };
-                s.execute(&format!("DELETE FROM {table} WHERE {key}<?"), &[&oldest])?;
+                let keep_from = if table == "longforecasts" {
+                    long_start
+                } else {
+                    oldest
+                };
+                s.execute(
+                    &format!("DELETE FROM {table} WHERE {key}<?"),
+                    &[&keep_from.to_string()],
+                )?;
             }
             Ok(())
         })

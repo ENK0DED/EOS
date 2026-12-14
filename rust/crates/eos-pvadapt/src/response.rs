@@ -401,22 +401,71 @@ pub fn fit_weather_response(pairs: &[Pair], minimum: usize, samples: usize) -> V
     out
 }
 
+type DailyErrors = BTreeMap<Date, ([f64; 3], [f64; 3], usize)>;
+
+/// Archive rows arrive in target order. Once a target changes, only its
+/// winners' daily sums are needed for validation, even across page breaks.
+#[derive(Default)]
+pub(crate) struct ValidationRows {
+    pending: PairedRows,
+    errors: BTreeMap<&'static str, DailyErrors>,
+}
+
+impl ValidationRows {
+    pub(crate) fn add(&mut self, pair: Option<Pair>) {
+        let Some(pair) = pair else { return };
+        if self
+            .pending
+            .rows
+            .first()
+            .is_some_and(|p| p.target_ms != pair.target_ms)
+        {
+            self.flush();
+        }
+        self.pending.add(Some(pair));
+    }
+
+    fn flush(&mut self) {
+        for pair in self.pending.rows.drain(..) {
+            accumulate(&mut self.errors, &pair);
+        }
+        self.pending.positions.clear();
+    }
+
+    pub(crate) fn select(mut self, validation: Validation) -> Value {
+        self.flush();
+        select_daily(self.errors, validation)
+    }
+}
+
+fn accumulate(errors: &mut BTreeMap<&'static str, DailyErrors>, r: &Pair) {
+    let (abs, energy, count) = errors
+        .entry(r.bucket)
+        .or_default()
+        .entry(r.day)
+        .or_default();
+    for i in 0..3 {
+        let err = r.values[i] - r.actual;
+        abs[i] += err.abs();
+        energy[i] += err;
+    }
+    *count += 1;
+}
+
 /// Select in sequence with day-block, energy and recent-stability guards.
 pub fn select_responses(pairs: &[Pair], validation: Validation) -> Value {
+    let mut errors = BTreeMap::new();
+    for pair in pairs {
+        accumulate(&mut errors, pair);
+    }
+    select_daily(errors, validation)
+}
+
+fn select_daily(mut errors: BTreeMap<&'static str, DailyErrors>, validation: Validation) -> Value {
     let mut result = json!({});
     for bucket in LEADS {
-        let mut daily = BTreeMap::new();
-        let mut samples = 0;
-        for r in pairs.iter().filter(|r| r.bucket == bucket) {
-            let (abs, energy, count) = daily.entry(r.day).or_insert(([0.; 3], [0.; 3], 0.));
-            for i in 0..3 {
-                let err = r.values[i] - r.actual;
-                abs[i] += err.abs();
-                energy[i] += err;
-            }
-            *count += 1.;
-            samples += 1;
-        }
+        let daily = errors.remove(bucket).unwrap_or_default();
+        let samples: usize = daily.values().map(|(_, _, n)| n).sum();
         let days = daily.len();
         let enough = days >= validation.days && samples >= validation.samples;
         let mut value = json!({
@@ -428,8 +477,13 @@ pub fn select_responses(pairs: &[Pair], validation: Validation) -> Value {
             "daily_energy_error_kwh": {}
         });
         if days > 0 {
-            let mae = [0, 1, 2]
-                .map(|i| daily.values().map(|(abs, _, n)| abs[i] / n).sum::<f64>() / days as f64);
+            let mae = [0, 1, 2].map(|i| {
+                daily
+                    .values()
+                    .map(|(abs, _, n)| abs[i] / *n as f64)
+                    .sum::<f64>()
+                    / days as f64
+            });
             let energy = [0, 1, 2].map(|i| {
                 daily
                     .values()
@@ -446,7 +500,7 @@ pub fn select_responses(pairs: &[Pair], validation: Validation) -> Value {
                 }
                 let delta: Vec<_> = daily
                     .values()
-                    .map(|(abs, _, n)| abs[best] / n - abs[i] / n)
+                    .map(|(abs, _, n)| abs[best] / *n as f64 - abs[i] / *n as f64)
                     .collect();
                 let margin = mean(&delta) - 2. * deviation(&delta, 1) / (days as f64).sqrt();
                 let recent = mean(&delta[days.saturating_sub(validation.days)..]);

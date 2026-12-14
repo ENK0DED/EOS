@@ -4,11 +4,18 @@ use eos_coremodel::pyjson::loads;
 use eos_database::sqlite3::Connection;
 use eos_pvadapt::{
     error::Result,
+    learning::{model_status, models, responses},
+    quality::{Observation, Observations},
+    settings::Config,
     store::{Sample, Store},
-    time::{DAY, HOUR, QUARTER, Zone, milliseconds, parse_instant},
+    time::{DAY, HOUR, MINUTE, QUARTER, Stamp, Us, Zone, milliseconds, parse_instant},
     weather::Input,
 };
-use serde_json::json;
+use eos_time::{
+    context::{Clock, Context, Environ, with_context},
+    tzdb::TzSource,
+};
+use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
 
 struct File(PathBuf);
@@ -125,21 +132,46 @@ fn malformed_weather_and_widely_spaced_times_never_expand_a_grid() -> Result<()>
 }
 
 #[test]
-fn monthly_archive_keeps_every_hourly_issue_and_pages_public_comparisons() -> Result<()> {
-    // Thirty days with a 48-hour horizon, hourly issues and quarter-hour
+fn large_archive_keeps_every_hourly_issue() -> Result<()> {
+    // Forty-five days with a 48-hour horizon, hourly issues and quarter-hour
     // targets. Populate through SQLite so this probes reads independently.
     let path = File::new();
     drop(Store::open(Some(&path.0))?);
     let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
     db.execute(
         "WITH RECURSIVE
-         targets(t) AS (SELECT 0 UNION ALL SELECT t+900000 FROM targets WHERE t<2591100000),
+         targets(t) AS (SELECT 0 UNION ALL SELECT t+900000 FROM targets WHERE t<3887100000),
          leads(h) AS (SELECT 1 UNION ALL SELECT h+1 FROM leads WHERE h<48)
          INSERT INTO longforecasts
-         SELECT 's',t,t/3600000*3600000-h*3600000,'{\"members\":{\"icon_d2\":{\"pv\":215.1}}}'
+         SELECT 's',t,t/3600000*3600000-h*3600000,
+                json_object('issued_ms', t-h*3600000, 'response_version', 2,
+                            'planes', json('{\"pv\":{\"calibrated\":220,\"solar\":215,\"weather\":210,\"sky\":350}}'),
+                            'members', json('{\"icon_d2\":{\"pv\":215.1}}'))
          FROM targets CROSS JOIN leads",
         &[],
     )?;
+    drop(db);
+    let mut store = Store::open(Some(&path.0))?;
+    let mut rows = 0_i64;
+    store.iter_long_rows("s", 0, 45 * DAY, |row| {
+        assert_eq!(row["target_ms"], rows / 48 * 900000);
+        assert_eq!(
+            row["issued_ms"],
+            rows / 48 * 900000 - (48 - rows % 48) * 3600000
+        );
+        assert_eq!(row["members"]["icon_d2"]["pv"], 215.1);
+        rows += 1;
+        Ok(())
+    })?;
+    assert_eq!(rows, 207_360);
+    Ok(())
+}
+
+#[test]
+fn monthly_archive_pages_public_comparisons() -> Result<()> {
+    let path = File::new();
+    drop(Store::open(Some(&path.0))?);
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
     db.execute(
         "WITH RECURSIVE
          targets(t) AS (SELECT 0 UNION ALL SELECT t+900000 FROM targets WHERE t<2591100000),
@@ -149,19 +181,250 @@ fn monthly_archive_keeps_every_hourly_issue_and_pages_public_comparisons() -> Re
          FROM targets CROSS JOIN leads",&[])?;
     drop(db);
     let mut store = Store::open(Some(&path.0))?;
-    let mut rows = 0_i64;
-    store.iter_long_rows("s", 0, 30 * DAY, |row| {
-        assert_eq!(row["target_ms"], rows / 48 * 900000);
-        assert_eq!(row["members"]["icon_d2"]["pv"], 215.1);
-        rows += 1;
-        Ok(())
-    })?;
-    assert_eq!(rows, 138_240);
     let end = milliseconds(30 * DAY);
     let comparisons = store.comparisons("s", 0, end, 20000, 0)?;
     assert_eq!(comparisons.len(), 20_000);
     assert_eq!(comparisons[19_999]["id"], 20_000);
     assert_eq!(store.comparisons("s", 0, end, 20000, end)?.len(), 8);
     assert_eq!(store.validation_rows("s", 0, 30 * DAY)?.len(), 23_040);
+    Ok(())
+}
+
+fn config(learning: i64, validation: i64) -> Result<Config> {
+    let settings = json!({
+        "weather_models": ["icon_d2"], "weather_response_enabled": true,
+        "learning_days": learning, "validation_days": validation, "archive_retention_days": 365
+    });
+    Config::from_dumps(
+        50., 10., "Europe/Berlin",
+        &loads(&settings.to_string()).unwrap(),
+        &[loads(r#"{"measurement_key":"pv","peakpower":1.0}"#).unwrap()],
+        &loads(r#"{"pv":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":900}}"#).unwrap(),
+    )
+}
+
+fn status_at(store: &mut Store, config: &Config, now: Us) -> Result<Value> {
+    let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
+    with_context(context, || model_status(store, config))
+}
+
+#[test]
+fn automatic_fit_keeps_learning_and_local_validation_targets() -> Result<()> {
+    let now = parse_instant("2026-10-26T11:00:00Z")?;
+    let zone = Zone::new("Europe/Berlin")?;
+    let issue = Stamp::new(now, zone.clone());
+    // The local validation window includes the autumn 25-hour day.
+    let local_start = parse_instant("2026-10-15T22:00:00Z")?;
+    for (learning, validation, start) in [(7, 10, local_start), (14, 3, now - 14 * DAY)] {
+        let c = config(learning, validation)?;
+        let sig = c.signature(&Value::Null)?;
+        let mut s = Store::open(None)?;
+        for target in [start - QUARTER, start, now + DAY] {
+            s.remember_long(&sig, target - 48 * HOUR, &[(target, json!({}))])?;
+        }
+        for target in [now - 33 * DAY, now - 30 * DAY] {
+            s.remember_long("inactive", target - HOUR, &[(target, json!({}))])?;
+        }
+        // Short history retains the separately configured lifetime.
+        s.remember(&sig, start - HOUR, &[(start - QUARTER, json!({}))], &zone)?;
+        models(&mut s, &c, &sig, &issue)?;
+        let status = status_at(&mut s, &c, now)?;
+        assert_eq!(status["usable_days"], 0);
+        let archive = &status["archive"];
+        assert_eq!(archive["longforecasts"], 2);
+        assert_eq!(archive["forecasts"], 1);
+        assert_eq!(s.counts()?["longforecasts"], 3);
+        let mut targets = Vec::new();
+        s.iter_long_rows(&sig, start - DAY, now + 2 * DAY, |row| {
+            targets.push(row["target_ms"].as_i64().unwrap());
+            Ok(())
+        })?;
+        assert_eq!(targets, [milliseconds(start), milliseconds(now + DAY)]);
+    }
+    Ok(())
+}
+
+#[test]
+fn response_winners_cross_pages_and_keep_only_one_vote_per_target_and_lead() -> Result<()> {
+    let c = config(7, 7)?;
+    let sig = c.signature(&Value::Null)?;
+    let now = parse_instant("2026-08-03T10:00:00Z")?;
+    let issue = Stamp::new(now, Zone::new("Europe/Berlin")?);
+    let mut store = Store::open(None)?;
+    let mut points = Vec::new();
+    // Three unmatched issues put the third target's 16h and 14h issues
+    // on opposite sides of the page boundary (3 + 2 * 46 + 33 = 128).
+    for lead in 1..=3 {
+        store.remember_long(
+            &sig,
+            now - 2 * DAY - lead * HOUR,
+            &[(now - 2 * DAY, json!({}))],
+        )?;
+    }
+    for i in 0..=4 {
+        let t = now - DAY + i * QUARTER;
+        points.push(Sample {
+            key: "pv".into(),
+            time: t,
+            value: Some(300.),
+            quality: "measured".into(),
+        });
+        if i == 4 {
+            break;
+        }
+        for lead in 1..=48 {
+            // Omit both nearest 4h and 15h issues. The earlier issue wins
+            // each tie, including across the page ending at row 128.
+            if lead == 4 || lead == 15 {
+                continue;
+            }
+            let value = json!({
+                "response_version":2,
+                "planes":{"pv":{"calibrated":300+lead,"solar":300,"weather":310,"sky":500}},
+                "members":{"icon_d2":{"pv":320}}
+            });
+            store.remember_long(&sig, t - lead * HOUR, &[(t, value)])?;
+        }
+    }
+    store.import_samples(&points, now)?;
+    let fit = models(&mut store, &c, &sig, &issue)?;
+    let result = responses(&mut store, &c, &sig, &issue, &fit)?;
+    for (bucket, mae) in [("2-6h", 5.), ("6-24h", 16.), ("24-48h", 36.)] {
+        let selection = &result["selection"]["reference"][bucket];
+        assert_eq!(selection["samples"], 4);
+        assert_eq!(selection["mae_w"]["calibrated"], mae);
+        assert_eq!(result["weather"][bucket]["samples"], 4);
+    }
+    Ok(())
+}
+
+#[test]
+fn paired_accuracy_survives_upgrade_prune_reset_and_restart() -> Result<()> {
+    let path = File::new();
+    let mut store = Store::open(Some(&path.0))?;
+    let c = config(21, 7)?;
+    let sig = c.signature(&Value::Null)?;
+    let zone = Zone::utc()?;
+    let first = parse_instant("2026-03-01T10:00:00Z")?;
+    let last = first + DAY;
+    let now = last + HOUR;
+    let mut obs = Observations::new();
+    for (target, raw, adaptive, actual) in [
+        (first, 150., Some(112.), 100.),
+        (first + QUARTER, 200., Some(109.), 100.),
+        (first + 2 * QUARTER, 200., None, 100.),
+        (first + 3 * QUARTER, 50., Some(100.), 50.),
+        (last, 130., Some(106.), 100.),
+    ] {
+        let prediction = json!({"plant_raw_w":raw, "plant_adaptive_w":adaptive});
+        store.remember(&sig, target - QUARTER, &[(target, prediction)], &zone)?;
+        obs.insert(
+            target,
+            Observation {
+                actual: Some(actual),
+                available: Some(target + QUARTER),
+                ..Default::default()
+            },
+        );
+    }
+    for (signature, lead) in [(&sig[..], HOUR), ("other", QUARTER)] {
+        store.remember(
+            signature,
+            first - lead,
+            &[(first, json!({"plant_raw_w":200.,"plant_adaptive_w":101.}))],
+            &zone,
+        )?;
+    }
+    store.resolve("other", &obs, now)?;
+    store.resolve(&sig, &obs, now)?;
+    store.resolve(&sig, &obs, now + MINUTE)?;
+    let before = status_at(&mut store, &c, now)?;
+    assert!(before["usable_days"].is_null());
+    assert_eq!(before["archive"]["forecasts"], 6);
+    assert_eq!(before["archive"]["baselines"], 5);
+    assert!(before["archive"]["bytes"].as_i64().unwrap() > 0);
+    assert_eq!(before["accuracy_window_days"], 730);
+    let accuracy = &before["accuracy"];
+    assert_eq!(
+        *accuracy,
+        json!([
+            {"horizon_minutes":15,"n":3,"days":2,"adaptive_mae_w":9.,"raw_mae_w":60.,
+             "target_from_ms":milliseconds(first),"target_until_ms":milliseconds(last)},
+            {"horizon_minutes":60,"n":1,"days":1,"adaptive_mae_w":1.,"raw_mae_w":100.,
+             "target_from_ms":milliseconds(first),"target_until_ms":milliseconds(first)}
+        ])
+    );
+    assert_eq!(
+        status_at(&mut store, &c, now - MINUTE)?["accuracy"],
+        json!([])
+    );
+    // Simulate the previous SQLite schema with resolved forecasts already present.
+    drop(store);
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
+    db.execute("DROP TABLE accuracy", &[])?;
+    drop(db);
+    let mut store = Store::open(Some(&path.0))?;
+    assert_eq!(status_at(&mut store, &c, now)?["accuracy"], *accuracy);
+    let later = now + 400 * DAY;
+    store.prune(later, 365)?;
+    store.prune(later, 365)?;
+    store.reset_models()?;
+    drop(store);
+    let mut store = Store::open(Some(&path.0))?;
+    let after = status_at(&mut store, &c, later)?;
+    assert_eq!(after["archive"]["forecasts"], 0);
+    assert_eq!(after["accuracy"], *accuracy);
+    assert_eq!(
+        after["archive"]["bytes"],
+        fs::metadata(&path.0).unwrap().len()
+    );
+    store.prune(first + 730 * DAY, 365)?;
+    let partial = status_at(&mut store, &c, first + 730 * DAY)?;
+    assert_eq!(partial["accuracy"][0]["n"], 1);
+    assert_eq!(partial["accuracy"][0]["adaptive_mae_w"], 6.);
+    assert_eq!(partial["accuracy"].as_array().unwrap().len(), 1);
+    store.prune(last + 730 * DAY, 365)?;
+    assert_eq!(status_at(&mut store, &c, later)?["accuracy"], json!([]));
+    Ok(())
+}
+
+#[test]
+fn late_reference_replaces_provisional_error_without_counting_twice() -> Result<()> {
+    let mut s = Store::open(None)?;
+    let c = config(21, 7)?;
+    let sig = c.signature(&Value::Null)?;
+    let target = parse_instant("2026-03-02T10:00:00Z")?;
+    s.remember(
+        &sig,
+        target - QUARTER,
+        &[(target, json!({"plant_raw_w":210.,"plant_adaptive_w":120.}))],
+        &Zone::utc()?,
+    )?;
+    let mut obs = Observations::from([(
+        target,
+        Observation {
+            actual: Some(100.),
+            available: Some(target + HOUR),
+            ..Default::default()
+        },
+    )]);
+    s.resolve(&sig, &obs, target + QUARTER)?;
+    assert_eq!(
+        status_at(&mut s, &c, target + QUARTER)?["accuracy"],
+        json!([])
+    );
+    s.resolve(&sig, &obs, target + HOUR)?;
+    assert_eq!(
+        status_at(&mut s, &c, target + HOUR)?["accuracy"][0]["adaptive_mae_w"],
+        20.
+    );
+    let r = obs.get_mut(&target).unwrap();
+    r.reference = Some(80.);
+    r.actual = Some(140.);
+    r.available = Some(target + 2 * HOUR);
+    s.resolve(&sig, &obs, target + 2 * HOUR)?;
+    let revised = status_at(&mut s, &c, target + 2 * HOUR)?;
+    assert_eq!(revised["accuracy"][0]["n"], 1);
+    assert_eq!(revised["accuracy"][0]["raw_mae_w"], 70.);
     Ok(())
 }

@@ -5,10 +5,10 @@ use crate::{
     model::{AdaptivePVModel, TrainingRow},
     numeric::clip_paco,
     quality::{Observation, Observations, Reading, select_corrections},
-    response::{self, PairedRows, RESPONSE_VERSION, SolarSample},
+    response::{self, PairedRows, RESPONSE_VERSION, SolarSample, ValidationRows},
     series::Series,
     settings::Config,
-    store::{Store, Stored},
+    store::{ACCURACY_DAYS, Store, Stored},
     time::{DAY, HOUR, MINUTE, QUARTER, Stamp, Us, floor, from_milliseconds, milliseconds},
     trend::LocalPVTrendModel,
     weather::Curve,
@@ -309,6 +309,7 @@ fn fit_models(
             "eligible_intervals": observed.values().filter(|r|r.readings[&p.key].eligible).count()
         });
     }
+    drop(baselines);
     let mut samples = store.training(sig, issue.us, c.days)?;
     samples.retain(|s| observed.get(&s.time).is_some_and(|r| r.reference.is_some()));
     let mut trend = LocalPVTrendModel {
@@ -319,11 +320,9 @@ fn fit_models(
         ..Default::default()
     };
     trend.fit(&samples, issue.us)?;
-    let rows = store.validation_rows(
-        sig,
-        c.zone.add_days(midnight, -c.validation.window)?,
-        midnight,
-    )?;
+    drop(samples);
+    let validation_start = c.zone.add_days(midnight, -c.validation.window)?;
+    let rows = store.validation_rows(sig, validation_start, midnight)?;
     let reference = c
         .groups
         .iter()
@@ -344,10 +343,13 @@ fn fit_models(
         "training_counts": trend.training_counts,
         "selection": selection
     });
-    store.metadata("daily_models", Some(&model))?;
     if automatic {
-        store.prune(issue.us, c.retention)?;
+        // Keep the full elapsed response window and local validation days,
+        // including a possible 25-hour day. Lead time precedes the target.
+        let start = (issue.us - c.days.max(c.validation.window) * DAY).min(validation_start);
+        store.prune_history(issue.us, c.retention, Some((sig, start)))?;
     }
+    store.metadata("daily_models", Some(&model))?;
     Ok(model)
 }
 
@@ -385,14 +387,20 @@ pub fn model_status(store: &mut Store, c: &Config) -> Result<Value> {
     let model = store.metadata("daily_models", None)?;
     let status = store.metadata("status", None)?;
     let current = model["signature"] == sig && model["fit_parameters"] == fit_parameters(c);
-    let (samples, baselines) = store.training_history(&sig)?;
+    let (samples, archive) = store.training_history(&sig)?;
+    let days = current.then(|| crate::diagnostics::training_days(&model));
+    let accuracy = store.accuracy(&sig, eos_time::context::now_us())?;
     Ok(json!({
         "trained": current && trained(&model, c.min_days),
         "fitted_at": current.then_some(&model["fitted_at"]),
-        "days": current.then(|| crate::diagnostics::training_days(&model)),
+        "days": days,
+        "usable_days": days,
         "minimum": c.min_days,
         "samples": samples,
-        "can_train": baselines && samples > 0,
+        "can_train": archive["baselines"] != 0 && samples > 0,
+        "archive": archive,
+        "accuracy_window_days": ACCURACY_DAYS,
+        "accuracy": accuracy,
         "status": if status["signature"] == sig {status} else {Value::Null}
     }))
 }
@@ -482,7 +490,9 @@ pub fn responses(
             dc: vec![],
         })
         .collect::<Vec<_>>();
+    drop(baseline);
     let calibrated = calibrate(c, &index, &raw, &models["gains"])?;
+    drop(raw);
     let mut solar = json!({});
     for (j, p) in c.learning.iter().enumerate() {
         let others = c
@@ -519,15 +529,19 @@ pub fn responses(
         fitted["reference_keys"] = json!(others);
         solar[&p.key] = fitted;
     }
-    let start = milliseconds(c.zone.add_days(c.zone.normalize(issue.us)?, -v.window)?);
+    drop(calibrated);
+    let midnight = c.zone.normalize(issue.us)?;
+    let start = milliseconds(c.zone.add_days(midnight, -v.window)?);
     let mut all = PairedRows::default();
     let mut groups: BTreeMap<_, _> = c
         .groups
         .keys()
-        .map(|g| (g, PairedRows::default()))
+        .map(|g| (g, ValidationRows::default()))
         .collect();
-    store.iter_long_rows(sig, issue.us - days * DAY, issue.us, |row| {
-        if !c.references.is_empty() {
+    // Only the weather fit needs member powers. The observation grid bounds
+    // its winners to three per quarter-hour over at most 30 days.
+    store.iter_long_rows(sig, issue.us - days * DAY, midnight, |mut row| {
+        if c.weather && !c.references.is_empty() {
             all.add(response::pair_row(
                 &row,
                 &observed,
@@ -537,6 +551,7 @@ pub fn responses(
             )?)
         }
         if row["target_ms"].as_i64().is_some_and(|t| t >= start) {
+            row["members"] = Value::Null;
             for (&group, part) in &mut groups {
                 part.add(response::pair_row(
                     &row,
@@ -556,13 +571,10 @@ pub fn responses(
     };
     let mut selection = json!({});
     for (group, part) in groups {
-        selection[group] = response::select_responses(
-            part.rows(),
-            crate::quality::Validation {
-                enabled: [c.solar, c.weather],
-                ..v
-            },
-        )
+        selection[group] = part.select(crate::quality::Validation {
+            enabled: [c.solar, c.weather],
+            ..v
+        })
     }
     let result = json!({
         "identity": identity,
