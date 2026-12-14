@@ -74,11 +74,18 @@ impl Monitor {
         &self,
         completed: Option<String>,
         capabilities: Vec<Value>,
+        delivery_errors: Option<usize>,
         publish: impl FnOnce(),
     ) {
         let mut state = self.lock();
         publish();
         state.revision += 1;
+        if let Some(errors) = delivery_errors {
+            state.status["dispatch_errors"] = json!(errors);
+            if errors == 0 {
+                state.status["last_dispatch_at"] = json!(timestamp());
+            }
+        }
         state.status["provider_capabilities"] = Value::Array(capabilities);
         state.status["revision"] = json!(state.revision);
         state.status["last_run_at"] = json!(completed);

@@ -239,7 +239,17 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     let world = support::World::new("publication");
     let pins = Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap());
     let (owner, app, settings) = start(&world, pins.clone()).await;
-    let config = configure(&app, exchanges).await;
+    configure(&app, exchanges).await;
+    // The pinned transport rejects Node-RED requests. Delivery fails after
+    // commitment, so the new plan and its failed delivery must appear together.
+    let config = app
+        .handle(request(
+            "PUT",
+            CONFIG,
+            r#"{"adapter":{"provider":["NodeRED"]}}"#,
+        ))
+        .await;
+    assert_eq!(config.status, 200);
     let initial = check_routes(&owner, &app, 404).await;
     assert_eq!(initial[CONFIG], config);
     let mut notifications = notified_plans(&owner).await;
@@ -255,6 +265,7 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
         .unwrap();
     let runtime = json(&read(&app, "/v1/runtime").await);
     assert_eq!(runtime["running"], "scheduled");
+    assert!(runtime["dispatch_errors"].is_null());
     assert_eq!(runtime["stage"], "FORECAST_RETRIEVAL");
     assert!(runtime["last_run_at"].is_null());
     let mut save = request("POST", "/v1/admin/database/save", "");
@@ -281,6 +292,8 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     );
     let updated = json(&read(&app, "/v1/runtime").await);
     assert_eq!(updated["stage"], "IDLE");
+    assert_eq!(updated["dispatch_errors"], 1);
+    assert!(updated["last_dispatch_at"].is_null());
     assert!(updated["last_run_at"].is_string());
     assert_eq!(
         updated["last_run_at"],

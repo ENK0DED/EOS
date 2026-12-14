@@ -79,7 +79,7 @@ impl Application {
             response,
         } = outcome
         else {
-            self.publish_snapshot(true, None);
+            self.publish_snapshot(true, None, None);
             self.monitor.set("storage", self.data.status(&self.config));
             return;
         };
@@ -90,18 +90,8 @@ impl Application {
             reply.is_ok()
                 && (config_write(row) || matches!(row.2, "put_profile" | "delete_profile"))
         });
-        if let Some(errors) = changes.delivery_errors {
-            self.monitor
-                .set("dispatch_errors", serde_json::json!(errors));
-            if errors == 0 {
-                self.monitor.set(
-                    "last_dispatch_at",
-                    serde_json::json!(crate::admin::timestamp(None).ok()),
-                );
-            }
-        }
         if settings_changed || changes.adapter_settings || changes.published || edited {
-            self.publish_snapshot(changes.published, response);
+            self.publish_snapshot(changes.published, response, changes.delivery_errors);
         }
         self.monitor.set("storage", self.data.status(&self.config));
         let providers = self
@@ -128,7 +118,12 @@ impl Application {
         }
     }
 
-    fn publish_snapshot(&mut self, plan: bool, response: Option<Response<'_>>) {
+    fn publish_snapshot(
+        &mut self,
+        plan: bool,
+        response: Option<Response<'_>>,
+        delivery_errors: Option<usize>,
+    ) {
         let enabled = self.data.prediction.enabled_provider_ids(&self.config);
         let capabilities = self
             .data
@@ -177,8 +172,9 @@ impl Application {
             .completed
             .as_ref()
             .and_then(|d| crate::admin::timestamp(Some(d)).ok());
-        self.monitor.publication(completed, capabilities, || {
-            self.published.0.send_replace(next);
-        });
+        self.monitor
+            .publication(completed, capabilities, delivery_errors, || {
+                self.published.0.send_replace(next);
+            });
     }
 }
