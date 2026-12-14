@@ -51,6 +51,21 @@ def _models(document: dict[str, Any]) -> None:
     document["components"]["schemas"]["ForecastModel"]["properties"]["diagnostics"] = _object(
         missing_areas=_array(text), insufficient_areas=_array(text), stale_areas=_array(text)
     )
+    fields = document["components"]["schemas"]["ForecastModel"]["properties"]
+    fields["accuracy_history"] = _array(
+        _object(
+            horizon_minutes={"type": "integer"},
+            n={"type": "integer"},
+            days={"type": "integer"},
+            adaptive_mae_w={"type": "number"},
+            raw_mae_w={"type": "number"},
+            target_from_ms={"type": "integer", "description": "First target start in Unix ms"},
+            target_until_ms={"type": "integer", "description": "Last target start in Unix ms"},
+        )
+    )
+    fields["accuracy_history"]["description"] = (
+        "Paired whole-plant errors per lead time over up to 730 UTC calendar days."
+    )
     response = {
         "description": "Current model state",
         "content": {

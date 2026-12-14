@@ -36,6 +36,8 @@ struct Model {
     actions: Vec<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostics: Option<Json>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    accuracy_history: Option<Json>,
 }
 
 impl Model {
@@ -63,6 +65,29 @@ impl Model {
             );
         }
     }
+}
+
+fn pv_history(row: &mut Model, data: &Json) {
+    let archive = &data["archive"];
+    if let Some(bytes) = archive["bytes"].as_u64() {
+        row.count("Archive allocation", bytes as f64 / 1_048_576., "MiB");
+    }
+    for (key, label) in [
+        ("longforecasts", "Archived long forecasts"),
+        ("forecasts", "Archived forecasts"),
+        ("baselines", "Issued baselines"),
+    ] {
+        row.count(label, archive[key].clone(), "records");
+    }
+    row.count("Archived readings", data["samples"].clone(), "samples");
+    let usable = data.get("usable_days").unwrap_or(&data["days"]);
+    row.count("Eligible training history", usable.clone(), "days");
+    if let (Some(days), Some(minimum)) = (usable.as_f64(), data["minimum"].as_f64()) {
+        row.progress(days, minimum, "days");
+    }
+    row.accuracy_history = data["accuracy"]
+        .as_array()
+        .map(|rows| Json::Array(rows.clone()));
 }
 
 fn pv_metrics(row: &mut Model, status: &Json) {
@@ -176,16 +201,12 @@ impl Application {
             Some("learning") => row.fallback = Some("Calibrated weather forecast".into()),
             _ => {}
         }
-        row.count("Archived readings", data["samples"].clone(), "samples");
-        row.count("Eligible training history", data["days"].clone(), "days");
+        pv_history(&mut row, &data);
         row.count(
             "Completed comparisons",
             status["completed_comparisons"].clone(),
             "pairs",
         );
-        if let (Some(days), Some(minimum)) = (data["days"].as_f64(), data["minimum"].as_f64()) {
-            row.progress(days, minimum, "days");
-        }
         pv_metrics(&mut row, status);
         if data["can_train"] == true {
             row.actions.push("retrain");
@@ -517,6 +538,24 @@ fn validate_body(request: &Request, action: &str) -> Result<(), Raised> {
         .into());
     }
     Ok(())
+}
+
+#[test]
+fn adaptive_history_separates_allocated_pages_and_eligible_observations() {
+    let mut row = Model::default();
+    let data = json!({
+        "archive": {"bytes": 1572864, "longforecasts": 211123, "forecasts": 653, "baselines": 12},
+        "samples": 504, "usable_days": 4, "minimum": 5,
+        "accuracy": [{"horizon_minutes": 15, "n": 203, "days": 7,
+            "adaptive_mae_w": 90., "raw_mae_w": 100.,
+            "target_from_ms": 1735732800000_i64, "target_until_ms": 1736337600000_i64}]
+    });
+    pv_history(&mut row, &data);
+    assert_eq!(row.coverage[0]["value"], 1.5);
+    assert_eq!(row.coverage[1]["value"], 211123);
+    assert_eq!(row.progress.unwrap()["completed"], 4.);
+    assert_eq!(row.accuracy_history.unwrap(), data["accuracy"]);
+    assert!(row.metrics.is_empty());
 }
 
 #[test]
