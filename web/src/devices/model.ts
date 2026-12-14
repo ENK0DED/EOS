@@ -59,12 +59,10 @@ export interface ConfiguredDevice {
   kind: DeviceKind;
 }
 
-/** Every device of the configuration, in the order of the kinds. */
-export function configuredDevices(config: unknown): ConfiguredDevice[] {
-  const devices = catalog(config);
-  return kindOrder.flatMap((kind) =>
-    devices.all.filter((d) => d.kind === kind).map(({ id }) => ({ id, kind })),
-  );
+/** Keep the form's device order while retaining each entry's original settings. */
+export function planningDevices(config: unknown) {
+  const { all } = catalog(config);
+  return kindOrder.flatMap((kind) => all.filter((device) => device.kind === kind));
 }
 
 /** Config path of a device or one of its settings, as `PUT /v1/config/{path}` takes it. */
@@ -458,7 +456,13 @@ export function lastPoint(series: unknown): { at: number; value: number } | null
 export interface RunTargets {
   intervalSeconds: number;
   controlSlots: number;
-  batteries: { id: string; kind: "battery" | "vehicle"; min: number; max: number }[];
+  batteries: {
+    id: string;
+    kind: "battery" | "vehicle";
+    min: number;
+    max: number;
+    socKey: string | null;
+  }[];
   vehicles: string[];
   heatSources: string[];
   zones: string[];
@@ -471,37 +475,40 @@ export function runTargets(config: unknown): RunTargets {
   const optimization = asRecord(asRecord(config)?.optimization) ?? {};
   const interval = numberOf(optimization.interval_sec) ?? 3600;
   const horizon = numberOf(optimization.horizon_hours) ?? 24;
-  const devices = configuredDevices(config);
-  const limits = (kind: "battery" | "vehicle", id: string) => {
-    const settings = deviceSettings(config, kind, id) ?? {};
-    return {
-      id,
-      kind,
-      min:
-        numberOf(settings.effective_min_soc_percentage) ??
-        numberOf(settings.min_soc_percentage) ??
-        0,
-      max:
-        numberOf(settings.effective_max_soc_percentage) ??
-        numberOf(settings.max_soc_percentage) ??
-        100,
-    };
-  };
-  return {
+  const targets: RunTargets = {
     intervalSeconds: interval,
     controlSlots: Math.max(0, Math.round((horizon * 3600) / interval)),
-    batteries: devices
-      .filter((device) => device.kind === "battery" || device.kind === "vehicle")
-      .map((device) => limits(device.kind as "battery" | "vehicle", device.id)),
-    vehicles: devices.filter((device) => device.kind === "vehicle").map((device) => device.id),
-    heatSources: devices.filter((device) => device.kind === "heat").map((device) => device.id),
+    batteries: [],
+    vehicles: [],
+    heatSources: [],
     zones: thermalZones(config),
-    changeable: devices.filter(
-      (device) =>
-        device.kind !== "inverter" &&
-        (device.kind !== "heat" || deviceSettings(config, "heat", device.id)?.enabled === true),
-    ),
+    changeable: [],
   };
+  for (const { id, kind, settings } of planningDevices(config)) {
+    if (kind === "inverter") continue;
+    if (kind === "heat") {
+      targets.heatSources.push(id);
+      if (settings.enabled !== true) continue;
+    }
+    if (kind === "battery" || kind === "vehicle") {
+      if (kind === "vehicle") targets.vehicles.push(id);
+      targets.batteries.push({
+        id,
+        kind,
+        socKey: explicitStorageKeys(settings).soc,
+        min:
+          numberOf(settings.effective_min_soc_percentage) ??
+          numberOf(settings.min_soc_percentage) ??
+          0,
+        max:
+          numberOf(settings.effective_max_soc_percentage) ??
+          numberOf(settings.max_soc_percentage) ??
+          100,
+      });
+    }
+    targets.changeable.push({ id, kind });
+  }
+  return targets;
 }
 
 export interface Period {

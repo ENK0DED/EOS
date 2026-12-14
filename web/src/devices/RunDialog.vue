@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   buildRunBody,
-  deviceSettings,
   initialRunForm,
   lastPoint,
   runTargets,
@@ -68,21 +67,21 @@ watch([open, config, running], async ([isOpen, , isRunning], _, onCleanup) => {
   if (!request.signal.aborted) workload.value = Exit.isSuccess(result) ? result.value : null;
 });
 
-const names = computed(
-  () => new Map(model.value.devices.map((device) => [device.id, device.name])),
+const devicesById = computed(
+  () => new Map(model.value.devices.map((device) => [device.id, device])),
 );
-const nameOf = (id: string) => names.value.get(id) ?? id;
+const nameOf = (id: string) => devicesById.value.get(id)?.name ?? id;
 
 /** State of charge the server would use: the latest reading, else the plan for now. */
 function knownSoc(): Record<string, number | null> {
   const result: Record<string, number | null> = {};
-  for (const item of targets.value.batteries) {
-    const key = deviceSettings(config.value, item.kind, item.id)?.measurement_key_soc_factor;
-    const point = typeof key === "string" ? lastPoint(measurements.value[key]) : null;
-    const planned = model.value.devices
-      .find((device) => device.id === item.id)
-      ?.entries.find((entry) => entry.start <= Date.now() && Date.now() < entry.end)?.soc;
-    result[item.id] = point ? point.value * 100 : (planned ?? null);
+  const now = Date.now();
+  for (const { id, socKey } of targets.value.batteries) {
+    const point = socKey === null ? null : lastPoint(measurements.value[socKey]);
+    const planned = devicesById.value
+      .get(id)
+      ?.entries.find((entry) => entry.start <= now && now < entry.end)?.soc;
+    result[id] = point ? point.value * 100 : (planned ?? null);
   }
   return result;
 }

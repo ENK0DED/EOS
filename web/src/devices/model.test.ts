@@ -5,7 +5,7 @@ import {
   absencesOf,
   buildRunBody,
   configPath,
-  configuredDevices,
+  planningDevices,
   deviceFacts,
   deviceKey,
   durationMinutes,
@@ -98,15 +98,15 @@ const config = {
 
 describe("configured devices", () => {
   it("lists every device by kind", () => {
-    expect(configuredDevices(config)).toEqual([
+    expect(planningDevices(config).map(({ id, kind }) => ({ id, kind }))).toEqual([
       { id: "bat1", kind: "battery" },
       { id: "ev1", kind: "vehicle" },
       { id: "hp1", kind: "heat" },
       { id: "dishwasher", kind: "appliance" },
       { id: "inv1", kind: "inverter" },
     ]);
-    expect(configuredDevices(null)).toEqual([]);
-    expect(configuredDevices({ devices: { batteries: null } })).toEqual([]);
+    expect(planningDevices(null)).toEqual([]);
+    expect(planningDevices({ devices: { batteries: null } })).toEqual([]);
   });
 
   it("shows the effective limits and links the field the user changes", () => {
@@ -184,7 +184,7 @@ describe("configured devices", () => {
         electric_vehicles: [{ device_id: "ev1", max_soc_percentage: 80 }],
       },
     };
-    expect(configuredDevices(listed)).toEqual([
+    expect(planningDevices(listed).map(({ id, kind }) => ({ id, kind }))).toEqual([
       { id: "bat1", kind: "battery" },
       { id: "bat2", kind: "battery" },
       { id: "ev1", kind: "vehicle" },
@@ -288,8 +288,33 @@ describe("planning run", () => {
   const zone = "Europe/Berlin";
   const targets = runTargets(config);
 
+  it("reads every configured device ID once while preparing the form", () => {
+    let reads = 0;
+    const batteries = Array.from({ length: 10 }, (_, index) => ({
+      get device_id() {
+        reads++;
+        return "storage-" + index;
+      },
+    }));
+    const result = runTargets({
+      devices: {
+        batteries,
+        heat_sources: { boiler: { enabled: false }, pump: { device_id: "hp", enabled: true } },
+      },
+    });
+    expect(result.batteries).toHaveLength(10);
+    expect(result.heatSources).toEqual(["boiler", "hp"]);
+    expect(result.changeable).toHaveLength(11);
+    expect(result.changeable.at(-1)).toEqual({ id: "hp", kind: "heat" });
+    expect(reads).toBe(10);
+  });
+
   it("reads the slots and the devices from the configuration", () => {
     expect(targets.controlSlots).toBe(96);
+    expect(targets.batteries.map((item) => item.socKey)).toEqual([
+      "bat1-soc-factor",
+      "ev1-soc-factor",
+    ]);
     expect(targets.batteries.map((item) => [item.id, item.min, item.max])).toEqual([
       ["bat1", 10, 100],
       ["ev1", 80, 100],
