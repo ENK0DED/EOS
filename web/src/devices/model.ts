@@ -11,7 +11,6 @@ import { fromLocalInput, slotStart, toIso } from "./zoned";
 import { catalog, deviceSections, explicitStorageKeys } from "@/domain/devices";
 import type { DeviceKind } from "@/domain/types";
 export type { DeviceKind };
-export { deviceSections };
 
 export const kindOrder: readonly DeviceKind[] = [
   "battery",
@@ -24,7 +23,7 @@ export const kindOrder: readonly DeviceKind[] = [
 type Json = Record<string, unknown>;
 
 /** Read a JSON object, returning null for arrays, primitives and missing values. */
-export function asRecord(value: unknown): Json | null {
+function asRecord(value: unknown): Json | null {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Json)
     : null;
@@ -45,7 +44,7 @@ function strings(value: unknown): string[] {
 }
 
 /** The settings of one device, or null when it is not configured. */
-export function deviceSettings(config: unknown, kind: DeviceKind, id: string): Json | null {
+function deviceSettings(config: unknown, kind: DeviceKind, id: string): Json | null {
   return catalog(config).find(kind, id)?.settings ?? null;
 }
 

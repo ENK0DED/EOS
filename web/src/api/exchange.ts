@@ -3,7 +3,7 @@ import { Effect } from "effect";
 const day = 86_400_000;
 export const fileLimit = 16 * 1024 * 1024;
 export const rowLimit = 200_000;
-export function instant(text: unknown): number {
+function instant(text: unknown): number {
   if (
     typeof text === "string" &&
     /^\d{4}-\d\d-\d\dT(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.0+)?(?:Z|[+-]\d\d:\d\d)$/.test(text)

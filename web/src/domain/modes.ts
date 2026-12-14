@@ -28,9 +28,6 @@ export const batteryModes = [
 /** Appliance modes of the server (`ApplianceOperationMode`). */
 export const applianceModes = ["RUN", "OFF"] as const;
 
-/** Modes of heat sources, derived from the planned heat and the thermal plan. */
-export const heatModes = ["HEAT", "OFF", "BLOCKED", "TARGET"] as const;
-
 const named: Readonly<Record<DeviceKind, Readonly<Record<string, string>>>> = {
   battery: {
     IDLE: "battery.hold",

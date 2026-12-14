@@ -137,7 +137,7 @@ export function generate(root: string): CompactSchema {
 
 /** The repository root, above `web/`. */
 export const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
-export const schemaFile = fileURLToPath(new URL("./schema.json", import.meta.url));
+const schemaFile = fileURLToPath(new URL("./schema.json", import.meta.url));
 
 if (process.argv[1]?.endsWith("schemagen.ts")) {
   const result = generate(repositoryRoot);

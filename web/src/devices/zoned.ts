@@ -54,7 +54,7 @@ function wallAsUtc(value: Wall): number {
 }
 
 /** Offset of the zone at an instant in milliseconds (local minus UTC). */
-export function zoneOffset(ms: number, timeZone: string): number {
+function zoneOffset(ms: number, timeZone: string): number {
   return wallAsUtc(wall(Math.floor(ms / 1000) * 1000, timeZone)) - Math.floor(ms / 1000) * 1000;
 }
 

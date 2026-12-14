@@ -210,7 +210,7 @@ export const providerSections = [
   "measurement",
 ] as const;
 
-export const sectionIds = sections.map((section) => section.id);
+const sectionIds = sections.map((section) => section.id);
 
 /** Check a route parameter against the known settings sections. */
 export const isSectionId = (value: unknown): value is SectionId =>

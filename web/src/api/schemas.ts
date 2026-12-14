@@ -388,7 +388,7 @@ const InstructionBase = {
 };
 
 /** Fill-rate based control, used for batteries and vehicles. */
-export const FRBCInstruction = open({
+const FRBCInstruction = open({
   ...InstructionBase,
   type: Schema.Literal("FRBCInstruction"),
   actuator_id: Schema.String,
@@ -398,7 +398,7 @@ export const FRBCInstruction = open({
 });
 
 /** Demand driven control. */
-export const DDBCInstruction = open({
+const DDBCInstruction = open({
   ...InstructionBase,
   type: Schema.Literal("DDBCInstruction"),
   actuator_id: Schema.String,
@@ -407,7 +407,7 @@ export const DDBCInstruction = open({
 });
 
 /** Operation mode control, used for appliances and heat sources. */
-export const OMBCInstruction = open({
+const OMBCInstruction = open({
   ...InstructionBase,
   type: Schema.Literal("OMBCInstruction"),
   operation_mode_id: Schema.String,
@@ -422,25 +422,25 @@ const PpbcFields = {
 };
 
 /** Power profile control: schedule a sequence. */
-export const PPBCScheduleInstruction = open({
+const PPBCScheduleInstruction = open({
   ...PpbcFields,
   type: Schema.Literal("PPBCScheduleInstruction"),
 });
 
 /** Power profile control: interrupt a sequence. */
-export const PPBCStartInterruptionInstruction = open({
+const PPBCStartInterruptionInstruction = open({
   ...PpbcFields,
   type: Schema.Literal("PPBCStartInterruptionInstruction"),
 });
 
 /** Power profile control: resume an interrupted sequence. */
-export const PPBCEndInterruptionInstruction = open({
+const PPBCEndInterruptionInstruction = open({
   ...PpbcFields,
   type: Schema.Literal("PPBCEndInterruptionInstruction"),
 });
 
 /** Power envelope control. The envelopes are kept as sent. */
-export const PEBCInstruction = open({
+const PEBCInstruction = open({
   ...InstructionBase,
   type: Schema.Literal("PEBCInstruction"),
   power_constraints_id: Schema.String,
@@ -461,7 +461,7 @@ const KNOWN_INSTRUCTION_TYPES: ReadonlySet<string> = new Set([
  * An instruction of a type this client does not know yet. A known type that is malformed is
  * not accepted here, so that it fails instead of passing silently.
  */
-export const OtherInstruction = open({
+const OtherInstruction = open({
   ...InstructionBase,
   type: Schema.String.check(
     Schema.makeFilter((value: string) =>
@@ -631,14 +631,14 @@ export const PowerValue = open({
 export type PowerValue = typeof PowerValue.Type;
 
 /** Power measured at a resource. */
-export const PowerMeasurement = open({
+const PowerMeasurement = open({
   type: Schema.Literal("PowerMeasurement"),
   measurement_timestamp: DateTimeString,
   values: Schema.Array(PowerValue),
 });
 
 /** Energy counter of a resource. */
-export const EnergyMeasurement = open({
+const EnergyMeasurement = open({
   type: Schema.Literal("EnergyMeasurement"),
   measurement_timestamp: DateTimeString,
   last_reset: maybe(DateTimeString),
@@ -653,37 +653,37 @@ const ActuatorFields = {
 };
 
 /** Active operation mode of an OMBC resource. */
-export const OMBCStatus = open({ type: Schema.Literal("OMBCStatus"), ...ActuatorFields });
+const OMBCStatus = open({ type: Schema.Literal("OMBCStatus"), ...ActuatorFields });
 /** Active operation mode of an FRBC actuator. */
-export const FRBCActuatorStatus = open({
+const FRBCActuatorStatus = open({
   type: Schema.Literal("FRBCActuatorStatus"),
   ...ActuatorFields,
 });
 /** Active operation mode of a DDBC actuator. */
-export const DDBCActuatorStatus = open({
+const DDBCActuatorStatus = open({
   type: Schema.Literal("DDBCActuatorStatus"),
   ...ActuatorFields,
 });
 /** Fill level of a storage, such as the state of charge factor. */
-export const FRBCStorageStatus = open({
+const FRBCStorageStatus = open({
   type: Schema.Literal("FRBCStorageStatus"),
   present_fill_level: Schema.Number,
 });
 /** Import and export energy counters. */
-export const FRBCEnergyStatus = open({
+const FRBCEnergyStatus = open({
   type: Schema.Literal("FRBCEnergyStatus"),
   import_total: maybe(EnergyMeasurement),
   export_total: maybe(EnergyMeasurement),
 });
 /** Timer of an FRBC actuator. */
-export const FRBCTimerStatus = open({
+const FRBCTimerStatus = open({
   type: Schema.Literal("FRBCTimerStatus"),
   actuator_id: Schema.String,
   timer_id: Schema.String,
   finished_at: DateTimeString,
 });
 /** Status of the sequences of a power profile. */
-export const PPBCPowerProfileStatus = open({
+const PPBCPowerProfileStatus = open({
   type: Schema.Literal("PPBCPowerProfileStatus"),
   sequence_container_status: Schema.Array(Rest),
 });

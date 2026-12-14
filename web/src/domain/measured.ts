@@ -27,7 +27,7 @@ export function combinedSoc(
 const COVERAGE = 0.5;
 
 /** Index of the first point at or after `time` in points sorted by time. */
-export function firstFrom(points: readonly Point[], time: number): number {
+function firstFrom(points: readonly Point[], time: number): number {
   let low = 0;
   let high = points.length;
   while (low < high) {

@@ -32,7 +32,7 @@ function formatter(zone: string): Intl.DateTimeFormat | null {
 }
 
 /** Wall-clock fields of an instant in a zone; UTC for an unknown zone. */
-export function wallClock(
+function wallClock(
   instant: number,
   zone: string,
 ): { year: number; month: number; day: number; hour: number; minute: number; second: number } {

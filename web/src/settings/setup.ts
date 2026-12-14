@@ -8,7 +8,7 @@ import { usesPlanes } from "./schema";
  * `src/akkudoktoreos/optimization/request/request.py`): without a provider a series is missing
  * and the run fails.
  */
-export const forecastSections = ["pvforecast", "load", "elecprice", "feedintariff"] as const;
+const forecastSections = ["pvforecast", "load", "elecprice", "feedintariff"] as const;
 export type ForecastSection = (typeof forecastSections)[number];
 
 export type SetupStep = "location" | "solar" | "load" | "prices" | "planning";
