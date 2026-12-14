@@ -163,7 +163,7 @@ impl Services for Run<'_> {
         let c = &mut self.connections;
         // Acquisition can assign meter keys even on a later failure.
         let enabled = force_enable || !c.adapter.enabled_providers(config).is_empty();
-        self.changes.adapter_settings |= stage == Stage::DataAcquisition && enabled;
+        let generation = config.settings_generation();
         let transport = c.transport.as_ref();
         let result = match (stage, published) {
             (Stage::DataAcquisition, _) => c.adapter.acquire(
@@ -183,29 +183,26 @@ impl Services for Run<'_> {
             ),
             _ => return Ok(()),
         };
+        if stage == Stage::DataAcquisition {
+            self.changes.adapter_settings |=
+                c.adapter.meter_keys_changed() || generation != config.settings_generation();
+        }
         if enabled {
             let monitor = &c.monitor;
             let failures = (0..c.adapter.diagnostics().len())
                 .filter(|&i| c.adapter.diagnostic_is_error(i))
                 .count();
-            let dispatch = stage == Stage::ControlDispatch;
-            monitor.set(
-                if dispatch {
-                    "dispatch_errors"
-                } else {
-                    "mapping_errors"
-                },
-                serde_json::json!(failures + usize::from(result.is_err())),
-            );
-            if failures == 0 && result.is_ok() {
-                monitor.set(
-                    if dispatch {
-                        "last_dispatch_at"
-                    } else {
-                        "last_acquisition_at"
-                    },
-                    serde_json::json!(crate::admin::timestamp(None).ok()),
-                );
+            let errors = failures + usize::from(result.is_err());
+            if stage == Stage::ControlDispatch {
+                self.changes.delivery_errors = Some(errors);
+            } else {
+                monitor.set("mapping_errors", serde_json::json!(errors));
+                if errors == 0 {
+                    monitor.set(
+                        "last_acquisition_at",
+                        serde_json::json!(crate::admin::timestamp(None).ok()),
+                    );
+                }
             }
         }
         for index in 0..c.adapter.diagnostics().len() {
@@ -235,6 +232,7 @@ impl Services for Run<'_> {
 #[derive(Default)]
 pub struct RunChanges {
     pub(crate) adapter_settings: bool,
+    pub(crate) delivery_errors: Option<usize>,
     pub(crate) published: bool,
     pub(crate) notification: Option<(String, serde_json::Value)>,
 }

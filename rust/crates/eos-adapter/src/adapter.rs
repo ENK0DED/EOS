@@ -165,6 +165,11 @@ impl Adapter {
         &self.state.diagnostics
     }
 
+    /// Whether the last acquisition registered any new measurement keys.
+    pub fn meter_keys_changed(&self) -> bool {
+        self.state.meter_keys_changed
+    }
+
     /// Classify each retained diagnostic without inspecting private entity text.
     pub fn diagnostic_is_error(&self, index: usize) -> bool {
         self.state.failures.binary_search(&index).is_ok()
@@ -204,6 +209,7 @@ impl Adapter {
         observation: &DateTime,
         force_enable: bool,
     ) -> Result<()> {
+        self.state.meter_keys_changed = false;
         self.state.diagnostics.clear();
         self.state.failures.clear();
         let [ha, node] = &mut self.providers;

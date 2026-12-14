@@ -234,6 +234,7 @@ fn settings(config: &ConfigEos) -> Result<&Value> {
 
 #[derive(Default)]
 pub(crate) struct State {
+    pub meter_keys_changed: bool,
     legacy_warning: bool,
     pub diagnostics: Vec<String>,
     pub failures: Vec<usize>,
@@ -429,6 +430,7 @@ impl State {
                     config
                         .assign("measurement", &name, value)
                         .map_err(Error::from_model)?;
+                    self.meter_keys_changed = true;
                     refresh_channels(config, measurement, &keys)?;
                 }
                 self.measure(client, measurement, start, &id, &id);

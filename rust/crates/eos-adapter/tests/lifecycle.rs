@@ -235,6 +235,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
             adapter.update_data(&mut config, &mut m, wire.as_ref(), stage, false)
         })
         .unwrap();
+        assert_eq!(adapter.meter_keys_changed(), pass == 0);
         let log = adapter.diagnostics().join("\n");
         assert_eq!(
             log.contains("Legacy device measurement key"),

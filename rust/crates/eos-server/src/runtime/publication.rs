@@ -90,6 +90,16 @@ impl Application {
             reply.is_ok()
                 && (config_write(row) || matches!(row.2, "put_profile" | "delete_profile"))
         });
+        if let Some(errors) = changes.delivery_errors {
+            self.monitor
+                .set("dispatch_errors", serde_json::json!(errors));
+            if errors == 0 {
+                self.monitor.set(
+                    "last_dispatch_at",
+                    serde_json::json!(crate::admin::timestamp(None).ok()),
+                );
+            }
+        }
         if settings_changed || changes.adapter_settings || changes.published || edited {
             self.publish_snapshot(changes.published, response);
         }
@@ -131,10 +141,6 @@ impl Application {
                 "price_history": eos_prediction::uses_price_history(id)})
             })
             .collect();
-        self.monitor.set(
-            "provider_capabilities",
-            serde_json::Value::Array(capabilities),
-        );
         let mut next = self.published.0.borrow().clone();
         for row in ROUTES {
             let update = match row.2 {
@@ -171,7 +177,7 @@ impl Application {
             .completed
             .as_ref()
             .and_then(|d| crate::admin::timestamp(Some(d)).ok());
-        self.monitor.publication(completed, || {
+        self.monitor.publication(completed, capabilities, || {
             self.published.0.send_replace(next);
         });
     }
