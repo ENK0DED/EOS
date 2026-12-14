@@ -62,24 +62,25 @@ fn item(cell: ElementRef<'_>, name: &str) -> Result<Item> {
 }
 
 fn day(block: ElementRef<'_>) -> Result<Day> {
-    let label = selector(".fc_detail_label");
-    let list = selector("ul");
-    let count = block.select(&label).take(65).count();
+    static LABEL: LazyLock<Selector> = LazyLock::new(|| selector(".fc_detail_label"));
+    static LIST: LazyLock<Selector> = LazyLock::new(|| selector("ul"));
+    static NESTED: LazyLock<Selector> =
+        LazyLock::new(|| selector("ul ul, .fc_detail_row .fc_detail_row"));
+    static ROW: LazyLock<Selector> = LazyLock::new(|| selector(".fc_detail_row"));
+    let count = block.select(&LABEL).take(65).count();
     if !(18..=64).contains(&count) {
         return Err(schema(format!(
             "Unexpected number ({count}) of `fc_detail_label`."
         )));
     }
-    let lists = block.select(&list).take(66).count();
-    if lists > 65
-        || block
-            .select(&list)
-            .any(|ul| ul.child_elements().take(65).count() > 64)
-        || block
-            .select(&selector("ul ul, .fc_detail_row .fc_detail_row"))
-            .next()
-            .is_some()
-    {
+    let mut lists = 0;
+    for ul in block.select(&LIST) {
+        lists += 1;
+        if lists > 65 || ul.child_elements().take(65).count() > 64 {
+            return Err(schema("Invalid detail table."));
+        }
+    }
+    if block.select(&NESTED).next().is_some() {
         return Err(schema("Invalid detail table."));
     }
     // A bare list beside the rows has no label. Lists in other components
@@ -89,17 +90,17 @@ fn day(block: ElementRef<'_>) -> Result<Day> {
             "Unexpected number ({lists}) of 'ul' for details {count}. Should be one extra only."
         )));
     }
-    let mut details = Day::new();
-    for row in block.select(&selector(".fc_detail_row")) {
-        let mut labels = row.select(&label);
-        let mut lists = row.select(&list);
+    let mut details = Day::with_capacity(count);
+    for row in block.select(&ROW) {
+        let mut labels = row.select(&LABEL);
+        let mut lists = row.select(&LIST);
         let (Some(name), Some(values), None, None) =
             (labels.next(), lists.next(), labels.next(), lists.next())
         else {
             return Err(schema("Expected one label and one list per detail row."));
         };
         let name = text(name)?.split_whitespace().collect::<Vec<_>>().join(" ");
-        let mut items = Vec::new();
+        let mut items = Vec::with_capacity(24);
         for cell in values.child_elements() {
             if cell.value().name() != "li" {
                 return Err(schema("Invalid forecast values."));
@@ -126,13 +127,18 @@ pub(crate) struct Page {
 // Each block is a rolling 24-hour period. Check that the time labels
 // correspond one-to-one with the forecast values before trusting their order.
 fn rolling_hour(blocks: &BTreeMap<&str, ElementRef<'_>>, days: &[Result<Day>]) -> Result<u8> {
-    let ratings = selector(".fc_hour_ratings li");
+    static RATINGS: LazyLock<Selector> = LazyLock::new(|| selector(".fc_hour_ratings li"));
     let mut first = None;
     for (block, day) in blocks.values().zip(days) {
         let Ok(details) = day else { continue };
-        let expected = details.first().map_or(0, |(_, cells)| cells.len());
+        // Supplementary rows may contain a single daily note. Use a
+        // required hourly field even when the site changes the row order.
+        let (_, temperatures) = details
+            .iter()
+            .find(|(label, _)| label == "Temperature (°C)")
+            .ok_or_else(|| schema("Missing hourly temperature."))?;
         let mut count = 0;
-        for cell in block.select(&ratings) {
+        for cell in block.select(&RATINGS) {
             let hour = text(cell)?
                 .split_whitespace()
                 .next()
@@ -146,7 +152,7 @@ fn rolling_hour(blocks: &BTreeMap<&str, ElementRef<'_>>, days: &[Result<Day>]) -
             }
             count += 1;
         }
-        if count != expected {
+        if count != temperatures.len() {
             return Err(schema("Forecast hour count differs from the weather data."));
         }
     }
@@ -165,9 +171,11 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     if html.matches('<').take(65_537).count() > 65_536 {
         return Err(schema("Too much forecast markup."));
     }
+    static HEADING: LazyLock<Selector> = LazyLock::new(|| selector("h2"));
+    static BLOCK: LazyLock<Selector> = LazyLock::new(|| selector("[id^=day_]"));
     let document = Html::parse_document(html);
     let mut header = None;
-    for heading in document.select(&selector("h2")) {
+    for heading in document.select(&HEADING) {
         let value = text(heading)?;
         if value.trim_start().starts_with("Generated:") {
             header = Some(value.split_whitespace().collect::<Vec<_>>().join(" "));
@@ -181,7 +189,7 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
         ))
     })?;
     let mut days = BTreeMap::new();
-    for block in document.select(&selector("[id^=day_]")) {
+    for block in document.select(&BLOCK) {
         let Some(id) = block.attr("id").and_then(|s| s.strip_prefix("day_")) else {
             continue;
         };
@@ -287,6 +295,17 @@ mod tests {
             });
             assert!(result.is_err(), "accepted {old} -> {new}");
         }
+    }
+
+    #[test]
+    fn supplemental_first_row_does_not_determine_hour_count() {
+        let marker = r#"<div class="fc_detail_row">"#;
+        let extra = r#"<div class="fc_detail_row"><span class="fc_detail_label">Summary</span><ul><li>Daily note</li></ul></div>"#;
+        let html = PAGE.replacen(marker, &format!("{extra}{marker}"), 1);
+        assert_ne!(html, PAGE);
+        let page = read(html.as_bytes(), true).unwrap();
+        assert_eq!(page.first_hour, Some(16));
+        assert!(page.days.iter().all(Result::is_ok));
     }
 
     #[test]

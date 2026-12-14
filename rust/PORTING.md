@@ -11165,7 +11165,9 @@ reader accepts additional labels alongside the 18 known rows. Unlike
 Python, it rejects non-finite readings, invalid percentages and wind
 angles outside 0–360 degrees. See
 `rolling_forecast_handles_an_empty_final_day_and_half_hour_zone` for the
-empty final block and an offset expressed in decimal hours.
+empty final block and an offset expressed in decimal hours. The rolling
+hour count uses the required temperature row so a supplemental row can
+appear first. See `supplemental_first_row_does_not_determine_hour_count`.
 
 ### Online source selection (`eos-solar`, `eos-server`)
 
