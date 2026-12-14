@@ -12161,8 +12161,11 @@ more than 500,000 CR or LF bytes and regexes over 4 KiB.
 The optional `view=flat` returns the inner record with an ISO timestamp,
 and `component` matches its name. Tail searches the last five times the limit.
 The regex language is the subset in `eos_core::logread`. A missing file
-returns 500. Unsupported patterns return 400 in the flat view. The default
-keeps the recorded 500 for unsupported patterns.
+returns 500. Both views reject patterns over 4 KiB with 400. For patterns
+inside that limit, unsupported syntax returns 400 in the flat view and
+the recorded 500 in the default view. The owner-approved reliability work
+intentionally fixes searches over nested records in both views, unlike EOS.
+See `sensitive_details_never_reach_the_sinks_or_readback`.
 
 ## Presence and profile REST (`eos-presencerest`)
 
@@ -12329,12 +12332,20 @@ and fitted models. For fixed and timed searches see the [optimizer measurements]
 ## Native runtime observations and recovery (`eos-server`)
 
 `GET /v1/runtime` serves readiness, storage and scheduler observations
-without entering the eight-slot data queue. The process start and revision
+without entering the eight-slot data queue. The EMS shares its live stage
+with these readers. The probe uses IPv4 loopback, including via a dual-stack
+IPv6 wildcard listener. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
 shutdown has fenced the queue. An administrator restart first saves state
-on the owner. A failed save keeps the process serving requests.
+on the owner. A failed save keeps the process serving requests. Restart and
+shutdown flush pending automatic edits without rewriting an untouched
+configuration or persisting manual changes. As in the Python recording
+harness, the parity executable disables automatic jobs, including the exit
+flush of settings. The restart test exercises the ordinary process mode. See
+`restart_saves_pending_automatic_settings_only` and
+`probe_readiness_matches_dual_stack_listeners`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
 underscores or hyphens. Check `GET /v1/operations/{id}` for queued, running,
@@ -12344,6 +12355,10 @@ After a restart or eviction, verify the current state before retrying.
 Receipts describe request completion. A failed request can have partial
 side effects. Device state and durable saves have separate checks.
 
+The owner-approved file fallback deliberately reports failed measurement
+writes even though EOS can return success. See
+`unwritable_directory_preserves_previous_snapshot` and
+`full_volume_preserves_previous_snapshot`.
 Native settings and measurement files use a synchronized temporary file
 and rename in the same directory. A failed directory sync leaves durability
 uncertain even if the new file is visible. An unreadable measurement file
@@ -12367,6 +12382,7 @@ day plus its boundary context within the same budget. Negative intervals
 are counted and excluded. An outage longer than an hour starts a new span.
 The fitter uses the first two thirds for calibration and the last third
 for comparison, with the original 0.75 K admission rule. A candidate near
-a fit limit is withheld. The result is a point-in-time report on the
+a fit limit is withheld. A rejected fit keeps finite comparison scores
+but exposes no parameters. The result is a point-in-time report on the
 owner thread. No candidate repository, settings updates or dispatch.
 See `observed_heat_is_compared_without_adopting_the_fit`.

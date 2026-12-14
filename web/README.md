@@ -43,7 +43,9 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 ## Operations and data transfer
 
 **System** shows readiness, active storage, pending writes, job durations
-and recent operations. The receipt for a plan or forecast refresh stays in
+and recent operations. During a run, the banner reports measurement
+collection, forecast updates, planning or adapter dispatch. The receipt
+for a plan or forecast refresh stays in
 the tab during reload. If a server restart or eviction removed the receipt,
 check the plan and the last refresh before acknowledging the uncertainty.
 The last complete chart refresh stays visible if a series times out.
@@ -67,7 +69,9 @@ heat. The comparison uses the latest seven days of local measurements.
 The fitted and configured building models get the same measured outdoor
 temperature and heat input. The simpler baseline holds room temperature
 constant. A smaller error over 30 minutes cannot establish day-ahead
-accuracy or energy savings. No results are applied to heating or saved.
+accuracy or energy savings. When a fit fails the accuracy check, the
+report still shows the measured errors and withholds the parameters.
+No results are applied to heating or saved.
 
 ## Develop and verify
 
