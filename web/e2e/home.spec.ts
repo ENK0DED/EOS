@@ -735,11 +735,14 @@ test("settings choices support keyboard selection and clearing in both modes", a
   await provider.press("Enter");
   const options = page.getByRole("option");
   await expect(options).toHaveCount(2);
-  await options.first().click();
-  await options.last().click();
-  await expect(page.getByRole("option", { selected: true }).locator("svg")).toHaveCount(2);
-  await options.first().click();
-  await options.last().click();
+  const checked = page.getByRole("option", { selected: true }).locator("svg");
+  for (const count of [2, 0]) {
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(checked).toHaveCount(count);
+  }
   await page.keyboard.press("Escape");
   await expect(provider).toContainText("None");
   app.check();
