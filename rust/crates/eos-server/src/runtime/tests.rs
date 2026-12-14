@@ -332,6 +332,14 @@ async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
     assert_eq!(get.status, 200);
     assert_eq!(get.header("cache-control"), Some(b"no-store".as_slice()));
     let initial = json(&get);
+    assert_eq!(initial["price_forecast"]["lookback_days"], 35);
+    assert_eq!(
+        initial["price_forecast"]["benchmark"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
     let rows = initial["models"].as_array().unwrap();
     assert_eq!(rows.len(), 4);
     for (row, id) in rows
@@ -384,6 +392,14 @@ async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
     wrong_type.headers.clear();
     assert_eq!(app.handle(wrong_type).await.status, 415);
     assert_eq!(json(&read(&app, "/v1/models").await), initial);
+    for (days, keep) in [(180, true), (35, false)] {
+        let patch = serde_json::json!({"prediction": {"price_lookback_days": days, "keep_price_history": keep}});
+        let response = app.handle(request("PUT", CONFIG, &patch.to_string())).await;
+        assert_eq!(response.status, 200);
+        let status = json(&read(&app, "/v1/models").await);
+        assert_eq!(status["price_forecast"]["lookback_days"], days);
+        assert_eq!(status["price_forecast"]["keep_history"], keep);
+    }
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -396,7 +412,7 @@ async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
     .await;
     let config = serde_json::json!({
         "general":{"latitude":50., "longitude":10.},
-        "prediction":{"hours":1},
+        "prediction":{"hours":1, "price_lookback_days":56,"keep_price_history":true},
         "measurement":{"channels":{"motion":{"quantity":"presence","unit":"1"},"micro":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":600}}},
         "presence":{"provider":"PresenceHistory","sample_max_age_seconds":3600,"zones":{"hall":{"measurement_key":"motion"}}},
         "thermal":{"zones":{"hall":{"zone_id":"hall","enabled":true,"model_reference":"building",
@@ -410,6 +426,8 @@ async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
         .await;
     assert_eq!(put.status, 200, "{}", json(&put));
     let before = json(&read(&app, "/v1/models").await);
+    assert_eq!(before["price_forecast"]["lookback_days"], 56);
+    assert_eq!(before["price_forecast"]["keep_history"], true);
     let rows = &before["models"];
     assert_eq!(rows[0]["state"], "learning", "{before}");
     assert_eq!(rows[1]["state"], "unavailable");

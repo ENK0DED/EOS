@@ -48,11 +48,24 @@ def _models(document: dict[str, Any]) -> None:
         metrics=_array(_object(**label, baseline={"type": ["number", "null"]})),
         actions=_array({"type": "string", "enum": ACTIONS}),
     )
+    document["components"]["schemas"]["ForecastModel"]["properties"]["diagnostics"] = _object(
+        missing_areas=_array(text), insufficient_areas=_array(text), stale_areas=_array(text)
+    )
     response = {
         "description": "Current model state",
         "content": {
             "application/json": {
-                "schema": _object(models=_array({"$ref": "#/components/schemas/ForecastModel"})),
+                "schema": _object(
+                    models=_array({"$ref": "#/components/schemas/ForecastModel"}),
+                    price_forecast=_object(
+                        provider=optional,
+                        lookback_days={"type": "integer"},
+                        keep_history={"type": "boolean"},
+                        benchmark=_array(
+                            _object(days={"type": "integer"}, mae_eur_mwh={"type": "number"})
+                        ),
+                    ),
+                ),
             }
         },
     }
@@ -119,6 +132,21 @@ def openapi(source: bytes) -> bytes:
     """Apply the native database options and model operations to the reference API."""
     document = json.loads(source)
     schemas = document["components"]["schemas"]
+    prediction = schemas["PredictionCommonSettings"]["properties"]
+    prediction["price_lookback_days"] = {
+        "type": "integer",
+        "title": "Price Lookback Days",
+        "minimum": 1,
+        "maximum": 365,
+        "default": 35,
+        "description": "Days of price history used for extrapolation.",
+    }
+    prediction["keep_price_history"] = {
+        "type": "boolean",
+        "title": "Keep Price History",
+        "default": False,
+        "description": "Keep electricity prices and feed-in tariffs indefinitely in SQLite.",
+    }
     for mode in ("Input", "Output"):
         schema = schemas[f"DatabaseCommonSettings-{mode}"]
         schema["description"] = "SQLite storage for measurements and forecasts."

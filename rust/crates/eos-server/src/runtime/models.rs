@@ -34,6 +34,8 @@ struct Model {
     coverage: Vec<Json>,
     metrics: Vec<Json>,
     actions: Vec<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    diagnostics: Option<Json>,
 }
 
 impl Model {
@@ -95,6 +97,24 @@ fn pv_metrics(row: &mut Model, status: &Json) {
 }
 
 impl Application {
+    // Out-of-sample hourly DE-LU benchmark. These are comparison values,
+    // never estimates of the user's own tariff or residual-load accuracy.
+    fn price_forecast(&self) -> Json {
+        let benchmark = [
+            (35, 25.357),
+            (56, 26.603),
+            (90, 28.263),
+            (180, 29.840),
+            (365, 30.131),
+        ];
+        json!({
+            "provider": text(&self.config, "elecprice/provider"),
+            "lookback_days": integer(&self.config, "prediction/price_lookback_days").unwrap_or(35),
+            "keep_history": matches!(self.config.get_nested_value("prediction/keep_price_history"), Ok(Value::Bool(true))),
+            "benchmark": benchmark.map(|(days, mae)| json!({"days":days, "mae_eur_mwh":mae}))
+        })
+    }
+
     fn adaptive_pv(&self) -> Model {
         let id = "adaptive-pv";
         if text(&self.config, "pvforecast/provider").as_deref()
@@ -423,7 +443,8 @@ impl Application {
         ];
         Ok(Reply::Response(Response::json_bytes(
             200,
-            serde_json::to_vec(&json!({"models":rows})).map_err(internal)?,
+            serde_json::to_vec(&json!({"models":rows, "price_forecast": self.price_forecast()}))
+                .map_err(internal)?,
             &[("cache-control", "no-store")],
         )))
     }

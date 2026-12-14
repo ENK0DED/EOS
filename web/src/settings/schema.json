@@ -661,6 +661,20 @@
           "title": "Historic Hours",
           "description": "Number of hours into the past for historical predictions data",
           "default": 48
+        },
+        "price_lookback_days": {
+          "type": "integer",
+          "min": 1,
+          "max": 365,
+          "title": "Price Lookback Days",
+          "description": "Days of price history used for extrapolation.",
+          "default": 35
+        },
+        "keep_price_history": {
+          "type": "boolean",
+          "title": "Keep Price History",
+          "description": "Keep electricity prices and feed-in tariffs indefinitely in SQLite.",
+          "default": false
         }
       },
       "title": "PredictionCommonSettings",
