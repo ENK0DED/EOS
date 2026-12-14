@@ -321,6 +321,48 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
 }
 
 #[tokio::test(flavor = "current_thread")]
+async fn planning_workload_counts_elapsed_slots_and_leaves_the_plan_untouched() {
+    let world = support::World::new("planning-workload");
+    // At 12:07 Berlin time on the spring transition, eleven hours have elapsed.
+    let (_, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-29T10:07:00Z").unwrap()),
+    )
+    .await;
+    let path = "/v1/energy-management/workload";
+    let config = serde_json::json!({
+        "general":{"timezone_override":"Europe/Berlin"},
+        "optimization":{"horizon_hours":24, "interval_sec":900, "tail_horizon_hours":12},
+        "prediction":{"hours":48},
+    });
+    let put = app
+        .handle(request("PUT", CONFIG, &config.to_string()))
+        .await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let plan = read(&app, PLAN).await;
+    let preview = read(&app, path).await;
+    assert_eq!(preview.status, 200);
+    assert_eq!(
+        preview.header("cache-control"),
+        Some(b"no-store".as_slice())
+    );
+    let body = json(&preview);
+    assert_eq!(body["control_slots"], 96);
+    assert_eq!(body["forecast_slots"], 236);
+    assert_eq!(body["tail_slots"], 48);
+    assert_eq!(body["cycle_slots"], 0);
+    assert_eq!(body["errors"], serde_json::json!([]));
+    for (hours, key) in [(300, "warnings"), (9600, "errors")] {
+        let patch = serde_json::json!({"prediction":{"hours":hours}});
+        let put = app.handle(request("PUT", CONFIG, &patch.to_string())).await;
+        assert_eq!(put.status, 200, "{}", json(&put));
+        let report = json(&read(&app, path).await);
+        assert!(!report[key].as_array().unwrap().is_empty(), "{report}");
+    }
+    assert_eq!(read(&app, PLAN).await, plan);
+}
+
+#[tokio::test(flavor = "current_thread")]
 async fn manual_weather_refresh_reports_exhausted_sources_and_recovers_on_reconfigure() {
     let world = support::World::new("weather-failure");
     let (_, app, _) = start(

@@ -7,6 +7,12 @@ Ordinary edits can wait up to ten minutes behind a running plan. If a connection
 reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits normally take effect on Apply. Save writes the config file, and EOS can also save
 automatically. Use a disposable EOS instance for development and import providers for test data.
 
+**Plan now** previews the configured control intervals, optional tail, forecast
+points per series and appliance cycle work. A warning allows planning to proceed.
+Correct reported settings errors before starting. The preview has a two-second
+deadline so older or busy servers can still accept a run. The server validates
+the submitted run independently. Actual data coverage can shorten the tail.
+
 Open **Models** to inspect local training, available history and accuracy against the
 baseline. Each settings link opens the relevant provider or heating section. The native
 server decides which models can be retrained or reset. Both actions require confirmation.

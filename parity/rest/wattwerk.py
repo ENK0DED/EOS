@@ -179,8 +179,28 @@ def _models(document: dict[str, Any]) -> None:
 
 
 def openapi(source: bytes) -> bytes:
-    """Apply the native database options and model operations to the reference API."""
+    """Apply the native settings and dashboard operations to the reference API."""
     document = json.loads(source)
+    count = {"type": ["integer", "null"], "minimum": 0}
+    workload = _object(
+        control_slots=count,
+        tail_slots=count,
+        forecast_slots=count,
+        cycle_slots=count,
+        warnings=_array({"type": "string"}),
+        errors=_array({"type": "string"}),
+    )
+    document["paths"]["/v1/energy-management/workload"] = {
+        "get": {
+            "summary": "Estimate configured planning work before runtime overrides",
+            "responses": {
+                "200": {
+                    "description": "Slot counts and limits without a forecast update or a plan",
+                    "content": {"application/json": {"schema": workload}},
+                }
+            },
+        }
+    }
     schemas = document["components"]["schemas"]
     prediction = schemas["PredictionCommonSettings"]["properties"]
     prediction["price_lookback_days"] = {

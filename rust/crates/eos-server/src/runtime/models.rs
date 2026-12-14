@@ -3,25 +3,12 @@
 use super::{Application, HandlerResult, Reply, Request, RouteRow, integer, internal, text};
 use eos_config::base::attr;
 use eos_http::{
-    eosroutes::Kind,
     problem::{EosProblem, Raised},
     response::Response,
 };
 use eos_pydantic::value::Value;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
-
-pub(crate) const ROUTES: &[RouteRow] = &[
-    ("GET", "/v1/models", "models", Kind::Async, false, false),
-    (
-        "POST",
-        "/v1/models/{id}/{action}",
-        "model_action",
-        Kind::Async,
-        true,
-        false,
-    ),
-];
 
 #[derive(Default, Serialize)]
 struct Model {

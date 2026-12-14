@@ -159,7 +159,7 @@ impl<S: Service + 'static> Worker<S> {
         }
         for row in eosroutes::ROUTES
             .iter()
-            .chain(crate::runtime::models::ROUTES)
+            .chain(crate::runtime::NATIVE_ROUTES)
         {
             let worker = self.clone();
             let probe = self

@@ -12280,6 +12280,28 @@ the last seasonal update. Shape checks and fallible allocations remain. The
 port no longer allocates unused Python lists, trends and residual arrays to
 reproduce machine-dependent out-of-memory timing.
 
+### Planning workload (`eos-ems`, `eos-optimization` and `eos-server`)
+
+`GET /v1/energy-management/workload` estimates the current configuration
+without changing the plan, setting its start or contacting providers.
+The control count spans the optimization horizon. The tail uses at most
+the remaining prediction budget. A live series includes the elapsed
+intervals since local midnight through the current slot boundary.
+`planning_workload_counts_elapsed_slots_and_leaves_the_plan_untouched`
+checks this on a short day in Berlin. The appliance count sums cycles
+times control slots. A missing count means it could not be calculated.
+
+Warnings start above 288 control slots, 672 combined slots, or 1,000
+live points per series, or at 10,000 appliance cycle-slots. These are
+indicators of work, not time estimates or new solver limits. A heating
+limit can omit a source while electrical planning continues.
+
+A configured optimization validates again after acquisition and before
+refreshing forecasts. Supplying all four electrical series bypasses the
+live series length and horizon checks, but the control grid, individual
+devices and actual supplied data still have to pass validation.
+Prediction-only runs do not need a valid optimization workload.
+
 ## Forecasting and planning compared with Python
 
 These are the practical differences for the nine forecasting and planning
@@ -12294,7 +12316,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed hours can shift forecasts and solar radiation. Extra labels are allowed, invalid readings are rejected and a partial response cannot overwrite a good forecast. Unusable coverage triggers fallback or explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models and 250,000 readings per sync. Long snapshots stream in pages. | A fresh installation learns from new observations. Forecast errors can outlive training snapshots. Remote Akkudoktor offsets are reproducible by site and hour. |
-| 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
+| 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | The planning preview flags heavy or invalid settings before submission. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
 | 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone and 366 days forward. | Live sensors stream into time buckets. A missing, stale or provisional occupancy signal is distinguished from a heating device left out of a plan. The shared comfort limit remains. |
 | 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and report totals during a run. Renders each PDF on demand. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | The first download renders the report. Later downloads reuse the bytes. A rendering failure cannot prevent publication. |
 

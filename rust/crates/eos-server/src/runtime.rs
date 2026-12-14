@@ -16,7 +16,7 @@ use eos_data::{DataError, measurement::Measurement};
 use eos_ems::{EnergyManagement, Mode, RunOptions};
 use eos_http::{
     app::{HandlerResult, Reply},
-    eosroutes::RouteRow,
+    eosroutes::{Kind, RouteRow},
     log::Level,
     parity::Pins,
     problem::Raised,
@@ -29,12 +29,52 @@ use eos_prediction::Prediction;
 use eos_presencerest::Profiles;
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 use eos_requests::{Fixtures, Network, Transport};
-use eos_time::datetime::DateTime;
+use eos_time::{datetime::DateTime, tz::TzArg};
 use std::{io, sync::Arc};
 use tokio::sync::watch;
 
-pub(crate) mod models;
+mod models;
 mod publication;
+
+pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
+    ("GET", "/v1/models", "models", Kind::Async, false, false),
+    (
+        "POST",
+        "/v1/models/{id}/{action}",
+        "model_action",
+        Kind::Async,
+        true,
+        false,
+    ),
+    (
+        "GET",
+        "/v1/energy-management/workload",
+        "planning_workload",
+        Kind::Async,
+        false,
+        false,
+    ),
+];
+
+// Observe the clock without creating a run or changing the EMS start slot.
+fn planning_workload(config: &ConfigEos) -> HandlerResult {
+    let zone = text(config, "general/timezone").map_or(TzArg::Local, TzArg::Name);
+    let now = DateTime::now(&zone).map_err(internal)?;
+    let estimate = eos_ems::workload(config, &now);
+    let body = serde_json::json!({
+        "control_slots": estimate.control_slots,
+        "tail_slots": estimate.tail_slots,
+        "forecast_slots": estimate.forecast_slots,
+        "cycle_slots": estimate.cycle_slots,
+        "warnings": estimate.warnings,
+        "errors": estimate.errors,
+    });
+    Ok(Reply::Response(eos_http::response::Response::json_bytes(
+        200,
+        serde_json::to_vec(&body).map_err(internal)?,
+        &[("cache-control", "no-store")],
+    )))
+}
 
 // Only forward an allowlisted configuration diagnostic. Other messages
 // can contain paths, source values or device identifiers.
@@ -279,6 +319,9 @@ impl Application {
         changes: &mut RunChanges,
     ) -> HandlerResult {
         let path = row.1;
+        if row.2 == "planning_workload" {
+            return planning_workload(&self.config);
+        }
         if path.starts_with("/v1/models") {
             return self.models(row, &request);
         }

@@ -63,7 +63,11 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
     await expect(page.locator(".track").first()).toBeVisible();
     await page.goto(base);
+    const workload = page.waitForResponse(base + "v1/energy-management/workload");
     await page.getByRole("button", { name: "Plan now" }).click();
+    const estimate = await workload;
+    expect(estimate.status()).toBe(200);
+    expect((await estimate.json()).control_slots).toBeGreaterThan(0);
     const planned = page.waitForResponse(base + "v1/energy-management/run");
     await page.getByRole("button", { name: "Start planning" }).click();
     expect((await planned).status()).toBe(200);
