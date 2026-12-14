@@ -114,15 +114,22 @@ const update = (next: unknown, at: Path = props.path) => emit("update", at, next
 
 const choices = computed(() => {
   const values = props.options ?? (resolved.value.enum ?? []).map((item) => String(item));
-  return values.map((value) => ({
+  const options = values.map((value) => ({
     value,
     label: te(`settings.option.${value}`) ? t(`settings.option.${value}`) : value,
   }));
+  if (kind.value === "enum" && resolved.value.nullable)
+    options.unshift({ value: unset, label: t("settings.unset") });
+  return options;
 });
 const selected = computed(() =>
   props.value === null || props.value === undefined ? unset : String(props.value),
 );
 function choose(next: unknown) {
+  if (kind.value === "choices")
+    return update(
+      Array.isArray(next) && next.length > 0 ? next : resolved.value.nullable ? null : [],
+    );
   if (next === unset || next === null) return update(null);
   const original = resolved.value.enum?.find((item) => String(item) === next);
   update(original ?? next);
@@ -292,45 +299,12 @@ const shown = (value: unknown) =>
       <FieldLabel class="label"
         >{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')"
       /></FieldLabel>
-      <Select v-if="kind === 'enum'" :value="selected" @value-change="choose">
-        <SelectTrigger class="control select"
-          ><SelectValue /><HugeiconsIcon
-            :icon="ArrowDown01Icon"
-            :stroke-width="2"
-            aria-hidden="true"
-        /></SelectTrigger>
-        <SelectContent class="popup">
-          <SelectItem v-if="resolved.nullable" :value="unset" class="option"
-            >{{ t("settings.unset")
-            }}<SelectItemIndicator class="check"
-              ><HugeiconsIcon
-                :icon="Tick02Icon"
-                :stroke-width="2"
-                aria-hidden="true" /></SelectItemIndicator
-          ></SelectItem>
-          <SelectItem
-            v-for="choice in choices"
-            :key="choice.value"
-            :value="choice.value"
-            class="option"
-            >{{ choice.label
-            }}<SelectItemIndicator class="check"
-              ><HugeiconsIcon
-                :icon="Tick02Icon"
-                :stroke-width="2"
-                aria-hidden="true" /></SelectItemIndicator
-          ></SelectItem>
-        </SelectContent>
-      </Select>
       <Select
-        v-else
-        multiple
-        :value="items.map(String)"
-        :placeholder="t('settings.none')"
-        @value-change="
-          (next: unknown) =>
-            update(Array.isArray(next) && next.length > 0 ? next : resolved.nullable ? null : [])
-        "
+        :key="kind"
+        :multiple="kind === 'choices'"
+        :value="kind === 'choices' ? items.map(String) : selected"
+        :placeholder="kind === 'choices' ? t('settings.none') : undefined"
+        @value-change="choose"
       >
         <SelectTrigger class="control select"
           ><SelectValue /><HugeiconsIcon

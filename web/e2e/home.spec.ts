@@ -713,6 +713,34 @@ test("weather fallbacks keep their order and reset without changing the primary 
   app.check();
 });
 
+test("settings choices support keyboard selection and clearing in both modes", async ({ page }) => {
+  const app = await ingress(page);
+  await page.goto(base + "#/settings/weather");
+  const provider = page.getByRole("combobox", { name: "Provider" });
+  await provider.press("Enter");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(provider).toContainText("OpenMeteo");
+  await provider.press("Enter");
+  await expect(page.getByRole("option", { selected: true }).locator("svg")).toBeVisible();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(provider).toContainText("Not set");
+
+  await page.goto(base + "#/settings/adapters");
+  await provider.press("Enter");
+  const options = page.getByRole("option");
+  await expect(options).toHaveCount(2);
+  await options.first().click();
+  await options.last().click();
+  await expect(page.getByRole("option", { selected: true }).locator("svg")).toHaveCount(2);
+  await options.first().click();
+  await options.last().click();
+  await page.keyboard.press("Escape");
+  await expect(provider).toContainText("None");
+  app.check();
+});
+
 test("disabled and import-only weather keep their primary selection when staging fallbacks", async ({
   page,
 }) => {
