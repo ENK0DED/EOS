@@ -7,7 +7,10 @@ use eos_providersettings::prediction::{
 };
 use eos_pvlocal::{
     Settings,
-    calibration::{Measurements, Meter, Window, fit_calibration, meter_totals, slot_window},
+    calibration::{
+        Measurements, Meter, Window, fit_azimuth_factors, fit_calibration, meter_totals,
+        slot_window,
+    },
     local::Frame,
     local_plane, pvlib_plane,
     weather::{Site, horizon_days, request_local_forecast, weather_frame},
@@ -121,6 +124,30 @@ fn meter_boundaries_and_extreme_grids() {
             }
         )
         .is_err()
+    );
+}
+
+#[test]
+fn azimuth_fit_keeps_clamps_and_total_energy_at_bin_centres() {
+    let settings = Settings::new(
+        &loads(r#"{"calibration_azimuth_bin_degrees":180,"calibration_prior_kwh":0.0}"#).unwrap(),
+    )
+    .unwrap();
+    // Two equally productive bins with opposite errors. Both factors must clip
+    // exactly and the weighted total must still match the global factor.
+    let model = [0.25, 0.75, 1.0];
+    let factors = fit_azimuth_factors(
+        &settings,
+        &model,
+        &[0.0, 0.0, 2.0],
+        &[90.0, 450.0, -90.0],
+        1.0,
+    )
+    .unwrap();
+    assert_eq!(factors, [0.5, 1.5]);
+    assert_eq!(
+        (model[0] + model[1]) * factors[0] + model[2] * factors[1],
+        2.0
     );
 }
 

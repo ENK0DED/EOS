@@ -313,20 +313,20 @@ pub fn fit_azimuth_factors(
         return Err(DataError::value("Calibration length mismatch"));
     }
     let n = (360.0 / s.width as f64).round_ties_even() as usize;
-    let mut bins = vec![(Vec::new(), Vec::new()); n];
+    // Only the two energy totals per bin enter the regularized fit.
+    let mut bins = vec![(0.0, 0.0); n];
     for ((&m, &a), &angle) in model.iter().zip(actual).zip(azimuth) {
         let i = (remainder(angle, 360.0) / (360.0 / n as f64)) as usize;
         let bin = &mut bins[i.min(n - 1)];
-        bin.0.push(m);
-        bin.1.push(a);
+        bin.0 += m;
+        bin.1 += a;
     }
     let clip = |v| np::clip(v, s.min, s.max);
     let mut factors: Vec<_> = bins
-        .iter()
-        .map(|(m, a)| {
-            let weight = np::sum(m);
+        .into_iter()
+        .map(|(weight, measured)| {
             let shape = if weight > 0.0 {
-                let raw = np::sum(a) / (weight * global);
+                let raw = measured / (weight * global);
                 (weight * raw + s.prior) / (weight + s.prior)
             } else {
                 1.0
