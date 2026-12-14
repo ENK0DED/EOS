@@ -31,11 +31,14 @@ uncorrected forecast. When the baseline error is zero, any increase is shown in 
 
 The weather panel in **Models** shows the active provider, the last successful update,
 remaining coverage and any reason for switching providers or failing. In **Settings → Weather**,
-we recommend OpenMeteo as the primary provider, BrightSky as the first fallback and
-ClearOutside as an optional last choice. EOS tries the list in order. With no fallbacks,
-only the primary provider runs. To reuse the last valid forecast after all online providers
-fail, set its maximum age to 1–24 hours. The default of 0 disables reuse. With no primary
-provider or with WeatherImport, EOS skips both online failover and reuse.
+**Use recommended settings** stages OpenMeteo first, BrightSky second and ClearOutside
+last. If all three fail, the preset allows a complete forecast from the current session
+up to three hours old. Each online provider receives the location when queried.
+Review the draft before selecting **Apply**. Save to file to keep it after restart.
+
+You can also choose the providers individually. With no fallbacks, only the primary
+runs. A maximum age of 1–24 hours allows reuse. The default of 0 disables it. With
+no primary provider or with WeatherImport, Wattwerk skips both failover and reuse.
 
 ## Develop and verify
 

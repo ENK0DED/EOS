@@ -270,6 +270,11 @@ const settings: Copy = {
     ],
   },
   weather: {
+    preset: ["Use recommended settings", "Empfehlung übernehmen"],
+    presetHint: [
+      "Try OpenMeteo, then BrightSky, then ClearOutside. If all three fail, reuse a complete forecast up to 3 hours old. These providers receive your location when used.",
+      "Zuerst OpenMeteo, dann BrightSky, dann ClearOutside. Fallen alle drei aus, darf eine vollständige Prognose bis zu 3 Stunden alt sein. Die genutzten Anbieter erhalten deinen Standort.",
+    ],
     inactive: [
       "With no provider or WeatherImport selected, EOS skips fallbacks and forecast reuse.",
       "Ohne Anbieter oder mit WeatherImport nutzt EOS weder Ersatzanbieter noch frühere Prognosen.",

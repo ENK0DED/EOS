@@ -566,6 +566,48 @@ test("the overview names skipped heat sources and preserves the planning reason"
   app.check();
 });
 
+test("the weather preset stages the online order and age until Apply", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.weather.provider = "WeatherImport";
+  const writes: Record<string, unknown> = {};
+  await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
+  await page.route(base + "v1/config/*/*", (route) => {
+    const request = route.request();
+    const [section, key] = request.url().split("/").slice(-2) as [string, string];
+    expect(request.method()).toBe("PUT");
+    const value = request.postDataJSON();
+    config[section][key] = value;
+    writes[section + "/" + key] = value;
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/weather");
+  const preset = page.getByRole("button", { name: "Use recommended settings" });
+  await expect(preset).toHaveAccessibleDescription(/OpenMeteo.*BrightSky.*ClearOutside.*3 hours/);
+  const provider = page.getByRole("combobox", { name: "Provider" });
+  await expect(provider).toContainText("WeatherImport");
+  await preset.press("Enter");
+  await expect(provider).toContainText("OpenMeteo");
+  await expect(
+    page.getByRole("group", { name: "Fallback providers" }).getByRole("listitem"),
+  ).toHaveText([/1\.\s*BrightSky/, /2\.\s*ClearOutside/]);
+  await expect(page.getByLabel("Maximum forecast age (hours)", { exact: true })).toHaveValue("3");
+  expect(writes).toEqual({});
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  expect(writes).toEqual({
+    "weather/provider": "OpenMeteo",
+    "prediction/weather_fallback_providers": ["BrightSky", "ClearOutside"],
+    "prediction/weather_max_age_hours": 3,
+  });
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(page.getByRole("button", { name: "Empfehlung übernehmen" })).toBeVisible();
+  await fits(page);
+  app.check();
+});
+
 test("weather fallbacks keep their order and reset without changing the primary provider", async ({
   page,
 }) => {

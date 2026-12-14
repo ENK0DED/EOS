@@ -122,6 +122,12 @@ function update(path: Path, value: unknown) {
   );
 }
 
+function stageWeatherPreset() {
+  update(["weather", "provider"], "OpenMeteo");
+  update(["prediction", "weather_fallback_providers"], ["BrightSky", "ClearOutside"]);
+  update(["prediction", "weather_max_age_hours"], 3);
+}
+
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
   const list = open.value.filter((change) => paths.some((path) => touches(change, path)));
@@ -285,6 +291,20 @@ const status = computed(() => {
         <div class="content-head">
           <h2 class="section-title">{{ t(`settings.section.${section}`) }}</h2>
           <p class="lead">{{ t(`settings.sectionHint.${section}`) }}</p>
+        </div>
+
+        <div v-if="section === 'weather'" class="line flex-wrap gap-3">
+          <p class="lead min-w-0 flex-1 basis-64" id="weather-preset">
+            {{ t("settings.weather.presetHint") }}
+          </p>
+          <Button
+            variant="outline"
+            :disabled="disabled"
+            aria-describedby="weather-preset"
+            @click="stageWeatherPreset"
+          >
+            {{ t("settings.weather.preset") }}
+          </Button>
         </div>
 
         <SetupWizard
