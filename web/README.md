@@ -40,6 +40,35 @@ You can also choose the providers individually. With no fallbacks, only the prim
 runs. A maximum age of 1–24 hours allows reuse. The default of 0 disables it. With
 no primary provider or with WeatherImport, Wattwerk skips both failover and reuse.
 
+## Operations and data transfer
+
+**System** shows readiness, active storage, pending writes, job durations
+and recent operations. The receipt for a plan or forecast refresh stays in
+the tab during reload. If a server restart or eviction removed the receipt,
+check the plan and the last refresh before acknowledging the uncertainty.
+The last complete chart refresh stays visible if a series times out.
+
+**Transfer numeric readings** exports raw values for one key in 24-hour
+requests. The start is inclusive and the end exclusive. Use explicit offsets.
+The destination chooses measurement or forecast history for export and the
+specific import provider for upload. Use a configured writable key and its
+native unit. Each file contains an ordered JSON array such as
+`[["2026-03-01T00:00:00Z",120],["2026-03-01T00:05:00Z",132]]`.
+Each timestamp must be unique and aligned to whole seconds. Files are
+limited to 16 MiB and 200,000 finite numeric values. Split longer exports
+into months or days. The browser validates the file before enabling Import.
+Each request covers up to 2,000 values and less than 24 hours between
+the first and last. On failure check the first unconfirmed range before
+resuming. Earlier accepted pages stay applied. Save to persist changes.
+
+**Models → Heating check** is an optional observation for enabled zones
+with direct heating. Confirm that the meter measures only that zone's space
+heat. The comparison uses the latest seven days of local measurements.
+The fitted and configured building models get the same measured outdoor
+temperature and heat input. The simpler baseline holds room temperature
+constant. A smaller error over 30 minutes cannot establish day-ahead
+accuracy or energy savings. No results are applied to heating or saved.
+
 ## Develop and verify
 
 Run these commands from `web/` with Bun 1.4.5 or compatible.

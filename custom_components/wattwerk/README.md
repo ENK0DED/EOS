@@ -100,6 +100,14 @@ Open **Configure** on the integration:
 If the server runs as the Akkudoktor-EOS app, its own Home Assistant adapter can
 read entities too. Map each value in one place only.
 
+With mappings configured, the **Pending measurements** diagnostic sensor
+shows pending uploads. Its attributes include dropped readings, failing
+uploads, unusable bindings and the last successful send since setup.
+The integration warns at startup if both senders own the same key.
+Polling continues if a plan notification is missed. A successful dispatch
+only reports completion of the adapter call. Check the device state
+separately.
+
 ## Actions
 
 All actions take the server (`config_entry_id`). Those marked with a response

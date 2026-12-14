@@ -11888,10 +11888,11 @@ the installed EOS data, and `WATTWERK_WEB_ROOT` selects the production build.
 An empty web root disables the dashboard. The development defaults use the
 reference package and the local web build.
 
-The initial retention tick takes elapsed seconds from Linux `/proc/uptime`.
-This includes pre-launch suspend time, unlike Python's monotonic clock. If
-procfs is unavailable, the first interval starts at process launch. Subsequent
-elapsed time comes from Rust's monotonic clock. Run the server as the configured
+The scheduler uses Linux `/proc/uptime` including suspend time, with a
+monotonic elapsed-time fallback if procfs is unavailable. The offset only
+increases. On resume each due job runs once and its next interval starts
+at completion. Missed device commands are never replayed. See
+`suspend_advances_due_times_even_if_the_next_probe_fails`. Run the server as the configured
 `server.run_as_user` account. The process refuses a different account. The
 container wrapper handles changing user. The CLI accepts `--reload` for settings
 compatibility but the native executable has no Python source watcher.
@@ -12156,10 +12157,12 @@ the reader rejects files over 100 MB plus one 1 MiB line, lines over 1 MiB,
 more than 500,000 CR or LF bytes and regexes over 4 KiB.
 
 `handle` replays `a/logging`, `a/logging_file` and the two log requests of
-`b/config`. As in Python, filters inspect top-level fields, so a level filter
-skips the writer's nested records. Tail returns the first matches from the
-last five times the limit. Missing files and unsupported or invalid regexes
-give 500. The regex language is the subset in `eos_core::logread`.
+`b/config`. Native filters inspect both top-level and nested Loguru records.
+The optional `view=flat` returns the inner record with an ISO timestamp,
+and `component` matches its name. Tail searches the last five times the limit.
+The regex language is the subset in `eos_core::logread`. A missing file
+returns 500. Unsupported patterns return 400 in the flat view. The default
+keeps the recorded 500 for unsupported patterns.
 
 ## Presence and profile REST (`eos-presencerest`)
 
@@ -12322,3 +12325,48 @@ They do not set global limits on how much history SQLite can keep.
 
 For numerical comparisons see the section on numerical precision in forecasts
 and fitted models. For fixed and timed searches see the [optimizer measurements](../parity/bench.md).
+
+## Native runtime observations and recovery (`eos-server`)
+
+`GET /v1/runtime` serves readiness, storage and scheduler observations
+without entering the eight-slot data queue. The process start and revision
+identify the published configuration and plan. A mixed read is discarded.
+This is not a transaction over optional live series. After a disconnect,
+a queued read can be skipped. Accepted writes run until completion unless
+shutdown has fenced the queue. An administrator restart first saves state
+on the owner. A failed save keeps the process serving requests.
+
+A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
+underscores or hyphens. Check `GET /v1/operations/{id}` for queued, running,
+completed or failed. Reusing an ID returns 409. Receipts belong to this
+process, with 128 entries including active requests and 16 shown in status.
+After a restart or eviction, verify the current state before retrying.
+Receipts describe request completion. A failed request can have partial
+side effects. Device state and durable saves have separate checks.
+
+Native settings and measurement files use a synchronized temporary file
+and rename in the same directory. A failed directory sync leaves durability
+uncertain even if the new file is visible. An unreadable measurement file
+prevents fallback startup. Broken settings backups are flagged individually.
+The range DELETE handlers prepare the response before mutation, or accept
+`Prefer: return=minimal` for a small receipt. A native numeric frame can
+require a writable key with `X-Wattwerk-Column`. See
+`numeric_transfer_checks_destination_before_importing`,
+`restart_waits_for_active_work_and_a_successful_save` and
+`broken_backup_does_not_hide_restorable_settings`.
+
+## Observational heating evaluation (`eos-thermal`, `eos-server`)
+
+`GET /v1/thermal/identification/{zone}` fits one direct zone from a dedicated
+thermal power channel. The server checks bindings. The operator must verify
+that the meter excludes hot water and other loads. Inputs use UTC five-minute
+intervals. Temperatures come from past measured readings up to five minutes
+old. Power comes from full, unflagged energy intervals. Sensor replacements
+or resets block evaluation. Each channel read allows 100,000 samples per
+day plus its boundary context within the same budget. Negative intervals
+are counted and excluded. An outage longer than an hour starts a new span.
+The fitter uses the first two thirds for calibration and the last third
+for comparison, with the original 0.75 K admission rule. A candidate near
+a fit limit is withheld. The result is a point-in-time report on the
+owner thread. No candidate repository, settings updates or dispatch.
+See `observed_heat_is_compared_without_adopting_the_fit`.
