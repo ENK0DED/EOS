@@ -160,12 +160,21 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     {
         app.insert_front(parity::control_routes(pins).map_err(|e| fail(e.0))?);
     }
-    // The first tick compares system uptime with each configured interval.
-    // Once started, use the monotonic clock exclusively for elapsed time.
-    let uptime = std::fs::read_to_string("/proc/uptime").unwrap_or_default();
-    let offset = initial_seconds(&uptime);
+    // Linux uptime includes time asleep. Each job runs at most once on
+    // resumption and is rescheduled from completion, without replaying slots.
     let origin = Instant::now();
-    let clock = Arc::new(move || offset + origin.elapsed().as_secs_f64());
+    let offset = std::sync::Mutex::new(0.0);
+    let clock = Arc::new(move || {
+        let mut baseline = offset
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let uptime = std::fs::read_to_string("/proc/uptime").unwrap_or_default();
+        elapsed_seconds(
+            &mut baseline,
+            origin.elapsed().as_secs_f64(),
+            initial_seconds(&uptime),
+        )
+    });
     let started = lifespan::startup(&life, clock, log, pins.as_ref())
         .await
         .map_err(|e| fail(e.str()))?;
@@ -259,6 +268,21 @@ pub(crate) fn check_account(user: &str) -> io::Result<()> {
     Err(fail(
         "Start Wattwerk under the configured server.run_as_user account",
     ))
+}
+
+fn elapsed_seconds(offset: &mut f64, elapsed: f64, uptime: f64) -> f64 {
+    if uptime > *offset + elapsed {
+        *offset = uptime - elapsed;
+    }
+    *offset + elapsed
+}
+
+#[test]
+fn suspend_advances_due_times_even_if_the_next_probe_fails() {
+    let mut offset = 0.;
+    assert_eq!(elapsed_seconds(&mut offset, 0., 10.), 10.);
+    assert_eq!(elapsed_seconds(&mut offset, 2., 3612.), 3612.);
+    assert_eq!(elapsed_seconds(&mut offset, 3., 0.), 3613.);
 }
 
 fn initial_seconds(uptime: &str) -> f64 {

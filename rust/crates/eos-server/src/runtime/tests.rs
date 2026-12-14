@@ -823,3 +823,53 @@ async fn observed_heat_is_compared_without_adopting_the_fit() {
     assert_eq!(json(&read(&app, CONFIG).await), before);
     assert_eq!(read(&app, PLAN).await.status, 404);
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn restart_waits_for_active_work_and_a_successful_save() {
+    let trace: Json = serde_json::from_str(include_str!(
+        "../../../../../parity/rest/golden/e/configured.json"
+    ))
+    .unwrap();
+    let world = support::World::new("restart-fence");
+    let (owner, app, _) = start(
+        &world,
+        Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap()),
+    )
+    .await;
+    configure(&app, trace["exchanges"].as_array().unwrap()).await;
+    let (entered, release) = block_provider(&owner).await;
+    let caller = app.clone();
+    let update = tokio::spawn(async move {
+        caller
+            .handle(request("POST", "/v1/prediction/update", ""))
+            .await
+    });
+    tokio::time::timeout(Duration::from_secs(3), entered)
+        .await
+        .unwrap()
+        .unwrap();
+    let file = world.root.join("measurement.json");
+    std::fs::create_dir(&file).unwrap();
+    let restart = || request("POST", "/v1/admin/server/restart", "");
+    let caller = app.clone();
+    let queued = tokio::spawn(async move { caller.handle(restart()).await });
+    tokio::task::yield_now().await;
+    assert!(!queued.is_finished());
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["queued"], 1);
+    release.send(()).unwrap();
+    assert_eq!(update.await.unwrap().status, 200);
+    assert_eq!(queued.await.unwrap().status, 500);
+    let status = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(status["draining"], false);
+    assert_eq!(status["save_failed"], true);
+    std::fs::remove_dir(&file).unwrap();
+    assert_eq!(app.handle(restart()).await.status, 200);
+    assert!(file.is_file());
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["draining"], true);
+    assert_eq!(
+        app.handle(request("POST", "/v1/prediction/update", ""))
+            .await
+            .status,
+        503
+    );
+}
