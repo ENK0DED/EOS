@@ -181,6 +181,7 @@ test("price windows compare offline errors and presence names each data gap", as
   const forecast = {
     provider: "ElecPriceEnergyCharts",
     lookback_days: 56,
+    last_fit: { samples: 840, interval_seconds: 60 * 60, forecast_slots: 24 },
     keep_history: true,
     benchmark: [
       { days: 35, mae_eur_mwh: 12.35 },
@@ -204,8 +205,9 @@ test("price windows compare offline errors and presence names each data gap", as
   await page.goto(base + "#/models");
   const price = page.getByRole("region", { name: "Price forecast", exact: true });
   await expect(price.locator("dd")).toHaveText([
-    "ElecPriceEnergyCharts Uses this lookback for ETS extrapolation when needed.",
+    "ElecPriceEnergyCharts Uses this lookback for ETS extrapolation when needed. Only available price history is used.",
     "56 days",
+    "840 observations at 60 min intervals · 24 forecast slots",
     "Indefinitely",
   ]);
   const table = price.getByRole("table", { name: "Offline price forecast comparison" });

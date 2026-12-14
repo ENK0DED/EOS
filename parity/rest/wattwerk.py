@@ -60,6 +60,16 @@ def _models(document: dict[str, Any]) -> None:
                     price_forecast=_object(
                         provider=optional,
                         benchmark_source=text,
+                        last_fit={
+                            "anyOf": [
+                                _object(
+                                    samples={"type": "integer"},
+                                    interval_seconds={"type": "integer"},
+                                    forecast_slots={"type": "integer"},
+                                ),
+                                {"type": "null"},
+                            ],
+                        },
                         lookback_days={"type": "integer"},
                         keep_history={"type": "boolean"},
                         benchmark=_array(

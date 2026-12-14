@@ -106,6 +106,15 @@ export const Models = Schema.Struct({
     Schema.Struct({
       provider: Schema.NullOr(Schema.String),
       lookback_days: lookbackDays,
+      last_fit: Schema.optionalKey(
+        Schema.NullOr(
+          Schema.Struct({
+            samples: Schema.Int,
+            interval_seconds: Schema.Int,
+            forecast_slots: Schema.Int,
+          }),
+        ),
+      ),
       keep_history: Schema.Boolean,
       benchmark: Schema.Array(
         Schema.Struct({

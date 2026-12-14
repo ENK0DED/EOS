@@ -9,6 +9,7 @@ import { modelUnit } from "./messages";
 
 defineProps<{ forecast: NonNullable<Models["price_forecast"]> }>();
 const etsProviders = new Set([
+  "ElecPriceAkkudoktor",
   "ElecPriceEnergyCharts",
   "ElecPriceSMARD",
   "ElecPriceTibber",
@@ -53,6 +54,18 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
         <div>
           <dt>{{ t("models.price.window") }}</dt>
           <dd>{{ days(forecast.lookback_days) }}</dd>
+        </div>
+        <div v-if="forecast.last_fit">
+          <dt>{{ t("models.price.fit") }}</dt>
+          <dd>
+            {{
+              t("models.price.inputs", {
+                samples: numbers.format(forecast.last_fit.samples),
+                minutes: numbers.format(forecast.last_fit.interval_seconds / 60),
+                slots: numbers.format(forecast.last_fit.forecast_slots),
+              })
+            }}
+          </dd>
         </div>
         <div>
           <dt>{{ t("models.price.history") }}</dt>
