@@ -32,6 +32,46 @@ fn parameter<T: serde::de::DeserializeOwned>(request: &Request, key: &str) -> Op
     T::deserialize(serde::de::value::StrDeserializer::<serde::de::value::Error>::new(value)).ok()
 }
 
+#[derive(Serialize)]
+struct ModelMetric {
+    code: &'static str,
+    scope: &'static str,
+    horizon_minutes: Option<i64>,
+    pairs: Option<u64>,
+    label: String,
+    value: f64,
+    baseline: Option<f64>,
+    unit: &'static str,
+}
+
+impl ModelMetric {
+    fn plant_mae(lead: i64, pairs: u64, value: f64, baseline: Option<f64>) -> Self {
+        Self {
+            code: "plant_mae",
+            scope: "plant",
+            horizon_minutes: Some(lead),
+            pairs: Some(pairs),
+            label: format!("Plant MAE · {lead} min ({pairs} pairs)"),
+            value,
+            baseline,
+            unit: "W",
+        }
+    }
+
+    fn residual_load_mae(value: f64) -> Self {
+        Self {
+            code: "residual_load_mae",
+            scope: "market",
+            horizon_minutes: None,
+            pairs: None,
+            label: "Historical residual-load MAE".to_owned(),
+            value,
+            baseline: None,
+            unit: "MW",
+        }
+    }
+}
+
 #[derive(Default, Serialize)]
 struct Model {
     id: ModelId,
@@ -41,7 +81,7 @@ struct Model {
     last_trained_at: Option<String>,
     progress: Option<Json>,
     coverage: Vec<Json>,
-    metrics: Vec<Json>,
+    metrics: Vec<ModelMetric>,
     actions: Vec<Action>,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostics: Option<Json>,
@@ -147,7 +187,8 @@ fn pv_metrics(row: &mut Model, status: &Json) {
                     && m["n"] == n
             })
             .and_then(|m| m["mae_w"].as_f64());
-        row.metrics.push(json!({"code":"plant_mae","scope":"plant","horizon_minutes":lead,"pairs":n,"label":format!("Plant MAE · {lead} min ({n} pairs)"), "value":value, "baseline":baseline, "unit":"W"}));
+        row.metrics
+            .push(ModelMetric::plant_mae(lead, n, value, baseline));
     }
 }
 
@@ -314,7 +355,7 @@ impl Application {
             row.progress(fitted, total, &format!("fits for {month}"));
         }
         if let Some(value) = data["residual_mae"].as_f64() {
-            row.metrics.push(json!({"code":"residual_load_mae","scope":"market","horizon_minutes":null,"pairs":null,"label":"Historical residual-load MAE", "value":value, "baseline":null, "unit":"MW"}));
+            row.metrics.push(ModelMetric::residual_load_mae(value));
         }
         if data["can_train"] == true {
             row.actions.push(Action::Retrain);
@@ -626,9 +667,21 @@ fn models_pv_metrics_only_compare_the_same_horizon_scope_and_sample_count() {
         "../../../../../web/src/api/fixtures/plant-metric.json"
     ))
     .unwrap();
-    assert_eq!(row.metrics[0], contract);
     assert_eq!(row.metrics.len(), 2);
-    assert_eq!(row.metrics[0]["value"], 96.);
-    assert_eq!(row.metrics[0]["baseline"], 128.);
-    assert_eq!(row.metrics[1]["baseline"], Json::Null);
+    let metrics = json!(row.metrics);
+    assert_eq!(metrics[0], contract);
+    assert_eq!(metrics[1]["baseline"], Json::Null);
+}
+
+#[test]
+fn models_residual_load_metric_preserves_zero_and_unavailable_fields() {
+    assert_eq!(
+        json!(ModelMetric::residual_load_mae(0.)),
+        json!({
+            "code": "residual_load_mae", "scope": "market",
+            "horizon_minutes": null, "pairs": null,
+            "label": "Historical residual-load MAE", "value": 0.,
+            "baseline": null, "unit": "MW"
+        })
+    );
 }
