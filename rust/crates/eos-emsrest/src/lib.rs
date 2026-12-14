@@ -116,7 +116,7 @@ pub fn handle(row: &RouteRow, request: Request, state: &mut State<'_>) -> Handle
     }
 }
 
-// Plans and reports are already validated during publication. Dump by alias
+// Plans are already validated during publication. Dump by alias
 // directly to preserve Pydantic's float and null formats without cloning a plan.
 fn json(value: &Value) -> HandlerResult {
     let text = model_dump_json(
@@ -135,8 +135,10 @@ fn json(value: &Value) -> HandlerResult {
     )))
 }
 
-fn pdf(bytes: Option<&[u8]>, filename: &str, missing: &str) -> HandlerResult {
-    let bytes = bytes.ok_or_else(|| {
+fn pdf(bytes: eos_ems::Result<Option<&[u8]>>, filename: &str, missing: &str) -> HandlerResult {
+    // As in the Python GET handlers, a rendering exception is a server error,
+    // even when its class would be a validation error during planning.
+    let bytes = bytes.map_err(unexpected)?.ok_or_else(|| {
         EosProblem::new(
             404,
             "Optimization solution report retrieval failed",
@@ -383,4 +385,28 @@ fn resource(row: &RouteRow, request: &Request, resources: &mut ResourceRegistry)
     json(resources.status_latest(&key).ok_or_else(|| {
         HttpException::new(404, &format!("Key '{}' does not have a status.", display()))
     })?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eos_http::log::MemoryLog;
+
+    #[test]
+    fn pdf_render_failure_is_an_internal_error_even_for_value_errors() {
+        let failure = Error::value("invalid report timestamp");
+        let Err(error) = pdf(Err(failure), "optimization-genetic.pdf", "missing") else {
+            panic!("expected a rendering failure");
+        };
+        let log = MemoryLog::default();
+        let response = eos_http::problem::handle(&error, &Request::default(), &log);
+        assert_eq!(response.status, 500);
+        let problem: serde_json::Value = serde_json::from_slice(&response.body).unwrap();
+        assert_eq!(problem["detail"], "An unexpected error occurred.");
+        assert!(
+            log.take()
+                .iter()
+                .any(|entry| entry.message == "invalid report timestamp")
+        );
+    }
 }

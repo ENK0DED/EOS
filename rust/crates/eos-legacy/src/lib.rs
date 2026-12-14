@@ -21,7 +21,7 @@ pub use optimizecompat::Compatibility;
 use optimizecompat::{hourly_start, hourly_task};
 use optimizecompatmodels::{CONTROLS, RESULTS, aliases};
 pub use optimizecompatmodels::{configured_request, hourly_request};
-use optimizereport::optimization_report;
+use optimizereport::Report;
 
 /// Published compatibility responses, including conversion errors for native plans
 /// that the historical formats cannot express.
@@ -29,8 +29,8 @@ use optimizereport::optimization_report;
 pub struct Legacy {
     genetic: Option<Result<Value>>,
     genetic0: Option<Result<Value>>,
-    configured_pdf: Option<Vec<u8>>,
-    hourly_pdf: Option<Vec<u8>>,
+    configured_report: Option<Report>,
+    hourly_report: Option<Report>,
 }
 
 impl Legacy {
@@ -57,9 +57,8 @@ impl Legacy {
         if let Some(Value::Dict(result)) = post.get_mut(&"result".into()) {
             aliases(result, &RESULTS);
         }
-        let report = optimization_report(&outcome, true)?;
         self.genetic0 = Some(hourly_snapshot(body, post.clone(), start.n.hour as usize));
-        self.hourly_pdf = Some(report);
+        self.hourly_report = Some(Report::new(&outcome, true));
         aliases(&mut post, &CONTROLS);
         Ok(Value::Dict(post))
     }
@@ -92,13 +91,12 @@ impl Legacy {
                 error.class
             )));
         }
-        let report = optimization_report(outcome, false)?;
         self.genetic0 = Some(match &genetic {
             Ok(result) => genetic0(outcome, result),
             Err(e) => Err(e.clone()),
         });
         self.genetic = Some(genetic);
-        self.configured_pdf = Some(report);
+        self.configured_report = Some(Report::new(outcome, false));
         Ok(())
     }
 
@@ -118,12 +116,18 @@ impl Legacy {
             .transpose()
             .map_err(Clone::clone)
     }
-    /// Bytes of optimization-genetic.pdf.
-    pub fn configured_pdf(&self) -> Option<&[u8]> {
-        self.configured_pdf.as_deref()
+    /// Render optimization-genetic.pdf on first access after a configured run.
+    ///
+    /// # Errors
+    /// Returns a rendering error without changing the published result.
+    pub fn configured_pdf(&self) -> Result<Option<&[u8]>> {
+        self.configured_report.as_ref().map(Report::pdf).transpose()
     }
-    /// Bytes of optimization-report.pdf, independent of configured runs.
-    pub fn hourly_pdf(&self) -> Option<&[u8]> {
-        self.hourly_pdf.as_deref()
+    /// Render optimization-report.pdf on first access after an hourly run.
+    ///
+    /// # Errors
+    /// Returns a rendering error without changing the published result.
+    pub fn hourly_pdf(&self) -> Result<Option<&[u8]>> {
+        self.hourly_report.as_ref().map(Report::pdf).transpose()
     }
 }

@@ -61,12 +61,15 @@ fn hourly_replay() {
     let now = date(case["setup"]["now"].as_str().unwrap());
     let mut legacy = Legacy::default();
     assert!(legacy.genetic0().unwrap().is_none());
-    assert!(legacy.hourly_pdf().is_none());
+    assert!(legacy.hourly_pdf().unwrap().is_none());
     for x in case["exchanges"].as_array().unwrap() {
         let path = x["request"]["target"].as_str().unwrap();
         match path {
             "/visualization_results.pdf" => {
-                assert_eq!(legacy.hourly_pdf().unwrap(), response(x).as_bytes())
+                assert_eq!(
+                    legacy.hourly_pdf().unwrap().unwrap(),
+                    response(x).as_bytes()
+                )
             }
             "/v1/energy-management/optimization/solution/GENETIC0" => {
                 check(legacy.genetic0().unwrap().unwrap(), x)
@@ -83,7 +86,7 @@ fn hourly_replay() {
         }
     }
     assert!(legacy.genetic().unwrap().is_none());
-    assert!(legacy.configured_pdf().is_none());
+    assert!(legacy.configured_pdf().unwrap().is_none());
 }
 
 #[test]
@@ -107,7 +110,7 @@ fn hourly_error_preserves_snapshot() {
                 );
             }
             "hourly with a device id twice" => {
-                let before = legacy.hourly_pdf().unwrap().to_vec();
+                let before = legacy.hourly_pdf().unwrap().unwrap().to_vec();
                 let last = wire(legacy.genetic0().unwrap().unwrap());
                 let e = legacy
                     .optimize_hourly(&hourly(request(x)), &now, None)
@@ -116,7 +119,7 @@ fn hourly_error_preserves_snapshot() {
                     serde_json::from_str::<Json>(response(x)).unwrap()["detail"],
                     e.message
                 );
-                assert_eq!(legacy.hourly_pdf().unwrap(), before);
+                assert_eq!(legacy.hourly_pdf().unwrap().unwrap(), before);
                 assert_eq!(wire(legacy.genetic0().unwrap().unwrap()), last);
             }
             "hourly: extra field" | "hourly: missing field" | "hourly: wrong type" => {
@@ -215,7 +218,10 @@ fn configured_replay_and_publication() {
                 check(legacy.genetic0().unwrap().unwrap(), x)
             }
             "after optimize: genetic pdf" | "after the failed optimize: genetic pdf" => {
-                assert_eq!(legacy.configured_pdf().unwrap(), response(x).as_bytes())
+                assert_eq!(
+                    legacy.configured_pdf().unwrap().unwrap(),
+                    response(x).as_bytes()
+                )
             }
             "optimize with too short forecasts" => {
                 let e = plan(&case, request(x)).err().unwrap();
@@ -238,20 +244,24 @@ fn configured_replay_and_publication() {
         &hourly_case["exchanges"][2],
     );
     check(legacy.genetic().unwrap().unwrap(), &case["exchanges"][1]);
-    let report = legacy.hourly_pdf().unwrap().to_vec();
+    let report = legacy.hourly_pdf().unwrap().unwrap().to_vec();
     legacy.before_publish(&o, None).unwrap();
     check(legacy.genetic0().unwrap().unwrap(), &case["exchanges"][6]);
-    assert_eq!(legacy.hourly_pdf().unwrap(), report);
+    assert_eq!(legacy.hourly_pdf().unwrap().unwrap(), report);
+    let configured = legacy.configured_pdf().unwrap().unwrap().to_vec();
     o.plan.battery_discharge_limit.as_mut_slice()[0] = 0.5;
+    o.breakdown.total_eur += 1.0;
     assert_eq!(
         legacy.before_publish(&o, Some(&c)).unwrap_err().class,
         "LegacyRepresentationError"
     );
     check(legacy.genetic().unwrap().unwrap(), &case["exchanges"][1]);
+    assert_eq!(legacy.configured_pdf().unwrap().unwrap(), configured);
     legacy.before_publish(&o, None).unwrap();
     assert!(legacy.genetic().is_err());
     assert!(legacy.genetic0().is_err());
-    assert!(legacy.configured_pdf().is_some());
+    assert_ne!(legacy.configured_pdf().unwrap().unwrap(), configured);
+    assert_eq!(legacy.hourly_pdf().unwrap().unwrap(), report);
 }
 #[test]
 fn validation() {
@@ -400,7 +410,7 @@ fn invalid_inputs_and_zero_power_readback() {
         state.genetic0().unwrap_err().message,
         "parameters.pv_battery.max_charge_power_w: Input should be greater than 0."
     );
-    assert!(state.hourly_pdf().is_some());
+    assert!(state.hourly_pdf().unwrap().is_some());
     input["inverter"] = json!({"device_id":"inv","max_power_wh":1000,"battery_id":"unknown"});
     assert!(
         state
