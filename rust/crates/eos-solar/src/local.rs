@@ -74,8 +74,7 @@ impl MeterSource for Production<'_> {
         let mut store = self.store.borrow_mut();
         if store
             .sequence
-            .records()?
-            .len()
+            .db_count_records()?
             .saturating_mul(self.keys.len())
             > 2_000_000
         {
