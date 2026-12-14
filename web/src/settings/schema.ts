@@ -56,6 +56,14 @@ export type FieldKind =
 
 export type Path = readonly string[];
 
+/** One nested editor, addressed relative to its containing object or collection. */
+export interface ChildField {
+  node: SchemaNode;
+  subPath: Path;
+  flat?: boolean;
+  label?: string;
+}
+
 export const schema = generated as CompactSchema;
 
 /** The node with its reference merged in; the outer node's own keywords win. */
