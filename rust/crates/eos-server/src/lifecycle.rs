@@ -85,8 +85,19 @@ impl Application {
     // job. Manual settings must keep their explicit save semantics.
     pub(crate) fn save_for_exit(&mut self) -> Result<(), PyException> {
         let data = self.data.stores().save().map_err(failed);
-        let settings = self.config.autosave().map_err(failed);
-        data.and(settings)
+        // The isolated reference harness disables periodic jobs, including
+        // automatic settings saves. It only runs them on explicit steps.
+        if self.pending_config_edit && self.pins.is_none() {
+            data.and(self.autosave_settings())
+        } else {
+            data
+        }
+    }
+
+    fn autosave_settings(&mut self) -> Result<(), PyException> {
+        self.config.autosave().map_err(failed)?;
+        self.pending_config_edit = false;
+        Ok(())
     }
 
     fn perform(&mut self, job: Operation) -> Result<(), PyException> {
@@ -106,7 +117,7 @@ impl Application {
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
                 Operation::Save => self.save_for_exit(),
-                Operation::Autosave => self.config.autosave().map_err(failed),
+                Operation::Autosave => self.autosave_settings(),
                 Operation::Clear => {
                     eos_cache::filestore::cache_clear(&self.data.cache, false).map_err(failed)
                 }

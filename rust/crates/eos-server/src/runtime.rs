@@ -140,6 +140,7 @@ pub(crate) struct Application {
     pub(crate) log: Arc<Logger>,
     settings: watch::Sender<Settings>,
     published: watch::Sender<publication::Snapshot>,
+    pub(crate) pending_config_edit: bool,
     settings_generation: u64,
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
@@ -339,6 +340,7 @@ impl Application {
             connections,
             settings,
             published: watch::Sender::new(publication::Snapshot::default()),
+            pending_config_edit: false,
             settings_generation: generation,
             log_generation: generation,
             stop,
@@ -535,6 +537,19 @@ impl Application {
         response: Option<(&RouteRow, &HandlerResult)>,
     ) {
         let settings_changed = self.config.settings_generation() != self.settings_generation;
+        if let Some((row, Ok(_))) = response {
+            match row.2 {
+                "fastapi_config_put" | "fastapi_config_put_key" | "fastapi_config_revert_put"
+                    if settings_changed =>
+                {
+                    self.pending_config_edit = true
+                }
+                "fastapi_config_file_put" | "fastapi_config_reset_post" => {
+                    self.pending_config_edit = false
+                }
+                _ => {}
+            }
+        }
         self.refresh(settings_changed);
         // Computed settings also depend on device profiles, adapter readings
         // and solution columns. Even a failed run may have acquired readings.

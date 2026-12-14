@@ -138,6 +138,13 @@ async fn start(
     world: &support::World,
     pins: Pins,
 ) -> (Worker<Application>, Arc<App>, watch::Receiver<Settings>) {
+    start_with_clock(world, Some(pins)).await
+}
+
+async fn start_with_clock(
+    world: &support::World,
+    pins: Option<Pins>,
+) -> (Worker<Application>, Arc<App>, watch::Receiver<Settings>) {
     let inputs = world.inputs(
         vec![
             ("EOS_DIR".into(), world.text.clone()),
@@ -146,19 +153,21 @@ async fn start(
         Dict::new(),
     );
     let (publish, settings) = watch::channel(Settings::initial());
+    let offline = pins.is_some();
     let owner = Worker::start_inner(
         move || {
-            eos_time::context::with_context(pins.context(), || {
+            let context = pins.as_ref().map(Pins::context).unwrap_or_default();
+            eos_time::context::with_context(context, || {
                 Application::open(
                     inputs,
-                    Some(pins),
+                    pins,
                     Arc::new(Logger::new(None)),
                     publish,
                     watch::channel(None).0,
                 )
             })
         },
-        true,
+        offline,
     )
     .await
     .unwrap();
@@ -901,14 +910,17 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn restart_saves_pending_automatic_settings_only() {
-    for mode in ["AUTOMATIC", "MANUAL"] {
+    for mode in ["AUTOMATIC", "MANUAL", "untouched"] {
         let world = support::World::new(mode);
-        let (_owner, app, _) = start(&world, Pins::new(1_810_000_000_000_000)).await;
+        let (_owner, app, _) = start_with_clock(&world, None).await;
         let file = world.root.join("EOS.config.json");
         let before = std::fs::read(&file).ok();
-        let body = serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
-        let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
-        assert_eq!(put.status, 200, "{}", json(&put));
+        if mode != "untouched" {
+            let body =
+                serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
+            let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
+            assert_eq!(put.status, 200, "{}", json(&put));
+        }
         assert_eq!(
             app.handle(request("POST", "/v1/admin/server/restart", ""))
                 .await
