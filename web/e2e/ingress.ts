@@ -2,6 +2,7 @@
 import { expect, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
+import { forecasts } from "../src/api/fixtures/forecasts";
 import type { Model, Models } from "../src/api";
 
 // Model management is native-only, so the Python recordings have no model snapshots.
@@ -17,6 +18,7 @@ const disabled: Model = {
   actions: [],
 };
 export const models: Models = {
+  ...forecasts,
   models: [
     {
       ...disabled,

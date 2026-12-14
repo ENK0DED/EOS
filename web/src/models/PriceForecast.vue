@@ -7,7 +7,7 @@ import type { Models } from "@/api";
 import { Button } from "@/components/ui/button";
 import { modelUnit } from "./messages";
 
-defineProps<{ forecast: NonNullable<Models["price_forecast"]> }>();
+defineProps<{ forecast: Models["price_forecast"] }>();
 const etsProviders = new Set([
   "ElecPriceAkkudoktor",
   "ElecPriceEnergyCharts",

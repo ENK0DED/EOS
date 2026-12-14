@@ -113,47 +113,42 @@ export type Model = typeof Model.Type;
 /** GET /v1/models and the refreshed snapshot after a model action. */
 export const Models = Schema.Struct({
   models: Schema.Array(Model),
-  weather: Schema.optionalKey(
-    Schema.Struct({
-      state: Schema.Literals([
-        "disabled",
-        "import",
-        "waiting",
-        "ready",
-        "fallback",
-        "stale",
-        "error",
-      ]),
-      provider: Schema.NullOr(Schema.String),
-      active_provider: Schema.NullOr(Schema.String),
-      last_success_at: Schema.NullOr(DateTimeString),
-      coverage_end: Schema.NullOr(DateTimeString),
-      remaining_hours: Schema.NullOr(Schema.Finite),
-      reason: Schema.NullOr(Schema.String),
-    }),
-  ),
-  price_forecast: Schema.optionalKey(
-    Schema.Struct({
-      provider: Schema.NullOr(Schema.String),
-      lookback_days: lookbackDays,
-      last_fit: Schema.optionalKey(
-        Schema.NullOr(
-          Schema.Struct({
-            samples: Schema.Int,
-            interval_seconds: Schema.Int,
-            forecast_slots: Schema.Int,
-          }),
-        ),
-      ),
-      keep_history: Schema.Boolean,
-      benchmark: Schema.Array(
-        Schema.Struct({
-          days: lookbackDays,
-          mae_eur_mwh: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
-        }),
-      ),
-    }),
-  ),
+  weather: Schema.Struct({
+    state: Schema.Literals([
+      "disabled",
+      "import",
+      "waiting",
+      "ready",
+      "fallback",
+      "stale",
+      "error",
+    ]),
+    provider: Schema.NullOr(Schema.String),
+    active_provider: Schema.NullOr(Schema.String),
+    last_success_at: Schema.NullOr(DateTimeString),
+    coverage_end: Schema.NullOr(DateTimeString),
+    remaining_hours: Schema.NullOr(Schema.Finite),
+    reason: Schema.NullOr(Schema.String),
+  }),
+  price_forecast: Schema.Struct({
+    provider: Schema.NullOr(Schema.String),
+    lookback_days: lookbackDays,
+    benchmark_source: Schema.String,
+    last_fit: Schema.NullOr(
+      Schema.Struct({
+        samples: Schema.Int,
+        interval_seconds: Schema.Int,
+        forecast_slots: Schema.Int,
+      }),
+    ),
+    keep_history: Schema.Boolean,
+    benchmark: Schema.Array(
+      Schema.Struct({
+        days: lookbackDays,
+        mae_eur_mwh: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+      }),
+    ),
+  }),
 });
 export type Models = typeof Models.Type;
 

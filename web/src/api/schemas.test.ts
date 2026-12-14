@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { forecasts } from "./fixtures/forecasts";
 import recorded from "./fixtures/recorded.json";
 import {
   Absence,
@@ -71,21 +72,15 @@ describe("native weather forecasts", () => {
   });
 
   it("preserves nullable weather details and checks timestamps and states", () => {
-    const weather = {
-      state: "disabled",
-      provider: null,
-      active_provider: null,
-      last_success_at: null,
-      coverage_end: null,
-      remaining_hours: null,
-      reason: null,
-    };
-    const snapshot = { models: [], weather };
+    const { weather } = forecasts;
+    const snapshot = { ...forecasts, models: [] };
+    expect(fails(Models, { models: [], weather })).toBe(true);
+    expect(fails(Models, { models: [], price_forecast: forecasts.price_forecast })).toBe(true);
     expect(decode(Models, snapshot)).toEqual(snapshot);
-    expect(fails(Models, { models: [], weather: { ...weather, state: "other" } })).toBe(true);
-    expect(fails(Models, { models: [], weather: { ...weather, last_success_at: "invalid" } })).toBe(
-      true,
-    );
+    expect(fails(Models, { ...snapshot, weather: { ...weather, state: "other" } })).toBe(true);
+    expect(
+      fails(Models, { ...snapshot, weather: { ...weather, last_success_at: "invalid" } }),
+    ).toBe(true);
   });
 });
 
@@ -103,11 +98,11 @@ describe("native price forecasts", () => {
   });
 
   it("allows an inactive provider and rejects negative absolute errors", () => {
-    const forecast = { provider: null, lookback_days: 35, keep_history: false, benchmark: [] };
-    const snapshot = { models: [], price_forecast: forecast };
+    const forecast = forecasts.price_forecast;
+    const snapshot = { ...forecasts, models: [] };
     expect(decode(Models, snapshot)).toEqual(snapshot);
     const benchmark = [{ days: 56, mae_eur_mwh: -1 }];
-    expect(fails(Models, { models: [], price_forecast: { ...forecast, benchmark } })).toBe(true);
+    expect(fails(Models, { ...snapshot, price_forecast: { ...forecast, benchmark } })).toBe(true);
   });
 });
 

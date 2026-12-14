@@ -16,7 +16,6 @@ const en = {
   },
   loading: "Loading models…",
   unsupported: "This server does not offer model management.",
-  empty: "The server reported no models.",
   weather: {
     title: "Weather forecast",
     active: "Active provider",
@@ -119,7 +118,6 @@ const de: typeof en = {
   },
   loading: "Modelle werden geladen…",
   unsupported: "Dieser Server bietet keine Modellverwaltung an.",
-  empty: "Der Server hat keine Modelle gemeldet.",
   weather: {
     title: "Wetterprognose",
     active: "Aktiver Anbieter",

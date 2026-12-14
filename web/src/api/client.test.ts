@@ -1,5 +1,6 @@
 import { Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
+import { forecasts } from "./fixtures/forecasts";
 import recorded from "./fixtures/recorded.json";
 import {
   type ApiError,
@@ -61,6 +62,7 @@ function failure<A>(effect: Effect.Effect<A, ApiError>): Promise<ApiError> {
 describe("requests", () => {
   it("uses the native model action contract under the ingress prefix", async () => {
     const snapshot = {
+      ...forecasts,
       models: [
         {
           id: "adaptive-pv",
@@ -105,7 +107,7 @@ describe("requests", () => {
 
   it("rejects unexpected model responses and propagates model conflicts", async () => {
     const { api } = fake(
-      Response.json({ models: [{ id: "thermal", actions: ["delete"] }] }),
+      Response.json({ ...forecasts, models: [{ id: "thermal", actions: ["delete"] }] }),
       Response.json({ detail: "No retained model" }, { status: 409 }),
     );
     expect((await failure(api.models()))._tag).toBe("DecodeError");

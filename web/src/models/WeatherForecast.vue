@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
 
-const props = defineProps<{ weather: NonNullable<Models["weather"]> }>();
+const props = defineProps<{ weather: Models["weather"] }>();
 const { t, locale } = useI18n();
 const { fullStamp } = useFormat();
 const settings = computed(() => t("models.settings", { section: t("settings.section.weather") }));

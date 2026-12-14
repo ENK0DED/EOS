@@ -37,7 +37,10 @@ test("models use home time, distinguish missing baselines from zero and localize
   await expect(page.getByRole("dialog")).toContainText("Messdaten und Prognosen bleiben erhalten");
   await fits(page);
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Einstellungen für Preise & Tarife öffnen" }).click();
+  await page
+    .getByRole("region", { name: "Strompreise nach Residuallast" })
+    .getByRole("link", { name: "Einstellungen für Preise & Tarife öffnen" })
+    .click();
   await expect(page).toHaveURL(/#\/settings\/prices/);
   await page.getByRole("link", { name: "Modelle", exact: true }).click();
   await page.getByRole("link", { name: "Einstellungen für Anwesenheit öffnen" }).click();
@@ -75,7 +78,9 @@ test("adaptive PV separates retained error changes and archive size from recent 
     { label: "Archive allocation", value: 12.5, unit: "MiB" },
   ];
   await page.route(base + "v1/models", (route) =>
-    route.fulfill({ json: { models: [{ ...pv, coverage, accuracy_history: history }] } }),
+    route.fulfill({
+      json: { ...models, models: [{ ...pv, coverage, accuracy_history: history }] },
+    }),
   );
   await page.goto(base + "#/models");
   const solar = page.getByRole("region", { name: "Adaptive PV" });
@@ -136,6 +141,7 @@ test("background retraining reports acceptance and polls until the server suppli
     if (route.request().method() === "POST") state = "training";
     return route.fulfill({
       json: {
+        ...models,
         models: models.models.map((m) =>
           m.id === "residual-load"
             ? { ...m, state, actions: state === "training" ? [] : ["retrain"], reason: null }
@@ -170,6 +176,7 @@ test("actions require confirmation, serialize writes and replace the whole snaps
     const reset = req.url().endsWith("/reset");
     return route.fulfill({
       json: {
+        ...models,
         models: models.models.map((m) =>
           m.id === "adaptive-pv" && reset
             ? { ...m, actions: [], metrics: [], last_trained_at: null, state: "learning" }
@@ -216,7 +223,9 @@ test("a server refresh can revoke reset while the confirmation is open", async (
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.route(base + "v1/models", (route) =>
-    route.fulfill({ json: { models: models.models.map((m) => ({ ...m, actions: [] })) } }),
+    route.fulfill({
+      json: { ...models, models: models.models.map((m) => ({ ...m, actions: [] })) },
+    }),
   );
   await page.clock.fastForward(30_000);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -260,6 +269,7 @@ test("model failures leave the rest of the app usable and stale actions disabled
 test("price windows compare offline errors and presence names each data gap", async ({ page }) => {
   const app = await ingress(page);
   const forecast = {
+    ...models.price_forecast,
     provider: "ElecPriceEnergyCharts",
     lookback_days: 56,
     last_fit: { samples: 840, interval_seconds: 60 * 60, forecast_slots: 24 },
@@ -278,6 +288,7 @@ test("price windows compare offline errors and presence names each data gap", as
   await page.route(base + "v1/models", (route) =>
     route.fulfill({
       json: {
+        ...models,
         price_forecast: forecast,
         models: models.models.map((row) => (row.id === "presence" ? { ...row, diagnostics } : row)),
       },
@@ -323,8 +334,9 @@ test("a forecast with no active provider or benchmark still shows its settings",
   await page.route(base + "v1/models", (route) =>
     route.fulfill({
       json: {
+        ...models,
         models: [],
-        price_forecast: { provider: null, lookback_days: 1, keep_history: false, benchmark: [] },
+        price_forecast: { ...models.price_forecast, lookback_days: 1 },
       },
     }),
   );
@@ -336,12 +348,14 @@ test("a forecast with no active provider or benchmark still shows its settings",
     "Standard cleanup",
   ]);
   await expect(price.getByRole("table")).toHaveCount(0);
-  await expect(page.getByText("The server reported no models.")).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /loading/i })).toHaveCount(0);
   await page.route(base + "v1/models", (route) =>
     route.fulfill({
       json: {
+        ...models,
         models: [],
         price_forecast: {
+          ...models.price_forecast,
           provider: "ElecPriceFixed",
           lookback_days: 35,
           keep_history: false,
@@ -369,10 +383,12 @@ test("weather reports the active fallback, local coverage and failure reason eve
     remaining_hours: 9.5,
     reason: "OpenMeteo returned incomplete data.",
   };
-  await page.route(base + "v1/models", (route) => route.fulfill({ json: { models: [], weather } }));
+  await page.route(base + "v1/models", (route) =>
+    route.fulfill({ json: { ...models, models: [], weather } }),
+  );
   await page.goto(base + "#/models");
   const panel = page.getByRole("region", { name: "Weather forecast" });
-  await expect(page.getByText("The server reported no models.")).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /loading/i })).toHaveCount(0);
   await expect(panel).toContainText("Fallback active");
   await expect(panel).toContainText(weather.reason);
   await expect(panel.locator("dd")).toHaveText([

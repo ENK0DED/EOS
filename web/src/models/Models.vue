@@ -90,20 +90,12 @@ async function confirm(id: Model["id"], action: ModelAction) {
   <div v-if="failure" class="notice warning" role="alert">
     {{ t(failure) }} <b v-if="snapshot">{{ t("ui.cached") }}</b>
   </div>
-  <div
-    v-else-if="
-      !snapshot || (!snapshot.models.length && !snapshot.price_forecast && !snapshot.weather)
-    "
-    class="notice"
-    role="status"
-  >
-    {{ t(snapshot ? "models.empty" : "models.loading") }}
-  </div>
-  <div class="grid gap-4">
-    <PriceForecast v-if="snapshot?.price_forecast" :forecast="snapshot.price_forecast" />
-    <WeatherForecast v-if="snapshot?.weather" :weather="snapshot.weather" />
+  <div v-else-if="!snapshot" class="notice" role="status">{{ t("models.loading") }}</div>
+  <div v-if="snapshot" class="grid gap-4">
+    <PriceForecast :forecast="snapshot.price_forecast" />
+    <WeatherForecast :weather="snapshot.weather" />
     <ModelPanel
-      v-for="model in snapshot?.models"
+      v-for="model in snapshot.models"
       :key="model.id"
       :model="model"
       :disabled="disabled"

@@ -18,7 +18,8 @@ baseline. Each settings link opens the relevant provider or heating section. The
 server decides which models can be retrained or reset. Both actions require confirmation.
 Reset discards learned parameters and keeps observations. Training may continue in the
 background. The page refreshes every 30 seconds while visible, or every five seconds
-during training. Older servers without `/v1/models` can still serve the other pages.
+during training. Use the dashboard and Wattwerk server from the same build.
+Python EOS does not expose `/v1/models`.
 
 For **Adaptive PV**, eligible training days can differ from the days used to measure
 accuracy. The archive counts retained records. Its allocation covers the full PV database,

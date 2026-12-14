@@ -241,7 +241,7 @@ for (const [width, language] of [
       await page.goto(base + "#/" + path);
       await expect(page.locator("main")).toHaveAttribute("data-page", "/" + path);
       await expect(page.locator("main h1").first()).toBeAttached();
-      if (path === "models") await expect(page.locator("main h2")).toHaveCount(4);
+      if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
         useInnerText: true,
       });
