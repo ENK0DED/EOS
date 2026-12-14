@@ -20,7 +20,7 @@ import {
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
-import { createReadingFreshness, loadSnapshot } from "./snapshot";
+import { createReadingFreshness, loadSnapshot, type Snapshot } from "./snapshot";
 
 const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
 
@@ -187,6 +187,34 @@ export function createHome(t: (key: string) => string) {
 
   // A refresh publishes one snapshot. A write invalidates any older read in flight.
   let applied: Runtime | null = null;
+  function publish(snapshot: Snapshot, force: boolean) {
+    const { health: nextHealth, plan: nextPlan, details, after } = snapshot;
+    operations.runtime.value = after;
+    applied = after;
+    if (details) {
+      const partial = details.freshness.failures.length > 0;
+      const { sameConfig, consistent, cfg, sol, heat, detail, status, meters, forecasts, actions } =
+        details;
+      if (force || !sameConfig) config.value = cfg;
+      solution.value = sol;
+      thermal.value = heat;
+      report.value = detail;
+      capabilities.value = actions;
+      statuses.value = status;
+      freshness.value = details.freshness;
+      measurements.value = meters;
+      predictions.value = forecasts;
+      if (!partial) lastCharts.value = now.value;
+      else if (!sameConfig) lastCharts.value = null;
+      incomplete.value = partial || !consistent;
+      lastFull = consistent && !partial ? now.value : 0;
+    }
+    health.value = nextHealth;
+    plan.value = nextPlan;
+    offline.value = false;
+    loadError.value = null;
+  }
+
   async function refresh(force = true): Promise<void> {
     if (lifetime.signal.aborted || busy.value || (!force && request)) return;
     request?.abort();
@@ -222,29 +250,7 @@ export function createHome(t: (key: string) => string) {
         loadError.value = describe(result.failure);
         return;
       }
-      const { h, p, details, after, sameConfig, partial, consistent } = result.success;
-      operations.runtime.value = after;
-      applied = after;
-      if (details) {
-        const { cfg, sol, heat, detail, status, meters, forecasts, actions } = details;
-        if (force || !sameConfig) config.value = cfg;
-        solution.value = sol;
-        thermal.value = heat;
-        report.value = detail;
-        capabilities.value = actions;
-        statuses.value = status;
-        freshness.value = details.freshness;
-        measurements.value = meters;
-        predictions.value = forecasts;
-        if (!partial) lastCharts.value = now.value;
-        else if (!sameConfig) lastCharts.value = null;
-        incomplete.value = partial || !consistent;
-        lastFull = consistent && !partial ? now.value : 0;
-      }
-      health.value = h;
-      plan.value = p;
-      offline.value = false;
-      loadError.value = null;
+      publish(result.success, force);
     } catch {
       if (!active.signal.aborted) loadError.value = t("ui.failed");
     } finally {
