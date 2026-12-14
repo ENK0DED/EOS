@@ -352,6 +352,13 @@ async fn planning_workload_counts_elapsed_slots_and_leaves_the_plan_untouched() 
     assert_eq!(body["tail_slots"], 48);
     assert_eq!(body["cycle_slots"], 0);
     assert_eq!(body["errors"], serde_json::json!([]));
+    // Deriving the site zone from coordinates must use the same local midnight.
+    let site = serde_json::json!({"general":{
+        "timezone_override":null, "latitude":52.52, "longitude":13.405
+    }});
+    let put = app.handle(request("PUT", CONFIG, &site.to_string())).await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    assert_eq!(json(&read(&app, path).await), body);
     for (hours, key) in [(300, "warnings"), (9600, "errors")] {
         let patch = serde_json::json!({"prediction":{"hours":hours}});
         let put = app.handle(request("PUT", CONFIG, &patch.to_string())).await;
