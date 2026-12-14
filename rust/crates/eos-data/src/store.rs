@@ -111,6 +111,30 @@ pub trait RecordStore {
             .collect())
     }
 
+    /// A page of keys in the requested direction, for skipping pending deletions.
+    ///
+    /// # Errors
+    /// An error of the backend.
+    fn timestamp_page(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+        limit: usize,
+    ) -> Result<Vec<DbTimestamp>> {
+        if !reverse {
+            return self.timestamps(namespace, start, end, limit);
+        }
+        Ok(self
+            .load_range(namespace, start, end)?
+            .into_iter()
+            .rev()
+            .take(limit)
+            .map(|(ts, _)| ts)
+            .collect())
+    }
+
     /// First (or last in reverse) timestamp in a half-open range.
     ///
     /// # Errors

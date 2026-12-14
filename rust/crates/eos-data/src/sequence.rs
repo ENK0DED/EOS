@@ -791,17 +791,19 @@ impl DataSequence {
         let Some(store) = self.store.as_mut() else {
             return Ok(None);
         };
+        if self.deleted.is_empty() {
+            return store.edge(&self.namespace, start, end, reverse);
+        }
         while start < end {
-            let Some(ts) = store.edge(&self.namespace, start, end, reverse)? else {
-                break;
-            };
-            if !self.deleted.contains(&ts) {
+            let keys = store.timestamp_page(&self.namespace, start, end, reverse, 128)?;
+            let Some(&last) = keys.last() else { break };
+            if let Some(ts) = keys.into_iter().find(|ts| !self.deleted.contains(ts)) {
                 return Ok(Some(ts));
             }
             if reverse {
-                end = Bound::At(ts);
+                end = Bound::At(last);
             } else {
-                start = Bound::At(ts.after());
+                start = Bound::At(last.after());
             }
         }
         Ok(None)
@@ -1343,17 +1345,28 @@ impl DataSequence {
     // ---------------------------------------------------------------- deletion
 
     fn delete_range(&mut self, start: Bound, end: Bound) -> Result<usize> {
+        if start >= end {
+            return Ok(0);
+        }
+        // Keep the edit atomic until all pages have been checked. The store
+        // does not change until save, so only keys have to stay resident.
         let mut removed = BTreeSet::new();
-        self.scan(start, end, false, |ts, _, _| {
-            removed.insert(ts);
-            Ok(true)
-        })?;
+        if let Some(store) = self.store.as_mut() {
+            let mut cursor = start;
+            while cursor < end {
+                let keys = store.timestamps(&self.namespace, cursor, end, 128)?;
+                let Some(&last) = keys.last() else { break };
+                cursor = Bound::At(last.after());
+                removed.extend(keys.into_iter().filter(|ts| !self.deleted.contains(ts)));
+            }
+        }
         self.order_records();
         let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
         let hi = self
             .timestamps
             .partition_point(|ts| Bound::At(*ts) < end)
             .max(lo);
+        removed.extend(self.timestamps[lo..hi].iter().copied());
         self.records.drain(lo..hi);
         for ts in self.timestamps.drain(lo..hi) {
             self.dirty.remove(&ts);
@@ -1406,13 +1419,22 @@ impl DataSequence {
         let is_field = self.class.model.fields.iter().any(|f| f.name == key);
         let class = self.class.clone();
         let mut changed = Vec::new();
-        self.scan(start, end, false, |ts, record, _| {
+        let mut remaining = MAX_RANGE_BYTES;
+        self.scan(start, end, false, |ts, record, cost| {
             let present = if is_field {
                 !matches!(class.get_or_none(record, key), Value::None)
             } else {
                 record.configured_value(key).is_some()
             };
             if present {
+                charge(
+                    &mut remaining,
+                    if cost == 0 {
+                        value_bytes(&class.dump(record)?)
+                    } else {
+                        cost
+                    },
+                )?;
                 let mut row = record.clone();
                 class.delete(&mut row, key)?;
                 changed.push((ts, row));

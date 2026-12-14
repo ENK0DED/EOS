@@ -1144,3 +1144,35 @@ fn large_values_limit_clean_bytes_even_for_few_rows() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn pending_range_deletions_skip_pages_at_both_ends() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.batch_size = 100;
+    let db = DatabaseStore::new(env)?;
+    let mut writer = provider(&db)?;
+    let time = |i| DbTimestamp(1_750_000_000_i64 + i);
+    for i in 0_i64..600 {
+        writer.update_value(
+            &time(i).to_datetime()?,
+            vec![("power_w".into(), 1.0.into())],
+        )?;
+    }
+    writer.db_save_records()?;
+    let mut seq = provider(&db)?;
+    let (a, b) = (time(256_i64).to_datetime()?, time(300_i64).to_datetime()?);
+    assert_eq!(seq.delete_by_datetime(None, Some(&a))?, 256);
+    assert_eq!(seq.delete_by_datetime(None, Some(&a))?, 0);
+    assert_eq!(seq.delete_by_datetime(Some(&b), None)?, 300);
+    assert_eq!(seq.len(), 0);
+    assert_eq!(
+        seq.db_timestamp_range()?,
+        (Some(time(256_i64)), Some(time(299_i64)))
+    );
+    assert_eq!(seq.db_count_records()?, 44);
+    assert_eq!(provider(&db)?.db_count_records()?, 600);
+    seq.db_save_records()?;
+    assert_eq!(provider(&db)?.db_count_records()?, 44);
+    Ok(())
+}

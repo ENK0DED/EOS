@@ -325,16 +325,28 @@ impl RecordStore for Handle {
         end: Bound,
         limit: usize,
     ) -> Result<Vec<DbTimestamp>> {
+        self.timestamp_page(ns, start, end, false, limit)
+    }
+
+    fn timestamp_page(
+        &mut self,
+        ns: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+        limit: usize,
+    ) -> Result<Vec<DbTimestamp>> {
         if start >= end {
             return Ok(Vec::new());
         }
-        self.0
-            .borrow_mut()
-            .ensure_open(Some(ns))?
-            .get_mut()
-            .record_page(key(start).as_ref(), key(end).as_ref(), ns, false, limit)?
+        let mut db = self.0.borrow_mut();
+        let Backend::Sqlite(sqlite) = db.ensure_open(Some(ns))? else {
+            return Ok(Vec::new());
+        };
+        sqlite
+            .timestamp_page(key(start).as_ref(), key(end).as_ref(), ns, reverse, limit)?
             .into_iter()
-            .map(|(k, _)| timestamp(&k))
+            .map(|k| timestamp(&k))
             .collect()
     }
 
@@ -396,18 +408,10 @@ impl RecordStore for Handle {
         end: Bound,
         reverse: bool,
     ) -> Result<Option<DbTimestamp>> {
-        if start >= end {
-            return Ok(None);
-        }
-        let mut db = self.0.borrow_mut();
-        let rows = db.ensure_open(Some(ns))?.get_mut().record_page(
-            key(start).as_ref(),
-            key(end).as_ref(),
-            ns,
-            reverse,
-            1,
-        )?;
-        rows.first().map(|(k, _)| timestamp(k)).transpose()
+        Ok(self
+            .timestamp_page(ns, start, end, reverse, 1)?
+            .first()
+            .copied())
     }
 
     fn save_records(&mut self, ns: &str, records: Vec<(DbTimestamp, Value)>) -> Result<usize> {

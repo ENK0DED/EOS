@@ -397,6 +397,28 @@ impl DatabaseBackend for SqliteDatabase {
 }
 
 impl SqliteDatabase {
+    /// Return time-series keys in either direction without reading their values.
+    ///
+    /// # Errors
+    /// The backend is closed, SQLite fails, or a key is malformed.
+    pub fn timestamp_page(
+        &mut self,
+        start: Option<&KeyBound>,
+        end: Option<&KeyBound>,
+        namespace: &str,
+        reverse: bool,
+        limit: usize,
+    ) -> DbResult<Vec<Vec<u8>>> {
+        let conn = self.connection(|| DbError::runtime(NO_CONNECTION))?;
+        let (where_sql, params) = Self::bounds(namespace, start, end);
+        let order = if reverse { "DESC" } else { "ASC" };
+        let sql = format!(
+            "SELECT CASE WHEN typeof(key) = 'blob' AND length(key) = 16 THEN key END
+             FROM records WHERE {where_sql} ORDER BY key {order} LIMIT {limit}"
+        );
+        conn.query(&sql, &params, |row| blob(SqlValue::read(row, 0)?))
+    }
+
     /// Use durable WAL commits for the installation's local record store.
     ///
     /// # Errors
