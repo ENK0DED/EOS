@@ -1,3 +1,5 @@
+import { catalog, storageKeys } from "@/domain/devices";
+import { modeLabel } from "./modes";
 import { describe, expect, it } from "vitest";
 import {
   absencesOf,
@@ -438,4 +440,22 @@ describe("schedule", () => {
       [20.5, false, 3600000],
     ]);
   });
+});
+
+it("shares identity without allowing inferred measurements to be written", () => {
+  const input = {
+    devices: {
+      batteries: { alias: { device_id: "b" } },
+      electric_vehicles: [{ device_id: "car" }],
+    },
+  };
+  const b = catalog(input).find("battery", "b")!;
+  expect(storageKeys(b).soc).toBe("b-soc-factor");
+  expect(deviceKey(input, "battery", "b")).toBe("alias");
+  expect(deviceKey(input, "vehicle", "car")).toBe("0");
+  expect(readingKeys(input, "battery", "b")).toEqual([]);
+  const label = (key: string) => key;
+  expect(modeLabel("battery", "GRID_SUPPORT_IMPORT", label, () => true)).not.toBe(
+    modeLabel("vehicle", "GRID_SUPPORT_IMPORT", label, () => true),
+  );
 });

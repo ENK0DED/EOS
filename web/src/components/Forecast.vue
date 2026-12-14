@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modeLabel } from "@/devices/modes";
 import { computed, shallowRef, watch, useId, useTemplateRef } from "vue";
 import { useElementSize } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
@@ -197,7 +198,7 @@ function inspect(e: PointerEvent) {
             <span>{{ device.name || device.id }}</span>
             <template v-for="entry in device.entries" :key="entry.start">
               <small v-if="entry.start <= selected.start && entry.end > selected.start">{{
-                te("ui." + entry.mode) ? t("ui." + entry.mode) : entry.mode
+                modeLabel(device.kind, entry.mode, t, te)
               }}</small>
             </template>
             <div class="track">
@@ -212,7 +213,7 @@ function inspect(e: PointerEvent) {
                   idle: ['OFF', 'IDLE', 'DEFER', 'PAUSE'].includes(e.mode),
                   discharge: (e.peak ?? 0) < 0,
                 }"
-                :title="stamp(e.start) + ' · ' + (te('ui.' + e.mode) ? t('ui.' + e.mode) : e.mode)"
+                :title="stamp(e.start) + ' · ' + modeLabel(device.kind, e.mode, t, te)"
               />
               <i class="cursor" :style="{ left: cursor + '%' }" />
             </div>

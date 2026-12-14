@@ -8,16 +8,10 @@
 
 import { fromLocalInput, slotStart, toIso } from "./zoned";
 
-export type DeviceKind = "battery" | "vehicle" | "appliance" | "heat" | "inverter";
-
-/** Lists of `devices` in the configuration, per kind. */
-export const deviceSections = {
-  battery: "batteries",
-  vehicle: "electric_vehicles",
-  appliance: "home_appliances",
-  heat: "heat_sources",
-  inverter: "inverters",
-} as const satisfies Record<DeviceKind, string>;
+import { catalog, deviceSections, explicitStorageKeys } from "@/domain/devices";
+import type { DeviceKind } from "@/domain/types";
+export type { DeviceKind };
+export { deviceSections };
 
 export const kindOrder: readonly DeviceKind[] = [
   "battery",
@@ -50,40 +44,14 @@ function strings(value: unknown): string[] {
     : [];
 }
 
-interface SectionEntry {
-  id: string;
-  /** Key of the entry in the config: the object key, or the list index. */
-  key: string;
-  settings: Json;
-}
-
-/**
- * The devices of one kind. A section is an object keyed by device id or a list of settings
- * with a `device_id`; for an object, a `device_id` in the settings wins over the key.
- */
-function section(config: unknown, kind: DeviceKind): SectionEntry[] {
-  const value = asRecord(asRecord(config)?.devices)?.[deviceSections[kind]];
-  if (Array.isArray(value)) {
-    return value.flatMap((item, index) => {
-      const settings = asRecord(item);
-      const id = stringOf(settings?.device_id);
-      return settings && id ? [{ id, key: String(index), settings }] : [];
-    });
-  }
-  return Object.entries(asRecord(value) ?? {}).flatMap(([key, item]) => {
-    const settings = asRecord(item);
-    return settings ? [{ id: stringOf(settings.device_id) ?? key, key, settings }] : [];
-  });
-}
-
 /** The settings of one device, or null when it is not configured. */
 export function deviceSettings(config: unknown, kind: DeviceKind, id: string): Json | null {
-  return section(config, kind).find((entry) => entry.id === id)?.settings ?? null;
+  return catalog(config).find(kind, id)?.settings ?? null;
 }
 
 /** Key of a device in its config section (list index or object key), for config paths. */
 export function deviceKey(config: unknown, kind: DeviceKind, id: string): string {
-  return section(config, kind).find((entry) => entry.id === id)?.key ?? id;
+  return catalog(config).find(kind, id)?.key ?? id;
 }
 
 export interface ConfiguredDevice {
@@ -93,7 +61,10 @@ export interface ConfiguredDevice {
 
 /** Every device of the configuration, in the order of the kinds. */
 export function configuredDevices(config: unknown): ConfiguredDevice[] {
-  return kindOrder.flatMap((kind) => section(config, kind).map(({ id }) => ({ id, kind })));
+  const devices = catalog(config);
+  return kindOrder.flatMap((kind) =>
+    devices.all.filter((d) => d.kind === kind).map(({ id }) => ({ id, kind })),
+  );
 }
 
 /** Config path of a device or one of its settings, as `PUT /v1/config/{path}` takes it. */
@@ -434,9 +405,10 @@ export function readingKeys(config: unknown, kind: DeviceKind, id: string): Read
     });
   };
   if (kind === "battery" || kind === "vehicle") {
-    add(settings.measurement_key_soc_factor, "soc", "percent");
-    add(settings.measurement_key_charge_power_w, "chargePower", "w");
-    add(settings.measurement_key_discharge_power_w, "dischargePower", "w");
+    const keys = explicitStorageKeys(settings);
+    add(keys.soc, "soc", "percent");
+    add(keys.charge, "chargePower", "w");
+    add(keys.discharge, "dischargePower", "w");
     add(settings.measurement_key_temperature_degc, "temperature", "degc");
   } else if (kind === "appliance") {
     const configured = stringOf(settings.cycles_completed_measurement_key);

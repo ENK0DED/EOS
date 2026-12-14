@@ -63,9 +63,9 @@ function summary(item: Item): string {
   const current = parts.find((part) => part.start <= now.value && now.value < part.end);
   if (!current) return t("devices.notPlanned");
   const next = parts.find((part) => part.start >= current.end && part.mode !== current.mode);
-  const label = modeLabel(current.mode, t, te);
+  const label = modeLabel(item.kind, current.mode, t, te);
   return next
-    ? `${label} · ${t("devices.nextChange", { mode: modeLabel(next.mode, t, te), time: stamp(next.start) })}`
+    ? `${label} · ${t("devices.nextChange", { mode: modeLabel(item.kind, next.mode, t, te), time: stamp(next.start) })}`
     : label;
 }
 

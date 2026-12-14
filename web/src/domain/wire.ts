@@ -109,17 +109,17 @@ export function seriesPoints(series: unknown): readonly Point[] {
 }
 
 /** The entries of a configured device collection: a map by id or a list with `device_id`. */
-export function deviceEntries(value: unknown): ReadonlyArray<readonly [string, Wire]> {
+export function deviceEntries(value: unknown): ReadonlyArray<readonly [string, Wire, string]> {
   const object = record(value);
   if (object) {
     return Object.entries(object).flatMap(([key, item]) => {
       const settings = record(item);
-      return settings ? [[text(settings["device_id"]) ?? key, settings] as const] : [];
+      return settings ? [[text(settings["device_id"]) ?? key, settings, key] as const] : [];
     });
   }
-  return list(value).flatMap((item) => {
+  return list(value).flatMap((item, index) => {
     const settings = record(item);
     const id = text(settings?.["device_id"]);
-    return settings && id ? [[id, settings] as const] : [];
+    return settings && id ? [[id, settings, String(index)] as const] : [];
   });
 }

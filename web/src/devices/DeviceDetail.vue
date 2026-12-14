@@ -45,7 +45,7 @@ const { t, te, locale } = useI18n();
 const { num, money, stamp, time } = useFormat();
 const { config, thermal, plan, now, expired } = useHome();
 
-const label = (mode: string) => modeLabel(mode, t, te);
+const label = (mode: string) => modeLabel(props.kind, mode, t, te);
 const parts = computed(() => segments(props.device?.entries ?? []));
 const current = computed(() => {
   const entries = props.device?.entries ?? [];

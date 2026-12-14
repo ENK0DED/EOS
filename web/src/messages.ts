@@ -165,6 +165,7 @@ const copy: Record<string, [string, string]> = {
   IDLE: ["Hold", "Halten"],
   SELF_CONSUMPTION: ["Self-consumption", "Eigenverbrauch"],
   NON_EXPORT: ["Solar charging", "Solarladen"],
+  gridSupportImport: ["Grid support import", "Netzstützung durch Bezug"],
   GRID_SUPPORT_IMPORT: ["Charge from grid", "Netzladen"],
   GRID_SUPPORT_EXPORT: ["Discharge to grid", "Ins Netz entladen"],
   FORCED_CHARGE: ["Charge from grid", "Netzladen"],

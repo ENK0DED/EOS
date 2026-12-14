@@ -1,5 +1,8 @@
 /** Labels and colour classes of the operation modes of the plan. */
 
+import { modeCode } from "@/domain/modes";
+import type { DeviceKind } from "@/domain/types";
+
 const charge = new Set(["FORCED_CHARGE", "GRID_SUPPORT_IMPORT"]);
 const discharge = new Set([
   "FORCED_DISCHARGE",
@@ -29,10 +32,14 @@ export function bandClass(mode: string): Band {
 
 /** The translated name of a wire mode, or the mode itself when no translation exists. */
 export function modeLabel(
+  kind: DeviceKind,
   mode: string,
   t: (key: string) => string,
   te: (key: string) => boolean,
 ): string {
+  const code = modeCode(kind, mode);
+  if (code === "battery.grid_support_import") return t("ui.gridSupportImport");
+  if (code === "vehicle.charge") return t("ui.FORCED_CHARGE");
   return te(`ui.${mode}`) ? t(`ui.${mode}`) : mode;
 }
 

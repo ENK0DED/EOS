@@ -16,20 +16,45 @@ export interface Configured {
   readonly settings: Wire;
 }
 
-const sections: ReadonlyArray<readonly [string, DeviceKind]> = [
-  ["batteries", "battery"],
-  ["electric_vehicles", "vehicle"],
-  ["inverters", "inverter"],
-  ["home_appliances", "appliance"],
-  ["heat_sources", "heat"],
-];
+/** Lists of `devices` in the configuration, per kind. */
+export const deviceSections = {
+  battery: "batteries",
+  vehicle: "electric_vehicles",
+  appliance: "home_appliances",
+  heat: "heat_sources",
+  inverter: "inverters",
+} as const satisfies Record<DeviceKind, string>;
 
-/** All configured devices, in the order batteries, vehicles, inverters, appliances, heat. */
-export function configuredDevices(config: Wire | null): readonly Configured[] {
+/** Preserve the original config key even when device_id overrides it. */
+export function catalog(config: unknown) {
   const devices = at(config, "devices");
-  return sections.flatMap(([section, kind]) =>
-    deviceEntries(at(devices, section)).map(([id, settings]) => ({ id, kind, settings })),
+  const order: readonly DeviceKind[] = ["battery", "vehicle", "inverter", "appliance", "heat"];
+  const all = order.flatMap((kind) =>
+    deviceEntries(at(devices, deviceSections[kind])).map(([id, settings, key]) => ({
+      id,
+      kind,
+      settings,
+      key,
+    })),
   );
+  return {
+    all,
+    find: (kind: DeviceKind, id: string) => all.find((d) => d.kind === kind && d.id === id),
+  };
+}
+
+/** All configured devices in overview order. */
+export function configuredDevices(config: Wire | null): readonly Configured[] {
+  return catalog(config).all;
+}
+
+/** Only configured names can be used to enter manual readings. */
+export function explicitStorageKeys(settings: Wire) {
+  return {
+    soc: text(settings["measurement_key_soc_factor"]),
+    charge: text(settings["measurement_key_charge_power_w"]),
+    discharge: text(settings["measurement_key_discharge_power_w"]),
+  };
 }
 
 /** Measurement keys of a storage. */
@@ -42,10 +67,11 @@ export interface StorageKeys {
 /** Measurement keys of a battery or vehicle. */
 export function storageKeys(device: Configured): StorageKeys {
   const { id, settings } = device;
+  const keys = explicitStorageKeys(settings);
   return {
-    soc: text(settings["measurement_key_soc_factor"]) ?? `${id}-soc-factor`,
-    charge: text(settings["measurement_key_charge_power_w"]) ?? `${id}-charge-power-w`,
-    discharge: text(settings["measurement_key_discharge_power_w"]) ?? `${id}-discharge-power-w`,
+    soc: keys.soc ?? `${id}-soc-factor`,
+    charge: keys.charge ?? `${id}-charge-power-w`,
+    discharge: keys.discharge ?? `${id}-discharge-power-w`,
   };
 }
 

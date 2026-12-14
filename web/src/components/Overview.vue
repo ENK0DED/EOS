@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modeLabel } from "@/devices/modes";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
@@ -86,8 +87,8 @@ const today = computed(() => {
           <span
             >{{ device.name || device.id }}
             <small v-if="entry"
-              >{{ te("ui." + entry.mode) ? t("ui." + entry.mode) : entry.mode }} ·
-              {{ time(entry.start) }} – {{ time(entry.end) }}
+              >{{ modeLabel(device.kind, entry.mode, t, te) }} · {{ time(entry.start) }} –
+              {{ time(entry.end) }}
               {{ day(entry.start) === day(entry.end) ? "" : shortDate(entry.end) }}</small
             >
             <small v-else>{{ t(plan ? "ui.emptyAgenda" : "ui.noPlan") }}</small>
