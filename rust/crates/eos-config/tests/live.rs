@@ -22,6 +22,36 @@ fn inputs(world: &World) -> Inputs {
 }
 
 #[test]
+fn weather_failover_is_opt_in_ordered_and_bounded() {
+    let world = World::new("weather-fallback");
+    let mut c = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let providers = "prediction/weather_fallback_providers";
+    let age = "prediction/weather_max_age_hours";
+    assert_eq!(c.get_nested_value(providers).unwrap().repr(), "[]");
+    assert_eq!(c.get_nested_value(age).unwrap().repr(), "0");
+    let order = loads(r#"["BrightSky","ClearOutside"]"#).unwrap();
+    c.set_nested_value(providers, &order).unwrap();
+    for bad in [
+        r#"["BrightSky","BrightSky"]"#,
+        r#"["WeatherImport"]"#,
+        r#"["Unknown"]"#,
+    ] {
+        assert!(c.set_nested_value(providers, &loads(bad).unwrap()).is_err());
+    }
+    c.set_nested_value(age, &Value::from(3_i64)).unwrap();
+    for bad in [-1_i64, 25] {
+        assert!(c.set_nested_value(age, &Value::from(bad)).is_err());
+    }
+    c.autosave().unwrap();
+    let reloaded = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    assert_eq!(
+        reloaded.get_nested_value(providers).unwrap().repr(),
+        order.repr()
+    );
+    assert_eq!(reloaded.get_nested_value(age).unwrap().repr(), "3");
+}
+
+#[test]
 fn price_history_options_survive_restart_and_can_be_reset() {
     let world = World::new("price-history");
     let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();

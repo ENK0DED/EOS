@@ -675,6 +675,22 @@
           "title": "Keep Price History",
           "description": "Keep electricity prices and feed-in tariffs indefinitely in SQLite.",
           "default": false
+        },
+        "weather_fallback_providers": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["OpenMeteo", "BrightSky", "ClearOutside"] },
+          "maxItems": 3,
+          "title": "Weather Fallback Providers",
+          "description": "Online weather providers to try in order after the selected service.",
+          "default": []
+        },
+        "weather_max_age_hours": {
+          "type": "integer",
+          "min": 0,
+          "max": 24,
+          "title": "Weather Max Age Hours",
+          "description": "Maximum age of a previous forecast after provider failure, in hours. Zero disables reuse.",
+          "default": 0
         }
       },
       "title": "PredictionCommonSettings",

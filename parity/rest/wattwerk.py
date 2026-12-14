@@ -57,6 +57,26 @@ def _models(document: dict[str, Any]) -> None:
             "application/json": {
                 "schema": _object(
                     models=_array({"$ref": "#/components/schemas/ForecastModel"}),
+                    weather=_object(
+                        state={
+                            "type": "string",
+                            "enum": [
+                                "disabled",
+                                "import",
+                                "waiting",
+                                "ready",
+                                "fallback",
+                                "stale",
+                                "error",
+                            ],
+                        },
+                        provider=optional,
+                        active_provider=optional,
+                        last_success_at={**optional, "format": "date-time"},
+                        coverage_end={**optional, "format": "date-time"},
+                        remaining_hours={"type": ["number", "null"]},
+                        reason=optional,
+                    ),
                     price_forecast=_object(
                         provider=optional,
                         benchmark_source=text,
@@ -157,6 +177,25 @@ def openapi(source: bytes) -> bytes:
         "title": "Keep Price History",
         "default": False,
         "description": "Keep electricity prices and feed-in tariffs indefinitely in SQLite.",
+    }
+    prediction["weather_fallback_providers"] = {
+        "type": "array",
+        "items": {"type": "string", "enum": ["OpenMeteo", "BrightSky", "ClearOutside"]},
+        "uniqueItems": True,
+        "maxItems": 3,
+        "title": "Weather Fallback Providers",
+        "default": [],
+        "description": "Online weather providers to try in order after the selected service.",
+    }
+    prediction["weather_max_age_hours"] = {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 24,
+        "title": "Weather Max Age Hours",
+        "default": 0,
+        "description": (
+            "Maximum age of a previous forecast after provider failure, in hours. Zero disables reuse."
+        ),
     }
     for mode in ("Input", "Output"):
         schema = schemas[f"DatabaseCommonSettings-{mode}"]
