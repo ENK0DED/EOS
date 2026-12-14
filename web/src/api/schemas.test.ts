@@ -46,6 +46,49 @@ function fails(schema: Schema.Codec<unknown, unknown, never, never>, value: unkn
   }
 }
 
+describe("native weather forecasts", () => {
+  it("accepts only ordered, distinct online providers and whole hours from 0 to 24", () => {
+    const providers = ["BrightSky", "OpenMeteo", "ClearOutside"];
+    for (const [order, hours] of [
+      [providers, 24],
+      [[], 0],
+    ]) {
+      const prediction = { weather_fallback_providers: order, weather_max_age_hours: hours };
+      expect(decode(Config, { prediction })).toEqual({ prediction });
+    }
+    for (const order of [
+      ["WeatherImport"],
+      ["Unknown"],
+      ["BrightSky", "BrightSky"],
+      null,
+      "OpenMeteo",
+    ]) {
+      expect(fails(Config, { prediction: { weather_fallback_providers: order } })).toBe(true);
+    }
+    for (const hours of [-1, 25, 1.5, "1", null]) {
+      expect(fails(Config, { prediction: { weather_max_age_hours: hours } })).toBe(true);
+    }
+  });
+
+  it("preserves nullable weather details and checks timestamps and states", () => {
+    const weather = {
+      state: "disabled",
+      provider: null,
+      active_provider: null,
+      last_success_at: null,
+      coverage_end: null,
+      remaining_hours: null,
+      reason: null,
+    };
+    const snapshot = { models: [], weather };
+    expect(decode(Models, snapshot)).toEqual(snapshot);
+    expect(fails(Models, { models: [], weather: { ...weather, state: "other" } })).toBe(true);
+    expect(fails(Models, { models: [], weather: { ...weather, last_success_at: "invalid" } })).toBe(
+      true,
+    );
+  });
+});
+
 describe("native price forecasts", () => {
   it("validates optional price settings without inserting missing keys", () => {
     expect(decode(Config, { prediction: {} })).toEqual({ prediction: {} });

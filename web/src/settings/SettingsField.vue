@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { deepEqual, getAt, pathText } from "./draft";
 import { fieldLabelsDe } from "./fieldlabels";
+import WeatherFallbacks from "./WeatherFallbacks.vue";
 import {
   check,
   entryFor,
@@ -626,49 +627,58 @@ const shown = (value: unknown) =>
         {{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')" />
       </legend>
       <p v-if="hint" class="hint">{{ hint }}</p>
-      <p v-if="items.length === 0" class="empty">{{ t("settings.entry.empty") }}</p>
-      <div
-        v-for="(item, index) in items"
-        :key="index"
-        :class="resolved.items && kindOf(resolved.items) === 'object' ? 'entry' : 'item'"
-      >
-        <div v-if="resolved.items && kindOf(resolved.items) === 'object'" class="entry-head">
-          <h4>{{ itemLabel(index) }}</h4>
-          <Button variant="ghost" size="sm" :disabled="disabled" @click="removeItem(index)"
-            ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
-              t("settings.entry.removeShort")
-            }}</Button
-          >
+      <WeatherFallbacks
+        v-if="id === 'prediction/weather_fallback_providers'"
+        :providers="items.map(String)"
+        :options="resolved.items?.enum?.map(String) ?? []"
+        :disabled="disabled"
+        @update="update"
+      />
+      <template v-else>
+        <p v-if="items.length === 0" class="empty">{{ t("settings.entry.empty") }}</p>
+        <div
+          v-for="(item, index) in items"
+          :key="index"
+          :class="resolved.items && kindOf(resolved.items) === 'object' ? 'entry' : 'item'"
+        >
+          <div v-if="resolved.items && kindOf(resolved.items) === 'object'" class="entry-head">
+            <h4>{{ itemLabel(index) }}</h4>
+            <Button variant="ghost" size="sm" :disabled="disabled" @click="removeItem(index)"
+              ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+                t("settings.entry.removeShort")
+              }}</Button
+            >
+          </div>
+          <SettingsField
+            v-if="resolved.items"
+            :node="resolved.items"
+            :path="[...path, String(index)]"
+            :value="item"
+            :base="getAt(base, [String(index)])"
+            :errors="errors"
+            :only="only"
+            :label="itemLabel(index)"
+            :depth="depth + 1"
+            :disabled="disabled"
+            flat
+            @update="(at, next) => emit('update', at, next)"
+          />
+          <Button
+            v-if="!resolved.items || kindOf(resolved.items) !== 'object'"
+            variant="ghost"
+            size="icon"
+            :disabled="disabled"
+            :aria-label="t('settings.entry.removeItem', { n: index + 1 })"
+            @click="removeItem(index)"
+            ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
+          /></Button>
         </div>
-        <SettingsField
-          v-if="resolved.items"
-          :node="resolved.items"
-          :path="[...path, String(index)]"
-          :value="item"
-          :base="getAt(base, [String(index)])"
-          :errors="errors"
-          :only="only"
-          :label="itemLabel(index)"
-          :depth="depth + 1"
-          :disabled="disabled"
-          flat
-          @update="(at, next) => emit('update', at, next)"
-        />
-        <Button
-          v-if="!resolved.items || kindOf(resolved.items) !== 'object'"
-          variant="ghost"
-          size="icon"
-          :disabled="disabled"
-          :aria-label="t('settings.entry.removeItem', { n: index + 1 })"
-          @click="removeItem(index)"
-          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
-      </div>
-      <Button v-if="canAdd" variant="outline" size="sm" :disabled="disabled" @click="addItem"
-        ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.entry.addItem")
-        }}</Button
-      >
+        <Button v-if="canAdd" variant="outline" size="sm" :disabled="disabled" @click="addItem"
+          ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.entry.addItem")
+          }}</Button
+        >
+      </template>
       <p v-if="errors[pathText(path)]" class="error" role="alert">{{ errors[pathText(path)] }}</p>
     </fieldset>
 

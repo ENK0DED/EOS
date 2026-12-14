@@ -168,6 +168,8 @@ const field: Record<string, Pair> = {
   historic_hours: ["History kept (h)", "Aufbewahrte Historie (h)"],
   price_lookback_days: ["Price forecast lookback (days)", "Zeitraum für die Preisprognose (Tage)"],
   keep_price_history: ["Keep price history indefinitely", "Preisverlauf dauerhaft speichern"],
+  weather_fallback_providers: ["Fallback providers", "Ersatzanbieter"],
+  weather_max_age_hours: ["Maximum forecast age (hours)", "Maximales Prognosealter (Stunden)"],
   host: ["Host", "Host"],
   port: ["Port", "Port"],
   loadakkudoktor_year_energy_kwh: ["Yearly consumption (kWh)", "Jahresverbrauch (kWh)"],
@@ -250,6 +252,14 @@ const settings: Copy = {
   partLabel: ["Part of the configuration", "Teil der Konfiguration"],
   field,
   hint: {
+    weather_fallback_providers: [
+      "If the primary provider fails, EOS tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
+      "Fällt der Hauptanbieter aus, versucht EOS die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",
+    ],
+    weather_max_age_hours: [
+      "If all online providers fail, EOS can reuse the last valid forecast. Choose how old it may be (1–24 hours). Set 0 to disable reuse.",
+      "Fallen alle Online-Anbieter aus, kann EOS die letzte gültige Prognose weiterverwenden. Lege fest, wie alt sie sein darf (1–24 Stunden). Bei 0 ist die Wiederverwendung deaktiviert.",
+    ],
     price_lookback_days: [
       "Choose 1 to 365 days of past prices for ETS extrapolation of electricity prices and feed-in tariffs. The default is 35 days. Longer windows fill as prices accumulate.",
       "Wähle für die ETS-Extrapolation von Strompreisen und Einspeisetarifen einen Rückblick von 1 bis 365 Tagen. Voreingestellt sind 35 Tage. Längere Zeiträume füllen sich mit den gespeicherten Preisen.",
@@ -258,6 +268,17 @@ const settings: Copy = {
       "Only with SQLite. This overrides automatic cleanup for electricity prices and feed-in tariffs without changing the forecast lookback.",
       "Nur mit SQLite. Strompreise und Einspeisetarife bleiben von der automatischen Bereinigung ausgenommen. Der Rückblick für die Prognose bleibt gleich.",
     ],
+  },
+  weather: {
+    inactive: [
+      "With no provider or WeatherImport selected, EOS skips fallbacks and forecast reuse.",
+      "Ohne Anbieter oder mit WeatherImport nutzt EOS weder Ersatzanbieter noch frühere Prognosen.",
+    ],
+    empty: ["No fallback providers selected.", "Keine Ersatzanbieter ausgewählt."],
+    primary: ["Already selected as primary", "Bereits als Hauptanbieter gewählt"],
+    add: ["Add {name}", "{name} hinzufügen"],
+    up: ["Move {name} up", "{name} nach oben"],
+    down: ["Move {name} down", "{name} nach unten"],
   },
   option,
   group,

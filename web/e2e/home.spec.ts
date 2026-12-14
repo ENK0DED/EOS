@@ -468,3 +468,97 @@ test("the overview names skipped heat sources and preserves the planning reason"
   await expect(notes).toContainText("Veraltete Anwesenheitsdaten für die Heizung");
   app.check();
 });
+
+test("weather fallbacks keep their order and reset without changing the primary provider", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.weather.provider = "OpenMeteo";
+  const writes: string[] = [];
+  await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
+  await page.route(base + "v1/config/prediction/*", (route) => {
+    const request = route.request();
+    const key = request.url().split("/").at(-1)!;
+    const value = request.postDataJSON();
+    writes.push(`${request.method()} ${key} ${request.postData()}`);
+    if (value === 0 || (Array.isArray(value) && !value.length)) delete config.prediction[key];
+    else config.prediction[key] = value;
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/weather");
+  const providers = page.getByRole("group", { name: "Fallback providers" });
+  const button = (name: string) => providers.getByRole("button", { name, exact: true });
+  const age = page.getByLabel("Maximum forecast age (hours)", { exact: true });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await expect(age).toHaveValue("0");
+  await expect(age).toHaveAccessibleDescription(/Set 0 to disable reuse/);
+  await expect(providers).toContainText(
+    "OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside",
+  );
+  await expect(button("Add WeatherImport")).toHaveCount(0);
+  await expect(button("Add OpenMeteo")).toHaveCount(0);
+  await button("Add ClearOutside").press("Enter");
+  await expect(button("Add ClearOutside")).toHaveCount(0);
+  await button("Add BrightSky").click();
+  await expect(button("Move ClearOutside up")).toBeDisabled();
+  await expect(button("Move BrightSky down")).toBeDisabled();
+  await button("Move BrightSky up").click();
+  await expect(providers.getByRole("listitem")).toHaveText([
+    /1\.\s*BrightSky/,
+    /2\.\s*ClearOutside/,
+  ]);
+  await age.fill("");
+  await age.press("Tab");
+  await expect(apply).toBeDisabled();
+  await age.fill("24");
+  await age.press("Tab");
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await expect(age).toHaveValue("24");
+  await page.setViewportSize({ width: 320, height: 760 });
+  await fits(page);
+  await button("Move BrightSky down").click();
+  await expect(providers.getByRole("listitem").first()).toContainText("ClearOutside");
+  await button("Remove ClearOutside").click();
+  await button("Remove BrightSky").click();
+  await age.fill("0");
+  await age.press("Tab");
+  await apply.click();
+  await expect(apply).toHaveCount(0);
+  await expect(age).toHaveValue("0");
+  await expect(providers).toContainText("No fallback providers selected.");
+  expect(writes).toEqual([
+    'PUT weather_fallback_providers ["BrightSky","ClearOutside"]',
+    "PUT weather_max_age_hours 24",
+    "PUT weather_fallback_providers []",
+    "PUT weather_max_age_hours 0",
+  ]);
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(page.getByRole("button", { name: "BrightSky hinzufügen" })).toBeVisible();
+  await fits(page);
+  app.check();
+});
+
+test("disabled and import-only weather keep their primary selection when staging fallbacks", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  await page.goto(base + "#/settings/weather");
+  const primary = page.getByRole("combobox", { name: "Provider" });
+  const inactive = page.getByText(/EOS skips fallbacks and forecast reuse/);
+  await expect(inactive).toBeVisible();
+  await page.getByRole("button", { name: "Add BrightSky" }).click();
+  await expect(primary).toContainText("Not set");
+  await primary.click();
+  await page.getByRole("option", { name: "WeatherImport" }).click();
+  await expect(inactive).toBeVisible();
+  await page.getByRole("button", { name: "Add OpenMeteo" }).click();
+  await expect(primary).toContainText("WeatherImport");
+  await primary.click();
+  await page.getByRole("option", { name: "BrightSky" }).click();
+  await expect(inactive).toHaveCount(0);
+  await expect(page.getByText("Already selected as primary")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add BrightSky" })).toHaveCount(0);
+  app.check();
+});

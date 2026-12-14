@@ -103,7 +103,18 @@ export const sections: readonly Section[] = [
       { kind: "provider", section: "elecfee" },
     ],
   },
-  { id: "weather", icon: SunCloud01Icon, blocks: [{ kind: "provider", section: "weather" }] },
+  {
+    id: "weather",
+    icon: SunCloud01Icon,
+    blocks: [
+      { kind: "provider", section: "weather" },
+      {
+        kind: "fields",
+        path: ["prediction"],
+        fields: ["weather_fallback_providers", "weather_max_age_hours"],
+      },
+    ],
+  },
   {
     id: "devices",
     icon: BatteryCharging01Icon,

@@ -14,6 +14,14 @@ Reset discards learned parameters and keeps observations. Training may continue 
 background. The page refreshes every 30 seconds while visible, or every five seconds
 during training. Older servers without `/v1/models` can still serve the other pages.
 
+The weather panel in **Models** shows the active provider, the last successful update,
+remaining coverage and any reason for switching providers or failing. In **Settings → Weather**,
+we recommend OpenMeteo as the primary provider, BrightSky as the first fallback and
+ClearOutside as an optional last choice. EOS tries the list in order. With no fallbacks,
+only the primary provider runs. To reuse the last valid forecast after all online providers
+fail, set its maximum age to 1–24 hours. The default of 0 disables reuse. With no primary
+provider or with WeatherImport, EOS skips both online failover and reuse.
+
 ## Develop and verify
 
 Run these commands from `web/` with Bun 1.4.5 or compatible.

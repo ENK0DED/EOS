@@ -274,3 +274,51 @@ test("a forecast with no active provider or benchmark still shows its settings",
   await expect(price).toContainText("This provider does not use the ETS lookback.");
   app.check();
 });
+
+test("weather reports the active fallback, local coverage and failure reason even without models", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const weather = {
+    state: "fallback",
+    provider: "OpenMeteo",
+    active_provider: "BrightSky",
+    last_success_at: "2026-09-16T08:12:34Z",
+    coverage_end: "2026-09-16T17:50:30Z",
+    remaining_hours: 9.5,
+    reason: "OpenMeteo returned incomplete data.",
+  };
+  await page.route(base + "v1/models", (route) => route.fulfill({ json: { models: [], weather } }));
+  await page.goto(base + "#/models");
+  const panel = page.getByRole("region", { name: "Weather forecast" });
+  await expect(page.getByText("The server reported no models.")).toHaveCount(0);
+  await expect(panel).toContainText("Fallback active");
+  await expect(panel).toContainText(weather.reason);
+  await expect(panel.locator("dd")).toHaveText([
+    "BrightSky",
+    "OpenMeteo",
+    /10:12/,
+    "9.5 hours",
+    /19:50/,
+  ]);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  const german = page.getByRole("region", { name: "Wetterprognose" });
+  await expect(german).toContainText("Ersatzanbieter aktiv");
+  await expect(german).toContainText("9,5 Stunden");
+  await fits(page);
+  Object.assign(weather, {
+    state: "error",
+    active_provider: null,
+    remaining_hours: 0,
+    reason: "No usable forecasts.",
+  });
+  await page.clock.fastForward(30_000);
+  await expect(german).toContainText("Fehler");
+  await expect(german).toContainText(weather.reason);
+  await expect(german).toContainText("0 Stunden");
+  await expect(german).not.toContainText("BrightSky");
+  await german.getByRole("link", { name: "Einstellungen für Wetter öffnen" }).click();
+  await expect(page).toHaveURL(/#\/settings\/weather/);
+  app.check();
+});

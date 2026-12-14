@@ -102,6 +102,25 @@ export type Model = typeof Model.Type;
 /** GET /v1/models and the refreshed snapshot after a model action. */
 export const Models = Schema.Struct({
   models: Schema.Array(Model),
+  weather: Schema.optionalKey(
+    Schema.Struct({
+      state: Schema.Literals([
+        "disabled",
+        "import",
+        "waiting",
+        "ready",
+        "fallback",
+        "stale",
+        "error",
+      ]),
+      provider: Schema.NullOr(Schema.String),
+      active_provider: Schema.NullOr(Schema.String),
+      last_success_at: Schema.NullOr(DateTimeString),
+      coverage_end: Schema.NullOr(DateTimeString),
+      remaining_hours: Schema.NullOr(Schema.Finite),
+      reason: Schema.NullOr(Schema.String),
+    }),
+  ),
   price_forecast: Schema.optionalKey(
     Schema.Struct({
       provider: Schema.NullOr(Schema.String),
@@ -291,6 +310,14 @@ export const Config = open({
       historic_hours: maybe(Schema.Number),
       price_lookback_days: Schema.optionalKey(lookbackDays),
       keep_price_history: Schema.optionalKey(Schema.Boolean),
+      weather_fallback_providers: Schema.optionalKey(
+        Schema.Array(Schema.Literals(["OpenMeteo", "BrightSky", "ClearOutside"])).check(
+          Schema.isUnique(),
+        ),
+      ),
+      weather_max_age_hours: Schema.optionalKey(
+        Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 24 })),
+      ),
     }),
   ),
   elecprice: Schema.optionalKey(open(ProviderSection)),

@@ -51,6 +51,10 @@ const { config, busy, unsaved, loading, loadError, execute, applyConfig, refresh
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
+provide(
+  "weatherProvider",
+  computed(() => draft.value?.weather?.provider),
+);
 const errors = shallowRef<Record<string, string>>({});
 const root = rootNode();
 const open = computed<Change[]>(() =>
@@ -58,11 +62,17 @@ const open = computed<Change[]>(() =>
 );
 
 function loadDraft(next: Config, pending: readonly Change[]) {
-  // The server omits default price settings, including after a reset. Compare
+  // The server omits default prediction settings, including after a reset. Compare
   // edits with their effective values while keeping the wire response intact.
   base.value = {
     ...next,
-    prediction: { price_lookback_days: 35, keep_price_history: false, ...next.prediction },
+    prediction: {
+      price_lookback_days: 35,
+      keep_price_history: false,
+      weather_fallback_providers: [],
+      weather_max_age_hours: 0,
+      ...next.prediction,
+    },
   };
   draft.value = rebase(base.value, pending) as Config;
 }

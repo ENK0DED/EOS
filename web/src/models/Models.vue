@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useHome } from "@/state";
 import ModelPanel from "./ModelPanel.vue";
 import PriceForecast from "./PriceForecast.vue";
+import WeatherForecast from "./WeatherForecast.vue";
 
 type Operation = { id: Model["id"]; action: ModelAction };
 const { t } = useI18n();
@@ -90,7 +91,9 @@ async function confirm(id: Model["id"], action: ModelAction) {
     {{ t(failure) }} <b v-if="snapshot">{{ t("ui.cached") }}</b>
   </div>
   <div
-    v-else-if="!snapshot || (!snapshot.models.length && !snapshot.price_forecast)"
+    v-else-if="
+      !snapshot || (!snapshot.models.length && !snapshot.price_forecast && !snapshot.weather)
+    "
     class="notice"
     role="status"
   >
@@ -98,6 +101,7 @@ async function confirm(id: Model["id"], action: ModelAction) {
   </div>
   <div class="grid gap-4">
     <PriceForecast v-if="snapshot?.price_forecast" :forecast="snapshot.price_forecast" />
+    <WeatherForecast v-if="snapshot?.weather" :weather="snapshot.weather" />
     <ModelPanel
       v-for="model in snapshot?.models"
       :key="model.id"
