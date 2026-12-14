@@ -100,6 +100,19 @@ impl Application {
     // Out-of-sample hourly DE-LU benchmark. These are comparison values,
     // never estimates of the user's own tariff or residual-load accuracy.
     fn price_forecast(&self) -> Json {
+        let provider = text(&self.config, "elecprice/provider");
+        let lookback = integer(&self.config, "prediction/price_lookback_days").unwrap_or(35);
+        let last_fit = provider
+            .as_deref()
+            .and_then(|id| self.price_models.training(id))
+            .filter(|window| window.lookback_days == lookback)
+            .map(|w| {
+                json!({
+                    "samples":w.samples,
+                    "interval_seconds":w.interval_seconds,
+                    "forecast_slots":w.forecast_slots
+                })
+            });
         let benchmark = [
             (35, 25.357),
             (56, 26.603),
@@ -108,9 +121,10 @@ impl Application {
             (365, 30.131),
         ];
         json!({
-            "provider": text(&self.config, "elecprice/provider"),
+            "provider": provider,
+            "last_fit": last_fit,
             "benchmark_source": "DE-LU hourly wholesale prices, 2024, 48-hour extrapolation (SMARD / Energy-Charts)",
-            "lookback_days": integer(&self.config, "prediction/price_lookback_days").unwrap_or(35),
+            "lookback_days": lookback,
             "keep_history": matches!(self.config.get_nested_value("prediction/keep_price_history"), Ok(Value::Bool(true))),
             "benchmark": benchmark.map(|(days, mae)| json!({"days":days, "mae_eur_mwh":mae}))
         })
@@ -264,16 +278,27 @@ impl Application {
             .and_then(|s| attr(s, "zones"))
         {
             Some(Value::Dict(zones)) => {
-                if zones.iter().any(|(_, binding)| {
-                    attr(binding, "measurement_key")
-                        .and_then(Value::as_str_like)
-                        .is_none_or(|key| self.data.measurement.measurement_channel(key).is_err())
-                }) {
-                    return Model::new(
+                let missing: Vec<_> = zones
+                    .iter()
+                    .filter(|(_, binding)| {
+                        attr(binding, "measurement_key")
+                            .and_then(Value::as_str_like)
+                            .is_none_or(|key| {
+                                self.data.measurement.measurement_channel(key).is_err()
+                            })
+                    })
+                    .map(|(key, _)| key.str())
+                    .collect();
+                if !missing.is_empty() {
+                    let mut row = Model::new(
                         id,
                         "unavailable",
                         "A configured presence area has no matching measurement channel.",
                     );
+                    row.diagnostics = Some(json!({
+                        "missing_areas": missing, "insufficient_areas": [], "stale_areas": []
+                    }));
+                    return row;
                 }
                 zones.len()
             }
@@ -296,6 +321,13 @@ impl Application {
         row.count("Configured areas", zones, "zones");
         if fit.generation == self.config.settings_generation() {
             row.last_trained_at.clone_from(&fit.trained_at);
+            if !fit.failed {
+                row.diagnostics = Some(json!({
+                    "missing_areas":fit.missing_areas,
+                    "insufficient_areas":fit.insufficient_areas,
+                    "stale_areas":fit.stale_areas,
+                }));
+            }
             if let Some(days) = fit.support_days {
                 row.count("Least supported area", days, "days");
                 if let Some(total) = integer(&self.config, "presence/minimum_support_days") {

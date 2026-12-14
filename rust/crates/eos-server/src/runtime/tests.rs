@@ -448,6 +448,10 @@ async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
     assert_eq!(presence["state"], "learning");
     assert_eq!(presence["progress"]["completed"], 0.);
     assert_eq!(presence["progress"]["total"], 7.);
+    assert_eq!(
+        presence["diagnostics"]["missing_areas"],
+        serde_json::json!(["hall"])
+    );
     assert_eq!(presence["last_trained_at"], Json::Null);
     assert_eq!(json(&read(&app, "/v1/models").await), after);
     let now = instant_us("2026-03-26T12:00:00Z").unwrap() / 1_000_000;
@@ -470,6 +474,10 @@ async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
     assert_eq!(result.status, 200, "{}", json(&result));
     let trained = &json(&result)["models"][2];
     assert_eq!(trained["state"], "ready", "{trained}");
+    assert_eq!(
+        trained["diagnostics"]["missing_areas"],
+        serde_json::json!([])
+    );
     assert_eq!(trained["coverage"][1]["value"], 8.);
     assert_eq!(trained["progress"]["completed"], 7.);
     assert!(trained["last_trained_at"].is_string());

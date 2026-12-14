@@ -12099,10 +12099,16 @@ Only the offline worker calls `open_fixture_store` to pin absence UUIDs.
 `a/presence` and `b/presence_profile` cover the wire contract. Cross-call tests
 check learning history after return, sensor precedence and partial publication.
 
-Outside the parity bar, the updater bounds retained history to one million
-samples per pass and measurement keys to 1,024 bytes. It shares a read between
-zones with the same key. The thermal store exposes its zone through its summary,
-so local mutation responses require one extra read.
+Live forecasts and planning stream ordered measurements into quarter-hour
+buckets. The provider groups up to 32 areas per scan. Each keeps its own
+ignore windows, sensor state and support. This replaces the per-pass and
+per-key sample budgets in these consumers. Raw sample exports keep their
+limits. Keys are still limited to 1,024 bytes. See
+`one_second_readings_match_equivalent_quarters_beyond_a_million`,
+`live_presence_reads_past_one_hundred_thousand_sqlite_rows` and
+`heating_warnings_distinguish_omission_from_unknown_presence`.
+The thermal store exposes its zone through its summary, so local mutation
+responses require one extra read.
 
 ## Prediction HTTP routes (`eos-predictionrest`)
 
@@ -12213,7 +12219,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
-| 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone, 366 days forward and one million samples per live update. | Affected forecasts can fail or a heat source may be left out with a warning. A larger assembly budget does not extend the shared comfort limit. |
+| 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone and 366 days forward. | Live sensors stream into time buckets. A missing, stale or provisional occupancy signal is distinguished from a heating device left out of a plan. The shared comfort limit remains. |
 | 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and the PDF during a run. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | Retrieval needs less work, but the run pays the rendering cost even if nobody requests the report. A rendering failure could block publication. No such failure was observed. |
 
 For numerical comparisons see the section on numerical precision in forecasts
