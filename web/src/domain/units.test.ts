@@ -49,6 +49,11 @@ describe("time axis", () => {
     expect(zoneOffset(Date.parse("2026-12-01T00:00:00Z"), "Not/AZone")).toBe(0);
   });
 
+  it("keeps the original instant when the slot length is invalid", () => {
+    const now = Date.parse("2026-03-29T01:00:00.500Z");
+    for (const step of [0, -1]) expect(alignStart(now, step, "Europe/Berlin")).toBe(now);
+  });
+
   it("aligns slots to the local wall clock", () => {
     const quarter = 15 * 60_000;
     expect(alignStart(Date.parse("2026-09-16T08:20:30Z"), quarter, "Europe/Berlin")).toBe(

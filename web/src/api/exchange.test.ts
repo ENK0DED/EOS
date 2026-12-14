@@ -47,3 +47,30 @@ it("stops a three-page transfer when the second reply is lost", async () => {
   expect(calls).toEqual(["a", "b"]);
   expect(result).toEqual({ confirmed: 1, uncertain: ["b", "c"], unsent: 1 });
 });
+
+it("checks export bounds after normalizing offsets, including the last allowed second", () => {
+  const start = "2024-01-01T00:00:00Z";
+  expect(ranges(start, "2025-01-01T01:00:00+01:00")).toHaveLength(366);
+  for (const end of ["2024-01-01T01:00:00+01:00", "2025-01-01T01:00:01+01:00"])
+    expect(() => ranges(start, end)).toThrow("366 days");
+});
+
+it("refuses empty and oversized files before inspecting any rows", () => {
+  const oversized: unknown[] = [];
+  oversized.length = 200_001;
+  for (const file of [[], oversized]) expect(() => pages(file)).toThrow("1–200,000 rows");
+});
+
+it("counts every page as unsent when another write already owns the queue", async () => {
+  const result = await transfer(
+    [[["a", 1]], [["b", 2]]],
+    () => {
+      throw new Error("unexpected send");
+    },
+    async () => undefined,
+    () => {
+      throw new Error("unexpected progress");
+    },
+  );
+  expect(result).toEqual({ confirmed: 0, uncertain: null, unsent: 2 });
+});

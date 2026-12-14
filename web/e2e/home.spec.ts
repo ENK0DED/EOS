@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { base, ingress, fits, recording } from "./ingress";
 import { answers } from "../src/api/fixtures/recorded.json";
@@ -218,6 +219,7 @@ test("a fresh server, an outage and a recovery have distinct states", async ({ p
 });
 
 test("system status, provider refresh and confirmed restart", async ({ page }) => {
+  await page.clock.install();
   const app = await ingress(page);
   await page.goto(base + "#/system");
   await expect(page.getByText("plan 1 ready")).toBeVisible();
@@ -232,6 +234,13 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await page.getByRole("dialog").getByRole("button", { name: "Restart server" }).click();
   await expect(page.getByRole("status")).toContainText("Waiting for the server");
   expect(app.calls).toContain("POST admin/server/restart");
+  const original = JSON.parse(answers.health.body);
+  await page.route("**/v1/health", (route) =>
+    route.fulfill({ json: { ...original, pid: original.pid + 1 } }),
+  );
+  await page.clock.fastForward(4000);
+  await expect(page.getByRole("status")).toContainText("Done");
+  expect(app.calls.filter((call) => call === "POST admin/server/restart")).toHaveLength(1);
   app.check();
 });
 
@@ -807,5 +816,202 @@ test("a lost planning response is recovered after reload without another POST", 
   await page.clock.fastForward(5000);
   await expect(receipt).toHaveCount(0);
   expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
+  app.check();
+});
+
+test("Save retries only the refused coordinate before writing the file", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(answers.configConfigured.body);
+  const writes: string[] = [];
+  await page.route("**/v1/config/**", (route) => {
+    const request = route.request();
+    if (request.method() !== "PUT") return route.fallback();
+    const path = request.url().split("/v1/config/")[1]!;
+    writes.push(path);
+    if (writes.length === 2)
+      return route.fulfill({
+        status: 422,
+        contentType: "application/problem+json",
+        json: { title: "Invalid location", detail: "Check this coordinate", status: 422 },
+      });
+    if (path.startsWith("general/")) config.general[path.slice(8)] = request.postDataJSON();
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel(/Latitude \(°\)/);
+  const longitude = page.getByLabel(/Longitude \(°\)/);
+  await latitude.fill("51.5");
+  await longitude.fill("7.5");
+  await longitude.press("Tab");
+  const save = page.getByRole("button", { name: "Apply and save", exact: true });
+  await save.click();
+  await expect(page.getByText(/Check this coordinate/).first()).toBeVisible();
+  expect(writes).toEqual(["general/latitude", "general/longitude"]);
+  await expect(latitude).toHaveValue("51.5");
+  await expect(longitude).toHaveValue("7.5");
+  await longitude.fill("7.6");
+  await longitude.press("Tab");
+  await save.click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  expect(writes).toEqual(["general/latitude", "general/longitude", "general/longitude", "file"]);
+  expect(config.general.longitude).toBe(7.6);
+  app.check();
+});
+
+test("numeric export preserves zero and negative readings across UTC pages", async ({ page }) => {
+  const app = await ingress(page);
+  const starts: string[] = [];
+  await page.route("**/v1/measurement/series?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get("key") !== "test_meter") return route.fallback();
+    expect(params.get("processing")).toBe("raw");
+    const start = params.get("start_datetime")!;
+    starts.push(start);
+    return route.fulfill({ json: { data: { [start]: starts.length === 1 ? 0 : -2 } } });
+  });
+  await page.goto(base + "#/system");
+  await page.getByText("Transfer numeric readings").click();
+  const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
+  await panel.getByLabel("Column key").fill("test_meter");
+  await panel.getByLabel("Start").fill("2026-10-25T00:00:00+02:00");
+  await panel.getByLabel("End (excluded)").fill("2026-10-26T00:00:00+01:00");
+  const downloaded = page.waitForEvent("download");
+  await panel.getByText("Export JSON").click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe("test_meter.json");
+  const instants = ["2026-10-24T22:00:00.000Z", "2026-10-25T22:00:00.000Z"];
+  expect(starts).toEqual(instants);
+  expect(JSON.parse(await readFile(await file.path(), "utf8"))).toEqual([
+    [instants[0], 0],
+    [instants[1], -2],
+  ]);
+  await expect(panel.getByRole("status")).toContainText("Exported values · 2");
+  app.check();
+});
+
+test("a changed key invalidates the preview and an uncertain import stops later pages", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const writes: unknown[] = [];
+  await page.route("**/v1/measurement/dataframe", (route) => {
+    writes.push(route.request().postDataJSON().data);
+    return writes.length === 2 ? route.abort("connectionfailed") : route.fulfill({ json: {} });
+  });
+  await page.goto(base + "#/system");
+  await page.getByText("Transfer numeric readings").click();
+  const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
+  const column = panel.getByLabel("Column key");
+  const preview = (rows: unknown[]) =>
+    panel.getByLabel("Check JSON file").setInputFiles({
+      name: "meters.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(rows)),
+    });
+  const confirm = panel.getByRole("button", { name: "Import pages (3)" });
+  const rows = [1, 2, 3].map((day) => ["2026-09-0" + day + "T00:00:00Z", day]);
+  await column.fill("bad key");
+  await preview(rows);
+  await expect(panel.getByRole("status")).toContainText("Key must");
+  await column.fill("load0_emr");
+  await preview([...rows, rows[2]]);
+  await expect(panel.getByRole("status")).toContainText("Row 4");
+  await preview(rows);
+  await expect(confirm).toBeVisible();
+  await column.fill("load1_emr");
+  await expect(confirm).toHaveCount(0);
+  expect(writes).toHaveLength(0);
+  await preview(rows);
+  await confirm.click();
+  await expect(panel.getByRole("status")).toContainText("Confirmed pages · 1 / 3");
+  await expect(panel.getByRole("status")).toContainText("Unsent pages 1");
+  await expect(confirm).toHaveCount(0);
+  expect(writes).toEqual([
+    { "2026-09-01T00:00:00.000Z": { load1_emr: 1 } },
+    { "2026-09-02T00:00:00.000Z": { load1_emr: 2 } },
+  ]);
+  app.check();
+});
+
+test("a confirmed forecast import writes to the selected provider and refreshes the dashboard", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  app.state.importProviders = ["PVForecastImport"];
+  const writes: unknown[] = [];
+  await page.route("**/v1/prediction/import/PVForecastImport", (route) => {
+    writes.push(route.request().postDataJSON().data);
+    return route.fulfill({ json: {} });
+  });
+  await page.goto(base + "#/system");
+  await page.getByText("Transfer numeric readings").click();
+  const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
+  await panel.getByLabel("Destination").selectOption("PVForecastImport");
+  await panel.getByLabel("Column key").fill("pvforecast_ac_power");
+  await panel.getByLabel("Check JSON file").setInputFiles({
+    name: "pv.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('[["2026-09-16T08:30:00+02:00",0]]'),
+  });
+  const button = panel.getByRole("button", { name: "Import pages (1)" });
+  await expect(button).toBeVisible();
+  expect(writes).toEqual([]);
+  const refreshed = page.waitForResponse("**/v1/health");
+  await button.click();
+  await refreshed;
+  await expect(panel.getByRole("status")).toContainText("Imported · 1 / 1");
+  expect(writes).toEqual([{ "2026-09-16T06:30:00.000Z": { pvforecast_ac_power: 0 } }]);
+  app.check();
+});
+
+test("the heat source rejects a reversed absence and reports an open end in home time", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.devices.heat_sources = {
+    hp1: { device_id: "hp1", kind: "heat_pump", enabled: true, zone_ids: ["hall", "study"] },
+  };
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  const reports: unknown[] = [];
+  await page.route("**/v1/thermal/absences", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { absences: reports } });
+    const report = { id: "away", ...route.request().postDataJSON() };
+    reports.push(report);
+    return route.fulfill({ json: report });
+  });
+  await page.goto(base + "#/devices/hp1");
+  const panel = page.getByRole("region", { name: "Absences", exact: true });
+  await expect(panel).toContainText("No absences reported");
+  const submit = panel.getByRole("button", { name: "Report absence" });
+  await panel.getByLabel("Away from").fill("2026-09-16T12:15");
+  const end = panel.getByLabel("Back at");
+  await end.fill("2026-09-16T11:00");
+  await submit.click();
+  await expect(panel).toContainText("Enter a start, and an end after it.");
+  expect(reports).toEqual([]);
+  await end.clear();
+  await panel.getByRole("checkbox", { name: "hall" }).click();
+  await panel.getByLabel("Note").fill("  Trip  ");
+  await submit.click();
+  await expect(panel.getByRole("listitem")).toContainText("Trip · hall");
+  expect(reports).toEqual([
+    { id: "away", start: "2026-09-16T10:15:00.000Z", end: null, zone_ids: ["hall"], label: "Trip" },
+  ]);
+  app.check();
+});
+
+test("provider failures explain the recovery action for each reason", async ({ page }) => {
+  const app = await ingress(page);
+  app.state.failures = ["connection", "http", "limit", "invalid", "other"];
+  await page.goto(base + "#/system");
+  for (const [reason, advice] of [
+    ["connection", "Check the connection and retry."],
+    ["http", "Check service availability and access."],
+    ["limit", "Try a shorter range."],
+    ["invalid", "Check values, units and coverage."],
+    ["other", "Check provider settings and logs."],
+  ])
+    await expect(page.getByText(reason + " · " + advice, { exact: true })).toBeVisible();
   app.check();
 });

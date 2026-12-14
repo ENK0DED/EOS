@@ -175,3 +175,15 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
     "prediction/price_lookback_days",
   ]);
 });
+
+it("validates the whole selection before constructing any write", () => {
+  const edits = [
+    { path: ["general", "latitude"], value: 51 },
+    { path: ["prediction", "price_lookback_days"], value: 366 },
+  ];
+  expect(
+    applyEdits(edits, [[]], () => {
+      throw new Error("unexpected write");
+    }),
+  ).toBeNull();
+});

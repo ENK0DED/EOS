@@ -98,6 +98,8 @@ export async function ingress(page: Page) {
   const calls: string[] = [];
   const state = {
     fresh: false,
+    importProviders: [] as string[],
+    failures: [] as string[],
     offline: false,
     workload: async (route: Route) => route.fulfill({ status: 404 }),
     run: async (route: Route) => route.fulfill({ json: JSON.parse(recording("plan")) }),
@@ -132,6 +134,17 @@ export async function ingress(page: Page) {
             restart_required: false,
           },
           operations: [],
+          providers: state.failures.map((failure, i) => ({
+            id: "provider-" + i,
+            failure,
+            updated_at: null,
+          })),
+          provider_capabilities: state.importProviders.map((id) => ({
+            id,
+            enabled: true,
+            import: true,
+            price_history: false,
+          })),
           jobs: [],
         },
       });

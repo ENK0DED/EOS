@@ -230,6 +230,52 @@ describe("deriveHome with measurements and forecasts", () => {
     devices: { batteries: { bat1: { device_id: "bat1", effective_nominal_capacity_wh: 10000 } } },
   };
 
+  it("uses an export-only meter only when there is no configured import meter", () => {
+    const start = "2026-09-16T04:00:00Z";
+    const history = (imports: string[]) =>
+      run({
+        config: {
+          ...config,
+          measurement: { ...config.measurement, grid_import_emr_keys: imports },
+        },
+        measurements: {
+          grid_export_emr: meter(start, 5, 15, 0.25),
+          load0_emr: meter(start, 5, 15, 0),
+        },
+      }).slots.find((slot) => slot.start === at(start))!;
+    const exporting = history([]);
+    expect(exporting.grid).toBeCloseTo(-1);
+    expect(exporting.sources.grid).toBe("measured");
+    const unknown = history(["grid_import_emr"]);
+    expect(unknown.grid).toBeNull();
+    expect(unknown.sources.grid).toBeUndefined();
+    expect(unknown.load).toBe(0);
+  });
+
+  it("distinguishes idle equipment from missing readings and converts watts to signed kW", () => {
+    const start = "2026-09-16T04:00:00Z";
+    const reading = (watts: number) => ({ data: { [start]: watts } });
+    const measured = run({
+      config: {
+        ...config,
+        pvforecast: { planes: [{ measurement_key: "east" }] },
+        devices: {
+          ...config.devices,
+          heat_sources: { pump: { device_id: "pump", electric_power_measurement_key: "hp" } },
+        },
+      },
+      measurements: { "bat1-discharge-power-w": reading(450), hp: reading(0), east: reading(700) },
+    }).slots.find((slot) => slot.start === at(start))!;
+    expect(measured).toMatchObject({
+      battery: -0.45,
+      heat: 0,
+      solar: 0.7,
+      vehicle: null,
+      sources: { battery: "measured", heat: "measured", solar: "measured" },
+    });
+    expect(measured.sources.vehicle).toBeUndefined();
+  });
+
   it("builds measured history before the plan and replaces the past of the plan", () => {
     const now = Date.parse("2026-09-16T10:30:00Z");
     const home = run({

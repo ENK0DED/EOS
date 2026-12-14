@@ -171,6 +171,9 @@ it("locks writes across pages while planning", async () => {
   vi.spyOn(api, "run").mockReturnValue(Effect.promise(() => wait.promise).pipe(Effect.as(plan)));
   const first = home.run({});
   expect(home.busy.value).toBe("run");
+  const receipt = home.pendingRun.value;
+  home.forgetRun();
+  expect(home.pendingRun.value).toBe(receipt);
   expect(await home.run({})).toBe(false);
   const write = vi.fn();
   await home.execute(Effect.sync(write), "save");
@@ -381,5 +384,79 @@ it("ignores an old receipt after acknowledgement and a new submission", async ()
   await late;
   expect(home.pendingRun.value).toBe(current);
   expect(api.update).toHaveBeenCalledTimes(2);
+  home.dispose();
+});
+
+it("keeps the previous snapshot when the runtime disappears halfway through a refresh", async () => {
+  const { home, plan } = setup();
+  await home.refresh();
+  vi.mocked(api.plan).mockReturnValue(Effect.succeed({ ...plan, id: "another-plan" }));
+  vi.mocked(api.runtime).mockReturnValueOnce(runtime(1)).mockReturnValueOnce(rejected(404));
+  await home.refresh();
+  expect(home.incomplete.value).toBe(true);
+  expect(home.plan.value?.id).toBe(plan.id);
+  await home.refresh(false);
+  expect(home.plan.value?.id).toBe("another-plan");
+  home.dispose();
+});
+
+it("distinguishes an incompatible report from a failed report read", async () => {
+  const { home, solution } = setup();
+  vi.mocked(api.ohmrakel42).mockReturnValueOnce(rejected(409)).mockReturnValueOnce(rejected(503));
+  await home.refresh();
+  expect(home.solution.value).toBe(solution);
+  expect(home.report.value).toBeNull();
+  expect(home.incomplete.value).toBe(false);
+  await home.refresh();
+  expect(home.incomplete.value).toBe(true);
+  expect(home.freshness.value.failures).toContainEqual(
+    expect.objectContaining({ source: "report" }),
+  );
+  home.dispose();
+});
+
+it("keeps a running receipt after a lost response and stops polling after disposal", async () => {
+  const { home } = setup();
+  const send = vi.spyOn(api, "update").mockReturnValue(rejected(503));
+  const lookup = vi.spyOn(api, "operation").mockImplementation((id) =>
+    Effect.succeed({
+      id,
+      operation: "forecast",
+      state: "running" as const,
+      accepted_at: null,
+      finished_at: null,
+    }),
+  );
+  await home.updateForecast();
+  const id = home.pendingRun.value;
+  expect(id).toBeTruthy();
+  await home.checkRuntime();
+  expect(lookup).toHaveBeenCalledWith(id);
+  expect(home.pendingRun.value).toBe(id);
+  await home.updateForecast();
+  expect(send).toHaveBeenCalledTimes(1);
+  home.dispose();
+  vi.mocked(api.runtime).mockClear();
+  await home.checkRuntime();
+  expect(api.runtime).not.toHaveBeenCalled();
+});
+
+it("reports device status and meter key failures separately", async () => {
+  const { home } = setup();
+  const config = Schema.decodeUnknownSync(Config)({
+    devices: { batteries: { bat1: { device_id: "bat1" } } },
+  });
+  vi.mocked(api.config).mockReturnValue(Effect.succeed(config));
+  vi.mocked(api.measurementKeys).mockReturnValue(rejected(503));
+  vi.spyOn(api, "status").mockReturnValue(rejected(503));
+  await home.refresh();
+  expect(home.incomplete.value).toBe(true);
+  expect(home.freshness.value.measurements).toEqual({});
+  expect(home.freshness.value.failures).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ source: "measurementKeys", status: 503 }),
+      expect.objectContaining({ source: "status", key: "bat1", status: 503 }),
+    ]),
+  );
   home.dispose();
 });

@@ -151,15 +151,21 @@ describe("devices page", () => {
         basis_control_revision: 0,
         issued_at: "2026-09-16T08:20:30Z",
         valid_until: "2026-09-16T08:50:30Z",
-        intervals: [
-          interval("2026-09-16T08:15:00Z", "2026-09-16T09:15:00Z", 21),
-          interval("2026-09-16T09:15:00Z", "2026-09-16T10:15:00Z", 20.5),
-        ],
+        intervals: Array.from({ length: 9 }, (_, i) => {
+          const start = Date.parse("2026-09-16T08:15:00Z") + i * 3_600_000;
+          return interval(
+            new Date(start).toISOString(),
+            new Date(start + 3_600_000).toISOString(),
+            i % 2 ? 20.5 : 21,
+          );
+        }),
       },
     ];
     try {
       const html = await render("/devices/hp1", "en");
       expect(html).toContain("Zone living");
+      expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>/);
+      expect(html).toContain("Show all 9 intervals");
       expect(html).toContain("Now 21.0 °C, allowed 19.0–23.0 °C");
       expect(html).toContain("Absences");
       expect(html).toContain("Report absence");

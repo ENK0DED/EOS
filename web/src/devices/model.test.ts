@@ -354,6 +354,32 @@ describe("planning run", () => {
     expect(body.changed_devices).toEqual(["ev1"]);
   });
 
+  it("omits a vehicle override without control slots and an invalid absence", () => {
+    const form = initialRunForm(targets, now, zone, {}, toLocalInput);
+    form.plugged.ev1 = { enabled: true, start: "2026-09-16T10:15", end: "2026-09-16T11:15" };
+    form.absence = {
+      ...form.absence,
+      enabled: true,
+      start: "2026-09-16T12:00",
+      end: "",
+      label: "x".repeat(81),
+    };
+    expect(buildRunBody(form, { ...targets, controlSlots: 0 }, now, zone)).toEqual({
+      body: {},
+      problems: [
+        { field: "plugged.ev1", code: "slots" },
+        { field: "absence.label", code: "label" },
+      ],
+    });
+    form.plugged.ev1.enabled = false;
+    form.absence.label = "";
+    form.absence.end = form.absence.start;
+    expect(buildRunBody(form, targets, now, zone)).toEqual({
+      body: {},
+      problems: [{ field: "absence", code: "order" }],
+    });
+  });
+
   it("refuses values the server would reject", () => {
     const form = initialRunForm(targets, now, zone, {}, toLocalInput, ["inv1"]);
     form.soc.bat1 = { enabled: true, value: "120" };
