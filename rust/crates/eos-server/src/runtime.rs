@@ -81,6 +81,7 @@ pub(crate) struct Application {
     profiles: Arc<Profiles>,
     archive: eos_livepv::Archive,
     price_models: eos_liveprices::PriceModels,
+    weather: eos_solar::WeatherStatus,
     presence_fit: std::rc::Rc<std::cell::RefCell<eos_presencerest::PresenceFit>>,
     ems: EnergyManagement,
     connections: Connections,
@@ -187,7 +188,7 @@ impl Application {
         let price_models =
             eos_liveprices::register_with_models(p, (!offline).then(|| transport.clone()))
                 .map_err(io_error)?;
-        eos_solar::register(p).map_err(io_error)?;
+        let weather = eos_solar::register_with_status(p).map_err(io_error)?;
         eos_solar::register_akkudoktor(p, eos_livepv::remote_akkudoktor).map_err(io_error)?;
         let archive = eos_livepv::register(
             p,
@@ -237,6 +238,7 @@ impl Application {
             log,
             archive,
             price_models,
+            weather,
             presence_fit,
             profiles,
             legacy: Legacy::default(),
@@ -341,7 +343,7 @@ impl Application {
                 connections: &mut self.connections,
                 database: &self.data.database,
             };
-            return eos_predictionrest::handle(
+            let reply = eos_predictionrest::handle(
                 row,
                 request,
                 &mut eos_predictionrest::State {
@@ -353,6 +355,22 @@ impl Application {
                     inverters: eos_solar::inverters,
                 },
             );
+            // Both refresh endpoints run the full registry. Preserve validation
+            // errors and disclose partial success when online weather ran out.
+            if reply.is_ok()
+                && matches!(
+                    row.2,
+                    "fastapi_prediction_update" | "fastapi_prediction_update_provider"
+                )
+                && self.weather.summary(config)["state"] == "error"
+            {
+                return Err(eos_http::problem::EosProblem::new(
+                    503,
+                    "Weather forecast unavailable",
+                    "No configured weather source covered the forecast window. Other providers may have updated. See /v1/models for weather details.",
+                ).into());
+            }
+            return reply;
         }
         let mut run = changes.track(prediction, &mut self.connections);
         let result = eos_emsrest::handle(

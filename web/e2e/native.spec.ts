@@ -73,11 +73,15 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("link", { name: "Models", exact: true }).click();
     await expect(page.locator("main h2")).toHaveText([
       "Price forecast",
+      "Weather forecast",
       "Adaptive PV",
       "Residual-load prices",
       "Presence",
       "Thermal",
     ]);
+    await expect(page.getByRole("region", { name: "Weather forecast" })).toContainText(
+      "Import only",
+    );
     await page.reload();
     const presence = page.getByRole("region", { name: "Presence" });
     await expect(presence).toContainText("Available history");

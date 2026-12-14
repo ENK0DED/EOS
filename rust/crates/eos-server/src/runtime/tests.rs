@@ -321,6 +321,60 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
 }
 
 #[tokio::test(flavor = "current_thread")]
+async fn manual_weather_refresh_reports_exhausted_sources_and_recovers_on_reconfigure() {
+    let world = support::World::new("weather-failure");
+    let (_, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-26T12:00:00Z").unwrap()),
+    )
+    .await;
+    let config = serde_json::json!({
+        "general":{"latitude":50., "longitude":10.},
+        "weather":{"provider":"OpenMeteo"},
+        "prediction":{"hours":4, "weather_fallback_providers":["BrightSky"], "weather_max_age_hours":3}
+    });
+    let put = app
+        .handle(request("PUT", CONFIG, &config.to_string()))
+        .await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let before = json(&read(&app, "/v1/models").await);
+    assert_eq!(before["weather"]["state"], "waiting");
+    // The pinned service has no weather fixtures or network transport.
+    for path in ["/v1/prediction/update", "/v1/prediction/update/OpenMeteo"] {
+        let result = app.handle(request("POST", path, "")).await;
+        assert_eq!(result.status, 503);
+        assert_eq!(json(&result)["title"], "Weather forecast unavailable");
+    }
+    let failed = json(&read(&app, "/v1/models").await);
+    assert_eq!(failed["weather"]["state"], "error");
+    assert!(failed["weather"]["reason"].is_string());
+    assert!(failed["weather"]["last_success_at"].is_null());
+    assert!(failed["weather"]["active_provider"].is_null());
+    let invalid = app
+        .handle(request("POST", "/v1/prediction/update/Unknown", ""))
+        .await;
+    assert_eq!(invalid.status, 404);
+    let put = app
+        .handle(request(
+            "PUT",
+            CONFIG,
+            r#"{"weather":{"provider":"WeatherImport"}}"#,
+        ))
+        .await;
+    assert_eq!(put.status, 200);
+    assert_eq!(
+        json(&read(&app, "/v1/models").await)["weather"]["state"],
+        "import"
+    );
+    assert_eq!(
+        app.handle(request("POST", "/v1/prediction/update", ""))
+            .await
+            .status,
+        200
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
 async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
     let world = support::World::new("models-contract");
     let (_, app, _) = start(

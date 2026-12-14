@@ -1110,6 +1110,7 @@ dependencies = [
  "eos-time",
  "eos-weather",
  "miniz_oxide",
+ "serde_json",
  "sha2",
 ]
 

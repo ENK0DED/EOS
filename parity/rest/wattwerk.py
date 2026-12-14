@@ -111,6 +111,10 @@ def _models(document: dict[str, Any]) -> None:
             },
         }
 
+    for path in ("/v1/prediction/update", "/v1/prediction/update/{provider_id}"):
+        document["paths"][path]["post"]["responses"]["503"] = problem(
+            "Weather forecast unavailable after configured alternatives"
+        )
     document["paths"]["/v1/models"] = {
         "get": {"summary": "Inspect forecast models", "responses": {"200": response}}
     }

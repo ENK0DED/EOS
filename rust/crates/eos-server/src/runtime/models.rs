@@ -476,8 +476,12 @@ impl Application {
         ];
         Ok(Reply::Response(Response::json_bytes(
             200,
-            serde_json::to_vec(&json!({"models":rows, "price_forecast": self.price_forecast()}))
-                .map_err(internal)?,
+            serde_json::to_vec(&json!({
+                "models":rows,
+                "weather": self.weather.summary(&self.config),
+                "price_forecast": self.price_forecast()
+            }))
+            .map_err(internal)?,
             &[("cache-control", "no-store")],
         )))
     }

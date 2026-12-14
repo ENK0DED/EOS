@@ -93,8 +93,8 @@ dd {
 .error {
   color: var(--danger);
 }
-.fallback,
-.stale {
+p.fallback,
+p.stale {
   border-inline-start: 3px solid var(--sun);
   padding-inline-start: 10px;
 }
