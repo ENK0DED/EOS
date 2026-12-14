@@ -437,7 +437,7 @@ impl DataProvider<Inputs<'_>> for Active<'_> {
     }
     fn update_records(&mut self, inputs: &mut Inputs<'_>, force_update: bool) -> Result<()> {
         let mut minimum = historic_hours_min(self.id);
-        if minimum == 35 * 24 && price_series(self.id) {
+        if registry::uses_price_history(self.id) {
             let days = integer(inputs.config, "prediction", "price_lookback_days")?.unwrap_or(35);
             minimum = minimum.max(days * 24);
         }
@@ -445,8 +445,9 @@ impl DataProvider<Inputs<'_>> for Active<'_> {
         let archive = price_series(self.id)
             && self.base().sequence.db_enabled()
             && archive_prices(inputs.config);
-        if !archive && let Some(bound) = window.keep_datetime.as_ref() {
-            self.sequence_mut().delete_by_datetime(None, Some(bound))?;
+        if !archive && (window.keep_datetime.is_some() || !price_series(self.id)) {
+            self.sequence_mut()
+                .delete_by_datetime(None, window.keep_datetime.as_ref())?;
         }
         let update = self.handler.update.as_mut().ok_or_else(|| {
             DataError::not_implemented(format!("No updater registered for {}", self.id))

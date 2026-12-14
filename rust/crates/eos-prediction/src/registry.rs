@@ -94,18 +94,27 @@ pub fn prediction_provider_ids(kind: ProviderKind) -> Vec<String> {
 
 /// Provider-specific minimum history, including inherited SMARD and residual-load settings.
 pub fn historic_hours_min(id: &str) -> i64 {
-    match id {
-        "ElecPriceEnergyCharts"
-        | "ElecPriceSMARD"
-        | "ElecPriceResidualLoad"
-        | "ElecPriceTibber"
-        | "FeedInTariffAkkudoktor"
-        | "FeedInTariffEnergyCharts"
-        | "FeedInTariffSMARD"
-        | "FeedInTariffTibber" => 24 * 35,
-        "FeedInTariffDvhubOnline" => 48,
-        _ => 0,
+    if uses_price_history(id) {
+        24 * 35
+    } else if id == "FeedInTariffDvhubOnline" {
+        48
+    } else {
+        0
     }
+}
+
+pub(crate) fn uses_price_history(id: &str) -> bool {
+    matches!(
+        id,
+        "ElecPriceEnergyCharts"
+            | "ElecPriceSMARD"
+            | "ElecPriceResidualLoad"
+            | "ElecPriceTibber"
+            | "FeedInTariffAkkudoktor"
+            | "FeedInTariffEnergyCharts"
+            | "FeedInTariffSMARD"
+            | "FeedInTariffTibber"
+    )
 }
 
 pub(crate) fn selected<'a>(config: &'a ConfigEos, section: &str) -> Option<&'a str> {
