@@ -125,6 +125,15 @@ fn local_storage_uses_wal_and_preserves_a_readers_snapshot() -> TestResult {
     assert_eq!(reader.execute(query, &[])?, before);
     reader.rollback()?;
     assert_ne!(reader.execute(query, &[])?, before);
+    db.close()?;
+    reader.execute("PRAGMA journal_mode=DELETE", &[])?;
+    drop(reader);
+    assert_eq!(writer.db_count_records()?, 1);
+    let mut reader = sqlite_connection(&folder)?;
+    assert_eq!(
+        reader.execute("PRAGMA journal_mode", &[])?,
+        [vec![SqlValue::Text("wal".into())]]
+    );
     Ok(())
 }
 

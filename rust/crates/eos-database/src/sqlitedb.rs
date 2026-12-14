@@ -65,6 +65,7 @@ pub struct SqliteDatabase {
     conn: Option<Connection>,
     /// `_is_open`.
     is_open: bool,
+    local_wal: bool,
     /// The file operations (`Path.mkdir`).
     fs: Fs,
 }
@@ -81,6 +82,7 @@ impl SqliteDatabase {
             db_file: PyPath::new(""),
             conn: None,
             is_open: false,
+            local_wal: false,
             fs: Fs::new(""),
         };
         backend.db_file = backend.storage_py_path().join("data.db");
@@ -214,6 +216,9 @@ impl DatabaseBackend for SqliteDatabase {
         let conn = self.connection(|| DbError::runtime(NO_CONNECTION))?;
         conn.execute(CREATE_RECORDS, &[])?;
         conn.execute(CREATE_INDEX, &[])?;
+        if self.local_wal {
+            self.enable_local_wal()?;
+        }
         self.is_open = true;
         self.default_namespace = namespace.map(str::to_owned);
         Ok(())
@@ -425,7 +430,9 @@ impl SqliteDatabase {
     /// The backend is closed or the journal mode cannot be set.
     pub fn enable_local_wal(&mut self) -> DbResult<()> {
         self.connection(|| DbError::runtime(NO_CONNECTION))?
-            .enable_local_wal()
+            .enable_local_wal()?;
+        self.local_wal = true;
+        Ok(())
     }
 
     /// `vacuum()`.
