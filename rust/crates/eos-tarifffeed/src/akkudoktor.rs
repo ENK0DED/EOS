@@ -107,9 +107,36 @@ pub fn update_cached(
     fees: Option<&mut DataSequence>,
     cache: RequestCache<'_>,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        state,
+        fees,
+        |state| request_cached(inputs, state, transport, sleep, cache),
+        &mut eos_pricefeed::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &AkkudoktorInputs,
+    state: &mut ProviderState,
+    fees: Option<&mut DataSequence>,
+    fetch: impl FnOnce(&mut ProviderState) -> Result<Vec<AkkudoktorValue>>,
+    training: &mut eos_pricefeed::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let start = forecast::start(inputs)?;
-    let fetched = request_cached(inputs, state, transport, sleep, cache)
-        .and_then(|values| parse_data(&values, inputs));
+    let fetched = fetch(state).and_then(|values| parse_data(&values, inputs));
     let first = forecast::accept(sequence, state, start, fetched, false)?;
-    forecast::finish(sequence, fees, inputs, state, &first, Market::Akkudoktor)
+    forecast::finish(
+        sequence,
+        fees,
+        inputs,
+        state,
+        &first,
+        Market::Akkudoktor,
+        training,
+    )
 }

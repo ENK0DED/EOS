@@ -1,10 +1,10 @@
 //! Raw history and forecasting shared by the three market price providers.
 
 use eos_data::DataError;
-use eos_data::sequence::{DataSequence, SeriesQuery};
+use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::{floor_div, instant_us};
-use eos_pricefeed::priceabc::{MAX_SLOTS, predict};
+use eos_pricefeed::training::Extrapolation;
 use eos_time::datetime::DateTime;
 
 use crate::common::{Horizon, PriceSeries, Result, US_PER_SECOND, duration_seconds};
@@ -37,6 +37,11 @@ pub(crate) fn accept(
             }));
         };
         key_from_price_series(sequence, RAW_KEY, &series)?;
+        if instant_us(last)? - instant_us(first)?
+            > eos_pricefeed::priceabc::MAX_SLOTS as i64 * 3600 * US_PER_SECOND
+        {
+            return Err(DataError::not_supported("sparse published tariff series"));
+        }
         state.highest_orig_datetime = Some(last.clone());
         Ok(
             if energy_charts || instant_us(first)? < instant_us(start)? {
@@ -67,6 +72,7 @@ pub(crate) fn finish(
     state: &ProviderState,
     first: &DateTime,
     market: Market,
+    training: &mut Extrapolation,
 ) -> Result<()> {
     let last = state
         .highest_orig_datetime
@@ -83,14 +89,6 @@ pub(crate) fn finish(
     let per_hour = 3600 / seconds;
     let step = seconds * US_PER_SECOND;
     let last_us = instant_us(last)?;
-    let query = SeriesQuery {
-        end: Some(last.clone()),
-        interval: Some(duration_seconds(seconds)?),
-        fill_method: Some("linear".into()),
-        ..SeriesQuery::default()
-    };
-    eos_pricefeed::priceabc::check_span(sequence, &query)?;
-    let history = sequence.key_to_array(RAW_KEY, &query)?.as_floats();
     let delta = floor_div(last_us - instant_us(start(horizon)?)?, step);
     let covered = match market {
         Market::EnergyCharts(_) => delta,
@@ -106,15 +104,18 @@ pub(crate) fn finish(
     if needed <= 0 {
         return store_gross(sequence, fees, first, last);
     }
-    if needed > MAX_SLOTS as i64 {
-        return Err(DataError::not_supported(
-            "tariff forecast exceeds slot limit",
-        ));
-    }
-    let values = match market {
-        Market::Tibber => crate::tibber::predict_missing_prices(&history, needed)?,
-        _ => predict(&history, needed, per_hour)?,
-    };
+    let values = training.forecast(
+        sequence,
+        RAW_KEY,
+        last_us,
+        seconds,
+        needed,
+        if matches!(market, Market::Tibber) {
+            eos_pricefeed::training::Market::Tibber
+        } else {
+            eos_pricefeed::training::Market::Exchange
+        },
+    )?;
     let index = (1..=needed).map(|i| last_us + i * step).collect();
     eos_pricefeed::priceabc::write_series(
         sequence,

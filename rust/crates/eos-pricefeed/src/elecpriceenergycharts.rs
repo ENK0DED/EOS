@@ -161,42 +161,47 @@ pub fn update_from(
         &dyn Transport,
     ) -> Result<EnergyChartsElecPrice>,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        transport,
+        request,
+        &mut crate::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+    request: impl FnOnce(
+        &mut PriceInputs<'_>,
+        Option<&str>,
+        &dyn Transport,
+    ) -> Result<EnergyChartsElecPrice>,
+    training: &mut crate::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let now = datetime_in(eos_time::context::now_us(), inputs.timezone)?;
     let start = inputs.start_time()?;
     let mut gross_start = instant_us(start)?;
     let past = past(start)?;
-    let mut first = Some(&past);
     let mut highest = inputs
         .state
         .highest_orig_datetime
         .as_ref()
         .map(instant_us)
         .transpose()?;
-    if let Some(last) = highest {
-        let raw = sequence.key_to_raw_series(
-            KEYS.raw,
-            None,
-            Some(&datetime_utc(gross_start.max(last + US_PER_SECOND))?),
-            true,
-        )?;
-        let from = instant_us(&past)?;
-        let history: Vec<_> = raw
-            .index
-            .iter()
-            .copied()
-            .filter(|&t| t >= from && t < gross_start)
-            .collect();
-        let threshold = 336 * (3600 / resolution_seconds(&history));
-        if history.len() as i64 > threshold && !inputs.force_update {
-            let source = &raw.index[..raw.index.partition_point(|t| *t <= last)];
-            first = if complete(&now, last, coverage_resolution_seconds(source))? {
-                None
-            } else {
-                Some(start)
-            };
-        }
-    }
-    if let Some(first) = first {
+    if let Some(first) = fetch_start(
+        sequence,
+        KEYS.raw,
+        start,
+        &past,
+        &now,
+        highest.filter(|_| !inputs.force_update),
+        inputs.hours,
+    )? {
         let day = to_local(first)?.to_date_string()?;
         let fetched = request(inputs, Some(&day), transport)
             .and_then(|data| parse_data(&data, inputs.timezone))
@@ -225,19 +230,15 @@ pub fn update_from(
     }
     let last =
         highest.ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
-    let raw = sequence.key_to_raw_series(
-        KEYS.raw,
-        None,
-        Some(&datetime_utc(last + US_PER_SECOND)?),
-        true,
-    )?;
+    let source = recent_prices(sequence, KEYS.raw, last)?;
     finish(
         sequence,
         inputs,
         gross_start,
         last,
-        resolution_seconds(&raw.index),
-        false,
+        resolution_seconds(&source),
+        crate::training::Market::Exchange,
+        training,
     )
 }
 
@@ -248,4 +249,49 @@ pub fn update(
     transport: &dyn Transport,
 ) -> Result<()> {
     update_from(sequence, inputs, transport, request_forecast)
+}
+
+/// Cadence needs only the last 96 deltas. Keep a little over four days at
+/// hourly resolution, even when years of prices are available.
+pub fn recent_prices(sequence: &mut DataSequence, key: &str, last: i64) -> Result<Vec<i64>> {
+    Ok(sequence
+        .key_to_raw_series(
+            key,
+            Some(&datetime_utc(last - 96 * 3600 * US_PER_SECOND)?),
+            Some(&datetime_utc(last + US_PER_SECOND)?),
+            true,
+        )?
+        .index)
+}
+
+/// Select the normal backfill request, a horizon refresh or no request.
+/// The provider's fixed bootstrap period is independent of ETS lookback.
+pub fn fetch_start<'a>(
+    sequence: &mut DataSequence,
+    key: &str,
+    start: &'a DateTime,
+    past: &'a DateTime,
+    now: &DateTime,
+    highest: Option<i64>,
+    hours: Option<i64>,
+) -> Result<Option<&'a DateTime>> {
+    let Some(last) = highest else {
+        return Ok(Some(past));
+    };
+    let source = recent_prices(sequence, key, last)?;
+    let published =
+        !source.is_empty() && complete(now, last, coverage_resolution_seconds(&source))?;
+    let start_us = instant_us(start)?;
+    if published && hours.is_some_and(|h| last - start_us >= h.saturating_mul(3600 * US_PER_SECOND))
+    {
+        return Ok(None);
+    }
+    let history = sequence
+        .key_to_raw_series(key, Some(past), Some(start), true)?
+        .index;
+    let threshold = 336 * (3600 / resolution_seconds(&history));
+    if history.len() as i64 <= threshold {
+        return Ok(Some(past));
+    }
+    Ok((!published).then_some(start))
 }

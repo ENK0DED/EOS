@@ -9,7 +9,7 @@ use eos_data::{
     series::{Column, Series},
     timestamp::{datetime_in, instant_us},
 };
-use eos_liveprices::register;
+use eos_liveprices::{PriceModels, register_with_models};
 use eos_numeric::py::modulo_int;
 use eos_prediction::{Inputs, Prediction};
 use eos_pricefeed::elecpriceabc::KEYS;
@@ -45,6 +45,7 @@ struct Run {
     config: ConfigEos,
     measurement: Measurement,
     prediction: Prediction,
+    models: PriceModels,
     cache: Registry,
     transport: Fixtures,
     _world: World,
@@ -71,13 +72,14 @@ impl Run {
             .unwrap();
         let measurement = Measurement::new(config.section("measurement").unwrap(), &[]).unwrap();
         let mut prediction = Prediction::new(&config).unwrap();
-        register(&mut prediction, background).unwrap();
+        let models = register_with_models(&mut prediction, background).unwrap();
         let cache = Registry::new();
         set_tempdir(&cache, Some(world.root.clone()));
         Self {
             config,
             measurement,
             prediction,
+            models,
             cache,
             transport: Fixtures::new(fixtures),
             _world: world,
@@ -215,6 +217,14 @@ fn retained_leap_year_and_48_hour_quarter_hour_forecast_with_shared_fees() {
             .unwrap();
         run.update("FeedInTariffEnergyCharts", false).unwrap();
         assert_eq!(run.values(RAW_KEY), raw);
+        for id in ["ElecPriceEnergyCharts", "FeedInTariffEnergyCharts"] {
+            let window = run.models.training(id).unwrap();
+            assert_eq!(window.end_us, START + 95 * QUARTER);
+            assert_eq!(window.start_us, window.end_us - 35 * 96 * QUARTER);
+            assert_eq!(window.samples, 35 * 96);
+            assert_eq!(window.seasonal_period, Some(672));
+            assert_eq!(window.forecast_slots, 97);
+        }
         let net = run.values(GROSS_KEY);
         assert_eq!(net.len(), raw.len());
         for (price, total) in raw.iter().zip(net) {
@@ -491,5 +501,34 @@ fn akkudoktor_distinguishes_an_unset_location_zone_from_explicit_utc() {
         run.set("general/timezone_override", "UTC");
         run.update(id, false).unwrap();
         assert!(run.transport.outgoing()[1].ends_with("tz=UTC"));
+    });
+}
+
+#[test]
+fn covered_horizons_clear_training_and_skip_model_refresh() {
+    at(0, || {
+        let mut run = Run::new(smard(), None);
+        let id = "ElecPriceResidualLoad";
+        run.set("elecprice/provider", id);
+        run.set("prediction/hours", 12);
+        run.update(id, false).unwrap();
+        assert_eq!(run.transport.outgoing().len(), 2);
+        assert!(run.transport.unanswered().is_empty());
+        assert!(run.models.training(id).is_none());
+        assert_eq!(run.values(KEYS.gross).len(), 96);
+
+        let mut run = energy_with_fees();
+        for id in ["ElecPriceEnergyCharts", "FeedInTariffEnergyCharts"] {
+            run.set("prediction/hours", 48);
+            run.update(id, false).unwrap();
+            let fit = run.models.training(id).unwrap();
+            assert_eq!(fit.samples, 95);
+            assert!(fit.training_rmse_wh.is_some_and(|x| x > 0.0));
+            run.set("prediction/hours", 12);
+            let before = run.transport.outgoing().len();
+            at(3601, || run.update(id, false)).unwrap();
+            assert_eq!(run.transport.outgoing().len(), before);
+            assert!(run.models.training(id).is_none());
+        }
     });
 }

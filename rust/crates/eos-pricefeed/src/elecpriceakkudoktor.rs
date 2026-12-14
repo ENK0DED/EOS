@@ -83,6 +83,24 @@ pub fn update_with_timezone(
     transport: &dyn Transport,
     configured_zone: Option<&str>,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        transport,
+        configured_zone,
+        &mut crate::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+    configured_zone: Option<&str>,
+    training: &mut crate::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let timezone = configured_zone.unwrap_or("None");
     let start = inputs.start_time()?;
     let start_us = instant_us(start)?;
@@ -117,5 +135,14 @@ pub fn update_with_timezone(
     let gross_start = start_us.min(prices.index.first().copied().unwrap_or(start_us));
     store(sequence, &prices)?;
     inputs.state.highest_orig_datetime = Some(highest);
-    finish(sequence, inputs, gross_start, end, 3600, false)
+    let next = prices.index.iter().copied().find(|t| *t > end);
+    finish(
+        sequence,
+        inputs,
+        gross_start,
+        end,
+        3600,
+        crate::training::Market::Akkudoktor(next),
+        training,
+    )
 }

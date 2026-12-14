@@ -10,13 +10,13 @@
 //! microseconds since 1970-01-01 UTC and one float per instant
 //! ([`eos_data::series::Series`]).
 
-use std::collections::HashMap;
+use crate::fees::{BATCH, Fees};
 
 use eos_data::error::{DataError, Result};
 use eos_data::sequence::{DataSequence, SeriesQuery};
 use eos_data::series::{Column, Series};
-use eos_data::timestamp::{DbTimestamp, datetime_utc, duration_us, instant_us};
-use eos_numeric::{py, pyfmt};
+use eos_data::timestamp::{Bound, DbTimestamp, duration_us, floor_div, instant_us};
+use eos_numeric::py;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_duration};
 use eos_time::duration::Duration;
@@ -149,29 +149,14 @@ pub fn predict(history: &[f64], hours: i64, slots_per_hour: i64) -> Result<Vec<f
             history.len()
         )));
     }
-    let weekly_periods = 168 * i128::from(slots_per_hour);
-    let daily_periods = 24 * i128::from(slots_per_hour);
-    let history_length = i128::try_from(history.len()).unwrap_or(i128::MAX);
-    let ets = |periods: i128| -> Result<Vec<f64>> {
-        if periods > 672 {
-            return Err(not_supported("seasonal period beyond 672 slots"));
-        }
-        let periods = i64::try_from(periods).map_err(not_supported)?;
-        eos_holtwinters::priceabc::predict_ets(history, periods, hours)
-            .map_err(|e| holtwinters_error(&e))
-    };
-    if history_length >= 2 * weekly_periods {
-        ets(weekly_periods)
-    } else if history_length >= 2 * daily_periods {
-        ets(daily_periods)
-    } else if history_length > 0 {
-        // `np.full(hours, ...)`: a negative count is numpy's ValueError.
-        let count = usize::try_from(hours)
-            .map_err(|_| DataError::value("negative dimensions are not allowed"))?;
-        predict_median(history, count)
-    } else {
-        Err(DataError::value("No data available"))
-    }
+    crate::training::estimate(
+        history,
+        hours,
+        slots_per_hour,
+        crate::training::Market::Exchange,
+        false,
+    )
+    .map(|fit| fit.values)
 }
 
 /// `to_duration(f"{seconds} seconds")` of a float number of seconds.
@@ -225,58 +210,6 @@ pub fn write_series(sequence: &mut DataSequence, key: &str, series: &Series) -> 
         return Err(not_supported("too many price records"));
     }
     sequence.key_from_series(key, series)
-}
-
-/// The fees of `_apply_fees` for the instants of `index`: `keys_to_dataframe(keys,
-/// start_datetime, end_datetime, interval, fill_method="linear", resample_method="mean",
-/// dropna=False, boundary="context", align_to_interval=True)` of the prediction, then
-/// `reindex(index).fillna(0.0)`; zeros where no enabled provider has a key.
-///
-/// `fees` is the enabled provider whose records hold the fee keys (`None`: none is
-/// enabled, the `KeyError` of the container).
-fn fee_columns(
-    fees: Option<&mut DataSequence>,
-    keys: &[&str],
-    index: &[i64],
-    query: &SeriesQuery,
-) -> Result<Vec<Vec<f64>>> {
-    let zeros = || vec![vec![0.0; index.len()]; keys.len()];
-    let Some(provider) = fees else {
-        return Ok(zeros());
-    };
-    check_span(provider, query)?;
-    let mut reference: Option<Vec<i64>> = None;
-    let mut columns = Vec::with_capacity(keys.len());
-    for key in keys {
-        let series = match provider.key_to_series(key, query) {
-            Ok(series) => series,
-            // The container tries the next provider, and the frame of no provider is a
-            // `KeyError` that `_apply_fees` turns into zeros.
-            Err(error) if error.is_key_error() => return Ok(zeros()),
-            Err(error) => return Err(error),
-        };
-        match &reference {
-            None => reference = Some(series.index.clone()),
-            Some(reference) if *reference != series.index => {
-                return Err(DataError::value(format!(
-                    "Time index mismatch for key '{key}'."
-                )));
-            }
-            Some(_) => {}
-        }
-        let values = series.values.as_floats();
-        let by_instant: HashMap<i64, f64> = series.index.iter().copied().zip(values).collect();
-        columns.push(
-            index
-                .iter()
-                .map(|us| match by_instant.get(us) {
-                    Some(value) if !value.is_nan() => *value,
-                    _ => 0.0,
-                })
-                .collect(),
-        );
-    }
-    Ok(columns)
 }
 
 /// `_apply_fees(raw_price_amt_wh)`: the gross series of a raw series.
@@ -387,33 +320,37 @@ pub fn apply_fees(
     let (Some(first), Some(last)) = (index.first().copied(), index.last().copied()) else {
         return Err(DataError::value("raw_price_amt_wh must not be empty."));
     };
-    let start = datetime_utc(first)?;
-    let end = datetime_utc(last.saturating_add(diff0_us))?;
-    #[allow(clippy::cast_precision_loss)]
-    let interval = duration_of_seconds(&pyfmt::float_repr(diff0_us as f64 / 1e6))?;
-    let query = SeriesQuery {
-        start: Some(start),
-        end: Some(end),
-        interval: Some(interval),
-        fill_method: Some("linear".to_owned()),
-        resample_method: "mean".to_owned(),
-        dropna: false,
-        boundary: "context".to_owned(),
-        align_to_interval: true,
-    };
-    let fee_values = fee_columns(fees, keys.fees, &index, &query)?;
-    let mut slot_fees = vec![0.0; fee_values.len()];
-    let gross: Vec<f64> = values
-        .iter()
-        .enumerate()
-        .map(|(i, raw_value)| {
-            for (slot, column) in slot_fees.iter_mut().zip(&fee_values) {
-                *slot = column.get(i).copied().unwrap_or(0.0);
-            }
-            (keys.compute_gross)(*raw_value, &slot_fees)
-        })
-        .collect();
+    let mut gross = values;
+    let mut reader = Fees::new(fees, keys, first, last.saturating_add(diff0_us), diff0_us)?;
+    for (stamps, prices) in index
+        .chunks(BATCH as usize)
+        .zip(gross.chunks_mut(BATCH as usize))
+    {
+        reader.apply(stamps, prices)?;
+    }
     Ok(Series::new(raw.name.clone(), index, Column::Float(gross)))
+}
+
+// A first pass determines the cadence of the whole range. Choosing it per
+// page changes hourly slots before a transition to quarter-hour prices.
+fn visit_prices(
+    sequence: &mut DataSequence,
+    key: &str,
+    start: Bound,
+    end: Bound,
+    mut visit: impl FnMut(i64, f64),
+) -> Result<()> {
+    sequence.validate_key(key)?;
+    let class = sequence.record_class().clone();
+    sequence.visit_records(start, end, |row| {
+        if let Some(dt) = row.date_time()
+            && let eos_pydantic::value::Value::Float(price) = class.get(row, key)?
+            && !price.is_nan()
+        {
+            visit(instant_us(dt)?, price);
+        }
+        Ok(())
+    })
 }
 
 /// `_store_gross_series(start_datetime, end_datetime)`: the gross series of the raw
@@ -429,14 +366,88 @@ pub fn store_gross_series(
     start: Option<&DateTime>,
     end: Option<&DateTime>,
 ) -> Result<()> {
-    let raw = sequence.key_to_raw_series(keys.raw, start, end, true)?;
-    let gross = apply_fees(&raw, fees, keys)?;
-    write_series(sequence, keys.gross, &gross)
+    let lower = start
+        .map(DbTimestamp::from_datetime)
+        .transpose()?
+        .map_or(Bound::Start, Bound::At);
+    let upper = end
+        .map(DbTimestamp::from_datetime)
+        .transpose()?
+        .map_or(Bound::End, Bound::At);
+    let mut first = None;
+    let mut last = None;
+    let mut shortest = i64::MAX;
+    let mut longest = 0;
+    visit_prices(sequence, keys.raw, lower, upper, |t, _| {
+        first.get_or_insert(t);
+        if let Some(previous) = last.replace(t) {
+            shortest = shortest.min(t - previous);
+            longest = longest.max(t - previous);
+        }
+    })?;
+    let Some((first, last)) = first.zip(last) else {
+        return Err(DataError::value("raw_price_amt_wh must not be empty."));
+    };
+    if first == last {
+        return Err(DataError::value(
+            "raw_price_amt_wh must have at least two entries to derive the interval.",
+        ));
+    }
+    let step = if shortest == longest {
+        shortest
+    } else {
+        // A sparse provider response must not synthesize decades of rows.
+        // This restricts an individual gap, never the number of retained slots.
+        let quarter = 900 * US_PER_SECOND;
+        if longest / quarter > MAX_SLOTS as i64 {
+            return Err(not_supported("sparse published price series"));
+        }
+        quarter
+    };
+    let end = first + ((last - first) / step + 1) * step;
+    let mut reader = Fees::new(fees, keys, first, end, step)?;
+    let bound = |us| Bound::At(DbTimestamp(floor_div(us, US_PER_SECOND)));
+    let mut cursor = first;
+    let mut current = f64::NAN;
+    while cursor < end {
+        let until = cursor.saturating_add(step.saturating_mul(BATCH)).min(end);
+        let mut stamp = cursor;
+        let mut values = Vec::new();
+        let mut index = Vec::new();
+        visit_prices(
+            sequence,
+            keys.raw,
+            bound(cursor),
+            bound(until).min(upper),
+            |t, price| {
+                while stamp < t {
+                    index.push(stamp);
+                    values.push(current);
+                    stamp += step;
+                }
+                current = price;
+            },
+        )?;
+        while stamp < until {
+            index.push(stamp);
+            values.push(current);
+            stamp += step;
+        }
+        reader.apply(&index, &mut values)?;
+        write_series(
+            sequence,
+            keys.gross,
+            &Series::new(None, index, Column::Float(values)),
+        )?;
+        cursor = until;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eos_data::timestamp::datetime_utc;
 
     const KEYS: PriceKeys = PriceKeys {
         raw: "raw",
@@ -467,7 +478,7 @@ mod tests {
     }
 
     #[test]
-    fn refuse_sparse_fee_context_before_resampling() -> Result<()> {
+    fn interpolate_distant_fee_anchors_without_expanding_their_span() -> Result<()> {
         let mut fees = DataSequence::new(crate::elecpriceabc::record_class(), "Sparse");
         let hour = 3600 * US_PER_SECOND;
         fees.update_value(
@@ -478,9 +489,103 @@ mod tests {
             )],
         )?;
         let raw = Series::new(None, vec![0, hour], Column::Float(vec![0.1, 0.2]));
-        assert!(
-            matches!(apply_fees(&raw, Some(&mut fees), &KEYS), Err(e) if e.class == "NotSupported")
+        let keys = PriceKeys {
+            fees: &[crate::elecpriceabc::KEYS.raw],
+            compute_gross: |price, fee| price + fee[0],
+            ..KEYS
+        };
+        assert_eq!(
+            floats(&apply_fees(&raw, Some(&mut fees), &keys)?),
+            [1.1, 1.2]
         );
+        fees.update_value(
+            &datetime_utc(-100_000 * hour)?,
+            vec![(keys.fees[0].into(), eos_pydantic::value::Value::Float(-1.0))],
+        )?;
+        let gross = apply_fees(&raw, Some(&mut fees), &keys)?;
+        assert_eq!(gross.index, raw.index);
+        assert!((floats(&gross)[0] - 0.1).abs() < 1e-14);
+        assert!((floats(&gross)[1] - 0.20001).abs() < 1e-14);
+        Ok(())
+    }
+
+    #[test]
+    fn fee_anchor_at_end_includes_the_adjacent_quarter_in_its_hourly_mean() -> Result<()> {
+        let keys = PriceKeys {
+            fees: &[crate::elecpriceabc::KEYS.raw],
+            compute_gross: |price, fee| price + fee[0],
+            ..KEYS
+        };
+        let mut fees = DataSequence::new(crate::elecpriceabc::record_class(), "Fee");
+        let hour = 3600 * US_PER_SECOND;
+        let anchors = Series::new(
+            None,
+            vec![0, 2 * hour, 2 * hour + hour / 4],
+            Column::Float(vec![0.0, 3.0, 6.0]),
+        );
+        write_series(&mut fees, keys.fees[0], &anchors)?;
+        let raw = Series::new(None, vec![0, hour], Column::Float(vec![0.0; 2]));
+        let expected = fees.key_to_series(
+            keys.fees[0],
+            &SeriesQuery {
+                start: Some(datetime_utc(0)?),
+                end: Some(datetime_utc(2 * hour)?),
+                fill_method: Some("linear".into()),
+                align_to_interval: true,
+                dropna: false,
+                ..SeriesQuery::default()
+            },
+        )?;
+        let gross = apply_fees(&raw, Some(&mut fees), &keys)?;
+        assert_eq!(floats(&gross), floats(&expected));
+        Ok(())
+    }
+
+    #[test]
+    fn mixed_cadence_and_sparse_fee_interpolation_cross_batch_boundaries() -> Result<()> {
+        let q = 900 * US_PER_SECOND;
+        let mut sequence = DataSequence::new(crate::elecpriceabc::record_class(), "Price");
+        let mut fees = DataSequence::new(crate::elecpriceabc::record_class(), "Fee");
+        let keys = PriceKeys {
+            fees: &[crate::elecpriceabc::KEYS.raw],
+            compute_gross: |price, fee| price + fee[0],
+            ..crate::elecpriceabc::KEYS
+        };
+        let last = 2 * BATCH + 3;
+        let raw = Series::new(
+            None,
+            vec![0, q, (BATCH - 1) * q, last * q],
+            Column::Float(vec![1.0, 2.0, 3.0, 4.0]),
+        );
+        write_series(&mut sequence, keys.raw, &raw)?;
+        let anchors = Series::new(
+            None,
+            vec![0, last * q],
+            Column::Float(vec![0.0, last as f64]),
+        );
+        write_series(&mut fees, keys.fees[0], &anchors)?;
+        store_gross_series(&mut sequence, &keys, Some(&mut fees), None, None)?;
+        assert_eq!(
+            sequence
+                .key_to_raw_series(keys.raw, None, None, true)?
+                .index,
+            raw.index
+        );
+        let gross = sequence.key_to_raw_series(keys.gross, None, None, true)?;
+        assert_eq!(gross.len() as i64, last + 1);
+        for (slot, &v) in floats(&gross).iter().enumerate() {
+            let i = slot as i64;
+            let base = if i == 0 {
+                1.0
+            } else if i < BATCH - 1 {
+                2.0
+            } else if i < last {
+                3.0
+            } else {
+                4.0
+            };
+            assert!((v - (base + i as f64)).abs() < 1e-10);
+        }
         Ok(())
     }
 

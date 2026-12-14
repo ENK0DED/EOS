@@ -2,7 +2,7 @@
 use crate::{
     DataError, Result,
     elecpriceabc::*,
-    priceabc::{MAX_SLOTS, holtwinters_error, predict_median, resolution_seconds},
+    priceabc::{MAX_SLOTS, resolution_seconds},
     service::*,
 };
 use eos_data::{sequence::DataSequence, series::Series, timestamp::instant_us};
@@ -199,21 +199,14 @@ pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<
         return Err(DataError::not_supported("Tibber history or forecast size"));
     }
     let history: Vec<_> = history.iter().copied().filter(|v| v.is_finite()).collect();
-    let count = history.len() as i64;
-    let periods = if count > 840 * rate {
-        168 * rate
-    } else if count > 168 * rate {
-        24 * rate
-    } else if count > 0 {
-        return predict_median(&history, slots as usize);
-    } else {
-        return Err(DataError::value("No data available"));
-    };
-    if periods > 672 {
-        return Err(DataError::not_supported("Tibber seasonal fit too large"));
-    }
-    eos_holtwinters::priceabc::predict_ets(&history, periods, slots)
-        .map_err(|e| holtwinters_error(&e))
+    crate::training::estimate(
+        &history,
+        slots,
+        rate,
+        crate::training::Market::Tibber,
+        false,
+    )
+    .map(|fit| fit.values)
 }
 
 /// Request quarter-hourly prices, retrying with the older query on rejection.
@@ -272,6 +265,22 @@ pub fn update(
     inputs: &mut PriceInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        transport,
+        &mut crate::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &mut PriceInputs<'_>,
+    transport: &dyn Transport,
+    training: &mut crate::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let response = request_forecast(inputs, transport)?;
     let start = instant_us(inputs.start_time()?)?;
     let prices = parse_data(
@@ -292,6 +301,7 @@ pub fn update(
         gross_start,
         last,
         resolution_seconds(&prices.index),
-        true,
+        crate::training::Market::Tibber,
+        training,
     )
 }

@@ -5,7 +5,7 @@ use eos_data::timestamp::instant_us;
 use eos_pydantic::value::Value;
 use eos_requests::{Fixture, Fixtures};
 use eos_tarifffeed::common::{Horizon, datetime_of};
-use eos_tarifffeed::feedintariff::{ProviderState, RAW_KEY};
+use eos_tarifffeed::feedintariff::{GROSS_KEY, ProviderState, RAW_KEY};
 use eos_tarifffeed::records::{elec_fee_record, feed_in_tariff_record};
 use eos_tarifffeed::{Result, akkudoktor, answers, dvhubonline, energycharts, tibber};
 use eos_time::datetime::DateTime;
@@ -113,7 +113,7 @@ fn bounded_json_before_schema_validation() {
     assert!(answers::validate_akkudoktor(&[0xff]).is_err());
 }
 
-fn dvhub(body: &[u8], fees: Option<&mut DataSequence>) -> Result<()> {
+fn dvhub(body: &[u8], fees: Option<&mut DataSequence>) -> Result<Vec<f64>> {
     let inputs = dvhubonline::DvhubOnlineInputs {
         horizon: horizon()?,
         base_url: "https://dvhub.online".into(),
@@ -129,12 +129,16 @@ fn dvhub(body: &[u8], fees: Option<&mut DataSequence>) -> Result<()> {
     let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
     let result =
         dvhubonline::update_dvhubonline(&mut seq, &inputs, &mut state, &transport, &|_| {}, fees);
-    assert!(state.highest_orig_datetime.is_none());
+    assert_eq!(state.highest_orig_datetime.is_some(), result.is_ok());
     assert_eq!(
         seq.key_to_raw_series(RAW_KEY, None, None, true)?.len(),
         seq.len()
     );
-    result
+    result?;
+    Ok(seq
+        .key_to_raw_series(GROSS_KEY, None, None, true)?
+        .values
+        .as_floats())
 }
 
 #[test]
@@ -154,14 +158,16 @@ fn sparse_fee_context_cannot_expand_a_short_price_window() -> Result<()> {
     assert!(instant_us(&old)? < 1_000_000_000_000_000);
     fees.update_value(
         &old,
-        vec![("elecfee_feedin_amt_wh".into(), Value::Float(0.0))],
+        vec![("elecfee_feedin_amt_wh".into(), Value::Float(0.000001))],
     )?;
-    let err = dvhub(
+    let gross = dvhub(
         br#"{"data":[{"ts":1733785200,"price":2},{"ts":1733786100,"price":3}]}"#,
         Some(&mut fees),
-    )
-    .expect_err("sparse fee grid");
-    assert_eq!(err.class, "NotSupported");
+    )?;
+    assert_eq!(
+        gross,
+        [2.0_f64, 3.0].map(|price| (price / 1e6) * 100.0 / 100.0 - 0.000001)
+    );
     Ok(())
 }
 

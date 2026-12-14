@@ -17,6 +17,7 @@ use eos_pricefeed::{
     elecpriceenergycharts::{self as ec, EnergyChartsElecPrice},
     elecpricesmard as sm,
     priceabc::{self, MAX_SLOTS, US_PER_SECOND, resolution_seconds},
+    training::Extrapolation,
 };
 use eos_pydantic::value::{Dict, ModelInstance, Value};
 use eos_requests::Transport;
@@ -270,10 +271,15 @@ fn base_update(
     inputs: &mut PriceInputs<'_>,
     energy: &ModelInstance,
     transport: &dyn Transport,
+    training: &mut Extrapolation,
 ) -> Result<()> {
-    ec::update_from(sequence, inputs, transport, |prices, start, transport| {
-        request_forecast(prices, energy, start, transport)
-    })
+    ec::update_with_training(
+        sequence,
+        inputs,
+        transport,
+        |prices, start, transport| request_forecast(prices, energy, start, transport),
+        training,
+    )
 }
 
 /// Replace only finite prices, repeating each hourly price on the native slot grid.
@@ -491,7 +497,13 @@ pub fn update(
     inputs: &mut ResidualLoadInputs<'_, '_>,
     transport: &dyn Transport,
 ) -> Result<Option<String>> {
-    update_with(sequence, inputs, transport, ResidualLoadEngine::forecast)
+    update_with_training(
+        sequence,
+        inputs,
+        transport,
+        &mut Extrapolation::default(),
+        true,
+    )
 }
 
 /// Run the price update with a borrowed transport for model refresh as well.
@@ -501,24 +513,23 @@ pub fn update_foreground(
     inputs: &mut ResidualLoadInputs<'_, '_>,
     transport: &dyn Transport,
 ) -> Result<Option<String>> {
-    let wait = inputs.prices.wait;
-    update_with(sequence, inputs, transport, |engine, day, known, today| {
-        engine.forecast_foreground(day, known, today, transport, &|seconds| {
-            wait(seconds.ceil() as u64)
-        })
-    })
+    update_with_training(
+        sequence,
+        inputs,
+        transport,
+        &mut Extrapolation::default(),
+        false,
+    )
 }
 
-fn update_with(
+/// Apply the configured lookback to the base forecast. A fully published
+/// horizon needs neither base extrapolation nor a residual-load model.
+pub fn update_with_training(
     sequence: &mut DataSequence,
     inputs: &mut ResidualLoadInputs<'_, '_>,
     transport: &dyn Transport,
-    forecast: impl FnOnce(
-        &mut ResidualLoadEngine,
-        Day,
-        &Series,
-        Day,
-    ) -> crate::Result<(Option<ForecastOutcome>, String)>,
+    training: &mut Extrapolation,
+    background: bool,
 ) -> Result<Option<String>> {
     let path = inputs.engine.cache.folder.join("uncertainty.json");
     if read(&path, 1 << 20)
@@ -527,8 +538,27 @@ fn update_with(
     {
         let _ = std::fs::remove_file(path);
     }
-    base_update(sequence, inputs.prices, inputs.energy_charts, transport)?;
+    base_update(
+        sequence,
+        inputs.prices,
+        inputs.energy_charts,
+        transport,
+        training,
+    )?;
     inputs.engine.fallback = None;
+    if training.window().is_none() {
+        return Ok(None);
+    }
+    let wait = inputs.prices.wait;
+    let forecast = |engine: &mut ResidualLoadEngine, day, known: &Series, today| {
+        if background {
+            engine.forecast(day, known, today)
+        } else {
+            engine.forecast_foreground(day, known, today, transport, &|seconds| {
+                wait(seconds.ceil() as u64)
+            })
+        }
+    };
     Ok(apply_model(forecast, sequence, inputs)
         .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str()))))
 }

@@ -1,10 +1,11 @@
 //! `prediction/elecpriceabc.py`: price records, fees, and the common update tail.
 use crate::{
-    DataError, Result, elecpricetibber,
+    DataError, Result,
     priceabc::{self, PriceKeys, US_PER_SECOND},
+    training::Extrapolation,
 };
 use eos_data::record::RecordClass;
-use eos_data::sequence::{DataSequence, SeriesQuery};
+use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::{datetime_utc, floor_div, instant_us, to_local};
 use eos_pydantic::schema::{Field, Type};
@@ -155,23 +156,16 @@ pub(crate) fn finish(
     gross_start: i64,
     highest: i64,
     resolution: i64,
-    tibber: bool,
+    market: crate::training::Market,
+    training: &mut Extrapolation,
 ) -> Result<()> {
     let start = instant_us(inputs.start_time()?)?;
     let rate = 3600 / resolution;
     let interval = resolution * US_PER_SECOND;
-    let query = SeriesQuery {
-        end: Some(datetime_utc(highest)?),
-        interval: Some(priceabc::duration_of_seconds(&resolution.to_string())?),
-        fill_method: Some("linear".into()),
-        ..SeriesQuery::default()
-    };
-    priceabc::check_span(sequence, &query)?;
-    let history = sequence.key_to_array(KEYS.raw, &query)?.as_floats();
     let hours = inputs.hours.ok_or_else(|| {
         DataError::type_error(
             if resolution == 3600
-                && !tibber
+                && !matches!(market, crate::training::Market::Tibber)
                 && inputs.settings.class.name == "ElecPriceAkkudoktorCommonSettings"
             {
                 "unsupported operand type(s) for -: 'NoneType' and 'float'"
@@ -184,11 +178,8 @@ pub(crate) fn finish(
     let needed = hours.saturating_mul(rate).saturating_sub(covered);
     let mut last = highest;
     if needed > 0 {
-        let prediction = if tibber {
-            elecpricetibber::predict_missing_prices(&history, needed, rate)?
-        } else {
-            priceabc::predict(&history, needed, rate)?
-        };
+        let prediction =
+            training.forecast(sequence, KEYS.raw, highest, resolution, needed, market)?;
         let index = prediction
             .iter()
             .map(|_| {

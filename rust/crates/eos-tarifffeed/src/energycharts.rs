@@ -12,8 +12,8 @@ use eos_time::datetimeutil::Input;
 
 use crate::answers::{EnergyChartsElecPrice, UnixSeconds, validate_energy_charts};
 use crate::common::{
-    Horizon, PriceSeries, Result, Sleep, US_PER_SECOND, date_text, datetime_of, duration_seconds,
-    duration_text, get_with_retries, now_in,
+    Horizon, PriceSeries, Result, Sleep, US_PER_SECOND, date_text, datetime_of, duration_text,
+    get_with_retries, now_in,
 };
 use crate::feedintariff::{ProviderState, RAW_KEY, store_gross};
 use crate::forecast::{self, Market};
@@ -183,38 +183,6 @@ pub fn mirror_prices(
     Ok(Some(raw))
 }
 
-/// Decide whether to request all history, just the horizon, or nothing.
-/// Ignore the predicted tail when inferring the current publication cadence.
-fn fetch_start(
-    inputs: &EnergyChartsInputs,
-    start: &DateTime,
-    now: &DateTime,
-    highest: Option<&DateTime>,
-    index: &[i64],
-) -> Result<Option<DateTime>> {
-    let past = start.minus_duration(&duration_text("35 days")?)?;
-    let Some(last) = highest else {
-        return Ok(Some(past));
-    };
-    let lower = instant_us(&past)?;
-    let upper = instant_us(start)?;
-    let history: Vec<_> = index
-        .iter()
-        .copied()
-        .filter(|t| *t >= lower && *t < upper)
-        .collect();
-    let slots_per_hour = 3600 / resolution_seconds(&history);
-    if inputs.force_update || history.len() <= (336 * slots_per_hour) as usize {
-        return Ok(Some(past));
-    }
-    let last_us = instant_us(last)?;
-    let source: Vec<_> = index.iter().copied().filter(|t| *t <= last_us).collect();
-    Ok(
-        (!has_complete_published_horizon(now, highest, coverage_resolution_seconds(&source))?)
-            .then(|| start.clone()),
-    )
-}
-
 /// Mirror or fetch prices, backfill signed gaps, extrapolate and apply fees.
 pub fn update_energycharts(
     sequence: &mut DataSequence,
@@ -242,6 +210,28 @@ pub fn update_from(
     mirror: Option<Series>,
     fetch: impl FnOnce(&DateTime, &mut ProviderState) -> Result<PriceSeries>,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        state,
+        fees,
+        mirror,
+        fetch,
+        &mut eos_pricefeed::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &EnergyChartsInputs,
+    state: &mut ProviderState,
+    fees: Option<&mut DataSequence>,
+    mirror: Option<Series>,
+    fetch: impl FnOnce(&DateTime, &mut ProviderState) -> Result<PriceSeries>,
+    training: &mut eos_pricefeed::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let now = now_in(&inputs.horizon.zone_input())?;
     let start = forecast::start(&inputs.horizon)?;
     if let Some(raw) = mirror
@@ -250,28 +240,23 @@ pub fn update_from(
         eos_pricefeed::priceabc::write_series(sequence, RAW_KEY, &raw)?;
         return store_gross(sequence, fees, &datetime_utc(first)?, &datetime_utc(last)?);
     }
-    let index = if let Some(last) = &state.highest_orig_datetime {
-        let until = last.plus_duration(&duration_seconds(1)?)?;
-        let end = if instant_us(start)? > instant_us(&until)? {
-            start
-        } else {
-            &until
-        };
-        sequence
-            .key_to_raw_series(RAW_KEY, None, Some(end), true)?
-            .index
-    } else {
-        vec![]
-    };
     let mut first = start.clone();
-    if let Some(from) = fetch_start(
-        inputs,
+    let past = start.minus_duration(&duration_text("35 days")?)?;
+    if let Some(from) = eos_pricefeed::elecpriceenergycharts::fetch_start(
+        sequence,
+        RAW_KEY,
         start,
+        &past,
         &now,
-        state.highest_orig_datetime.as_ref(),
-        &index,
+        state
+            .highest_orig_datetime
+            .as_ref()
+            .map(instant_us)
+            .transpose()?
+            .filter(|_| !inputs.force_update),
+        inputs.horizon.hours,
     )? {
-        let fetched = fetch(&from, state);
+        let fetched = fetch(from, state);
         first = forecast::accept(sequence, state, start, fetched, true)?;
     }
     let last = state
@@ -279,15 +264,16 @@ pub fn update_from(
         .as_ref()
         .ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
     let last = to_local(last)?;
-    let end = last.plus_duration(&duration_seconds(1)?)?;
+    let source =
+        eos_pricefeed::elecpriceenergycharts::recent_prices(sequence, RAW_KEY, instant_us(&last)?)?;
     state.highest_orig_datetime = Some(last);
-    let source = sequence.key_to_raw_series(RAW_KEY, None, Some(&end), true)?;
     forecast::finish(
         sequence,
         fees,
         &inputs.horizon,
         state,
         &first,
-        Market::EnergyCharts(resolution_seconds(&source.index)),
+        Market::EnergyCharts(resolution_seconds(&source)),
+        training,
     )
 }

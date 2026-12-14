@@ -8,7 +8,9 @@
 //! [`eos_data::sequence::DataSequence`] of its records (see `rust/PORTING.md`, section
 //! "The electricity price providers (`eos-pricefeed`)").
 
+mod fees;
 pub mod priceabc;
+pub mod training;
 
 pub use eos_data::error::{DataError, Result};
 

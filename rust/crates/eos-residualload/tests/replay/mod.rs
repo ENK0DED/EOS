@@ -232,8 +232,14 @@ fn run_update(now: i64, hours: i64, fixtures: &Fixtures, model: bool, cache: Dat
         engine: &mut engine,
     };
     let result = if model {
-        base_update(&mut seq, inputs.prices, &energy, fixtures)
-            .and_then(|_| apply_model(fixed, &mut seq, &mut inputs))
+        base_update(
+            &mut seq,
+            inputs.prices,
+            &energy,
+            fixtures,
+            &mut Extrapolation::default(),
+        )
+        .and_then(|_| apply_model(fixed, &mut seq, &mut inputs))
     } else {
         update(&mut seq, &mut inputs, fixtures)
     };

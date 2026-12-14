@@ -210,6 +210,28 @@ pub fn update_cached(
     fees: Option<&mut DataSequence>,
     cache: RequestCache<'_>,
 ) -> Result<()> {
+    update_with_training(
+        sequence,
+        inputs,
+        state,
+        transport,
+        fees,
+        cache,
+        &mut eos_pricefeed::training::Extrapolation::default(),
+    )
+}
+
+/// Update with an explicit training window and retain diagnostics for the caller.
+pub fn update_with_training(
+    sequence: &mut DataSequence,
+    inputs: &TibberInputs,
+    state: &mut ProviderState,
+    transport: &dyn Transport,
+    fees: Option<&mut DataSequence>,
+    cache: RequestCache<'_>,
+    training: &mut eos_pricefeed::training::Extrapolation,
+) -> Result<()> {
+    training.reset();
     let start = forecast::start(&inputs.horizon)?;
     let fetched = request_cached(inputs, state, transport, cache).and_then(|data| {
         let series = parse_data(&data, inputs)?;
@@ -227,5 +249,6 @@ pub fn update_cached(
         state,
         &first,
         Market::Tibber,
+        training,
     )
 }

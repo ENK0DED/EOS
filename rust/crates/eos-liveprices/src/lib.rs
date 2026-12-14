@@ -1,11 +1,13 @@
 //! Registry bindings for prediction/elecprice*.py and feedintariff*.py.
 //! All settings, fees and request services come from the current update.
-//! Only the residual-load engine needs state beyond the registry's records.
+//! The model handle retains the residual-load engine and the last training window per feed.
 
 use eos_cache::log::Level;
 use eos_config::{base::attr, config::ConfigEos, general::path_of};
 use eos_data::{DataError, Result};
 use eos_prediction::{Prediction, Update, request_config_context};
+use eos_pricefeed::training::Extrapolation;
+pub use eos_pricefeed::training::TrainingWindow;
 use eos_pricefeed::{
     RequestCache,
     elecpriceabc::{PriceInputs, State},
@@ -27,6 +29,7 @@ use eos_tarifffeed::{
 };
 use std::{
     cell::{RefCell, RefMut},
+    collections::HashMap,
     path::PathBuf,
     rc::Rc,
 };
@@ -36,9 +39,30 @@ use std::{
 pub struct PriceModels {
     engine: Rc<RefCell<Option<ResidualLoadEngine>>>,
     background: Option<Background>,
+    training: Rc<RefCell<HashMap<String, TrainingWindow>>>,
 }
 
 impl PriceModels {
+    /// Most recent successful base extrapolation by provider. A covered
+    /// horizon, direct mirror or failed update clears the previous window.
+    pub fn training(&self, provider: &str) -> Option<TrainingWindow> {
+        self.training.borrow().get(provider).copied()
+    }
+
+    fn update(
+        &self,
+        u: &mut Update<'_, '_>,
+        run: impl FnOnce(&mut Update<'_, '_>, &mut Extrapolation) -> Result<()>,
+    ) -> Result<()> {
+        self.training.borrow_mut().remove(u.id);
+        let mut training = training_policy(u.inputs.config.section("prediction"))?;
+        run(u, &mut training)?;
+        if let Some(window) = training.window() {
+            self.training.borrow_mut().insert(u.id.to_owned(), window);
+        }
+        Ok(())
+    }
+
     /// Open the active local cache if necessary. No network refresh is requested.
     pub fn engine(&self, config: &ConfigEos) -> Result<RefMut<'_, ResidualLoadEngine>> {
         let mut engine = self
@@ -48,6 +72,16 @@ impl PriceModels {
         residual_engine(config, &mut engine, &self.background)?;
         RefMut::filter_map(engine, Option::as_mut)
             .map_err(|_| DataError::runtime("Missing price engine"))
+    }
+}
+
+fn training_policy(prediction: Option<&Value>) -> Result<Extrapolation> {
+    match prediction.and_then(|v| attr(v, "price_lookback_days")) {
+        Some(Value::Int(days)) => Extrapolation::new(days.as_i64().unwrap_or(0)),
+        None => Ok(Extrapolation::default()),
+        _ => Err(DataError::value(
+            "Expected an integer for prediction.price_lookback_days",
+        )),
     }
 }
 
@@ -68,6 +102,7 @@ pub fn register_with_models(
 ) -> Result<PriceModels> {
     let models = PriceModels {
         engine: Rc::default(),
+        training: Rc::default(),
         background,
     };
     for (id, settings) in [
@@ -78,7 +113,9 @@ pub fn register_with_models(
         (provider::PROVIDER_ID, "smard"),
     ] {
         let models = models.clone();
-        prediction.set_updater(id, move |u| price(u, settings, &models))?;
+        prediction.set_updater(id, move |u| {
+            models.update(u, |u, training| price(u, settings, &models, training))
+        })?;
     }
     for id in [
         akkudoktor::PROVIDER_ID,
@@ -87,7 +124,8 @@ pub fn register_with_models(
         FEED_IN_SMARD,
         tibber::PROVIDER_ID,
     ] {
-        prediction.set_updater(id, tariff)?;
+        let models = models.clone();
+        prediction.set_updater(id, move |u| models.update(u, tariff))?;
     }
     Ok(models)
 }
@@ -136,7 +174,12 @@ fn residual_engine<'a>(
         .ok_or_else(|| DataError::runtime("Missing residual-load engine"))
 }
 
-fn price(u: &mut Update<'_, '_>, name: &str, models: &PriceModels) -> Result<()> {
+fn price(
+    u: &mut Update<'_, '_>,
+    name: &str,
+    models: &PriceModels,
+    training: &mut Extrapolation,
+) -> Result<()> {
     let config = u.inputs.config;
     let transport = u.inputs.transport;
     let window = horizon(u);
@@ -157,17 +200,30 @@ fn price(u: &mut Update<'_, '_>, name: &str, models: &PriceModels) -> Result<()>
     };
     let sequence = &mut u.base.sequence;
     let result = match u.id {
-        elecpriceakkudoktor::PROVIDER_ID => elecpriceakkudoktor::update_with_timezone(
+        elecpriceakkudoktor::PROVIDER_ID => elecpriceakkudoktor::update_with_training(
             sequence,
             &mut prices,
             transport,
             window.timezone.as_deref(),
+            training,
         ),
-        elecpriceenergycharts::PROVIDER_ID => {
-            elecpriceenergycharts::update(sequence, &mut prices, transport)
+        elecpriceenergycharts::PROVIDER_ID => elecpriceenergycharts::update_with_training(
+            sequence,
+            &mut prices,
+            transport,
+            elecpriceenergycharts::request_forecast,
+            training,
+        ),
+        elecpricesmard::PROVIDER_ID => elecpriceenergycharts::update_with_training(
+            sequence,
+            &mut prices,
+            transport,
+            elecpricesmard::request_forecast,
+            training,
+        ),
+        elecpricetibber::PROVIDER_ID => {
+            elecpricetibber::update_with_training(sequence, &mut prices, transport, training)
         }
-        elecpricesmard::PROVIDER_ID => elecpricesmard::update(sequence, &mut prices, transport),
-        elecpricetibber::PROVIDER_ID => elecpricetibber::update(sequence, &mut prices, transport),
         provider::PROVIDER_ID => {
             let mut engine = models.engine(config)?;
             let mut inputs = ResidualLoadInputs {
@@ -175,12 +231,14 @@ fn price(u: &mut Update<'_, '_>, name: &str, models: &PriceModels) -> Result<()>
                 energy_charts: settings(config, "elecprice", "energycharts")?,
                 engine: &mut engine,
             };
-            let update = if models.background.is_some() {
-                provider::update
-            } else {
-                provider::update_foreground
-            };
-            update(sequence, &mut inputs, transport).map(|fallback| {
+            provider::update_with_training(
+                sequence,
+                &mut inputs,
+                transport,
+                training,
+                models.background.is_some(),
+            )
+            .map(|fallback| {
                 if let Some(reason) = fallback {
                     u.inputs.cache.log(
                         Level::Warning,
@@ -197,18 +255,22 @@ fn price(u: &mut Update<'_, '_>, name: &str, models: &PriceModels) -> Result<()>
     result
 }
 
-fn tariff(u: &mut Update<'_, '_>) -> Result<()> {
+fn tariff(u: &mut Update<'_, '_>, training: &mut Extrapolation) -> Result<()> {
     let mut state = ProviderState {
         highest_orig_datetime: u.highest_orig_datetime.clone(),
         update_datetime: u.base.update_datetime.clone(),
     };
-    let result = update_tariff(u, &mut state);
+    let result = update_tariff(u, &mut state, training);
     *u.highest_orig_datetime = state.highest_orig_datetime;
     u.base.update_datetime = state.update_datetime;
     result
 }
 
-fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()> {
+fn update_tariff(
+    u: &mut Update<'_, '_>,
+    state: &mut ProviderState,
+    training: &mut Extrapolation,
+) -> Result<()> {
     let config = u.inputs.config;
     let horizon = horizon(u);
     let transport = u.inputs.transport;
@@ -229,14 +291,21 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
             .map(str::to_owned)
     };
     match u.id {
-        akkudoktor::PROVIDER_ID => akkudoktor::update_cached(
+        akkudoktor::PROVIDER_ID => akkudoktor::update_with_training(
             sequence,
             &horizon,
             state,
-            transport,
-            &sleep,
             u.others.selected_sequence(config, "elecfee"),
-            cache(&["general/timezone", "prediction/hours"])?,
+            |state| {
+                akkudoktor::request_cached(
+                    &horizon,
+                    state,
+                    transport,
+                    &sleep,
+                    cache(&["general/timezone", "prediction/hours"])?,
+                )
+            },
+            training,
         ),
         dvhubonline::PROVIDER_ID => {
             let dv = settings(config, "feedintariff", "dvhubonline")?;
@@ -264,13 +333,14 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
                 home_id: text(model, "home_id"),
                 horizon,
             };
-            tibber::update_cached(
+            tibber::update_with_training(
                 sequence,
                 &inputs,
                 state,
                 transport,
                 u.others.selected_sequence(config, "elecfee"),
                 cache(&["elecprice/tibber/access_token"])?,
+                training,
             )
         }
         energycharts::PROVIDER_ID | FEED_IN_SMARD => {
@@ -306,7 +376,7 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
             )?;
             let fees = u.others.selected_sequence(config, "elecfee");
             if u.id == energycharts::PROVIDER_ID {
-                return energycharts::update_from(
+                return energycharts::update_with_training(
                     sequence,
                     &inputs,
                     state,
@@ -323,13 +393,19 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
                         )?;
                         energycharts::parse_data(&values, &inputs.horizon)
                     },
+                    training,
                 );
             }
             // FeedInTariffSMARD delegates to the ElecPriceSMARD singleton.
             // A fresh fetch therefore updates the purchase provider's timestamp.
             let mut source = State::default();
-            let result =
-                energycharts::update_from(sequence, &inputs, state, fees, mirror, |from, _| {
+            let result = energycharts::update_with_training(
+                sequence,
+                &inputs,
+                state,
+                fees,
+                mirror,
+                |from, _| {
                     let mut prices = PriceInputs {
                         cache: Some(u.inputs.cache),
                         settings: smard,
@@ -357,7 +433,9 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
                         },
                         &inputs.horizon,
                     )
-                });
+                },
+                training,
+            );
             if source.update_datetime.is_some() {
                 u.others
                     .provider_by_id(elecpricesmard::PROVIDER_ID)?
@@ -366,5 +444,34 @@ fn update_tariff(u: &mut Update<'_, '_>, state: &mut ProviderState) -> Result<()
             result
         }
         _ => Err(DataError::value("Unknown feed-in provider")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eos_pydantic::value::Dict;
+
+    #[test]
+    fn native_lookback_is_validated_independently_of_retention() {
+        let section = |days| {
+            Value::Dict(Dict::from_str_pairs(vec![
+                ("historic_hours".into(), Value::from(3 * 365 * 24)),
+                ("price_lookback_days".into(), days),
+            ]))
+        };
+        for days in [1, 35, 56, 90, 180, 365] {
+            let policy = training_policy(Some(&section(Value::from(days)))).unwrap();
+            assert_eq!(policy.lookback_days(), days);
+        }
+        assert_eq!(training_policy(None).unwrap().lookback_days(), 35);
+        for invalid in [
+            Value::from(-1),
+            Value::from(0),
+            Value::from(366),
+            Value::from("35"),
+        ] {
+            assert!(training_policy(Some(&section(invalid))).is_err());
+        }
     }
 }
