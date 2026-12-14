@@ -428,7 +428,14 @@ fn whole_plant_flags_future_samples_and_archive_errors() {
         &mut c,
         json!({"database":{"provider":"SQLite"},"general":{"data_output_subpath":file}}),
     );
-    let response = serve(&c, &archive, &format!("{PREFIX}status"), vec![], "");
+    // Only the next process tries to open the newly configured path.
+    let response = serve(
+        &c,
+        &Archive::default(),
+        &format!("{PREFIX}status"),
+        vec![],
+        "",
+    );
     assert_eq!(response.status, 500);
     assert!(!String::from_utf8_lossy(&response.body).contains("blocked"));
 }
@@ -555,13 +562,16 @@ fn adaptive_learning_merges_samples_and_survives_restart() -> Result<()> {
         clock(next, || rest(&c, &reopened, "comparisons", Json::Null)),
         comparison
     );
-    for provider in ["NoDB", "LMDB"] {
-        merge(&mut c, json!({"database":{"provider":provider}}));
-        assert_eq!(
-            rest(&c, &reopened, "status", Json::Null)["state"],
-            "initializing"
-        );
-    }
+    let delayed = Archive::default();
+    delayed.bind_storage(&c)?;
+    merge(&mut c, json!({"database":{"provider":"NoDB"}}));
+    assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
+    assert_eq!(rest(&c, &delayed, "status", Json::Null), status);
+    let memory = Archive::default();
+    assert_eq!(
+        rest(&c, &memory, "status", Json::Null)["state"],
+        "initializing"
+    );
     merge(&mut c, json!({"database":{"provider":"SQLite"}}));
     assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
     Ok(())

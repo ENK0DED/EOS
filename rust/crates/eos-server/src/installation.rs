@@ -33,7 +33,6 @@ fn section<'a>(config: &'a ConfigEos, key: &str) -> Result<&'a Value> {
         .ok_or_else(|| DataError::runtime(format!("Missing {key} settings")))
 }
 
-#[derive(PartialEq)]
 struct Paths {
     data: PathBuf,
     cache: Option<PathBuf>,
@@ -81,7 +80,7 @@ pub struct Installation {
     /// Provider request cache and planning state.
     pub cache: Arc<Registry>,
     pub(crate) database: DatabaseStore,
-    paths: Paths,
+    provider: Option<String>,
     folder: PyPath,
     fs: Fs,
     generation: u64,
@@ -90,7 +89,7 @@ pub struct Installation {
 impl Installation {
     /// Open stores without loading records. Register family updaters before
     /// the first load or scheduled pass. As in databaseabc.py, a backend
-    /// open failure leaves persistence disabled until settings change.
+    /// open failure leaves persistence disabled until restart.
     ///
     /// # Errors
     ///
@@ -129,7 +128,7 @@ impl Installation {
             database,
             folder: PyPath::new(paths.data.as_os_str().as_encoded_bytes()),
             fs: Fs::new(cwd),
-            paths,
+            provider: paths.provider,
             generation: c.settings_generation(),
         })
     }
@@ -145,13 +144,12 @@ impl Installation {
         }
     }
 
-    /// Update provider classes and storage after a settings change. A change of
-    /// backend flushes the old stores and retains the in-memory observations.
+    /// Refresh live settings. A new database location or enablement applies
+    /// at startup, keeping every pending write on its original connection.
     ///
     /// # Errors
     ///
-    /// Reports validation and storage failures. The generation advances only
-    /// after all affected sequences have been updated.
+    /// Reports invalid channel, cache or database settings.
     pub fn refresh(&mut self, c: &ConfigEos) -> Result<()> {
         if self.generation == c.settings_generation() {
             return Ok(());
@@ -165,36 +163,14 @@ impl Installation {
             .map_err(DataError::from_model)?
             .as_str_like()
             .map(str::to_owned);
-        let storage = self.refresh_storage(&paths, settings);
-        // Keep the active store and its retention settings on failure. Channel
-        // definitions, presence keys, timezone and cache are independent.
+        if paths.provider == self.provider {
+            self.database.reconfigure(settings)?;
+        }
         paths.set_cache(&self.cache);
         let common = self.database.sequence_settings(timezone);
         self.prediction.apply_settings(c, &common);
         configure_measurement(&mut self.measurement, common);
-        storage?;
-        self.paths = paths;
         self.generation = c.settings_generation();
-        Ok(())
-    }
-
-    fn refresh_storage(&mut self, paths: &Paths, settings: &Value) -> Result<()> {
-        if self.paths.data != paths.data || self.paths.provider != paths.provider {
-            let database = DatabaseStore::configured(&paths.data, settings)?;
-            self.stores().save()?;
-            let commit_measurement = self
-                .measurement
-                .sequence
-                .prepare_store(database.store("Measurement")?)?;
-            self.prediction.replace_stores(|id| database.store(id))?;
-            // Every fallible operation is complete. Commit the remaining
-            // bindings on the owner thread before the next request or job.
-            commit_measurement();
-            self.database = database;
-            self.folder = PyPath::new(paths.data.as_os_str().as_encoded_bytes());
-        } else {
-            self.database.reconfigure(settings)?;
-        }
         Ok(())
     }
 }

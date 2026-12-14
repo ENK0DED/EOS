@@ -19,7 +19,12 @@ use eos_pvadapt::{
 };
 use eos_pydantic::value::{Dict, Value};
 use eos_time::context::now_us;
-use std::{cell::RefCell, collections::BTreeSet, path::PathBuf, rc::Rc};
+use std::{
+    cell::{OnceCell, RefCell},
+    collections::BTreeSet,
+    path::PathBuf,
+    rc::Rc,
+};
 
 // _request_local_forecast is inherited from the local provider, including
 // the decorator's dependency on akkudoktor rather than adaptive settings.
@@ -35,64 +40,60 @@ fn data_error(e: Error) -> DataError {
     DataError::new(e.class, e.message)
 }
 
-struct OpenArchive {
-    output: PathBuf,
-    backend: Option<String>,
-    store: Rc<RefCell<Store>>,
+/// The updater and REST calls share the archive selected at startup.
+#[derive(Clone, Default)]
+pub struct Archive(Rc<ArchiveState>);
+
+#[derive(Default)]
+struct ArchiveState {
+    path: OnceCell<Option<PathBuf>>,
+    store: OnceCell<Rc<RefCell<Store>>>,
 }
 
-/// The adaptive provider's archive, shared between its updater and REST calls.
-#[derive(Clone, Default)]
-pub struct Archive(Rc<RefCell<Option<OpenArchive>>>);
-
 impl Archive {
-    pub(super) fn store(&self, config: &ConfigEos) -> Result<Rc<RefCell<Store>>> {
-        let general = settings(config, "general")?;
-        let path = |name| {
-            path_of(general.get(name))
-                .map(|p| p.text)
-                .ok_or_else(|| DataError::value("Missing adaptive PV output path"))
-        };
-        let output = config
-            .cwd()
-            .join(path("data_folder_path")?)
-            .join(path("data_output_subpath")?);
-        let backend = config
-            .section("database")
-            .and_then(|v| field(v, "provider").as_str_like());
-        let mut current = self
-            .0
-            .try_borrow_mut()
-            .map_err(|_| DataError::runtime("PV archive is busy"))?;
-        if let Some(active) = &*current
-            && active.output == output
-            && active.backend.as_deref() == backend
-        {
-            return Ok(active.store.clone());
+    /// Pin the storage choice even if the first adaptive request comes after
+    /// a configuration edit. Defer file creation until the first use.
+    ///
+    /// # Errors
+    /// Missing output path in a persistent configuration.
+    pub fn bind_storage(&self, config: &ConfigEos) -> Result<()> {
+        if self.0.path.get().is_some() {
+            return Ok(());
         }
-        let path = if matches!(backend, None | Some("NoDB")) {
-            None
+        let persistent = config
+            .section("database")
+            .and_then(|v| field(v, "provider").as_str_like())
+            == Some("SQLite");
+        let archive = if persistent {
+            let general = settings(config, "general")?;
+            let output = path_of(Some(&eos_config::general::data_output_path(general)))
+                .ok_or_else(|| DataError::value("Missing adaptive PV output path"))?;
+            Some(config.cwd().join(output.text).join("adaptive-pv"))
         } else {
-            let directory = output.join("adaptive-pv");
-            std::fs::create_dir_all(&directory)
-                .map_err(|_| DataError::runtime("Cannot create adaptive PV archive folder"))?;
-            // Python reserves learning.sqlite3 for read-only legacy migration.
-            let name = match backend {
-                Some("LMDB") => "rust-lmdb.sqlite3",
-                Some("SQLite") => "rust-sqlite.sqlite3",
-                _ => return Err(DataError::value("Unknown adaptive PV storage provider")),
-            };
-            Some(directory.join(name))
+            None
         };
-        let store = Rc::new(RefCell::new(
-            Store::open(path.as_deref()).map_err(data_error)?,
-        ));
-        *current = Some(OpenArchive {
-            output,
-            backend: backend.map(str::to_owned),
-            store: store.clone(),
-        });
-        Ok(store)
+        self.0.path.get_or_init(|| archive);
+        Ok(())
+    }
+
+    pub(super) fn store(&self, config: &ConfigEos) -> Result<Rc<RefCell<Store>>> {
+        if let Some(active) = self.0.store.get() {
+            return Ok(active.clone());
+        }
+        self.bind_storage(config)?;
+        let path = if let Some(Some(directory)) = self.0.path.get() {
+            std::fs::create_dir_all(directory)
+                .map_err(|_| DataError::runtime("Cannot create adaptive PV archive folder"))?;
+            Some(directory.join("rust-sqlite.sqlite3"))
+        } else {
+            None
+        };
+        let store = Store::open(path.as_deref()).map_err(data_error)?;
+        Ok(self
+            .0
+            .store
+            .get_or_init(|| Rc::new(RefCell::new(store)))
+            .clone())
     }
 }
 

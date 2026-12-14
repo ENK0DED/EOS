@@ -151,10 +151,7 @@ impl Application {
         server_defaults(&mut config)?;
         let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
         if !data.measurement.sequence.db_enabled()
-            && matches!(
-                text(&config, "database/provider").as_deref(),
-                Some("SQLite" | "LMDB")
-            )
+            && text(&config, "database/provider").as_deref() == Some("SQLite")
         {
             log.event(
                 Level::Error,
@@ -177,6 +174,7 @@ impl Application {
             },
         )
         .map_err(io_error)?;
+        archive.bind_storage(&config).map_err(io_error)?;
         eos_presencerest::register(p, ems.presence.clone()).map_err(io_error)?;
         p.check_registration().map_err(io_error)?;
         if offline {
@@ -602,7 +600,7 @@ mod settings_tests {
         let result = success(config(&mut app, "PUT", "", update));
         assert_eq!(result["logging"]["file_level"], "INFO");
         assert_eq!(settings.borrow_and_update().slot_seconds, 900);
-        assert!(app.data.measurement.sequence.db_enabled());
+        assert!(!app.data.measurement.sequence.db_enabled());
         fs::remove_file(&blocked).unwrap();
         success(config(&mut app, "GET", "", ""));
         assert!(!settings.has_changed().unwrap());
@@ -640,7 +638,7 @@ mod settings_tests {
     }
 
     #[test]
-    fn startup_open_failure_uses_file_fallback_until_settings_change() {
+    fn startup_open_failure_uses_file_fallback_until_restart() {
         let world = support::World::new("db-fallback");
         let blocked = world.root.join("db/sqlitedatabase");
         fs::create_dir_all(blocked.parent().unwrap()).unwrap();
@@ -672,8 +670,7 @@ mod settings_tests {
         success(config(&mut app, "GET", "", ""));
         assert!(!app.data.measurement.sequence.db_enabled());
         success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
-        assert!(app.data.measurement.sequence.db_enabled());
-        assert_eq!(app.data.measurement.sequence.db_save_records().unwrap(), 1);
+        assert!(!app.data.measurement.sequence.db_enabled());
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
         assert_eq!(
             log.lines()
@@ -685,18 +682,15 @@ mod settings_tests {
     }
 
     #[test]
-    fn storage_open_failure_leaves_config_readable_and_repairable() {
+    fn storage_edits_are_staged_while_channel_changes_apply_immediately() {
         let world = support::World::new("db-retry");
         let mut app = application(&world);
         let blocked = world.root.join("db/sqlitedatabase");
-        fs::create_dir_all(blocked.parent().unwrap()).unwrap();
-        fs::write(&blocked, "file").unwrap();
         success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
         assert_eq!(
             success(config(&mut app, "GET", "database/provider", "")),
             "SQLite"
         );
-        assert!(!app.data.measurement.sequence.db_enabled());
         success(config(
             &mut app,
             "PUT",
@@ -710,19 +704,11 @@ mod settings_tests {
                 .record_class()
                 .has_key("new-meter")
         );
-        assert!(!app.data.measurement.sequence.db_enabled());
         assert!(
             matches!(config(&mut app, "PUT", "database/provider", r#""unknown""#),
             Err(Raised::Problem(problem)) if problem.status == 400)
         );
-        success(config(&mut app, "PUT", "database/provider", r#""NoDB""#));
-        fs::remove_file(&blocked).unwrap();
-        success(config(&mut app, "GET", "", ""));
         assert!(!app.data.measurement.sequence.db_enabled());
-        fs::write(&blocked, "file").unwrap();
-        success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
-        fs::remove_file(&blocked).unwrap();
-        success(config(&mut app, "GET", "", ""));
-        assert!(app.data.measurement.sequence.db_enabled());
+        assert!(!blocked.exists());
     }
 }

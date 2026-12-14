@@ -155,25 +155,6 @@ impl Prediction {
         }
     }
 
-    /// Switch all provider stores together, including disabled providers.
-    ///
-    /// # Errors
-    /// On any preparation error every sequence keeps its previous store.
-    pub fn replace_stores(
-        &mut self,
-        mut store: impl FnMut(&str) -> Result<Option<Box<dyn RecordStore>>>,
-    ) -> Result<()> {
-        let mut prepared = Vec::with_capacity(self.data.providers.len());
-        for provider in &mut self.data.providers {
-            let target = store(provider.provider_id())?;
-            prepared.push(provider.sequence_mut().prepare_store(target)?);
-        }
-        for commit in prepared {
-            commit();
-        }
-        Ok(())
-    }
-
     /// Attach an updater, optionally closing over long-lived provider state.
     pub fn set_updater(
         &mut self,

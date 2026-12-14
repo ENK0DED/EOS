@@ -28,8 +28,7 @@ pub fn cache_path(
     Some(PathObject::new(&joined, base.concrete))
 }
 
-/// `core/database.py:database_providers`.
-pub const DATABASE_PROVIDERS: [&str; 3] = ["LMDB", "SQLite", "NoDB"];
+pub use eos_database::settings::DATABASE_PROVIDERS;
 
 /// Database settings with provider validation.
 #[must_use]
