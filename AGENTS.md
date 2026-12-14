@@ -140,13 +140,18 @@ Load these only when the user asks for them by name:
 
 ### Issue tracker
 
-GitHub issues of the upstream repository `Akkudoktor-EOS/EOS`. See
-`docs/agents/issue-tracker.md`.
+Track Wattwerk specs and issues locally under `.scratch/<feature>/`.
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default triage roles as local status values.
+See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repository root. See
-`docs/agents/domain.md`.
+Use one shared `GLOSSARY.md` and `docs/adr/` at the repository root.
+See `docs/agents/domain.md`.
 
 ## Completion checklist
 
