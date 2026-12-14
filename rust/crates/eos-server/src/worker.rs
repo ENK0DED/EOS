@@ -4,6 +4,7 @@
 //! state, including SQLite connections. Keep them on one blocking thread.
 //! The HTTP event loop holds a bounded queue and probes for published GETs.
 
+use crate::monitor::Monitor;
 use std::io;
 use std::path::Path;
 use std::sync::Arc;
@@ -25,6 +26,10 @@ pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
 pub trait Service {
     /// Give the HTTP event loop access to the timestamps of the running service.
     fn health(&self) -> Probe;
+    /// Observations available while live state is busy.
+    fn monitor(&self) -> Monitor {
+        Monitor::default()
+    }
 
     /// Additional GETs that can be answered without borrowing live services.
     /// The owner supplies these once, after initialization.
@@ -45,6 +50,7 @@ type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
+    pub(crate) monitor: Monitor,
     queue: mpsc::Sender<Job<S>>,
     probes: Arc<[(&'static str, Probe)]>,
 }
@@ -52,6 +58,7 @@ pub struct Worker<S> {
 impl<S> Clone for Worker<S> {
     fn clone(&self) -> Self {
         Self {
+            monitor: self.monitor.clone(),
             queue: self.queue.clone(),
             probes: self.probes.clone(),
         }
@@ -92,7 +99,7 @@ impl<S: Service + 'static> Worker<S> {
                 };
                 let mut probes = service.probes();
                 probes.push(("fastapi_health_get", service.health()));
-                if ready.send(Ok(probes)).is_err() {
+                if ready.send(Ok((probes, service.monitor()))).is_err() {
                     return;
                 }
                 let mut serve = || {
@@ -106,11 +113,12 @@ impl<S: Service + 'static> Worker<S> {
                     serve();
                 }
             })?;
-        let probes = started
+        let (probes, monitor) = started
             .await
             .map_err(|_| io::Error::other("EOS service initialization failed"))??;
         Ok(Self {
             queue,
+            monitor,
             probes: probes.into(),
         })
     }
@@ -177,7 +185,63 @@ impl<S: Service + 'static> Worker<S> {
                         }
                         return probe();
                     }
-                    worker.call(move |state| state.handle(row, request)).await?
+                    match row.2 {
+                        "runtime_status" => {
+                            return worker.monitor.status(QUEUE_SIZE - worker.queue.capacity());
+                        }
+                        "operation_status" => {
+                            return worker
+                                .monitor
+                                .lookup(request.path_param("id").unwrap_or_default());
+                        }
+                        _ => {}
+                    }
+                    let read = row.0 == "GET";
+                    let id = (!read).then(|| request.header("idempotency-key")).flatten();
+                    let permit = worker
+                        .queue
+                        .reserve()
+                        .await
+                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
+                    let monitor = worker.monitor.clone();
+                    if monitor.draining() {
+                        return Err(HttpException::new(503, "Server stopping").into());
+                    }
+                    // From here to send there is no await. A disconnected request
+                    // cannot leave an accepted operation without a queued job.
+                    if let Some(key) = &id {
+                        monitor.reserve(key, row.2)?;
+                    }
+                    let (tx, rx) = oneshot::channel();
+                    permit.send(Box::new(move |state| {
+                        if read && tx.is_closed() {
+                            return;
+                        }
+                        if let Some(key) = &id {
+                            monitor.mark(key, "running");
+                        }
+                        let result = if monitor.draining() {
+                            Err(HttpException::new(503, "Server stopping").into())
+                        } else {
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                state.handle(row, request)
+                            }))
+                            .unwrap_or_else(|_| {
+                                Err(Raised::other("RuntimeError", "EOS operation failed"))
+                            })
+                        };
+                        if let Some(key) = &id {
+                            let success = match &result {
+                                Ok(eos_http::app::Reply::Response(r)) => r.status < 400,
+                                Ok(_) => true,
+                                Err(_) => false,
+                            };
+                            monitor.mark(key, if success { "completed" } else { "failed" });
+                        }
+                        let _ = tx.send(result);
+                    }));
+                    rx.await
+                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?
                 }
             });
             app.push(eosroutes::route(row, handler).map_err(io::Error::other)?);

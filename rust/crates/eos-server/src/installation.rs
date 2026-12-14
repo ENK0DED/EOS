@@ -83,7 +83,15 @@ pub struct Installation {
     generation: u64,
 }
 
+// Exclusive creation tests the actual service account and mount.
+pub(crate) fn writable(dir: &Path) -> bool {
+    let path = dir.join(format!(".wattwerk-check-{}", std::process::id()));
+    std::fs::File::create_new(&path).is_ok() && std::fs::remove_file(path).is_ok()
+}
 impl Installation {
+    pub(crate) fn writable(&self) -> bool {
+        writable(&self.fs.os_path(&self.folder))
+    }
     /// Open stores without loading records. Register family updaters before
     /// the first load or scheduled pass. As in databaseabc.py, a backend
     /// open failure leaves persistence disabled until restart.
@@ -125,6 +133,17 @@ impl Installation {
             fs: Fs::new(cwd),
             generation: c.settings_generation(),
         })
+    }
+
+    pub(crate) fn status(&self, c: &ConfigEos) -> serde_json::Value {
+        let requested = text(c, "database/provider").unwrap_or_else(|| "NoDB".into());
+        let enabled = self.measurement.sequence.db_enabled();
+        let folder_changed = Paths::resolve(c).map_or(true, |p| {
+            p.data.as_os_str().as_encoded_bytes() != self.folder.as_bytes()
+        });
+        serde_json::json!({"active":if enabled{"SQLite"}else{"measurement.json"},"requested":requested,
+            "restart_required":folder_changed || enabled!=(requested=="SQLite"),"folder_changed":folder_changed,
+            "pending":self.measurement.sequence.pending_writes()+self.prediction.pending_writes()})
     }
 
     /// Borrow the active stores in the order expected by the lifecycle operations.

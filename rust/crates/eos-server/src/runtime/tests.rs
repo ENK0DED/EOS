@@ -244,11 +244,34 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
         .await
         .unwrap()
         .unwrap();
+    let runtime = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(runtime["running"], "scheduled");
+    assert!(runtime["last_run_at"].is_null());
+    let mut save = request("POST", "/v1/admin/database/save", "");
+    save.headers
+        .push((b"idempotency-key".to_vec(), b"retry-0001".to_vec()));
+    let accepted = app.clone();
+    let queued = save.clone();
+    let write = tokio::spawn(async move { accepted.handle(queued).await });
+    tokio::task::yield_now().await;
+    assert_eq!(
+        json(&read(&app, "/v1/operations/retry-0001").await)["state"],
+        "queued"
+    );
+    assert_eq!(app.handle(save).await.status, 409);
     for (path, expected) in &initial {
         assert_eq!(&read(&app, path).await, expected, "{path}");
     }
     release.send(()).unwrap();
     run.await.unwrap().unwrap();
+    assert_eq!(write.await.unwrap().status, 200);
+    assert_eq!(
+        json(&read(&app, "/v1/operations/retry-0001").await)["state"],
+        "completed"
+    );
+    let updated = json(&read(&app, "/v1/runtime").await);
+    assert!(updated["revision"].as_u64() > runtime["revision"].as_u64());
+    assert!(updated["last_save_at"].is_string());
     let first = check_routes(&owner, &app, 200).await;
     assert_ne!(
         first[CONFIG], initial[CONFIG],

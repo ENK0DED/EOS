@@ -11,6 +11,29 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+/// Check the packaged tables and a sky tile without warming the global
+/// model cache or permanently caching an early startup failure.
+#[must_use]
+pub fn assets_ready() -> bool {
+    directory().is_ok_and(|dir| {
+        [
+            "cec_modules.csv",
+            "pvlib_modules.csv",
+            "emhass_modules.csv",
+            "cec_inverters.csv",
+            "pvlib_inverters.csv",
+            "emhass_inverters.csv",
+            "sky-0-0.z",
+        ]
+        .iter()
+        .all(|name| {
+            File::open(dir.join(name))
+                .and_then(|file| file.metadata())
+                .is_ok_and(|m| m.is_file() && m.len() > 0)
+        })
+    })
+}
+
 fn directory() -> Result<PathBuf> {
     if let Some(path) = std::env::var_os("EOS_SOLAR_DATA") {
         return Ok(path.into());

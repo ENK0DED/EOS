@@ -11,6 +11,7 @@ pub mod error;
 pub mod installation;
 pub mod launch;
 mod lifecycle;
+pub mod monitor;
 mod runtime;
 pub mod secrets;
 pub mod services;

@@ -37,6 +37,22 @@ mod models;
 mod publication;
 
 pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
+    (
+        "GET",
+        "/v1/runtime",
+        "runtime_status",
+        Kind::Async,
+        false,
+        false,
+    ),
+    (
+        "GET",
+        "/v1/operations/{id}",
+        "operation_status",
+        Kind::Async,
+        false,
+        false,
+    ),
     ("GET", "/v1/models", "models", Kind::Async, false, false),
     (
         "POST",
@@ -108,6 +124,7 @@ impl HostLookup for Localhost {
 }
 
 pub(crate) struct Application {
+    pub(crate) monitor: crate::monitor::Monitor,
     pub(crate) config: ConfigEos,
     pub(crate) data: Installation,
     pub(crate) pins: Option<Pins>,
@@ -263,7 +280,35 @@ impl Application {
         };
         settings.send_replace(Settings::read(&config, offline));
         let generation = config.settings_generation();
+        let monitor = crate::monitor::Monitor::default();
+        monitor.set("started_at", serde_json::json!(started));
+        monitor.set(
+            "database_failed",
+            serde_json::json!(
+                !data.measurement.sequence.db_enabled()
+                    && text(&config, "database/provider").as_deref() == Some("SQLite")
+            ),
+        );
+        monitor.set(
+            "writable",
+            serde_json::json!(
+                data.writable()
+                    && config
+                        .config_file_on_disk()
+                        .and_then(|p| p.parent().map(crate::installation::writable))
+                        .unwrap_or(false)
+            ),
+        );
+        monitor.set(
+            "solar",
+            serde_json::json!(!offline && eos_solar::assets_ready()),
+        );
+        monitor.set(
+            "utc_fallback",
+            serde_json::json!(text(&config, "general/timezone").is_none()),
+        );
         let mut app = Self {
+            monitor,
             started,
             config,
             data,
@@ -285,12 +330,15 @@ impl Application {
             resources: ResourceRegistry::default(),
         };
         app.publish(true, true, None);
+        app.monitor.set("storage", app.data.status(&app.config));
         Ok(app)
     }
 
     fn control(&mut self, restart: bool) -> HandlerResult {
         let action = if restart {
-            self.data.stores().save().map_err(internal)?;
+            let saved = self.data.stores().save();
+            self.monitor.saved(saved.is_ok());
+            saved.map_err(internal)?;
             Exit::Restart {
                 data: text(&self.config, "general/data_folder_path"),
                 config: text(&self.config, "general/config_folder_path"),
@@ -298,6 +346,7 @@ impl Application {
         } else {
             Exit::Stop
         };
+        self.monitor.drain();
         self.stop.send_replace(Some(action));
         Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
             (
@@ -473,6 +522,7 @@ impl Application {
             changes.published,
             response,
         );
+        self.monitor.set("storage", self.data.status(&self.config));
         if let Some((url, event)) = changes.notification
             && self.connections.notifications.submit(&url, &event).is_err()
         {
@@ -491,6 +541,10 @@ impl Application {
         }
         let generation = self.config.settings_generation();
         if changed {
+            self.monitor.set(
+                "utc_fallback",
+                serde_json::json!(text(&self.config, "general/timezone").is_none()),
+            );
             self.settings
                 .send_replace(Settings::read(&self.config, self.pins.is_some()));
             self.settings_generation = generation;
@@ -515,6 +569,9 @@ impl Application {
 }
 
 impl Service for Application {
+    fn monitor(&self) -> crate::monitor::Monitor {
+        self.monitor.clone()
+    }
     fn health(&self) -> Probe {
         let settings = self.settings.subscribe();
         let published = self.published.subscribe();
@@ -534,8 +591,26 @@ impl Service for Application {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
+            let running = row.0 == "POST"
+                && matches!(
+                    row.1,
+                    "/v1/energy-management/run"
+                        | "/v1/optimize"
+                        | "/optimize"
+                        | "/v1/prediction/update"
+                        | "/v1/prediction/update/{provider_id}"
+                );
+            if running {
+                self.monitor.set("running", serde_json::json!(row.1));
+            }
             let reply = self.dispatch(row, request, &mut changes);
+            if row.2 == "fastapi_admin_database_save_post" {
+                self.monitor.saved(reply.is_ok());
+            }
             self.finish(changes, Some((row, &reply)));
+            if running {
+                self.monitor.set("running", serde_json::Value::Null);
+            }
             reply
         })
     }

@@ -86,6 +86,14 @@ impl Application {
             next.replies.insert(row.2, Arc::new(reply));
         }
         next.completed = self.ems.last_run_datetime().cloned();
-        self.published.send_replace(next);
+        let completed = next
+            .completed
+            .as_ref()
+            .and_then(|d| crate::admin::timestamp(Some(d)).ok());
+        self.monitor.publication(|| {
+            self.published.send_replace(next);
+        });
+        self.monitor
+            .set("last_run_at", serde_json::json!(completed));
     }
 }

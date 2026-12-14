@@ -4,7 +4,7 @@
 mod data;
 mod local;
 mod weather;
-pub use data::{databases, inverters, modules, sky};
+pub use data::{assets_ready, databases, inverters, modules, sky};
 pub use local::{is_local, update_local};
 pub use weather::{WeatherStatus, register_with_status};
 

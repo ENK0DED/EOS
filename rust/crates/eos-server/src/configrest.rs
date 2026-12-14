@@ -240,7 +240,7 @@ pub(crate) fn handle_with_logger(
     match row.2 {
         "fastapi_config_backup_get" => {
             return Ok(Reply::Content(Value::Dict(
-                config.list_backups().map_err(unexpected)?,
+                config.verified_backups().map_err(unexpected)?,
             )));
         }
         "fastapi_config_reset_post" => config.reset_settings().map_err(unexpected)?,

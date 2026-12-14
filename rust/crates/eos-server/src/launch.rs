@@ -141,8 +141,12 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let life = lifecycle::lifespan(&owner, settings.clone());
     let redirects: SettingsSource = Arc::new(move || settings.borrow().server.clone());
     let web = if offline { None } else { startup::web_root() };
+    owner
+        .monitor
+        .set("dashboard", serde_json::json!(web.is_some()));
     let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
         Err(_) if web.is_some() => {
+            owner.monitor.set("dashboard", serde_json::json!(false));
             log.event(
                 eos_http::log::Level::Error,
                 "Wattwerk dashboard unavailable. Starting API only.",
@@ -165,8 +169,19 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let started = lifespan::startup(&life, clock, log, pins.as_ref())
         .await
         .map_err(|e| fail(e.str()))?;
+    let scheduler = Arc::new(started.manager.clone());
+    owner.monitor.scheduler(&scheduler);
     let result = async {
         let (listeners, bound_port) = bind_host(&host, port).await?;
+        let loopback = listeners
+            .iter()
+            .filter_map(|s| s.local_addr().ok())
+            .any(|a| {
+                a.is_ipv4() && (a.ip().is_unspecified() || a.ip() == std::net::Ipv4Addr::LOCALHOST)
+            });
+        owner
+            .monitor
+            .set("probe_bound", serde_json::json!(loopback));
         if !offline {
             healthcheck::publish_port(
                 &bound_port.into(),
@@ -186,6 +201,7 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
         .await
     }
     .await;
+    owner.monitor.drain();
     tokio::select! {
         shutdown = lifespan::shutdown(started, &life) => shutdown.map_err(|e| fail(e.str()))?,
         () = wire::shutdown_signal() => return Err(fail("Shutdown interrupted")),

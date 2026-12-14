@@ -442,6 +442,21 @@ impl RetentionManager {
         lock(&job.state).interval(&self.getter, self.log.as_ref())
     }
 
+    /// Public timings use the same monotonic clock and intervals as tick.
+    /// No exception text or configuration values are exposed.
+    pub fn diagnostics(&self) -> serde_json::Value {
+        let now = (self.clock)();
+        serde_json::Value::Array(self.jobs().into_iter().filter_map(|job|{
+            let s=lock(&job.state);
+            if s.name=="supervise_eosdash"{return None;}
+            let interval=s.interval(&self.getter,self.log.as_ref()).map(PyNum::seconds);
+            Some(serde_json::json!({"name":s.name,"running":s.is_running,"runs":s.run_count,
+                "failed":s.last_error.is_some(),"interval_s":interval,"last_duration_s":s.last_duration,
+                "last_seen_s":(s.run_count>0).then_some((now-s.last_run_at).max(0.0)),
+                "due_in_s":interval.filter(|_|!s.is_running).map(|d|(d+s.last_run_at-now).max(0.0))}))
+        }).collect())
+    }
+
     /// `tick()`: start every job that is not running and is due, each as its own task.
     pub fn tick(&self) {
         let due: Vec<Job> = self

@@ -82,6 +82,9 @@ enum Operation {
 
 impl Application {
     fn perform(&mut self, job: Operation) -> Result<(), PyException> {
+        if self.monitor.draining() && !matches!(job, Operation::Save) {
+            return Ok(());
+        }
         let context = self
             .pins
             .as_ref()
@@ -89,6 +92,9 @@ impl Application {
             .unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = crate::services::RunChanges::default();
+            if matches!(job, Operation::Schedule) {
+                self.monitor.set("running", serde_json::json!("scheduled"));
+            }
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
                 Operation::Save => self.data.stores().save().map_err(failed),
@@ -100,7 +106,13 @@ impl Application {
                 Operation::Compact => self.data.stores().compact().map_err(failed),
                 Operation::Schedule => self.scheduled_run(&mut changes).map_err(failed),
             };
+            if matches!(job, Operation::Persist | Operation::Save) {
+                self.monitor.saved(result.is_ok());
+            }
             self.finish(changes, None);
+            if matches!(job, Operation::Schedule) {
+                self.monitor.set("running", serde_json::Value::Null);
+            }
             result
         })
     }
