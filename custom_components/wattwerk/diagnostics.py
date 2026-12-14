@@ -70,7 +70,7 @@ async def async_get_config_entry_diagnostics(
         "measurements": (
             {
                 "mapped": len(pusher.mapping),
-                "last_sent": pusher.last_sent.isoformat() if pusher.last_sent else None,
+                **pusher.delivery,
                 "values_sent": len(pusher.last_values),
             }
             if pusher

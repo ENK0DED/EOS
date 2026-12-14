@@ -112,6 +112,9 @@
       "server_version": {
         "name": "Server version"
       },
+      "measurement_delivery": {
+        "name": "Pending measurements"
+      },
       "config_backups": {
         "name": "Configuration backups"
       },

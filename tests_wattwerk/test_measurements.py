@@ -459,6 +459,8 @@ async def test_failed_interval_reading_is_sent_later_with_its_time(
     changed = hass.states.get("sensor.slot").last_changed
     await _wait(hass, frozen_time, 3)
     assert len(_timed_rows(aioclient_mock)) == 1
+    assert entry.runtime_data.pusher.delivery["pending"] == 1
+    assert entry.runtime_data.pusher.delivery["failing"]
 
     aioclient_mock.clear_requests()
     answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
@@ -466,6 +468,8 @@ async def test_failed_interval_reading_is_sent_later_with_its_time(
     await _wait(hass, frozen_time, 60)
     await _wait(hass, frozen_time, 3)
     assert _timed_rows(aioclient_mock) == [(changed.isoformat(), {"slot": 600.0})]
+    assert entry.runtime_data.pusher.delivery["pending"] == 0
+    assert not entry.runtime_data.pusher.delivery["failing"]
     await _wait(hass, frozen_time, 60)
     await _wait(hass, frozen_time, 3)
     assert len(_timed_rows(aioclient_mock)) == 1

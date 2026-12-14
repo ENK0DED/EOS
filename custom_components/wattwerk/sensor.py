@@ -570,6 +570,37 @@ class WattwerkPlanSensor(WattwerkPlanEntity, SensorEntity):
         return self.entity_description.attributes_fn(self, data, dt_util.utcnow())
 
 
+class MeasurementDeliverySensor(WattwerkConfigEntity, SensorEntity):
+    """Pending uploads and delivery health of the local integration."""
+
+    _attr_translation_key = "measurement_delivery"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, entry: WattwerkConfigEntry) -> None:
+        """Attach to the system device with configured measurement mappings."""
+        super().__init__(entry, SYSTEM, None, "measurement_delivery", "general")
+
+    async def async_added_to_hass(self) -> None:
+        """Update delivery health when the queue changes."""
+        await super().async_added_to_hass()
+        pusher = self.entry.runtime_data.pusher
+        if pusher:
+            pusher.on_delivery = self.async_write_ha_state
+            self.async_on_remove(lambda: setattr(pusher, "on_delivery", lambda: None))
+
+    @property
+    def native_value(self) -> int | None:
+        """Number of outstanding readings."""
+        pusher = self.entry.runtime_data.pusher
+        return int(pusher.delivery["pending"]) if pusher else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Counters since setup and time of the last successful upload."""
+        pusher = self.entry.runtime_data.pusher
+        return pusher.delivery if pusher else {}
+
+
 class WattwerkBackupSensor(WattwerkConfigEntity, SensorEntity):
     """Number of configuration backups on the server."""
 
@@ -642,6 +673,8 @@ async def async_setup_entry(
         ]
         if kind == SYSTEM:
             entities.append(WattwerkBackupSensor(entry))
+            if entry.runtime_data.pusher:
+                entities.append(MeasurementDeliverySensor(entry))
         if kind == KIND_INVERTER and device_id is not None:
             entities.append(WattwerkInverterPowerSensor(entry, device_id))
         return entities

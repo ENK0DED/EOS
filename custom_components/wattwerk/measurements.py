@@ -316,9 +316,22 @@ class MeasurementPusher:
         self._unusable_warned: set[str] = set()
         self._cancel_debounce: CALLBACK_TYPE | None = None
         self._unsubscribers: list[CALLBACK_TYPE] = []
+        self.dropped = 0
+        self.on_delivery: CALLBACK_TYPE = lambda: None
         self._failing = False
         self.last_sent: datetime | None = None
         self.last_values: dict[str, float] = {}
+
+    @property
+    def delivery(self) -> dict[str, Any]:
+        """Return upload status without entity names or readings."""
+        return {
+            "pending": len(self._pending) + sum(map(len, self._readings.values())),
+            "dropped": self.dropped,
+            "failing": self._failing,
+            "unusable": len(self._unusable_warned),
+            "last_sent": self.last_sent.isoformat() if self.last_sent else None,
+        }
 
     @callback
     def async_start(self) -> None:
@@ -382,6 +395,8 @@ class MeasurementPusher:
         readings[state.last_changed] = value
         while len(readings) > MAX_QUEUED_READINGS:
             del readings[min(readings)]
+            self.dropped += 1
+        self.on_delivery()
 
     @callback
     def _async_heartbeat(self, _now: datetime) -> None:
@@ -484,6 +499,8 @@ class MeasurementPusher:
             for moment, value in readings.items():
                 batches.setdefault(moment, {})[key] = value
         sent: dict[str, float] = {}
+        if keys is None:
+            self._pending.difference_update(values)
         for moment in sorted(batches):
             batch = batches[moment]
             try:
@@ -492,6 +509,8 @@ class MeasurementPusher:
                 if not self._failing:
                     _LOGGER.warning("Sending measurements to the server failed: %s", err)
                 self._failing = True
+                self._pending.update(values)
+                self.on_delivery()
                 if raise_errors:
                     raise
                 return sent
@@ -504,4 +523,5 @@ class MeasurementPusher:
         if sent and self._failing:
             _LOGGER.info("Sending measurements to the server works again")
             self._failing = False
+        self.on_delivery()
         return sent

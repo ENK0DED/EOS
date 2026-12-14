@@ -112,6 +112,9 @@
       "server_version": {
         "name": "Server-Version"
       },
+      "measurement_delivery": {
+        "name": "Ausstehende Messwerte"
+      },
       "config_backups": {
         "name": "Sicherungen der Konfiguration"
       },

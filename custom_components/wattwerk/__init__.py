@@ -105,6 +105,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
             lambda: measurement_units(config),
             config_entry_id=entry.entry_id,
         )
+        if config.data:
+            server = config.data.value("adapter/provider")
+            selected = server == "HomeAssistant" or (
+                isinstance(server, list) and "HomeAssistant" in server
+            )
+            sources = config.data.value("adapter/homeassistant/device_measurement_entity_ids")
+            owned = (
+                {key for key, entity in sources.items() if entity}
+                if isinstance(sources, dict)
+                else set()
+            )
+            for group in ("load", "grid_export", "grid_import", "pv_production"):
+                meters = config.data.value(f"measurement/{group}_emr_keys")
+                entities = config.data.value(f"adapter/homeassistant/{group}_emr_entity_ids")
+                if isinstance(meters, list) and isinstance(entities, list):
+                    owned.update(
+                        k
+                        for k, v in zip(meters, entities, strict=False)
+                        if isinstance(k, str) and v
+                    )
+            if selected and owned.intersection(pusher.mapping):
+                _LOGGER.warning(
+                    "Some measurements have two senders. Use either the Home Assistant adapter or the integration per key"
+                )
         entry.runtime_data.pusher = pusher
         pusher.async_start()
         entry.async_on_unload(pusher.async_stop)
