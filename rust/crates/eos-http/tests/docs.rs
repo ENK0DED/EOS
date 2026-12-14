@@ -1,12 +1,11 @@
-//! The recorded bytes of the documentation routes are those of the case `a/docs`.
+//! The native document extends the reference. The documentation UI stays byte-exact.
 
 mod common;
 
 #[test]
-fn documentation_bytes_are_the_recorded_ones() {
+fn documentation_pages_are_the_recorded_ones() {
     let case = common::json(&common::parity_rest().join("golden/a/docs.json"));
     let wanted = [
-        ("/openapi.json", eos_http::docs::OPENAPI_JSON),
         ("/docs", eos_http::docs::DOCS_HTML),
         ("/redoc", eos_http::docs::REDOC_HTML),
         (
@@ -30,4 +29,19 @@ fn documentation_bytes_are_the_recorded_ones() {
             "body of {target}"
         );
     }
+}
+
+#[test]
+fn native_document_includes_supported_storage_and_models() {
+    let doc: serde_json::Value = serde_json::from_slice(eos_http::docs::OPENAPI_JSON).unwrap();
+    let schemas = &doc["components"]["schemas"];
+    for mode in ["Input", "Output"] {
+        let options = &schemas[format!("DatabaseCommonSettings-{mode}")]["properties"]["provider"];
+        assert_eq!(
+            options["anyOf"][0]["enum"],
+            serde_json::json!(["SQLite", "NoDB"])
+        );
+    }
+    assert!(doc["paths"]["/v1/models"]["get"].is_object());
+    assert!(doc["paths"]["/v1/models/{id}/{action}"]["post"].is_object());
 }

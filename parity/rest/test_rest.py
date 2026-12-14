@@ -15,7 +15,7 @@ from typing import Any, Optional
 import pytest
 
 from parity.rest import format as fmt
-from parity.rest import replay
+from parity.rest import replay, wattwerk
 from parity.rest import scenario as scenario_module
 from parity.rest.cases import scenarios
 
@@ -300,6 +300,36 @@ class TestDeterminism:
         temporary = tmp_path / 'quote"back\\slash ü'
         temporary.mkdir()
         _matches_the_files(tmp_path, temporary, ROOTED)
+
+
+class TestWattwerk:
+    def test_native_document_matches_generated_file(self) -> None:
+        case = wattwerk.load_case("a/docs", native=True)
+        body = next(
+            e["response"]["body"]
+            for e in case["exchanges"]
+            if e["request"]["target"] == "/openapi.json"
+        )
+        expected = fmt.decode_bytes(body, fmt.ROOT_TOKEN)
+        assert expected == wattwerk.DOCUMENT.read_bytes()
+        assert b"LMDB" not in expected
+        assert "/v1/models" in json.loads(expected)["paths"]
+
+    def test_only_the_available_database_list_changes(self) -> None:
+        original = wattwerk.load_case("a/config", native=False)
+        projected = wattwerk.load_case("a/config", native=True)
+
+        def config(case: dict[str, Any]) -> dict[str, Any]:
+            body = next(
+                e["response"]["body"]
+                for e in case["exchanges"]
+                if e["request"]["target"] == "/v1/config" and e["request"]["method"] == "GET"
+            )
+            return json.loads(fmt.decode_bytes(body, fmt.ROOT_TOKEN))
+
+        expected = config(original)
+        assert expected["database"]["providers"].pop(0) == "LMDB"
+        assert expected == config(projected)
 
 
 class TestReplay:

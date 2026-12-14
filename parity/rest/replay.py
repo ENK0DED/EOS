@@ -56,6 +56,7 @@ from typing import Any, Optional
 
 from parity.rest import format as fmt
 from parity.rest import scenario as scenario_module
+from parity.rest.wattwerk import load_case
 
 _START_TIMEOUT = 180.0
 _END_TIMEOUT = 60.0
@@ -550,9 +551,10 @@ def _launch_named(
     command: str,
     scratch: Path,
     reports: dict[str, list[tuple[str, bool]]],
+    native: bool,
 ) -> tuple[str, list[str], str]:
     report: list[tuple[str, bool]] = []
-    problems, log = launch_case(fmt.load(name), base_url, command, scratch, report)
+    problems, log = launch_case(load_case(name, native=native), base_url, command, scratch, report)
     reports[name] = report
     return name, problems, log
 
@@ -568,6 +570,11 @@ def main(arguments: Optional[list[str]] = None) -> int:
         "--prepare", type=Path, metavar="ROOT", help="write the root of a case, print its variables"
     )
     parser.add_argument("--jobs", type=int, default=4, help="cases replayed at once with --launch")
+    parser.add_argument(
+        "--wattwerk",
+        action="store_true",
+        help="expect native storage options and model API documentation",
+    )
     parser.add_argument("--report", action="store_true", help="print whether each request matched")
     options = parser.parse_args(sys.argv[1:] if arguments is None else arguments)
     if options.prepare:
@@ -594,7 +601,12 @@ def main(arguments: Optional[list[str]] = None) -> int:
                 results = list(
                     pool.map(
                         lambda name: _launch_named(
-                            name, options.base_url, options.launch, Path(scratch), reports
+                            name,
+                            options.base_url,
+                            options.launch,
+                            Path(scratch),
+                            reports,
+                            options.wattwerk,
                         ),
                         names,
                     )
@@ -604,7 +616,9 @@ def main(arguments: Optional[list[str]] = None) -> int:
             parser.error("without --launch, give one case and --root")
         root = options.root.resolve()
         report: list[tuple[str, bool]] = []
-        problems = replay_case(fmt.load(names[0]), options.base_url, root, report=report)
+        problems = replay_case(
+            load_case(names[0], native=options.wattwerk), options.base_url, root, report=report
+        )
         reports[names[0]] = report
         results = [(names[0], problems, "")]
     if options.report:

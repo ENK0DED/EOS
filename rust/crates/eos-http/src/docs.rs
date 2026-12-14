@@ -1,12 +1,6 @@
-//! FastAPI's documentation routes, as `FastAPI.setup` adds them in front of the routes of
-//! the application: `/openapi.json`, `/docs`, `/docs/oauth2-redirect` and `/redoc`, each a
-//! Starlette route for `GET` and `HEAD` (in this order of the set, `allow: GET, HEAD`).
-//!
-//! The answers are the recorded bytes of the reference (case `a/docs`): the OpenAPI
-//! document of the whole application (FastAPI builds it once from every route and model
-//! and caches it) and the three pages, which hold no value of the request (`root_path` is
-//! empty). Serving the bytes keeps the document exact until the handler crates can build
-//! it; `tests/docs.rs` checks them against the case.
+//! The native OpenAPI schema and the three fixed documentation pages.
+//! `python -m parity.rest.wattwerk` adds native operations and storage options
+//! to the upstream schema. The REST replay checks the generated document.
 
 use crate::app::{App, Handler, Reply, Route};
 use crate::response::Response;

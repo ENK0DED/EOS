@@ -594,6 +594,15 @@ uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}'
     --launch 'python -m parity.rest.serve --port {port}'
 ```
 
+For the Rust server pass `--wattwerk` to `parity.rest.replay`. This selects the
+native database provider list in configuration responses and the native OpenAPI
+schema, including the Models operations. It keeps the original Python REST
+fixtures and checks byte equality after those specific changes. Without this
+flag the comparison still uses the original Python contract. Rebuild the
+embedded schema with `python -m parity.rest.wattwerk`, then regenerate the
+dashboard schema as described in `web/README.md`. The `config_eos` Python
+recorder exercises the original validators with SQLite and NoDB registered.
+
 `--check --keep DIR` writes the cases that differ into `DIR`. `--launch` takes any
 command with `{port}`; the client sets the variables of the set-up contract below for
 it. Without `--launch` the client replays one case against a server started by hand:
