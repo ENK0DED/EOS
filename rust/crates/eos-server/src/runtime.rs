@@ -139,7 +139,7 @@ pub(crate) struct Application {
     pub(crate) pins: Option<Pins>,
     pub(crate) log: Arc<Logger>,
     settings: watch::Sender<Settings>,
-    published: watch::Sender<publication::Snapshot>,
+    published: publication::Publication,
     pub(crate) pending_config_edit: bool,
     settings_generation: u64,
     log_generation: u64,
@@ -339,7 +339,7 @@ impl Application {
             ems,
             connections,
             settings,
-            published: watch::Sender::new(publication::Snapshot::default()),
+            published: publication::Publication::default(),
             pending_config_edit: false,
             settings_generation: generation,
             log_generation: generation,
@@ -354,8 +354,7 @@ impl Application {
             legacy: Legacy::default(),
             resources: ResourceRegistry::default(),
         };
-        app.publish(true, true, None);
-        app.monitor.set("storage", app.data.status(&app.config));
+        app.commit(publication::Outcome::Startup);
         Ok(app)
     }
 
@@ -551,33 +550,11 @@ impl Application {
             }
         }
         self.refresh(settings_changed);
-        // Computed settings also depend on device profiles, adapter readings
-        // and solution columns. Even a failed run may have acquired readings.
-        let config_response = response.is_some_and(|(row, reply)| {
-            reply.is_ok()
-                && row.0 != "GET"
-                && (row.1.starts_with("/v1/config") || row.1.starts_with("/v1/profile/"))
-        });
-        self.publish(
-            settings_changed || changes.adapter_settings || changes.published || config_response,
-            changes.published,
+        self.commit(publication::Outcome::Finished {
+            settings_changed,
+            changes,
             response,
-        );
-        self.monitor.set("storage", self.data.status(&self.config));
-        let providers=self.data.prediction.observations(&self.config).map(|(id,at,failure)|{
-            serde_json::json!({"id":id,"updated_at":at.and_then(|t|admin::timestamp(Some(t)).ok()),"failure":failure})
-        }).collect::<Vec<_>>();
-        self.monitor
-            .set("providers", serde_json::Value::Array(providers));
-        if let Some((url, event)) = changes.notification
-            && self.connections.notifications.submit(&url, &event).is_err()
-        {
-            use eos_http::log::LogRecord;
-            self.connections.log.log(LogRecord::loguru(
-                Level::Warning,
-                "Optimization notification queue unavailable",
-            ));
-        }
+        });
     }
 
     fn refresh(&mut self, changed: bool) {
@@ -620,18 +597,17 @@ impl Service for Application {
     }
     fn health(&self) -> Probe {
         let settings = self.settings.subscribe();
-        let published = self.published.subscribe();
         admin::probe_with_completion(
             self.ems.run_times(),
             self.started.clone(),
             crate::startup::EOS_VERSION.into(),
             self.pins.clone(),
             move || settings.borrow().slot_seconds,
-            move || published.borrow().completed.clone(),
+            self.published.completion(),
         )
     }
     fn probes(&self) -> Vec<(&'static str, Probe)> {
-        self.published.borrow().probes(&self.published)
+        self.published.probes()
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();

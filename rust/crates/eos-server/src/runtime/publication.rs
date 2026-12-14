@@ -7,23 +7,35 @@ use eos_http::{
     app::{Reply, ResponseModel},
     encode::render_reply,
     eosroutes::ROUTES,
+    log::{Level, LogRecord},
 };
 use eos_time::datetime::DateTime;
 use std::{collections::BTreeMap, sync::Arc};
 use tokio::sync::watch;
 
 #[derive(Clone, Default)]
-pub(super) struct Snapshot {
+struct Snapshot {
     replies: BTreeMap<&'static str, Arc<HandlerResult>>,
-    pub(super) completed: Option<DateTime>,
+    completed: Option<DateTime>,
 }
 
-impl Snapshot {
-    pub(super) fn probes(&self, source: &watch::Sender<Self>) -> Vec<(&'static str, Probe)> {
-        self.replies
+/// Only the owner commits. Probes keep their own read handles.
+#[derive(Default)]
+pub(super) struct Publication(watch::Sender<Snapshot>);
+
+impl Publication {
+    pub(super) fn completion(&self) -> impl Fn() -> Option<DateTime> + Send + Sync + use<> {
+        let snapshots = self.0.subscribe();
+        move || snapshots.borrow().completed.clone()
+    }
+
+    pub(super) fn probes(&self) -> Vec<(&'static str, Probe)> {
+        self.0
+            .borrow()
+            .replies
             .keys()
             .map(|&name| {
-                let snapshots = source.subscribe();
+                let snapshots = self.0.subscribe();
                 let probe: Probe = Arc::new(move || {
                     // Release the watch lock before copying the selected HTTP body.
                     let reply = snapshots
@@ -42,22 +54,77 @@ impl Snapshot {
     }
 }
 
+type Response<'a> = (&'a RouteRow, &'a HandlerResult);
+
+pub(super) enum Outcome<'a> {
+    Startup,
+    Finished {
+        settings_changed: bool,
+        changes: RunChanges,
+        response: Option<Response<'a>>,
+    },
+}
+
+fn config_write(row: &RouteRow) -> bool {
+    row.0 != "GET" && row.1.starts_with("/v1/config")
+}
+
 impl Application {
-    pub(super) fn publish(
-        &mut self,
-        config: bool,
-        plan: bool,
-        response: Option<(&RouteRow, &HandlerResult)>,
-    ) {
-        if !config && !plan {
+    /// A notification may trigger an immediate GET. Queue it only after
+    /// readers can see the plan and its corresponding runtime revision.
+    pub(super) fn commit(&mut self, outcome: Outcome<'_>) {
+        let Outcome::Finished {
+            settings_changed,
+            changes,
+            response,
+        } = outcome
+        else {
+            self.publish_snapshot(true, None);
+            self.monitor.set("storage", self.data.status(&self.config));
             return;
+        };
+
+        // Profiles, adapter readings and solution columns affect computed
+        // settings even when the generation is unchanged or planning failed.
+        let edited = response.is_some_and(|(row, reply)| {
+            reply.is_ok()
+                && (config_write(row) || matches!(row.2, "put_profile" | "delete_profile"))
+        });
+        if settings_changed || changes.adapter_settings || changes.published || edited {
+            self.publish_snapshot(changes.published, response);
         }
-        let mut next = self.published.borrow().clone();
+        self.monitor.set("storage", self.data.status(&self.config));
+        let providers = self
+            .data
+            .prediction
+            .observations(&self.config)
+            .map(|(id, at, failure)| {
+                serde_json::json!({
+                    "id": id,
+                    "updated_at": at.and_then(|t| crate::admin::timestamp(Some(t)).ok()),
+                    "failure": failure
+                })
+            })
+            .collect::<Vec<_>>();
+        self.monitor
+            .set("providers", serde_json::Value::Array(providers));
+        if let Some((url, event)) = changes.notification
+            && self.connections.notifications.submit(&url, &event).is_err()
+        {
+            self.connections.log.log(LogRecord::loguru(
+                Level::Warning,
+                "Optimization notification queue unavailable",
+            ));
+        }
+    }
+
+    fn publish_snapshot(&mut self, plan: bool, response: Option<Response<'_>>) {
+        let mut next = self.published.0.borrow().clone();
         for row in ROUTES {
             let update = match row.2 {
                 "fastapi_config_get"
                 | "fastapi_measurement_keys_get"
-                | "fastapi_prediction_keys_get" => config,
+                | "fastapi_prediction_keys_get" => true,
                 "fastapi_energy_management_plan_get"
                 | "fastapi_energy_management_thermal_plan_get"
                 | "fastapi_energy_management_optimization_solution_get"
@@ -70,9 +137,7 @@ impl Application {
             // Config writes and native runs already produced the GET body.
             let reply = match response {
                 Some((source, Ok(Reply::Response(body))))
-                    if (row.2 == "fastapi_config_get"
-                        && source.1.starts_with("/v1/config")
-                        && source.0 != "GET")
+                    if (row.2 == "fastapi_config_get" && config_write(source))
                         || (row.2 == "fastapi_energy_management_plan_get"
                             && source.2 == "fastapi_energy_management_run_post") =>
                 {
@@ -90,10 +155,8 @@ impl Application {
             .completed
             .as_ref()
             .and_then(|d| crate::admin::timestamp(Some(d)).ok());
-        self.monitor.publication(|| {
-            self.published.send_replace(next);
+        self.monitor.publication(completed, || {
+            self.published.0.send_replace(next);
         });
-        self.monitor
-            .set("last_run_at", serde_json::json!(completed));
     }
 }

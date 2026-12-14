@@ -281,6 +281,11 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     );
     let updated = json(&read(&app, "/v1/runtime").await);
     assert_eq!(updated["stage"], "IDLE");
+    assert!(updated["last_run_at"].is_string());
+    assert_eq!(
+        updated["last_run_at"],
+        json(&read(&app, "/v1/health").await)["energy-management"]["last_run_datetime"]
+    );
     assert!(updated["revision"].as_u64() > runtime["revision"].as_u64());
     assert!(updated["last_save_at"].is_string());
     let first = check_routes(&owner, &app, 200).await;
@@ -333,6 +338,8 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     );
     assert_eq!(read(&app, PLAN).await, first[PLAN]);
 
+    let after_settings = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(after_settings["last_run_at"], updated["last_run_at"]);
     // Replacing a plan under the same frozen clock must still republish it.
     pins.set_clock(pins.now_us() - 1_000_000);
     let second = app
@@ -345,6 +352,11 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     assert_eq!(second.status, 200);
     assert_ne!(second, first[PLAN]);
     assert_eq!(read(&app, PLAN).await, second);
+    let replaced = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(
+        replaced["revision"].as_u64().unwrap(),
+        after_settings["revision"].as_u64().unwrap() + 1
+    );
     let before_failure = check_routes(&owner, &app, 200).await;
     let failed = exchanges
         .iter()
@@ -352,6 +364,9 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
         .unwrap();
     assert_eq!(app.handle(recorded(failed)).await.status, 422);
     assert_eq!(check_routes(&owner, &app, 200).await, before_failure);
+    let unchanged = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(unchanged["revision"], replaced["revision"]);
+    assert_eq!(unchanged["last_run_at"], replaced["last_run_at"]);
 }
 
 #[tokio::test(flavor = "current_thread")]

@@ -70,11 +70,12 @@ impl Monitor {
     pub(crate) fn draining(&self) -> bool {
         self.lock().draining
     }
-    pub(crate) fn publication(&self, publish: impl FnOnce()) {
+    pub(crate) fn publication(&self, completed: Option<String>, publish: impl FnOnce()) {
         let mut state = self.lock();
         publish();
         state.revision += 1;
         state.status["revision"] = json!(state.revision);
+        state.status["last_run_at"] = json!(completed);
     }
     pub(crate) fn saved(&self, ok: bool) {
         let mut state = self.lock();
