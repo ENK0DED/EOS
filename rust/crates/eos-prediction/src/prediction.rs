@@ -3,7 +3,7 @@
 use crate::predictionabc::{Window, integer};
 use crate::registry::{self, GROUPS, historic_hours_min, selected};
 use eos_cache::coreabc::Registry;
-use eos_config::config::ConfigEos;
+use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
     container::DataContainer,
@@ -79,6 +79,19 @@ struct Handler {
     update: Option<Updater>,
 }
 
+fn price_series(id: &str) -> bool {
+    id.starts_with("ElecPrice") || id.starts_with("FeedInTariff")
+}
+
+fn archive_prices(config: &ConfigEos) -> bool {
+    matches!(
+        config
+            .section("prediction")
+            .and_then(|p| attr(p, "keep_price_history")),
+        Some(Value::Bool(true))
+    )
+}
+
 /// Ordered, caller-owned prediction registry. The data container needs only
 /// configuration for reads. The update view additionally borrows the run's services.
 pub struct Prediction {
@@ -146,12 +159,22 @@ impl Prediction {
 
     /// Apply the installation's already validated sequence settings to all providers.
     pub fn apply_settings(&mut self, config: &ConfigEos, settings: &SequenceSettings) {
+        let archive = archive_prices(config);
         for p in &mut self.data.providers {
             if p.provider_id() == "PresenceHistory" {
                 p.sequence_mut()
                     .set_record_class(registry::presence_class(config));
             }
             p.sequence_mut().settings = settings.clone();
+            if price_series(p.provider_id()) {
+                // Aggregating quarter-hour prices to hours loses both training
+                // samples and price spikes even inside the default fit window.
+                let sequence = p.sequence_mut();
+                sequence.compact_tiers.clear();
+                if archive && sequence.db_enabled() {
+                    sequence.settings.keep_duration_h = None;
+                }
+            }
         }
     }
 
@@ -413,9 +436,18 @@ impl DataProvider<Inputs<'_>> for Active<'_> {
         self.provider.base_mut()
     }
     fn update_records(&mut self, inputs: &mut Inputs<'_>, force_update: bool) -> Result<()> {
-        let window = Window::new(inputs.config, inputs.start, historic_hours_min(self.id))?;
-        self.sequence_mut()
-            .delete_by_datetime(None, window.keep_datetime.as_ref())?;
+        let mut minimum = historic_hours_min(self.id);
+        if minimum == 35 * 24 && price_series(self.id) {
+            let days = integer(inputs.config, "prediction", "price_lookback_days")?.unwrap_or(35);
+            minimum = minimum.max(days * 24);
+        }
+        let window = Window::new(inputs.config, inputs.start, minimum)?;
+        let archive = price_series(self.id)
+            && self.base().sequence.db_enabled()
+            && archive_prices(inputs.config);
+        if !archive && let Some(bound) = window.keep_datetime.as_ref() {
+            self.sequence_mut().delete_by_datetime(None, Some(bound))?;
+        }
         let update = self.handler.update.as_mut().ok_or_else(|| {
             DataError::not_implemented(format!("No updater registered for {}", self.id))
         })?;

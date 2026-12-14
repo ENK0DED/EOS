@@ -1282,7 +1282,9 @@ fn model_entries(
         // pydantic sets a field serializer as the `serialization` of the `with_default`
         // schema: the field's serializer is then the function serializer, whose
         // `get_default` is `None`, so `exclude_default` keeps the field and calls no factory.
-        if options.exclude_defaults && field_serializer.is_none() {
+        let exclude_default =
+            options.exclude_defaults || (field.field.omit_default && !options.exclude_unset);
+        if exclude_default && field_serializer.is_none() {
             let default = match &field.field.default {
                 Default::Required => None,
                 Default::Value(default) => Some(default.clone()),

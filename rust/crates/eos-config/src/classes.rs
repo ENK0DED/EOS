@@ -298,7 +298,10 @@ pub fn classes(context: &Arc<Context>, sections: &Sections) -> Classes {
             "optimization".into(),
             Arc::clone(eos_commonsettings::optimization::optimization_common_settings()),
         ),
-        ("prediction".into(), provider("PredictionCommonSettings")),
+        (
+            "prediction".into(),
+            eos_providersettings::prediction::prediction::native_settings(),
+        ),
         ("presence".into(), provider("PresenceCommonSettings")),
         ("elecfee".into(), provider("ElecFeeCommonSettings")),
         ("elecprice".into(), provider("ElecPriceCommonSettings")),

@@ -862,6 +862,8 @@ pub struct Field {
     pub exclude: bool,
     /// `exclude_if`: the field is left out of a dump where this returns true for its value.
     pub exclude_if: Option<ExcludeIfFn>,
+    /// Omit a native extension's default in full dumps, preserving explicit PATCH values.
+    pub omit_default: bool,
     /// `frozen=True`.
     pub frozen: bool,
     /// `validate_default`.
@@ -898,6 +900,7 @@ impl Field {
             serialization_alias: None,
             exclude: false,
             exclude_if: None,
+            omit_default: false,
             frozen: false,
             validate_default: None,
             repr: true,
@@ -1003,6 +1006,14 @@ impl Field {
         predicate: impl Fn(&Value) -> Result<bool, PyErrorValue> + Send + Sync + 'static,
     ) -> Self {
         self.exclude_if = Some(Arc::new(predicate));
+        self
+    }
+
+    /// Keep a default-valued extension out of full reference-compatible responses.
+    /// Partial updates (`exclude_unset`) must still be able to restore the default.
+    #[must_use]
+    pub fn omit_default(mut self) -> Self {
+        self.omit_default = true;
         self
     }
 
@@ -1252,6 +1263,7 @@ impl Field {
             if layer.exclude_if.is_some() {
                 merged.exclude_if.clone_from(&layer.exclude_if);
             }
+            merged.omit_default |= layer.omit_default;
             merged.frozen |= layer.frozen;
             if layer.validate_default.is_some() {
                 merged.validate_default = layer.validate_default;

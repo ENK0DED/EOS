@@ -22,6 +22,32 @@ fn inputs(world: &World) -> Inputs {
 }
 
 #[test]
+fn price_history_options_survive_restart_and_can_be_reset() {
+    let world = World::new("price-history");
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    for (days, keep) in [(365_i64, true), (35, false)] {
+        config
+            .set_nested_value("prediction/price_lookback_days", &Value::from(days))
+            .unwrap();
+        config
+            .set_nested_value("prediction/keep_price_history", &Value::Bool(keep))
+            .unwrap();
+        config.autosave().unwrap();
+        config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+        assert_eq!(
+            config
+                .get_nested_value("prediction/price_lookback_days")
+                .unwrap()
+                .repr(),
+            days.to_string()
+        );
+        assert!(
+            matches!(config.get_nested_value("prediction/keep_price_history"), Ok(Value::Bool(b)) if b == keep)
+        );
+    }
+}
+
+#[test]
 fn live_settings_survive_a_restart_without_saving_environment_overrides() {
     let world = World::new("live");
     let mut startup = inputs(&world);

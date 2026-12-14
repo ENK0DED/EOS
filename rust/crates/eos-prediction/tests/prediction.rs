@@ -387,6 +387,70 @@ fn dst_and_provider_lookback() -> Result<()> {
 }
 
 #[test]
+fn price_archive_is_independent_of_fits_and_only_unbounded_on_disk() -> Result<()> {
+    let w = World::new("price-history");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"prediction":{"keep_price_history":true,"price_lookback_days":90},"database":{"keep_duration_h":2}}"#,
+    );
+    for days in [0_i64, 366] {
+        assert!(
+            c.set_nested_value("prediction/price_lookback_days", &Value::from(days))
+                .is_err()
+        );
+    }
+    let id = "ElecPriceEnergyCharts";
+    let start = datetime_utc(START)?;
+    let registry = Registry::new();
+    let transport = Fixtures::new(Vec::new());
+    let mut m = measurement(&c);
+    for disk in [false, true] {
+        let mut p = if disk {
+            Prediction::with_stores(&c, |_| Ok(Some(Box::new(MemoryStore::new()))))?
+        } else {
+            Prediction::new(&c)?
+        };
+        p.set_updater(id, |u| {
+            assert_eq!(u.window.keep_hours, Some(90 * 24));
+            Ok(())
+        })?;
+        let seq = &mut p.provider_by_id(id)?.sequence;
+        for days in [400, 56, 1] {
+            seq.update_value(
+                &datetime_utc(START - days * 24 * HOUR)?,
+                vec![("elecprice_marketprice_wh".into(), 0.0002.into())],
+            )?;
+        }
+        p.save()?;
+        p.update_provider(
+            id,
+            &mut Inputs::new(&c, &mut m, Some(&start), &registry, &transport),
+            true,
+            false,
+        )?;
+        let seq = &mut p.provider_by_id(id)?.sequence;
+        assert_eq!(
+            seq.settings.keep_duration_h,
+            if disk { None } else { Some(2) }
+        );
+        assert!(seq.compact_tiers.is_empty());
+        assert_eq!(
+            instant_us(&seq.min_datetime()?.unwrap())?,
+            START - (if disk { 400 } else { 56 }) * 24 * HOUR
+        );
+        assert_eq!(
+            p.provider_by_id("LoadImport")?
+                .sequence
+                .settings
+                .keep_duration_h,
+            Some(2)
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn persistence_roundtrip_and_vacuum_include_disabled_providers() -> Result<()> {
     let w = World::new("store");
     let mut c = config(&w);
