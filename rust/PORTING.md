@@ -11072,9 +11072,9 @@ To bound work, each response or revision file is limited to 4 MiB, 24 levels,
 128 members per object, 32,768 entries per array and 120,000 separators between
 items. Timestamp text is limited to 128 bytes and SMARD to 16 selected chunks.
 Histories, grids and forecasts allow 40,000 slots each, enough for a leap year
-of quarter-hours and the prediction horizon. Seasonal fits use the complete
-history and periods up to 672 with the existing single-threaded Holt-Winters
-solver. The port checks the resampling span including adjacent records.
+of quarter-hours and the prediction horizon. Seasonal fits use available
+history within the configured window and periods up to 672 with the existing
+single-threaded Holt-Winters solver.
 Interleaved writes use the ordered pending records. Revision snapshots
 allow 128 hours and 128 quantile bands.
 
@@ -11909,7 +11909,38 @@ bound applies to compatibility forecast overrides and display arrays.
   without setting a timestamp. Local PV recalculates on cache hits and keeps a
   usable forecast on request failure (`pvlocal/update_local_data`). Calibration
   and snow use the measurement store's quality rules. The two-million-reading
-  guard counts all measurement rows times configured PV keys, including gaps.
+  guard applies per scan to readings for requested PV meters within the
+  calibration or snow window, including bad readings and boundary context.
+  An exhausted budget leaves the forecast uncalibrated or uses weather-only
+  snow feedback. An out-of-window meter is silent for this operation. When
+  replaying an old time, a later reading outside the search window cannot
+  shift the calibration anchor into the future as it can in Python.
+  See `scoped_meter_budget_counts_only_requested_channels_and_their_context`
+  and `calibration_still_needs_twelve_valid_hours_with_long_load_history`.
+
+## Price retention (`eos-prediction`)
+
+`prediction.price_lookback_days` sets the maximum ETS training window
+(1–365 elapsed days, default 35). Long windows fill as data accumulates.
+The [historical comparison](../parity/bench.md#price-extrapolation-window-eos-pricefeed)
+measures wholesale extrapolation with published answers withheld.
+It cannot measure an individual site's price accuracy.
+
+The minimum retained period of a historical price provider covers its
+requested lookback and its normal 35 days. An explicit database retention
+period can still shorten that history. With SQLite, setting
+`prediction.keep_price_history` to true overrides both automatic deletion
+and database vacuum for all purchase prices and feed-in tariffs, including
+fixed and imported records. Monitor free disk space. Disabling it can delete
+older records at the next update or vacuum. Without a database there is no
+indefinite archive. Price records keep their original resolution in either
+mode. See `price_archive_is_independent_of_fits_and_only_unbounded_on_disk`.
+
+Native settings omit defaults on full reads. A partial update that explicitly
+restores a default still applies it. See `price_history_options_survive_restart_and_can_be_reset`
+and `models_contract_rejects_unscoped_or_unconfirmed_actions`. Keep separate
+config files when returning to Python. Python has no equivalent for these
+options and a Python save can drop them.
 
 ## Live price providers (`eos-liveprices`)
 
@@ -12175,11 +12206,11 @@ They do not set global limits on how much history SQLite can keep.
 
 | Item | Python EOS | Native Wattwerk | What this changes |
 | --- | --- | --- | --- |
-| 8.1 Price history | Fits the retained series, subject to available resources. | Fits the retained series up to 40,000 slots including the grid needed for prediction. | A leap year of quarter-hours plus 48 hours fits. At about 10,000 hours of quarter-hour history the update can fail. The port does not silently shorten the fit. |
+| 8.1 Price history | Fits the retained series, subject to available resources. | Keeps the fit separate from storage. Uses up to 35 days by default and supports 1–365 days. | Storing years in SQLite no longer requires a fit over years. A single grid or forecast still has a 40,000-slot budget. |
 | 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
 | 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
 | 8.4 Weather | Uses a general HTML parser for ClearOutside. | Expects the supported UTF-8 table layout. Limits replies to 2 MiB and forecasts to 8,784 hours. | A changed or damaged table that Python recovers may stop this provider. Normal forecasts use the same units and time grid. |
-| 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million meter readings. | Custom archives need a supported profile. Large or sparse histories and unusually large installations can exceed the processing budgets. |
+| 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
 | 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone, 366 days forward and one million samples per live update. | Affected forecasts can fail or a heat source may be left out with a warning. A larger assembly budget does not extend the shared comfort limit. |
