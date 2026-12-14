@@ -526,50 +526,134 @@ fn seconds_between(a: &DateTime, b: &DateTime) -> Result<f64> {
     Ok(a.sub_dt(b)?.total_seconds())
 }
 
-/// `_sensor_state(samples, now, settings, seen)`: present within the hold time of a
-/// detection; absent only after a continuous absence chain.
-fn sensor_state(
-    samples: &[&MeasurementSample],
-    stamps: &[f64],
-    now: &DateTime,
-    now_epoch: f64,
-    settings: &PresenceForecastSettings,
-    seen: &dyn Fn(&MeasurementSample) -> Result<bool>,
-) -> Result<Sensor> {
-    let Some((&latest, _)) = samples.split_last() else {
-        return Ok(Sensor::Unknown);
-    };
-    let max_age = settings.sample_max_age_seconds as f64;
-    if seconds_between(now, &latest.date_time)? > max_age || !valid(latest) {
-        return Ok(Sensor::Unknown);
+/// State of an ordered scan. Keep the last reading open until the next distinct
+/// timestamp, so a replacement (even an invalidation) wins before it contributes.
+#[derive(Default)]
+struct Quarters {
+    pending: Option<(f64, MeasurementSample)>,
+    occurrences: BTreeMap<i64, (f64, f64)>,
+    last_detection: Option<f64>,
+    absent_since: Option<f64>,
+    has_valid: bool,
+}
+
+impl Quarters {
+    fn push(
+        &mut self,
+        stamp: f64,
+        sample: &MeasurementSample,
+        now: f64,
+        settings: &PresenceForecastSettings,
+        seen: &dyn Fn(&MeasurementSample) -> Result<bool>,
+    ) -> Result<()> {
+        if let Some((previous, _)) = &self.pending {
+            if stamp < *previous {
+                return Err(Error::value("Presence history is not in timestamp order"));
+            }
+            if stamp > *previous {
+                self.close(Some(stamp), now, settings, seen)?;
+            }
+        }
+        self.pending = Some((stamp, sample.clone()));
+        Ok(())
     }
-    let last = samples.len() - 1;
-    for index in (0..samples.len()).rev() {
-        if index != last && now_epoch - stamps[index] > settings.occupancy_hold_seconds as f64 {
-            break;
+
+    /// Credit only valid covered seconds. An invalid sample breaks the absence
+    /// chain but does not cancel a detection still inside its hold time.
+    #[allow(clippy::cast_precision_loss)]
+    fn close(
+        &mut self,
+        next: Option<f64>,
+        now: f64,
+        settings: &PresenceForecastSettings,
+        seen: &dyn Fn(&MeasurementSample) -> Result<bool>,
+    ) -> Result<()> {
+        let Some((stamp, sample)) = &self.pending else {
+            return Ok(());
+        };
+        if !valid(sample) {
+            self.absent_since = None;
+            return Ok(());
         }
-        if valid(samples[index]) && seen(samples[index])? {
-            return Ok(Sensor::Present);
+        self.has_valid = true;
+        let age = settings.sample_max_age_seconds as f64;
+        let end = py::min(*stamp + age, next.unwrap_or(now));
+        let detected = seen(sample)?;
+        if detected {
+            self.last_detection = Some(*stamp);
+            self.absent_since = None;
+        } else {
+            self.absent_since.get_or_insert(*stamp);
         }
+        // Only a gap between readings resets the chain. For the final reading
+        // Python checks freshness with datetime subtraction in sensor().
+        if next.is_some_and(|at| at - stamp > age) {
+            self.absent_since = None;
+        }
+        let held_until = if detected && settings.occupancy_hold_seconds == 0 {
+            end
+        } else {
+            self.last_detection.map_or(f64::NEG_INFINITY, |at| {
+                at + settings.occupancy_hold_seconds as f64
+            })
+        };
+        let mut cursor = *stamp;
+        while cursor < end {
+            #[allow(clippy::cast_possible_truncation)]
+            let bucket = (cursor / SLOT).floor() as i64 * SLOT_SECONDS;
+            let bucket_end = (bucket + SLOT_SECONDS) as f64;
+            let right = py::min(end, bucket_end);
+            if bucket_end <= now {
+                let entry = self.occurrences.entry(bucket).or_default();
+                entry.0 += right - cursor;
+                entry.1 += py::max(0.0, py::min(right, held_until) - cursor);
+            }
+            cursor = right;
+        }
+        Ok(())
     }
-    let mut since = stamps[last];
-    for index in (0..last).rev() {
-        let sample = samples[index];
-        if !valid(sample) || seen(sample)? {
-            break;
+
+    /// `_sensor_state` always examines the latest valid, fresh reading, even
+    /// when its age exceeds the hold. Older detections obey the hold cutoff.
+    fn sensor(
+        &self,
+        now: &DateTime,
+        now_epoch: f64,
+        settings: &PresenceForecastSettings,
+    ) -> Result<(Sensor, bool)> {
+        let Some((stamp, latest)) = &self.pending else {
+            return Ok((Sensor::Unknown, false));
+        };
+        if seconds_between(now, &latest.date_time)? > settings.sample_max_age_seconds as f64
+            || !valid(latest)
+        {
+            return Ok((Sensor::Unknown, false));
         }
-        if since - stamps[index] > max_age {
-            break;
-        }
-        since = stamps[index];
-    }
-    Ok(
-        if now_epoch - since >= settings.absence_delay_seconds as f64 {
+        let sensor = if self.last_detection.is_some_and(|at| {
+            at == *stamp || now_epoch - at <= settings.occupancy_hold_seconds as f64
+        }) {
+            Sensor::Present
+        } else if self
+            .absent_since
+            .is_some_and(|since| now_epoch - since >= settings.absence_delay_seconds as f64)
+        {
             Sensor::Absent
         } else {
             Sensor::Unknown
-        },
-    )
+        };
+        Ok((sensor, true))
+    }
+}
+
+/// Area-level evidence from a completed forecast. No raw readings are retained.
+#[derive(Debug, Clone, Copy)]
+pub struct PresenceDiagnostics {
+    /// At least one measured binary value in the history window.
+    pub has_valid: bool,
+    /// The latest reading is valid and within the configured maximum age.
+    pub fresh: bool,
+    /// Too few supported days or adjacent quarters for a reliable profile.
+    pub insufficient: bool,
 }
 
 /// `value.tzinfo is None or value.utcoffset() is None`.
@@ -641,7 +725,6 @@ fn quarter_hour() -> Units {
 /// The `ValueError`s of the reference for a naive or non prospective time, unordered
 /// intervals or a first interval end out of range; the errors of the time zone, of a
 /// reported absence and of an ignore window; the `ValidationError` of an estimate.
-#[allow(clippy::too_many_lines, clippy::cast_precision_loss)]
 pub fn forecast_presence(
     samples: &[MeasurementSample],
     measurement_key: &str,
@@ -651,6 +734,106 @@ pub fn forecast_presence(
     settings: &PresenceForecastSettings,
     options: &ForecastOptions<'_>,
 ) -> Result<Vec<Value>> {
+    forecast_from_history(
+        History::Samples(samples),
+        measurement_key,
+        now,
+        starts,
+        timezone_name,
+        settings,
+        options,
+    )
+    .map(|(estimates, _)| estimates)
+}
+
+/// The slice API also accepts unordered samples from callers outside the store.
+fn visit_sorted(
+    samples: &[MeasurementSample],
+    key: &str,
+    cutoff: f64,
+    now: f64,
+    mut visit: impl FnMut(&MeasurementSample) -> Result<()>,
+) -> Result<()> {
+    if samples.len() > 8_000_000 {
+        return Err(Error::value(
+            "Presence history exceeds the supported bounds",
+        ));
+    }
+    let mut by_time = BTreeMap::new();
+    for sample in samples.iter().filter(|s| s.key == key) {
+        let stamp = sample.date_time.timestamp()?;
+        if cutoff <= stamp && stamp <= now {
+            by_time.insert(ordered(stamp), sample);
+        }
+    }
+    for sample in by_time.into_values() {
+        visit(sample)?;
+    }
+    Ok(())
+}
+
+fn history_start(now: &DateTime, settings: &PresenceForecastSettings) -> Result<DateTime> {
+    // Pendulum subtracts a Duration by elapsed seconds, even for whole days.
+    Ok(now.subtract(&Units {
+        seconds: Num::Int(settings.history_days * 86400),
+        ..Default::default()
+    })?)
+}
+
+fn quiet_windows(windows: &[(String, String)]) -> Result<Vec<(Clock, Clock, bool)>> {
+    windows
+        .iter()
+        .map(|(a, b)| -> Result<(Clock, Clock, bool)> {
+            let (a, aware_a) = time_fromisoformat(a)?;
+            let (b, aware_b) = time_fromisoformat(b)?;
+            Ok((a, b, aware_a || aware_b))
+        })
+        .collect()
+}
+
+fn seen(sample: &MeasurementSample, zone: &Tz, quiet: &[(Clock, Clock, bool)]) -> Result<bool> {
+    if sample.value != Some(1.0) {
+        return Ok(false);
+    }
+    if quiet.is_empty() {
+        return Ok(true);
+    }
+    let local = convert(zone, &sample.date_time, false)?;
+    let n = &local.n;
+    let clock = (n.hour, n.minute, n.second, n.microsecond);
+    for (a, b, aware) in quiet {
+        if *aware {
+            return Err(Error::Type(
+                "can't compare offset-naive and offset-aware times".to_owned(),
+            ));
+        }
+        let inside = if a < b {
+            *a <= clock && clock < *b
+        } else {
+            clock >= *a || clock < *b
+        };
+        if inside {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+enum History<'a> {
+    Samples(&'a [MeasurementSample]),
+    Observed(&'a Quarters),
+}
+
+#[allow(clippy::too_many_lines, clippy::cast_precision_loss)]
+fn forecast_from_history(
+    history: History<'_>,
+    measurement_key: &str,
+    now: &DateTime,
+    starts: &[DateTime],
+    timezone_name: &str,
+    settings: &PresenceForecastSettings,
+    options: &ForecastOptions<'_>,
+) -> Result<(Vec<Value>, PresenceDiagnostics)> {
     if naive(now)? {
         return Err(Error::value(
             "Presence forecast requires an aware issue time",
@@ -707,7 +890,6 @@ pub fn forecast_presence(
     }
     if !(7..=89).contains(&settings.history_days)
         || !(1..=3600).contains(&settings.sample_max_age_seconds)
-        || samples.len() > 8_000_000
         || options.ignore_windows.len() > 256
         || options.absences.unwrap_or(&settings.absences).len() > 1024
     {
@@ -716,41 +898,11 @@ pub fn forecast_presence(
         ));
     }
     let zone = pendulum_timezone(timezone_name)?;
-    let quiet = options
-        .ignore_windows
-        .iter()
-        .map(|(a, b)| -> Result<(Clock, Clock, bool)> {
-            let (a, aware_a) = time_fromisoformat(a)?;
-            let (b, aware_b) = time_fromisoformat(b)?;
-            Ok((a, b, aware_a || aware_b))
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let seen = |sample: &MeasurementSample| -> Result<bool> {
-        if sample.value != Some(1.0) {
-            return Ok(false);
-        }
-        if quiet.is_empty() {
-            return Ok(true);
-        }
-        let local = convert(&zone, &sample.date_time, false)?;
-        let n = &local.n;
-        let clock = (n.hour, n.minute, n.second, n.microsecond);
-        for (a, b, aware) in &quiet {
-            if *aware {
-                return Err(Error::Type(
-                    "can't compare offset-naive and offset-aware times".to_owned(),
-                ));
-            }
-            let inside = if a < b {
-                *a <= clock && clock < *b
-            } else {
-                clock >= *a || clock < *b
-            };
-            if inside {
-                return Ok(false);
-            }
-        }
-        Ok(true)
+    // Validate daily windows before resolving reported absences, as in Python.
+    // Store-backed forecasts have already parsed them during the scan.
+    let quiet = match history {
+        History::Samples(_) => quiet_windows(options.ignore_windows)?,
+        History::Observed(_) => Vec::new(),
     };
     // Reported absences as (start, end|None) epoch seconds.
     let windows = options
@@ -761,56 +913,28 @@ pub fn forecast_presence(
         .collect::<Result<Vec<_>>>()?;
     let hold = settings.absence_return_hold_minutes as f64 * 60.0;
     let now_epoch = now.timestamp()?;
-    let cutoff = now
-        .subtract(&Units {
-            // Pendulum subtracts a Duration by elapsed seconds, even for whole days.
-            seconds: Num::Int(settings.history_days * 86400),
-            ..Units::default()
-        })?
-        .timestamp()?;
-    // A duplicate key/time is a replacement; the last input wins.
-    let mut by_time: BTreeMap<u64, (f64, &MeasurementSample)> = BTreeMap::new();
-    for sample in samples {
-        if sample.key != measurement_key {
-            continue;
+    let mut buckets = Quarters::default();
+    let quarters = match history {
+        History::Observed(quarters) => quarters,
+        History::Samples(samples) => {
+            let detected = |sample: &MeasurementSample| seen(sample, &zone, &quiet);
+            let cutoff = history_start(&now, settings)?.timestamp()?;
+            visit_sorted(samples, measurement_key, cutoff, now_epoch, |sample| {
+                buckets.push(
+                    sample.date_time.timestamp()?,
+                    sample,
+                    now_epoch,
+                    settings,
+                    &detected,
+                )
+            })?;
+            buckets.close(None, now_epoch, settings, &detected)?;
+            &buckets
         }
-        let stamp = sample.date_time.timestamp()?;
-        if cutoff <= stamp && stamp <= now_epoch {
-            by_time.insert(ordered(stamp), (stamp, sample));
-        }
-    }
-    let (timestamps, history): (Vec<_>, Vec<_>) = by_time.into_values().unzip();
-    // Quarter hours with their covered and held time.
-    let max_age = settings.sample_max_age_seconds as f64;
+    };
+    let (sensor, fresh) = quarters.sensor(&now, now_epoch, settings)?;
+    let occurrences = &quarters.occurrences;
     let hold_seconds = settings.occupancy_hold_seconds as f64;
-    let mut occurrences: BTreeMap<i64, (f64, f64)> = BTreeMap::new();
-    let mut held_until = f64::NEG_INFINITY;
-    for (i, sample) in history.iter().enumerate() {
-        if !valid(sample) {
-            continue;
-        }
-        let mut cursor = timestamps[i];
-        let next = timestamps.get(i + 1).copied().unwrap_or(now_epoch);
-        let end = py::min(py::min(cursor + max_age, next), now_epoch);
-        if seen(sample)? {
-            held_until = cursor + hold_seconds;
-            if settings.occupancy_hold_seconds == 0 {
-                held_until = end;
-            }
-        }
-        while cursor < end {
-            #[allow(clippy::cast_possible_truncation)]
-            let bucket = (cursor / SLOT).floor() as i64 * SLOT_SECONDS;
-            let bucket_end = (bucket + SLOT_SECONDS) as f64;
-            let right = py::min(end, bucket_end);
-            if bucket_end <= now_epoch {
-                let entry = occurrences.entry(bucket).or_insert((0.0, 0.0));
-                entry.0 += right - cursor;
-                entry.1 += py::max(0.0, py::min(right, held_until) - cursor);
-            }
-            cursor = right;
-        }
-    }
     // Only observed quarter hours teach, and not those of a reported absence.
     let known: Vec<i64> = occurrences
         .iter()
@@ -837,7 +961,6 @@ pub fn forecast_presence(
         .collect();
     let days = known.len() as f64 / 96.0;
     let provisional = days < settings.minimum_support_days as f64;
-    let sensor = sensor_state(&history, &timestamps, &now, now_epoch, settings, &seen)?;
     #[allow(clippy::cast_possible_truncation)]
     let quarter = (now_epoch / SLOT).floor() as i64 * SLOT_SECONDS;
     let count = match starts.last() {
@@ -949,7 +1072,14 @@ pub fn forecast_presence(
         ]);
         output.push(model_validate(presence_estimate(), &fields, None).map_err(Error::from_model)?);
     }
-    Ok(output)
+    Ok((
+        output,
+        PresenceDiagnostics {
+            has_valid: quarters.has_valid,
+            fresh,
+            insufficient: provisional || (count > 0 && paths.is_none()),
+        },
+    ))
 }
 
 /// A key that orders finite floats as numbers and treats `0.0` and `-0.0` as one.
@@ -1071,9 +1201,60 @@ impl PresenceSettings {
 pub type HistoryReader<'a> =
     dyn Fn(&str, &DateTime, &DateTime) -> Result<&'a [MeasurementSample]> + 'a;
 
+/// The area index within the batch and its next reading or terminal read error.
+pub type SampleVisitor<'a> = dyn FnMut(usize, Result<&MeasurementSample>) + 'a;
+
+/// Ordered measurements from the live store or a caller's in-memory history.
+pub trait HistorySource {
+    /// How many areas can be scanned together, subject to a provider memory limit.
+    fn batch_size(&self) -> usize {
+        1
+    }
+
+    /// Visit each key in timestamp order. Deliver area-specific errors via
+    /// the visitor so preceding areas still publish in configuration order.
+    ///
+    /// # Errors
+    /// A failed store read aborts this scan.
+    fn visit(
+        &self,
+        keys: &[&str],
+        from: &DateTime,
+        until: &DateTime,
+        visit: &mut SampleVisitor<'_>,
+    ) -> Result<()>;
+}
+
+impl<'a, F> HistorySource for F
+where
+    F: Fn(&str, &DateTime, &DateTime) -> Result<&'a [MeasurementSample]> + ?Sized,
+{
+    fn visit(
+        &self,
+        keys: &[&str],
+        from: &DateTime,
+        until: &DateTime,
+        visit: &mut SampleVisitor<'_>,
+    ) -> Result<()> {
+        for (i, key) in keys.iter().enumerate() {
+            visit_sorted(
+                self(key, from, until)?,
+                key,
+                from.timestamp()?,
+                until.timestamp()?,
+                |sample| {
+                    visit(i, Ok(sample));
+                    Ok(())
+                },
+            )?;
+        }
+        Ok(())
+    }
+}
+
 /// External inputs to PresenceHistory. The issue time comes from the eos-time context.
 /// This provider never uses HTTP.
-pub struct PresenceHistoryInputs<'a> {
+pub struct PresenceHistoryInputs<'a, Reader: ?Sized = HistoryReader<'a>> {
     /// The validated settings for this invocation.
     pub settings: &'a PresenceSettings,
     /// General timezone, falling back to UTC.
@@ -1083,7 +1264,7 @@ pub struct PresenceHistoryInputs<'a> {
     /// Prediction hours, before the 288-slot cap.
     pub hours: Option<f64>,
     /// Source of measured history.
-    pub get_samples: &'a HistoryReader<'a>,
+    pub get_samples: &'a Reader,
     /// Store location and services for the first access.
     pub fs: &'a Fs,
     /// General data folder.
@@ -1092,10 +1273,64 @@ pub struct PresenceHistoryInputs<'a> {
     pub store_io: &'a dyn Fn() -> StoreIo,
 }
 
-impl PresenceHistoryInputs<'_> {
+impl<Reader: ?Sized> PresenceHistoryInputs<'_, Reader> {
     fn zone(&self) -> &str {
         self.timezone.filter(|s| !s.is_empty()).unwrap_or("UTC")
     }
+}
+
+// A store row may contain readings for many areas. Decode it once per bounded
+// group, even when two bindings use the same channel with different quiet hours.
+fn read_areas(
+    inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
+    bindings: &[Binding],
+    now: &DateTime,
+) -> Result<Vec<Result<Quarters>>> {
+    let settings = &inputs.settings.forecast;
+    let from = history_start(now, settings)?;
+    let until = now.add(&Units {
+        seconds: Num::Int(1),
+        ..Default::default()
+    })?;
+    let cutoff = from.timestamp()?;
+    let epoch = now.timestamp()?;
+    let zone = pendulum_timezone(inputs.zone())?;
+    let keys: Vec<_> = bindings
+        .iter()
+        .map(|b| b.measurement_key.as_str())
+        .collect();
+    let mut areas: Vec<_> = bindings
+        .iter()
+        .map(|b| quiet_windows(&b.ignore_windows).map(|windows| (windows, Quarters::default())))
+        .collect();
+    inputs
+        .get_samples
+        .visit(&keys, &from, &until, &mut |i, reading| {
+            let Some(area) = areas.get_mut(i) else {
+                return;
+            };
+            let Ok((windows, quarters)) = area else {
+                return;
+            };
+            let result = reading.and_then(|sample| {
+                let stamp = sample.date_time.timestamp()?;
+                if sample.key == keys[i] && cutoff <= stamp && stamp <= epoch {
+                    quarters.push(stamp, sample, epoch, settings, &|s| seen(s, &zone, windows))?;
+                }
+                Ok(())
+            });
+            if let Err(error) = result {
+                *area = Err(error);
+            }
+        })?;
+    Ok(areas
+        .into_iter()
+        .map(|area| {
+            let (windows, mut quarters) = area?;
+            quarters.close(None, epoch, settings, &|s| seen(s, &zone, &windows))?;
+            Ok(quarters)
+        })
+        .collect())
 }
 
 /// The thermal caller's arguments to PresenceHistory.forecast_zone().
@@ -1133,7 +1368,10 @@ impl PresenceHistory {
     ///
     /// # Errors
     /// Unknown installation time zone.
-    pub fn absence_store(&mut self, inputs: &PresenceHistoryInputs<'_>) -> Result<&AbsenceStore> {
+    pub fn absence_store(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
+    ) -> Result<&AbsenceStore> {
         if self.store.is_none() {
             self.store = Some(AbsenceStore::new(
                 inputs.fs.clone(),
@@ -1181,10 +1419,24 @@ impl PresenceHistory {
     /// Unknown zone, history or store error, invalid intervals or publication failure.
     pub fn forecast_zone(
         &mut self,
-        inputs: &PresenceHistoryInputs<'_>,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
         request: &ZoneRequest<'_>,
         write: &mut WriteRecord<'_>,
     ) -> Result<Vec<Value>> {
+        self.forecast_zone_with_diagnostics(inputs, request, write)
+            .map(|(rows, _)| rows)
+    }
+
+    /// Forecast one area and return evidence for the observation used by this run.
+    ///
+    /// # Errors
+    /// The same errors as [Self::forecast_zone].
+    pub fn forecast_zone_with_diagnostics(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
+        request: &ZoneRequest<'_>,
+        write: &mut WriteRecord<'_>,
+    ) -> Result<(Vec<Value>, PresenceDiagnostics)> {
         let zone = request.zone;
         let binding = inputs
             .settings
@@ -1195,18 +1447,23 @@ impl PresenceHistory {
                 class: "KeyError",
                 message: pystr::repr(zone),
             })?;
+        let quarters = read_areas(inputs, std::slice::from_ref(binding), request.now)?
+            .pop()
+            .ok_or_else(|| Error::value("Missing presence area"))??;
+        self.forecast_observed(inputs, request, write, binding, &quarters)
+    }
+
+    fn forecast_observed(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
+        request: &ZoneRequest<'_>,
+        write: &mut WriteRecord<'_>,
+        binding: &Binding,
+        quarters: &Quarters,
+    ) -> Result<(Vec<Value>, PresenceDiagnostics)> {
+        let zone = request.zone;
         let settings = &inputs.settings.forecast;
         let now = request.now;
-        let from = now.subtract(&Units {
-            // Pendulum subtracts a Duration by elapsed seconds, even for whole days.
-            seconds: Num::Int(settings.history_days * 86400),
-            ..Default::default()
-        })?;
-        let until = now.add(&Units {
-            seconds: Num::Int(1),
-            ..Default::default()
-        })?;
-        let samples = (inputs.get_samples)(&binding.measurement_key, &from, &until)?;
         let stored = self.absence_store(inputs)?.planning_absences()?;
         let mut absences = Vec::new();
         for item in settings
@@ -1229,8 +1486,8 @@ impl PresenceHistory {
             ignore_windows: &binding.ignore_windows,
             first_interval_end: request.first_interval_end,
         };
-        let estimates = forecast_presence(
-            samples,
+        let (estimates, diagnostics) = forecast_from_history(
+            History::Observed(quarters),
             &binding.measurement_key,
             now,
             request.starts,
@@ -1264,7 +1521,7 @@ impl PresenceHistory {
             }
             self.update_datetime = Some(instant(now)?);
         }
-        Ok(estimates)
+        Ok((estimates, diagnostics))
     }
 
     /// PresenceHistory._update_data(). The reference ignores force_update.
@@ -1274,9 +1531,21 @@ impl PresenceHistory {
     // WAITING (eos-data provider)
     pub fn update(
         &mut self,
-        inputs: &PresenceHistoryInputs<'_>,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
         write: &mut WriteRecord<'_>,
     ) -> Result<()> {
+        self.update_with_diagnostics(inputs, write).map(drop)
+    }
+
+    /// Publish all areas in order, returning diagnostics only on full success.
+    ///
+    /// # Errors
+    /// The same errors as [Self::update].
+    pub fn update_with_diagnostics(
+        &mut self,
+        inputs: &PresenceHistoryInputs<'_, impl HistorySource + ?Sized>,
+        write: &mut WriteRecord<'_>,
+    ) -> Result<Vec<(String, PresenceDiagnostics)>> {
         let now = clock_now()?;
         let start = (py::max(now.timestamp()?, inputs.ems_start_datetime.timestamp()?) / SLOT)
             .ceil()
@@ -1290,21 +1559,140 @@ impl PresenceHistory {
         let starts = (0..count as u32)
             .map(|i| utc_from_float(start + f64::from(i) * SLOT))
             .collect::<Result<Vec<_>>>()?;
-        for binding in &inputs.settings.bindings {
-            self.forecast_zone(
-                inputs,
-                &ZoneRequest {
-                    zone: &binding.zone,
-                    now: &now,
-                    starts: &starts,
-                    first_interval_end: None,
-                    publish: true,
-                    absences: &[],
-                },
-                write,
-            )?;
+        let mut diagnostics = Vec::new();
+        let batch = inputs.get_samples.batch_size().clamp(1, 32);
+        for bindings in inputs.settings.bindings.chunks(batch) {
+            let histories = read_areas(inputs, bindings, &now)?;
+            for (binding, quarters) in bindings.iter().zip(histories) {
+                let (_, evidence) = self.forecast_observed(
+                    inputs,
+                    &ZoneRequest {
+                        zone: &binding.zone,
+                        now: &now,
+                        starts: &starts,
+                        first_interval_end: None,
+                        publish: true,
+                        absences: &[],
+                    },
+                    write,
+                    binding,
+                    &quarters?,
+                )?;
+                diagnostics.push((binding.zone.clone(), evidence));
+            }
         }
         self.update_datetime = Some(now);
+        Ok(diagnostics)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eos_pydantic::serialize::{DumpOptions, model_dump_json};
+    use eos_pydantic::value::Dict;
+
+    fn sample(second: i64, value: f64) -> Result<MeasurementSample> {
+        Ok(MeasurementSample {
+            key: "motion".into(),
+            date_time: DateTime::new(
+                utc_from_timestamp(Num::Int(second))?,
+                0,
+                Some(tz::utc()),
+                DtClass::Pendulum,
+            ),
+            value: Some(value),
+            quality: Default::default(),
+        })
+    }
+
+    #[test]
+    fn one_second_readings_match_equivalent_quarters_beyond_a_million() -> Result<()> {
+        let mut settings = PresenceForecastSettings::from_value(&Value::Dict(Dict::new()))?;
+        settings.sample_max_age_seconds = 900;
+        settings.occupancy_hold_seconds = 0;
+        let now = sample(0, 0.)?.date_time;
+        let starts = [now.clone(), now.add(&quarter_hour())?];
+        let reading = |second: i64| {
+            sample(
+                second,
+                if py::modulo_int(second, 86400)? < 36000 {
+                    1.
+                } else {
+                    0.
+                },
+            )
+        };
+        let seconds = -12 * 86400..=0;
+        let sparse = seconds
+            .clone()
+            .step_by(900)
+            .map(reading)
+            .collect::<Result<Vec<_>>>()?;
+        let options = ForecastOptions::default();
+        let expected =
+            forecast_presence(&sparse, "motion", &now, &starts, "UTC", &settings, &options)?;
+        let mut quarters = Quarters::default();
+        let detected = |s: &MeasurementSample| Ok(s.value == Some(1.));
+        for second in seconds {
+            let sample = reading(second)?;
+            quarters.push(
+                sample.date_time.timestamp()?,
+                &sample,
+                0.,
+                &settings,
+                &detected,
+            )?;
+        }
+        quarters.close(None, 0., &settings, &detected)?;
+        let (actual, diagnostics) = forecast_from_history(
+            History::Observed(&quarters),
+            "motion",
+            &now,
+            &starts,
+            "UTC",
+            &settings,
+            &options,
+        )?;
+        assert!(diagnostics.has_valid && diagnostics.fresh && !diagnostics.insufficient);
+        assert_eq!(actual.len(), expected.len());
+        for (row, reference) in actual.iter().zip(&expected) {
+            let dump = |v| model_dump_json(v, &DumpOptions::default(), None).unwrap();
+            assert_eq!(dump(row), dump(reference));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn latest_replacement_and_invalid_gaps_control_sensor_state() -> Result<()> {
+        let mut settings = PresenceForecastSettings::from_value(&Value::Dict(Dict::new()))?;
+        settings.absence_delay_seconds = 90;
+        settings.sample_max_age_seconds = 90;
+        settings.occupancy_hold_seconds = 300;
+        let now = sample(0, 0.)?.date_time;
+        let mut history = Quarters::default();
+        let seen = |s: &MeasurementSample| Ok(s.value == Some(1.));
+        let mut invalid = sample(-90, 1.)?;
+        invalid.quality.status = SampleStatus::Invalid;
+        for row in [sample(-300, 1.)?, sample(-90, 1.)?, invalid, sample(0, 0.)?] {
+            history.push(row.date_time.timestamp()?, &row, 0., &settings, &seen)?;
+        }
+        history.close(None, 0., &settings, &seen)?;
+        assert_eq!(
+            history.sensor(&now, 0., &settings)?,
+            (Sensor::Present, true)
+        );
+        settings.occupancy_hold_seconds = 299;
+        assert_eq!(
+            history.sensor(&now, 0., &settings)?,
+            (Sensor::Unknown, true)
+        );
+        assert_eq!(history.occurrences[&-900], (90., 90.));
+        assert!(
+            history
+                .push(-1., &sample(-1, 0.)?, 0., &settings, &seen)
+                .is_err()
+        );
         Ok(())
     }
 }

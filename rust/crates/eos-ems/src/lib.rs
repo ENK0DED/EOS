@@ -562,13 +562,17 @@ impl EnergyManagement {
         let task = request.resolve(&mut prediction, &mut self.log)?;
         services.before_planning(&task)?;
         let outcome = run_planning(task, run)?;
-        self.log.extend(
-            outcome
-                .task
-                .warnings
-                .iter()
-                .map(|warning| warning.message.clone()),
-        );
+        self.log.extend(outcome.task.warnings.iter().map(|warning| {
+            if warning.code == "thermal_not_planned" {
+                format!(
+                    "Heat source {} was omitted from the plan. {}",
+                    warning.devices.join(", "),
+                    warning.message
+                )
+            } else {
+                warning.message.clone()
+            }
+        }));
         services.before_publish(&outcome)?;
         self.previous = Some(warm_start_of(&outcome.task, &outcome.plan));
         self.published = Some(outcome.into_published());

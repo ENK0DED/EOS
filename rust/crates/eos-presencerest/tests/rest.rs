@@ -652,3 +652,147 @@ fn damaged_store_recovers_and_replacement_respects_the_entry_limit() {
         );
     });
 }
+
+#[test]
+fn presence_fit_reports_each_gap_without_treating_it_as_absence() {
+    frozen(NOW, || {
+        let mut w = Worker::new();
+        w.merge(
+            r#"{
+            "prediction":{"hours":1},
+            "measurement":{"channels":{
+                "motion":{"quantity":"presence","unit":"1"},
+                "empty":{"quantity":"presence","unit":"1"}
+            }},
+            "presence":{"provider":"PresenceHistory","zones":{
+                "hall":{"measurement_key":"motion"},
+                "bed":{"measurement_key":"motion","ignore_windows":[["00:00","00:00"]]},
+                "office":{"measurement_key":"empty"}
+            }}
+        }"#,
+        );
+        let mut measurement = w.measurement();
+        let mut prediction = Prediction::new(&w.config).unwrap();
+        let status =
+            eos_presencerest::register_with_status(&mut prediction, w.history.clone()).unwrap();
+        let mut reading = MeasurementSample {
+            key: "motion".into(),
+            date_time: parse_datetime("2026-09-16T08:00:00Z").unwrap(),
+            value: Some(0.),
+            quality: Default::default(),
+        };
+        measurement.import_samples(&[reading.clone()]).unwrap();
+        w.refresh(&mut prediction, &mut measurement).unwrap();
+        assert_eq!(status.borrow().missing_areas, ["office"]);
+        assert_eq!(status.borrow().insufficient_areas, ["hall", "bed"]);
+        assert_eq!(status.borrow().stale_areas, ["hall", "bed"]);
+        assert_eq!(
+            w.values(&mut prediction, "presence_comfort_office"),
+            [1.; 4]
+        );
+        reading.date_time = parse_datetime(NOW).unwrap();
+        reading.value = Some(1.);
+        measurement.import_samples(&[reading.clone()]).unwrap();
+        w.refresh(&mut prediction, &mut measurement).unwrap();
+        assert!(status.borrow().stale_areas.is_empty());
+        assert_eq!(
+            w.values(&mut prediction, "presence_probability_hall"),
+            [1.; 4]
+        );
+        assert!(
+            w.values(&mut prediction, "presence_probability_bed")
+                .iter()
+                .all(|p| p.is_nan())
+        );
+        reading.quality.status = eos_thermal::quality::SampleStatus::Invalid;
+        measurement.import_samples(&[reading]).unwrap();
+        w.refresh(&mut prediction, &mut measurement).unwrap();
+        assert_eq!(status.borrow().stale_areas, ["hall", "bed"]);
+        assert!(
+            w.values(&mut prediction, "presence_probability_hall")
+                .iter()
+                .all(|p| p.is_nan())
+        );
+        assert!(!status.borrow().has_baseline);
+        assert!(status.borrow().trained_at.is_none());
+    });
+}
+
+#[test]
+#[ignore = "on-disk stress test, run separately with --ignored and TMPDIR under /var/tmp"]
+fn live_presence_reads_past_one_hundred_thousand_sqlite_rows() {
+    use eos_data::{sequence::CACHE_ROWS, store::DatabaseStore, timestamp::DbTimestamp};
+    use eos_pydantic_time::objects::from_datetime;
+
+    frozen(NOW, || {
+        let mut w = Worker::new();
+        let mut settings = serde_json::json!({
+            "database":{"provider":"SQLite","compression_level":0},
+            "prediction":{"hours":1},
+            "measurement":{"channels":{}},
+            "presence":{"provider":"PresenceHistory","minimum_support_days":1,"zones":{}}
+        });
+        // Each channel crosses the old per-key ceiling. Together they also
+        // exceed the installation-wide limit without retaining the samples.
+        let mut fields = Dict::new();
+        for i in 0..11 {
+            let key = format!("motion{i}");
+            settings["measurement"]["channels"][&key] =
+                serde_json::json!({"quantity":"presence","unit":"1"});
+            settings["presence"]["zones"][format!("hall{i}")] =
+                serde_json::json!({"measurement_key":key});
+            fields.insert(Value::from(key), Value::Float(0.));
+        }
+        w.merge(&settings.to_string());
+        let db = DatabaseStore::configured(&w.world.root, w.config.section("database").unwrap())
+            .unwrap();
+        let mut store = db.store("Measurement").unwrap().unwrap();
+        let now = now_us() / 1_000_000;
+        let mut batch = Vec::new();
+        for second in now - 100_000..=now {
+            let at = DbTimestamp(second);
+            let row = Dict::from_str_pairs(vec![
+                ("date_time".into(), from_datetime(at.to_datetime().unwrap())),
+                ("configured_data".into(), Value::Dict(fields.clone())),
+                ("sample_quality".into(), Value::Dict(Dict::new())),
+            ]);
+            batch.push((at, Value::Dict(row)));
+            if batch.len() == 512 || second == now {
+                store
+                    .save_records("Measurement", std::mem::take(&mut batch))
+                    .unwrap();
+            }
+        }
+        let mut measurement = w.measurement();
+        measurement.sequence = measurement.sequence.with_store(store);
+        // A pending edit of the very last reading must win over the stored zero.
+        measurement
+            .sequence
+            .update_value(
+                &DbTimestamp(now).to_datetime().unwrap(),
+                vec![("motion0".into(), Value::Float(1.))],
+            )
+            .unwrap();
+        let mut prediction = Prediction::new(&w.config).unwrap();
+        let status =
+            eos_presencerest::register_with_status(&mut prediction, w.history.clone()).unwrap();
+        w.refresh(&mut prediction, &mut measurement).unwrap();
+        assert_eq!(
+            w.values(&mut prediction, "presence_probability_hall0")[0],
+            1.
+        );
+        // An absent sensor initializes the fitted path. Its probability
+        // of a later arrival can be positive even with only zero readings.
+        let unaffected = w.values(&mut prediction, "presence_probability_hall10");
+        assert!(unaffected[0] < 1.);
+        assert_eq!(
+            unaffected,
+            w.values(&mut prediction, "presence_probability_hall1")
+        );
+        assert!(status.borrow().missing_areas.is_empty());
+        assert_eq!(status.borrow().support_days, Some(1.));
+        assert!(status.borrow().has_baseline);
+        assert!(status.borrow().insufficient_areas.is_empty());
+        assert!(measurement.sequence.len() <= CACHE_ROWS + 1);
+    });
+}

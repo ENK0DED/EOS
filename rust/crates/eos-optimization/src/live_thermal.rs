@@ -14,15 +14,14 @@ use eos_numeric::NdArray;
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_thermal::planninginput::{PerSlot, PlanningOptions, build_thermal_device};
 use eos_thermal::presencehistory::{
-    PresenceHistory, PresenceHistoryInputs, PresenceSettings, ZoneRequest,
+    PresenceDiagnostics, PresenceHistory, PresenceHistoryInputs, PresenceSettings, ZoneRequest,
 };
 use eos_thermal::quality::MeasurementSample;
 use eos_thermal::thermalabsences::StoreIo;
 use eos_thermal::thermalcomfort::reported_absence_band;
 use eos_thermal::thermaldistribution::Distribution;
 use eos_thermal::thermalmodels::{RoomModel, thermal_comfort_band};
-use eos_time::datetime::{DateTime, Units};
-use eos_time::timedelta::Num;
+use eos_time::datetime::DateTime;
 use std::collections::BTreeMap;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
@@ -328,6 +327,15 @@ impl ThermalData for LiveThermal<'_, '_> {
         starts: &[DateTime],
         first_end: &DateTime,
     ) -> Result<Vec<Estimate>> {
+        self.presence_with_diagnostics(area, starts, first_end)
+            .map(|(rows, _)| rows)
+    }
+    fn presence_with_diagnostics(
+        &self,
+        area: &str,
+        starts: &[DateTime],
+        first_end: &DateTime,
+    ) -> Result<(Vec<Estimate>, Option<PresenceDiagnostics>)> {
         let presence = section(self.config, "presence")?;
         let thermal = section(self.config, "thermal")?;
         let mut data = model_dump(
@@ -346,20 +354,17 @@ impl ThermalData for LiveThermal<'_, '_> {
         items.insert(Value::from("absence_delay_seconds"), Value::from(delay));
         items.insert(Value::from("sample_max_age_seconds"), Value::from(age));
         let settings = PresenceSettings::validate(&data)?;
-        let key = match field(presence, "zones") {
-            Value::Dict(zones) => zones
-                .get_str(area)
-                .and_then(instance)
-                .and_then(|m| text(m, "measurement_key")),
-            _ => None,
-        }
-        .ok_or_else(|| Error::key(area))?;
         let now = self.measurements.observation;
-        let from = now.subtract(&Units {
-            seconds: Num::Int(integer(presence, "history_days")?.saturating_mul(86400)),
-            ..Default::default()
-        })?;
-        let samples = self.samples(&key, &from, &crate::grid::add_seconds(now, 1)?)?;
+        let samples = eos_data::presence::PresenceReader {
+            store: &self.measurements.store,
+            error: &|e| {
+                let error = Error::from(e);
+                eos_thermal::Error::Other {
+                    class: error.class,
+                    message: error.message,
+                }
+            },
+        };
         let general = section(self.config, "general")?;
         let zone = eos_config::general::timezone(general).map_err(|e| Error::value(e.message))?;
         let inputs = PresenceHistoryInputs {
@@ -367,7 +372,7 @@ impl ThermalData for LiveThermal<'_, '_> {
             timezone: zone.as_str_like(),
             ems_start_datetime: self.start,
             hours: float_of(field(section(self.config, "prediction")?, "hours")),
-            get_samples: &|_, _, _| Ok(&samples),
+            get_samples: &samples,
             fs: &Fs::new(self.config.cwd()),
             data_folder: &PyPath::new(field(general, "data_folder_path").str()),
             store_io: &|| store_io(Arc::clone(self.cache)),
@@ -380,12 +385,12 @@ impl ThermalData for LiveThermal<'_, '_> {
             publish: false,
             absences: self.absences,
         };
-        let estimates = self
+        let (estimates, diagnostics) = self
             .history
             .try_lock()
             .map_err(|_| Error::value("Presence history is busy."))?
-            .forecast_zone(&inputs, &request, &mut |_, _| Ok(()))?;
-        estimates
+            .forecast_zone_with_diagnostics(&inputs, &request, &mut |_, _| Ok(()))?;
+        let rows = estimates
             .iter()
             .map(|v| {
                 let row = instance(v).ok_or_else(|| Error::value("Invalid presence estimate."))?;
@@ -395,6 +400,7 @@ impl ThermalData for LiveThermal<'_, '_> {
                     provisional: flag(row, "history_is_provisional"),
                 })
             })
-            .collect()
+            .collect::<Result<_>>()?;
+        Ok((rows, Some(diagnostics)))
     }
 }

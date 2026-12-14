@@ -10,6 +10,7 @@ use eos_heatpump::heatpump::{
 };
 use eos_models::thermal::ThermalParams;
 use eos_numeric::{py, pyfmt::float_fixed};
+use eos_thermal::presencehistory::PresenceDiagnostics;
 use eos_thermal::quality::MeasurementSample;
 use eos_thermal::thermaldistribution::Distribution;
 use eos_thermal::thermallearning::{
@@ -313,6 +314,19 @@ pub trait ThermalData {
         starts: &[DateTime],
         first_end: &DateTime,
     ) -> Result<Vec<Estimate>>;
+    /// Return the evidence used by a live forecast when available.
+    ///
+    /// # Errors
+    /// The same errors as [Self::presence].
+    fn presence_with_diagnostics(
+        &self,
+        area: &str,
+        starts: &[DateTime],
+        first_end: &DateTime,
+    ) -> Result<(Vec<Estimate>, Option<PresenceDiagnostics>)> {
+        self.presence(area, starts, first_end)
+            .map(|rows| (rows, None))
+    }
     /// `reported_absence_band` of the occupied and unoccupied settings.
     ///
     /// # Errors
@@ -370,12 +384,46 @@ fn series(
         .map(<[f64]>::to_vec))
 }
 
-fn presence(
-    data: &dyn ThermalData,
+struct ZonePresence {
+    slots: Vec<Presence>,
+    diagnostics: Option<PresenceDiagnostics>,
+}
+
+fn presence_warnings(
+    warnings: &mut Vec<PlanningWarning>,
+    source: &str,
     area: &str,
-    g: &TimeGrid,
-    allow: bool,
-) -> Result<Vec<Presence>> {
+    evidence: PresenceDiagnostics,
+) {
+    let mut warn = |code, reason: &str| {
+        warnings.push(PlanningWarning::new(
+            code,
+            format!("Presence area {area} for heat source {source} {reason}"),
+            vec![source.to_owned()],
+        ));
+    };
+    if !evidence.has_valid {
+        warn(
+            "presence_missing",
+            "has no measured 0 or 1 readings in the history window. Check the sensor and its measurement channel.",
+        );
+        return;
+    }
+    if !evidence.fresh {
+        warn(
+            "presence_stale",
+            "has a stale or invalid latest reading. Check the sensor and its update interval.",
+        );
+    }
+    if evidence.insufficient {
+        warn(
+            "presence_insufficient_history",
+            "has too few covered days or consecutive quarter hours for a reliable profile.",
+        );
+    }
+}
+
+fn presence(data: &dyn ThermalData, area: &str, g: &TimeGrid, allow: bool) -> Result<ZonePresence> {
     let quarter = (g.observation.timestamp()? / 900.0).floor() * 900.0;
     let first = ((quarter - g.start.timestamp()?) / 900.0).floor() as usize;
     let total = count(g)? * (g.interval_seconds as usize / 900);
@@ -394,8 +442,12 @@ fn presence(
     for i in first + 1..total {
         starts.push(utc(g.start.timestamp()? + i as f64 * 900.0)?);
     }
-    let estimates = data.presence(area, &starts, &utc(quarter + 900.0)?)?;
-    slot_presence(g, &estimates, first, allow)
+    let (estimates, diagnostics) =
+        data.presence_with_diagnostics(area, &starts, &utc(quarter + 900.0)?)?;
+    Ok(ZonePresence {
+        slots: slot_presence(g, &estimates, first, allow)?,
+        diagnostics,
+    })
 }
 
 impl ThermalResolver<'_> {
@@ -419,7 +471,17 @@ impl ThermalResolver<'_> {
         let mut cache = BTreeMap::new();
         for s in enabled {
             match self.device(s, g, prediction, &mut cache) {
-                Ok(d) => devices.push(d),
+                Ok(d) => {
+                    if let Some(evidence) = cache.get(&d.zone_id).and_then(|p| p.diagnostics)
+                        && let Some(area) = self
+                            .zones
+                            .get(&d.zone_id)
+                            .and_then(|z| z.presence_area.as_deref())
+                    {
+                        presence_warnings(&mut warnings, &s.id, area, evidence);
+                    }
+                    devices.push(d);
+                }
                 Err(e)
                     if skip_failed
                         && !matches!(e.class, "MemoryError" | "RecursionError" | "SystemError") =>
@@ -445,7 +507,7 @@ impl ThermalResolver<'_> {
         s: &HeatSource,
         g: &TimeGrid,
         prediction: &mut dyn PredictionSource,
-        cache: &mut BTreeMap<String, Vec<Presence>>,
+        cache: &mut BTreeMap<String, ZonePresence>,
     ) -> Result<ThermalDeviceInfo> {
         let id = &s.id;
         let Some(pump) = s.pump.as_ref().filter(|_| s.kind == "heat_pump") else {
@@ -763,6 +825,7 @@ impl ThermalResolver<'_> {
                     v.insert(presence(data, area, g, self.allow_provisional)?)
                 }
             };
+            let rows = &rows.slots;
             let absence = data.absence_band(occupied, zone)?;
             let target = py::min(occupied.target_temperature_c, absence.target_temperature_c);
             input.reference = rows

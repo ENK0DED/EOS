@@ -641,3 +641,132 @@ fn operating_point_and_planning_soc_use_distinct_freshness_limits() {
         }
     });
 }
+
+#[test]
+fn heating_warnings_distinguish_omission_from_unknown_presence() {
+    use eos_optimization::grid::add_seconds;
+
+    struct Weather(i64);
+    impl Services for Weather {
+        fn raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {
+            Ok((key == "weather_temp_air").then(|| RawSeries {
+                records: (0..48)
+                    .map(|i| ((self.0 + i * 3600) * 1_000_000_000, 4.))
+                    .collect(),
+            }))
+        }
+    }
+
+    let trace: Json =
+        serde_json::from_str(include_str!("../../../../parity/rest/golden/e/run.json")).unwrap();
+    let now = date("2026-09-16T00:00:00+02:00");
+    with_clock(&now, || {
+        let world = World::new("heating");
+        let (mut ems, config, mut measurement) = setup(
+            &world,
+            r#"{
+            "prediction":{"hours":48},
+            "optimization":{"horizon_hours":1,"tail_horizon_hours":0,"terminal_value_mode":"FIXED","interval_sec":3600},
+            "devices":{"inverters":{"inv1":{"profile_adjustment":{"nominal_power_w":8000}}},"heat_sources":{"hp":{
+                "device_id":"hp","enabled":true,"kind":"heat_pump","zone_ids":["living"],
+                "heat_pump":{"preset":"aira_6","delivery_temperature_c":35},
+                "max_electric_power_w":3000,"electric_power_measurement_key":"power",
+                "thermal_power_measurement_key":"heat"
+            }}},
+            "thermal":{"zones":{"living":{
+                "zone_id":"living","enabled":true,"model_reference":"calibrated",
+                "model_parameters":{"room_loss_per_hour":0.12,"room_mass_exchange_per_hour":0.6,
+                    "mass_capacity_ratio":4,"heat_gain_kelvin_per_kwh":1.8},
+                "comfort":{"min_temperature_c":20,"target_temperature_c":21,"max_temperature_c":23},
+                "room_temperature_measurement_key":"room","outdoor_temperature_measurement_key":"outside",
+                "presence_area_id":"home","minimum_state_history_hours":1
+            }}},
+            "measurement":{"channels":{
+                "motion":{"quantity":"presence","unit":"1"},
+                "room":{"quantity":"temperature","unit":"degC"},
+                "outside":{"quantity":"temperature","unit":"degC"},
+                "power":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":180},
+                "heat":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":180}
+            }},
+            "presence":{"provider":"PresenceHistory","zones":{"home":{"measurement_key":"motion"}}}
+        }"#,
+        );
+        let mut weather = Weather(now.int_timestamp().unwrap());
+        let mut opts = options(
+            trace["exchanges"][1]["request"]["body"]["text"]
+                .as_str()
+                .unwrap(),
+        );
+        opts.request.observations.soc.clear();
+        let reading = |minutes: i64, measurement: &mut Measurement| {
+            measurement
+                .sequence
+                .update_value(
+                    &add_seconds(&now, -60 * minutes).unwrap(),
+                    vec![
+                        ("room".into(), Py::Float(20.8)),
+                        ("outside".into(), Py::Float(4.0)),
+                        ("power".into(), Py::Float(1200.)),
+                        ("heat".into(), Py::Float(3200.)),
+                    ],
+                )
+                .unwrap();
+        };
+        for reason in ["electric power", "Insufficient contiguous room history"] {
+            let run = ems
+                .run(&config, &mut measurement, &mut weather, &opts)
+                .unwrap()
+                .unwrap();
+            let solution = json(&json_dump(&run.solution).unwrap());
+            let warning = &solution["warnings"][0];
+            assert_eq!(warning["code"], "thermal_not_planned", "{warning}");
+            assert_eq!(warning["devices"], serde_json::json!(["hp"]));
+            assert!(
+                warning["message"].as_str().unwrap().contains(reason),
+                "{warning}"
+            );
+            assert!(run.thermal_plans.is_empty());
+            assert!(
+                ems.log
+                    .iter()
+                    .any(|line| line.contains("hp was omitted") && line.contains(reason))
+            );
+            reading(0, &mut measurement);
+        }
+        for minute in 1..=60 {
+            reading(minute, &mut measurement);
+        }
+        for expected in [
+            vec!["presence_missing"],
+            vec!["presence_stale", "presence_insufficient_history"],
+        ] {
+            let run = ems
+                .run(&config, &mut measurement, &mut weather, &opts)
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                run.task
+                    .warnings
+                    .iter()
+                    .map(|w| w.code.as_str())
+                    .collect::<Vec<_>>(),
+                expected,
+                "{:?}",
+                run.task.warnings
+            );
+            assert!(run.task.warnings.iter().all(|w| w.devices == ["hp"]));
+            assert_eq!(run.thermal_plans.len(), 1);
+            assert_eq!(
+                run.task.thermal[0].presence_comfort_weight.as_deref(),
+                Some([1.0].as_slice())
+            );
+            measurement
+                .sequence
+                .update_value(
+                    &add_seconds(&now, -3600).unwrap(),
+                    vec![("motion".into(), Py::Float(0.))],
+                )
+                .unwrap();
+        }
+    });
+}

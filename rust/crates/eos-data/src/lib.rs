@@ -16,6 +16,7 @@ pub mod error;
 mod household;
 pub mod import;
 pub mod measurement;
+pub mod presence;
 pub mod provider;
 pub mod quality;
 pub mod record;

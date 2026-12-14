@@ -1,8 +1,7 @@
 //! `server/rest/presence.py` and the live data bindings of `prediction/presence.py`.
 
 use std::{
-    cell::{Cell, OnceCell, RefCell},
-    collections::BTreeMap,
+    cell::RefCell,
     os::unix::ffi::OsStrExt,
     rc::Rc,
     sync::{Arc, Mutex},
@@ -12,7 +11,9 @@ use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_coremodel::pydantic::{model_dump, uuid4};
-use eos_data::{DataError, Result as DataResult, timestamp::datetime_utc};
+use eos_data::{
+    DataError, Result as DataResult, presence::PresenceReader, timestamp::datetime_utc,
+};
 use eos_http::{
     params::Arguments,
     problem::{EosProblem, Raised},
@@ -24,7 +25,7 @@ use eos_pydantic_time::objects::as_datetime;
 use eos_thermal::{
     Error,
     presencehistory::{
-        HistoryReader, PROVIDER_ID, PresenceHistory, PresenceHistoryInputs, PresenceSettings,
+        HistorySource, PROVIDER_ID, PresenceHistory, PresenceHistoryInputs, PresenceSettings,
     },
     thermalabsences::{AbsenceStore, StoreIo},
 };
@@ -110,13 +111,13 @@ impl Settings {
         })
     }
 
-    fn inputs<'a>(
+    fn inputs<'a, Reader: HistorySource + ?Sized>(
         &'a self,
         start: &'a DateTime,
         hours: Option<i64>,
-        samples: &'a HistoryReader<'a>,
+        samples: &'a Reader,
         io: &'a dyn Fn() -> StoreIo,
-    ) -> PresenceHistoryInputs<'a> {
+    ) -> PresenceHistoryInputs<'a, Reader> {
         PresenceHistoryInputs {
             settings: &self.presence,
             timezone: self.zone.as_str_like(),
@@ -139,7 +140,12 @@ fn open<'a>(
         let settings = Settings::new(config)?;
         let now = datetime_utc(now_us())?;
         history
-            .absence_store(&settings.inputs(&now, None, &|_, _, _| Ok(&[]), io))
+            .absence_store(&settings.inputs(
+                &now,
+                None,
+                &|_: &str, _: &DateTime, _: &DateTime| Ok(&[][..]),
+                io,
+            ))
             .map_err(data_error)?;
     }
     history
@@ -176,6 +182,12 @@ pub struct PresenceFit {
     pub has_baseline: bool,
     /// Last update yielding historical probabilities for every zone.
     pub trained_at: Option<String>,
+    /// Areas without a valid measured reading in the entire history window.
+    pub missing_areas: Vec<String>,
+    /// Areas with readings but no baseline or too few supported days.
+    pub insufficient_areas: Vec<String>,
+    /// Areas with history but an invalid or stale latest reading.
+    pub stale_areas: Vec<String>,
     /// The latest attempted update failed.
     pub failed: bool,
 }
@@ -220,47 +232,21 @@ fn update(
             &fallback
         }
     };
-    // The thermal API borrows a slice. Keep each distinct channel alive for this
-    // update, reading it only when requested so earlier zones survive later errors.
-    let Some(Value::Dict(zones)) = config.section("presence").and_then(|v| attr(v, "zones")) else {
-        return Err(DataError::value("Missing presence zones"));
-    };
-    let channels: BTreeMap<_, _> = zones
-        .iter()
-        .filter_map(|(_, binding)| {
-            attr(binding, "measurement_key")?
-                .as_str_like()
-                .map(|key| (key, OnceCell::new()))
-        })
-        .collect();
     let measurement = RefCell::new(&mut *u.inputs.measurement);
-    let remaining = Cell::new(1_000_000usize);
     let failure = RefCell::new(None);
     let failed = |error: DataError| {
         let message = error.py_str();
         failure.replace(Some(error));
-        Error::Value(message)
+        // A later area's channel error can be known before earlier areas
+        // publish. Restore its original class only if it wins in that order.
+        Error::Other {
+            class: "DataError",
+            message,
+        }
     };
-    let samples = |key: &str, from: &DateTime, until: &DateTime| {
-        let channel = channels
-            .get(key)
-            .ok_or_else(|| Error::Value("Unknown presence binding".into()))?;
-        let values = channel.get_or_init(|| {
-            if key.len() > 1024 || remaining.get() == 0 {
-                return Err(DataError::not_supported(
-                    "Presence history exceeds supported bounds",
-                ));
-            }
-            let values = measurement.borrow_mut().get_samples(
-                key,
-                from,
-                until,
-                remaining.get().min(100_000) as i64,
-            )?;
-            remaining.set(remaining.get() - values.len());
-            Ok(values)
-        });
-        values.as_deref().map_err(|e| failed(e.clone()))
+    let samples = PresenceReader {
+        store: &measurement,
+        error: &failed,
     };
     let io = || store_io(config);
     let inputs = settings.inputs(start, u.window.hours, &samples, &io);
@@ -269,7 +255,7 @@ fn update(
         .map_err(|_| DataError::runtime("Presence history unavailable"))?;
     let mut support: Option<f64> = None;
     let mut baseline = true;
-    let result = history.update(&inputs, &mut |at, fields| {
+    let result = history.update_with_diagnostics(&inputs, &mut |at, fields| {
         for (key, value) in &fields {
             if key.starts_with("presence_support_days_")
                 && let Value::Float(days) = value
@@ -283,7 +269,27 @@ fn update(
         u.base.sequence.update_value(at, fields).map_err(failed)
     });
     u.base.update_datetime.clone_from(&history.update_datetime);
-    result.map_err(|e| failure.into_inner().unwrap_or_else(|| data_error(e)))?;
+    let diagnostics = result.map_err(|e| match e {
+        Error::Other {
+            class: "DataError", ..
+        } => failure.into_inner().unwrap_or_else(|| data_error(e)),
+        _ => data_error(e),
+    })?;
+    fit.missing_areas.clear();
+    fit.insufficient_areas.clear();
+    fit.stale_areas.clear();
+    for (area, evidence) in diagnostics {
+        if !evidence.has_valid {
+            fit.missing_areas.push(area);
+            continue;
+        }
+        if evidence.insufficient {
+            fit.insufficient_areas.push(area.clone());
+        }
+        if !evidence.fresh {
+            fit.stale_areas.push(area);
+        }
+    }
     fit.support_days = support;
     fit.has_baseline = support.is_some() && baseline;
     if fit.has_baseline {
