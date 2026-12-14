@@ -362,9 +362,24 @@ fn paired_accuracy_survives_upgrade_prune_reset_and_restart() -> Result<()> {
     drop(store);
     let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
     db.execute("DROP TABLE accuracy", &[])?;
+    // A damaged forecast interrupts backfill. Repairing the original data
+    // must allow a retry, with no empty summary table left behind.
+    db.execute("UPDATE forecasts SET payload='!' || payload", &[])?;
+    drop(db);
+    assert!(Store::open(Some(&path.0)).is_err());
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
+    assert!(
+        db.execute("SELECT 1 FROM sqlite_schema WHERE name='accuracy'", &[])?
+            .is_empty()
+    );
+    db.execute("UPDATE forecasts SET payload=substr(payload,2)", &[])?;
     drop(db);
     let mut store = Store::open(Some(&path.0))?;
     assert_eq!(status_at(&mut store, &c, now)?["accuracy"], *accuracy);
+    // A rolling cutoff inside the first day must leave it intact for
+    // late references. Otherwise a single edit would shrink its summary.
+    store.prune(first + 31 * DAY + QUARTER, 31)?;
+    assert_eq!(status_at(&mut store, &c, now)?["archive"]["forecasts"], 6);
     let later = now + 400 * DAY;
     store.prune(later, 365)?;
     store.prune(later, 365)?;

@@ -11301,7 +11301,11 @@ retention setting. A manual refit never prunes. Increasing a window cannot
 recover previously expired snapshots.
 
 The private SQLite archive adds a summary table on first open and backfills
-from available paired forecasts. **Before upgrading, keep a copy of the
+from available paired forecasts. Schema inspection, creation and backfill
+share one immediate transaction, so an interrupted upgrade can be retried.
+Pruning retains the boundary UTC day of short forecasts in full for late
+observations. This can add less than a day to positive retention periods.
+**Before upgrading, keep a copy of the
 stopped application's adaptive archive if you might downgrade.** Older
 versions reject the new schema. This does not change the main record store.
 The model view shows allocated database pages, including unused space but

@@ -149,6 +149,21 @@ impl Store {
             path.map_or(b":memory:" as &[u8], |p| p.as_os_str().as_encoded_bytes()),
         )?;
         db.execute("PRAGMA trusted_schema=OFF", &[])?;
+        let mut store = Self {
+            db,
+            persistent: path.is_some(),
+        };
+        // SQLite is in autocommit mode. Lock before inspecting the schema so
+        // concurrent openers see either the old archive or its complete upgrade.
+        store.atomic(Self::initialize)?;
+        if path.is_some() {
+            store.db.enable_local_wal()?;
+        }
+        Ok(store)
+    }
+
+    fn initialize(&mut self) -> Result<()> {
+        let db = &mut self.db;
         let schema = db.execute(
             "SELECT substr(sql,1,1024)
              FROM sqlite_schema
@@ -157,15 +172,12 @@ impl Store {
             &[],
         )?;
         if schema.is_empty() {
-            db.transaction(|db| {
-                for sql in SCHEMA
-                    .into_iter()
-                    .chain([ACCURACY_SCHEMA, "PRAGMA application_id=1162826544"])
-                {
-                    db.execute(sql, &[])?;
-                }
-                Ok(())
-            })?;
+            for sql in SCHEMA
+                .into_iter()
+                .chain([ACCURACY_SCHEMA, "PRAGMA application_id=1162826544"])
+            {
+                db.execute(sql, &[])?;
+            }
         } else if !(SCHEMA.len()..=SCHEMA.len() + 1).contains(&schema.len())
             || schema
                 .iter()
@@ -176,19 +188,10 @@ impl Store {
             return Err(Error::port("Foreign adaptive PV database"));
         } else if schema.len() == SCHEMA.len() {
             // Only the exact previous schema is eligible for the upgrade.
-            db.transaction(|db| {
-                db.execute(ACCURACY_SCHEMA, &[])?;
-                db.execute(&summarize(""), &[])?;
-                Ok(())
-            })?;
+            db.execute(ACCURACY_SCHEMA, &[])?;
+            db.execute(&summarize(""), &[])?;
         }
-        if path.is_some() {
-            db.enable_local_wal()?;
-        }
-        Ok(Self {
-            db,
-            persistent: path.is_some(),
-        })
+        Ok(())
     }
 
     fn execute(&mut self, sql: &str, params: &[&str]) -> Result<Vec<Vec<SqlValue>>> {
@@ -980,6 +983,10 @@ impl Store {
                 };
                 let keep_from = if table == "longforecasts" {
                     long_start
+                } else if table == "forecasts" && days > 0 {
+                    // A late observation rebuilds a whole UTC day's summary.
+                    // Keep the entire boundary day until it can be removed intact.
+                    oldest.saturating_sub(oldest.rem_euclid(86400000))
                 } else {
                     oldest
                 };
