@@ -24,7 +24,11 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(page.locator(".track").first()).toBeVisible();
   await expect(page.locator(".axis-unit")).toHaveText("kW");
   await expect(page.getByText(/No forecast data from PVForecastImport/)).toBeVisible();
+  const chart = page.locator('[data-slot="chart"]');
+  await expect(chart).toHaveCSS("--color-solar", /\S/);
   await page.getByText("Prices", { exact: true }).click();
+  await expect(chart).toHaveCSS("--color-price", /\S/);
+  await expect(chart).toHaveCSS("--color-solar", "");
   await expect(page.locator(".legend")).toContainText("Feed-in tariff");
   await expect(page.locator(".axis-unit")).toHaveText("ct/kWh");
   await page.getByRole("button", { name: "Values by interval" }).click();

@@ -121,6 +121,9 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
 - shadcn-vue uses Hugeicons. Import individual icons from `@hugeicons/core-free-icons`
   and render them with `HugeiconsIcon` from `@hugeicons/vue` at stroke width 2.
   Keep the icon decorative when the control already has a text label or accessible name.
+  When regenerating Button, Badge or Chart, keep variants and chart context in sibling
+  modules. Components import those modules directly to avoid circular imports through the
+  public index.
 - `src/api/` decodes the wire format with Effect Schema. The Effect service returns tagged
   errors. `src/state.ts` checks health and the plan every 30 seconds in a visible tab and
   reloads details on change, return to the tab or after five minutes.

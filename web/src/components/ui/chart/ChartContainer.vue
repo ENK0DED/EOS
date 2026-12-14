@@ -1,10 +1,9 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { ChartConfig } from ".";
 import { cn } from "@/lib/utils";
 import { useId } from "reka-ui";
 import { computed, toRefs } from "vue";
-import { provideChartContext } from ".";
+import { provideChartContext, type ChartConfig } from "./context";
 import ChartStyle from "./ChartStyle.vue";
 </script>
 
