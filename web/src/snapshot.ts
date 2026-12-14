@@ -6,7 +6,18 @@ import { requests } from "@/domain";
 
 /** Missing means a confirmed 404. Unavailable means the read failed. */
 type ReadingState = "current" | "missing" | "retained" | "unavailable";
+type Source =
+  | "solution"
+  | "thermal"
+  | "report"
+  | "measurementKeys"
+  | "predictionKeys"
+  | "capabilities"
+  | "status"
+  | "measurements"
+  | "predictions";
 export interface ReadingFreshness {
+  failures: { source: Source; key?: string; kind: ApiError["_tag"]; status: number }[];
   measurements: Record<string, ReadingState>;
   predictions: Record<string, ReadingState>;
 }
@@ -32,21 +43,29 @@ export async function loadSnapshot(
   signal: AbortSignal,
 ) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    let partial = false;
-    const freshness: ReadingFreshness = { measurements: {}, predictions: {} };
-    const optional = <A>(effect: Effect.Effect<A, ApiError>, missing = false) =>
+    const freshness: ReadingFreshness = { measurements: {}, predictions: {}, failures: [] };
+    // Record the failed input without keeping response bodies or request URLs.
+    const failed = (source: Source, error: ApiError, key?: string) => {
+      freshness.failures.push({
+        source,
+        kind: error._tag,
+        status: error.status,
+        ...(key !== undefined ? { key } : {}),
+      });
+    };
+    const optional = <A>(source: Source, effect: Effect.Effect<A, ApiError>, missing = false) =>
       effect.pipe(
         Effect.catch((e) => {
-          if (!missing || e.status !== 404) partial = true;
+          if (!missing || e.status !== 404) failed(source, e);
           return Effect.succeed(null);
         }),
       );
     const nullable = <A>(effect: Effect.Effect<A, ApiError>) =>
       effect.pipe(Effect.catch((e) => (e.status === 404 ? Effect.succeed(null) : Effect.fail(e))));
     const many = <A>(
+      source: "status" | "measurements" | "predictions",
       keys: readonly string[],
       make: (id: string) => Effect.Effect<A, ApiError>,
-      states?: ReadingFreshness["measurements"],
       prior?: Readonly<Record<string, A>>,
     ) =>
       Effect.forEach(
@@ -54,12 +73,14 @@ export async function loadSnapshot(
         (id) =>
           nullable(make(id)).pipe(
             Effect.map((value) => {
-              if (states) states[id] = value === null ? "missing" : "current";
+              if (source !== "status")
+                freshness[source][id] = value === null ? "missing" : "current";
               return value;
             }),
-            Effect.catch(() => {
-              partial = true;
-              if (states) states[id] = prior?.[id] === undefined ? "unavailable" : "retained";
+            Effect.catch((error) => {
+              failed(source, error, id);
+              if (source !== "status")
+                freshness[source][id] = prior?.[id] === undefined ? "unavailable" : "retained";
               return Effect.succeed(prior?.[id] ?? null);
             }),
             Effect.map((value) => [id, value] as const),
@@ -104,10 +125,11 @@ export async function loadSnapshot(
       const [cfg, sol, heat, detail, mk, pk, actions] = yield* Effect.all(
         [
           api.config(),
-          optional(api.solution(), true),
-          optional(api.thermal(), true),
+          optional("solution", api.solution(), true),
+          optional("thermal", api.thermal(), true),
           p
             ? optional(
+                "report",
                 api
                   .ohmrakel42()
                   .pipe(
@@ -116,9 +138,9 @@ export async function loadSnapshot(
                 true,
               )
             : Effect.succeed(null),
-          optional(api.measurementKeys()),
-          optional(api.predictionKeys()),
-          optional(api.capabilities()),
+          optional("measurementKeys", api.measurementKeys()),
+          optional("predictionKeys", api.predictionKeys()),
+          optional("capabilities", api.capabilities()),
         ],
         { concurrency: 3 },
       );
@@ -139,21 +161,21 @@ export async function loadSnapshot(
       const since = new Date(previous.now - (Math.max(1, history) + 1) * 3600000).toISOString();
       const [status, meters, forecasts] = yield* Effect.all(
         [
-          many(selected.statuses, (id) => api.status(id)),
+          many("status", selected.statuses, (id) => api.status(id)),
           mk === null && unchanged
             ? Effect.succeed(previous.measurements)
             : many(
+                "measurements",
                 selected.measurements,
                 (id) => api.measurement(id, since),
-                freshness.measurements,
                 unchanged ? previous.measurements : undefined,
               ),
           pk === null && unchanged
             ? Effect.succeed(previous.predictions)
             : many(
+                "predictions",
                 selected.predictions,
                 (id) => api.prediction(id),
-                freshness.predictions,
                 unchanged ? previous.predictions : undefined,
               ),
         ],
@@ -167,7 +189,7 @@ export async function loadSnapshot(
           (!sol || !detail.optimization_solution_id || detail.optimization_solution_id === sol.id));
       return {
         consistent,
-        partial,
+        partial: freshness.failures.length > 0,
         sameConfig: unchanged,
         h,
         p,

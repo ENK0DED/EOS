@@ -116,7 +116,11 @@ export function createHome(t: (key: string) => string) {
     () => !!plan.value?.valid_until && Date.parse(plan.value.valid_until) <= now.value,
   );
   let request: AbortController | undefined;
-  const freshness = shallowRef<ReadingFreshness>({ measurements: {}, predictions: {} });
+  const freshness = shallowRef<ReadingFreshness>({
+    measurements: {},
+    predictions: {},
+    failures: [],
+  });
   let lastFull = 0;
   const lifetime = new AbortController();
   const describe = (e: ApiError) =>
@@ -133,7 +137,7 @@ export function createHome(t: (key: string) => string) {
       measurements.value = {};
       predictions.value = {};
       statuses.value = {};
-      freshness.value = { measurements: {}, predictions: {} };
+      freshness.value = { measurements: {}, predictions: {}, failures: [] };
       lastCharts.value = null;
       incomplete.value = true;
     }

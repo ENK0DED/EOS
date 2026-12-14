@@ -187,6 +187,25 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   expect(home.offline.value).toBe(false);
   expect(home.lastCharts.value).toBe(last);
   expect(home.freshness.value.predictions.weather_temp_air).toBe("retained");
+  expect(home.freshness.value.failures).toContainEqual({
+    source: "predictions",
+    key: "weather_temp_air",
+    kind: "NetworkError",
+    status: 0,
+  });
+  vi.mocked(api.predictionKeys).mockReturnValueOnce(rejected(503));
+  vi.mocked(api.thermal).mockReturnValueOnce(rejected(500));
+  await home.refresh();
+  expect(home.freshness.value.predictions.weather_temp_air).toBe("retained");
+  expect(home.freshness.value.failures).toEqual(
+    expect.arrayContaining([
+      { source: "predictionKeys", kind: "HttpError", status: 503 },
+      { source: "thermal", kind: "HttpError", status: 500 },
+    ]),
+  );
+  expect(home.freshness.value.failures.some((failure) => failure.source === "predictions")).toBe(
+    false,
+  );
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   const changed = Schema.decodeUnknownSync(Config)({ ...cfg, general: { latitude: 42 } });
   home.applyConfig(changed, true);
