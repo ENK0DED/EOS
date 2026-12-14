@@ -13,7 +13,6 @@ use eos_pvfeed::{
 use eos_pydantic::value::Value;
 use eos_requests::Transport;
 use eos_time::{datetime::DateTime, datetimeutil::Input};
-use std::hash::{BuildHasher, RandomState};
 
 pub(super) fn profile(u: &mut Update<'_, '_>) -> Result<()> {
     let config = u.inputs.config;
@@ -156,6 +155,19 @@ fn planes<'a>(
     })
 }
 
+// The provider can return an old forecast for identical coordinates.
+// Keep all planes at the same location and change that location once per
+// UTC forecast hour. Site coordinates and slot are reproducible on replay.
+fn latitude_offset(lat: f64, lon: f64, start_us: i64) -> Result<f64> {
+    let hour = eos_data::timestamp::floor_div(start_us, 3_600_000_000);
+    let key = format!("akkudoktor:{lat}:{lon}:{hour}");
+    let digest = eos_cache::digest::sha256_hex(key.as_bytes());
+    let draw = u32::from_str_radix(&digest[..8], 16)
+        .map_err(|_| DataError::runtime("Cannot derive forecast location"))?;
+    let delta = f64::from(draw % 1001) / 1_000_000.;
+    Ok(if lat + delta > 90. { -delta } else { delta })
+}
+
 /// Remote branch of pvforecastakkudoktor.py:_update_data. A cache hit
 /// reapplies records but leaves the time of the last real fetch intact.
 pub fn remote_akkudoktor(u: &mut Update<'_, '_>) -> Result<()> {
@@ -166,12 +178,17 @@ pub fn remote_akkudoktor(u: &mut Update<'_, '_>) -> Result<()> {
             "Requested PV forecast, but no planes configured.",
         ));
     }
-    // A fresh random hash seed supplies the cache-busting latitude jitter.
+    let start = start(u)?;
+    let offset = latitude_offset(
+        site.latitude.unwrap_or_default(),
+        site.longitude.unwrap_or_default(),
+        eos_data::timestamp::instant_us(start)?,
+    )?;
     let input = akkudoktor::AkkudoktorInputs {
         site,
-        start: start(u)?,
+        start,
         hours: hours(u)?,
-        latitude_offset: &|| RandomState::new().hash_one(()) as f64 / u64::MAX as f64 * 0.001,
+        latitude_offset: &|| offset,
     };
     let mut stamp = None;
     let data = cached(u, akkudoktor::CACHE_PATHS, || {
@@ -249,5 +266,22 @@ pub(super) fn site(u: &mut Update<'_, '_>) -> Result<()> {
         _ => solcast::apply(&mut u.base.sequence, &body)?,
     }
     u.base.update_datetime = Some(datetime(Input::None, zone.as_deref())?);
+    Ok(())
+}
+
+#[test]
+fn reproducible_site_and_hour() -> Result<()> {
+    let hour = 3_600_000_000;
+    assert_eq!(latitude_offset(50., 10., 0)?, 0.000664);
+    assert_eq!(latitude_offset(50., 10., hour - 1)?, 0.000664);
+    assert_eq!(latitude_offset(50., 10., hour)?, 0.000438);
+    assert_ne!(latitude_offset(50., 11., 0)?, 0.000664);
+    for lat in [-90., -40., 50., 89.99999, 90.] {
+        for h in -24..24 {
+            let delta = latitude_offset(lat, 10., h * hour)?;
+            assert!(delta.abs() <= 0.001);
+            assert!((-90. ..=90.).contains(&(lat + delta)));
+        }
+    }
     Ok(())
 }

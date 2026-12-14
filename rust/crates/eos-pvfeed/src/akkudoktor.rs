@@ -57,7 +57,8 @@ pub struct AkkudoktorInputs<'a> {
     pub start: &'a DateTime,
     /// Prediction hours.
     pub hours: i64,
-    /// One independent random.uniform(0, 0.001) draw per request.
+    /// Latitude perturbation in degrees. Python draws per request. Wattwerk
+    /// supplies a common value for the whole site and forecast hour.
     pub latitude_offset: &'a dyn Fn() -> f64,
 }
 fn schema() -> Arc<ModelClass> {

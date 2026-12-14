@@ -12076,8 +12076,12 @@ profile uses the installation zone for hourly meter corrections.
 
 The worker uses the dedicated SQLite archive described above, in memory for
 NoDB and in `adaptive-pv/rust-sqlite.sqlite3` for SQLite.
-It leaves Python's legacy file and backend namespaces untouched. Cache formats and random latitude offsets
-are specific to the Rust implementation.
+It leaves Python's legacy file and backend namespaces untouched. Cache formats
+differ. The only randomized location in the Python providers belongs to the
+remote Akkudoktor request. The native equivalent derives a latitude offset
+of at most 0.001 degrees from the site coordinates and UTC forecast hour.
+All planes share it. The adaptive model already requests Open-Meteo at
+the configured coordinates. See `reproducible_site_and_hour`.
 
 ## Wattwerk packaging
 
