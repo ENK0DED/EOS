@@ -28,7 +28,7 @@ def _array(items: dict[str, Any]) -> dict[str, Any]:
 def _models(document: dict[str, Any]) -> None:
     text = {"type": "string"}
     optional = {"type": ["string", "null"]}
-    label = {"label": text, "value": {"type": "number"}, "unit": text}
+    label = {"code": text, "label": text, "value": {"type": "number"}, "unit": text}
     document["components"]["schemas"]["ForecastModel"] = _object(
         id={"type": "string", "enum": MODEL_IDS},
         state={
@@ -45,7 +45,15 @@ def _models(document: dict[str, Any]) -> None:
             ]
         },
         coverage=_array(_object(**label)),
-        metrics=_array(_object(**label, baseline={"type": ["number", "null"]})),
+        metrics=_array(
+            _object(
+                **label,
+                scope=text,
+                horizon_minutes={"type": ["integer", "null"]},
+                pairs={"type": ["integer", "null"]},
+                baseline={"type": ["number", "null"]},
+            )
+        ),
         actions=_array({"type": "string", "enum": ACTIONS}),
     )
     document["components"]["schemas"]["ForecastModel"]["properties"]["diagnostics"] = _object(

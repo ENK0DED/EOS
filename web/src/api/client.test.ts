@@ -1,3 +1,5 @@
+import plantMetric from "./fixtures/plant-metric.json";
+import { diagnosticLabel } from "@/models/messages";
 import { Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { forecasts } from "./fixtures/forecasts";
@@ -72,7 +74,19 @@ describe("requests", () => {
           last_trained_at: null,
           progress: { completed: 0, total: 14, unit: "days" },
           coverage: [],
-          metrics: [{ label: "MAE", value: 0, baseline: null, unit: "W" }],
+          metrics: [
+            plantMetric,
+            {
+              code: "mae",
+              scope: "plant",
+              horizon_minutes: null,
+              pairs: null,
+              label: "MAE",
+              value: 0,
+              baseline: null,
+              unit: "W",
+            },
+          ],
           accuracy_history: [
             {
               horizon_minutes: 15,
@@ -545,4 +559,11 @@ describe("service and layer", () => {
     );
     expect(result).toEqual({ version: "0.4.0rc7.dev2612111285354784", plan: null });
   });
+});
+
+it("renders native plant metrics independently of server wording", () => {
+  const metric = { ...plantMetric, label: "renamed" };
+  expect(diagnosticLabel(metric, "de")).toBe("Anlagen-MAE · 15 min (10 Paare)");
+  expect(diagnosticLabel(metric, "en")).toBe(plantMetric.label);
+  expect(diagnosticLabel({ ...metric, code: "new" }, "de")).toBe("renamed");
 });

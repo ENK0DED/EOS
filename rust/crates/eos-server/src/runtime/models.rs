@@ -10,9 +10,31 @@ use eos_pydantic::value::Value;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 
+#[derive(Clone, Copy, Default, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+enum ModelId {
+    #[default]
+    AdaptivePv,
+    ResidualLoad,
+    Presence,
+    Thermal,
+}
+
+#[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Action {
+    Reset,
+    Retrain,
+}
+
+fn parameter<T: serde::de::DeserializeOwned>(request: &Request, key: &str) -> Option<T> {
+    let value = request.path_param(key)?;
+    T::deserialize(serde::de::value::StrDeserializer::<serde::de::value::Error>::new(value)).ok()
+}
+
 #[derive(Default, Serialize)]
 struct Model {
-    id: &'static str,
+    id: ModelId,
     state: &'static str,
     reason: Option<String>,
     fallback: Option<String>,
@@ -20,7 +42,7 @@ struct Model {
     progress: Option<Json>,
     coverage: Vec<Json>,
     metrics: Vec<Json>,
-    actions: Vec<&'static str>,
+    actions: Vec<Action>,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostics: Option<Json>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -30,7 +52,7 @@ struct Model {
 }
 
 impl Model {
-    fn new(id: &'static str, state: &'static str, reason: &str) -> Self {
+    fn new(id: ModelId, state: &'static str, reason: &str) -> Self {
         Self {
             id,
             state,
@@ -39,11 +61,11 @@ impl Model {
         }
     }
 
-    fn count(&mut self, label: &str, value: impl Into<Json>, unit: &str) {
+    fn count(&mut self, code: &str, label: &str, value: impl Into<Json>, unit: &str) {
         let value = value.into();
         if value.is_number() {
             self.coverage
-                .push(json!({"label":label, "value":value, "unit":unit}));
+                .push(json!({"code":code,"label":label, "value":value, "unit":unit}));
         }
     }
 
@@ -59,18 +81,37 @@ impl Model {
 fn pv_history(row: &mut Model, data: &Json) {
     let archive = &data["archive"];
     if let Some(bytes) = archive["bytes"].as_u64() {
-        row.count("Archive allocation", bytes as f64 / 1_048_576., "MiB");
+        row.count(
+            "archive_allocation",
+            "Archive allocation",
+            bytes as f64 / 1_048_576.,
+            "MiB",
+        );
     }
-    for (key, label) in [
-        ("longforecasts", "Archived long forecasts"),
-        ("forecasts", "Archived forecasts"),
-        ("baselines", "Issued baselines"),
+    for (key, code, label) in [
+        (
+            "longforecasts",
+            "archived_long_forecasts",
+            "Archived long forecasts",
+        ),
+        ("forecasts", "archived_forecasts", "Archived forecasts"),
+        ("baselines", "issued_baselines", "Issued baselines"),
     ] {
-        row.count(label, archive[key].clone(), "records");
+        row.count(code, label, archive[key].clone(), "records");
     }
-    row.count("Archived readings", data["samples"].clone(), "samples");
+    row.count(
+        "archived_readings",
+        "Archived readings",
+        data["samples"].clone(),
+        "samples",
+    );
     let usable = &data["usable_days"];
-    row.count("Eligible training history", usable.clone(), "days");
+    row.count(
+        "eligible_training_history",
+        "Eligible training history",
+        usable.clone(),
+        "days",
+    );
     if let (Some(days), Some(minimum)) = (usable.as_f64(), data["minimum"].as_f64()) {
         row.progress(days, minimum, "days");
     }
@@ -106,7 +147,7 @@ fn pv_metrics(row: &mut Model, status: &Json) {
                     && m["n"] == n
             })
             .and_then(|m| m["mae_w"].as_f64());
-        row.metrics.push(json!({"label":format!("Plant MAE · {lead} min ({n} pairs)"), "value":value, "baseline":baseline, "unit":"W"}));
+        row.metrics.push(json!({"code":"plant_mae","scope":"plant","horizon_minutes":lead,"pairs":n,"label":format!("Plant MAE · {lead} min ({n} pairs)"), "value":value, "baseline":baseline, "unit":"W"}));
     }
 }
 
@@ -145,7 +186,7 @@ impl Application {
     }
 
     fn adaptive_pv(&self) -> Model {
-        let id = "adaptive-pv";
+        let id = ModelId::AdaptivePv;
         if text(&self.config, "pvforecast/provider").as_deref()
             != Some("PVForecastAdaptiveAkkudoktor")
         {
@@ -169,7 +210,7 @@ impl Application {
         let mut row = if data["trained"] == true {
             let mut row = Model::new(id, "ready", "");
             row.last_trained_at = data["fitted_at"].as_str().map(str::to_owned);
-            row.actions.push("reset");
+            row.actions.push(Action::Reset);
             row
         } else {
             Model::new(
@@ -192,19 +233,20 @@ impl Application {
         }
         pv_history(&mut row, &data);
         row.count(
+            "completed_comparisons",
             "Completed comparisons",
             status["completed_comparisons"].clone(),
             "pairs",
         );
         pv_metrics(&mut row, status);
         if data["can_train"] == true {
-            row.actions.push("retrain");
+            row.actions.push(Action::Retrain);
         }
         row
     }
 
     fn prices(&self) -> Model {
-        let id = "residual-load";
+        let id = ModelId::ResidualLoad;
         if text(&self.config, "elecprice/provider").as_deref() != Some("ElecPriceResidualLoad") {
             return Model::new(
                 id,
@@ -252,8 +294,18 @@ impl Application {
         let mut row = Model::new(id, state, reason);
         row.fallback = data["fallback"].as_str().map(str::to_owned);
         row.last_trained_at = data["last_fit"].as_str().map(str::to_owned);
-        row.count("Market history", data["hours"].clone(), "hours");
-        row.count("Reconstructed issues", data["issues"].clone(), "days");
+        row.count(
+            "market_history",
+            "Market history",
+            data["hours"].clone(),
+            "hours",
+        );
+        row.count(
+            "reconstructed_issues",
+            "Reconstructed issues",
+            data["issues"].clone(),
+            "days",
+        );
         if let (Some(fitted), Some(total), Some(month)) = (
             data["fitted"].as_f64(),
             data["total"].as_f64(),
@@ -262,19 +314,19 @@ impl Application {
             row.progress(fitted, total, &format!("fits for {month}"));
         }
         if let Some(value) = data["residual_mae"].as_f64() {
-            row.metrics.push(json!({"label":"Historical residual-load MAE", "value":value, "baseline":null, "unit":"MW"}));
+            row.metrics.push(json!({"code":"residual_load_mae","scope":"market","horizon_minutes":null,"pairs":null,"label":"Historical residual-load MAE", "value":value, "baseline":null, "unit":"MW"}));
         }
         if data["can_train"] == true {
-            row.actions.push("retrain");
+            row.actions.push(Action::Retrain);
         }
         if data["can_reset"] == true {
-            row.actions.push("reset");
+            row.actions.push(Action::Reset);
         }
         row
     }
 
     fn presence(&self) -> Model {
-        let id = "presence";
+        let id = ModelId::Presence;
         if text(&self.config, "presence/provider").as_deref() != Some("PresenceHistory") {
             return Model::new(
                 id,
@@ -327,8 +379,8 @@ impl Application {
             "learning",
             "Presence is fitted on demand. No completed forecast for these settings yet.",
         );
-        row.actions.push("retrain");
-        row.count("Configured areas", zones, "zones");
+        row.actions.push(Action::Retrain);
+        row.count("configured_areas", "Configured areas", zones, "zones");
         if fit.generation == self.config.settings_generation() {
             row.last_trained_at.clone_from(&fit.trained_at);
             if !fit.failed {
@@ -339,7 +391,7 @@ impl Application {
                 }));
             }
             if let Some(days) = fit.support_days {
-                row.count("Least supported area", days, "days");
+                row.count("least_supported_area", "Least supported area", days, "days");
                 if let Some(total) = integer(&self.config, "presence/minimum_support_days") {
                     row.progress(days, total as f64, "days");
                     if days >= total as f64 && fit.has_baseline {
@@ -364,7 +416,7 @@ impl Application {
     }
 
     fn thermal(&self) -> Model {
-        let id = "thermal";
+        let id = ModelId::Thermal;
         let Some(Value::Dict(zones)) = self
             .config
             .section("thermal")
@@ -398,9 +450,23 @@ impl Application {
             "Thermal planning uses configured building parameters. The runtime has no automatic parameter training.",
         );
         row.zones = ids;
-        row.count("Enabled zones", total, "zones");
-        row.count("With configured parameters", configured, "zones");
+        row.count("enabled_zones", "Enabled zones", total, "zones");
+        row.count(
+            "with_configured_parameters",
+            "With configured parameters",
+            configured,
+            "zones",
+        );
         row
+    }
+
+    fn model(&mut self, id: ModelId) -> Model {
+        match id {
+            ModelId::AdaptivePv => self.adaptive_pv(),
+            ModelId::ResidualLoad => self.prices(),
+            ModelId::Presence => self.presence(),
+            ModelId::Thermal => self.thermal(),
+        }
     }
 
     fn model_action(&mut self, request: &Request) -> Result<(), Raised> {
@@ -411,18 +477,9 @@ impl Application {
                 "Unknown model or operation.",
             ))
         };
-        let id = request.path_param("id").ok_or_else(unknown)?;
-        let action = request.path_param("action").ok_or_else(unknown)?;
-        if !matches!(action, "reset" | "retrain") {
-            return Err(unknown());
-        }
-        let model = match id {
-            "adaptive-pv" => self.adaptive_pv(),
-            "residual-load" => self.prices(),
-            "presence" => self.presence(),
-            "thermal" => self.thermal(),
-            _ => return Err(unknown()),
-        };
+        let id = parameter(request, "id").ok_or_else(unknown)?;
+        let action = parameter(request, "action").ok_or_else(unknown)?;
+        let model = self.model(id);
         validate_body(request, action)?;
         let unavailable = || {
             Raised::from(EosProblem::new(
@@ -435,7 +492,7 @@ impl Application {
             return Err(unavailable());
         }
         match (id, action) {
-            ("adaptive-pv", "retrain") => self.archive
+            (ModelId::AdaptivePv, Action::Retrain) => self.archive
                 .retrain(&self.config, &self.data.measurement)
                 .map_err(|error| {
                     if error.class != "ValueError" {
@@ -447,12 +504,12 @@ impl Application {
                         "Check the archive and eligible training history. Previous fits were preserved.",
                     ).into()
                 }),
-            ("adaptive-pv", "reset") => self.archive
+            (ModelId::AdaptivePv, Action::Reset) => self.archive
                 .reset_models(&self.config)
                 .map_err(internal),
-            ("residual-load", _) => {
+            (ModelId::ResidualLoad, _) => {
                 let mut engine = self.price_models.engine(&self.config).map_err(|_| unavailable())?;
-                if action == "reset" {
+                if action == Action::Reset {
                     engine.reset_model()
                 } else {
                     engine.retrain()
@@ -460,7 +517,7 @@ impl Application {
                     if error.class == "ValueError" { unavailable() } else { internal(error) }
                 })
             }
-            ("presence", "retrain") => {
+            (ModelId::Presence, Action::Retrain) => {
                 let offline = eos_requests::Fixtures::new(vec![]);
                 let mut inputs = eos_prediction::Inputs::new(
                     &self.config, &mut self.data.measurement, None, &self.data.cache, &offline
@@ -482,11 +539,12 @@ impl Application {
             self.model_action(request)?;
         }
         let rows = [
-            self.adaptive_pv(),
-            self.prices(),
-            self.presence(),
-            self.thermal(),
-        ];
+            ModelId::AdaptivePv,
+            ModelId::ResidualLoad,
+            ModelId::Presence,
+            ModelId::Thermal,
+        ]
+        .map(|id| self.model(id));
         Ok(Reply::Response(Response::json_bytes(
             200,
             serde_json::to_vec(&json!({
@@ -500,7 +558,7 @@ impl Application {
     }
 }
 
-fn validate_body(request: &Request, action: &str) -> Result<(), Raised> {
+fn validate_body(request: &Request, action: Action) -> Result<(), Raised> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct Reset {
@@ -515,7 +573,7 @@ fn validate_body(request: &Request, action: &str) -> Result<(), Raised> {
     }
     let body = &request.body;
     let valid = body.len() <= 1024
-        && if action == "reset" {
+        && if action == Action::Reset {
             body.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
                 && serde_json::from_slice::<Reset>(body).is_ok_and(|v| v.confirm)
         } else {
@@ -564,6 +622,11 @@ fn models_pv_metrics_only_compare_the_same_horizon_scope_and_sample_count() {
             {"scope":"plant","method":"adaptive","horizon_minutes":60,"n":0,"mae_w":null}
         ]}),
     );
+    let contract: Json = serde_json::from_str(include_str!(
+        "../../../../../web/src/api/fixtures/plant-metric.json"
+    ))
+    .unwrap();
+    assert_eq!(row.metrics[0], contract);
     assert_eq!(row.metrics.len(), 2);
     assert_eq!(row.metrics[0]["value"], 96.);
     assert_eq!(row.metrics[0]["baseline"], 128.);

@@ -1,0 +1,10 @@
+{
+  "code": "plant_mae",
+  "label": "Plant MAE · 15 min (10 pairs)",
+  "scope": "plant",
+  "horizon_minutes": 15,
+  "pairs": 10,
+  "value": 96.0,
+  "baseline": 128.0,
+  "unit": "W"
+}

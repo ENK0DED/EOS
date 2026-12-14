@@ -69,7 +69,12 @@ export type Health = typeof Health.Type;
 export const ModelId = Schema.Literals(["adaptive-pv", "residual-load", "presence", "thermal"]);
 export const ModelAction = Schema.Literals(["retrain", "reset"]);
 export type ModelAction = typeof ModelAction.Type;
-const measurement = { label: Schema.String, value: Schema.Finite, unit: Schema.String };
+const measurement = {
+  code: Schema.String,
+  label: Schema.String,
+  value: Schema.Finite,
+  unit: Schema.String,
+};
 const lookbackDays = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 365 }));
 const maeWatts = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
 const pvAccuracy = Schema.Struct({
@@ -97,7 +102,15 @@ export const Model = Schema.Struct({
     }),
   ),
   coverage: Schema.Array(Schema.Struct(measurement)),
-  metrics: Schema.Array(Schema.Struct({ ...measurement, baseline: Schema.NullOr(Schema.Finite) })),
+  metrics: Schema.Array(
+    Schema.Struct({
+      ...measurement,
+      scope: Schema.String,
+      horizon_minutes: Schema.NullOr(Schema.Int),
+      pairs: Schema.NullOr(Schema.Int),
+      baseline: Schema.NullOr(Schema.Finite),
+    }),
+  ),
   accuracy_history: Schema.optionalKey(Schema.Array(pvAccuracy)),
   actions: Schema.Array(ModelAction),
   zones: Schema.optionalKey(Strings),

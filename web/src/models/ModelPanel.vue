@@ -13,7 +13,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { Model, ModelAction } from "@/api";
 import { useFormat } from "@/format";
-import { modelLabel, modelUnit } from "./messages";
+import { diagnosticLabel, modelLabel, modelUnit } from "./messages";
 import PvAccuracy from "./PvAccuracy.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ const history = computed(() =>
 );
 const accuracy = computed(() => t(history.value ? "models.pv.recent" : "models.accuracy"));
 const hasAllocation = computed(() =>
-  props.model.coverage.some((item) => item.label === "Archive allocation"),
+  props.model.coverage.some((item) => item.code === "archive_allocation"),
 );
 const hasEvidence = computed(
   () =>
@@ -75,7 +75,9 @@ const hasEvidence = computed(
     props.model.metrics.length ||
     history.value?.length,
 );
-const hasMae = computed(() => props.model.metrics.some((metric) => metric.label.includes("MAE")));
+const hasMae = computed(() =>
+  props.model.metrics.some((metric) => ["plant_mae", "residual_load_mae"].includes(metric.code)),
+);
 const label = (text: string) => modelLabel(text, locale.value);
 const numbers = computed(
   () => new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 6 }),
@@ -216,8 +218,8 @@ const progress = computed(() => {
       <div>
         <h3>{{ t("models.history") }}</h3>
         <dl v-if="model.coverage.length">
-          <div v-for="item in model.coverage" :key="item.label" class="line">
-            <dt>{{ label(item.label) }}</dt>
+          <div v-for="item in model.coverage" :key="item.code" class="line">
+            <dt>{{ diagnosticLabel(item, locale) }}</dt>
             <dd>{{ amount(item.value, item.unit) }}</dd>
           </div>
         </dl>
@@ -239,8 +241,11 @@ const progress = computed(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="metric in model.metrics" :key="metric.label">
-            <th scope="row">{{ label(metric.label) }}</th>
+          <tr
+            v-for="metric in model.metrics"
+            :key="[metric.code, metric.scope, metric.horizon_minutes].join(':')"
+          >
+            <th scope="row">{{ diagnosticLabel(metric, locale) }}</th>
             <td>{{ amount(metric.value, metric.unit) }}</td>
             <td :class="{ muted: metric.baseline === null }">
               {{

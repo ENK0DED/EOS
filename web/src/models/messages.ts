@@ -207,33 +207,42 @@ export const modelsMessages = { en, de };
 
 // The native endpoint sends English labels. Leave new labels and technical units intact.
 const labelsDe = new Map([
-  ["Archived readings", "Archivierte Messwerte"],
-  ["Archived long forecasts", "Archivierte Langzeitprognosen"],
-  ["Archived forecasts", "Archivierte Prognosen"],
-  ["Issued baselines", "Ausgegebene Referenzprognosen"],
-  ["Archive allocation", "Reservierter Archivspeicher"],
-  ["Eligible training history", "Nutzbare Trainingsdaten"],
-  ["Completed comparisons", "Abgeschlossene Vergleiche"],
-  ["Market history", "Marktdaten"],
-  ["Reconstructed issues", "Rekonstruierte Prognosen"],
-  ["Historical residual-load MAE", "Historischer MAE der Residuallast"],
-  ["Configured areas", "Konfigurierte Bereiche"],
-  ["Least supported area", "Bereich mit den wenigsten Daten"],
-  ["Enabled zones", "Aktive Zonen"],
-  ["With configured parameters", "Mit festgelegten Parametern"],
+  ["archived_readings", "Archivierte Messwerte"],
+  ["archived_long_forecasts", "Archivierte Langzeitprognosen"],
+  ["archived_forecasts", "Archivierte Prognosen"],
+  ["issued_baselines", "Ausgegebene Referenzprognosen"],
+  ["archive_allocation", "Reservierter Archivspeicher"],
+  ["eligible_training_history", "Nutzbare Trainingsdaten"],
+  ["completed_comparisons", "Abgeschlossene Vergleiche"],
+  ["market_history", "Marktdaten"],
+  ["reconstructed_issues", "Rekonstruierte Prognosen"],
+  ["residual_load_mae", "Historischer MAE der Residuallast"],
+  ["configured_areas", "Konfigurierte Bereiche"],
+  ["least_supported_area", "Bereich mit den wenigsten Daten"],
+  ["enabled_zones", "Aktive Zonen"],
+  ["with_configured_parameters", "Mit festgelegten Parametern"],
   ["Weather forecast", "Wetterprognose"],
   ["Calibrated weather forecast", "Kalibrierte Wetterprognose"],
   ["Previous month's price model", "Preismodell des Vormonats"],
   ["Base price extrapolation", "Fortschreibung des Basispreises"],
 ]);
 
-/** Translate known coverage labels and preserve the server's horizon and sample count. */
+/** Render known diagnostics by code. Unknown diagnostics retain their supplied label. */
+export function diagnosticLabel(
+  item: { code: string; label: string; horizon_minutes?: number | null; pairs?: number | null },
+  locale: string,
+) {
+  if (item.code === "plant_mae" && item.horizon_minutes != null && item.pairs != null) {
+    return locale === "de"
+      ? `Anlagen-MAE · ${item.horizon_minutes} min (${item.pairs} Paare)`
+      : `Plant MAE · ${item.horizon_minutes} min (${item.pairs} pairs)`;
+  }
+  return locale === "de" ? (labelsDe.get(item.code) ?? item.label) : item.label;
+}
+
+/** Preserve unrecognized provider fallback descriptions. */
 export function modelLabel(text: string, locale: string) {
-  if (locale !== "de") return text;
-  return (
-    labelsDe.get(text) ??
-    text.replace(/^Plant MAE · (\d+) min \((\d+) pairs\)$/, "Anlagen-MAE · $1 min ($2 Paare)")
-  );
+  return locale === "de" ? (labelsDe.get(text) ?? text) : text;
 }
 
 const unitsDe = new Map([

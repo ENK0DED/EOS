@@ -72,10 +72,15 @@ test("adaptive PV separates retained error changes and archive size from recent 
   ];
   const coverage = [
     ...pv.coverage,
-    { label: "Archived long forecasts", value: 1234567, unit: "records" },
-    { label: "Archived forecasts", value: 32000, unit: "records" },
-    { label: "Issued baselines", value: 1, unit: "records" },
-    { label: "Archive allocation", value: 12.5, unit: "MiB" },
+    {
+      code: "archived_long_forecasts",
+      label: "Archived long forecasts",
+      value: 1234567,
+      unit: "records",
+    },
+    { code: "archived_forecasts", label: "Archived forecasts", value: 32000, unit: "records" },
+    { code: "issued_baselines", label: "Issued baselines", value: 1, unit: "records" },
+    { code: "archive_allocation", label: "Archive allocation", value: 12.5, unit: "MiB" },
   ];
   await page.route(base + "v1/models", (route) =>
     route.fulfill({
