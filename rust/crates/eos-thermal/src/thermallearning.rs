@@ -817,6 +817,10 @@ fn rollout_errors(
     Ok(output)
 }
 
+/// Reference rejection message for a room model above the holdout limit.
+pub const ADMISSION_ERROR: &str =
+    "Known-input held-out room model does not meet the 0.75 K admission bound";
+
 /// Observational scores for the same half-hour windows, with known measured inputs.
 pub struct Comparison {
     /// Delivered-heat rates only when the fit passed admission. Never installed here.
@@ -969,9 +973,7 @@ fn fitted(
     let admitted = fit.success && score.is_finite() && score <= 0.75;
     // Keep finite held-out errors visible to observers even on rejection.
     if !admitted && (comparison.is_none() || !score.is_finite()) {
-        return Err(Error::value(
-            "Known-input held-out room model does not meet the 0.75 K admission bound",
-        ));
+        return Err(Error::value(ADMISSION_ERROR));
     }
     let (candidate, model) = model_from(&fit.x, basis)?;
     if let Some((configured, scores)) = comparison {

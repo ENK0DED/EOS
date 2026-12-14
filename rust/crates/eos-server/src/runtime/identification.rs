@@ -4,12 +4,13 @@ use eos_http::problem::EosProblem;
 use eos_measurement::energy::{Quantity, Unit};
 use eos_optimization::{live_thermal::ThermalSettings, thermal::Zone};
 use eos_thermal::{
-    quality::MeasurementSample,
-    thermaldistribution::Distribution,
-    thermallearning::{compare_room_model, sample_values},
+    quality::MeasurementSample, thermaldistribution::Distribution, thermallearning::sample_values,
 };
 use eos_time::{datetimeutil::from_timestamp, timedelta::Num};
-use serde_json::{Value, json};
+use serde_json::json;
+
+mod assessment;
+use assessment::Window;
 
 const STEP: i64 = 300;
 const DAY: i64 = 86_400;
@@ -31,15 +32,45 @@ impl Application {
             .int_timestamp()
             .map_err(internal)?;
         let mut report = json!({"zone":id,"basis":"delivered_heat","state":"insufficient","observation_only":true});
-        if let Err(reason) = evaluate(
+        let mut window = Window::default();
+        let evidence = read_window(
             &mut self.data.measurement,
             &settings,
             zone,
             id,
             now,
-            &mut report,
-        ) {
-            report["reason"] = json!(reason);
+            &mut window,
+        );
+        match evidence {
+            Err(reason) => report["reason"] = json!(reason),
+            Ok(()) => {
+                let result = window.assess(zone.model.as_ref());
+                report["examined"] = json!(window.times.len());
+                report["negative"] = json!(result.negative);
+                report["usable"] = json!(result.usable);
+                if let Some((first, last)) = result.span {
+                    report["start"] = json!(admin::timestamp(Some(&window.times[first])).ok());
+                    report["end"] = json!(admin::timestamp(Some(&window.times[last])).ok());
+                }
+                if let Some(scores) = result.scores {
+                    report["training"] = json!(scores.training);
+                    report["validation"] = json!(scores.validation);
+                    report["candidate"] = json!(scores.candidate);
+                    report["configured"] = json!(scores.configured);
+                    report["persistence"] = json!(scores.persistence);
+                    if let Some(model) = scores.model {
+                        report["parameters"] = json!({"loss":model.room_loss_per_hour,"exchange":model.room_mass_exchange_per_hour,"capacity_ratio":model.mass_capacity_ratio,"gain":model.gain_kelvin_per_kwh});
+                        report["state"] = json!("observed");
+                    }
+                }
+                if let Some(reason) = result.reason {
+                    report["reason"] = json!(reason);
+                }
+            }
+        }
+        if let Some((source, channels)) = window.binding {
+            report["source"] = json!(source);
+            report["channels"] = json!(channels);
         }
         crate::monitor::reply(&report)
     }
@@ -66,13 +97,13 @@ fn stable(
     Ok(())
 }
 
-fn evaluate(
+fn read_window(
     m: &mut Measurement,
     settings: &ThermalSettings,
     zone: &Zone,
     id: &str,
     now: i64,
-    out: &mut Value,
+    window: &mut Window,
 ) -> Result<(), String> {
     if !matches!(zone.distribution, Distribution::Direct) {
         return Err("Only direct room heating can be evaluated.".into());
@@ -118,14 +149,12 @@ fn evaluate(
                 .into(),
         );
     }
-    out["source"] = json!(source.id);
-    out["channels"] = json!([room, outside, heat]);
+    window.binding = Some((
+        source.id.clone(),
+        [room.to_string(), outside.to_string(), heat.to_string()],
+    ));
     let end = eos_numeric::py::floor_div_int(now, STEP).map_err(|_| "Invalid grid")? * STEP;
     let start = end - 7 * DAY;
-    let mut times = Vec::new();
-    let mut indoor = Vec::new();
-    let mut outdoor = Vec::new();
-    let mut power = Vec::new();
     let mut generations = [None, None, None];
     for day in 0..7 {
         let day_start = start + day * DAY;
@@ -142,67 +171,21 @@ fn evaluate(
             if i < 2 {
                 let values = sample_values(&samples, &grid, STEP).map_err(|_| READ_ERROR)?;
                 if i == 0 {
-                    indoor.extend(values)
+                    window.indoor.extend(values)
                 } else {
-                    outdoor.extend(values)
+                    window.outdoor.extend(values)
                 }
             }
         }
         let energy = m
             .energy_intervals(heat, &left, &right, STEP)
             .map_err(|_| READ_ERROR)?;
-        power.extend(energy.iter().map(|v| {
+        window.power.extend(energy.iter().map(|v| {
             v.energy_wh
                 .filter(|_| v.flags.is_empty())
                 .map(|wh| wh * 12.)
         }));
-        times.extend(grid);
+        window.times.extend(grid);
     }
-    out["examined"] = json!(times.len());
-    out["negative"] = json!(power.iter().flatten().filter(|n| **n < 0.).count());
-    // Invalid heat must not count towards the minimum training variation.
-    for sample in &mut power {
-        *sample = sample.filter(|p| *p >= 0.);
-    }
-    let complete =
-        |i: usize| indoor[i].is_some() && outdoor[i].is_some() && power[i].is_some_and(|p| p >= 0.);
-    let usable = (0..times.len())
-        .filter(|&i| complete(i))
-        .collect::<Vec<_>>();
-    out["usable"] = json!(usable.len());
-    let (Some(&first), Some(&last)) = (usable.first(), usable.last()) else {
-        return Err(
-            "No aligned room, outdoor and delivered heat measurements in seven days.".into(),
-        );
-    };
-    let first = usable
-        .windows(2)
-        .rev()
-        .find(|pair| pair[1] - pair[0] > 12)
-        .map_or(first, |pair| pair[1]);
-    out["start"] = json!(admin::timestamp(Some(&times[first])).ok());
-    out["end"] = json!(admin::timestamp(Some(&times[last])).ok());
-    let span = first..=last;
-    let scores = compare_room_model(
-        &times[span.clone()],
-        &indoor[span.clone()],
-        &outdoor[span.clone()],
-        &power[span],
-        zone.model.as_ref(),
-    )
-    .map_err(|e| e.to_string())?;
-    out["training"] = json!(scores.training);
-    out["validation"] = json!(scores.validation);
-    out["candidate"] = json!(scores.candidate);
-    out["configured"] = json!(scores.configured);
-    out["persistence"] = json!(scores.persistence);
-    let model = scores
-        .model
-        .ok_or("Known-input held-out room model does not meet the 0.75 K admission bound")?;
-    if scores.at_bound {
-        return Err("Estimate reached a fitting limit. Collect more varied heating data.".into());
-    }
-    out["parameters"] = json!({"loss":model.room_loss_per_hour,"exchange":model.room_mass_exchange_per_hour,"capacity_ratio":model.mass_capacity_ratio,"gain":model.gain_kelvin_per_kwh});
-    out["state"] = json!("observed");
     Ok(())
 }
