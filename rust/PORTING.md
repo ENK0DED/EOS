@@ -12166,3 +12166,24 @@ Statsmodels repeats the season starting at observation `nobs - 1`, discarding
 the last seasonal update. Shape checks and fallible allocations remain. The
 port no longer allocates unused Python lists, trends and residual arrays to
 reproduce machine-dependent out-of-memory timing.
+
+## Forecasting and planning compared with Python
+
+These are the practical differences for the nine forecasting and planning
+items in the dashboard review. Limits apply to the individual operations.
+They do not set global limits on how much history SQLite can keep.
+
+| Item | Python EOS | Native Wattwerk | What this changes |
+| --- | --- | --- | --- |
+| 8.1 Price history | Fits the retained series, subject to available resources. | Fits the retained series up to 40,000 slots including the grid needed for prediction. | A leap year of quarter-hours plus 48 hours fits. At about 10,000 hours of quarter-hour history the update can fail. The port does not silently shorten the fit. |
+| 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
+| 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
+| 8.4 Weather | Uses a general HTML parser for ClearOutside. | Expects the supported UTF-8 table layout. Limits replies to 2 MiB and forecasts to 8,784 hours. | A changed or damaged table that Python recovers may stop this provider. Normal forecasts use the same units and time grid. |
+| 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million meter readings. | Custom archives need a supported profile. Large or sparse histories and unusually large installations can exceed the processing budgets. |
+| 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
+| 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |
+| 8.8 Heat and presence | Both implementations limit comfort conversion to 288 quarter-hours (72 hours) and thermal planning to 16 operating points per slot. | Further limits include 4,096 thermal assembly slots, 256 presence zones, 256 ignore windows, 1,024 relevant absences per zone, 366 days forward and one million samples per live update. | Affected forecasts can fail or a heat source may be left out with a warning. A larger assembly budget does not extend the shared comfort limit. |
+| 8.9 Hourly compatibility and PDF | Renders the report when requested. | Prepares compatibility results and the PDF during a run. The hourly route accepts up to 1,024 hours, 256 rates per storage device and 1,024 appliance windows. | Retrieval needs less work, but the run pays the rendering cost even if nobody requests the report. A rendering failure could block publication. No such failure was observed. |
+
+For numerical comparisons see the section on numerical precision in forecasts
+and fitted models. For fixed and timed searches see the [optimizer measurements](../parity/bench.md).
