@@ -17,9 +17,7 @@
 //! Matrices are in column-major order like in LAPACK: element `(row, column)` of a matrix
 //! with leading dimension `lda` is `a[row + lda * column]`.
 //!
-//! [`ddot`] is the routine of the same name of `eos-holtwinters` (branch
-//! `t3/port-holt-winters-fallback`), copied because that crate is not on this branch. The
-//! two crates should share one module once both are merged.
+//! [`ddot`], [`dnrm2`] and [`dgemv_t`] also serve the Holt-Winters price forecast.
 
 #![expect(
     clippy::needless_range_loop,
@@ -839,23 +837,7 @@ impl Extended {
         // mantissa of the result: 64 bits, exact below the last one.
         let shift: i32 = if self.exponent & 1 == 0 { 64 } else { 63 };
         let radicand = u128::from(self.mantissa) << shift;
-        #[allow(
-            clippy::cast_precision_loss,
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss
-        )]
-        let mut root = (radicand as f64).sqrt() as u128;
-        // The estimate has 53 good bits: two steps of Newton's method leave it within one.
-        for _ in 0..2 {
-            root = u128::midpoint(root, radicand / root);
-        }
-        root = root.min(u128::from(u64::MAX));
-        while root * root > radicand {
-            root -= 1;
-        }
-        while root < u128::from(u64::MAX) && (root + 1) * (root + 1) <= radicand {
-            root += 1;
-        }
+        let mut root = radicand.isqrt();
         let exponent = (self.exponent - shift) / 2;
         // Above `root + 1/2` exactly if the rest is above `root`: a tie cannot occur.
         if radicand - root * root > root {
@@ -1165,4 +1147,28 @@ pub fn transposed_dot_vector(a: &[f64], rows: usize, columns: usize, y: &[f64]) 
     let mut product = vec![0.0; columns];
     dgemv_n(columns, rows, 1.0, a, columns, y, false, &mut product);
     product
+}
+
+#[cfg(test)]
+mod norm_tests {
+    use super::{Extended, dnrm2};
+
+    #[test]
+    fn squares_and_roots_keep_subnormals_and_large_values() {
+        for x in [5e-324_f64, 1e-160, 0.1, 3.0, 1e200, f64::MAX] {
+            assert_eq!(dnrm2(&[x, 0.0]).to_bits(), x.to_bits());
+        }
+        assert_eq!(dnrm2(&[-0.0, 0.0]).to_bits(), 0);
+        assert_eq!(dnrm2(&[1.5e308, 1.5e308]), f64::INFINITY);
+        assert_eq!(dnrm2(&[f64::NEG_INFINITY, 1.0]), f64::INFINITY);
+        assert!(dnrm2(&[f64::INFINITY, f64::NAN]).is_nan());
+    }
+
+    #[test]
+    fn sums_round_to_the_even_64_bit_mantissa() {
+        let one = Extended::from_magnitude(1.0);
+        let half = Extended::from_parts(1 << 63, -127);
+        assert_eq!(one.add(half).mantissa, 1 << 63);
+        assert_eq!(one.add(half.add(half)).mantissa, (1 << 63) + 1);
+    }
 }

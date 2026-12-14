@@ -36,6 +36,5 @@ pub mod openblas;
 pub mod priceabc;
 pub mod rolling;
 pub mod smoothers;
-mod x87;
 
 pub use error::{DataType, Error, Infinity, KeyError, MemoryError, NotPorted, ValueError};

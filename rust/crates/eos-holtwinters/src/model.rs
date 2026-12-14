@@ -280,42 +280,16 @@ impl HoltWintersResults {
     /// overflow. statsmodels resolves the last step, `nobs + steps - 1`, as a location of
     /// the data (`get_index_loc`), counted from the end where it is negative.
     ///
-    /// The port allocates the arrays numpy allocates in `_predict` of statsmodels 0.15.0
-    /// (additive seasonal component, no trend), in the same order and with the same
-    /// lengths, and keeps each as long as the reference keeps it: `y_alpha` and `y_gamma`
-    /// (`nobs`), the products `alpha * y` and `gamma * y` (`nobs`, dropped after the copy),
-    /// the levels `lvls` and the trend `b` (`nobs + steps + 1`), the seasonal values `s`
-    /// (`nobs + steps + m + 1`), `phi_h` (`steps + 1` values of `int64`), `_trend` and
-    /// `season` (`nobs`), `fitted` (`nobs + steps + 1`), `level`, `err` and `resid`
-    /// (`nobs`). The forecast is the tail of `fitted`, a view in the reference, so it takes
-    /// no memory of its own.
-    ///
-    /// Between `season` and `fitted` the reference builds a list of the `steps + 2`
-    /// repeated seasonal values as numpy scalars, which numpy then writes into `s` without
-    /// an array of its own. The port writes the values directly, but first reserves the
-    /// memory of that list, so that it runs out of memory there too: the slots of the
-    /// list as CPython 3.13 over-allocates them when it appends (8 bytes each) and 32
-    /// bytes per scalar. Measured with 48 zeros, period 24 and 5,000,000 steps under a limit
-    /// of the address space (`tests/memory_limit.rs`): both raise numpy's error for
-    /// `phi_h` with 152.5 MiB of room after the fit and Python's error without a message
-    /// with 153 MiB; the port forecasts from 347.5 MiB on, the reference from about
-    /// 348.3 MiB on, and there it varies by about 1 MiB from run to run (pymalloc, which
-    /// holds the scalars, takes memory in arenas of 1 MiB).
+    /// Only the current level and one season are needed. The returned vector owns just
+    /// the forecast, with no history, trend, residuals or Python list of repeated values.
     ///
     /// # Errors
     ///
-    /// - [`KeyError::PredictionEnd`] for `steps <= -2 * nobs`, where the last step lies
-    ///   before the data,
-    /// - [`ValueError::PredictionEnd`] for other `steps < 1`,
-    /// - [`ValueError::MaximumDimension`] where an array would have more than `2**63 - 1`
-    ///   values, [`ValueError::ArrayTooBig`] where it would have more than `2**63 - 1`
-    ///   bytes,
-    /// - [`MemoryError`] for the first of the arrays above whose memory cannot be
-    ///   allocated, with numpy's message for that array, and [`Error::OutOfMemory`],
-    ///   Python's `MemoryError` without a message, where the memory of the list runs out.
-    ///   How much memory there is depends on the machine and on the process.
+    /// [`KeyError::PredictionEnd`] for an end before the data, [`ValueError::PredictionEnd`]
+    /// for other nonpositive horizons, numpy's dimension and byte limits for the fitted
+    /// series, [`MemoryError`] for the output and [`Error::OutOfMemory`] for the cycle.
     pub fn forecast(&self, steps: i64) -> Result<Vec<f64>, Error> {
-        let (y, m, nobs) = (&self.y, self.m, self.y.len());
+        let nobs = self.y.len();
         let observations = i128::try_from(nobs).expect("a length fits 128 bits");
         let end = observations + i128::from(steps) - 1;
         if end < -observations {
@@ -324,120 +298,42 @@ impl HoltWintersResults {
         if end < observations {
             return Err(ValueError::PredictionEnd.into());
         }
-        let h = usize::try_from(steps).expect("a positive horizon");
-        let horizon = i128::from(steps);
-        let period = i128::try_from(m).expect("a period");
+        // Keep the shape checks and error text of the first horizon-sized array in
+        // statsmodels (_predict), even though only its forecast tail is stored.
+        let length = end + 2;
+        if length > i128::from(i64::MAX) {
+            return Err(ValueError::MaximumDimension.into());
+        }
+        if length * 8 > i128::from(i64::MAX) {
+            return Err(ValueError::ArrayTooBig.into());
+        }
+        let horizon = usize::try_from(steps).expect("a positive horizon below 2**60");
+        let mut forecast = Vec::new();
+        forecast
+            .try_reserve_exact(horizon)
+            .map_err(|_| MemoryError {
+                length: u64::try_from(length).expect("the checked array length"),
+                dtype: DataType::Float64,
+            })?;
+        let mut seasons = Vec::new();
+        seasons
+            .try_reserve_exact(self.m)
+            .map_err(|_| Error::OutOfMemory)?;
+        seasons.extend_from_slice(&self.initial_seasons);
         let (alpha, gamma) = (self.smoothing_level, self.smoothing_seasonal);
-
-        let mut y_alpha = zeros(observations)?;
-        let mut y_gamma = zeros(observations)?;
-        let alphac = 1.0 - alpha;
-        y_alpha.copy_from_slice(&filled(observations, y.iter().map(|value| alpha * value))?);
-        let gammac = 1.0 - gamma;
-        y_gamma.copy_from_slice(&filled(observations, y.iter().map(|value| gamma * value))?);
-        let mut lvls = zeros(observations + horizon + 1)?;
-        let trend = zeros(observations + horizon + 1)?;
-        let mut s = zeros(observations + horizon + period + 1)?;
-        lvls[0] = self.initial_level;
-        s[..m].copy_from_slice(&self.initial_seasons);
-        let phi_h = arange(horizon + 1)?;
-        for i in 1..=nobs {
-            lvls[i] = y_alpha[i - 1] - (alpha * s[i - 1]) + (alphac * lvls[i - 1]);
-            s[i + m - 1] = y_gamma[i - 1] - (gamma * lvls[i - 1]) + (gammac * s[i - 1]);
+        let mut level = self.initial_level;
+        for (i, &price) in self.y.iter().enumerate() {
+            let slot = i % self.m;
+            let season = seasons[slot];
+            let previous = level;
+            level = alpha * price - alpha * season + (1.0 - alpha) * previous;
+            // statsmodels repeats s[nobs - 1 .. nobs + m - 1], overwriting the final
+            // seasonal update. Keep that slot's previous value for each wrap.
+            if i + 1 < nobs {
+                seasons[slot] = gamma * price - gamma * previous + (1.0 - gamma) * season;
+            }
         }
-        let trend_copy = filled(observations, trend[1..=nobs].iter().copied())?;
-        let season = filled(observations, s[m..nobs + m].iter().copied())?;
-        let last_level = lvls[nobs];
-        lvls[nobs..].fill(last_level);
-        // The seasonal values repeat from the last cycle of the series. The list holds
-        // them until numpy has written them; written in place, the values are the same:
-        // the places read lie before the first place written.
-        let list = python_list(h + 2)?;
-        for j in 0..h + 2 {
-            s[nobs + m - 1 + j] = s[(nobs - 1) + j % m];
-        }
-        drop(list);
-        // `fitted = trend + s[:-m]`, where the trend is the levels themselves.
-        let mut fitted = filled(
-            observations + horizon + 1,
-            lvls.iter()
-                .zip(&s)
-                .map(|(level, seasonal)| level + seasonal),
-        )?;
-        let level = filled(observations, lvls[1..=nobs].iter().copied())?;
-        let err = filled(
-            observations,
-            fitted.iter().zip(y).map(|(value, data)| value - data),
-        )?;
-        let resid = filled(
-            observations,
-            y.iter().zip(&fitted).map(|(data, value)| data - value),
-        )?;
-        drop((y_alpha, y_gamma, lvls, trend, s, phi_h));
-        drop((trend_copy, season, level, err, resid));
-        fitted.truncate(nobs + h);
-        fitted.drain(..nobs);
-        Ok(fitted)
+        forecast.extend((0..horizon).map(|k| level + seasons[(nobs + k) % self.m]));
+        Ok(forecast)
     }
-}
-
-/// Reserves the memory of a Python list of `count` numpy scalars of `float64`, built by
-/// appending one at a time: the slots CPython 3.13 allocates (`list_resize`: `n + n / 8 + 6`
-/// rounded down to a multiple of 4 whenever the list is full) and 32 bytes per scalar.
-/// Python raises its `MemoryError` without a message when it cannot allocate them.
-fn python_list(count: usize) -> Result<Vec<u8>, Error> {
-    let mut slots: usize = 0;
-    while slots < count {
-        let size = slots + 1;
-        slots = (size + (size >> 3) + 6) & !3;
-    }
-    let bytes = slots
-        .checked_mul(8)
-        .and_then(|slot_bytes| slot_bytes.checked_add(count.checked_mul(32)?))
-        .ok_or(Error::OutOfMemory)?;
-    let mut memory = Vec::new();
-    memory
-        .try_reserve_exact(bytes)
-        .map_err(|_| Error::OutOfMemory)?;
-    Ok(memory)
-}
-
-/// Returns `np.zeros((length,))`, or the error numpy raises for that length.
-fn zeros(length: i128) -> Result<Vec<f64>, Error> {
-    filled(length, std::iter::repeat(0.0))
-}
-
-/// Returns `np.arange(1, length + 1)` of `int64`, or the error numpy raises for that length.
-fn arange(length: i128) -> Result<Vec<i64>, Error> {
-    let (mut values, count) = allocate(length, DataType::Int64)?;
-    values.extend((1..).take(count));
-    Ok(values)
-}
-
-/// Returns an array of `float64` of `length` values taken from `values`, or the error
-/// numpy raises for that length.
-fn filled(length: i128, values: impl Iterator<Item = f64>) -> Result<Vec<f64>, Error> {
-    let (mut array, count) = allocate(length, DataType::Float64)?;
-    array.extend(values.take(count));
-    Ok(array)
-}
-
-/// Returns an empty vector with room for `length` values of 8 bytes and that length, or
-/// the error numpy raises when it creates an array of that length: a dimension above
-/// `2**63 - 1`, more than `2**63 - 1` bytes, or memory the system does not give.
-fn allocate<T>(length: i128, dtype: DataType) -> Result<(Vec<T>, usize), Error> {
-    let largest = i128::from(i64::MAX);
-    if length > largest {
-        return Err(ValueError::MaximumDimension.into());
-    }
-    if length * 8 > largest {
-        return Err(ValueError::ArrayTooBig.into());
-    }
-    let length = u64::try_from(length).expect("a length that is not negative");
-    let count = usize::try_from(length).expect("a length below 2**60");
-    let mut values = Vec::new();
-    values
-        .try_reserve_exact(count)
-        .map_err(|_| MemoryError { length, dtype })?;
-    Ok((values, count))
 }

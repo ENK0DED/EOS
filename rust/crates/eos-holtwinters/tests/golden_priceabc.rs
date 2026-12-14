@@ -38,6 +38,23 @@ fn predict_ets() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn forecast_wraps_an_incomplete_last_cycle_without_updating_its_last_slot() {
+    let mut fitted = priceabc::fit_ets(&[1., 2., 3., 4., 5.], 2).unwrap();
+    // Keep a constant level and replace each seasonal value with the observed
+    // deviation. The repeated cycle starts one observation before the forecast.
+    fitted.initial_level = 10.0;
+    fitted.smoothing_level = 0.0;
+    fitted.smoothing_seasonal = 1.0;
+    for steps in [1, 5, 2] {
+        let expected = [4., 3., 4., 3., 4.];
+        assert_eq!(
+            fitted.forecast(steps).unwrap(),
+            expected[..usize::try_from(steps).unwrap()]
+        );
+    }
+}
+
 /// The forecast with every step of the fit: where a difference to the reference starts
 /// tells which part of the port is off.
 #[test]

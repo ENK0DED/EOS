@@ -26,12 +26,11 @@
 //!   [`ddot`].
 //! - **Sizes.** The routines that OpenBLAS works in blocks for larger sizes panic above
 //!   the sizes checked ([`MAX_ROWS_ONE_SIDE`], [`MAX_ROWS_MANY_SIDES`], [`MAX_ROWS_FACTOR`]).
-//! - **Factors.** [`dgemv_transposed`] takes a [`Sign`], not a factor: other factors take
-//!   paths of OpenBLAS that are not ported.
+//! - **Factors.** The fit calls [`dgemv_transposed`] with a [`Sign`].
 //! - **Values.** NaN and infinities are handled as OpenBLAS handles them (golden cases with
 //!   both for every routine).
 
-use crate::x87::{Extended, ZERO};
+pub use eos_scipy::openblas::{ddot, dnrm2};
 
 /// The largest triangular system [`dtrtrs_upper`] solves for one right hand side: up to
 /// here OpenBLAS runs one block of its level 2 code (`DTB_ENTRIES`, 64 for Haswell; golden
@@ -73,59 +72,6 @@ impl Sign {
 #[inline]
 fn fma(a: f64, b: f64, c: f64) -> f64 {
     a.mul_add(b, c)
-}
-
-/// Returns the dot product of two vectors: `ddot`, also behind numpy's `a @ b`.
-///
-/// `kernel/x86_64/ddot.c` and `ddot_microk_haswell-2.c`: blocks of 16 elements go into four
-/// vectors of four running sums each with fused multiply-adds, the rest is added one by one
-/// without fusing.
-///
-/// This is the result of one thread (`OPENBLAS_NUM_THREADS=1`), for any length. With more
-/// threads, OpenBLAS splits vectors of more than 10000 elements into one piece per thread
-/// and adds the partial sums, so the result depends on the number of cores: 10001 ones
-/// with the first two replaced by `1e16` and `-1e16`, dotted with ones, give 8749 here and
-/// 9945 with the 22 threads of the machine of the golden cases.
-///
-/// Slices have stride 1; for other strides OpenBLAS sums in pairs into two running sums
-/// without fusing, which this function does not do.
-///
-/// # Panics
-///
-/// If the vectors differ in length.
-#[must_use]
-pub fn ddot(x: &[f64], y: &[f64]) -> f64 {
-    assert!(
-        x.len() == y.len(),
-        "ddot of {} and {} elements",
-        x.len(),
-        y.len()
-    );
-    let blocked = x.len() & !15;
-    let mut dot = 0.0;
-    if blocked > 0 {
-        let mut sums = [[0.0_f64; 4]; 4];
-        let (x_blocks, _) = x[..blocked].as_chunks::<16>();
-        let (y_blocks, _) = y[..blocked].as_chunks::<16>();
-        for (x_block, y_block) in x_blocks.iter().zip(y_blocks) {
-            for (register, sum) in sums.iter_mut().enumerate() {
-                for (lane, value) in sum.iter_mut().enumerate() {
-                    let index = 4 * register + lane;
-                    *value = fma(x_block[index], y_block[index], *value);
-                }
-            }
-        }
-        // vextractf128, vaddpd per register, then the registers in pairs, then vhaddpd.
-        let halves = sums.map(|sum| [sum[0] + sum[2], sum[1] + sum[3]]);
-        let first = [halves[0][0] + halves[1][0], halves[0][1] + halves[1][1]];
-        let second = [halves[2][0] + halves[3][0], halves[2][1] + halves[3][1]];
-        let total = [first[0] + second[0], first[1] + second[1]];
-        dot = total[0] + total[1];
-    }
-    for (x_value, y_value) in x[blocked..].iter().zip(&y[blocked..]) {
-        dot += y_value * x_value;
-    }
-    dot
 }
 
 /// Adds `alpha * x` to `y` like the kernel of `daxpy`, which the level 2 code calls.
@@ -194,55 +140,10 @@ fn scal_kernel_inside(alpha: f64, x: &mut [f64]) {
     }
 }
 
-/// Returns the Euclidean norm of `x`: `dnrm2`.
-///
-/// `kernel/x86_64/nrm2.S` is x87 code, the same loop for every stride: four running sums
-/// of squares with 64 bit mantissas
-/// (elements `8k`, `8k + 4` in the first, the next ones in the second, third and fourth,
-/// the last `n % 8` elements in the first), added as `fourth + ((third + first) + second)`;
-/// the root is taken at 64 bits and then rounded to a double. So it does not overflow for
-/// large elements, and it rounds twice. `interface/nrm2.c` returns the absolute value of a
-/// single element.
-#[must_use]
-pub fn dnrm2(x: &[f64]) -> f64 {
-    match x {
-        [] => return 0.0,
-        [value] => return value.abs(),
-        _ => {}
-    }
-    let blocked = x.len() / 8 * 8;
-    let mut sums = [ZERO; 4];
-    for (index, &value) in x[..blocked].iter().enumerate() {
-        sums[index % 4] = sums[index % 4].add(Extended::square(value));
-    }
-    for &value in &x[blocked..] {
-        sums[0] = sums[0].add(Extended::square(value));
-    }
-    let [first, second, third, fourth] = sums;
-    fourth.add(third.add(first).add(second)).sqrt().to_f64()
-}
-
 /// Adds `alpha * A^T x` to `y` for a matrix of `rows x columns`: `dgemv("T")`.
 ///
-/// `kernel/x86_64/dgemv_t_4.c` and `dgemv_t_microk_haswell-4.c`. The rows up to a multiple
-/// of four are summed per column: four columns at a time with fused multiply-adds into four
-/// running sums by row (`(s0 + s2) + (s1 + s3)`), then two columns with SSE2 code that does
-/// not fuse (two running sums), then one column (also two). The last one to three rows are
-/// added afterwards; the compiler fused that C code into `fma(a0, x0, a1 * x1)` and
-/// `fma(a2, x2, ..)`, or into `fma(a0, x0, y)` for one row.
-///
-/// numpy's `matrix @ vector` of a C ordered matrix is this routine on the transposed
-/// matrix: `rows` is then the number of numpy columns.
-///
-/// Only the factors 1 and -1 are ported, as a [`Sign`]: for them the factor changes no
-/// bit of a product. With another factor OpenBLAS gives other bits: the compiler fused
-/// `y += sum * alpha` after the blocked rows into one rounding (rows `[1.1, 0, 0, 0]`,
-/// x ones, y `-1.21` and the factor 1.1 give `2.3092638912203257e-16`, not the
-/// `2.220446049250313e-16` of a separate product). And `interface/gemv.c` returns before
-/// the kernel for a factor of 0, after scaling `y` by beta (zeros for a beta of 0): an
-/// infinity in the matrix then does not reach `y`. `y` here is added to (beta 1); numpy's
-/// `@` passes beta 0 on a `y` of zeros, which is the same. The stride of `y` does not
-/// change the bits (golden cases with stride 1 and 3).
+/// The fit only passes a sign. [`eos_scipy::openblas::dgemv_t`] implements both signs
+/// with the same reduction order for the initialization and Cholesky factorization.
 ///
 /// # Panics
 ///
@@ -261,68 +162,7 @@ pub fn dgemv_transposed(
         rows <= MAX_ROWS_FACTOR,
         "dgemv with {rows} rows is not ported"
     );
-    let alpha = sign.factor();
-    let column = |index: usize| &a[lda * index..lda * index + rows];
-    let rest = rows & 3;
-    let blocked = rows - rest;
-    if blocked > 0 {
-        let mut index = 0;
-        for _ in 0..columns >> 2 {
-            let mut products = [0.0_f64; 4];
-            for (offset, product) in products.iter_mut().enumerate() {
-                let values = column(index + offset);
-                let mut sums = [0.0_f64; 4];
-                for row in 0..blocked {
-                    sums[row & 3] = fma(values[row], x[row], sums[row & 3]);
-                }
-                *product = (sums[0] + sums[2]) + (sums[1] + sums[3]);
-            }
-            for (offset, product) in products.iter().enumerate() {
-                y[index + offset] += product * alpha;
-            }
-            index += 4;
-        }
-        if columns & 2 != 0 {
-            for offset in 0..2 {
-                let values = column(index + offset);
-                let mut sums = [0.0_f64; 2];
-                for row in 0..blocked {
-                    sums[row & 1] += values[row] * x[row];
-                }
-                y[index + offset] += (sums[0] + sums[1]) * alpha;
-            }
-            index += 2;
-        }
-        if columns & 1 != 0 {
-            let values = column(index);
-            let mut even = [0.0_f64; 2];
-            let mut odd = [0.0_f64; 2];
-            for row in (0..blocked).step_by(4) {
-                even[0] += values[row] * x[row];
-                even[1] += values[row + 1] * x[row + 1];
-                odd[0] += values[row + 2] * x[row + 2];
-                odd[1] += values[row + 3] * x[row + 3];
-            }
-            let sums = [even[0] + odd[0], even[1] + odd[1]];
-            y[index] += (sums[0] + sums[1]) * alpha;
-        }
-    }
-    if rest == 0 {
-        return;
-    }
-    let scaled: Vec<f64> = x[blocked..rows].iter().map(|value| value * alpha).collect();
-    for (index, target) in y[..columns].iter_mut().enumerate() {
-        let values = &column(index)[blocked..];
-        if rest == 1 {
-            *target = fma(values[0], scaled[0], *target);
-        } else {
-            let mut sum = fma(values[0], scaled[0], values[1] * scaled[1]);
-            if rest == 3 {
-                sum = fma(values[2], scaled[2], sum);
-            }
-            *target += sum;
-        }
-    }
+    eos_scipy::openblas::dgemv_t(rows, columns, sign.factor(), a, lda, x, y);
 }
 
 /// Factors a symmetric positive definite matrix as `U^T U` in place: `dpotrf("U")`.
