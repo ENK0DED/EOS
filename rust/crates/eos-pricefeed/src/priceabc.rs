@@ -471,6 +471,41 @@ mod tests {
     }
 
     #[test]
+    fn gross_rebuild_matches_python_for_a_missing_or_nan_hour() -> Result<()> {
+        let hour = 3600 * US_PER_SECOND;
+        let keys = PriceKeys {
+            compute_gross: |price, _| price,
+            ..crate::elecpriceabc::KEYS
+        };
+        for missing in [true, false] {
+            let mut sequence = DataSequence::new(crate::elecpriceabc::record_class(), "Price");
+            let (times, prices) = if missing {
+                (vec![0, hour, 3 * hour], vec![1., 2., 4.])
+            } else {
+                (
+                    vec![0, hour, 2 * hour, 3 * hour],
+                    vec![1., 2., f64::NAN, 4.],
+                )
+            };
+            write_series(
+                &mut sequence,
+                keys.raw,
+                &Series::new(None, times, Column::Float(prices)),
+            )?;
+            // key_to_raw_series drops NaNs before _apply_fees fills an irregular grid.
+            let raw = sequence.key_to_raw_series(keys.raw, None, None, true)?;
+            let expected = apply_fees(&raw, None, &keys)?;
+            store_gross_series(&mut sequence, &keys, None, None, None)?;
+            let actual = sequence.key_to_raw_series(keys.gross, None, None, true)?;
+            assert_eq!(actual.index, expected.index);
+            assert_eq!(actual.len(), 13);
+            assert_eq!(floats(&actual), floats(&expected));
+            assert_eq!(floats(&actual)[8], 2.);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn refuse_sparse_grid_and_excessive_forecast() {
         let series = Series::new(None, vec![0, 1, i64::MAX], Column::Float(vec![0.0; 3]));
         assert!(apply_fees(&series, None, &KEYS).is_err());
