@@ -201,7 +201,15 @@ impl Prediction {
     /// # Errors
     /// The first provider without an update function.
     pub fn check_registration(&self) -> Result<()> {
-        for (id, handler) in &self.handlers {
+        let expected = GROUPS.iter().flat_map(|(_, ids)| ids.iter().copied());
+        if !self.provider_ids().into_iter().eq(expected.clone()) {
+            return Err(DataError::runtime("Incomplete prediction registry"));
+        }
+        for id in expected {
+            let handler = self
+                .handlers
+                .get(id)
+                .ok_or_else(|| DataError::runtime("Missing prediction handler"))?;
             if handler.update.is_none() {
                 return Err(DataError::not_implemented(format!(
                     "No updater registered for {id}"
@@ -308,7 +316,17 @@ impl Prediction {
             handler: &mut handler,
             others: self,
         };
-        let result = active.update_data(inputs, force_enable, force_update);
+        // An unwinding updater must also return its slot. Resume the panic so
+        // the worker still fails the operation and its receipt.
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            active.update_data(inputs, force_enable, force_update)
+        }));
+        self.data.providers.insert(index, provider);
+        self.handlers.insert(id, handler);
+        let result = match outcome {
+            Ok(result) => result,
+            Err(payload) => std::panic::resume_unwind(payload),
+        };
         if let Err(e) = &result {
             let reason = match e.class.as_str() {
                 "Timeout" | "ReadTimeout" | "ConnectTimeout" => "timeout",
@@ -319,11 +337,9 @@ impl Prediction {
                 _ => "update",
             };
             self.failures.insert(id, reason);
-        } else if force_enable || provider.enabled(inputs.config) {
+        } else if force_enable || self.data.providers[index].enabled(inputs.config) {
             self.failures.remove(id);
         }
-        self.data.providers.insert(index, provider);
-        self.handlers.insert(id, handler);
         result
     }
 

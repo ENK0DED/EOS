@@ -483,6 +483,58 @@ fn persistence_roundtrip_and_vacuum_include_disabled_providers() -> Result<()> {
 }
 
 #[test]
+fn retry_after_unwind_preserves_order_and_pending_rows() -> Result<()> {
+    let w = World::new("retry");
+    let c = config(&w);
+    let mut prediction = Prediction::new(&c)?;
+    let order: Vec<_> = prediction
+        .provider_ids()
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+    let mut first = true;
+    prediction.set_updater("BrightSky", move |update| {
+        let start = update.inputs.start.unwrap();
+        if std::mem::take(&mut first) {
+            update
+                .base
+                .sequence
+                .update_value(start, vec![("weather_temp_air".into(), 11.0.into())])?;
+            panic!("after writing a row");
+        }
+        assert_eq!(update.base.sequence.len(), 1);
+        update
+            .base
+            .sequence
+            .update_value(start, vec![("weather_temp_air".into(), 12.0.into())])?;
+        Ok(())
+    })?;
+    let transport = Fixtures::new(Vec::new());
+    let update = |p: &mut Prediction| {
+        p.update_provider(
+            "BrightSky",
+            &mut Inputs::new(
+                &c,
+                &mut measurement(&c),
+                Some(&datetime_utc(START)?),
+                &Registry::new(),
+                &transport,
+            ),
+            true,
+            true,
+        )
+    };
+    assert!(
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| update(&mut prediction))).is_err()
+    );
+    assert_eq!(prediction.provider_ids(), order);
+    update(&mut prediction)?;
+    assert_eq!(prediction.provider_by_id("BrightSky")?.sequence.len(), 1);
+    assert_eq!(prediction.provider_ids(), order);
+    Ok(())
+}
+
+#[test]
 fn pass_exposes_partial_writes_and_borrowed_measurement_after_error() -> Result<()> {
     let w = World::new("order");
     let mut c = config(&w);

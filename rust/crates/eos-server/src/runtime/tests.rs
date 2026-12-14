@@ -963,15 +963,21 @@ async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
         let (owner, app, settings) = start(&world, pins).await;
         configure(&app, trace["exchanges"].as_array().unwrap()).await;
         let (entered, mut invoked) = oneshot::channel();
+        let (retry, mut retried) = oneshot::channel();
         owner
             .call(move |state| {
                 let mut entered = Some(entered);
+                let mut retry = Some(retry);
                 state
                     .data
                     .prediction
                     .set_updater("ElecPriceImport", move |_| {
-                        entered.take().unwrap().send(()).unwrap();
-                        panic!("provider failed")
+                        if let Some(first) = entered.take() {
+                            first.send(()).unwrap();
+                            panic!("provider failed")
+                        }
+                        retry.take().unwrap().send(()).unwrap();
+                        Ok(())
                     })
                     .unwrap();
             })
@@ -999,5 +1005,8 @@ async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
         assert!(idle["running"].is_null());
         assert_eq!(idle["stage"], "IDLE");
         assert_eq!(read(&app, "/v1/config/ems/interval").await.status, 200);
+        let update = request("POST", "/v1/prediction/update", "");
+        assert_eq!(app.handle(update).await.status, 200);
+        assert_eq!(retried.try_recv(), Ok(()));
     }
 }
