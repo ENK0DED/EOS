@@ -11141,16 +11141,44 @@ record writes (including partial writes on failure) and derived weather fields.
 - Open-Meteo replaces records from the first returned hour and computes water on
   the returned range. The fuzzy match for wind gusts overwrites wind speed even
   when gusts are missing. Pressure is scaled by 0.01 even for the hPa fixture.
-- ClearOutside reads seven day tables in order. The header offset must be present,
-  but coordinates select the zone. Hours count elapsed time across DST. A title
-  attribute alone does not supply the text of a child `title` element.
+- ClearOutside uses the HTML5 parser in `scraper` to associate each day ID
+  and normalized label with its own list. A title attribute alone does not
+  supply the text of a child `title` element. The reference `update` counts
+  elapsed hours from local midnight. The native registry calls `update_rolling`
+  and validates the displayed hours. It uses the first hour and the header's
+  fixed offset before calculating irradiance. The October fixture starts at
+  16:00 UTC+2, so starting at midnight would put daylight in the wrong slots.
+  See `upstream_weather_replies_use_configured_grid_cache_and_force`.
 
-The three `update` functions take `WeatherInputs` pending the provider trait.
+The three `update` functions take `WeatherInputs` from `eos-solar`.
 BrightSky and ClearOutside need the caller's altitude and monthly Linke grid
 bytes for `eos-pvlib`, which has no HDF5 reader. The framework owns import.
 The cache stores response bytes with Rust keys and cannot reuse Python pickles.
-The reader handles the forecast's UTF-8 markup only. General HTML recovery,
-other encodings and BeautifulSoup's table dumps in errors are outside the port.
+The reader handles UTF-8 markup with up to 65,536 opening delimiters.
+Other encodings and BeautifulSoup's table dumps in errors are outside the port.
+The one-hour cache validates responses before writing, reparses hits and
+retries a damaged entry once. See `failed_refresh_preserves_the_page_and_a_hit_does_not_refresh_its_time`.
+
+### Online source selection (`eos-solar`, `eos-server`)
+
+An online primary runs first, followed by distinct services in
+`prediction.weather_fallback_providers` (empty by default). Import and
+disabled selections never initiate online failover. Each candidate starts
+with empty data. Acceptance requires continuous hourly temperature coverage
+and, for PVLib, finite wind speed and all three irradiance fields. The
+selected provider owns the published records even when another service
+supplies them. This policy does not change independent provider downloads
+such as the adaptive PV model's Open-Meteo request.
+
+Only a previously accepted snapshot from the same running registry and
+settings can substitute for failed online requests. Reuse requires full
+coverage and an age within `prediction.weather_max_age_hours` (1–24 hours,
+default 0 disables reuse). A cache hit never advances the fetch time.
+The Models endpoint reports the active service and the last accepted
+forecast's exclusive end. Remaining hours stop at zero. Failure invalidates
+overlapping and future weather and dependent PVLib predictions. Manual
+prediction refresh returns 503 after all choices fail. Other providers may
+still have updated. See `manual_weather_refresh_reports_exhausted_sources_and_recovers_on_reconfigure`.
 
 Responses are limited to 2 MiB. JSON permits 16 levels, 256 fields per object,
 131072 container starts and commas combined, 4096 forecast rows and 128-byte
@@ -12215,7 +12243,7 @@ They do not set global limits on how much history SQLite can keep.
 | 8.1 Price history | Fits the retained series, subject to available resources. | Keeps the fit separate from storage. Uses up to 35 days by default and supports 1–365 days. | Storing years in SQLite no longer requires a fit over years. A single grid or forecast still has a 40,000-slot budget. |
 | 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
 | 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
-| 8.4 Weather | Uses a general HTML parser for ClearOutside. | Expects the supported UTF-8 table layout. Limits replies to 2 MiB and forecasts to 8,784 hours. | A changed or damaged table that Python recovers may stop this provider. Normal forecasts use the same units and time grid. |
+| 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed ClearOutside hours can shift forecasts and derived solar radiation relative to Python. Unusable coverage triggers fallback or an explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats and its random location offsets. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models, 250,000 readings during sync and 200,000 rows per long archive read. | The provider applies its short-term correction. The unused standalone helper is absent. A fresh installation learns from new observations. Different weather samples can change forecasts. |
 | 8.7 Planning size | Builds the requested grid and appliance workloads subject to Python validation and available memory. | The grid allows 38,400 slots, while the forecast array requires fewer than 38,400. Each appliance allows 4,096 cycles and one million cycle-slot combinations. Resource history permits one million entries per key. | Extreme inputs can fail before the solver runs. At 15 minutes the practical ceiling is just under 400 days. A cycle limit can bind much earlier. |

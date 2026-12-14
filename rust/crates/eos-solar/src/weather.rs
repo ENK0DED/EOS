@@ -274,7 +274,7 @@ fn candidate(
 ) -> Result<Rc<Forecast>> {
     let update = match source {
         weatherbrightsky::PROVIDER_ID => weatherbrightsky::update,
-        weatherclearoutside::PROVIDER_ID => weatherclearoutside::update,
+        weatherclearoutside::PROVIDER_ID => weatherclearoutside::update_rolling,
         weatheropenmeteo::PROVIDER_ID => weatheropenmeteo::update,
         _ => return Err(DataError::value("Unknown weather service")),
     };

@@ -117,9 +117,45 @@ fn day(block: ElementRef<'_>) -> Result<Day> {
     Ok(details)
 }
 
+pub(crate) struct Page {
+    pub header: String,
+    pub days: Vec<Result<Day>>,
+    pub first_hour: Option<u8>,
+}
+
+// Each block is a rolling 24-hour period. Check that the time labels
+// correspond one-to-one with the forecast values before trusting their order.
+fn rolling_hour(blocks: &BTreeMap<&str, ElementRef<'_>>, days: &[Result<Day>]) -> Result<u8> {
+    let ratings = selector(".fc_hour_ratings li");
+    let mut first = None;
+    for (block, day) in blocks.values().zip(days) {
+        let Ok(details) = day else { continue };
+        let expected = details.first().map_or(0, |(_, cells)| cells.len());
+        let mut count = 0;
+        for cell in block.select(&ratings) {
+            let hour = text(cell)?
+                .split_whitespace()
+                .next()
+                .and_then(|v| v.parse::<u8>().ok())
+                .filter(|&v| v < 24)
+                .ok_or_else(|| schema("Invalid forecast hour."))?;
+            if count >= 24
+                || hour as usize != (usize::from(*first.get_or_insert(hour)) + count) % 24
+            {
+                return Err(schema("Discontinuous forecast hours."));
+            }
+            count += 1;
+        }
+        if count != expected {
+            return Err(schema("Forecast hour count differs from the weather data."));
+        }
+    }
+    first.ok_or_else(|| schema("No forecast hours."))
+}
+
 /// A page is bounded before decoding, including when it came from the file cache.
 /// Keep day errors in order for the reference's partial writes on a cold start.
-pub(crate) fn read(body: &[u8]) -> Result<(String, Vec<Result<Day>>)> {
+pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     if body.len() > MAX_BYTES {
         return Err(schema("Forecast exceeds 2 MiB."));
     }
@@ -165,7 +201,13 @@ pub(crate) fn read(body: &[u8]) -> Result<(String, Vec<Result<Day>>)> {
     if days.keys().copied().ne(["0", "1", "2", "3", "4", "5", "6"]) {
         return Err(schema("Expected day_0 through day_6."));
     }
-    Ok((header, days.into_values().map(day).collect()))
+    let details: Vec<_> = days.values().copied().map(day).collect();
+    let first_hour = rolling.then(|| rolling_hour(&days, &details)).transpose()?;
+    Ok(Page {
+        header,
+        first_hour,
+        days: details,
+    })
 }
 
 #[cfg(test)]
@@ -196,7 +238,12 @@ mod tests {
                 r#"<nav><ul><li>menu</li></ul></nav><div class="fc_detail hidden-xs">"#)
             .replace(r#"<li class="fc_cl_25">76</li>"#, r#"<LI class=fc_cl_25><i>76</i>"#)
             .replace("<h2>", "<!-- <div id=day_0> --><script>'<div id=day_0>'</script><h2>");
-        let (header, days) = read(html.as_bytes()).unwrap();
+        let Page {
+            header,
+            days,
+            first_hour,
+        } = read(html.as_bytes(), true).unwrap();
+        assert_eq!(first_hour, Some(16));
         assert!(header.starts_with("Generated:"));
         let first = days.into_iter().next().unwrap().unwrap();
         let cells = |name| &first.iter().find(|(key, _)| key == name).unwrap().1;
@@ -215,7 +262,7 @@ mod tests {
             b"<div id='day_0",
             b"</div title='unfinished",
         ] {
-            assert!(read(body).is_err());
+            assert!(read(body, true).is_err());
         }
         for (old, new) in [
             ("id=\"day_1\"", "id=\"day_0\""),
@@ -232,13 +279,20 @@ mod tests {
         ] {
             let html = PAGE.replacen(old, new, 1);
             assert!(html != PAGE);
-            let result = read(html.as_bytes()).and_then(|(_, days)| {
-                for day in days {
+            let result = read(html.as_bytes(), true).and_then(|page| {
+                for day in page.days {
                     day?;
                 }
                 Ok(())
             });
             assert!(result.is_err(), "accepted {old} -> {new}");
         }
+    }
+
+    #[test]
+    fn rolling_hours_reject_gaps_and_duplicate_labels() {
+        let html = PAGE.replacen("</span> 17 <span>", "</span> 16 <span>", 1);
+        assert_ne!(html, PAGE);
+        assert!(read(html.as_bytes(), true).is_err());
     }
 }

@@ -588,10 +588,11 @@ mod tests {
             inputs.timezone = Some("Europe/London");
             let fixture = reply("https://clearoutside.com/forecast/50.7/-3.52", &page);
             let mut seq = empty();
-            weatherclearoutside::update(&mut seq, inputs, &fixture).unwrap();
+            weatherclearoutside::update_rolling(&mut seq, inputs, &fixture).unwrap();
             let rows = seq.records().unwrap();
             assert_eq!(rows.len(), 144);
             assert_eq!(rows[0].date_time().unwrap().n.date_iso(), "2026-12-14");
+            assert_eq!(rows[0].date_time().unwrap().n.hour, 4);
             assert!(matches!(
                 rows[0].model().unwrap().get("weather_total_clouds"),
                 Some(Value::Float(95.0))

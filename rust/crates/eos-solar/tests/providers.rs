@@ -709,7 +709,7 @@ mod packaged {
                     .as_slice(),
                 165,
                 14.,
-                Some(146.75065969),
+                Some(0.), // Twelve hours after the displayed 16:00 it is dark.
             ),
             (
                 "OpenMeteo",
@@ -736,6 +736,8 @@ mod packaged {
             // those dates cannot satisfy the October 2024 test window.
             let first_hour = if id == "OpenMeteo" {
                 1_772_406_000_000_000
+            } else if id == "ClearOutside" {
+                1_729_893_600_000_000 + 16 * HOUR
             } else {
                 1_729_893_600_000_000
             };
@@ -759,6 +761,7 @@ mod packaged {
             assert_eq!(t.outgoing().len(), 2, "{id}");
             let temp = p.key_to_raw_series(&c, "weather_temp_air", None, None, true)?;
             assert_eq!(temp.index.len(), n, "{id}");
+            assert_eq!(temp.index[0], first_hour, "{id}");
             assert_eq!(temp.values.as_floats()[0], first);
             if let Some(expected) = ghi {
                 let actual = p

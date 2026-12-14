@@ -32,16 +32,16 @@ static ZONE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"Timezone: UTC([+-][0-9]{1,2}\.[0-9]{1,2})\b").expect("constant zone pattern")
 });
 
-fn start(header: &str, latitude: f64, longitude: f64) -> Result<DateTime> {
+fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) -> Result<DateTime> {
     let dates = DATES.captures(header).ok_or_else(|| {
         schema(format!(
             "Could not extract forecast start and end dates from <h2>{header}</h2>."
         ))
     })?;
     let offset = ZONE.captures(header).and_then(|m| m[1].parse::<f64>().ok());
-    if !offset.is_some_and(|hours| (-12.0..=14.0).contains(&hours)) {
+    let Some(offset) = offset.filter(|hours| (-12.0..=14.0).contains(hours)) else {
         return Err(schema("Could not extract forecast timezone."));
-    }
+    };
     let location = Input::Tuple(vec![Input::Float(latitude), Input::Float(longitude)]);
     let Formatted::Text(zone) = to_timezone(&Input::None, &location, true, &Input::None)? else {
         return Err(schema("Missing timezone."));
@@ -50,6 +50,13 @@ fn start(header: &str, latitude: f64, longitude: f64) -> Result<DateTime> {
     let last = datetime(&Value::from(&dates[2]), Some(&zone))?;
     if last.n.ordinal() < first.n.ordinal() {
         return Err(schema("Forecast ends before it starts."));
+    }
+    if let Some(hour) = first_hour {
+        // The website labels rolling blocks in the heading's fixed UTC
+        // offset. Start there, then advance by elapsed hours across DST.
+        let midnight = datetime(&Value::from(&dates[1]), Some("UTC"))?;
+        let delta = ((f64::from(hour) - offset) * 3_600_000_000.).round() as i64;
+        return eos_data::timestamp::datetime_in(instant_us(&midnight)? + delta, &zone);
     }
     Ok(first)
 }
@@ -211,13 +218,30 @@ fn write_day(
     Ok(())
 }
 
-// WAITING (eos-data provider)
 /// `WeatherClearOutside._update_data`. Replace the range after checking the
 /// entire response. A partial reply never replaces a prior forecast.
 pub fn update(
     seq: &mut DataSequence,
     inputs: &WeatherInputs<'_>,
     transport: &dyn Transport,
+) -> Result<()> {
+    update_page(seq, inputs, transport, false)
+}
+
+/// Use the actual first hour displayed by the rolling site for native forecasts.
+pub fn update_rolling(
+    seq: &mut DataSequence,
+    inputs: &WeatherInputs<'_>,
+    transport: &dyn Transport,
+) -> Result<()> {
+    update_page(seq, inputs, transport, true)
+}
+
+fn update_page(
+    seq: &mut DataSequence,
+    inputs: &WeatherInputs<'_>,
+    transport: &dyn Transport,
+    rolling: bool,
 ) -> Result<()> {
     let (Some(latitude), Some(longitude)) = (inputs.latitude, inputs.longitude) else {
         return Err(DataError::type_error(
@@ -241,9 +265,9 @@ pub fn update(
             let Value::Bytes(bytes) = data else {
                 return Err(schema("Missing page."));
             };
-            let (header, days) = page::read(bytes)?;
-            let first = start(&header, latitude, longitude)?;
-            for (n, day) in days.into_iter().enumerate() {
+            let page = page::read(bytes, rolling)?;
+            let first = start(&page.header, latitude, longitude, page.first_hour)?;
+            for (n, day) in page.days.into_iter().enumerate() {
                 write_day(&class, rows, inputs, &first, day?, n)?;
             }
             Ok(first)
