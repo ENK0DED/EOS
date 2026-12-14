@@ -50,7 +50,7 @@ const TABLES: [&str; 7] = [
     "longforecasts",
     "weather",
 ];
-const SCHEMA: [&str; 8] = [
+const SCHEMA: [&str; 9] = [
     "CREATE TABLE samples(key TEXT,time_ms INTEGER,value REAL,quality TEXT,available_ms INTEGER,PRIMARY KEY(key,time_ms))",
     "CREATE TABLE forecasts(id INTEGER PRIMARY KEY AUTOINCREMENT,signature TEXT,issue_ms INTEGER,target_ms INTEGER,stage INTEGER,lead_minutes REAL,payload TEXT,actual_w REAL,reference_actual_w REAL,available_ms INTEGER,updated_ms INTEGER,UNIQUE(signature,target_ms,stage))",
     "CREATE INDEX training ON forecasts(signature,issue_ms,target_ms)",
@@ -59,11 +59,11 @@ const SCHEMA: [&str; 8] = [
     "CREATE TABLE metadata(key TEXT PRIMARY KEY,payload TEXT)",
     "CREATE TABLE longforecasts(signature TEXT,target_ms INTEGER,issue_ms INTEGER,payload TEXT,PRIMARY KEY(signature,target_ms,issue_ms))",
     "CREATE TABLE weather(issue_ms INTEGER PRIMARY KEY,digest TEXT UNIQUE,payload TEXT)",
+    "CREATE TABLE accuracy(signature TEXT,day_ms INTEGER,stage INTEGER,n INTEGER,adaptive_error REAL,raw_error REAL,first_ms INTEGER,last_ms INTEGER,known_ms INTEGER,PRIMARY KEY(signature,day_ms,stage))",
 ];
 // Keep native summaries out of the reference storage counts. At most eight
 // rows per UTC day and signature survive for two years, even after reset.
 pub(crate) const ACCURACY_DAYS: i64 = 730;
-const ACCURACY_SCHEMA: &str = "CREATE TABLE accuracy(signature TEXT,day_ms INTEGER,stage INTEGER,n INTEGER,adaptive_error REAL,raw_error REAL,first_ms INTEGER,last_ms INTEGER,known_ms INTEGER,PRIMARY KEY(signature,day_ms,stage))";
 
 fn accuracy_start(now: Us) -> i64 {
     ms(floor(now, DAY) - (ACCURACY_DAYS - 1) * DAY)
@@ -72,9 +72,7 @@ fn accuracy_start(now: Us) -> i64 {
 // Each forecast already holds the closest issue in its stage. Both errors
 // must use exactly the same targets, including the daylight filter. Keep
 // the last receipt/update so replay cannot see a later label.
-fn summarize(filter: &str) -> String {
-    format!(
-        "INSERT INTO accuracy
+const SUMMARIZE_DAY: &str = "INSERT INTO accuracy
          SELECT signature,day_ms,stage,count(*),sum(abs(adaptive-actual_w)),
                 sum(abs(raw-actual_w)),min(target_ms),max(target_ms),
                 max(max(updated_ms,coalesce(available_ms,updated_ms),target_ms+900000))
@@ -85,14 +83,13 @@ fn summarize(filter: &str) -> String {
                     json_extract(payload,'$.plant_adaptive_w') AS adaptive
              FROM forecasts
              WHERE issue_ms<target_ms AND stage IN (15,30,45,60,75,90,105,120)
-             AND actual_w>=0 AND updated_ms IS NOT NULL {filter}
+             AND actual_w>=0 AND updated_ms IS NOT NULL
+             AND signature=? AND target_ms>=? AND target_ms<?
              AND json_type(payload,'$.plant_raw_w') IN ('real','integer')
              AND json_type(payload,'$.plant_adaptive_w') IN ('real','integer')
          )
          WHERE actual_w>50 OR raw>50
-         GROUP BY signature,day_ms,stage"
-    )
-}
+         GROUP BY signature,day_ms,stage";
 
 /// PVLearningStore. Drop closes the connection.
 pub struct Store {
@@ -154,7 +151,7 @@ impl Store {
             persistent: path.is_some(),
         };
         // SQLite is in autocommit mode. Lock before inspecting the schema so
-        // concurrent openers see either the old archive or its complete upgrade.
+        // concurrent openers cannot observe a partially initialized archive.
         store.atomic(Self::initialize)?;
         if path.is_some() {
             store.db.enable_local_wal()?;
@@ -174,22 +171,18 @@ impl Store {
         if schema.is_empty() {
             for sql in SCHEMA
                 .into_iter()
-                .chain([ACCURACY_SCHEMA, "PRAGMA application_id=1162826544"])
+                .chain(["PRAGMA application_id=1162826544"])
             {
                 db.execute(sql, &[])?;
             }
-        } else if !(SCHEMA.len()..=SCHEMA.len() + 1).contains(&schema.len())
+        } else if schema.len() != SCHEMA.len()
             || schema
                 .iter()
-                .zip(SCHEMA.into_iter().chain([ACCURACY_SCHEMA]))
+                .zip(SCHEMA)
                 .any(|(row, sql)| !matches!(row.as_slice(),[SqlValue::Text(s)] if s==sql))
             || db.execute("PRAGMA application_id", &[])? != [vec![SqlValue::Int(1162826544)]]
         {
             return Err(Error::port("Foreign adaptive PV database"));
-        } else if schema.len() == SCHEMA.len() {
-            // Only the exact previous schema is eligible for the upgrade.
-            db.execute(ACCURACY_SCHEMA, &[])?;
-            db.execute(&summarize(""), &[])?;
         }
         Ok(())
     }
@@ -567,14 +560,16 @@ impl Store {
         if days.is_empty() {
             return Ok(());
         }
-        let sql = summarize("AND signature=? AND target_ms>=? AND target_ms<?");
         for day in days {
             let start = ms(day).to_string();
             self.execute(
                 "DELETE FROM accuracy WHERE signature=? AND day_ms=?",
                 &[signature, &start],
             )?;
-            self.execute(&sql, &[signature, &start, &ms(day + DAY).to_string()])?;
+            self.execute(
+                SUMMARIZE_DAY,
+                &[signature, &start, &ms(day + DAY).to_string()],
+            )?;
         }
         Ok(())
     }

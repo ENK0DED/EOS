@@ -11300,14 +11300,12 @@ clock changes. Inactive configurations keep up to 32 days within the raw
 retention setting. A manual refit never prunes. Increasing a window cannot
 recover previously expired snapshots.
 
-The private SQLite archive adds a summary table on first open and backfills
-from available paired forecasts. Schema inspection, creation and backfill
-share one immediate transaction, so an interrupted upgrade can be retried.
-Pruning retains the boundary UTC day of short forecasts in full for late
-observations. This can add less than a day to positive retention periods.
-**Before upgrading, keep a copy of the
-stopped application's adaptive archive if you might downgrade.** Older
-versions reject the new schema. This does not change the main record store.
+The private SQLite archive creates the current schema in one immediate
+transaction. An incompatible schema is rejected without backfilling or
+replacing the archive. See `incompatible_archive_is_refused_without_modifying_it`.
+The main record store is independent. Pruning retains the boundary UTC day
+of short forecasts in full for late observations. This can add less than a
+day to positive retention periods.
 The model view shows allocated database pages, including unused space but
 excluding journal files. Deleting rows need not reduce file size.
 
@@ -11316,7 +11314,7 @@ configuration and lead time. A pair needs an issued raw and adaptive forecast
 for the same target, a measured outcome, and actual or raw power above 50 W.
 Curtailment counts. Each pair has equal weight. Late observations replace
 the provisional error. An unavailable comparison has no percentage.
-See `paired_accuracy_survives_upgrade_prune_reset_and_restart` and
+See `paired_accuracy_survives_prune_reset_and_restart` and
 `late_reference_replaces_provisional_error_without_counting_twice`.
 
 ## The HTTP layer (`eos-http`)

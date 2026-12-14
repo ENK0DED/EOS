@@ -74,18 +74,23 @@ and databases. Keep the data path under `/data` when importing settings.
 The probe runs `wattwerk --healthcheck` using the port the server writes to
 `/data/health-port`. The app uses one listener on container port 8503.
 
-## Storage and upgrades
+## Storage and EOS import
 
 SQLite is the only persistent database. Use a local volume for the database
 and its write-ahead log. A null provider or NoDB keeps the database off.
 Saving a new database selection or folder takes effect on restart. The
 forecast cache can follow its configured path immediately.
 
-A retired LMDB selection in a saved file or backup opens as SQLite. Update
-any environment override to SQLite too. Existing native SQLite files reopen
-in place. No old database, learning archive or forecast cache is converted
-or deleted. A new SQLite store therefore starts without that history. Keep
-the old volume backup if you might return to the previous version.
+Wattwerk is in pre-production. Use the server, dashboard and integration
+from the same build. Restarts keep compatible data. There is no migration
+between Wattwerk versions. If an adaptive PV archive is incompatible,
+Wattwerk refuses to open it. Stop the app and move that archive aside to
+start a new one.
+
+For a one-time import from EOS, use a copy of the saved settings or backup.
+Wattwerk reads an LMDB selection as SQLite. Change any environment override
+to SQLite too. Keep EOS data separate. Databases, learning history and
+forecast caches are not imported.
 
 ## Home Assistant local app
 
@@ -140,6 +145,6 @@ Check that the extracted files sit directly inside the folders listed below.
    [integration setup instructions](../../custom_components/wattwerk/README.md).
 4. For an update, back up Wattwerk and stop the app. Move the old build folder
    outside `/addons` before extracting the new one. Reload the store and use
-   **Update** for a newer version or **Rebuild** for the same version. Keep the
-   installed app and its private data. Replace the integration folder separately
-   and restart Core. Roll back with the previous build folders and backup.
+   **Update** for a newer version or **Rebuild** for the same version. Replace
+   the integration folder separately and restart Core. A new build may
+   require fresh app storage. Keep backups paired with the original build.

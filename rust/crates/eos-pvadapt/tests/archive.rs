@@ -299,7 +299,23 @@ fn response_winners_cross_pages_and_keep_only_one_vote_per_target_and_lead() -> 
 }
 
 #[test]
-fn paired_accuracy_survives_upgrade_prune_reset_and_restart() -> Result<()> {
+fn incompatible_archive_is_refused_without_modifying_it() -> Result<()> {
+    let path = File::new();
+    drop(Store::open(Some(&path.0))?);
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
+    db.execute("DROP TABLE accuracy", &[])?;
+    drop(db);
+    assert!(Store::open(Some(&path.0)).is_err());
+    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
+    assert!(
+        db.execute("SELECT 1 FROM sqlite_schema WHERE name='accuracy'", &[])?
+            .is_empty()
+    );
+    Ok(())
+}
+
+#[test]
+fn paired_accuracy_survives_prune_reset_and_restart() -> Result<()> {
     let path = File::new();
     let mut store = Store::open(Some(&path.0))?;
     let c = config(21, 7)?;
@@ -358,22 +374,7 @@ fn paired_accuracy_survives_upgrade_prune_reset_and_restart() -> Result<()> {
         status_at(&mut store, &c, now - MINUTE)?["accuracy"],
         json!([])
     );
-    // Simulate the previous SQLite schema with resolved forecasts already present.
     drop(store);
-    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
-    db.execute("DROP TABLE accuracy", &[])?;
-    // A damaged forecast interrupts backfill. Repairing the original data
-    // must allow a retry, with no empty summary table left behind.
-    db.execute("UPDATE forecasts SET payload='!' || payload", &[])?;
-    drop(db);
-    assert!(Store::open(Some(&path.0)).is_err());
-    let mut db = Connection::connect(path.0.as_os_str().as_encoded_bytes())?;
-    assert!(
-        db.execute("SELECT 1 FROM sqlite_schema WHERE name='accuracy'", &[])?
-            .is_empty()
-    );
-    db.execute("UPDATE forecasts SET payload=substr(payload,2)", &[])?;
-    drop(db);
     let mut store = Store::open(Some(&path.0))?;
     assert_eq!(status_at(&mut store, &c, now)?["accuracy"], *accuracy);
     // A rolling cutoff inside the first day must leave it intact for

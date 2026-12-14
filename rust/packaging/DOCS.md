@@ -5,7 +5,8 @@ choose providers and save the configuration. Use imported data or local
 providers for offline operation. External forecast providers and configured
 adapters can make outbound requests.
 
-Wattwerk uses its own app storage. Back up the app before upgrading. Keep
+Wattwerk uses its own app storage. During pre-production, a new build can
+require fresh storage. Back up the app before replacing it. Keep
 the upstream EOS instance and its databases separate. Avoid enabling two
 controllers or measurement senders for the same device.
 
