@@ -319,3 +319,230 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     assert_eq!(app.handle(recorded(failed)).await.status, 422);
     assert_eq!(check_routes(&owner, &app, 200).await, before_failure);
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn models_contract_rejects_unscoped_or_unconfirmed_actions() {
+    let world = support::World::new("models-contract");
+    let (_, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-26T12:00:00Z").unwrap()),
+    )
+    .await;
+    let get = read(&app, "/v1/models").await;
+    assert_eq!(get.status, 200);
+    assert_eq!(get.header("cache-control"), Some(b"no-store".as_slice()));
+    let initial = json(&get);
+    let rows = initial["models"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    for (row, id) in rows
+        .iter()
+        .zip(["adaptive-pv", "residual-load", "presence", "thermal"])
+    {
+        assert_eq!(row["id"], id);
+        assert_eq!(row["state"], "disabled");
+        assert!(row["reason"].is_string());
+        assert_eq!(row["actions"], serde_json::json!([]));
+        assert_eq!(row["metrics"], serde_json::json!([]));
+        assert_eq!(row["coverage"], serde_json::json!([]));
+        for key in ["fallback", "last_trained_at", "progress"] {
+            assert_eq!(row.get(key), Some(&Json::Null));
+        }
+    }
+    for (suffix, body, status) in [
+        ("other/retrain", "{}", 404),
+        ("presence/delete", "{}", 404),
+        ("thermal/retrain", "{}", 409),
+        ("presence/retrain", "{\"confirm\":true}", 422),
+        ("adaptive-pv/reset", "", 422),
+        ("adaptive-pv/reset", "{}", 422),
+        ("adaptive-pv/reset", "[true]", 422),
+        ("adaptive-pv/reset", "{\"confirm\":false}", 422),
+        ("adaptive-pv/reset", "{\"confirm\":\"true\"}", 422),
+        (
+            "adaptive-pv/reset",
+            "{\"confirm\":false,\"confirm\":true}",
+            422,
+        ),
+        ("adaptive-pv/reset", "{\"confirm\":true,\"all\":true}", 422),
+        ("adaptive-pv/reset", "{\"confirm\":true}", 409),
+    ] {
+        let path = format!("/v1/models/{suffix}");
+        let result = app.handle(request("POST", &path, body)).await;
+        assert_eq!(result.status, status, "{path} {body}");
+        assert_eq!(
+            result.header("content-type"),
+            Some(b"application/problem+json".as_slice())
+        );
+        assert_eq!(json(&result)["instance"], path);
+    }
+    let mut wrong_type = request(
+        "POST",
+        "/v1/models/residual-load/reset",
+        "{\"confirm\":true}",
+    );
+    wrong_type.headers.clear();
+    assert_eq!(app.handle(wrong_type).await.status, 415);
+    assert_eq!(json(&read(&app, "/v1/models").await), initial);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn models_presence_refit_uses_only_local_history_and_never_runs_ems() {
+    let world = support::World::new("models-presence");
+    let (owner, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-26T12:00:00Z").unwrap()),
+    )
+    .await;
+    let config = serde_json::json!({
+        "general":{"latitude":50., "longitude":10.},
+        "prediction":{"hours":1},
+        "measurement":{"channels":{"motion":{"quantity":"presence","unit":"1"},"micro":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":600}}},
+        "presence":{"provider":"PresenceHistory","sample_max_age_seconds":3600,"zones":{"hall":{"measurement_key":"motion"}}},
+        "thermal":{"zones":{"hall":{"zone_id":"hall","enabled":true,"model_reference":"building",
+            "room_temperature_measurement_key":"hall_temperature",
+            "comfort":{"min_temperature_c":18.,"target_temperature_c":20.,"max_temperature_c":22.}}}},
+        "elecprice":{"provider":"ElecPriceResidualLoad"},
+        "pvforecast":{"provider":"PVForecastAdaptiveAkkudoktor","planes":[{"peakpower":5.0,"measurement_key":"micro"}]}
+    });
+    let put = app
+        .handle(request("PUT", CONFIG, &config.to_string()))
+        .await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let before = json(&read(&app, "/v1/models").await);
+    let rows = &before["models"];
+    assert_eq!(rows[0]["state"], "learning", "{before}");
+    assert_eq!(rows[1]["state"], "unavailable");
+    assert_eq!(rows[2]["actions"], serde_json::json!(["retrain"]));
+    assert_eq!(rows[2]["progress"], Json::Null);
+    assert_eq!(rows[3]["state"], "unavailable");
+    assert_eq!(rows[3]["actions"], serde_json::json!([]));
+    assert_eq!(rows[3]["coverage"][0]["value"], 1);
+    let result = app
+        .handle(request("POST", "/v1/models/presence/retrain", "{}"))
+        .await;
+    assert_eq!(result.status, 200, "{}", json(&result));
+    let after = json(&result);
+    for i in [0, 1, 3] {
+        assert_eq!(rows[i], after["models"][i]);
+    }
+    let presence = &after["models"][2];
+    assert_eq!(presence["state"], "learning");
+    assert_eq!(presence["progress"]["completed"], 0.);
+    assert_eq!(presence["progress"]["total"], 7.);
+    assert_eq!(presence["last_trained_at"], Json::Null);
+    assert_eq!(json(&read(&app, "/v1/models").await), after);
+    let now = instant_us("2026-03-26T12:00:00Z").unwrap() / 1_000_000;
+    let readings = (1..=192)
+        .map(
+            |hour| serde_json::json!({"key":"motion","date_time":now - hour*3600,"value":hour % 2}),
+        )
+        .collect::<Vec<_>>();
+    let put = app
+        .handle(request(
+            "PUT",
+            "/v1/measurement/samples",
+            &Json::Array(readings).to_string(),
+        ))
+        .await;
+    assert_eq!(put.status, 200, "{}", json(&put));
+    let result = app
+        .handle(request("POST", "/v1/models/presence/retrain", "{}"))
+        .await;
+    assert_eq!(result.status, 200, "{}", json(&result));
+    let trained = &json(&result)["models"][2];
+    assert_eq!(trained["state"], "ready", "{trained}");
+    assert_eq!(trained["coverage"][1]["value"], 8.);
+    assert_eq!(trained["progress"]["completed"], 7.);
+    assert!(trained["last_trained_at"].is_string());
+    assert!(
+        owner
+            .call(|s| s.ems.last_run_datetime().is_none())
+            .await
+            .unwrap()
+    );
+    assert_eq!(read(&app, PLAN).await.status, 404);
+    assert_eq!(
+        app.handle(request(
+            "POST",
+            "/v1/models/presence/reset",
+            "{\"confirm\":true}"
+        ))
+        .await
+        .status,
+        409
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn models_price_reset_requires_confirmation_even_when_available() {
+    use eos_residualload::{
+        cal::{Day, HOUR},
+        core::{Inputs, StageA, WEATHER_LEADS, WEATHER_WIDTH, local_midnight_utc},
+        frame::Frame,
+    };
+    let world = support::World::new("models-reset");
+    let (owner, app, _) = start(
+        &world,
+        Pins::new(instant_us("2026-03-26T12:00:00Z").unwrap()),
+    )
+    .await;
+    let config = r#"{"elecprice":{"provider":"ElecPriceResidualLoad"}}"#;
+    let put = app.handle(request("PUT", CONFIG, config)).await;
+    assert_eq!(put.status, 200);
+    owner
+        .call(|s| {
+            let engine = s.price_models.engine(&s.config).unwrap();
+            let month = Day::parse("2026-03-01").unwrap();
+            let start = local_midnight_utc(month.plus_days(-80));
+            let index: Vec<_> = (0..1600).map(|i| start + i * HOUR).collect();
+            let mut meas = Frame::new(index.clone(), vec![vec![f64::NAN; index.len()]; 4]);
+            meas.columns[0].fill(100.);
+            let weather = WEATHER_LEADS
+                .into_iter()
+                .map(|lead| {
+                    (
+                        lead,
+                        Frame::new(index.clone(), vec![vec![10.; index.len()]; WEATHER_WIDTH]),
+                    )
+                })
+                .collect();
+            let mut stage = StageA::default();
+            stage
+                .train_month(
+                    &Inputs {
+                        meas,
+                        weather,
+                        ..Default::default()
+                    },
+                    month,
+                )
+                .unwrap();
+            engine.cache.save_month(&stage, month).unwrap();
+        })
+        .await
+        .unwrap();
+    let get = json(&read(&app, "/v1/models").await);
+    assert_eq!(get["models"][1]["progress"]["completed"], 4.);
+    assert_eq!(get["models"][1]["actions"], serde_json::json!(["reset"]));
+    let path = "/v1/models/residual-load/reset";
+    let missing = app.handle(request("POST", path, "{}")).await;
+    assert_eq!(missing.status, 422);
+    assert_eq!(json(&read(&app, "/v1/models").await), get);
+    let reset = app
+        .handle(request("POST", path, r#"{"confirm":true}"#))
+        .await;
+    assert_eq!(reset.status, 200, "{}", json(&reset));
+    let after = json(&reset);
+    assert_eq!(after["models"][1]["progress"]["completed"], 0.);
+    assert_eq!(after["models"][1]["actions"], serde_json::json!([]));
+    assert_eq!(json(&read(&app, "/v1/models").await), after);
+    for i in [0, 2, 3] {
+        assert_eq!(after["models"][i], get["models"][i]);
+    }
+    assert!(
+        owner
+            .call(|s| s.ems.last_run_datetime().is_none())
+            .await
+            .unwrap()
+    );
+}

@@ -449,6 +449,11 @@ fn apply_model(
         return Ok(Some("no known prices".into()));
     }
     let res = resolution_seconds(&raw.index);
+    if needed(p, last, res).is_ok_and(|slots| slots > 0) {
+        // The base provider has already populated the tail. Short histories
+        // use the median instead of ETS, so do not claim a specific method.
+        inputs.engine.fallback = Some("Base price extrapolation");
+    }
     let idx = raw
         .index
         .iter()
@@ -470,6 +475,8 @@ fn apply_model(
     if !replace_slots(sequence, p, last, res, &out.forecast.point)? {
         return Ok(Some("model has no prices for the forecast period".into()));
     }
+    inputs.engine.fallback = (out.model_month != crate::core::month_start(known_day.plus_days(-1)))
+        .then_some("Previous month's price model");
     atomic(
         &inputs.engine.cache.folder.join("uncertainty.json"),
         sidecar_text(&out)?.as_bytes(),
@@ -521,6 +528,7 @@ fn update_with(
         let _ = std::fs::remove_file(path);
     }
     base_update(sequence, inputs.prices, inputs.energy_charts, transport)?;
+    inputs.engine.fallback = None;
     Ok(apply_model(forecast, sequence, inputs)
         .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str()))))
 }

@@ -193,11 +193,12 @@ pub(crate) fn vector(v: &Value) -> Result<Vec<f64>> {
 
 /// Refit at most once after the local training delay, keyed by signature and fit parameters.
 pub fn models(store: &mut Store, c: &Config, sig: &str, issue: &Stamp) -> Result<Value> {
-    let midnight = c.zone.normalize(issue.us)?;
-    let day = c.zone.date_text(midnight);
-    let ready = issue.us >= midnight + c.delay * MINUTE;
+    fit_models(store, c, sig, issue, None)
+}
+
+fn fit_parameters(c: &Config) -> Value {
     let a = &c.adaptive;
-    let params = json!([
+    json!([
         2,
         c.days,
         c.min_days,
@@ -217,16 +218,35 @@ pub fn models(store: &mut Store, c: &Config, sig: &str, issue: &Stamp) -> Result
             .iter()
             .map(|p| json!([p.key, p.group, p.flag, p.guard, p.maximum, p.gap]))
             .collect::<Vec<_>>()
-    ]);
-    let saved = store.metadata("daily_models", None)?;
-    if saved["signature"] == sig
-        && saved["fit_parameters"] == params
-        && (!ready || (saved["day"] == day && saved["after_delay"] == true))
-    {
-        return Ok(saved);
-    }
-    let observed = measurements(store, c, issue.us, c.days)?;
-    store.resolve(sig, &observed, issue.us)?;
+    ])
+}
+
+fn fit_models(
+    store: &mut Store,
+    c: &Config,
+    sig: &str,
+    issue: &Stamp,
+    manual: Option<Observations>,
+) -> Result<Value> {
+    let midnight = c.zone.normalize(issue.us)?;
+    let day = c.zone.date_text(midnight);
+    let ready = issue.us >= midnight + c.delay * MINUTE;
+    let params = fit_parameters(c);
+    let automatic = manual.is_none();
+    let observed = if let Some(observed) = manual {
+        observed
+    } else {
+        let saved = store.metadata("daily_models", None)?;
+        if saved["signature"] == sig
+            && saved["fit_parameters"] == params
+            && (!ready || (saved["day"] == day && saved["after_delay"] == true))
+        {
+            return Ok(saved);
+        }
+        let observed = measurements(store, c, issue.us, c.days)?;
+        store.resolve(sig, &observed, issue.us)?;
+        observed
+    };
     let baselines = store.baselines(sig, issue.us - (c.days + 1) * DAY, issue.us)?;
     let mut gains = json!({});
     for p in &c.learning {
@@ -325,8 +345,56 @@ pub fn models(store: &mut Store, c: &Config, sig: &str, issue: &Stamp) -> Result
         "selection": selection
     });
     store.metadata("daily_models", Some(&model))?;
-    store.prune(issue.us, c.retention)?;
+    if automatic {
+        store.prune(issue.us, c.retention)?;
+    }
     Ok(model)
+}
+
+/// Refit both model families against local evidence without pruning or issuing a forecast.
+pub fn retrain(store: &mut Store, c: &Config, now: Us) -> Result<()> {
+    let issue = Stamp::new(now, c.zone.clone());
+    let sig = c.signature(&store.metadata("profiles", None)?)?;
+    let observed = measurements(store, c, now, c.days)?;
+    store.resolve(&sig, &observed, now)?;
+    store.atomic(|store| {
+        let model = fit_models(store, c, &sig, &issue, Some(observed))?;
+        if !trained(&model, c.min_days) {
+            return Err(Error::value("Insufficient eligible PV history"));
+        }
+        store.metadata("response_models", Some(&Value::Null))?;
+        responses(store, c, &sig, &issue, &model)?;
+        Ok(())
+    })
+}
+
+fn trained(model: &Value, minimum: i64) -> bool {
+    model["coefficients"]
+        .as_object()
+        .is_some_and(|m| !m.is_empty())
+        || model["gains"].as_object().is_some_and(|gains| {
+            gains
+                .values()
+                .any(|gain| gain["days"].as_i64().is_some_and(|days| days >= minimum))
+        })
+}
+
+/// Return only fits compatible with the installation. Diagnostics describe the last issue.
+pub fn model_status(store: &mut Store, c: &Config) -> Result<Value> {
+    let sig = c.signature(&store.metadata("profiles", None)?)?;
+    let model = store.metadata("daily_models", None)?;
+    let status = store.metadata("status", None)?;
+    let current = model["signature"] == sig && model["fit_parameters"] == fit_parameters(c);
+    let (samples, baselines) = store.training_history(&sig)?;
+    Ok(json!({
+        "trained": current && trained(&model, c.min_days),
+        "fitted_at": current.then_some(&model["fitted_at"]),
+        "days": current.then(|| crate::diagnostics::training_days(&model)),
+        "minimum": c.min_days,
+        "samples": samples,
+        "can_train": baselines && samples > 0,
+        "status": if status["signature"] == sig {status} else {Value::Null}
+    }))
 }
 
 pub(crate) fn total(curves: &[Curve], indices: &[usize], i: usize) -> f64 {

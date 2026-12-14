@@ -157,7 +157,10 @@ impl<S: Service + 'static> Worker<S> {
         for route in docs::routes().map_err(io::Error::other)? {
             app.push(route);
         }
-        for row in eosroutes::ROUTES {
+        for row in eosroutes::ROUTES
+            .iter()
+            .chain(crate::runtime::models::ROUTES)
+        {
             let worker = self.clone();
             let probe = self
                 .probes

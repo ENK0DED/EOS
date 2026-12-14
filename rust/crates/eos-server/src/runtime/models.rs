@@ -1,0 +1,474 @@
+//! Native dashboard operations. The Python route table and schema remain unchanged.
+
+use super::{Application, HandlerResult, Reply, Request, RouteRow, integer, internal, text};
+use eos_config::base::attr;
+use eos_http::{
+    eosroutes::Kind,
+    problem::{EosProblem, Raised},
+    response::Response,
+};
+use eos_pydantic::value::Value;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value as Json, json};
+
+pub(crate) const ROUTES: &[RouteRow] = &[
+    ("GET", "/v1/models", "models", Kind::Async, false, false),
+    (
+        "POST",
+        "/v1/models/{id}/{action}",
+        "model_action",
+        Kind::Async,
+        true,
+        false,
+    ),
+];
+
+#[derive(Default, Serialize)]
+struct Model {
+    id: &'static str,
+    state: &'static str,
+    reason: Option<String>,
+    fallback: Option<String>,
+    last_trained_at: Option<String>,
+    progress: Option<Json>,
+    coverage: Vec<Json>,
+    metrics: Vec<Json>,
+    actions: Vec<&'static str>,
+}
+
+impl Model {
+    fn new(id: &'static str, state: &'static str, reason: &str) -> Self {
+        Self {
+            id,
+            state,
+            reason: (!reason.is_empty()).then(|| reason.to_owned()),
+            ..Default::default()
+        }
+    }
+
+    fn count(&mut self, label: &str, value: impl Into<Json>, unit: &str) {
+        let value = value.into();
+        if value.is_number() {
+            self.coverage
+                .push(json!({"label":label, "value":value, "unit":unit}));
+        }
+    }
+
+    fn progress(&mut self, completed: f64, total: f64, unit: &str) {
+        if total > 0. {
+            self.progress = Some(
+                json!({"completed":eos_numeric::py::min(completed, total),"total":total,"unit":unit}),
+            );
+        }
+    }
+}
+
+fn pv_metrics(row: &mut Model, status: &Json) {
+    let Some(metrics) = status["metrics"].as_array() else {
+        return;
+    };
+    for metric in metrics
+        .iter()
+        .filter(|m| m["scope"] == "plant" && m["method"] == "adaptive")
+    {
+        let (Some(lead), Some(value), Some(n)) = (
+            metric["horizon_minutes"].as_i64(),
+            metric["mae_w"].as_f64(),
+            metric["n"].as_u64(),
+        ) else {
+            continue;
+        };
+        if n == 0 {
+            continue;
+        }
+        let baseline = metrics
+            .iter()
+            .find(|m| {
+                m["scope"] == "plant"
+                    && m["method"] == "raw"
+                    && m["horizon_minutes"] == lead
+                    && m["n"] == n
+            })
+            .and_then(|m| m["mae_w"].as_f64());
+        row.metrics.push(json!({"label":format!("Plant MAE · {lead} min ({n} pairs)"), "value":value, "baseline":baseline, "unit":"W"}));
+    }
+}
+
+impl Application {
+    fn adaptive_pv(&self) -> Model {
+        let id = "adaptive-pv";
+        if text(&self.config, "pvforecast/provider").as_deref()
+            != Some("PVForecastAdaptiveAkkudoktor")
+        {
+            return Model::new(
+                id,
+                "disabled",
+                "Select the adaptive Akkudoktor PV provider to learn from production.",
+            );
+        }
+        let Ok(data) = self
+            .archive
+            .model_status(&self.config, &self.data.measurement)
+        else {
+            return Model::new(
+                id,
+                "unavailable",
+                "Check the site coordinates, PV planes, measurement channels and archive.",
+            );
+        };
+        let status = &data["status"];
+        let mut row = if data["trained"] == true {
+            let mut row = Model::new(id, "ready", "");
+            row.last_trained_at = data["fitted_at"].as_str().map(str::to_owned);
+            row.actions.push("reset");
+            row
+        } else {
+            Model::new(
+                id,
+                "learning",
+                "Waiting for enough eligible production measurements paired with issued forecasts.",
+            )
+        };
+        match status["state"].as_str() {
+            Some("reference_missing") => {
+                row.reason = Some("The last forecast lacked recent reference measurements.".into());
+                row.fallback = Some("Weather forecast".into());
+            }
+            Some("night") => {
+                row.reason =
+                    Some("Local corrections were inactive at night on the last forecast.".into())
+            }
+            Some("learning") => row.fallback = Some("Calibrated weather forecast".into()),
+            _ => {}
+        }
+        row.count("Archived readings", data["samples"].clone(), "samples");
+        row.count("Eligible training history", data["days"].clone(), "days");
+        row.count(
+            "Completed comparisons",
+            status["completed_comparisons"].clone(),
+            "pairs",
+        );
+        if let (Some(days), Some(minimum)) = (data["days"].as_f64(), data["minimum"].as_f64()) {
+            row.progress(days, minimum, "days");
+        }
+        pv_metrics(&mut row, status);
+        if data["can_train"] == true {
+            row.actions.push("retrain");
+        }
+        row
+    }
+
+    fn prices(&self) -> Model {
+        let id = "residual-load";
+        if text(&self.config, "elecprice/provider").as_deref() != Some("ElecPriceResidualLoad") {
+            return Model::new(
+                id,
+                "disabled",
+                "Select the residual-load electricity price provider.",
+            );
+        }
+        let Ok(mut engine) = self.price_models.engine(&self.config) else {
+            return Model::new(
+                id,
+                "unavailable",
+                "Cannot open the local price model cache.",
+            );
+        };
+        let data = engine.model_status();
+        let ready = data["fitted"] == data["total"] && data["has_inputs"] == true;
+        let (state, reason) = match data["status"].as_str() {
+            Some("training") => ("training", "Fitting price models from local history."),
+            Some("updating") => (
+                "training",
+                "Refreshing market and weather history and monthly models.",
+            ),
+            Some("rate-limited") => (
+                "error",
+                "The market data service limited requests. Automatic refresh will retry.",
+            ),
+            Some("error") => (
+                "error",
+                "Price model refresh failed. Check market and weather history.",
+            ),
+            _ if ready => ("ready", ""),
+            _ if data["can_train"] == true => (
+                "learning",
+                "The monthly model is incomplete. Each fit needs at least 1,500 eligible hours.",
+            ),
+            _ => (
+                "unavailable",
+                "Waiting for cached market measurements and weather forecasts.",
+            ),
+        };
+        let mut row = Model::new(id, state, reason);
+        row.fallback = data["fallback"].as_str().map(str::to_owned);
+        row.last_trained_at = data["last_fit"].as_str().map(str::to_owned);
+        row.count("Market history", data["hours"].clone(), "hours");
+        row.count("Reconstructed issues", data["issues"].clone(), "days");
+        if let (Some(fitted), Some(total), Some(month)) = (
+            data["fitted"].as_f64(),
+            data["total"].as_f64(),
+            data["month"].as_str(),
+        ) {
+            row.progress(fitted, total, &format!("fits for {month}"));
+        }
+        if let Some(value) = data["residual_mae"].as_f64() {
+            row.metrics.push(json!({"label":"Historical residual-load MAE", "value":value, "baseline":null, "unit":"MW"}));
+        }
+        if data["can_train"] == true {
+            row.actions.push("retrain");
+        }
+        if data["can_reset"] == true {
+            row.actions.push("reset");
+        }
+        row
+    }
+
+    fn presence(&self) -> Model {
+        let id = "presence";
+        if text(&self.config, "presence/provider").as_deref() != Some("PresenceHistory") {
+            return Model::new(
+                id,
+                "disabled",
+                "Select PresenceHistory to learn occupancy from local measurements.",
+            );
+        }
+        let zones = match self
+            .config
+            .section("presence")
+            .and_then(|s| attr(s, "zones"))
+        {
+            Some(Value::Dict(zones)) => {
+                if zones.iter().any(|(_, binding)| {
+                    attr(binding, "measurement_key")
+                        .and_then(Value::as_str_like)
+                        .is_none_or(|key| self.data.measurement.measurement_channel(key).is_err())
+                }) {
+                    return Model::new(
+                        id,
+                        "unavailable",
+                        "A configured presence area has no matching measurement channel.",
+                    );
+                }
+                zones.len()
+            }
+            _ => 0,
+        };
+        if zones == 0 {
+            return Model::new(
+                id,
+                "unavailable",
+                "Configure a presence zone and its measurement channel.",
+            );
+        }
+        let fit = self.presence_fit.borrow();
+        let mut row = Model::new(
+            id,
+            "learning",
+            "Presence is fitted on demand. No completed forecast for these settings yet.",
+        );
+        row.actions.push("retrain");
+        row.count("Configured areas", zones, "zones");
+        if fit.generation == self.config.settings_generation() {
+            row.last_trained_at.clone_from(&fit.trained_at);
+            if let Some(days) = fit.support_days {
+                row.count("Least supported area", days, "days");
+                if let Some(total) = integer(&self.config, "presence/minimum_support_days") {
+                    row.progress(days, total as f64, "days");
+                    if days >= total as f64 && fit.has_baseline {
+                        row.state = "ready";
+                        row.reason = None;
+                    } else {
+                        row.reason = Some(
+                            "Historical occupancy estimates need more observed quarter hours."
+                                .into(),
+                        );
+                    }
+                }
+            }
+            if fit.failed {
+                row.state = "error";
+                row.reason = Some(
+                    "Presence update failed. Check the zone bindings and measured history.".into(),
+                );
+            }
+        }
+        row
+    }
+
+    fn thermal(&self) -> Model {
+        let id = "thermal";
+        let Some(Value::Dict(zones)) = self
+            .config
+            .section("thermal")
+            .and_then(|s| attr(s, "zones"))
+        else {
+            return Model::new(id, "disabled", "No thermal zones configured.");
+        };
+        let enabled = zones
+            .iter()
+            .filter(|(_, zone)| matches!(attr(zone, "enabled"), Some(Value::Bool(true))));
+        let mut total = 0;
+        let mut configured = 0;
+        for (_, zone) in enabled {
+            total += 1;
+            if attr(zone, "model_parameters").is_some_and(|v| !matches!(v, Value::None)) {
+                configured += 1;
+            }
+        }
+        if total == 0 {
+            return Model::new(id, "disabled", "No enabled thermal zones.");
+        }
+        let mut row = Model::new(
+            id,
+            "unavailable",
+            "Thermal planning uses configured building parameters. The runtime has no automatic parameter training.",
+        );
+        row.count("Enabled zones", total, "zones");
+        row.count("With configured parameters", configured, "zones");
+        row
+    }
+
+    fn model_action(&mut self, request: &Request) -> Result<(), Raised> {
+        let unknown = || {
+            Raised::from(EosProblem::new(
+                404,
+                "Unknown model action",
+                "Unknown model or operation.",
+            ))
+        };
+        let id = request.path_param("id").ok_or_else(unknown)?;
+        let action = request.path_param("action").ok_or_else(unknown)?;
+        if !matches!(action, "reset" | "retrain") {
+            return Err(unknown());
+        }
+        validate_body(request, action)?;
+        let model = match id {
+            "adaptive-pv" => self.adaptive_pv(),
+            "residual-load" => self.prices(),
+            "presence" => self.presence(),
+            "thermal" => self.thermal(),
+            _ => return Err(unknown()),
+        };
+        let unavailable = || {
+            Raised::from(EosProblem::new(
+                409,
+                "Model action unavailable",
+                "This model cannot perform that action in its current state.",
+            ))
+        };
+        if !model.actions.contains(&action) {
+            return Err(unavailable());
+        }
+        match (id, action) {
+            ("adaptive-pv", "retrain") => self.archive
+                .retrain(&self.config, &self.data.measurement)
+                .map_err(|error| {
+                    if error.class != "ValueError" {
+                        return internal(error);
+                    }
+                    EosProblem::new(
+                        409,
+                        "PV refit failed",
+                        "Check the archive and eligible training history. Previous fits were preserved.",
+                    ).into()
+                }),
+            ("adaptive-pv", "reset") => self.archive
+                .reset_models(&self.config)
+                .map_err(internal),
+            ("residual-load", _) => {
+                let mut engine = self.price_models.engine(&self.config).map_err(|_| unavailable())?;
+                if action == "reset" {
+                    engine.reset_model()
+                } else {
+                    engine.retrain()
+                }.map_err(|error| {
+                    if error.class == "ValueError" { unavailable() } else { internal(error) }
+                })
+            }
+            ("presence", "retrain") => {
+                let offline = eos_requests::Fixtures::new(vec![]);
+                let mut inputs = eos_prediction::Inputs::new(
+                    &self.config, &mut self.data.measurement, None, &self.data.cache, &offline
+                );
+                self.data.prediction
+                    .update_provider("PresenceHistory", &mut inputs, false, true)
+                    .map_err(|_| {
+                        EosProblem::new(
+                            409, "Presence refit failed", "Check the presence zones and measurement history."
+                        ).into()
+                    })
+            }
+            _ => Err(unavailable()),
+        }
+    }
+
+    pub(super) fn models(&mut self, route: &RouteRow, request: &Request) -> HandlerResult {
+        if route.0 == "POST" {
+            self.model_action(request)?;
+        }
+        let rows = [
+            self.adaptive_pv(),
+            self.prices(),
+            self.presence(),
+            self.thermal(),
+        ];
+        Ok(Reply::Response(Response::json_bytes(
+            200,
+            serde_json::to_vec(&json!({"models":rows})).map_err(internal)?,
+            &[("cache-control", "no-store")],
+        )))
+    }
+}
+
+fn validate_body(request: &Request, action: &str) -> Result<(), Raised> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Reset {
+        confirm: bool,
+    }
+    if !request.header("content-type").is_some_and(|h| {
+        h.split(';')
+            .next()
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("application/json"))
+    }) {
+        return Err(EosProblem::new(415, "Invalid model request", "Use application/json.").into());
+    }
+    let body = &request.body;
+    let valid = body.len() <= 1024
+        && if action == "reset" {
+            body.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
+                && serde_json::from_slice::<Reset>(body).is_ok_and(|v| v.confirm)
+        } else {
+            serde_json::from_slice::<Json>(body).is_ok_and(|v| v == json!({}))
+        };
+    if !valid {
+        return Err(EosProblem::new(
+            422,
+            "Invalid model request",
+            "Send an empty object for retraining or confirm reset with {\"confirm\":true}.",
+        )
+        .into());
+    }
+    Ok(())
+}
+
+#[test]
+fn models_pv_metrics_only_compare_the_same_horizon_scope_and_sample_count() {
+    let mut row = Model::default();
+    pv_metrics(
+        &mut row,
+        &json!({"metrics":[
+            {"scope":"plant","method":"raw","horizon_minutes":15,"n":10,"mae_w":128.},
+            {"scope":"plant","method":"adaptive","horizon_minutes":15,"n":10,"mae_w":96.},
+            {"scope":"reference","method":"raw","horizon_minutes":30,"n":3,"mae_w":80.},
+            {"scope":"plant","method":"raw","horizon_minutes":30,"n":4,"mae_w":75.},
+            {"scope":"plant","method":"adaptive","horizon_minutes":30,"n":3,"mae_w":71.},
+            {"scope":"plant","method":"adaptive","horizon_minutes":60,"n":0,"mae_w":null}
+        ]}),
+    );
+    assert_eq!(row.metrics.len(), 2);
+    assert_eq!(row.metrics[0]["value"], 96.);
+    assert_eq!(row.metrics[0]["baseline"], 128.);
+    assert_eq!(row.metrics[1]["baseline"], Json::Null);
+}

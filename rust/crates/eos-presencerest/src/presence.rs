@@ -4,6 +4,7 @@ use std::{
     cell::{Cell, OnceCell, RefCell},
     collections::BTreeMap,
     os::unix::ffi::OsStrExt,
+    rc::Rc,
     sync::{Arc, Mutex},
 };
 
@@ -161,10 +162,52 @@ pub fn register(
     prediction: &mut Prediction,
     history: Arc<Mutex<PresenceHistory>>,
 ) -> DataResult<()> {
-    prediction.set_updater(PROVIDER_ID, move |u| update(u, &history))
+    register_with_status(prediction, history).map(drop)
 }
 
-fn update(u: &mut Update<'_, '_>, history: &Mutex<PresenceHistory>) -> DataResult<()> {
+/// Evidence from the most recent complete, all-zone provider update.
+#[derive(Clone, Default)]
+pub struct PresenceFit {
+    /// Settings generation of the observed zones.
+    pub generation: u64,
+    /// Minimum observed whole-day equivalents across configured zones.
+    pub support_days: Option<f64>,
+    /// Historical probabilities were available on the latest complete update.
+    pub has_baseline: bool,
+    /// Last update yielding historical probabilities for every zone.
+    pub trained_at: Option<String>,
+    /// The latest attempted update failed.
+    pub failed: bool,
+}
+
+/// Retain aggregate evidence without exposing any individual presence readings.
+pub fn register_with_status(
+    prediction: &mut Prediction,
+    history: Arc<Mutex<PresenceHistory>>,
+) -> DataResult<Rc<RefCell<PresenceFit>>> {
+    let shared = Rc::new(RefCell::new(PresenceFit::default()));
+    let report = shared.clone();
+    prediction.set_updater(PROVIDER_ID, move |u| {
+        let mut fit = report.borrow_mut();
+        let generation = u.inputs.config.settings_generation();
+        if fit.generation != generation {
+            *fit = PresenceFit {
+                generation,
+                ..Default::default()
+            };
+        }
+        let result = update(u, &history, &mut fit);
+        fit.failed = result.is_err();
+        result
+    })?;
+    Ok(shared)
+}
+
+fn update(
+    u: &mut Update<'_, '_>,
+    history: &Mutex<PresenceHistory>,
+    fit: &mut PresenceFit,
+) -> DataResult<()> {
     let config = u.inputs.config;
     let settings = Settings::new(config)?;
     // A lazy EMS start rounds down from now and therefore cannot advance
@@ -224,11 +267,32 @@ fn update(u: &mut Update<'_, '_>, history: &Mutex<PresenceHistory>) -> DataResul
     let mut history = history
         .lock()
         .map_err(|_| DataError::runtime("Presence history unavailable"))?;
+    let mut support: Option<f64> = None;
+    let mut baseline = true;
     let result = history.update(&inputs, &mut |at, fields| {
+        for (key, value) in &fields {
+            if key.starts_with("presence_support_days_")
+                && let Value::Float(days) = value
+            {
+                support = Some(support.map_or(*days, |n| eos_numeric::py::min(n, *days)));
+            }
+            if key.starts_with("presence_baseline_") && matches!(value, Value::None) {
+                baseline = false;
+            }
+        }
         u.base.sequence.update_value(at, fields).map_err(failed)
     });
     u.base.update_datetime.clone_from(&history.update_datetime);
-    result.map_err(|e| failure.into_inner().unwrap_or_else(|| data_error(e)))
+    result.map_err(|e| failure.into_inner().unwrap_or_else(|| data_error(e)))?;
+    fit.support_days = support;
+    fit.has_baseline = support.is_some() && baseline;
+    if fit.has_baseline {
+        fit.trained_at = history
+            .update_datetime
+            .as_ref()
+            .and_then(|at| at.isoformat('T').ok());
+    }
+    Ok(())
 }
 
 // AbsenceStore keeps its original zone private. Read its public summary once per

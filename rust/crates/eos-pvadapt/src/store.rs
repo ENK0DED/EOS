@@ -149,7 +149,7 @@ impl Store {
         )?)
     }
 
-    fn atomic<T>(&mut self, body: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+    pub(crate) fn atomic<T>(&mut self, body: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
         self.db.execute("BEGIN IMMEDIATE", &[])?;
         let outcome = body(self).and_then(|v| {
             self.db.commit()?;
@@ -159,6 +159,27 @@ impl Store {
             self.db.rollback()?;
         }
         outcome
+    }
+
+    /// Forget derived fits and their status only. Keep issued predictions, labels and samples.
+    pub fn reset_models(&mut self) -> Result<()> {
+        self.execute(
+            "DELETE FROM metadata WHERE key IN ('daily_models','response_models','status')",
+            &[],
+        )?;
+        Ok(())
+    }
+
+    /// Archive size and whether this installation has its own issued baselines.
+    pub(crate) fn training_history(&mut self, signature: &str) -> Result<(i64, bool)> {
+        let rows = self.execute(
+            "SELECT (SELECT COUNT(*) FROM samples), EXISTS(SELECT 1 FROM baselines WHERE signature=?)",
+            &[signature],
+        )?;
+        let Some([count, available]) = rows.first().map(Vec::as_slice) else {
+            return Err(malformed());
+        };
+        Ok((integer(count)?, integer(available)? == 1))
     }
 
     /// Domain record counts.

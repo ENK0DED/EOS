@@ -45,6 +45,19 @@ pub fn metrics(rows: &[Value]) -> Vec<Value> {
     metrics
 }
 
+pub(crate) fn training_days(models: &Value) -> i64 {
+    models["gains"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(_, m)| {
+            let d = m["days"].as_i64()?;
+            (m["curtailed"] != true || d > 0).then_some(d)
+        })
+        .min()
+        .unwrap_or_default()
+}
+
 /// Persist the public status before the next forecast is archived.
 pub fn diagnostics(
     store: &mut Store,
@@ -87,16 +100,7 @@ pub fn diagnostics(
     } else {
         ("learning",1,"Lernphase: kalibrierte Wetterprognose aktiv; zusätzliche Korrekturen warten auf ausreichende Validierung.".into())
     };
-    let days = models["gains"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .filter_map(|(_, m)| {
-            let d = m["days"].as_i64()?;
-            (m["curtailed"] != true || d > 0).then_some(d)
-        })
-        .min()
-        .unwrap_or_default();
+    let days = training_days(models);
     let mut versions = std::collections::BTreeMap::new();
     for r in &rows {
         *versions

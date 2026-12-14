@@ -223,39 +223,10 @@ pub(super) fn update(
     if !provider::enabled(selected) {
         return Ok(());
     }
-    let general = settings(config, "general")?;
-    let coordinate = |key| {
-        general.get(key).and_then(number).ok_or_else(|| {
-            DataError::value(
-                "PVForecastAkkudoktorLocal needs general.latitude and general.longitude",
-            )
-        })
-    };
-    let (lat, lon) = (coordinate("latitude")?, coordinate("longitude")?);
     let timezone = u.base.sequence.settings.timezone.clone();
     let zone = timezone.as_deref().unwrap_or("UTC");
-    let dump = |name| {
-        config
-            .value_json_data(section(pv, name)?)
-            .map_err(DataError::from_model)
-    };
-    let planes = section(pv, "planes")?;
-    if !(1..=64).contains(&list(planes).len()) {
-        return Err(DataError::value(
-            "Adaptive planes require distinct measurement keys.",
-        ));
-    }
     let keys = Keys::new(config)?;
-    let channels = channels(config, u.inputs.measurement, &keys)?;
-    let adaptive = Config::from_dumps(
-        lat,
-        lon,
-        zone,
-        &dump("adaptive")?,
-        list(&dump("planes")?),
-        &channels,
-    )
-    .map_err(data_error)?;
+    let (adaptive, lat, lon) = model_config(config, u.inputs.measurement, zone, &keys)?;
     let issue = now_us();
     let store = archive.store(config)?;
     let measurements = readings(u.inputs.measurement, &keys, issue)?;
@@ -286,4 +257,85 @@ pub(super) fn update(
         u.base.update_datetime = Some(datetime_in(time, zone)?);
     }
     Ok(())
+}
+
+fn model_config(
+    config: &ConfigEos,
+    measurement: &Measurement,
+    zone: &str,
+    keys: &Keys<'_>,
+) -> Result<(Config, f64, f64)> {
+    let pv = settings(config, "pvforecast")?;
+    let general = settings(config, "general")?;
+    let coordinate = |key| {
+        general.get(key).and_then(number).ok_or_else(|| {
+            DataError::value(
+                "PVForecastAkkudoktorLocal needs general.latitude and general.longitude",
+            )
+        })
+    };
+    let (lat, lon) = (coordinate("latitude")?, coordinate("longitude")?);
+    let dump = |name| {
+        config
+            .value_json_data(section(pv, name)?)
+            .map_err(DataError::from_model)
+    };
+    let planes = section(pv, "planes")?;
+    if !(1..=64).contains(&list(planes).len()) {
+        return Err(DataError::value(
+            "Adaptive planes require distinct measurement keys.",
+        ));
+    }
+    let channels = channels(config, measurement, keys)?;
+    let adaptive = Config::from_dumps(
+        lat,
+        lon,
+        zone,
+        &dump("adaptive")?,
+        list(&dump("planes")?),
+        &channels,
+    )
+    .map_err(data_error)?;
+    Ok((adaptive, lat, lon))
+}
+
+impl Archive {
+    fn configured(config: &ConfigEos, measurement: &Measurement) -> Result<Config> {
+        let timezone = config
+            .get_nested_value("general/timezone")
+            .map_err(DataError::from_model)?;
+        model_config(
+            config,
+            measurement,
+            timezone.as_str_like().unwrap_or("UTC"),
+            &Keys::new(config)?,
+        )
+        .map(|v| v.0)
+    }
+
+    /// Inspect the local archive without updating a provider.
+    pub fn model_status(
+        &self,
+        config: &ConfigEos,
+        measurement: &Measurement,
+    ) -> Result<serde_json::Value> {
+        let c = Self::configured(config, measurement)?;
+        let store = self.store(config)?;
+        eos_pvadapt::learning::model_status(&mut store.borrow_mut(), &c).map_err(data_error)
+    }
+
+    /// Refit from observations and issued baselines only.
+    pub fn retrain(&self, config: &ConfigEos, measurement: &Measurement) -> Result<()> {
+        let c = Self::configured(config, measurement)?;
+        let store = self.store(config)?;
+        eos_pvadapt::learning::retrain(&mut store.borrow_mut(), &c, now_us()).map_err(data_error)
+    }
+
+    /// Remove model metadata without erasing any observations.
+    pub fn reset_models(&self, config: &ConfigEos) -> Result<()> {
+        self.store(config)?
+            .borrow_mut()
+            .reset_models()
+            .map_err(data_error)
+    }
 }

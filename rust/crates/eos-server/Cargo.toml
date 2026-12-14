@@ -27,6 +27,7 @@ eos-liveprices.workspace = true
 eos-measurementrest.workspace = true
 eos-legacy.workspace = true
 serde_json.workspace = true
+serde = { workspace = true, features = ["derive"] }
 eos-cache.workspace = true
 eos-core.workspace = true
 eos-data.workspace = true
@@ -40,6 +41,7 @@ eos-numeric.workspace = true
 eos-pydantic.workspace = true
 
 [dev-dependencies]
+eos-residualload.workspace = true
 eos-providersettings.workspace = true
 eos-devsettings.workspace = true
 eos-profile.workspace = true

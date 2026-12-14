@@ -1004,9 +1004,11 @@ dependencies = [
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-requests",
+ "eos-residualload",
  "eos-solar",
  "eos-time",
  "num-bigint",
+ "serde",
  "serde_json",
  "tokio",
 ]

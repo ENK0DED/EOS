@@ -33,6 +33,7 @@ use eos_time::datetime::DateTime;
 use std::{io, sync::Arc};
 use tokio::sync::watch;
 
+pub(crate) mod models;
 mod publication;
 
 struct Localhost;
@@ -66,6 +67,8 @@ pub(crate) struct Application {
     started: String,
     profiles: Arc<Profiles>,
     archive: eos_livepv::Archive,
+    price_models: eos_liveprices::PriceModels,
+    presence_fit: std::rc::Rc<std::cell::RefCell<eos_presencerest::PresenceFit>>,
     ems: EnergyManagement,
     connections: Connections,
     legacy: Legacy,
@@ -163,7 +166,9 @@ impl Application {
         ems.frozen_search = offline;
         ems.cache = data.cache.clone();
         let p = &mut data.prediction;
-        eos_liveprices::register(p, (!offline).then(|| transport.clone())).map_err(io_error)?;
+        let price_models =
+            eos_liveprices::register_with_models(p, (!offline).then(|| transport.clone()))
+                .map_err(io_error)?;
         eos_solar::register(p).map_err(io_error)?;
         eos_solar::register_akkudoktor(p, eos_livepv::remote_akkudoktor).map_err(io_error)?;
         let archive = eos_livepv::register(
@@ -175,7 +180,8 @@ impl Application {
         )
         .map_err(io_error)?;
         archive.bind_storage(&config).map_err(io_error)?;
-        eos_presencerest::register(p, ems.presence.clone()).map_err(io_error)?;
+        let presence_fit =
+            eos_presencerest::register_with_status(p, ems.presence.clone()).map_err(io_error)?;
         p.check_registration().map_err(io_error)?;
         if offline {
             eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
@@ -212,6 +218,8 @@ impl Application {
             pins,
             log,
             archive,
+            price_models,
+            presence_fit,
             profiles,
             legacy: Legacy::default(),
             resources: ResourceRegistry::default(),
@@ -251,6 +259,9 @@ impl Application {
         changes: &mut RunChanges,
     ) -> HandlerResult {
         let path = row.1;
+        if path.starts_with("/v1/models") {
+            return self.models(row, &request);
+        }
         if path.starts_with("/v1/admin/") {
             return match row.2 {
                 "fastapi_admin_server_restart_post" => self.control(true),

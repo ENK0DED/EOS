@@ -828,3 +828,40 @@ fn fallback_propagates_unexpected_source_failures() {
     );
     assert_eq!(fixtures.outgoing().len(), 2);
 }
+
+#[test]
+fn models_refit_and_reset_are_local_and_scoped_to_the_current_month() {
+    let cache = folder("models");
+    let today = Day::parse("2026-03-26").unwrap();
+    let start = local_midnight_utc(month_start(today).plus_days(-80));
+    let index: Vec<_> = (0..1600).map(|i| start + i * HOUR).collect();
+    let frame = |width| Frame::new(index.clone(), vec![vec![100.; index.len()]; width]);
+    cache.save_frame("smard.rl", &frame(5)).unwrap();
+    for k in WEATHER_LEADS {
+        cache
+            .save_frame(&format!("weather{k}.rl"), &frame(WEATHER_WIDTH))
+            .unwrap();
+    }
+    let unrelated = cache.folder.join("stage_a_2025-12.rl");
+    fs::write(&unrelated, b"other month").unwrap();
+    with_context(clock(issue_time(today) / 1000), || {
+        let mut engine = ResidualLoadEngine::new(cache.clone(), None).unwrap();
+        assert_eq!(engine.model_status()["can_train"], true);
+        assert!(engine.reset_model().is_err());
+        engine.retrain().unwrap();
+        assert_eq!(engine.status, "training");
+        engine.wait();
+        let trained = engine.model_status();
+        assert_eq!(trained["fitted"], 16, "{trained}");
+        assert_eq!(trained["last_fit"], iso_utc(issue_time(today)));
+        assert_eq!(trained["can_reset"], true);
+        engine.reset_model().unwrap();
+        assert_eq!(engine.model_status()["fitted"], 0);
+        assert!(engine.stage.models.is_empty());
+        assert!(!cache.load_month(&mut StageA::default(), month_start(today)));
+        assert_eq!(cache.load_smard().unwrap(), frame(5));
+        assert_eq!(cache.load_weather().unwrap().len(), WEATHER_LEADS.len());
+        assert_eq!(fs::read(unrelated).unwrap(), b"other month");
+    });
+    fs::remove_dir_all(cache.folder).unwrap();
+}

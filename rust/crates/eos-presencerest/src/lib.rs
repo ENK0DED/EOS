@@ -26,7 +26,7 @@ use eos_pydantic::{
 };
 use eos_thermal::{presencehistory::PresenceHistory, thermalabsences::absence_input};
 
-pub use presence::{open_fixture_store, register};
+pub use presence::{PresenceFit, open_fixture_store, register, register_with_status};
 pub use profile::Profiles;
 
 /// Borrowed services of a single worker request.

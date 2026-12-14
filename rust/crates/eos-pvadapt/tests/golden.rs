@@ -553,3 +553,37 @@ fn seed_history(s: &mut Store, sig: &str, outage: bool) -> Result<()> {
     s.import_samples(&points, NOW)?;
     Ok(())
 }
+
+#[test]
+fn models_refit_and_reset_preserve_measurements_and_forecast_history() -> Result<()> {
+    use eos_pvadapt::learning::{model_status, retrain};
+    let value = |data: Value| eos_coremodel::pyjson::loads(&data.to_string()).unwrap();
+    let config = Config::from_dumps(
+        50.,
+        10.,
+        "Europe/Berlin",
+        &value(json!({"weather_models":["icon_seamless"],"min_training_days":3})),
+        &[value(json!({"measurement_key":"micro","peakpower":1.}))],
+        &value(
+            json!({"micro":{"quantity":"power","unit":"W","integration_method":"hold","max_gap_seconds":600}}),
+        ),
+    )?;
+    let mut store = Store::open(None)?;
+    let sig = config.signature(&Value::Null)?;
+    seed_history(&mut store, &sig, false)?;
+    let before = store.counts()?;
+    retrain(&mut store, &config, NOW + MINUTE)?;
+    let first = model_status(&mut store, &config)?;
+    assert_eq!(first["trained"], true);
+    retrain(&mut store, &config, NOW + 2 * MINUTE)?;
+    let second = model_status(&mut store, &config)?;
+    assert_ne!(first["fitted_at"], second["fitted_at"]);
+    assert!(retrain(&mut store, &config, NOW + 90 * DAY).is_err());
+    assert_eq!(model_status(&mut store, &config)?, second);
+    store.reset_models()?;
+    assert_eq!(model_status(&mut store, &config)?["trained"], false);
+    assert_eq!(store.counts()?, before);
+    retrain(&mut store, &config, NOW + 3 * MINUTE)?;
+    assert_eq!(model_status(&mut store, &config)?["trained"], true);
+    Ok(())
+}

@@ -240,6 +240,7 @@ struct History {
     smard_at: Ns,
     weather_at: Ns,
     records: Vec<(String, ErrorRecord)>,
+    last_fit: Option<(Day, Ns)>,
 }
 
 impl History {
@@ -329,7 +330,11 @@ fn refresh(
         .ok_or_else(|| Error::runtime("No price model inputs available"))?;
     let issue = day.plus_days(-1);
     let mut stage = StageA::default();
-    ensure_month(cache, &mut stage, &inputs, month_start(issue))?;
+    let month = month_start(issue);
+    ensure_month(cache, &mut stage, &inputs, month)?;
+    if !stage.audit.is_empty() {
+        history.last_fit = Some((month, now()));
+    }
     extend_records(
         cache,
         &mut stage,
@@ -344,7 +349,19 @@ fn refresh(
 /// A background worker owns its transport. A borrowed fixture used by update
 /// is never silently replaced by a live network connection.
 pub type Background = Arc<dyn Transport + Send + Sync>;
-type Worker = thread::JoinHandle<(History, Result<()>, Ns)>;
+enum Worker {
+    Refresh(thread::JoinHandle<(History, Result<()>, Ns)>),
+    Refit(thread::JoinHandle<Result<(Day, Ns)>>),
+}
+
+impl Worker {
+    fn finished(&self) -> bool {
+        match self {
+            Self::Refresh(handle) => handle.is_finished(),
+            Self::Refit(handle) => handle.is_finished(),
+        }
+    }
+}
 
 #[derive(PartialEq)]
 struct Key {
@@ -376,6 +393,9 @@ pub struct ResidualLoadEngine {
     pub status: &'static str,
     /// Failure visible while the provider serves ETS.
     pub last_error: Option<String>,
+    requested_month: Option<Day>,
+    /// What replaced the requested model on the last completed update.
+    pub(crate) fallback: Option<&'static str>,
 }
 
 impl ResidualLoadEngine {
@@ -394,6 +414,8 @@ impl ResidualLoadEngine {
             cached: None,
             status: "new",
             last_error: None,
+            requested_month: None,
+            fallback: None,
         })
     }
     /// Current model inputs, optionally overriding exchange prices.
@@ -432,20 +454,140 @@ impl ResidualLoadEngine {
     }
     /// Publish the worker's completed snapshot, including any successful partial refresh.
     pub fn wait(&mut self) {
-        if let Some(worker) = self.worker.take() {
-            match worker.join() {
-                Ok((history, result, end)) => {
+        match self.worker.take() {
+            None => (),
+            Some(Worker::Refit(worker)) => match worker.join() {
+                Ok(Ok(fit)) => {
+                    self.stage = StageA::default();
+                    self.cached = None;
+                    self.history.last_fit = Some(fit);
+                    self.status = "ready";
+                    self.last_error = None;
+                }
+                _ => {
+                    self.status = "error";
+                    self.last_error = Some("Local price model training failed".into());
+                }
+            },
+            Some(Worker::Refresh(worker)) => match worker.join() {
+                Ok((mut history, result, end)) => {
+                    history.last_fit = history.last_fit.or(self.history.last_fit);
                     self.history = history;
                     self.finished(&result, end)
                 }
                 Err(_) => self.finished(&Err(Error::runtime("price worker stopped")), now()),
-            }
+            },
         }
     }
     fn poll(&mut self) {
-        if self.worker.as_ref().is_some_and(|w| w.is_finished()) {
+        if self.worker.as_ref().is_some_and(Worker::finished) {
             self.wait()
         }
+    }
+
+    fn model_month(&self) -> Day {
+        let today = crate::cal::local_day(now());
+        self.requested_month
+            .filter(|m| *m == month_start(today) || *m == month_start(today.plus_days(-1)))
+            .unwrap_or_else(|| month_start(today.plus_days(-1)))
+    }
+
+    fn can_train(&self) -> bool {
+        self.history
+            .smard
+            .as_ref()
+            .is_some_and(|s| s.index.len() >= MIN_TRAIN_ROWS)
+            && self.history.weather.as_ref().is_some_and(|w| {
+                w.iter()
+                    .all(|(_, frame)| frame.index.len() >= MIN_TRAIN_ROWS)
+            })
+    }
+
+    /// Inspect local training evidence without starting a network refresh.
+    pub fn model_status(&mut self) -> Json {
+        self.poll();
+        let month = self.model_month();
+        let saved = self.cache.load_month(&mut self.stage, month);
+        let fitted = self
+            .stage
+            .models
+            .iter()
+            .filter(|((m, _, _), v)| *m == month && v.is_some())
+            .count();
+        let errors = self
+            .history
+            .records
+            .iter()
+            .flat_map(|(_, r)| &r.n)
+            .flat_map(|(_, day)| &day.e_r)
+            .filter(|e| e.is_finite());
+        let (sum, n) = errors.fold((0., 0usize), |(sum, n), v| (sum + v.abs(), n + 1));
+        json!({
+            "month": month.year_month(),
+            "status": self.status,
+            "fallback": self.fallback,
+            "last_fit": self.history.last_fit.filter(|(m,_)| *m == month).map(|(_,t)| iso_utc(t)),
+            "hours": self.history.smard.as_ref().map(|s| s.index.len()),
+            "has_inputs": self.history.smard.is_some() && self.history.weather.is_some(),
+            "issues": self.history.records.len(),
+            "residual_mae": (n > 0).then(|| sum / n as f64),
+            "fitted": fitted,
+            "total": WEATHER_LEADS.len() * STAGE_A_TARGETS.len(),
+            "can_train": self.worker.is_none() && self.can_train(),
+            "can_reset": self.worker.is_none() && saved && fitted > 0
+        })
+    }
+
+    /// Replace the selected month's trees only after all fits succeed. Share the
+    /// automatic refresh worker slot so it cannot overwrite an operator's change.
+    pub fn retrain(&mut self) -> Result<()> {
+        self.poll();
+        if self.worker.is_some() || !self.can_train() {
+            return Err(Error::value("Price model cannot be trained now"));
+        }
+        let month = self.model_month();
+        let cache = self.cache.clone();
+        let ctx = context::current();
+        let inputs = self
+            .inputs(None)?
+            .ok_or_else(|| Error::value("Missing history"))?;
+        self.worker = Some(Worker::Refit(
+            thread::Builder::new()
+                .name("price-refit".into())
+                .spawn(move || {
+                    context::with_context(ctx, || {
+                        let mut trained = StageA::default();
+                        trained.train_month(&inputs, month)?;
+                        if trained.models.values().any(Option::is_none) {
+                            return Err(Error::value("Insufficient eligible price history"));
+                        }
+                        cache.save_month(&trained, month)?;
+                        Ok((month, now()))
+                    })
+                })?,
+        ));
+        self.status = "training";
+        Ok(())
+    }
+
+    /// Remove only the selected Stage A fit. Preserve all history and calibration data.
+    pub fn reset_model(&mut self) -> Result<()> {
+        self.poll();
+        let month = self.model_month();
+        if self.worker.is_some() || !self.cache.load_month(&mut StageA::default(), month) {
+            return Err(Error::value("Price model cannot be reset now"));
+        }
+        std::fs::remove_file(
+            self.cache
+                .folder
+                .join(format!("stage_a_{}.rl", month.year_month())),
+        )?;
+        self.stage = StageA::default();
+        self.cached = None;
+        self.history.last_fit = None;
+        self.status = "new";
+        self.last_error = None;
+        Ok(())
     }
     /// At most one refresh at a time, with thirty minutes of backoff on failure.
     pub fn kick(&mut self, today: Day) {
@@ -481,7 +623,7 @@ impl ResidualLoadEngine {
             });
         match worker {
             Ok(w) => {
-                self.worker = Some(w);
+                self.worker = Some(Worker::Refresh(w));
                 self.status = "updating"
             }
             Err(e) => self.finished(&Err(e.into()), now()),
@@ -517,6 +659,7 @@ impl ResidualLoadEngine {
         today: Day,
     ) -> Result<(Option<ForecastOutcome>, String)> {
         self.poll();
+        self.requested_month = Some(month_start(day));
         let Some(inputs) = self.inputs(Some(known))? else {
             self.start_refresh(today);
             return Ok((None, "Data cache is being populated".into()));

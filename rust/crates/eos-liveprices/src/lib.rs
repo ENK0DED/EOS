@@ -25,7 +25,31 @@ use eos_tarifffeed::{
     feedintariff::ProviderState,
     tibber,
 };
-use std::path::PathBuf;
+use std::{
+    cell::{RefCell, RefMut},
+    path::PathBuf,
+    rc::Rc,
+};
+
+/// Access to the same worker-owned engine that issues price forecasts.
+#[derive(Clone)]
+pub struct PriceModels {
+    engine: Rc<RefCell<Option<ResidualLoadEngine>>>,
+    background: Option<Background>,
+}
+
+impl PriceModels {
+    /// Open the active local cache if necessary. No network refresh is requested.
+    pub fn engine(&self, config: &ConfigEos) -> Result<RefMut<'_, ResidualLoadEngine>> {
+        let mut engine = self
+            .engine
+            .try_borrow_mut()
+            .map_err(|_| DataError::runtime("Price model busy"))?;
+        residual_engine(config, &mut engine, &self.background)?;
+        RefMut::filter_map(engine, Option::as_mut)
+            .map_err(|_| DataError::runtime("Missing price engine"))
+    }
+}
 
 const FEED_IN_SMARD: &str = "FeedInTariffSMARD";
 
@@ -34,6 +58,18 @@ const FEED_IN_SMARD: &str = "FeedInTariffSMARD";
 /// uses the current update's borrowed transport and retry callback synchronously.
 /// Fixed fees, fixed prices and imports remain owned by eos-prediction.
 pub fn register(prediction: &mut Prediction, background: Option<Background>) -> Result<()> {
+    register_with_models(prediction, background).map(drop)
+}
+
+/// Register providers and retain the price engine for native model management.
+pub fn register_with_models(
+    prediction: &mut Prediction,
+    background: Option<Background>,
+) -> Result<PriceModels> {
+    let models = PriceModels {
+        engine: Rc::default(),
+        background,
+    };
     for (id, settings) in [
         (elecpriceakkudoktor::PROVIDER_ID, "akkudoktor"),
         (elecpriceenergycharts::PROVIDER_ID, "energycharts"),
@@ -41,9 +77,8 @@ pub fn register(prediction: &mut Prediction, background: Option<Background>) -> 
         (elecpricetibber::PROVIDER_ID, "tibber"),
         (provider::PROVIDER_ID, "smard"),
     ] {
-        let mut engine = None;
-        let transport = background.clone();
-        prediction.set_updater(id, move |u| price(u, settings, &mut engine, &transport))?;
+        let models = models.clone();
+        prediction.set_updater(id, move |u| price(u, settings, &models))?;
     }
     for id in [
         akkudoktor::PROVIDER_ID,
@@ -54,7 +89,7 @@ pub fn register(prediction: &mut Prediction, background: Option<Background>) -> 
     ] {
         prediction.set_updater(id, tariff)?;
     }
-    Ok(())
+    Ok(models)
 }
 
 fn settings<'a>(config: &'a ConfigEos, section: &str, key: &str) -> Result<&'a ModelInstance> {
@@ -101,12 +136,7 @@ fn residual_engine<'a>(
         .ok_or_else(|| DataError::runtime("Missing residual-load engine"))
 }
 
-fn price(
-    u: &mut Update<'_, '_>,
-    name: &str,
-    engine: &mut Option<ResidualLoadEngine>,
-    background: &Option<Background>,
-) -> Result<()> {
+fn price(u: &mut Update<'_, '_>, name: &str, models: &PriceModels) -> Result<()> {
     let config = u.inputs.config;
     let transport = u.inputs.transport;
     let window = horizon(u);
@@ -139,12 +169,13 @@ fn price(
         elecpricesmard::PROVIDER_ID => elecpricesmard::update(sequence, &mut prices, transport),
         elecpricetibber::PROVIDER_ID => elecpricetibber::update(sequence, &mut prices, transport),
         provider::PROVIDER_ID => {
+            let mut engine = models.engine(config)?;
             let mut inputs = ResidualLoadInputs {
                 prices: &mut prices,
                 energy_charts: settings(config, "elecprice", "energycharts")?,
-                engine: residual_engine(config, engine, background)?,
+                engine: &mut engine,
             };
-            let update = if background.is_some() {
+            let update = if models.background.is_some() {
                 provider::update
             } else {
                 provider::update_foreground
