@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { acceptServer, applyEdits } from "./editor";
+import { acceptServer, applyEdits, saveEdits } from "./editor";
 import { computed, provide, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
@@ -126,7 +126,7 @@ async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
   if (!outcome) return false;
   if (outcome.last) {
     loadDraft(outcome.last, outcome.remaining);
-    applyConfig(outcome.last, true);
+    applyConfig(outcome.last, outcome.persistence === "pending");
   }
   errors.value = outcome.failed ? { [outcome.failed.path]: outcome.failed.message } : {};
   return outcome.failed === null;
@@ -139,9 +139,9 @@ function discard() {
 
 async function save(): Promise<boolean> {
   if (!(await apply())) return false;
-  const saved = await execute(api.saveConfig(), "save");
+  const saved = await execute(saveEdits(api.saveConfig), "save");
   if (!saved) return false;
-  applyConfig(saved, false);
+  applyConfig(saved.last, false);
   return true;
 }
 async function reset() {

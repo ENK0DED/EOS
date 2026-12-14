@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 import { Config } from "@/api";
 import { NetworkError } from "@/api/errors";
-import { acceptServer, applyEdits } from "./editor";
+import { acceptServer, applyEdits, saveEdits } from "./editor";
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
@@ -141,6 +141,13 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
   expect(draft.prediction?.price_lookback_days).toBe(45);
   const retry = await Effect.runPromise(applyEdits(partial.remaining, [[]], send)!);
   expect(retry.remaining).toEqual([]);
+  expect(retry.persistence).toBe("pending");
+  const failed = saveEdits(() =>
+    Effect.fail(new NetworkError({ method: "PUT", url: "save", status: 0, message: "lost reply" })),
+  );
+  await expect(Effect.runPromise(failed)).rejects.toBeDefined();
+  const saved = await Effect.runPromise(saveEdits(() => Effect.succeed(server)));
+  expect(saved.persistence).toBe("saved");
   expect(calls).toEqual([
     "general/latitude",
     "general/longitude",

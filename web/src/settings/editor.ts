@@ -39,6 +39,7 @@ export function applyEdits(
       if (Result.isFailure(result))
         return {
           last,
+          persistence: last ? ("pending" as const) : ("unchanged" as const),
           accepted,
           remaining: remaining(),
           failed: { path, message: result.failure.message },
@@ -46,6 +47,17 @@ export function applyEdits(
       last = result.success;
       accepted.add(path);
     }
-    return { last, accepted, remaining: remaining(), failed: null };
+    return {
+      last,
+      accepted,
+      remaining: remaining(),
+      failed: null,
+      persistence: last ? ("pending" as const) : ("unchanged" as const),
+    };
   });
+}
+
+/** A failed save leaves the already accepted changes pending for a later retry. */
+export function saveEdits(save: EosApiShape["saveConfig"]) {
+  return save().pipe(Effect.map((last) => ({ last, persistence: "saved" as const })));
 }
