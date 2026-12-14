@@ -168,7 +168,7 @@ function update(at: Path, next: unknown) {
 }
 .setting :deep(.field) {
   display: grid;
-  gap: 6px;
+  row-gap: 6px;
   min-width: 0;
 }
 .setting :deep(.field.grow) {
@@ -232,6 +232,15 @@ function update(at: Path, next: unknown) {
   color: inherit;
   font: inherit;
   outline: none;
+}
+.setting :deep(textarea.control) {
+  padding: 9px 12px;
+  min-height: 72px;
+  resize: vertical;
+}
+.setting :deep(.control.code) {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 13px;
 }
 .setting :deep(input.control) {
   height: 40px;

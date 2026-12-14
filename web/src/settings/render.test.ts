@@ -50,6 +50,17 @@ describe("SettingsField", () => {
     expect(html).toContain('type="password"');
   });
 
+  it("keeps the JSON hint off a German password field without a translation", async () => {
+    const path = ["load", "vrm", "token"];
+    const html = await render(
+      SettingsField,
+      { node: nodeAt(path)!, path, value: "", base: "" },
+      "de",
+    );
+    expect(html).toContain('type="password"');
+    expect(html).not.toContain(settingsMessages.de.json);
+  });
+
   it("renders an object section with its curated fields and the rest folded", async () => {
     const html = await render(SettingsField, {
       node: nodeAt(["general"])!,

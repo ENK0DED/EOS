@@ -53,6 +53,11 @@ const unset = "\u0000unset";
 const secret = computed(() => isSecretKey(props.name) && props.kind === "string");
 const masked = computed(() => secret.value && isMasked(props.name, props.base));
 
+const description = computed(() => {
+  if (masked.value) return t("settings.secret.kept");
+  return props.hint ?? (props.kind === "json" ? t("settings.json") : undefined);
+});
+
 function describe(problem: Problem): string {
   return t(`settings.problem.${problem.code}`, problem);
 }
@@ -267,9 +272,7 @@ function commitJson() {
         @blur="commitJson"
       />
 
-      <FieldDescription v-if="hint || secret || kind === 'json'" class="hint">{{
-        masked ? t("settings.secret.kept") : (hint ?? t("settings.json"))
-      }}</FieldDescription>
+      <FieldDescription v-if="description" class="hint">{{ description }}</FieldDescription>
     </template>
     <FieldError v-if="jsonError" match class="error">{{ t("settings.problem.json") }}</FieldError>
     <FieldError v-else-if="problem" match class="error">{{ problem }}</FieldError>
@@ -288,15 +291,6 @@ function commitJson() {
   width: 14px;
   height: 14px;
   color: var(--quiet);
-}
-textarea.control {
-  padding: 9px 12px;
-  min-height: 72px;
-  resize: vertical;
-}
-.code {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 13px;
 }
 .select {
   justify-content: space-between;
