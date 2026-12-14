@@ -73,6 +73,8 @@ export function useFormat() {
     priceUnit: computed(() => f.value.priceUnit),
     currency: computed(() => f.value.currency),
     num: (n: number | null | undefined, digits?: number) => f.value.num(n, digits),
+    power: (kw: number | null) =>
+      kw === null ? "–" : `${f.value.num(kw, Math.abs(kw) < 10 ? 2 : 1)} kW`,
     money: (n: number | null | undefined, digits?: number) => f.value.money(n, digits),
     shortDate: (ms: number) => f.value.shortDate(ms),
     date: (ms: number) => f.value.date(ms),
