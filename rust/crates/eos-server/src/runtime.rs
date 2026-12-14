@@ -290,6 +290,7 @@ impl Application {
         settings.send_replace(Settings::read(&config, offline));
         let generation = config.settings_generation();
         let monitor = connections.notifications.1.clone();
+        monitor.observe_run(ems.run_times());
         monitor.set("started_at", serde_json::json!(started));
         monitor.set(
             "settings_unreadable",

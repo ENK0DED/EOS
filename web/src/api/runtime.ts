@@ -16,6 +16,15 @@ export const Runtime = Schema.Struct({
   queued: Schema.Int,
   draining: Schema.Boolean,
   running: optionalTime,
+  stage: Schema.optionalKey(
+    Schema.Literals([
+      "IDLE",
+      "DATA_ACQUISITION",
+      "FORECAST_RETRIEVAL",
+      "OPTIMIZATION",
+      "CONTROL_DISPATCH",
+    ]),
+  ),
   last_run_at: optionalTime,
   last_save_at: optionalTime,
   save_failed: flag,

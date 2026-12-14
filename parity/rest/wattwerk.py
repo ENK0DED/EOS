@@ -241,6 +241,15 @@ def _runtime(document: dict[str, Any]) -> None:
         ),
         **dict.fromkeys(("missed_notifications", "mapping_errors", "dispatch_errors"), count),
         running={"type": ["string", "null"]},
+        stage={
+            "enum": [
+                "IDLE",
+                "DATA_ACQUISITION",
+                "FORECAST_RETRIEVAL",
+                "OPTIMIZATION",
+                "CONTROL_DISPATCH",
+            ]
+        },
         providers=_array(
             _object(id=text, updated_at=timestamp, failure={"type": ["string", "null"]})
         ),

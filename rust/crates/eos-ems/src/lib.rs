@@ -214,12 +214,13 @@ impl PredictionSource for Prediction<'_, '_> {
 }
 
 /// Health probes must observe a new start even while the run is waiting on
-/// forecasts. Only timestamps are shared outside the owning worker.
+/// forecasts. Only the current stage and timestamps are shared with probes.
 #[derive(Clone, Default)]
 pub struct RunTimes(Arc<std::sync::Mutex<Timestamps>>);
 
 #[derive(Default)]
 struct Timestamps {
+    stage: Stage,
     start: Option<DateTime>,
     observation: Option<DateTime>,
     last_run: Option<DateTime>,
@@ -264,6 +265,21 @@ pub fn workload(config: &ConfigEos, observation: &DateTime) -> Workload {
 }
 
 impl RunTimes {
+    /// Current EMS stage, available while the worker is busy.
+    pub fn stage(&self) -> Stage {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .stage
+    }
+
+    fn set_stage(&self, stage: Stage) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .stage = stage;
+    }
+
     /// Initialize the first slot on demand, including when health is read first.
     ///
     /// # Errors
@@ -297,7 +313,6 @@ impl RunTimes {
 #[derive(Default)]
 pub struct EnergyManagement {
     times: RunTimes,
-    stage: Stage,
     start: Option<DateTime>,
     observation: Option<DateTime>,
     last_run: Option<DateTime>,
@@ -324,7 +339,7 @@ impl EnergyManagement {
 
     /// Current management phase.
     pub fn stage(&self) -> Stage {
-        self.stage
+        self.times.stage()
     }
     /// Latest slot start, if initialized.
     pub fn start_datetime(&self) -> Option<&DateTime> {
@@ -437,9 +452,9 @@ impl EnergyManagement {
         if mode == Mode::Disabled {
             return Ok(None);
         }
-        self.stage = Stage::DataAcquisition;
+        self.times.set_stage(Stage::DataAcquisition);
         let result = self.execute(access, measurement, services, options, mode);
-        self.stage = Stage::Idle;
+        self.times.set_stage(Stage::Idle);
         if let Err(error) = &result {
             self.log
                 .push(format!("Energy management run failed: {error}"));
@@ -506,7 +521,7 @@ impl EnergyManagement {
         } else {
             None
         };
-        self.stage = Stage::ForecastRetrieval;
+        self.times.set_stage(Stage::ForecastRetrieval);
         if let Err(e) = services.update_prediction_with_config(
             config,
             &start,
@@ -516,13 +531,13 @@ impl EnergyManagement {
         ) {
             self.log.push(format!(
                 "Prediction update failed - phase {}:\n{e}",
-                self.stage.as_str()
+                self.stage().as_str()
             ));
         }
         let Some(settings) = settings else {
             return Ok(false);
         };
-        self.stage = Stage::Optimization;
+        self.times.set_stage(Stage::Optimization);
         let began = DateTime::now(&TzArg::Local)?;
         let device_settings = section(config, "devices")?;
         if options.binary_discharge {
@@ -641,7 +656,7 @@ impl EnergyManagement {
             }
             self.notify_failing = result.is_err();
         }
-        self.stage = Stage::ControlDispatch;
+        self.times.set_stage(Stage::ControlDispatch);
         self.adapter(
             &mut access,
             services,
@@ -671,7 +686,7 @@ impl EnergyManagement {
     ) {
         let result = match access {
             Access::Read(_) => services.adapter(
-                self.stage,
+                self.stage(),
                 start,
                 measurement,
                 force,
@@ -679,7 +694,7 @@ impl EnergyManagement {
             ),
             Access::Write(config) => services.adapter_mut(
                 config,
-                self.stage,
+                self.stage(),
                 start,
                 observation,
                 measurement,
@@ -690,7 +705,7 @@ impl EnergyManagement {
         if let Err(e) = result {
             self.log.push(format!(
                 "Adapter update failed - phase {}:\n{e}",
-                self.stage.as_str()
+                self.stage().as_str()
             ));
         }
     }

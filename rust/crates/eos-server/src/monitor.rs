@@ -14,6 +14,7 @@ use std::{
 #[derive(Default)]
 struct State {
     status: Value,
+    times: eos_ems::RunTimes,
     operations: VecDeque<Value>,
     scheduler: Weak<RetentionManager>,
     draining: bool,
@@ -55,6 +56,9 @@ impl Monitor {
     pub(crate) fn set(&self, key: &str, value: Value) {
         self.lock().status[key] = value;
     }
+    pub(crate) fn observe_run(&self, times: eos_ems::RunTimes) {
+        self.lock().times = times;
+    }
     pub(crate) fn scheduler(&self, s: &Arc<RetentionManager>) {
         self.lock().scheduler = Arc::downgrade(s);
     }
@@ -84,7 +88,9 @@ impl Monitor {
         value["queued"] = json!(queued);
         value["operations"] = json!(state.operations.iter().rev().take(16).collect::<Vec<_>>());
         let manager = state.scheduler.upgrade();
+        let times = state.times.clone();
         drop(state);
+        value["stage"] = json!(times.stage().as_str());
         value["jobs"] = manager.map_or_else(|| json!([]), |m| m.diagnostics());
         reply(&value)
     }

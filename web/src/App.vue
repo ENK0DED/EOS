@@ -127,7 +127,15 @@ watchEffect(() => {
     </div>
     <div v-if="pendingRun || runtime?.running" role="status" class="notice flex-wrap">
       <span
-        >{{ t(busy || runtime?.running ? "ui.runActive" : "ui.checkRun") }}
+        >{{
+          t(
+            runtime?.running && runtime.stage && runtime.stage !== "IDLE"
+              ? `ui.${runtime.stage}`
+              : busy || runtime?.running
+                ? "ui.runActive"
+                : "ui.checkRun",
+          )
+        }}
         <code v-if="pendingRun">{{ pendingRun }}</code></span
       >
       <Button

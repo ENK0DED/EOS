@@ -37,6 +37,10 @@ const copy: Record<string, [string, string]> = {
     "Server unavailable. Check your connection or wait for the server to restart.",
     "Server nicht erreichbar. Prüfe die Verbindung oder warte auf den Neustart.",
   ],
+  DATA_ACQUISITION: ["Reading measurements…", "Messwerte werden gelesen…"],
+  FORECAST_RETRIEVAL: ["Updating forecasts…", "Prognosen werden aktualisiert…"],
+  OPTIMIZATION: ["Calculating the plan…", "Plan wird berechnet…"],
+  CONTROL_DISPATCH: ["Sending the plan to adapters…", "Plan wird an Adapter gesendet…"],
   runActive: ["Planning or updating forecasts…", "Planung oder Prognoseaktualisierung läuft…"],
   checkRun: [
     "Unconfirmed run. Check the last plan and System before trying again.",

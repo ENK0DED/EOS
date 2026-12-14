@@ -246,6 +246,7 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
         .unwrap();
     let runtime = json(&read(&app, "/v1/runtime").await);
     assert_eq!(runtime["running"], "scheduled");
+    assert_eq!(runtime["stage"], "FORECAST_RETRIEVAL");
     assert!(runtime["last_run_at"].is_null());
     let mut save = request("POST", "/v1/admin/database/save", "");
     save.headers
@@ -270,6 +271,7 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
         "completed"
     );
     let updated = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(updated["stage"], "IDLE");
     assert!(updated["revision"].as_u64() > runtime["revision"].as_u64());
     assert!(updated["last_save_at"].is_string());
     let first = check_routes(&owner, &app, 200).await;

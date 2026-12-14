@@ -36,6 +36,36 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   app.check();
 });
 
+test("scheduled runs report the active stage in both languages", async ({ page }) => {
+  const app = await ingress(page);
+  await page.route("**/v1/runtime", async (route) => {
+    await route.fulfill({
+      json: {
+        started_at: "2026-09-16T08:20:30Z",
+        revision: 1,
+        queued: 0,
+        draining: false,
+        running: "scheduled",
+        stage: "FORECAST_RETRIEVAL",
+        storage: {
+          active: "SQLite",
+          requested: "SQLite",
+          pending: 0,
+          folder_changed: false,
+          restart_required: false,
+        },
+        operations: [],
+        jobs: [],
+      },
+    });
+  });
+  await page.goto(base);
+  await expect(page.getByRole("status")).toContainText("Updating forecasts");
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(page.getByRole("status")).toContainText("Prognosen werden aktualisiert");
+  app.check();
+});
+
 const workload = {
   control_slots: 96,
   tail_slots: 24,
