@@ -9,6 +9,20 @@
 import { Number as Num } from "effect";
 import { epoch, finite, list, record, text, type Point } from "./wire";
 
+/** Weighted mean of states of charge [factor], weights the capacities when all are known. */
+export function combinedSoc(
+  socs: ReadonlyArray<number | null>,
+  capacities: ReadonlyArray<number | null>,
+): number | null {
+  if (!socs.length || socs.some((soc) => soc === null)) return null;
+  const values = socs as readonly number[];
+  if (capacities.every((capacity): capacity is number => capacity !== null && capacity > 0)) {
+    const total = Num.sumAll(capacities as readonly number[]);
+    return Num.sumAll(values.map((soc, index) => soc * capacities[index]!)) / total;
+  }
+  return Num.sumAll(values) / values.length;
+}
+
 /** Share of a window that readings must cover to count as measured. */
 const COVERAGE = 0.5;
 

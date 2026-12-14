@@ -267,6 +267,19 @@ describe("deriveHome with measurements and forecasts", () => {
     expect(home.current?.sources.grid).toBe("measured");
   });
 
+  it("replaces a planned load with a measured zero only in a completed slot", () => {
+    const home = run({
+      config,
+      now: at("2026-09-16T10:30:00Z"),
+      measurements: { load0_emr: meter("2026-09-16T09:00:00Z", 9, 15, 0) },
+    });
+    const past = home.slots.find((slot) => slot.start === at("2026-09-16T09:00:00Z"));
+    const active = home.slots.find((slot) => slot.start === at("2026-09-16T10:00:00Z"));
+    expect(past).toMatchObject({ load: 0, sources: { load: "measured" } });
+    expect(active?.sources.load).toBe("planned");
+    expect(home.current).toMatchObject({ load: 0, sources: { load: "measured" } });
+  });
+
   it("skips counter resets and gaps", () => {
     const now = Date.parse("2026-09-16T10:30:00Z");
     const series = {
@@ -376,6 +389,20 @@ describe("deriveHome from the plan alone", () => {
       end: at("2026-09-17T10:15:00+02:00"),
     });
     expect(home.slots).toEqual([]);
+  });
+
+  it("keeps the configured kind and lists plan-only devices once", () => {
+    const home = configured({
+      config: { devices: { electric_vehicles: { ev1: {} } } },
+      solution: null,
+      report: null,
+    });
+    expect(home.devices.map((d) => [d.id, d.kind, d.configured])).toEqual([
+      ["ev1", "vehicle", true],
+      ["bat1", "battery", false],
+      ["bat2", "battery", false],
+      ["dishwasher", "appliance", false],
+    ]);
   });
 
   it("keeps devices of the plan without a configuration", () => {

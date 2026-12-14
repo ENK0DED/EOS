@@ -2,9 +2,23 @@
  * What the root has to fetch for {@link deriveHome}.
  */
 import { Array as Arr } from "effect";
-import { predictionKeys } from "./derive";
 import { configuredDevices, heatKey, planeKeys, storageKeys } from "./devices";
 import { at, record, texts } from "./wire";
+
+/** Prediction keys the forecast uses, in the order of preference per quantity. */
+export const predictionKeys = {
+  solar: ["pvforecast_ac_power"],
+  load: ["loadforecast_power_w", "loadakkudoktor_mean_power_w"],
+  price: ["elecprice_marketprice_wh"],
+  tariff: ["feed_in_tariff_wh"],
+  weather: ["weather_temp_air", "weather_total_clouds", "weather_ghi"],
+  fees: [
+    "elecfee_consumption_amt_wh",
+    "elecfee_consumption_percent_amt",
+    "elecfee_feedin_amt_wh",
+    "elecfee_feedin_percent_amt",
+  ],
+} as const;
 
 /** Keys and resources to fetch: statuses by resource id, series by key. */
 export interface Requests {

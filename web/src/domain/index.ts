@@ -3,8 +3,8 @@
  *
  * Pure functions only; no network. See `../.scratch/feat/wattwerk-frontend/domain.md`.
  */
-export { deriveHome, predictionKeys, type DeriveInput } from "./derive";
-export { requests, type Requests } from "./requests";
+export { deriveHome, type DeriveInput } from "./derive";
+export { requests, predictionKeys, type Requests } from "./requests";
 export { segments, type Segment } from "./segments";
 export { applianceModes, batteryModes, heatModes, modeCode, modeCodes } from "./modes";
 export { alignStart, dayKey, windows, zoneOffset } from "./time";
