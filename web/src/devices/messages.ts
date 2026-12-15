@@ -194,6 +194,8 @@ const en = {
     time: "Measured at",
     timeHint: "Time of the home ({zone}).",
     submit: "Save reading",
+    measurementChanged: "The measurement changed. Check the selection and enter the value again.",
+    zoneChanged: "The home time zone changed. Enter the value and local time again.",
     saved: "Reading saved for {time}.",
     latest: "Latest: {value} at {time}",
     noLatest: "No reading yet",
@@ -472,6 +474,9 @@ const de: Shape<typeof en> = {
     time: "Gemessen um",
     timeHint: "Zeit des Zuhauses ({zone}).",
     submit: "Messwert speichern",
+    measurementChanged:
+      "Die Messgröße hat sich geändert. Prüfe die Auswahl und gib den Wert erneut ein.",
+    zoneChanged: "Die Zeitzone hat sich geändert. Gib den Wert und die Ortszeit erneut ein.",
     saved: "Messwert für {time} gespeichert.",
     latest: "Zuletzt: {value} um {time}",
     noLatest: "Noch kein Messwert",

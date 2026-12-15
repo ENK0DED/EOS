@@ -1386,3 +1386,83 @@ test("a stored absence needs review when rooms disappear or home time changes", 
   ]);
   app.check();
 });
+
+test("manual readings survive unrelated refreshes but never follow a replacement key", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.goto(base + "#/devices/bat1");
+  const panel = page.locator('[aria-labelledby="reading-title"]');
+  const field = panel.locator('input[name="value"]');
+  const time = panel.getByLabel("Measured at");
+  const submit = panel.getByRole("button", { name: "Save reading" });
+  await field.fill("67");
+  await time.fill("2026-09-16T10:00");
+  await refreshSettings(page);
+  await expect(field).toHaveValue("67");
+  await expect(time).toHaveValue("2026-09-16T10:00");
+  config.devices.batteries.bat1.measurement_key_soc_factor = "another-battery-soc";
+  await refreshSettings(page);
+  await expect(panel.locator("select")).toHaveValue("another-battery-soc");
+  await expect(field).toHaveValue("");
+  await expect(panel.getByRole("alert")).toContainText("measurement");
+  await submit.click();
+  expect(app.calls.some((c) => c.startsWith("PUT measurement/value"))).toBe(false);
+  await field.fill("41");
+  config.general.timezone = "UTC";
+  await refreshSettings(page);
+  await expect(panel.getByRole("alert")).toContainText("time zone");
+  await expect(field).toHaveValue("");
+  await expect(time).toHaveValue("");
+  await field.fill("43");
+  await time.fill("2026-09-16T08:00");
+  await submit.click();
+  await expect(panel).toContainText("Reading saved");
+  const puts = app.calls.filter((c) => c.startsWith("PUT measurement/value"));
+  expect(puts).toHaveLength(1);
+  const query = new URLSearchParams(puts[0]!.split("?")[1]);
+  expect(Object.fromEntries(query)).toMatchObject({
+    key: "another-battery-soc",
+    value: "0.43",
+    datetime: "2026-09-16T08:00:00.000Z",
+  });
+  app.check();
+});
+
+test("late readings from the old key cannot replace the new latest value", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const battery = config.devices.batteries.bat1;
+  battery.measurement_key_soc_factor = "old-soc";
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/v1/measurement/series?*", async (route) => {
+    const key = new URL(route.request().url()).searchParams.get("key");
+    if (key !== "old-soc" && key !== "new-soc") return route.fallback();
+    if (key === "old-soc") await delayed;
+    await route.fulfill({
+      json: {
+        tz: "UTC",
+        dtype: "float64",
+        data: { "2026-09-16T08:00:00Z": key === "old-soc" ? 0.25 : 0.73 },
+      },
+    });
+  });
+  const first = page.waitForRequest("**/v1/measurement/series?*old-soc*");
+  await page.goto(base + "#/devices/bat1");
+  await first;
+  battery.measurement_key_soc_factor = "new-soc";
+  await refreshSettings(page);
+  const latest = page.locator('[aria-labelledby="reading-title"] .latest');
+  await expect(latest).toContainText("73");
+  const done = page.waitForResponse("**/v1/measurement/series?*old-soc*");
+  release();
+  await (await done).finished();
+  await expect(latest).toContainText("73");
+  app.check();
+});

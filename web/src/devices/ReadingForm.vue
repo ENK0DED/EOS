@@ -20,7 +20,9 @@ const value = shallowRef("");
 const time = shallowRef(toLocalInput(Date.now(), timezone.value));
 const problem = shallowRef<ReadingProblem | null>(null);
 const saved = shallowRef<string | null>(null);
+const cleared = shallowRef<"measurementChanged" | "zoneChanged" | null>(null);
 const latest = shallowRef<Record<string, { at: number; value: number } | null>>({});
+let latestRequest = 0;
 
 const reading = computed(() => props.readings.find((item) => item.key === selected.value) ?? null);
 const unit = (item: ReadingKey) => t(`devices.unit.${item.unit}`);
@@ -28,6 +30,7 @@ const shown = (item: ReadingKey, stored: number) =>
   `${num(stored / item.scale, item.unit === "count" ? 0 : 1)} ${unit(item)}`.trim();
 
 async function loadLatest() {
+  const request = ++latestRequest;
   const since = toIso(Date.now() - 7 * 86400000);
   const entries = await Promise.all(
     props.readings.map(async (item) => {
@@ -38,18 +41,39 @@ async function loadLatest() {
       }
     }),
   );
-  latest.value = Object.fromEntries(entries);
+  if (request === latestRequest) latest.value = Object.fromEntries(entries);
 }
 
 watch(
-  () => props.readings.map((item) => item.key).join(),
+  () => JSON.stringify(props.readings.map((item) => item.key)),
   () => {
     if (!props.readings.some((item) => item.key === selected.value))
       selected.value = props.readings[0]?.key ?? "";
+    latest.value = {};
     void loadLatest();
   },
   { immediate: true },
 );
+
+watch([reading, timezone], ([item, zone], [previous, oldZone]) => {
+  if (
+    zone === oldZone &&
+    item?.key === previous?.key &&
+    item?.unit === previous?.unit &&
+    item?.scale === previous?.scale &&
+    item?.label === previous?.label
+  )
+    return;
+  if (zone !== oldZone) {
+    time.value = "";
+    cleared.value = "zoneChanged";
+  } else if (value.value !== "") {
+    cleared.value = "measurementChanged";
+  }
+  value.value = "";
+  saved.value = null;
+  problem.value = null;
+});
 
 async function submit() {
   saved.value = null;
@@ -72,6 +96,7 @@ async function submit() {
   problem.value = null;
   const answer = await execute(api.setMeasurement(item.key, toIso(at), result.value), "reading");
   if (answer === undefined) return;
+  cleared.value = null;
   saved.value = t("devices.reading.saved", { time: stamp(at) });
   value.value = "";
   void refresh();
@@ -97,6 +122,7 @@ async function submit() {
         </li>
       </ul>
       <form class="form" novalidate @submit.prevent="submit">
+        <p v-if="cleared" role="alert" class="problem">{{ t(`devices.reading.${cleared}`) }}</p>
         <div class="fields">
           <Field>
             <FieldLabel>{{ t("devices.reading.key") }}</FieldLabel>

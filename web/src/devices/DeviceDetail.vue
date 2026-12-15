@@ -160,7 +160,7 @@ const zones = computed(() =>
     <AbsencesPanel v-if="kind === 'heat' && zones.length" :zones="zones" />
 
     <DeviceFacts class="detail-panel" :kind="kind" :id="id" />
-    <ReadingForm :readings="readings" />
+    <ReadingForm :key="kind" :readings="readings" />
   </div>
 </template>
 <style scoped>
