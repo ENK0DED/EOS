@@ -66,7 +66,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     load: emr("load_emr_keys"),
     imports: emr("grid_import_emr_keys"),
     exports: emr("grid_export_emr_keys"),
-    planes: planeKeys(config).map(measured),
+    planes: [...new Set(planeKeys(config))].map((key) => (key === null ? [] : measured(key))),
   };
   const storageSeries = (device: Configured) => {
     const keys = storageKeys(device);
@@ -112,11 +112,10 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     const counter = (points: readonly Point[]) => counterPower(points, start, end, maxGap);
     const imports = meters.imports.map(counter);
     const exports = meters.exports.map(counter);
-    // Export alone cannot establish the net flow when all configured imports are missing.
-    const grid =
-      imports.length && imports.every((value) => value === null)
-        ? null
-        : sumReadings([...imports, ...exports.map((value) => (value === null ? null : -value))]);
+    const grid = sumReadings([
+      ...imports,
+      ...exports.map((value) => (value === null ? null : -value)),
+    ]);
     const solar = sumReadings(meters.solar.map(counter));
     const planes = sumReadings(meters.planes.map(meanKw));
     const soc = combinedSoc(

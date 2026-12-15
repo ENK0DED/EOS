@@ -58,7 +58,7 @@ export function requests(
   const chargeKeys = new Set<string>();
   const wanted = [
     ...EMR.flatMap((name) => texts(at(settings, "measurement", name))),
-    ...planeKeys(settings),
+    ...planeKeys(settings).filter((key) => key !== null),
     ...devices.flatMap((device) => {
       if (device.kind === "battery" || device.kind === "vehicle") {
         const keys = storageKeys(device);

@@ -140,13 +140,8 @@ export function solarConfigured(config: Wire | null): boolean {
   return text(at(pv, "provider")) !== null || (Array.isArray(planes) && planes.length > 0);
 }
 
-/** Power measurement keys of the solar planes [W]. */
-export function planeKeys(config: Wire | null): readonly string[] {
+/** Keep an absent meter as a gap when assessing the whole array. */
+export function planeKeys(config: Wire | null): readonly (string | null)[] {
   const planes = at(config, "pvforecast", "planes");
-  return Array.isArray(planes)
-    ? planes.flatMap((plane) => {
-        const key = text(at(plane, "measurement_key"));
-        return key ? [key] : [];
-      })
-    : [];
+  return Array.isArray(planes) ? planes.map((plane) => text(at(plane, "measurement_key"))) : [];
 }

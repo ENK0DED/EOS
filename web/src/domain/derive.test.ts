@@ -306,7 +306,29 @@ describe("deriveHome with measurements and forecasts", () => {
     });
   });
 
-  it("uses an export-only meter only when there is no configured import meter", () => {
+  it("counts a shared solar meter once", () => {
+    const home = run({
+      config: {
+        ...config,
+        pvforecast: { planes: [{ measurement_key: "east" }, { measurement_key: "east" }] },
+      },
+      measurements: { east: { data: { "2026-09-16T08:20:00Z": 700 } } },
+    });
+    expect(home.current).toMatchObject({ solar: 0.7, sources: { solar: "measured" } });
+  });
+
+  it("counts a solar plane without a measurement key as missing", () => {
+    const home = run({
+      config: {
+        ...config,
+        pvforecast: { planes: [{ measurement_key: "east" }, { measurement_key: null }] },
+      },
+      measurements: { east: { data: { "2026-09-16T08:20:00Z": 700 } } },
+    });
+    expect(home.current).toMatchObject({ solar: 0.7, sources: { solar: "partialMeasurement" } });
+  });
+
+  it("marks export-only data as partial when a configured import meter is missing", () => {
     const start = "2026-09-16T04:00:00Z";
     const history = (imports: string[]) =>
       run({
@@ -322,10 +344,10 @@ describe("deriveHome with measurements and forecasts", () => {
     const exporting = history([]);
     expect(exporting.grid).toBeCloseTo(-1);
     expect(exporting.sources.grid).toBe("measured");
-    const unknown = history(["grid_import_emr"]);
-    expect(unknown.grid).toBeNull();
-    expect(unknown.sources.grid).toBeUndefined();
-    expect(unknown.load).toBe(0);
+    const partial = history(["grid_import_emr"]);
+    expect(partial.grid).toBeCloseTo(-1);
+    expect(partial.sources.grid).toBe("partialMeasurement");
+    expect(partial.load).toBe(0);
   });
 
   it("distinguishes idle equipment from missing readings and converts watts to signed kW", () => {
