@@ -404,6 +404,88 @@ describe("errors", () => {
     }
   });
 
+  it.each([
+    [{ detail: [{}], title: "Bad charge" }, "ProblemError", "Bad charge"],
+    [{ detail: [], title: "Try another forecast" }, "ProblemError", "Try another forecast"],
+    [{ detail: [{ msg: "Missing rate", type: "missing" }] }, "ValidationError", "Missing rate"],
+    [{ detail: " ", title: " Bad interval " }, "ProblemError", "Bad interval"],
+    [
+      { type: "/problems/validation", errors: [{ msg: "Missing battery" }] },
+      "ValidationError",
+      "Missing battery",
+    ],
+    [
+      { type: "/problems/validation", errors: [{}] },
+      "ValidationError",
+      "Request validation failed.",
+    ],
+    [{ detail: "" }, "HttpError", "HTTP 422"],
+    [{ detail: [null, 8, [], { msg: "  " }] }, "HttpError", "HTTP 422"],
+  ] as const)("uses a meaningful message for %j", async (body, tag, message) => {
+    const { api } = fake(Response.json(body, { status: 422 }));
+    expect(await failure(api.plan())).toMatchObject({
+      _tag: tag,
+      message,
+      status: 422,
+      method: "GET",
+    });
+  });
+
+  it("retains useful issues among malformed entries and keeps numeric locations", async () => {
+    const { api } = fake(
+      Response.json(
+        {
+          detail: [
+            null,
+            [],
+            { msg: 14 },
+            { msg: "" },
+            { loc: [" body ", 0, false, " "], msg: "Invalid power" },
+            { msg: "Missing rate" },
+          ],
+        },
+        { status: 422 },
+      ),
+    );
+    expect(await failure(api.plan())).toMatchObject({
+      _tag: "ValidationError",
+      issues: [
+        { loc: ["body", 0], msg: "Invalid power" },
+        { loc: [], msg: "Missing rate" },
+      ],
+      message: "body.0: Invalid power",
+    });
+  });
+
+  it("keeps a native validation problem's detail and usable field errors together", async () => {
+    const { api } = fake(
+      Response.json(
+        {
+          type: "/problems/validation",
+          title: "Invalid battery",
+          detail: "Check the limits",
+          errors: [null, { loc: ["soc"], msg: "Too high" }],
+        },
+        { status: 422 },
+      ),
+    );
+    expect(await failure(api.plan())).toMatchObject({
+      _tag: "ValidationError",
+      title: "Invalid battery",
+      message: "Check the limits",
+      issues: [{ loc: ["soc"], msg: "Too high" }],
+    });
+  });
+
+  it("limits diagnostics for non-JSON answers and shows the HTTP status", async () => {
+    const { api } = fake(new Response("x".repeat(800), { status: 500 }));
+    expect(await failure(api.plan())).toMatchObject({
+      _tag: "HttpError",
+      body: "x".repeat(500),
+      message: "HTTP 500",
+    });
+  });
+
   it("maps the recorded 500, 503 and 404 problems", async () => {
     const { api } = fake("logsFailed", "optimizeUnavailable", "updateUnknown", "absenceUnknown");
     const internal = await failure(api.logs(10));

@@ -10,7 +10,7 @@
  * ingress prefix of Home Assistant: the browser resolves them against the page.
  */
 import { Identification, Operation, Runtime } from "./runtime";
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer, Predicate, Schema } from "effect";
 import {
   type ApiError,
   DecodeError,
@@ -170,36 +170,73 @@ function queryString(query: Query | undefined): string {
 // ---------------------------------------------------------------------------------------------
 // Answers
 
-function textOf(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
+type ErrorRequest = Pick<HttpError, "status" | "method" | "url">;
+type ErrorFields = Record<string, unknown>;
+
+function errorFields(text: string): ErrorFields | null {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return Predicate.isObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
-function validationIssues(value: unknown): readonly ValidationIssue[] | null {
-  if (!Array.isArray(value)) return null;
+function textOf(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
+function validationIssues(value: unknown): readonly ValidationIssue[] {
+  if (!Array.isArray(value)) return [];
   const issues: ValidationIssue[] = [];
   for (const entry of value) {
-    if (typeof entry !== "object" || entry === null) return null;
-    const record = entry as Record<string, unknown>;
-    const loc = Array.isArray(record.loc)
-      ? record.loc.filter(
-          (part): part is string | number => typeof part === "string" || typeof part === "number",
-        )
+    if (!Predicate.isObject(entry)) continue;
+    const msg = textOf(entry.msg);
+    if (!msg) continue;
+    const loc = Array.isArray(entry.loc)
+      ? entry.loc
+          .map((part: unknown) => (typeof part === "number" ? part : textOf(part)))
+          .filter((part) => part !== null)
       : [];
-    issues.push({ loc, msg: textOf(record.msg) ?? "", type: textOf(record.type) ?? "" });
+    issues.push({ loc, msg, type: textOf(entry.type) ?? "" });
   }
   return issues;
 }
 
-/**
- * Turn an error answer into an API error.
- *
- * @param status - HTTP status.
- * @param statusText - HTTP reason phrase.
- * @param text - The body.
- * @param method - Request method.
- * @param url - Request URL.
- * @returns The matching tagged error.
- */
+function validationError(request: ErrorRequest, fields: ErrorFields) {
+  const native = fields.type === "/problems/validation";
+  const listed = native ? validationIssues(fields.errors) : [];
+  const issues = listed.length ? listed : validationIssues(fields.detail);
+  const first = issues[0];
+  if (!native && !first) return null;
+  const title = textOf(fields.title);
+  const detail = textOf(fields.detail);
+  const fieldMessage = first?.loc.length ? first.loc.join(".") + ": " + first.msg : first?.msg;
+  return new ValidationError({
+    ...request,
+    title: title ?? "Validation Error",
+    detail,
+    issues,
+    message: detail ?? fieldMessage ?? title ?? "Request validation failed.",
+  });
+}
+
+function problemError(request: ErrorRequest, fields: ErrorFields, reason: string) {
+  const title = textOf(fields.title);
+  const detail = textOf(fields.detail);
+  const message = detail ?? title;
+  if (!message) return null;
+  return new ProblemError({
+    ...request,
+    type: textOf(fields.type) ?? "about:blank",
+    title: title ?? (reason || message),
+    detail,
+    instance: textOf(fields.instance),
+    message,
+  });
+}
+
+/** Keep unexpected response bodies out of the displayed HTTP error. */
 function errorFromAnswer(
   status: number,
   statusText: string,
@@ -207,64 +244,17 @@ function errorFromAnswer(
   method: string,
   url: string,
 ): ApiError {
-  let body: unknown = undefined;
-  try {
-    body = text.trim() === "" ? undefined : JSON.parse(text);
-  } catch {
-    body = undefined;
-  }
-  if (typeof body === "object" && body !== null && !Array.isArray(body)) {
-    const record = body as Record<string, unknown>;
-    const issues = validationIssues(record.detail);
-    if (issues !== null) {
-      const first = issues[0];
-      return new ValidationError({
-        status,
-        title: "Validation Error",
-        detail: null,
-        issues,
-        message:
-          first === undefined
-            ? "Request validation failed."
-            : `${first.loc.join(".")}: ${first.msg}`,
-        method,
-        url,
-      });
-    }
-    const title = textOf(record.title);
-    const detail = textOf(record.detail);
-    const type = textOf(record.type) ?? "about:blank";
-    if (type === "/problems/validation") {
-      const listed = validationIssues(record.errors) ?? [];
-      return new ValidationError({
-        status,
-        title: title ?? "Validation Error",
-        detail,
-        issues: listed,
-        message: detail ?? title ?? "Request validation failed.",
-        method,
-        url,
-      });
-    }
-    if (title !== null || detail !== null) {
-      return new ProblemError({
-        status,
-        type,
-        title: title ?? statusText,
-        detail,
-        instance: textOf(record.instance),
-        message: detail ?? title ?? statusText,
-        method,
-        url,
-      });
-    }
+  const request = { status, method, url };
+  const reason = statusText.trim();
+  const fields = errorFields(text);
+  if (fields) {
+    const problem = validationError(request, fields) ?? problemError(request, fields, reason);
+    if (problem) return problem;
   }
   return new HttpError({
-    status,
+    ...request,
     body: text.slice(0, 500),
-    message: statusText !== "" ? `HTTP ${status} ${statusText}` : `HTTP ${status}`,
-    method,
-    url,
+    message: reason ? "HTTP " + status + " " + reason : "HTTP " + status,
   });
 }
 
