@@ -1,3 +1,4 @@
+import { providerPaths } from "./providerpaths";
 import { describe, expect, it } from "vitest";
 import fresh from "./fixtures/config-default.json";
 import { getAt } from "./draft";
@@ -184,4 +185,19 @@ describe("collection drafts", () => {
     expect(check(block, 1800)).toBeNull();
     expect(check(block, 901)).toEqual({ code: "step", limit: 900 });
   });
+});
+
+it("inherits settings in any file order and overrides only directly used sections", () => {
+  const sources = [
+    'class Child(Middle):\n    def provider_id(self): return "ChildID"\n    x = self.config.pvforecast.provider',
+    'class Middle(Parent):\n    def provider_id(self): return "MiddleID"\n    x = self.config.elecprice.tibber',
+    'class Parent(Base):\n    def provider_id(self): return "ParentID"\n    x = (self.config.elecprice.provider, self.config.pvforecast.planes, self.config.unknown.field)',
+  ];
+  for (const order of [sources, [...sources].reverse()]) {
+    expect(providerPaths(order, schema.defs)).toEqual({
+      ChildID: ["elecprice/tibber", "pvforecast/planes", "pvforecast/provider"],
+      MiddleID: ["elecprice/tibber", "pvforecast/planes"],
+      ParentID: ["elecprice/provider", "pvforecast/planes"],
+    });
+  }
 });
