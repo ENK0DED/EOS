@@ -92,11 +92,8 @@ const files: Record<string, string> = {
   "energy-management/optimization/solution/OHMRAKEL42": "report",
 };
 
-/** Serve the bundle and EOS responses within the prefix and collect unexpected requests. */
-export async function ingress(page: Page) {
-  const errors: string[] = [];
-  const calls: string[] = [];
-  const state = {
+function initialState() {
+  return {
     fresh: false,
     importProviders: [] as string[],
     failures: [] as string[],
@@ -104,8 +101,87 @@ export async function ingress(page: Page) {
     workload: async (route: Route) => route.fulfill({ status: 404 }),
     run: async (route: Route) => route.fulfill({ json: JSON.parse(recording("plan")) }),
   };
+}
+type State = ReturnType<typeof initialState>;
+type Call = { name: string; method: string; url: URL };
+type Answer = (typeof answers)[keyof typeof answers];
+function reply(route: Route, a: Answer) {
+  return route.fulfill({
+    status: a.status,
+    body: a.body,
+    contentType: a.contentType ?? "application/json",
+  });
+}
+
+function override(route: Route, { name, method }: Call, state: State) {
+  if (name === "runtime")
+    return route.fulfill({
+      json: {
+        started_at: "2026-09-16T08:20:30Z",
+        revision: 1,
+        queued: 0,
+        draining: false,
+        storage: {
+          active: "SQLite",
+          requested: "SQLite",
+          pending: 0,
+          folder_changed: false,
+          restart_required: false,
+        },
+        operations: [],
+        providers: state.failures.map((failure, i) => ({
+          id: "provider-" + i,
+          failure,
+          updated_at: null,
+        })),
+        provider_capabilities: state.importProviders.map((id) => ({
+          id,
+          enabled: true,
+          import: true,
+          price_history: false,
+        })),
+        jobs: [],
+      },
+    });
+  if (name === "models" && method === "GET") return route.fulfill({ json: models });
+
+  if (name === "energy-management/workload" && method === "GET") return state.workload(route);
+  if (name === "energy-management/run" && method === "POST") return state.run(route);
+  if (state.fresh && name === "config") return reply(route, answers.configDefault);
+  if (state.fresh && name.startsWith("energy-management/"))
+    return reply(route, answers.planMissing);
+}
+
+function recordedReply(route: Route, { name, method, url }: Call) {
+  if (files[name] && method === "GET")
+    return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
+  if (name === "resource/status") return reply(route, answers.statusMissing);
+  if (name === "prediction/keys") return route.fulfill({ json: [] });
+  if (name === "measurement/series") return reply(route, answers.statusMissing);
+  if (name === "measurement/value" && method === "PUT")
+    return reply(route, answers.measurementValue);
+  if (name === "prediction/providers" && url.searchParams.has("enabled"))
+    return route.fulfill({ json: ["PVForecastImport"] });
+  if (name === "prediction/update/PVForecastImport") return reply(route, answers.updateAll);
+  if (name === "admin/database/save" || name === "admin/cache/clear-expired")
+    return reply(route, answers.cache);
+  if (name === "logging/log") return reply(route, answers.logs);
+  const response = recorded.get(method + " /v1/" + name);
+  if (response) return reply(route, response);
+}
+
+function asset(route: Route, path: string) {
+  return route.fulfill({ path: "dist/" + (path || "index.html") });
+}
+
+/** Serve the bundle and EOS responses within the prefix and collect unexpected requests. */
+export async function ingress(page: Page) {
+  const errors: string[] = [];
+  const calls: string[] = [];
+  const state = initialState();
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.clock.setFixedTime(new Date("2026-09-16T08:20:30.123Z"));
+
   await page.route("**/*", async (route) => {
     const request = route.request();
     if (!request.url().startsWith(base)) {
@@ -114,65 +190,15 @@ export async function ingress(page: Page) {
     }
     const url = new URL(request.url());
     const path = url.pathname.slice(new URL(base).pathname.length);
-    if (!path.startsWith("v1/")) return route.fulfill({ path: "dist/" + (path || "index.html") });
+    if (!path.startsWith("v1/")) return asset(route, path);
     const name = path.slice(3);
     const method = request.method();
     calls.push(method + " " + name + url.search);
+
     if (state.offline) return route.abort("connectionfailed");
-    if (name === "runtime")
-      return route.fulfill({
-        json: {
-          started_at: "2026-09-16T08:20:30Z",
-          revision: 1,
-          queued: 0,
-          draining: false,
-          storage: {
-            active: "SQLite",
-            requested: "SQLite",
-            pending: 0,
-            folder_changed: false,
-            restart_required: false,
-          },
-          operations: [],
-          providers: state.failures.map((failure, i) => ({
-            id: "provider-" + i,
-            failure,
-            updated_at: null,
-          })),
-          provider_capabilities: state.importProviders.map((id) => ({
-            id,
-            enabled: true,
-            import: true,
-            price_history: false,
-          })),
-          jobs: [],
-        },
-      });
-    if (name === "models" && method === "GET") return route.fulfill({ json: models });
-    const reply = (a: (typeof answers)[keyof typeof answers]) =>
-      route.fulfill({
-        status: a.status,
-        body: a.body,
-        contentType: a.contentType ?? "application/json",
-      });
-    if (name === "energy-management/workload" && method === "GET") return state.workload(route);
-    if (name === "energy-management/run" && method === "POST") return state.run(route);
-    if (state.fresh && name === "config") return reply(answers.configDefault);
-    if (state.fresh && name.startsWith("energy-management/")) return reply(answers.planMissing);
-    if (files[name] && method === "GET")
-      return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
-    if (name === "resource/status") return reply(answers.statusMissing);
-    if (name === "prediction/keys") return route.fulfill({ json: [] });
-    if (name === "measurement/series") return reply(answers.statusMissing);
-    if (name === "measurement/value" && method === "PUT") return reply(answers.measurementValue);
-    if (name === "prediction/providers" && url.searchParams.has("enabled"))
-      return route.fulfill({ json: ["PVForecastImport"] });
-    if (name === "prediction/update/PVForecastImport") return reply(answers.updateAll);
-    if (name === "admin/database/save" || name === "admin/cache/clear-expired")
-      return reply(answers.cache);
-    if (name === "logging/log") return reply(answers.logs);
-    const response = recorded.get(method + " /" + path);
-    if (response) return reply(response);
+    const call = { name, method, url };
+    const handled = override(route, call, state) ?? recordedReply(route, call);
+    if (handled) return handled;
     errors.push(method + " " + path);
     return route.abort();
   });
