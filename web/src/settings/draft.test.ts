@@ -210,3 +210,29 @@ it.each([
   expect(calls).toEqual([]);
   expect(pending).toBeNull();
 });
+
+it("checks the selected heating distribution before sending unrelated changes", () => {
+  const block = {
+    kind: "air",
+    air_capacity_j_per_k: 1,
+    air_temperature_bounds: { min_temperature_c: 5, max_temperature_c: 40 },
+    fan_levels: [{ level_id: "quiet", conductance_w_per_k: 2 }],
+    default_fan_level_id: "quiet",
+  };
+  const prepare = (value: unknown) =>
+    applyEdits(
+      [
+        { path: ["general", "latitude"], value: 51 },
+        { path: ["thermal", "zones", "living", "distribution"], value },
+      ],
+      [[]],
+      () => {
+        throw new Error("unexpected write");
+      },
+    );
+  expect(prepare({ ...block, fan_levels: [] })).toBeNull();
+  expect(prepare({ ...block, default_fan_level_id: "" })).toBeNull();
+  expect(prepare(block)).not.toBeNull();
+  expect(prepare({ kind: "direct" })).not.toBeNull();
+  expect(prepare(null)).not.toBeNull();
+});

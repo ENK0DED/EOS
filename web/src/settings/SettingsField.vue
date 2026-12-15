@@ -6,6 +6,7 @@ import { deepEqual, getAt, pathText } from "./draft";
 import { fieldLabelsDe } from "./fieldlabels";
 import {
   check,
+  problemsOf,
   schema,
   kindOf,
   resolve,
@@ -36,6 +37,7 @@ const props = withDefaults(
     /** Render the fields of an object without a group around them. */
     flat?: boolean;
     disabled?: boolean;
+    missingRequired?: boolean;
   }>(),
   { errors: () => ({}), depth: 0, flat: false, disabled: false },
 );
@@ -56,8 +58,13 @@ const hint = computed(() => {
 const changed = computed(() => !deepEqual(props.value, props.base));
 const error = computed(() => {
   const server = props.errors[id.value];
-  if (server || !changed.value) return server;
-  const problem = check(resolved.value, props.value, schema, key.value);
+  if (server) return server;
+  if (props.missingRequired) return t("settings.problem.required");
+  if (!changed.value) return;
+  const problem =
+    kind.value === "json" || kind.value === "choices"
+      ? problemsOf(resolved.value, props.value, props.path)[0]?.problem
+      : check(resolved.value, props.value, schema, key.value);
   return problem ? t(`settings.problem.${problem.code}`, problem) : undefined;
 });
 function labelOf(name: string, node: SchemaNode | undefined): string {
@@ -70,6 +77,12 @@ const label = computed(() => props.label ?? labelOf(key.value, resolved.value));
 function child(field: ChildField) {
   return {
     node: field.node,
+    missingRequired:
+      changed.value &&
+      props.value != null &&
+      field.subPath.length === 1 &&
+      resolved.value.required?.includes(field.subPath[0]!) &&
+      !Object.hasOwn(props.value, field.subPath[0]!),
     path: [...props.path, ...field.subPath],
     value: getAt(props.value, field.subPath),
     base: getAt(props.base, field.subPath),

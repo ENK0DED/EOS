@@ -255,6 +255,17 @@ export const usesPlanes = (
   from: CompactSchema = schema,
 ): boolean => provider != null && (from.providers[provider] ?? []).includes("pvforecast/planes");
 
+/** Apply object constraints only when a discriminator identifies one schema. */
+function submittedNode(node: SchemaNode, value: unknown, from: CompactSchema) {
+  const resolved = resolve(node, from);
+  if (!resolved.anyOf || !value || typeof value !== "object" || !("kind" in value)) return resolved;
+  const variants = resolved.anyOf.map((candidate) => resolve(candidate, from));
+  const matches = variants.filter((candidate) =>
+    candidate.props?.kind?.enum?.some((kind) => kind === value.kind),
+  );
+  return matches.length === 1 ? matches[0]! : resolved;
+}
+
 type FieldProblem = { path: Path; problem: Problem };
 
 /** Check every submitted value and missing required member, leaving omitted defaults alone. */
@@ -265,7 +276,7 @@ export function problemsOf(
   from: CompactSchema = schema,
 ): FieldProblem[] {
   if (!node) return [];
-  const resolved = resolve(node, from);
+  const resolved = submittedNode(node, value, from);
   if (resolved.readOnly) return [];
   const problem = check(resolved, value, from, path.at(-1));
   const found: FieldProblem[] = problem ? [{ path, problem }] : [];

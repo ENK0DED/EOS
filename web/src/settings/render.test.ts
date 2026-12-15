@@ -143,3 +143,13 @@ it("shows local list and number constraints beside the changed fields", async ()
     "Use a multiple of 900.",
   );
 });
+
+it("reports nested constraints at the JSON editor and missing members at their field", async () => {
+  const steps = await field(["devices", "batteries", "bat1", "soc_value_steps"], [[1]], null);
+  expect(steps).toContain("Minimum number of entries is 2.");
+  const household = await field(["measurement", "household"], { topology: "direct" }, null);
+  expect(household.slice(household.indexOf("field-measurement/household/inputs"))).toContain(
+    "Enter a value.",
+  );
+  expect(await field(["measurement", "household"], null)).not.toContain("Enter a value.");
+});

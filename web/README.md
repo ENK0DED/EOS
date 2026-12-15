@@ -7,6 +7,13 @@ Ordinary edits can wait up to ten minutes behind a running plan. If a connection
 reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits normally take effect on Apply. Save writes the config file, and EOS can also save
 automatically. Use a disposable EOS instance for development and import providers for test data.
 
+**Apply** and **Save** check the selected edits together. Fix any required
+fields, text lengths, numeric steps or list sizes flagged beside the fields
+before continuing. A local validation error prevents all writes in that
+selection. The server then checks each write individually. If it refuses a
+later edit, earlier accepted changes stay active. Correct the refused field
+and retry to send only the unconfirmed edits.
+
 **Plan now** previews the configured control intervals, optional tail, forecast
 points per series and appliance cycle work. A warning allows planning to proceed.
 Correct reported settings errors before starting. The preview has a two-second
