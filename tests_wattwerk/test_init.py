@@ -54,45 +54,47 @@ async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: in
     await hass.async_block_till_done()
 
 
-async def test_setup_and_unload(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    """The entry loads, creates its devices and unloads cleanly."""
-    assert loaded.state is ConfigEntryState.LOADED
-    devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
-    names = sorted(device.name for device in devices)
-    assert names == [
-        "House battery",
-        "Wattwerk (eos.test)",
-        "dishwasher",
-        "ev1",
-        "heater1",
-        "inverter1",
-    ]
-    system = next(device for device in devices if device.name == "Wattwerk (eos.test)")
-    assert system.sw_version == "0.4.0rc7.dev2612111285354784"
-    assert all(device.via_device_id == system.id for device in devices if device is not system)
-    assert hass.states.get(PLAN_VALID).state == STATE_ON
+class TestSystemDeviceRegistration:
+    """Registration across supported Home Assistant device metadata formats."""
 
-    assert await hass.config_entries.async_unload(loaded.entry_id)
-    await hass.async_block_till_done()
-    assert loaded.state is ConfigEntryState.NOT_LOADED
+    async def test_setup_and_unload(self, hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+        """The entry loads, creates its devices and unloads cleanly."""
+        assert loaded.state is ConfigEntryState.LOADED
+        devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
+        names = sorted(device.name for device in devices)
+        assert names == [
+            "House battery",
+            "Wattwerk (eos.test)",
+            "dishwasher",
+            "ev1",
+            "heater1",
+            "inverter1",
+        ]
+        system = next(device for device in devices if device.name == "Wattwerk (eos.test)")
+        assert system.sw_version == "0.4.0rc7.dev2612111285354784"
+        assert all(device.via_device_id == system.id for device in devices if device is not system)
+        assert hass.states.get(PLAN_VALID).state == STATE_ON
 
+        assert await hass.config_entries.async_unload(loaded.entry_id)
+        await hass.async_block_till_done()
+        assert loaded.state is ConfigEntryState.NOT_LOADED
 
-@pytest.mark.usefixtures("server")
-async def test_register_system_device_without_mapping_access(
-    hass: HomeAssistant, entry: MockConfigEntry
-) -> None:
-    """New Core versions expose the registry fields through DeviceInfo.as_dict()."""
-    with patch("custom_components.wattwerk.device_info") as info:
-        info.return_value.as_dict.return_value = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": entry.title,
-        }
-        await _setup(hass, entry)
-        info.return_value.as_dict.assert_called_once_with()
-    assert entry.state is ConfigEntryState.LOADED
-    system = dr.async_get(hass).async_get(entry.runtime_data.system_device_id)
-    assert system is not None
-    assert (DOMAIN, entry.entry_id) in system.identifiers
+    @pytest.mark.usefixtures("server")
+    async def test_register_system_device_without_mapping_access(
+        self, hass: HomeAssistant, entry: MockConfigEntry
+    ) -> None:
+        """New Core versions expose the registry fields through DeviceInfo.as_dict()."""
+        with patch("custom_components.wattwerk.device_info") as info:
+            info.return_value.as_dict.return_value = {
+                "identifiers": {(DOMAIN, entry.entry_id)},
+                "name": entry.title,
+            }
+            await _setup(hass, entry)
+            info.return_value.as_dict.assert_called_once_with()
+        assert entry.state is ConfigEntryState.LOADED
+        system = dr.async_get(hass).async_get(entry.runtime_data.system_device_id)
+        assert system is not None
+        assert (DOMAIN, entry.entry_id) in system.identifiers
 
 
 async def test_setup_retry_when_unreachable(
