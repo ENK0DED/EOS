@@ -69,6 +69,28 @@ test("one reporting battery shows a partial reading without claiming the fleet i
   app.check();
 });
 
+test("reported actuator mode and planned mode stay visible together", async ({ page }) => {
+  const app = await ingress(page);
+  await page.route("**/v1/resource/status?resource_id=bat1", (route) =>
+    route.fulfill({
+      json: {
+        type: "FRBCActuatorStatus",
+        active_operation_mode_id: "FORCED_CHARGE",
+        operation_mode_factor: 1,
+        transition_timestamp: "2026-09-16T08:20:28Z",
+      },
+    }),
+  );
+  await page.goto(base + "#/devices/bat1");
+  const detail = page.locator('[aria-labelledby="device-title"]');
+  await expect(detail.getByRole("status")).toContainText("Reported mode differs from the plan");
+  await expect(detail).toContainText("Charge from grid");
+  await expect(detail).toContainText("Hold");
+  await expect(detail).toContainText("Last transition");
+  await expect(detail).not.toContainText("Measured power");
+  app.check();
+});
+
 test("scheduled runs report the active stage in both languages", async ({ page }) => {
   const app = await ingress(page);
   await page.route("**/v1/runtime", async (route) => {

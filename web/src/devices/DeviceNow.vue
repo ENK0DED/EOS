@@ -19,18 +19,15 @@ const current = computed(() => {
   const entries = props.device?.entries ?? [];
   return entries.find((entry) => entry.start <= now.value && now.value < entry.end) ?? null;
 });
-const measured = computed(() => (props.device?.reading?.fresh ? props.device.reading : null));
-// A power measurement carries no mode: then the mode shown is the planned one, and says so.
-const modeSource = computed<"measured" | "planned" | null>(() =>
-  measured.value?.mode ? "measured" : current.value ? "planned" : null,
-);
-const shownMode = computed(() =>
-  modeSource.value === "measured"
-    ? measured.value!.mode
-    : modeSource.value === "planned"
-      ? current.value!.mode
-      : null,
-);
+const reading = computed(() => props.device?.reading);
+const measured = computed(() => (reading.value?.powerFresh ? reading.value : null));
+const reported = computed(() => (reading.value?.mode ? reading.value : null));
+const differs = computed(() => {
+  const active = reported.value;
+  const planned = current.value?.code;
+  if (!active?.modeFresh || !active.code || !planned) return false;
+  return !active.code.endsWith(".other") && !planned.endsWith(".other") && active.code !== planned;
+});
 </script>
 <template>
   <div class="line head">
@@ -41,24 +38,29 @@ const shownMode = computed(() =>
         <small>{{ t(`devices.kind.${kind}`) }} · <span class="id">{{ id }}</span></small>
       </div>
     </div>
-    <Badge v-if="modeSource === 'measured'" variant="secondary">{{
-      t("devices.now.measured")
-    }}</Badge>
-    <Badge v-else-if="measured" variant="secondary">{{ t("devices.now.powerMeasured") }}</Badge>
+    <Badge v-if="measured" variant="secondary">{{ t("devices.now.powerMeasured") }}</Badge>
     <Badge v-else-if="current" variant="secondary">{{ t("devices.plannedNow") }}</Badge>
     <Badge v-else variant="secondary">{{ t("devices.notPlanned") }}</Badge>
   </div>
 
   <div class="window">
     <HugeiconsIcon :icon="CalendarClockIcon" :stroke-width="2" aria-hidden="true" />{{
-      modeSource === "measured"
-        ? t("devices.now.modeMeasured")
-        : modeSource === "planned"
-          ? t("devices.now.modePlanned")
-          : t("devices.now.title")
+      current ? t("devices.now.modePlanned") : t("devices.now.title")
     }}
-    <strong>{{ shownMode ? modeLabel(kind, shownMode, t, te) : "–" }}</strong>
+    <strong>{{ current ? modeLabel(kind, current.mode, t, te) : "–" }}</strong>
   </div>
+  <dl v-if="reported?.mode" class="now">
+    <div>
+      <dt>{{ t("devices.now.reported") }}</dt>
+      <dd>{{ modeLabel(kind, reported.mode, t, te) }}</dd>
+    </div>
+    <div v-if="reported.at !== null">
+      <dt>{{ t("devices.now.transition") }}</dt>
+      <dd>{{ stamp(reported.at) }}</dd>
+    </div>
+  </dl>
+  <p v-if="differs" role="status" class="difference">{{ t("devices.now.differs") }}</p>
+  <p v-else-if="reported && !reported.modeFresh">{{ t("devices.now.unconfirmed") }}</p>
   <dl v-if="measured" class="now">
     <div v-if="measured.power !== null">
       <dt>{{ t("devices.now.powerMeasured") }}</dt>
@@ -150,11 +152,18 @@ const shownMode = computed(() =>
   gap: 10px 28px;
   margin: 14px 0 0;
 }
+.difference {
+  margin-top: 12px;
+  padding-left: 10px;
+  border-left: 3px solid var(--sun);
+  font-weight: 600;
+}
 .now dt {
   font-size: 12px;
   color: var(--quiet);
 }
 .now dd {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 18px;
   font-weight: 600;

@@ -21,6 +21,10 @@ points per series and appliance cycle work. A warning allows planning to proceed
 Correct reported settings errors before starting. The preview has a two-second
 deadline so older or busy servers can still accept a run. The server validates
 the submitted run independently. Actual data coverage can shorten the tail.
+Device details show the reported mode and its last transition alongside the
+planned mode. Only recent transitions with recognized modes can trigger a
+difference notice. Power samples carry no mode.
+
 Battery and vehicle charge overrides start switched off. Enabling one suggests
 a percentage only from a measurement within the configured maximum age.
 An untouched suggestion is checked again on submission. If it expires, enter

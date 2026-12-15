@@ -209,7 +209,11 @@ describe("deriveHome on the hourly run with one battery", () => {
   it("shows a fresh power measurement of the battery as now", () => {
     const status = fixture("status-power.json");
     const home = run({ statuses: { bat1: status }, now: Date.parse("2026-09-16T08:02:00Z") });
-    expect(device(home, "bat1").reading).toMatchObject({ power: -0.3, fresh: true });
+    expect(device(home, "bat1").reading).toMatchObject({
+      power: -0.3,
+      powerFresh: true,
+      modeFresh: false,
+    });
     // The solution starts at 08:00Z; now is in its first slot.
     expect(home.current?.battery).toBeCloseTo(-0.3, 12);
     expect(home.current?.sources.battery).toBe("measured");
@@ -231,7 +235,7 @@ describe("deriveHome on the hourly run with one battery", () => {
   it("ignores a stale power measurement", () => {
     const status = fixture("status-power.json");
     const home = run({ statuses: { bat1: status } });
-    expect(device(home, "bat1").reading?.fresh).toBe(false);
+    expect(device(home, "bat1").reading?.powerFresh).toBe(false);
     expect(home.current?.sources.battery).toBe("planned");
   });
 });

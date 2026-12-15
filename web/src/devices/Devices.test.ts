@@ -177,6 +177,34 @@ describe("devices page", () => {
     }
   });
 
+  it.each([
+    ["FORCED_CHARGE", "2026-09-16T08:20:00Z", true],
+    ["IDLE", "2026-09-16T08:20:00Z", false],
+    ["CUSTOM", "2026-09-16T08:20:00Z", false],
+    ["FORCED_CHARGE", "2026-09-16T07:20:00Z", false],
+    ["FORCED_CHARGE", "2026-09-16T08:20:35Z", false],
+    ["FORCED_CHARGE", null, false],
+  ] as const)("compares %s at %s only for current known modes", async (mode, at, differs) => {
+    home.statuses.value = {
+      bat1: {
+        type: "FRBCActuatorStatus",
+        active_operation_mode_id: mode,
+        operation_mode_factor: 1,
+        transition_timestamp: at,
+      },
+    };
+    try {
+      const html = await render("/devices/bat1", "en");
+      expect(html).toContain("Mode planned for this interval");
+      expect(html).toContain("Reported mode");
+      expect(html.includes("Reported mode differs from the plan")).toBe(differs);
+      expect(html).not.toContain("Measured power");
+      if (mode === "CUSTOM") expect(html).toContain("CUSTOM");
+    } finally {
+      home.statuses.value = {};
+    }
+  });
+
   it("tells a measured power from the planned mode", async () => {
     home.statuses.value = {
       bat1: {

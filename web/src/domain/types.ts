@@ -110,8 +110,10 @@ export interface Reading {
   readonly factor: number | null;
   /** Time of the measurement or transition [epoch ms]. */
   readonly at: number | null;
-  /** True when the reading is recent enough to stand for "now". */
-  readonly fresh: boolean;
+  /** Recent electric power, independent of actuator transitions. */
+  readonly powerFresh: boolean;
+  /** Whether the last transition can be compared with the current plan. */
+  readonly modeFresh: boolean;
 }
 
 /** A configured or planned device. */

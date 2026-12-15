@@ -91,7 +91,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
   ): Measurements => {
     const power = (id: string) => {
       const reading = live?.get(id);
-      return reading?.fresh ? reading.power : null;
+      return reading?.powerFresh ? reading.power : null;
     };
     const storagePower = (series: typeof batterySeries) =>
       sumReadings(
@@ -267,11 +267,12 @@ export function homeTimeline(
     const status = input.statuses[device.id];
     if (status === undefined) continue;
     const reading = readStatus(status);
-    const fresh = reading.at !== null && now - reading.at <= maxAge && reading.at - now <= 60_000;
+    const age = reading.at === null ? Infinity : now - reading.at;
     readings.set(device.id, {
       ...reading,
       code: reading.mode === null ? null : modeCode(device.kind, reading.mode),
-      fresh: fresh && reading.power !== null,
+      powerFresh: reading.power !== null && age >= -60_000 && age <= maxAge,
+      modeFresh: reading.mode !== null && age >= 0 && age <= maxAge,
     });
   }
   // The current slot: resource status, then meter readings of the last interval, then the plan.
