@@ -763,6 +763,22 @@ mod packaged {
             assert_eq!(temp.index.len(), n, "{id}");
             assert_eq!(temp.index[0], first_hour, "{id}");
             assert_eq!(temp.values.as_floats()[0], first);
+            let (key, expected) = match id {
+                "ClearOutside" => ("weather_frost_chance", "No Frost"),
+                "BrightSky" => ("weather_condition", "dry"),
+                _ => ("weather_condition", "wmo:0"),
+            };
+            let conditions = p.key_to_raw_series(&c, key, None, None, true)?;
+            assert_eq!(conditions.index, temp.index, "{id}");
+            assert_eq!(
+                conditions
+                    .values
+                    .get(0)
+                    .as_ref()
+                    .and_then(Value::as_str_like),
+                Some(expected),
+                "{id}"
+            );
             if let Some(expected) = ghi {
                 let actual = p
                     .key_to_raw_series(&c, "weather_ghi", None, None, true)?

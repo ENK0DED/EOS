@@ -169,6 +169,14 @@ pub fn update(
                 for (key, value) in parse_row(hourly, i)? {
                     class.set(&mut row, key, value)?;
                 }
+                // Optional visual metadata must never invalidate a usable forecast.
+                if class.has_key("weather_condition")
+                    && let Some(Value::List(codes)) = hourly.get_str("weather_code")
+                    && let Some(Value::Int(code)) = codes.get(i)
+                    && let Some(code @ 0..=99) = code.as_i64()
+                {
+                    class.set(&mut row, "weather_condition", format!("wmo:{code}").into())?;
+                }
                 records.push(row);
             }
             let last = datetime(times.last().ok_or_else(short)?, inputs.timezone)?;

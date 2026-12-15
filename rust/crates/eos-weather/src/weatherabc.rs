@@ -47,6 +47,17 @@ pub const FIELDS: &[(&str, &str)] = &[
 /// `WeatherDataRecord`, including its inherited date-time and configured data.
 #[must_use]
 pub fn record_class() -> RecordClass {
+    weather_class(false)
+}
+
+/// Native forecasts also retain the provider's categorical observation, without
+/// changing the reference record or the numerical inputs to the energy models.
+#[must_use]
+pub fn native_record_class() -> RecordClass {
+    weather_class(true)
+}
+
+fn weather_class(native: bool) -> RecordClass {
     RecordClass::new("WeatherDataRecord", None, &[], |builder| {
         let mut builder = builder
             .module("akkudoktoreos.prediction.weatherabc")
@@ -63,6 +74,13 @@ pub fn record_class() -> RecordClass {
                 Value::from(description),
             )])));
             builder = builder.field(name, Type::Optional(Box::new(ty)), field);
+        }
+        if native {
+            builder = builder.field(
+                "weather_condition",
+                Type::Optional(Box::new(Type::Str)),
+                Field::default(Value::None),
+            );
         }
         builder
     })

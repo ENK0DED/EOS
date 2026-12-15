@@ -141,7 +141,7 @@ pub(crate) fn presence_class(config: &ConfigEos) -> RecordClass {
 
 pub(crate) fn class(config: &ConfigEos, section: &str, id: &str) -> Result<RecordClass> {
     Ok(match section {
-        "weather" => eos_weather::weatherabc::record_class(),
+        "weather" => eos_weather::weatherabc::native_record_class(),
         "elecfee" => eos_tarifffeed::records::elec_fee_record(),
         "elecprice" => eos_pricefeed::elecpriceabc::record_class(),
         "feedintariff" => eos_tarifffeed::records::feed_in_tariff_record(),

@@ -11171,6 +11171,14 @@ appear first. See `supplemental_first_row_does_not_determine_hour_count`.
 
 ### Online source selection (`eos-solar`, `eos-server`)
 
+The native prediction registry adds the optional text series `weather_condition`.
+Open-Meteo publishes `wmo:<code>`, Bright Sky publishes its condition (or icon
+when missing), and imports can supply either. Clear Outside uses the existing
+precipitation and frost fields. For those two labels, the native rolling parser
+reads the cell tooltip when its text is empty. The direct reference record and
+parser retain their original fields and behaviour. The display data is optional
+and does not participate in forecast acceptance or energy calculations.
+
 An online primary runs first, followed by distinct services in
 `prediction.weather_fallback_providers` (empty by default). Import and
 disabled selections never initiate online failover. Each candidate starts

@@ -39,7 +39,7 @@ fn text(element: ElementRef<'_>) -> Result<String> {
     Ok(value)
 }
 
-fn item(cell: ElementRef<'_>, name: &str) -> Result<Item> {
+fn item(cell: ElementRef<'_>, name: &str, rolling: bool) -> Result<Item> {
     // BeautifulSoup's li.title finds a child, not the title attribute.
     let content = if matches!(name, "Precipitation Type" | "Chance of Frost") {
         cell.descendent_elements()
@@ -55,13 +55,19 @@ fn item(cell: ElementRef<'_>, name: &str) -> Result<Item> {
     } else {
         None
     };
-    Ok(Item {
-        text: text(content)?,
-        angle,
-    })
+    let mut value = text(content)?;
+    // The rolling site sometimes supplies just the tooltip of an icon.
+    if rolling
+        && value.trim().is_empty()
+        && matches!(name, "Precipitation Type" | "Chance of Frost")
+        && let Some(label) = cell.attr("title").filter(|s| s.len() <= 128)
+    {
+        value = label.to_owned();
+    }
+    Ok(Item { text: value, angle })
 }
 
-fn day(block: ElementRef<'_>) -> Result<Day> {
+fn day(block: ElementRef<'_>, rolling: bool) -> Result<Day> {
     static LABEL: LazyLock<Selector> = LazyLock::new(|| selector(".fc_detail_label"));
     static LIST: LazyLock<Selector> = LazyLock::new(|| selector("ul"));
     static NESTED: LazyLock<Selector> =
@@ -105,7 +111,7 @@ fn day(block: ElementRef<'_>) -> Result<Day> {
             if cell.value().name() != "li" {
                 return Err(schema("Invalid forecast values."));
             }
-            items.push(item(cell, &name)?);
+            items.push(item(cell, &name, rolling)?);
         }
         if name.is_empty() || details.iter().any(|(label, _)| *label == name) {
             return Err(schema("Empty or duplicate forecast label."));
@@ -209,7 +215,7 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     if days.keys().copied().ne(["0", "1", "2", "3", "4", "5", "6"]) {
         return Err(schema("Expected day_0 through day_6."));
     }
-    let details: Vec<_> = days.values().copied().map(day).collect();
+    let details: Vec<_> = days.values().map(|&block| day(block, rolling)).collect();
     let first_hour = rolling.then(|| rolling_hour(&days, &details)).transpose()?;
     Ok(Page {
         header,
@@ -259,6 +265,7 @@ mod tests {
         assert_eq!(cells("Low Clouds (% Sky Obscured)")[0].text.trim(), "40");
         assert_eq!(cells("Wind Speed/Direction (mph)")[0].angle, Some(82.0));
         assert_eq!(cells("Temperature (°C)").len(), 24);
+        assert_eq!(cells("Chance of Frost")[0].text, "No Frost");
     }
 
     #[test]

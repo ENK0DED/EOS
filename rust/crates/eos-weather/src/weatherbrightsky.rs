@@ -108,6 +108,17 @@ pub fn update(
                 for (key, value) in parse_row(row, inputs.timezone)? {
                     class.set(&mut record, key, value)?;
                 }
+                if class.has_key("weather_condition") {
+                    let data = object(row)?;
+                    let label = |key| {
+                        data.get_str(key)
+                            .and_then(Value::as_str_like)
+                            .filter(|s| !s.is_empty() && s.len() <= 64)
+                    };
+                    if let Some(condition) = label("condition").or_else(|| label("icon")) {
+                        class.set(&mut record, "weather_condition", Value::from(condition))?;
+                    }
+                }
                 records.push(record);
             }
             Ok(())
