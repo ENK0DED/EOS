@@ -278,3 +278,45 @@ fn device_provider_and_time_window_classes_share_the_settings_base() {
     };
     assert!(schedule.class.inherits(base));
 }
+
+#[test]
+fn shared_house_appearance_is_optional_validated_and_persistent() {
+    let world = World::new("house");
+    let mut c = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let path = "eosdash/home";
+    assert!(matches!(c.get_nested_value(path).unwrap(), Value::None));
+    let home = loads(r##"{"shape":"castle","garage":false,"solar_layout":"both","facing":"NW","balcony_panels":4,"cars":[{"vehicle_id":"ev1","body":"estate","paint":"#AB34EF"}]}"##).unwrap();
+    c.set_nested_value(path, &home).unwrap();
+    for invalid in [
+        r#"{"shape":"unknown"}"#,
+        r#"{"balcony_panels":5}"#,
+        r#"{"cars":[{"vehicle_id":"ev1","paint":"invalid"}]}"#,
+        r#"{"cars":[{"vehicle_id":"a"},{"vehicle_id":"b"},{"vehicle_id":"c"}]}"#,
+    ] {
+        assert!(c.set_nested_value(path, &loads(invalid).unwrap()).is_err());
+    }
+    c.set_nested_value("eosdash/home/facing", &Value::from("NE"))
+        .unwrap();
+    c.autosave().unwrap();
+    let reloaded = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    for (field, expected) in [
+        ("shape", "castle"),
+        ("facing", "NE"),
+        ("solar_layout", "both"),
+    ] {
+        assert_eq!(
+            reloaded
+                .get_nested_value(&format!("{path}/{field}"))
+                .unwrap()
+                .as_str_like(),
+            Some(expected)
+        );
+    }
+    assert!(
+        reloaded
+            .get_nested_value("eosdash/home/cars")
+            .unwrap()
+            .repr()
+            .contains("#AB34EF")
+    );
+}

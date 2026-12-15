@@ -4,7 +4,7 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_pydantic::model::{self, Error};
-use eos_pydantic::schema::{Field, Meta, ModelClass, Type};
+use eos_pydantic::schema::{Field, Meta, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 
 use crate::configabc::settings_model;
@@ -201,14 +201,78 @@ fn default_plan() -> Result<Value, PyErrorValue> {
 #[must_use]
 pub fn eosdash_common_settings() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
-    CLASS.get_or_init(|| {
-        settings_model("EOSdashCommonSettings", MODULE, "EOS-Dash Configuration.")
-            .field(
-                "plan",
-                Type::Model(Arc::clone(eosdash_plan_settings())),
-                Field::try_factory("EOSdashPlanSettings", default_plan)
-                    .json_schema_extra(extra("Plan page settings.", None)),
-            )
-            .build()
-    })
+    CLASS.get_or_init(|| dashboard().build())
+}
+
+fn dashboard() -> ModelBuilder {
+    settings_model("EOSdashCommonSettings", MODULE, "EOS-Dash Configuration.").field(
+        "plan",
+        Type::Model(Arc::clone(eosdash_plan_settings())),
+        Field::try_factory("EOSdashPlanSettings", default_plan)
+            .json_schema_extra(extra("Plan page settings.", None)),
+    )
+}
+
+/// Native dashboard appearance, kept separate from the reference settings and device models.
+#[must_use]
+pub fn native_settings() -> Arc<ModelClass> {
+    let car = settings_model("WattwerkCar", MODULE, "Vehicle appearance on the driveway.")
+        .field("vehicle_id", Type::Str, Field::required().min_length(1))
+        .field(
+            "body",
+            literal(&["hatchback", "sedan", "estate", "suv"]),
+            Field::default("hatchback"),
+        )
+        .field("paint", hex_color(), Field::default("#347AC8"))
+        .build();
+    let home = settings_model("WattwerkHome", MODULE, "Shared household appearance.")
+        .field(
+            "shape",
+            literal(&[
+                "row",
+                "bungalow",
+                "house",
+                "villa",
+                "apartment",
+                "cabin",
+                "castle",
+            ]),
+            Field::default("house"),
+        )
+        .field(
+            "facing",
+            literal(&["N", "NE", "E", "SE", "S", "SW", "W", "NW"]),
+            Field::default("S"),
+        )
+        .field("garage", Type::Bool, Field::default(true))
+        .field(
+            "solar_layout",
+            literal(&["roof", "balcony", "both"]),
+            Field::default("roof"),
+        )
+        .field(
+            "balcony_panels",
+            Type::Int,
+            Field::default(2_i64).ge(1_i64).le(4_i64),
+        )
+        .field(
+            "hidden_equipment",
+            Type::list(literal(&[
+                "solar", "battery", "inverter", "heat", "vehicle",
+            ])),
+            Field::factory("list", || Value::List(Vec::new())).max_length(5),
+        )
+        .field(
+            "cars",
+            Type::list(Type::Model(car)),
+            Field::factory("list", || Value::List(Vec::new())).max_length(2),
+        )
+        .build();
+    dashboard()
+        .field(
+            "home",
+            Type::optional(Type::Model(home)),
+            Field::default(Value::None).omit_default(),
+        )
+        .build()
 }

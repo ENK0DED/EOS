@@ -323,7 +323,7 @@ pub fn classes(context: &Arc<Context>, sections: &Sections) -> Classes {
         ("adapter".into(), provider("AdapterCommonSettings")),
         (
             "eosdash".into(),
-            Arc::clone(eos_commonsettings::dashsettings::eosdash_common_settings()),
+            eos_commonsettings::dashsettings::native_settings(),
         ),
     ];
     let mut settings_eos = ModelBuilder::new("SettingsEOS")

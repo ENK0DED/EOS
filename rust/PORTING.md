@@ -12394,3 +12394,10 @@ a fit limit is withheld. A rejected fit keeps finite comparison scores
 but exposes no parameters. The result is a point-in-time report on the
 owner thread. No candidate repository, settings updates or dispatch.
 See `observed_heat_is_compared_without_adopting_the_fit`.
+
+### Household appearance in Wattwerk
+
+The native dashboard extends `eosdash` with optional `home` settings. They are
+omitted until configured, use the existing configuration save and restore flow,
+and have no effect on device scheduling. The Python reference class stays
+unchanged. See `shared_house_appearance_is_optional_validated_and_persistent`.
