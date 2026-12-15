@@ -30,6 +30,15 @@ const start = shallowRef(toLocalInput(Date.now(), timezone.value));
 const end = shallowRef(toLocalInput(Date.now() + 8 * hour, timezone.value));
 const label = shallowRef("");
 const chosen = shallowRef<string[]>([]);
+const timeZoneOfDraft = shallowRef(timezone.value);
+const unavailable = computed(() => chosen.value.filter((zone) => !props.zones.includes(zone)));
+const needsReview = computed(
+  () => unavailable.value.length > 0 || timeZoneOfDraft.value !== timezone.value,
+);
+
+function confirmZones() {
+  chosen.value = chosen.value.filter((zone) => props.zones.includes(zone));
+}
 
 const shown = computed(() =>
   list.value.filter((item) => item.end === null || item.end > Date.now() - 86400000),
@@ -55,6 +64,7 @@ function toggleZone(zone: string, on: boolean) {
 }
 
 async function add() {
+  if (needsReview.value) return;
   status.value = null;
   const from = fromLocalInput(start.value, timezone.value);
   const until = end.value.trim() === "" ? null : fromLocalInput(end.value, timezone.value);
@@ -72,7 +82,7 @@ async function add() {
     api.addAbsence({
       start: toIso(from),
       end: until === null ? null : toIso(until),
-      zone_ids: chosen.value.filter((zone) => props.zones.includes(zone)),
+      zone_ids: chosen.value,
       label: label.value.trim() === "" ? null : label.value.trim(),
     }),
     "absence",
@@ -170,7 +180,7 @@ async function revoke(item: Absence) {
           <FieldDescription>{{ t("devices.absences.labelHint") }}</FieldDescription>
         </Field>
       </div>
-      <fieldset v-if="zones.length > 1" class="zones">
+      <fieldset class="zones">
         <legend class="legend">{{ t("devices.absences.zones") }}</legend>
         <label v-for="zone in zones" :key="zone" class="choice">
           <Checkbox
@@ -185,8 +195,30 @@ async function revoke(item: Absence) {
         </label>
         <p class="hint">{{ t("devices.absences.zonesHint") }}</p>
       </fieldset>
+      <div v-if="unavailable.length" class="actions">
+        <p role="alert" class="problem">
+          {{ t("devices.absences.removed", { zones: unavailable.join(", ") }) }}
+        </p>
+        <Button type="button" variant="secondary" @click="confirmZones">
+          {{
+            t(
+              chosen.length === unavailable.length
+                ? "devices.absences.useAll"
+                : "devices.absences.keep",
+            )
+          }}
+        </Button>
+      </div>
+      <div v-if="timeZoneOfDraft !== timezone" class="actions">
+        <p role="alert" class="problem">
+          {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
+        </p>
+        <Button type="button" variant="secondary" @click="timeZoneOfDraft = timezone">
+          {{ t("devices.absences.useTimes", { zone: timezone }) }}
+        </Button>
+      </div>
       <div class="actions">
-        <Button type="submit" size="lg" :disabled="busy !== null">{{
+        <Button type="submit" size="lg" :disabled="busy !== null || needsReview">{{
           t("devices.absences.add")
         }}</Button>
         <p class="status" role="status">{{ status }}</p>

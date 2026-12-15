@@ -1324,3 +1324,65 @@ test("an open planning draft follows device additions and removals", async ({ pa
   expect((await post).postDataJSON()).toEqual({ soc: { bat3: 43 } });
   app.check();
 });
+
+async function refreshSettings(page: import("@playwright/test").Page) {
+  const response = page.waitForResponse("**/v1/config");
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await response;
+}
+
+test("a stored absence needs review when rooms disappear or home time changes", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const hp = {
+    device_id: "hp1",
+    kind: "heat_pump",
+    enabled: true,
+    zone_ids: ["hall", "study", "kitchen"],
+  };
+  config.devices.heat_sources = { hp1: hp };
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  const reports: unknown[] = [];
+  await page.route("**/v1/thermal/absences", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { absences: [] } });
+    const body = route.request().postDataJSON();
+    reports.push(body);
+    return route.fulfill({ json: { id: "away", ...body } });
+  });
+  await page.goto(base + "#/devices/hp1");
+  const panel = page.getByRole("region", { name: "Absences", exact: true });
+  const submit = panel.getByRole("button", { name: "Report absence" });
+  const zone = (name: string) => panel.getByRole("checkbox", { name });
+  await zone("hall").press("Space");
+  await zone("study").press("Space");
+  await panel.getByLabel("Note").fill("Trip");
+  hp.zone_ids = ["study", "kitchen"];
+  await refreshSettings(page);
+  await expect(zone("hall")).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+  await expect(zone("study")).toBeChecked();
+  await panel.getByRole("button", { name: "Keep selected zones" }).click();
+  await expect(submit).toBeEnabled();
+  hp.zone_ids = ["kitchen"];
+  config.general.timezone = "UTC";
+  await refreshSettings(page);
+  await expect(zone("study")).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+  await panel.getByRole("button", { name: "Use all zones" }).click();
+  await expect(submit).toBeDisabled();
+  await panel.locator("form").evaluate((form) => (form as HTMLFormElement).requestSubmit());
+  await panel.getByRole("button", { name: "Use these times in UTC" }).click();
+  await submit.click();
+  await expect(panel).toContainText("Absence reported");
+  expect(reports).toEqual([
+    {
+      start: "2026-09-16T10:20:00.000Z",
+      end: "2026-09-16T18:20:00.000Z",
+      zone_ids: [],
+      label: "Trip",
+    },
+  ]);
+  app.check();
+});
