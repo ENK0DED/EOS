@@ -69,6 +69,32 @@ test("one reporting battery shows a partial reading without claiming the fleet i
   app.check();
 });
 
+test("solar meters alone show partial production even without a forecast source", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.pvforecast = { provider: null, planes: null };
+  config.measurement.pv_production_emr_keys = ["east", "west"];
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/measurement/keys", (route) => route.fulfill({ json: ["east"] }));
+  await page.route("**/v1/measurement/series?*", (route) =>
+    route.fulfill({
+      json: {
+        tz: "UTC",
+        dtype: "float64",
+        data: { "2026-09-16T08:05:00Z": 15, "2026-09-16T08:20:00Z": 15.5 },
+      },
+    }),
+  );
+  await page.goto(base);
+  await expect(page.locator(".reading.battery")).toBeVisible();
+  const solar = page.locator(".reading.solar");
+  await expect(solar).toContainText("Partial reading");
+  await expect(solar).toContainText("2.0");
+  app.check();
+});
+
 test("reported actuator mode and planned mode stay visible together", async ({ page }) => {
   const app = await ingress(page);
   await page.route("**/v1/resource/status?resource_id=bat1", (route) =>

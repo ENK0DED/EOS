@@ -133,11 +133,15 @@ export function deviceLinks(device: Configured): readonly string[] {
   return [];
 }
 
-/** Whether solar power is configured: a forecast provider or planes. */
+/** Solar production can come from meters alone, without a forecast provider or planes. */
 export function solarConfigured(config: Wire | null): boolean {
   const pv = at(config, "pvforecast");
   const planes = at(pv, "planes");
-  return text(at(pv, "provider")) !== null || (Array.isArray(planes) && planes.length > 0);
+  return (
+    text(at(pv, "provider")) !== null ||
+    (Array.isArray(planes) && planes.length > 0) ||
+    texts(at(config, "measurement", "pv_production_emr_keys")).length > 0
+  );
 }
 
 /** Keep an absent meter as a gap when assessing the whole array. */
