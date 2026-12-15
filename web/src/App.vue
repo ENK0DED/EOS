@@ -46,6 +46,8 @@ const {
   incomplete,
   lastCharts,
   pendingRun,
+  recovery,
+  recoveryMessage,
   runtime,
   forgetRun,
   timezone,
@@ -125,24 +127,33 @@ watchEffect(() => {
         class="animate-spin"
       />{{ t("ui.loading") }}
     </div>
-    <div v-if="pendingRun || runtime?.running" role="status" class="notice flex-wrap">
+    <div
+      v-if="pendingRun || runtime?.running || recovery === 'completed'"
+      role="status"
+      class="notice flex-wrap"
+    >
       <span
         >{{
+          (runtime?.running ? null : recoveryMessage) ??
           t(
             runtime?.running && runtime.stage && runtime.stage !== "IDLE"
               ? `ui.${runtime.stage}`
-              : busy || runtime?.running
-                ? "ui.runActive"
-                : "ui.checkRun",
+              : "ui.runActive",
           )
         }}
         <code v-if="pendingRun">{{ pendingRun }}</code></span
       >
       <Button
-        v-if="pendingRun && !busy && !runtime?.running"
+        v-if="recovery === 'unknown' && !busy && !runtime?.running"
         variant="outline"
         @click="forgetRun"
         >{{ t("ui.checkedRun") }}</Button
+      >
+      <Button
+        v-if="recovery === 'completed' && !busy && !runtime?.running"
+        variant="ghost"
+        @click="forgetRun"
+        >{{ t("ui.close") }}</Button
       >
     </div>
     <div v-if="loadError || incomplete" role="alert" class="notice warning">

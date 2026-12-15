@@ -342,6 +342,7 @@ it("recovers a failed plan after a reload without sending another plan", async (
     }),
   );
   await reloaded.checkRuntime();
+  expect(reloaded.recoveryMessage.value).toBe("ui.runFailed");
   expect(reloaded.error.value).toBe("ui.runFailed");
   expect(reloaded.pendingRun.value).toBeNull();
   expect(storage.size).toBe(0);
@@ -383,6 +384,7 @@ it("ignores an old receipt after acknowledgement and a new submission", async ()
   finish.resolve();
   await late;
   expect(home.pendingRun.value).toBe(current);
+  expect(home.recovery.value).not.toBe("completed");
   expect(api.update).toHaveBeenCalledTimes(2);
   home.dispose();
 });
@@ -432,6 +434,8 @@ it("keeps a running receipt after a lost response and stops polling after dispos
   expect(id).toBeTruthy();
   await home.checkRuntime();
   expect(lookup).toHaveBeenCalledWith(id);
+  expect(home.recovery.value).toBe("running");
+  home.forgetRun();
   expect(home.pendingRun.value).toBe(id);
   await home.updateForecast();
   expect(send).toHaveBeenCalledTimes(1);

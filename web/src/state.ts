@@ -164,6 +164,9 @@ export function createHome(t: (key: string) => string) {
     signal: lifetime.signal,
     read,
     execute,
+    unconfirmed() {
+      error.value = null;
+    },
     async settled(state) {
       error.value = state === "failed" ? t("ui.runFailed") : null;
       await refresh();
@@ -290,6 +293,12 @@ export function createHome(t: (key: string) => string) {
     freshness,
     runtime: operations.runtime,
     pendingRun: operations.pending,
+    recovery: operations.recovery,
+    recoveryMessage: computed(() => {
+      const state = operations.recovery.value;
+      if (!state) return null;
+      return t(state === "failed" ? "ui.runFailed" : `ui.receipt_${state}`);
+    }),
     updateForecast,
     checkRuntime: operations.recover,
     forgetRun: operations.acknowledge,

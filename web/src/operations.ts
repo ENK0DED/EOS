@@ -3,13 +3,14 @@ import { useIntervalFn } from "@vueuse/core";
 import { Effect } from "effect";
 import { shallowRef, type Ref } from "vue";
 import { api, type ApiError } from "@/api";
-import type { Runtime } from "@/api/runtime";
+import type { Operation, Runtime } from "@/api/runtime";
 
 interface Context {
   readonly busy: Readonly<Ref<string | null>>;
   readonly signal: AbortSignal;
   read<A>(effect: Effect.Effect<A, ApiError>): Promise<A>;
   execute<A>(effect: Effect.Effect<A, ApiError>, action: string): Promise<A | undefined>;
+  unconfirmed(): void;
   settled(state: "completed" | "failed"): Promise<void>;
 }
 
@@ -24,7 +25,11 @@ export function createOperations(context: Context) {
     // Storage can be disabled. Keep tracking this tab's in-memory receipt.
   }
 
+  type Recovery = (typeof Operation.Type)["state"] | "checking" | "unknown";
+  const recovery = shallowRef<Recovery | null>(pending.value ? "checking" : null);
+
   function remember(id: string | null) {
+    recovery.value = null;
     pending.value = id;
     try {
       if (id) globalThis.sessionStorage?.setItem(storageKey, id);
@@ -35,7 +40,7 @@ export function createOperations(context: Context) {
   }
 
   function acknowledge() {
-    if (!context.busy.value) remember(null);
+    if (!context.busy.value && (!pending.value || recovery.value === "unknown")) remember(null);
   }
 
   async function recover() {
@@ -46,13 +51,22 @@ export function createOperations(context: Context) {
       if (!id || id !== pending.value || context.busy.value) return;
       const receipt = await context.read(api.operation(id));
       // A late response can belong to a receipt the user already acknowledged.
-      if (pending.value !== id || receipt.id !== id || context.signal.aborted) return;
+      if (pending.value !== id || context.signal.aborted) return;
+      if (receipt.id !== id) {
+        recovery.value = "unknown";
+        return;
+      }
       if (receipt.state === "completed" || receipt.state === "failed") {
         remember(null);
+        recovery.value = receipt.state;
         await context.settled(receipt.state);
+      } else {
+        recovery.value = receipt.state;
       }
     } catch {
       // A missing receipt (including after a restart) leaves the outcome unknown.
+      if (id && pending.value === id && !context.busy.value && !context.signal.aborted)
+        recovery.value = "unknown";
     }
   }
 
@@ -83,9 +97,13 @@ export function createOperations(context: Context) {
       ),
       action,
     );
-    if (pending.value === id) void recover();
+    if (pending.value === id) {
+      context.unconfirmed();
+      recovery.value = "checking";
+      void recover();
+    }
     return result;
   }
 
-  return { runtime, pending, submit, recover, acknowledge, pollWhile };
+  return { runtime, pending, recovery, submit, recover, acknowledge, pollWhile };
 }

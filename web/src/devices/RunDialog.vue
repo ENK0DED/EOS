@@ -37,7 +37,8 @@ const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { cha
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
 const { num } = useFormat();
-const { config, model, measurements, timezone, run, busy, error } = useHome();
+const { config, model, measurements, timezone, run, busy, error, pendingRun, recoveryMessage } =
+  useHome();
 const failure = shallowRef<string | null>(null);
 
 const targets = computed(() => runTargets(config.value));
@@ -45,6 +46,8 @@ const form = ref<RunForm>(initialRunForm(targets.value, Date.now(), timezone.val
 const problems = shallowRef<RunProblem[]>([]);
 const emit = defineEmits<{ planned: [] }>();
 const running = shallowRef(false);
+// Show a recovered result only in a dialog that observed the outstanding request.
+const tracking = shallowRef(false);
 const slotFields = ["control_slots", "tail_slots", "forecast_slots", "cycle_slots"] as const;
 // Undefined while checking, null when the server cannot provide a preview.
 const workload = shallowRef<Workload | null>();
@@ -53,6 +56,7 @@ const canStart = computed(
     open.value &&
     !running.value &&
     !busy.value &&
+    !pendingRun.value &&
     workload.value !== undefined &&
     !workload.value?.errors.length,
 );
@@ -101,6 +105,7 @@ watch(open, (isOpen) => {
     toLocalInput,
     props.changed,
   );
+  tracking.value = !!pendingRun.value;
   problems.value = [];
   failure.value = null;
 });
@@ -137,13 +142,14 @@ async function submit() {
   problems.value = found;
   if (found.length > 0) return;
   failure.value = null;
+  tracking.value = true;
   running.value = true;
   const ok = await run(body);
   running.value = false;
   if (ok) {
     open.value = false;
     emit("planned");
-  } else {
+  } else if (!recoveryMessage.value) {
     failure.value = error.value ?? t("ui.failed");
   }
 }
@@ -320,6 +326,7 @@ async function submit() {
               class="spin"
             />{{ t("devices.run.running") }}</template
           >
+          <template v-else-if="tracking && recoveryMessage">{{ recoveryMessage }}</template>
           <template v-else-if="overrides === 0">{{ t("devices.run.stored") }}</template>
           <template v-else>{{ t("devices.run.overrides", { count: overrides }) }}</template>
         </p>

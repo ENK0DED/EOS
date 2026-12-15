@@ -59,7 +59,9 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 and recent operations. During a run, the banner reports measurement
 collection, forecast updates, planning or adapter dispatch. The receipt
 for a plan or forecast refresh stays in
-the tab during reload. If a server restart or eviction removed the receipt,
+the tab during reload. After a lost response, the planning dialog shows the
+request status and blocks another start. You can close it while Wattwerk checks
+the result. If a server restart or eviction removed the receipt,
 check the plan and the last refresh before acknowledging the uncertainty.
 The last complete chart refresh stays visible if a series times out.
 

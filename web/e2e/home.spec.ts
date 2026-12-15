@@ -798,44 +798,74 @@ test("disabled and import-only weather keep their primary selection when staging
   app.check();
 });
 
-test("a lost planning response is recovered after reload without another POST", async ({
-  page,
-}) => {
-  await page.clock.install();
-  const app = await ingress(page);
-  let id = "";
-  let completed = false;
-  app.state.run = async (route) => {
-    id = route.request().headers()["idempotency-key"] ?? "";
-    await route.abort("connectionreset");
-  };
-  await page.route("**/v1/operations/*", async (route) => {
-    expect(route.request().url()).toBe(base + "v1/operations/" + id);
-    await route.fulfill({
-      json: {
-        id,
-        operation: "fastapi_energy_management_run_post",
-        state: completed ? "completed" : "running",
-        accepted_at: "2026-09-16T08:20:30Z",
-        finished_at: completed ? "2026-09-16T08:20:34Z" : null,
-      },
+for (const outcome of ["completed", "failed", "unknown", "reload"] as const) {
+  test(`a lost planning response is tracked without another POST (${outcome})`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const app = await ingress(page);
+    let id = "";
+    let resolved = false;
+    const initial = outcome === "reload" ? "queued" : "running";
+    app.state.run = async (route) => {
+      id = route.request().headers()["idempotency-key"] ?? "";
+      await route.abort("connectionreset");
+    };
+    await page.route("**/v1/operations/*", async (route) => {
+      expect(route.request().url()).toBe(base + "v1/operations/" + id);
+      if (resolved && outcome === "unknown") return route.fulfill({ status: 404 });
+      await route.fulfill({
+        json: {
+          id,
+          operation: "fastapi_energy_management_run_post",
+          state: resolved ? (outcome === "failed" ? "failed" : "completed") : initial,
+          accepted_at: "2026-09-16T08:20:30Z",
+          finished_at: resolved ? "2026-09-16T08:20:34Z" : null,
+        },
+      });
     });
+    await page.goto(base);
+    const open = page.getByRole("button", { name: "Plan now" });
+    await open.click();
+    const dialog = page.getByRole("dialog");
+    const start = dialog.getByRole("button", { name: "Start planning" });
+    const firstLookup = page.waitForResponse("**/v1/operations/*");
+    await start.click();
+    await firstLookup;
+    expect(id).toMatch(/^[a-f0-9]{32}$/);
+    await expect(dialog).toContainText(
+      initial === "queued"
+        ? "The request is queued."
+        : "The server is still processing the request.",
+    );
+    await expect(start).toBeDisabled();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    if (outcome === "reload") {
+      await page.reload();
+      await expect(page.locator('[role="status"] code')).toHaveText(id);
+      await open.click();
+      await expect(start).toBeDisabled();
+    }
+    resolved = true;
+    await page.clock.fastForward(5000);
+    if (outcome === "unknown") {
+      await expect(dialog).toContainText("Unconfirmed run");
+      await expect(start).toBeDisabled();
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await page.getByRole("button", { name: "I checked the result" }).click();
+      await open.click();
+      await expect(dialog).not.toContainText("Unconfirmed run");
+    } else {
+      await expect(dialog).toContainText(
+        outcome === "failed" ? "The previous run failed." : "The previous request completed.",
+      );
+      await expect(page.locator('[role="status"] code')).toHaveCount(0);
+    }
+    await expect(start).toBeEnabled();
+    expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
+    app.check();
   });
-  await page.goto(base);
-  await page.getByRole("button", { name: "Plan now" }).click();
-  const firstLookup = page.waitForResponse("**/v1/operations/*");
-  await page.getByRole("button", { name: "Start planning" }).click();
-  await firstLookup;
-  expect(id).toMatch(/^[a-f0-9]{32}$/);
-  await page.reload();
-  const receipt = page.locator('[role="status"] code');
-  await expect(receipt).toHaveText(id);
-  completed = true;
-  await page.clock.fastForward(5000);
-  await expect(receipt).toHaveCount(0);
-  expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
-  app.check();
-});
+}
 
 test("Save retries only the refused coordinate before writing the file", async ({ page }) => {
   const app = await ingress(page);

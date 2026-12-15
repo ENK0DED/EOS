@@ -42,7 +42,14 @@ const copy: Record<string, [string, string]> = {
   OPTIMIZATION: ["Calculating the plan…", "Plan wird berechnet…"],
   CONTROL_DISPATCH: ["Sending the plan to adapters…", "Plan wird an Adapter gesendet…"],
   runActive: ["Planning or updating forecasts…", "Planung oder Prognoseaktualisierung läuft…"],
-  checkRun: [
+  receipt_checking: ["Checking the previous request…", "Die letzte Anfrage wird geprüft…"],
+  receipt_queued: ["The request is queued.", "Die Anfrage wartet auf die Verarbeitung."],
+  receipt_running: [
+    "The server is still processing the request.",
+    "Der Server verarbeitet die Anfrage noch.",
+  ],
+  receipt_completed: ["The previous request completed.", "Die letzte Anfrage wurde abgeschlossen."],
+  receipt_unknown: [
     "Unconfirmed run. Check the last plan and System before trying again.",
     "Lauf unbestätigt. Prüfe vor einem neuen Versuch den letzten Plan und System.",
   ],
