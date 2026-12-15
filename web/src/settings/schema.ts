@@ -187,7 +187,8 @@ export function check(
   const resolved = resolve(node, from);
   if (resolved.readOnly || (key && isSecretKey(key) && isMasked(key, value))) return null;
   if (value == null || (value === "" && resolved.type !== "string")) {
-    return resolved.nullable || kindOf(resolved, from) === "json" ? null : { code: "required" };
+    const unconstrained = !resolved.type && !resolved.anyOf && !resolved.enum;
+    return resolved.nullable || unconstrained ? null : { code: "required" };
   }
   if (resolved.enum && !resolved.enum.includes(value as string)) return { code: "choice" };
   if (Array.isArray(value)) return listProblem(resolved, value.length);

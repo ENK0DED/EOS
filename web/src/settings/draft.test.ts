@@ -236,3 +236,25 @@ it("checks the selected heating distribution before sending unrelated changes", 
   expect(prepare({ kind: "direct" })).not.toBeNull();
   expect(prepare(null)).not.toBeNull();
 });
+
+it("distinguishes a nullable list from nullable list members in JSON fields", () => {
+  const steps = "devices/batteries/bat1/soc_value_steps";
+  const windows = "presence/zones/desk/ignore_windows";
+  const prepare = (path: string, value: unknown) =>
+    applyEdits(
+      [
+        { path: ["general", "latitude"], value: 51 },
+        { path: path.split("/"), value },
+      ],
+      [[]],
+      () => {
+        throw new Error("unexpected write");
+      },
+    );
+  expect(prepare(steps, null)).not.toBeNull();
+  expect(prepare(steps, [[50, 0.2]])).not.toBeNull();
+  expect(prepare(steps, [null])).toBeNull();
+  expect(prepare(steps, [[50, null]])).toBeNull();
+  expect(prepare(windows, null)).toBeNull();
+  expect(prepare(windows, [])).not.toBeNull();
+});
