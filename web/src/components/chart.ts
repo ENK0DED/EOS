@@ -82,5 +82,9 @@ export function chart(slots: readonly Slot[], metric: Metric) {
     }
     return { key, segments: segments.map((s) => ({ ...s, area: s.area + "V" + y(0) + "Z" })) };
   });
-  return { x, y, start, end, series, ticks, empty: !values.length };
+  function indexAt(at: number) {
+    const index = slots.findIndex((slot) => at < slot.end);
+    return index === -1 ? Math.max(0, slots.length - 1) : index;
+  }
+  return { x, y, start, end, series, ticks, empty: !values.length, slots, metric, keys, indexAt };
 }

@@ -34,6 +34,15 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(page.locator(".axis-unit")).toHaveText("ct/kWh");
   await page.getByRole("button", { name: "Values by interval" }).click();
   await expect(page.locator("tbody tr")).toHaveCount(96);
+  const selected = page.locator('tbody tr[aria-current="true"]');
+  await expect(selected).toContainText("10:30");
+  await range.press("ArrowRight");
+  await expect(selected).toContainText("10:45");
+  await expect(page.locator(".legend")).toContainText("10:45");
+  const plotCursor = await page.locator(".plot .cursor").boundingBox();
+  const trackCursor = await page.locator(".track .cursor").first().boundingBox();
+  expect(plotCursor!.x).toBeCloseTo(trackCursor!.x, 0);
+  await expect(page.locator(".plot")).toHaveCSS("height", "255px");
   await expect(page.getByRole("columnheader", { name: "Consumption" })).toBeVisible();
   await page.getByRole("button", { name: "Refresh forecasts" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();

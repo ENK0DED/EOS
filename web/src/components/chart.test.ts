@@ -42,3 +42,28 @@ describe("forecast scales", () => {
     expect(origin(s, "export")).toBe("measured");
   });
 });
+
+it.each(["2026-03-29T00:30:00Z", "2026-10-25T00:30:00Z"])(
+  "selects by elapsed time through the Berlin clock change on %s",
+  (start) => {
+    const offset = Date.parse(start);
+    const slots = Array.from({ length: 6 }, (_, i) => ({
+      ...slot(i, null),
+      start: offset + i * 900000,
+      end: offset + (i + 1) * 900000,
+      solar: i === 3 ? null : 2,
+      sources: { solar: i < 2 ? ("measured" as const) : ("planned" as const) },
+    }));
+    const plot = chart(slots, "power");
+    expect(plot.series[0]?.segments.map((segment) => segment.source)).toEqual([
+      "measured",
+      "planned",
+      "planned",
+    ]);
+    expect(plot.indexAt(offset + 3600000)).toBe(4);
+    expect(plot.indexAt(slots[1]!.end)).toBe(2);
+    expect(plot.indexAt(plot.end)).toBe(5);
+    expect(plot.x(slots[3]!.start)).toBe(50);
+    expect(origin(slots[3]!, "solar")).toBe("noData");
+  },
+);
