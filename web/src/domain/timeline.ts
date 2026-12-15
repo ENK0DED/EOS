@@ -3,6 +3,8 @@ import { Number as Num } from "effect";
 import { heatKey, planeKeys, storageKeys, type Configured } from "./devices";
 import {
   combinedSoc,
+  liveCharge,
+  validCharge,
   counterPower,
   readStatus,
   sampleAt,
@@ -39,7 +41,7 @@ interface TimelineContext {
   heaters: readonly Configured[];
 }
 
-function measuredSeries(input: Observations, context: TimelineContext, maxAge: number) {
+function measuredSeries(input: Observations, context: TimelineContext, maxAgeSeconds: number) {
   const { config, interval, batteries, batteryCapacities, vehicles, heaters } = context;
   const { now } = input;
   const maxGap = (finite(at(config, "measurement", "emr_max_gap_seconds")) ?? 10800) * 1000;
@@ -89,9 +91,10 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAge: n
     const planes = sumPresent(meters.planes.map((points) => sampleMean(points, start, end)));
     const imported = counters(meters.imports);
     const exported = counters(meters.exports);
-    const socs = batterySeries.map(({ soc }) =>
-      sampleAt(soc, start, end, Math.max(interval, maxAge)),
-    );
+    const socs = batterySeries.map(({ soc }) => {
+      const value = sampleAt(soc, start, end, Math.max(interval, maxAgeSeconds * 1000));
+      return validCharge(value) ? value : null;
+    });
     const soc = combinedSoc(socs, batteryCapacities);
     const values: Partial<Record<Quantity, number | null>> = {
       solar: counters(meters.solar) ?? (planes === null ? null : planes / 1000),
@@ -115,7 +118,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAge: n
   };
 
   const latestSoc = combinedSoc(
-    batterySeries.map(({ soc }) => sampleAt(soc, now, now, Math.max(interval, maxAge))),
+    batterySeries.map(({ soc }) => liveCharge(soc, now, maxAgeSeconds)),
     batteryCapacities,
   );
 
@@ -244,11 +247,9 @@ export function homeTimeline(
 ) {
   const { now } = input;
   const { config, interval, zone, all, batteries, vehicles, heaters } = context;
-  const maxAge = Math.max(
-    (finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300) * 1000,
-    60_000,
-  );
-  const measured = measuredSeries(input, context, maxAge);
+  const maxAgeSeconds = finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
+  const maxAge = Math.max(maxAgeSeconds * 1000, 60_000);
+  const measured = measuredSeries(input, context, maxAgeSeconds);
   const { measure, latestSoc } = measured;
   const timeline = mergeSlots(input, context, planned, measured);
   // Readings of the resources now.

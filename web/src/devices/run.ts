@@ -1,3 +1,4 @@
+import { validCharge, freshCharge } from "@/domain/measured";
 import { lastPoint, type RunTargets } from "./model";
 import { fromLocalInput, slotStart, toIso, toLocalInput } from "./zoned";
 
@@ -12,10 +13,6 @@ interface Charge {
   suggestion?: { key: string; at: number };
 }
 
-function fresh(at: number, now: number, seconds: number) {
-  return seconds > 0 && at <= now && now - at <= seconds * 1000;
-}
-
 /** Suggest a percentage only from a usable measured factor when the switch opens. */
 export function suggestCharge(
   key: string | null,
@@ -24,7 +21,7 @@ export function suggestCharge(
   maxAgeSeconds: number,
 ): Charge {
   const point = key ? lastPoint(series, now) : null;
-  if (!key || !point || point.value < 0 || point.value > 1 || !fresh(point.at, now, maxAgeSeconds))
+  if (!key || !point || !validCharge(point.value) || !freshCharge(point.at, now, maxAgeSeconds))
     return { enabled: true, value: "" };
   return {
     enabled: true,
@@ -173,7 +170,7 @@ function addCharge({ body, problems, targets, now }: RunRequest, form: RunForm) 
     const source = entry.suggestion;
     if (
       source &&
-      (source.key !== item.socKey || !fresh(source.at, now, targets.measurementMaxAgeSeconds))
+      (source.key !== item.socKey || !freshCharge(source.at, now, targets.measurementMaxAgeSeconds))
     ) {
       problems.push({ field: `soc.${item.id}`, code: "expired" });
       continue;

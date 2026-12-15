@@ -147,7 +147,9 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
 - `src/domain/` builds the home-zone timeline. It converts W and interval Wh to kW and
   per-Wh prices to per-kWh prices. Positive grid power means import and positive battery
   power means charging. Meter intervals and fresh resource readings take priority over
-  planned values. A measurement uses a charge fraction and a run override uses percent.
+  planned values. Live battery charge uses the most recent valid observation
+  through now, within the configured maximum age. If unavailable, the dashboard
+  labels the planned value or shows a dash. A measurement uses a charge fraction and a run override uses percent.
 - The API has no currency setting. Like EOSdash, `src/format.ts` uses the home's time zone
   to infer the currency. The lookup in `src/currencies.json` maps Babel CLDR zone territories
   and aliases to their first current tender currency. The plan setting

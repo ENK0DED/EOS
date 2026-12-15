@@ -180,6 +180,32 @@ describe("deriveHome on the hourly run with one battery", () => {
     expect(home.totals.revenue).toBeCloseTo(0.718789064102214, 12);
   });
 
+  it.each([
+    [0, 0.72, 72, "measured"],
+    [30, 0, 0, "measured"],
+    [31, 0.83, 55, "planned"],
+    [1, 1.42, 55, "planned"],
+    [1, -0.01, 55, "planned"],
+    [-1, 0.9, 55, "planned"],
+  ] as const)(
+    "checks live charge at age %s seconds with factor %s",
+    (age, factor, expected, source) => {
+      const config = fixture("run/config.json") as { optimization: Record<string, number> };
+      config.optimization.measurement_max_age_seconds = 30;
+      const series = { data: { [new Date(RECORDED - age * 1000).toISOString()]: factor } };
+      const current = run({ config, measurements: { "bat1-soc-factor": series } }).current!;
+      expect(current.soc).toBeCloseTo(expected);
+      expect(current.sources.soc).toBe(source);
+    },
+  );
+
+  it("does not promote an old or impossible charge to a live value without a plan", () => {
+    const measurements = { "bat1-soc-factor": { data: { "2026-09-16T08:14:30Z": 0.83 } } };
+    const home = run({ plan: null, solution: null, report: null, measurements });
+    expect(home.current?.soc ?? null).toBeNull();
+    expect(home.current?.sources.soc).toBeUndefined();
+  });
+
   it("shows a fresh power measurement of the battery as now", () => {
     const status = fixture("status-power.json");
     const home = run({ statuses: { bat1: status }, now: Date.parse("2026-09-16T08:02:00Z") });

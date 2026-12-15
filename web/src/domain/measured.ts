@@ -9,6 +9,25 @@
 import { Number as Num } from "effect";
 import { epoch, finite, list, record, text, type Point } from "./wire";
 
+/** Charge measurements are fractions, including both empty and full. */
+export function validCharge(value: number | null): value is number {
+  return value !== null && value >= 0 && value <= 1;
+}
+
+/** The planner accepts a sample exactly at observation time or the age limit. */
+export function freshCharge(at: number, now: number, seconds: number) {
+  return seconds > 0 && at <= now && now - at <= seconds * 1000;
+}
+
+/** Latest observation through now, without borrowing from the next slot. */
+export function liveCharge(points: readonly Point[], now: number, seconds: number) {
+  const index = firstFrom(points, now);
+  const point = points[index]?.at === now ? points[index] : points[index - 1];
+  return point && validCharge(point.value) && freshCharge(point.at, now, seconds)
+    ? point.value
+    : null;
+}
+
 /** Weighted mean of states of charge [factor], weights the capacities when all are known. */
 export function combinedSoc(
   socs: ReadonlyArray<number | null>,
