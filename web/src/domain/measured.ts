@@ -119,10 +119,12 @@ export function sampleAt(
   return before && start - before.at <= maxAge ? before.value : null;
 }
 
-/** Sum of the values that are present; null when none is. */
-export function sumPresent(values: ReadonlyArray<number | null>): number | null {
+/** Count zero readings as observed. Missing contributors make a subtotal. */
+export function sumReadings(values: ReadonlyArray<number | null>) {
   const present = values.filter((value): value is number => value !== null);
-  return present.length ? Num.sumAll(present) : null;
+  return present.length
+    ? { value: Num.sumAll(present), partial: present.length !== values.length }
+    : null;
 }
 
 const ELECTRIC = /^ELECTRIC\.POWER\./;

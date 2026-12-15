@@ -18,8 +18,21 @@ const { t } = useI18n();
 const { model, now, offline } = useHome();
 const { num, time } = useFormat();
 const current = computed(() => model.value.current);
-const grid = computed(() => current.value?.grid);
-const storage = computed(() => current.value?.battery);
+const grid = computed(() =>
+  current.value?.sources.grid === "partialMeasurement" ? null : current.value?.grid,
+);
+const gridState = computed(() => {
+  if (current.value?.sources.grid === "partialMeasurement") return "partialMeasurement";
+  if (grid.value == null) return "noData";
+  if (grid.value > 0) return "importing";
+  if (grid.value === 0) return "balanced";
+  return current.value?.solar && current.value.sources.solar !== "partialMeasurement"
+    ? "surplus"
+    : "exporting";
+});
+const storage = computed(() =>
+  current.value?.sources.battery === "partialMeasurement" ? null : current.value?.battery,
+);
 const has = (kind: string) => model.value.devices.some((d) => d.configured && d.kind === kind);
 const scene = useTemplateRef("scene");
 const { width, height } = useElementSize(scene);
@@ -73,8 +86,20 @@ const nodes = computed(() => {
           destY;
       const towardHouse = key === "solar" || key === "grid";
       const reverse = towardHouse ? (value ?? 0) < 0 : (value ?? 0) > 0;
-      const label = key === "grid" && value ? (value < 0 ? "exporting" : "importing") : key;
-      return { key, value, x, y, path, reverse, label, source: current.value?.sources[key] };
+      const partial = current.value?.sources[key] === "partialMeasurement";
+      const label =
+        key === "grid" && value && !partial ? (value < 0 ? "exporting" : "importing") : key;
+      return {
+        key,
+        value,
+        x,
+        y,
+        path,
+        reverse,
+        label,
+        partial,
+        source: current.value?.sources[key],
+      };
     }),
   );
 });
@@ -93,20 +118,7 @@ const source = computed(() => {
     <div class="line">
       <h2>{{ t("ui.flow") }}</h2>
       <span class="flow-note" :class="{ importing: (grid ?? 0) > 0 }">
-        <i v-if="grid != null" />{{
-          t(
-            "ui." +
-              (grid == null
-                ? "noData"
-                : grid > 0
-                  ? "importing"
-                  : grid < 0
-                    ? current?.solar
-                      ? "surplus"
-                      : "exporting"
-                    : "balanced"),
-          )
-        }}
+        <i v-if="grid != null" />{{ t("ui." + gridState) }}
       </span>
     </div>
     <div ref="scene" class="scene" :class="{ compact: width < 445, many: nodes.length > 4 }">
@@ -116,11 +128,15 @@ const source = computed(() => {
         :class="{ night: current?.solar === 0 }"
       />
       <svg class="paths" aria-hidden="true">
-        <g v-for="node in nodes" :key="node.key" :class="[node.label, { still: !node.value }]">
+        <g
+          v-for="node in nodes"
+          :key="node.key"
+          :class="[node.label, { still: !node.value || node.partial }]"
+        >
           <path :d="node.path" stroke="var(--card)" stroke-width="5" />
           <path :d="node.path" stroke="currentColor" stroke-width="2.5" />
           <path
-            v-if="node.value && !offline"
+            v-if="node.value && !node.partial && !offline"
             :d="node.path"
             class="pulse"
             :class="{ reverse: node.reverse }"

@@ -1,5 +1,4 @@
 /** Merge measurements, forecasts and plan intervals without changing device schedules. */
-import { Number as Num } from "effect";
 import { heatKey, planeKeys, storageKeys, type Configured } from "./devices";
 import {
   combinedSoc,
@@ -9,7 +8,7 @@ import {
   readStatus,
   sampleAt,
   sampleMean,
-  sumPresent,
+  sumReadings,
 } from "./measured";
 import { modeCode } from "./modes";
 import { predictionKeys } from "./requests";
@@ -41,6 +40,20 @@ interface TimelineContext {
   heaters: readonly Configured[];
 }
 
+type Measurements = Record<Quantity, ReturnType<typeof sumReadings>>;
+
+function overlay(slot: Slot, measurements: Measurements): Slot {
+  const values: Partial<Record<Quantity, number>> = {};
+  const sources = { ...slot.sources };
+  for (const key of Object.keys(measurements) as Quantity[]) {
+    const total = measurements[key];
+    if (!total) continue;
+    values[key] = total.value;
+    sources[key] = total.partial ? "partialMeasurement" : "measured";
+  }
+  return { ...slot, ...values, sources };
+}
+
 function measuredSeries(input: Observations, context: TimelineContext, maxAgeSeconds: number) {
   const { config, interval, batteries, batteryCapacities, vehicles, heaters } = context;
   const { now } = input;
@@ -58,6 +71,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
   const storageSeries = (device: Configured) => {
     const keys = storageKeys(device);
     return {
+      id: device.id,
       soc: measured(keys.soc),
       charge: measured(keys.charge),
       discharge: measured(keys.discharge),
@@ -69,58 +83,60 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     const key = heatKey(device);
     return key ? measured(key) : [];
   });
-  const storagePower = (
-    list: ReadonlyArray<ReturnType<typeof storageSeries>>,
+  /** Live windows use one source per device, preferring fresh status to its interval mean. */
+  const measure = (
     start: number,
     end: number,
-  ): number | null =>
-    sumPresent(
-      list.map(({ charge, discharge }) => {
-        const charging = sampleMean(charge, start, end);
-        const discharging = sampleMean(discharge, start, end);
-        return charging === null && discharging === null
-          ? null
-          : ((charging ?? 0) - (discharging ?? 0)) / 1000;
-      }),
-    );
-
-  /** Measured mean values of a window. */
-  const measure = (start: number, end: number): Partial<Record<Quantity, number>> => {
-    const counters = (list: ReadonlyArray<readonly Point[]>) =>
-      sumPresent(list.map((points) => counterPower(points, start, end, maxGap)));
-    const planes = sumPresent(meters.planes.map((points) => sampleMean(points, start, end)));
-    const imported = counters(meters.imports);
-    const exported = counters(meters.exports);
-    const socs = batterySeries.map(({ soc }) => {
-      const value = sampleAt(soc, start, end, Math.max(interval, maxAgeSeconds * 1000));
-      return validCharge(value) ? value : null;
-    });
-    const soc = combinedSoc(socs, batteryCapacities);
-    const values: Partial<Record<Quantity, number | null>> = {
-      solar: counters(meters.solar) ?? (planes === null ? null : planes / 1000),
-      load: counters(meters.load),
-      grid:
-        imported !== null
-          ? imported - (exported ?? 0)
-          : exported !== null && !meters.imports.length
-            ? -exported
-            : null,
-      battery: storagePower(batterySeries, start, end),
-      vehicle: storagePower(vehicleSeries, start, end),
-      heat: sumPresent(heatSeries.map((points) => sampleMean(points, start, end))),
-      soc: soc === null ? null : soc * 100,
+    live?: ReadonlyMap<string, Reading>,
+  ): Measurements => {
+    const power = (id: string) => {
+      const reading = live?.get(id);
+      return reading?.fresh ? reading.power : null;
     };
-    const result: Partial<Record<Quantity, number>> = {};
-    for (const [key, value] of Object.entries(values) as [Quantity, number | null][]) {
-      if (value !== null) result[key] = key === "heat" ? value / 1000 : value;
-    }
-    return result;
+    const storagePower = (series: typeof batterySeries) =>
+      sumReadings(
+        series.map(({ id, charge, discharge }) => {
+          const current = power(id);
+          if (current !== null) return current;
+          const charging = sampleMean(charge, start, end);
+          const discharging = sampleMean(discharge, start, end);
+          return charging === null && discharging === null
+            ? null
+            : ((charging ?? 0) - (discharging ?? 0)) / 1000;
+        }),
+      );
+    const meanKw = (points: readonly Point[]) => {
+      const mean = sampleMean(points, start, end);
+      return mean === null ? null : mean / 1000;
+    };
+    const counter = (points: readonly Point[]) => counterPower(points, start, end, maxGap);
+    const imports = meters.imports.map(counter);
+    const exports = meters.exports.map(counter);
+    // Export alone cannot establish the net flow when all configured imports are missing.
+    const grid =
+      imports.length && imports.every((value) => value === null)
+        ? null
+        : sumReadings([...imports, ...exports.map((value) => (value === null ? null : -value))]);
+    const solar = sumReadings(meters.solar.map(counter));
+    const planes = sumReadings(meters.planes.map(meanKw));
+    const soc = combinedSoc(
+      batterySeries.map(({ soc }) => {
+        if (live) return liveCharge(soc, now, maxAgeSeconds);
+        const value = sampleAt(soc, start, end, Math.max(interval, maxAgeSeconds * 1000));
+        return validCharge(value) ? value : null;
+      }),
+      batteryCapacities,
+    );
+    return {
+      solar: solar?.partial && planes && !planes.partial ? planes : (solar ?? planes),
+      load: sumReadings(meters.load.map(counter)),
+      grid,
+      battery: storagePower(batterySeries),
+      vehicle: storagePower(vehicleSeries),
+      heat: sumReadings(heatSeries.map((points, i) => power(heaters[i]!.id) ?? meanKw(points))),
+      soc: soc === null ? null : { value: soc * 100, partial: false },
+    };
   };
-
-  const latestSoc = combinedSoc(
-    batterySeries.map(({ soc }) => liveCharge(soc, now, maxAgeSeconds)),
-    batteryCapacities,
-  );
 
   const measurements = [
     ...Object.values(meters).flat(),
@@ -128,7 +144,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     ...vehicleSeries.flatMap((item) => [item.charge, item.discharge]),
     ...heatSeries,
   ];
-  return { measure, measurements, latestSoc };
+  return { measure, measurements };
 }
 
 function mergeSlots(
@@ -193,14 +209,7 @@ function mergeSlots(
   };
 
   /** The slot with its measured values in place of planned or forecast ones. */
-  const withMeasured = (slot: Slot): Slot => {
-    const values = measure(slot.start, slot.end);
-    const keys = Object.keys(values) as Quantity[];
-    if (!keys.length) return slot;
-    const sources = { ...slot.sources };
-    for (const key of keys) sources[key] = "measured";
-    return { ...slot, ...values, sources };
-  };
+  const withMeasured = (slot: Slot): Slot => overlay(slot, measure(slot.start, slot.end));
 
   // The time axis: measured history, the solution, forecasts after it.
   const plannedStart = planned[0]?.slot.start ?? null;
@@ -246,11 +255,11 @@ export function homeTimeline(
   planned: readonly { slot: Slot }[],
 ) {
   const { now } = input;
-  const { config, interval, zone, all, batteries, vehicles, heaters } = context;
+  const { config, interval, zone, all } = context;
   const maxAgeSeconds = finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
   const maxAge = Math.max(maxAgeSeconds * 1000, 60_000);
   const measured = measuredSeries(input, context, maxAgeSeconds);
-  const { measure, latestSoc } = measured;
+  const { measure } = measured;
   const timeline = mergeSlots(input, context, planned, measured);
   // Readings of the resources now.
   const readings = new Map<string, Reading>();
@@ -265,15 +274,6 @@ export function homeTimeline(
       fresh: fresh && reading.power !== null,
     });
   }
-  const statusPower = (devices: readonly Configured[]): number | null => {
-    if (!devices.length) return null;
-    const powers = devices.map((device) => {
-      const reading = readings.get(device.id);
-      return reading?.fresh ? reading.power : null;
-    });
-    return powers.every((power) => power !== null) ? Num.sumAll(powers) : null;
-  };
-
   // The current slot: resource status, then meter readings of the last interval, then the plan.
   const activeSlot = timeline.slots.find((slot) => slot.start <= now && now < slot.end) ?? null;
 
@@ -294,22 +294,9 @@ export function homeTimeline(
     revenue: null,
     sources: {},
   };
-  const recent = measure(now - interval, now);
-  const values: Partial<Record<Quantity, number>> = { ...recent };
-  if (latestSoc !== null) values.soc = latestSoc * 100;
-  else delete values.soc;
-  const fromStatus: Partial<Record<Quantity, number | null>> = {
-    battery: statusPower(batteries),
-    vehicle: statusPower(vehicles),
-    heat: statusPower(heaters),
-  };
-  for (const [key, value] of Object.entries(fromStatus) as [Quantity, number | null][]) {
-    if (value !== null) values[key] = value;
-  }
-  const sources: Slot["sources"] = { ...holding.sources };
-  for (const key of Object.keys(values) as Quantity[]) sources[key] = "measured";
+  const recent = measure(now - interval, now, readings);
   const current =
-    activeSlot || Object.keys(values).length ? { ...holding, ...values, sources } : null;
+    activeSlot || Object.values(recent).some(Boolean) ? overlay(holding, recent) : null;
 
   return { ...timeline, readings, current };
 }

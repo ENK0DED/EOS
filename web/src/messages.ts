@@ -96,6 +96,7 @@ const copy: Record<string, [string, string]> = {
   ],
   noData: ["No data", "Keine Daten"],
   measured: ["Measured", "Gemessen"],
+  partialMeasurement: ["Partial reading", "Teilwert"],
   planned: ["Planned", "Geplant"],
   mixed: ["Mixed sources", "Mehrere Quellen"],
   source: ["Source", "Quelle"],

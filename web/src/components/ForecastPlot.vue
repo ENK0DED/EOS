@@ -85,6 +85,7 @@ function inspect(e: PointerEvent) {
             :d="seg.line"
             :stroke="colors[s.key]"
             fill="none"
+            :stroke-dasharray="seg.source === 'partialMeasurement' ? '4 3' : undefined"
             :stroke-width="seg.source === 'measured' ? 3.5 : 2.2"
             vector-effect="non-scaling-stroke"
             stroke-linejoin="round"

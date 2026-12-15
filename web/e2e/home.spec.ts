@@ -50,6 +50,25 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   app.check();
 });
 
+test("one reporting battery shows a partial reading without claiming the fleet is charging", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  await page.route("**/v1/measurement/keys", (route) =>
+    route.fulfill({ json: ["bat1-charge-power-w"] }),
+  );
+  await page.route("**/v1/measurement/series?*", (route) =>
+    route.fulfill({
+      json: { tz: "UTC", dtype: "float64", data: { "2026-09-16T08:20:25Z": 1200 } },
+    }),
+  );
+  await page.goto(base);
+  await expect(page.locator(".reading.battery")).toContainText("Partial reading");
+  await expect(page.locator(".reading.battery")).toContainText("1.2");
+  await expect(page.locator(".charge-level")).toContainText("Battery");
+  app.check();
+});
+
 test("scheduled runs report the active stage in both languages", async ({ page }) => {
   const app = await ingress(page);
   await page.route("**/v1/runtime", async (route) => {

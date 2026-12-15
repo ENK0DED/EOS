@@ -8,7 +8,7 @@
  */
 
 /** Where the value of a slot comes from. */
-export type Provenance = "measured" | "planned" | "forecast";
+export type Provenance = "measured" | "partialMeasurement" | "planned" | "forecast";
 
 /** The quantities of a slot that carry a provenance. */
 export type Quantity = "solar" | "load" | "grid" | "battery" | "vehicle" | "heat" | "soc";

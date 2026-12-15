@@ -256,6 +256,52 @@ describe("deriveHome with measurements and forecasts", () => {
     devices: { batteries: { bat1: { device_id: "bat1", effective_nominal_capacity_wh: 10000 } } },
   };
 
+  it("keeps partial device readings visible and counts each device just once", () => {
+    const stamp = "2026-09-16T08:20:25Z";
+    const measurements = { "bat1-charge-power-w": { data: { [stamp]: 1200 } } };
+    expect(configured({ measurements }).current).toMatchObject({
+      battery: 1.2,
+      sources: { battery: "partialMeasurement" },
+    });
+    const status = { ...(fixture("status-power.json") as object), measurement_timestamp: stamp };
+    expect(configured({ statuses: { bat1: status } }).current).toMatchObject({
+      battery: -0.3,
+      sources: { battery: "partialMeasurement" },
+    });
+    const current = configured({ measurements, statuses: { bat2: status } }).current!;
+    expect(current.battery).toBeCloseTo(0.9);
+    expect(current.sources.battery).toBe("measured");
+    expect(
+      configured({ measurements, statuses: { bat1: status, bat2: status } }).current?.battery,
+    ).toBeCloseTo(-0.6);
+  });
+
+  it("labels incomplete counters and planes in history even for zero power", () => {
+    const start = "2026-09-16T04:00:00Z";
+    const slot = run({
+      config: {
+        ...config,
+        measurement: { ...config.measurement, load_emr_keys: ["load0_emr", "load1_emr"] },
+        pvforecast: { planes: [{ measurement_key: "east" }, { measurement_key: "west" }] },
+      },
+      measurements: {
+        load0_emr: meter(start, 5, 15, 0),
+        grid_import_emr: meter(start, 5, 15, 0.25),
+        east: { data: { [start]: 700 } },
+      },
+    }).slots.find((slot) => slot.start === at(start))!;
+    expect(slot).toMatchObject({
+      load: 0,
+      grid: 1,
+      solar: 0.7,
+      sources: {
+        load: "partialMeasurement",
+        grid: "partialMeasurement",
+        solar: "partialMeasurement",
+      },
+    });
+  });
+
   it("uses an export-only meter only when there is no configured import meter", () => {
     const start = "2026-09-16T04:00:00Z";
     const history = (imports: string[]) =>
@@ -311,6 +357,7 @@ describe("deriveHome with measurements and forecasts", () => {
         // 1 kW load and 0.5 kW import from 04:00Z to 10:30Z, in 15-minute readings.
         load0_emr: meter("2026-09-16T04:00:00Z", 27, 15, 0.25),
         grid_import_emr: meter("2026-09-16T04:00:00Z", 27, 15, 0.125),
+        grid_export_emr: meter("2026-09-16T04:00:00Z", 27, 15, 0),
         "bat1-soc-factor": { data: { "2026-09-16T06:10:00Z": 0.4 }, dtype: "float64", tz: "UTC" },
       },
     });
