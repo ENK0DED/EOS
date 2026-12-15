@@ -43,31 +43,30 @@ export function createOperations(context: Context) {
     if (!context.busy.value && (!pending.value || recovery.value === "unknown")) remember(null);
   }
 
+  // A slow poll can finish after a subsequent poll for the very same receipt.
+  let started = 0;
+  let applied = 0;
   async function recover() {
     if (context.signal.aborted) return;
+    const check = ++started;
     const id = pending.value;
-    try {
-      runtime.value = await context.read(api.runtime());
-      if (!id || id !== pending.value || context.busy.value) return;
-      const receipt = await context.read(api.operation(id));
-      // A late response can belong to a receipt the user already acknowledged.
-      if (pending.value !== id || context.signal.aborted) return;
-      if (receipt.id !== id) {
-        recovery.value = "unknown";
-        return;
-      }
-      if (receipt.state === "completed" || receipt.state === "failed") {
-        remember(null);
-        recovery.value = receipt.state;
-        await context.settled(receipt.state);
-      } else {
-        recovery.value = receipt.state;
-      }
-    } catch {
-      // A missing receipt (including after a restart) leaves the outcome unknown.
-      if (id && pending.value === id && !context.busy.value && !context.signal.aborted)
-        recovery.value = "unknown";
+    const next = await context.read(api.runtime()).catch(() => null);
+    if (check < applied || context.signal.aborted) return;
+    if (next) runtime.value = next;
+    if (!id || id !== pending.value || context.busy.value) return;
+    const receipt = next ? await context.read(api.operation(id)).catch(() => null) : null;
+    if (check < applied || pending.value !== id || context.signal.aborted) return;
+    applied = check;
+    if (receipt?.id !== id) {
+      // A server restart or eviction can leave the outcome unknown.
+      recovery.value = "unknown";
+      return;
     }
+    const state = receipt.state;
+    const done = state === "completed" || state === "failed";
+    if (done) remember(null);
+    recovery.value = state;
+    if (done) await context.settled(state);
   }
 
   function pollWhile(visible: () => boolean) {

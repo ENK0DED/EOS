@@ -464,3 +464,40 @@ it("reports device status and meter key failures separately", async () => {
   );
   home.dispose();
 });
+
+it("ignores an older timeout after a newer check confirms the same queued request", async () => {
+  const { home } = setup();
+  const entered = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<void>();
+  const lookup = vi.spyOn(api, "operation").mockReturnValue(rejected(404));
+  const send = vi.spyOn(api, "run").mockReturnValue(rejected(503));
+  await home.run({});
+  await home.checkRuntime();
+  const id = home.pendingRun.value!;
+  lookup.mockReturnValueOnce(
+    Effect.promise(() => {
+      entered.resolve();
+      return finish.promise;
+    }).pipe(Effect.flatMap(() => rejected(504))),
+  );
+  const late = home.checkRuntime();
+  await entered.promise;
+  lookup.mockReturnValue(
+    Effect.succeed({
+      id,
+      operation: "run",
+      state: "queued",
+      accepted_at: null,
+      finished_at: null,
+    }),
+  );
+  await home.checkRuntime();
+  finish.resolve();
+  await late;
+  expect(home.recovery.value).toBe("queued");
+  home.forgetRun();
+  expect(await home.run({})).toBe(false);
+  expect(home.pendingRun.value).toBe(id);
+  expect(send).toHaveBeenCalledTimes(1);
+  home.dispose();
+});
