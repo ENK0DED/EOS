@@ -312,6 +312,7 @@ export const Config = open({
   ),
   optimization: Schema.optionalKey(
     open({
+      measurement_max_age_seconds: maybe(Schema.Number),
       interval_sec: maybe(Schema.Number),
       horizon_hours: maybe(Schema.Number),
       horizon: maybe(Schema.Number),

@@ -11,7 +11,7 @@ import {
   sumReadings,
 } from "./measured";
 import { modeCode } from "./modes";
-import { predictionKeys } from "./requests";
+import { chartHistorySeconds, predictionKeys } from "./requests";
 import { alignStart, windows } from "./time";
 import type { Provenance, Quantity, Reading, Slot } from "./types";
 import { at, finite, seriesPoints, texts, type Point, type Wire } from "./wire";
@@ -121,7 +121,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     const planes = sumReadings(meters.planes.map(meanKw));
     const soc = combinedSoc(
       batterySeries.map(({ soc }) => {
-        if (live) return liveCharge(soc, now, maxAgeSeconds);
+        if (live) return liveCharge(soc, now, maxAgeSeconds)?.value ?? null;
         const value = sampleAt(soc, start, end, Math.max(interval, maxAgeSeconds * 1000));
         return validCharge(value) ? value : null;
       }),
@@ -138,9 +138,15 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
     };
   };
 
+  // A long age allowance may extend the charge query, never the chart axis.
+  const chartSeconds = chartHistorySeconds(finite(at(config, "prediction", "historic_hours")));
+  const chartSoc = (points: readonly Point[]) =>
+    maxAgeSeconds > chartSeconds
+      ? points.filter((point) => point.at >= now - chartSeconds * 1000)
+      : points;
   const measurements = [
     ...Object.values(meters).flat(),
-    ...batterySeries.flatMap((item) => [item.soc, item.charge, item.discharge]),
+    ...batterySeries.flatMap((item) => [chartSoc(item.soc), item.charge, item.discharge]),
     ...vehicleSeries.flatMap((item) => [item.charge, item.discharge]),
     ...heatSeries,
   ];

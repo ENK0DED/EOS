@@ -445,6 +445,33 @@ it("keeps a running receipt after a lost response and stops polling after dispos
   expect(api.runtime).not.toHaveBeenCalled();
 });
 
+it("requests the full charge age window without extending other meter queries", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-09-16T08:20:30Z"));
+  const { home } = setup();
+  const config = Schema.decodeUnknownSync(Config)({
+    optimization: { measurement_max_age_seconds: 14400 },
+    prediction: { historic_hours: 1 },
+    devices: { batteries: { bat1: { device_id: "bat1", measurement_key_soc_factor: "charge" } } },
+  });
+  vi.mocked(api.config).mockReturnValue(Effect.succeed(config));
+  vi.mocked(api.plan).mockReturnValue(rejected(404));
+  vi.mocked(api.solution).mockReturnValue(rejected(404));
+  vi.mocked(api.measurementKeys).mockReturnValue(Effect.succeed(["charge", "bat1-charge-power-w"]));
+  vi.spyOn(api, "status").mockReturnValue(rejected(404));
+  const read = vi.spyOn(api, "measurement").mockImplementation((id, since) => {
+    const at = "2026-09-16T05:20:30Z";
+    const data: Record<string, number> = {};
+    if (id === "charge" && since && Date.parse(since) <= Date.parse(at)) data[at] = 0.79;
+    return Effect.succeed({ data });
+  });
+  await home.refresh();
+  expect(read).toHaveBeenCalledWith("charge", "2026-09-16T04:20:30.000Z");
+  expect(read).toHaveBeenCalledWith("bat1-charge-power-w", "2026-09-16T06:20:30.000Z");
+  expect(home.model.value.current?.soc).toBe(79);
+  expect(home.model.value.slots).toEqual([]);
+  home.dispose();
+});
+
 it("reports device status and meter key failures separately", async () => {
   const { home } = setup();
   const config = Schema.decodeUnknownSync(Config)({

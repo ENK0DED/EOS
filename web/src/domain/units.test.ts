@@ -157,6 +157,7 @@ describe("requests", () => {
         "date_time",
       ]),
     ).toEqual({
+      chargeKeys: new Set(["bat1-soc-factor", "bat2-soc-factor", "ev1-soc-factor"]),
       statuses: ["bat1", "bat2", "ev1", "dishwasher"],
       measurements: [
         "bat1-soc-factor",
@@ -175,7 +176,12 @@ describe("requests", () => {
         "elecprice_marketprice_wh",
       ],
     });
-    expect(requests(null, [], [])).toEqual({ statuses: [], measurements: [], predictions: [] });
+    expect(requests(null, [], [])).toEqual({
+      statuses: [],
+      chargeKeys: new Set(),
+      measurements: [],
+      predictions: [],
+    });
   });
 
   it("asks for configured meter readings", () => {

@@ -343,6 +343,11 @@ describe("planning run", () => {
     expect(suggestCharge("soc", series, now, 30).value).toBe(expected);
   });
 
+  it("interprets an offset-free charge timestamp as UTC like the live display", () => {
+    const series = { data: { "2026-09-16T08:20:00": 0.65 } };
+    expect(suggestCharge("soc", series, now, 300).value).toBe("65");
+  });
+
   it("rechecks the original reading against the current age limit", () => {
     const form = initialRunForm(targets, now, zone, toLocalInput);
     const series = { data: { "2026-09-16T08:20:00Z": 0.625, "2026-09-16T08:25:00Z": 0.77 } };

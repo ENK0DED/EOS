@@ -6,6 +6,7 @@
  * field the schema of the client does not know yet still shows.
  */
 
+import { epoch } from "@/domain/wire";
 import { catalog, deviceSections, explicitStorageKeys } from "@/domain/devices";
 import type { DeviceKind } from "@/domain/types";
 export type { DeviceKind };
@@ -437,17 +438,14 @@ export function readingValue(
 }
 
 /** The last value of a series (`{data: {datetime: value}}`), with its time. */
-export function lastPoint(
-  series: unknown,
-  through = Infinity,
-): { at: number; value: number } | null {
+export function lastPoint(series: unknown): { at: number; value: number } | null {
   const data = asRecord(asRecord(series)?.data);
   if (!data) return null;
   let best: { at: number; value: number } | null = null;
   for (const [stamp, raw] of Object.entries(data)) {
-    const at = Date.parse(stamp);
+    const at = epoch(stamp);
     const value = numberOf(raw);
-    if (!Number.isFinite(at) || at > through || value === null) continue;
+    if (at === null || value === null) continue;
     if (!best || at > best.at) best = { at, value };
   }
   return best;

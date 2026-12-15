@@ -20,9 +20,16 @@ export const predictionKeys = {
   ],
 } as const;
 
+/** Fetch one extra hour for interpolation at the chart boundary. */
+export function chartHistorySeconds(hours: number | null | undefined) {
+  return (Math.max(1, hours ?? 24) + 1) * 3600;
+}
+
 /** Keys and resources to fetch: statuses by resource id, series by key. */
 export interface Requests {
   readonly statuses: readonly string[];
+  /** Charge keys can need a longer window than the chart. */
+  readonly chargeKeys: ReadonlySet<string>;
   readonly measurements: readonly string[];
   readonly predictions: readonly string[];
 }
@@ -48,12 +55,14 @@ export function requests(
 ): Requests {
   const settings = record(config);
   const devices = configuredDevices(settings);
+  const chargeKeys = new Set<string>();
   const wanted = [
     ...EMR.flatMap((name) => texts(at(settings, "measurement", name))),
     ...planeKeys(settings),
     ...devices.flatMap((device) => {
       if (device.kind === "battery" || device.kind === "vehicle") {
         const keys = storageKeys(device);
+        chargeKeys.add(keys.soc);
         return [keys.soc, keys.charge, keys.discharge];
       }
       const key = device.kind === "heat" ? heatKey(device) : null;
@@ -65,6 +74,7 @@ export function requests(
   const firstAvailable = (keys: readonly string[]) =>
     keys.filter((key) => predicted.has(key)).slice(0, 1);
   return {
+    chargeKeys,
     statuses: devices.filter((device) => device.kind !== "inverter").map((device) => device.id),
     measurements: Arr.dedupe(wanted.filter((key) => measured.has(key))),
     predictions: [

@@ -154,7 +154,9 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
   power means charging. Meter intervals and fresh resource readings take priority over
   planned values. The overview labels incomplete groups as partial readings
   and suppresses their direction arrows. Forecast charts draw these values
-  with dashed lines. Live battery charge uses the most recent valid observation
+  with dashed lines. The live display and the planning suggestion use the same
+  charge sample. A long charge age limit extends only the charge queries,
+  leaving the chart window unchanged. Live battery charge uses the latest observation
   through now, within the configured maximum age. If unavailable, the dashboard
   labels the planned value or shows a dash. A measurement uses a charge fraction and a run override uses percent.
 - The API has no currency setting. Like EOSdash, `src/format.ts` uses the home's time zone

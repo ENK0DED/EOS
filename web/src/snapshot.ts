@@ -12,6 +12,7 @@ import type {
 } from "@/api";
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
+import { chartHistorySeconds } from "@/domain/requests";
 
 /** Missing means a confirmed 404. Unavailable means the read failed. */
 type ReadingState = "current" | "missing" | "retained" | "unavailable";
@@ -183,12 +184,20 @@ function readDetails(
       return many(source, ids, read, prior);
     }
     const selected = requests(cfg, mk ?? [], pk ?? []);
-    const history = cfg.prediction?.historic_hours ?? 24;
-    const since = new Date(previous.now - (Math.max(1, history) + 1) * 3600000).toISOString();
+    const chartSeconds = chartHistorySeconds(cfg.prediction?.historic_hours);
+    const age = cfg.optimization?.measurement_max_age_seconds ?? 300;
+    const since = (seconds: number) =>
+      new Date(
+        Math.max(Date.parse("0001-01-01T00:00:00Z"), previous.now - seconds * 1000),
+      ).toISOString();
+    const chartStart = since(chartSeconds);
+    const chargeStart = since(Math.max(chartSeconds, age));
     const [status, meters, forecasts] = yield* Effect.all(
       [
         many("status", selected.statuses, (id) => api.status(id)),
-        readSeries("measurements", mk, selected.measurements, (id) => api.measurement(id, since)),
+        readSeries("measurements", mk, selected.measurements, (id) =>
+          api.measurement(id, selected.chargeKeys.has(id) ? chargeStart : chartStart),
+        ),
         readSeries("predictions", pk, selected.predictions, (id) => api.prediction(id)),
       ],
       { concurrency: 2 },

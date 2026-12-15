@@ -23,9 +23,7 @@ export function freshCharge(at: number, now: number, seconds: number) {
 export function liveCharge(points: readonly Point[], now: number, seconds: number) {
   const index = firstFrom(points, now);
   const point = points[index]?.at === now ? points[index] : points[index - 1];
-  return point && validCharge(point.value) && freshCharge(point.at, now, seconds)
-    ? point.value
-    : null;
+  return point && validCharge(point.value) && freshCharge(point.at, now, seconds) ? point : null;
 }
 
 /** Weighted mean of states of charge [factor], weights the capacities when all are known. */

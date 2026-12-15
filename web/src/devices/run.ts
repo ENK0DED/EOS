@@ -1,5 +1,6 @@
-import { validCharge, freshCharge } from "@/domain/measured";
-import { lastPoint, type RunTargets } from "./model";
+import { liveCharge, freshCharge } from "@/domain/measured";
+import { seriesPoints } from "@/domain/wire";
+import type { RunTargets } from "./model";
 import { fromLocalInput, slotStart, toIso, toLocalInput } from "./zoned";
 
 interface Period {
@@ -20,9 +21,8 @@ export function suggestCharge(
   now: number,
   maxAgeSeconds: number,
 ): Charge {
-  const point = key ? lastPoint(series, now) : null;
-  if (!key || !point || !validCharge(point.value) || !freshCharge(point.at, now, maxAgeSeconds))
-    return { enabled: true, value: "" };
+  const point = key ? liveCharge(seriesPoints(series), now, maxAgeSeconds) : null;
+  if (!key || !point) return { enabled: true, value: "" };
   return {
     enabled: true,
     value: String(Number((point.value * 100).toPrecision(12))),
