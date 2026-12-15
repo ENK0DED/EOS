@@ -55,25 +55,26 @@ watch(
   { immediate: true },
 );
 
-watch([reading, timezone], ([item, zone], [previous, oldZone]) => {
-  if (
-    zone === oldZone &&
-    item?.key === previous?.key &&
-    item?.unit === previous?.unit &&
-    item?.scale === previous?.scale &&
-    item?.label === previous?.label
-  )
-    return;
-  if (zone !== oldZone) {
-    time.value = "";
-    cleared.value = "zoneChanged";
-  } else if (value.value !== "") {
-    cleared.value = "measurementChanged";
-  }
-  value.value = "";
-  saved.value = null;
-  problem.value = null;
-});
+watch(
+  [
+    timezone,
+    () => reading.value?.key,
+    () => reading.value?.unit,
+    () => reading.value?.scale,
+    () => reading.value?.label,
+  ],
+  ([zone], [oldZone]) => {
+    if (zone !== oldZone) {
+      time.value = "";
+      cleared.value = "zoneChanged";
+    } else if (value.value !== "") {
+      cleared.value = "measurementChanged";
+    }
+    value.value = "";
+    saved.value = null;
+    problem.value = null;
+  },
+);
 
 async function submit() {
   saved.value = null;
