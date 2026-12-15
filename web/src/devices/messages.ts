@@ -16,7 +16,7 @@ const en = {
   nextChange: "Next: {mode} at {time}",
   noChange: "No further change in the plan",
   warnings: "Planning notes",
-  warningCount: "{count} planning notes",
+  warningCount: "{count} planning note | {count} planning notes",
   warning: {
     thermal_not_planned: "Heating not planned",
     presence_missing: "No presence readings for heating",
@@ -230,7 +230,7 @@ const en = {
     stored: "Nothing switched on: the run uses the stored values.",
     removed: "Settings changed. Review the run. Overrides were removed for {names}.",
     absenceChanged: "The time zone or available zones changed. Review the absence before starting.",
-    overrides: "{count} values for this run",
+    overrides: "{count} value for this run | {count} values for this run",
     socTitle: "State of charge",
     socHint:
       "Only recent readings are suggested. Enter a percentage to override the charge for this run.",
@@ -264,7 +264,8 @@ const en = {
       label: "Use at most 80 characters.",
       slots: "The planning horizon of the configuration is empty.",
     },
-    interval: "Time of the home ({zone}). The plan has {slots} intervals of {minutes} minutes.",
+    interval:
+      "Time of the home ({zone}). The plan has {count} interval of {minutes} min. | Time of the home ({zone}). The plan has {count} intervals of {minutes} min.",
     timing: "Home time ({zone}) · {minutes} minutes per interval",
     checking: "Checking planning settings…",
     workload: "Estimated workload",
@@ -297,7 +298,7 @@ const de: Shape<typeof en> = {
   nextChange: "Danach: {mode} um {time}",
   noChange: "Keine weitere Änderung im Plan",
   warnings: "Hinweise der Planung",
-  warningCount: "{count} Hinweise der Planung",
+  warningCount: "{count} Hinweis der Planung | {count} Hinweise der Planung",
   warning: {
     thermal_not_planned: "Heizung nicht eingeplant",
     presence_missing: "Keine Anwesenheitsdaten für die Heizung",
@@ -511,7 +512,7 @@ const de: Shape<typeof en> = {
     stored: "Nichts eingeschaltet: Die Planung nutzt die gespeicherten Werte.",
     removed: "Einstellungen geändert. Prüfe die Planung. Vorgaben für {names} wurden entfernt.",
     absenceChanged: "Zeitzone oder verfügbare Zonen geändert. Prüfe die Abwesenheit vor dem Start.",
-    overrides: "{count} Werte für diese Planung",
+    overrides: "{count} Wert für diese Planung | {count} Werte für diese Planung",
     socTitle: "Ladestand",
     socHint:
       "Nur aktuelle Messwerte werden vorgeschlagen. Gib einen Prozentwert für diesen Lauf ein.",
@@ -547,7 +548,8 @@ const de: Shape<typeof en> = {
       label: "Höchstens 80 Zeichen.",
       slots: "Der Planungszeitraum der Konfiguration ist leer.",
     },
-    interval: "Zeit des Zuhauses ({zone}). Der Plan hat {slots} Intervalle zu {minutes} Minuten.",
+    interval:
+      "Zeit des Zuhauses ({zone}). Der Plan hat {count} Intervall zu {minutes} min. | Zeit des Zuhauses ({zone}). Der Plan hat {count} Intervalle zu {minutes} min.",
     timing: "Zeit des Zuhauses ({zone}) · {minutes} Minuten pro Intervall",
     checking: "Planungseinstellungen werden geprüft…",
     workload: "Geschätzter Rechenaufwand",

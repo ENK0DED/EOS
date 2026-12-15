@@ -190,7 +190,7 @@ async function submit() {
               {{
                 t(workload === null ? "devices.run.interval" : "devices.run.timing", {
                   zone: timezone,
-                  slots: targets.controlSlots,
+                  count: targets.controlSlots,
                   minutes: Math.round(targets.intervalSeconds / 60),
                 })
               }}

@@ -253,6 +253,5 @@ function update(at: Path, next: unknown) {
 }
 .setting :deep(.control.code) {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 13px;
 }
 </style>

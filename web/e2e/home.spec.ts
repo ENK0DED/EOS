@@ -173,6 +173,10 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
   ]);
   await expect(dialog.getByRole("definition")).toHaveText(["96", "24", "192", "19,200"]);
   await expect(dialog.getByText(workload.warnings[0]!)).toBeVisible();
+  const override = dialog.getByRole("switch").first();
+  await override.click();
+  await expect(dialog.getByText("1 value for this run", { exact: true })).toBeVisible();
+  await override.click();
   await dialog.getByRole("button", { name: "Start planning" }).click();
   await expect(dialog).toHaveCount(0);
   expect(app.calls).toContain("POST energy-management/run");
@@ -1192,6 +1196,9 @@ test("invalid JSON alone survives a refresh and guards leaving until discarded",
   const app = await ingress(page);
   await page.goto(base + "#/settings/advanced?part=optimization");
   const input = page.locator('[id="field-optimization/penalties"] textarea');
+  await page.setViewportSize({ width: 390, height: 830 });
+  await expect(input).toHaveCSS("font-size", "16px");
+  await page.setViewportSize({ width: 1240, height: 900 });
   const original = await input.inputValue();
   await input.fill("{");
   await input.press("Tab");
