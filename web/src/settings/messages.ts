@@ -428,7 +428,11 @@ const settings: Copy = {
     ],
     back: ["Back", "Zurück"],
     next: ["Apply and continue", "Übernehmen und weiter"],
-    finish: ["Apply and save", "Übernehmen und speichern"],
+    finishHint: [
+      "The final save includes all pending edits, even those made outside setup.",
+      "Beim letzten Schritt werden auch ausstehende Änderungen außerhalb der Einrichtung gespeichert.",
+    ],
+    finish: ["Apply and save all changes", "Alle Änderungen übernehmen und speichern"],
     doneTitle: ["Settings saved", "Einstellungen gespeichert"],
     doneText: [
       "EOS has what it needs to plan. The first plan appears on the overview.",

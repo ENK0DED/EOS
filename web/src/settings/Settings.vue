@@ -27,12 +27,11 @@ import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import SetupWizard from "./SetupWizard.vue";
 import { changes, getAt, pathText, setAt, touches, type Change } from "./draft";
-import { nodeAt, problemsOf, providerSettings, rootNode, titleOf, type Path } from "./schema";
+import { nodeAt, problemsOf, rootNode, titleOf, type Path } from "./schema";
 import {
   changesIn,
   isSectionId,
-  providerSections,
-  sectionPaths,
+  blockPaths,
   sections,
   type Section,
   type SectionId,
@@ -101,12 +100,10 @@ const section = computed<SectionId>(() => {
 const current = computed(() => sections.find((item) => item.id === section.value)!);
 const setupNeeded = computed(() => (config.value ? needsSetup(config.value) : false));
 
-const providerPaths = (name: string): Path[] =>
-  providerSettings(getAt(draft.value, [name, "provider"]) as string | null, providerSections);
 const pathsOf = (item: Section): Path[] => {
   if (item.id === "advanced") return [[]];
   if (item.id === "setup" || item.id === "backups") return [];
-  return sectionPaths(item, providerPaths);
+  return blockPaths(item.blocks, draft.value);
 };
 const counts = computed(() =>
   Object.fromEntries(

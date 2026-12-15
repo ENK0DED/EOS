@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
-import { needsSetup, plansAutomatically, setupGaps } from "./setup";
+import { blockPaths } from "./sections";
+import { needsSetup, plansAutomatically, setupGaps, steps, setupBlocks } from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
 const withSection = (base: Config, section: string, patch: Record<string, unknown>): Config =>
@@ -57,5 +58,58 @@ describe("needsSetup", () => {
     expect(plansAutomatically(config)).toBe(false);
     expect(plansAutomatically(withSection(config, "ems", { mode: "PREDICTION" }))).toBe(false);
     expect(plansAutomatically(withSection(config, "ems", { mode: "OPTIMIZATION" }))).toBe(true);
+  });
+});
+
+describe("wizard write scope", () => {
+  const paths = (id: string, draft: unknown) =>
+    blockPaths(
+      setupBlocks(
+        steps.find((step) => step.id === id)!,
+        draft,
+      ),
+      draft,
+    ).map((path) => path.join("/"));
+  it("limits location and planning to their named fields", () => {
+    expect(paths("location", configured)).toEqual([
+      "general/latitude",
+      "general/longitude",
+      "general/timezone_override",
+    ]);
+    expect(paths("planning", configured)).toEqual(["ems/mode", "ems/interval"]);
+  });
+  it("updates solar and load measurements only for providers that use them", () => {
+    expect(paths("solar", { pvforecast: { provider: "PVForecastAkkudoktor" } })).toEqual([
+      "pvforecast/provider",
+      "measurement/pv_production_emr_keys",
+      "pvforecast/akkudoktor",
+      "pvforecast/planes",
+    ]);
+    expect(paths("solar", { pvforecast: { provider: "PVForecastImport", planes: [{}] } })).toEqual([
+      "pvforecast/provider",
+      "pvforecast/pvforecastimport",
+    ]);
+    expect(paths("load", { load: { provider: "LoadAkkudoktorAdjusted" } })).toEqual([
+      "load/provider",
+      "load/loadakkudoktor",
+      "measurement/load_emr_keys",
+    ]);
+    expect(paths("load", { load: { provider: "LoadImport" } })).toEqual([
+      "load/provider",
+      "load/loadimport",
+    ]);
+  });
+  it("includes the selected price providers and their shared settings", () => {
+    expect(
+      paths("prices", {
+        elecprice: { provider: "ElecPriceFixed" },
+        feedintariff: { provider: "FeedInTariffTibber" },
+      }),
+    ).toEqual([
+      "elecprice/provider",
+      "elecprice/elecpricefixed",
+      "feedintariff/provider",
+      "elecprice/tibber",
+    ]);
   });
 });

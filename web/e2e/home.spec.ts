@@ -1522,3 +1522,42 @@ test("conflicting removals need a decision and discard restores the server entry
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
   app.check();
 });
+
+test("wizard steps leave separate changes pending until an explicit save of all settings", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const writes: string[] = [];
+  await page.route("**/v1/config/**", (route) => {
+    const req = route.request();
+    if (req.method() !== "PUT") return route.fallback();
+    const path = req.url().split("/v1/config/")[1]!;
+    writes.push(path);
+    if (path.startsWith("general/")) config.general[path.split("/")[1]!] = req.postDataJSON();
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/location");
+  const interval = page.locator('[id="field-general/config_save_interval_sec"] input[type=text]');
+  await interval.fill("900");
+  await interval.press("Tab");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  await latitude.fill("51.5");
+  await latitude.press("Tab");
+  await page.goto(base + "#/settings/setup");
+  await expect(interval).toHaveCount(0);
+  const next = page.getByRole("button", { name: "Apply and continue" });
+  await next.click();
+  await expect(page.locator(".steps [aria-current=step]")).toContainText("Solar");
+  expect(writes).toEqual(["general/latitude"]);
+  for (const name of ["Consumption", "Prices", "Planning"]) {
+    await next.click();
+    await expect(page.locator(".steps [aria-current=step]")).toContainText(name);
+  }
+  expect(writes).toEqual(["general/latitude"]);
+  await page.getByRole("button", { name: "Apply and save all changes", exact: true }).click();
+  await expect
+    .poll(() => writes)
+    .toEqual(["general/latitude", "general/config_save_interval_sec", "file"]);
+  app.check();
+});

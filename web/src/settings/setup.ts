@@ -1,6 +1,8 @@
 /** Identify the providers and solar planes required for first-run planning. */
 import { Array as Arr } from "effect";
 import type { Config } from "@/api";
+import { getAt } from "./draft";
+import type { Block } from "./sections";
 import { usesPlanes } from "./schema";
 
 /**
@@ -12,6 +14,42 @@ const forecastSections = ["pvforecast", "load", "elecprice", "feedintariff"] as 
 export type ForecastSection = (typeof forecastSections)[number];
 
 export type SetupStep = "location" | "solar" | "load" | "prices" | "planning";
+
+export const steps: readonly { id: SetupStep; blocks: readonly Block[] }[] = [
+  {
+    id: "location",
+    blocks: [
+      { kind: "fields", path: ["general"], fields: ["latitude", "longitude", "timezone_override"] },
+    ],
+  },
+  {
+    id: "solar",
+    blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
+  },
+  {
+    id: "load",
+    blocks: [{ kind: "provider", section: "load" }],
+  },
+  {
+    id: "prices",
+    blocks: [
+      { kind: "provider", section: "elecprice" },
+      { kind: "provider", section: "feedintariff" },
+    ],
+  },
+  {
+    id: "planning",
+    blocks: [{ kind: "fields", path: ["ems"], fields: ["mode", "interval"] }],
+  },
+];
+
+/** Inactive providers' plane lists belong to the full settings page. */
+export function setupBlocks(step: (typeof steps)[number], draft: unknown) {
+  const provider = getAt(draft, ["pvforecast", "provider"]);
+  return step.blocks.filter(
+    (block) => block.kind !== "planes" || (typeof provider === "string" && usesPlanes(provider)),
+  );
+}
 
 export type SetupGap =
   | { step: "solar" | "load" | "prices"; reason: "provider"; section: ForecastSection }

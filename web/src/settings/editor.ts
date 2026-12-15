@@ -48,6 +48,13 @@ export function applyEdits(
   invalid: readonly InvalidJson[] = [],
 ) {
   const selected = open.filter((change) => paths.some((path) => touches(change, path)));
+  // An atomic parent write could include edits outside this step.
+  if (
+    selected.some(
+      (change) => !paths.some((path) => path.length <= change.path.length && touches(change, path)),
+    )
+  )
+    return null;
   if (
     invalid.some(
       (field) =>

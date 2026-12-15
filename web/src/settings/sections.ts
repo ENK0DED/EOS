@@ -14,8 +14,8 @@ import {
   MagicWand01Icon,
 } from "@hugeicons/core-free-icons";
 import type { Change } from "./draft";
-import { touches } from "./draft";
-import type { Path } from "./schema";
+import { getAt, touches } from "./draft";
+import { providerSettings, type Path } from "./schema";
 
 /** One part of a settings page. Paths are configuration paths, field paths are relative. */
 export type Block =
@@ -200,7 +200,7 @@ export const sections: readonly Section[] = [
 ];
 
 /** Sections whose settings a provider may read and that a settings page shows. */
-export const providerSections = [
+const providerSections = [
   "pvforecast",
   "load",
   "elecprice",
@@ -216,12 +216,15 @@ const sectionIds = sections.map((section) => section.id);
 export const isSectionId = (value: unknown): value is SectionId =>
   typeof value === "string" && (sectionIds as readonly string[]).includes(value);
 
-/** The configuration paths a section writes, to count its open changes. */
-export function sectionPaths(
-  section: Section,
-  providerSettings: (section: string) => Path[],
-): Path[] {
-  return section.blocks.flatMap((block): Path[] => {
+/** Use the same provider paths for rendering, step writes and navigation counts. */
+export function activeSettings(draft: unknown, section: string): Path[] {
+  const selected = getAt(draft, [section, "provider"]);
+  return providerSettings(typeof selected === "string" ? selected : null, providerSections);
+}
+
+/** The configuration paths shown by a set of settings blocks. */
+export function blockPaths(blocks: readonly Block[], draft: unknown): Path[] {
+  return blocks.flatMap((block): Path[] => {
     switch (block.kind) {
       case "fields":
         return block.fields.map((field) => [...block.path, ...field.split("/")]);
@@ -230,7 +233,7 @@ export function sectionPaths(
       case "planes":
         return [["pvforecast", "planes"]];
       case "provider":
-        return [[block.section, "provider"], ...providerSettings(block.section)];
+        return [[block.section, "provider"], ...activeSettings(draft, block.section)];
     }
   });
 }

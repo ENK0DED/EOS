@@ -3,8 +3,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsField from "./SettingsField.vue";
 import { getAt } from "./draft";
-import { nodeAt, providerSettings, usesPlanes, type Path } from "./schema";
-import { planeFields, providerSections, type Block } from "./sections";
+import { nodeAt, usesPlanes, type Path } from "./schema";
+import { activeSettings, planeFields, type Block } from "./sections";
 
 const props = defineProps<{
   block: Block;
@@ -24,15 +24,11 @@ const provider = computed(() => {
   const section = props.block.section;
   const node = nodeAt([section, "provider"]);
   const available = getAt(props.draft, [section, "providers"]);
-  const selected = getAt(props.draft, [section, "provider"]);
-  const chosen = Array.isArray(selected) ? null : (selected as string | null | undefined);
   return {
     section,
     node,
     options: Array.isArray(available) ? available.map(String) : [],
-    settings: providerSettings(chosen, providerSections).filter(
-      (path) => nodeAt(path) !== undefined,
-    ),
+    settings: activeSettings(props.draft, section),
     static: section === "adapter" ? ["homeassistant"] : [],
   };
 });

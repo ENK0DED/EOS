@@ -11,9 +11,11 @@ import {
 import type { Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import SettingsBlock from "./SettingsBlock.vue";
-import type { Path } from "./schema";
-import type { Block } from "./sections";
-import { plansAutomatically, setupGaps, type SetupStep } from "./setup";
+import SettingsField from "./SettingsField.vue";
+import { getAt } from "./draft";
+import { nodeAt, type Path } from "./schema";
+import { blockPaths } from "./sections";
+import { plansAutomatically, setupGaps, setupBlocks, steps, type SetupStep } from "./setup";
 
 const props = defineProps<{
   config: Config;
@@ -29,49 +31,18 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
 const { t } = useI18n();
 
-const steps: readonly { id: SetupStep; blocks: readonly Block[]; paths: readonly Path[] }[] = [
-  {
-    id: "location",
-    blocks: [
-      { kind: "fields", path: ["general"], fields: ["latitude", "longitude", "timezone_override"] },
-    ],
-    paths: [["general"]],
-  },
-  {
-    id: "solar",
-    blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
-    paths: [["pvforecast"], ["measurement"]],
-  },
-  {
-    id: "load",
-    blocks: [{ kind: "provider", section: "load" }],
-    paths: [["load"], ["measurement"]],
-  },
-  {
-    id: "prices",
-    blocks: [
-      { kind: "provider", section: "elecprice" },
-      { kind: "provider", section: "feedintariff" },
-    ],
-    paths: [["elecprice"], ["feedintariff"]],
-  },
-  {
-    id: "planning",
-    blocks: [{ kind: "fields", path: ["ems"], fields: ["mode", "interval"] }],
-    paths: [["ems"]],
-  },
-];
-
 const gaps = computed(() => setupGaps(props.config));
 const missing = (step: SetupStep) => gaps.value.some((gap) => gap.step === step);
 const firstGap = steps.findIndex((step) => missing(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
+const blocks = computed(() => setupBlocks(current.value, props.draft));
+const paths = computed(() => blockPaths(blocks.value, props.draft));
 const last = computed(() => index.value === steps.length - 1);
 const done = shallowRef(false);
 
 async function next() {
-  if (!(await props.apply(current.value.paths))) return;
+  if (!(await props.apply(paths.value))) return;
   if (!last.value) index.value += 1;
 }
 async function complete() {
@@ -137,16 +108,31 @@ async function complete() {
           {{ t("settings.setup.manual") }}
         </p>
       </div>
-      <SettingsBlock
-        v-for="block in current.blocks"
-        :key="JSON.stringify(block)"
-        :block="block"
-        :draft="draft"
-        :base="base"
-        :errors="errors"
-        :disabled="disabled"
-        @update="(path, value) => emit('update', path, value)"
-      />
+      <template v-for="block in blocks" :key="JSON.stringify(block)">
+        <div v-if="block.kind === 'fields'" class="fields">
+          <SettingsField
+            v-for="path in blockPaths([block], draft)"
+            :key="path.join('/')"
+            :path="path"
+            :node="nodeAt(path)!"
+            :value="getAt(draft, path)"
+            :base="getAt(base, path)"
+            :errors="errors"
+            :disabled="disabled"
+            @update="(path, value) => emit('update', path, value)"
+          />
+        </div>
+        <SettingsBlock
+          v-else
+          :block="block"
+          :draft="draft"
+          :base="base"
+          :errors="errors"
+          :disabled="disabled"
+          @update="(path, value) => emit('update', path, value)"
+        />
+      </template>
+      <p v-if="last" class="note">{{ t("settings.setup.finishHint") }}</p>
       <div class="actions">
         <Button v-if="index > 0" variant="ghost" size="lg" :disabled="disabled" @click="index -= 1"
           ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{

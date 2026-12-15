@@ -259,6 +259,15 @@ it("distinguishes a nullable list from nullable list members in JSON fields", ()
   expect(prepare(windows, [])).not.toBeNull();
 });
 
+it("never expands a step selection into an atomic parent write", () => {
+  const edits = [{ path: ["general"], value: { latitude: 51, config_save_interval_sec: 900 } }];
+  expect(
+    applyEdits(edits, [["general", "latitude"]], () => {
+      throw new Error("unexpected write");
+    }),
+  ).toBeNull();
+});
+
 it("blocks malformed JSON through parent writes and permits unrelated selections", () => {
   const invalid = [{ path: ["devices", "items", "0", "options"], text: "{" }];
   const write = () => Effect.succeed(Schema.decodeUnknownSync(Config)(configured));
