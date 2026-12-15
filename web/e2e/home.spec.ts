@@ -1358,6 +1358,13 @@ test("a stored absence needs review when rooms disappear or home time changes", 
   await zone("hall").press("Space");
   await zone("study").press("Space");
   await panel.getByLabel("Note").fill("Trip");
+  hp.zone_ids.push("office");
+  await refreshSettings(page);
+  await expect(zone("office")).toBeVisible();
+  await expect(zone("hall")).toBeChecked();
+  await expect(zone("study")).toBeChecked();
+  await expect(panel.getByLabel("Note")).toHaveValue("Trip");
+  await expect(submit).toBeEnabled();
   hp.zone_ids = ["study", "kitchen"];
   await refreshSettings(page);
   await expect(zone("hall")).toHaveCount(0);
@@ -1418,8 +1425,26 @@ test("manual readings survive unrelated refreshes but never follow a replacement
   await expect(time).toHaveValue("");
   await field.fill("43");
   await time.fill("2026-09-16T08:00");
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/v1/measurement/value?*", async (route) => {
+    await delayed;
+    await route.fallback();
+  });
+  const saving = page.waitForRequest("**/v1/measurement/value?*");
   await submit.click();
+  await saving;
+  try {
+    await expect(panel.locator("select")).toBeDisabled();
+    await expect(field).toBeDisabled();
+    await expect(time).toBeDisabled();
+  } finally {
+    release();
+  }
   await expect(panel).toContainText("Reading saved");
+  await expect(field).toBeEnabled();
   const puts = app.calls.filter((c) => c.startsWith("PUT measurement/value"));
   expect(puts).toHaveLength(1);
   const query = new URLSearchParams(puts[0]!.split("?")[1]);
@@ -1486,7 +1511,8 @@ test("a pending battery removal survives refresh and a concurrent addition", asy
   await expect(page.getByRole("button", { name: "Remove bat3" })).toBeVisible();
   await expect(remove).toHaveCount(0);
   await page.getByRole("button", { name: "Apply", exact: true }).click();
-  await expect.poll(() => writes).toEqual([["bat1", "bat3"]]);
+  await expect(page.getByRole("button", { name: "Apply", exact: true })).toHaveCount(0);
+  expect(writes).toEqual([["bat1", "bat3"]]);
   await refreshSettings(page);
   await expect(remove).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Apply", exact: true })).toHaveCount(0);

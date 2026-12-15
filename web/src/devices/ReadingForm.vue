@@ -131,6 +131,7 @@ async function submit() {
                 <select
                   v-bind="control"
                   v-model="selected"
+                  :disabled="busy === 'reading'"
                   class="control"
                   @change="problem = null"
                 >
@@ -148,6 +149,7 @@ async function submit() {
             >
             <Input
               v-model="value"
+              :disabled="busy === 'reading'"
               name="value"
               inputmode="decimal"
               autocomplete="off"
@@ -163,6 +165,7 @@ async function submit() {
             <FieldLabel>{{ t("devices.reading.time") }}</FieldLabel>
             <Input
               v-model="time"
+              :disabled="busy === 'reading'"
               type="datetime-local"
               name="time"
               @value-change="problem = null"
