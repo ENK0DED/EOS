@@ -302,10 +302,13 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await expect(page.getByText("Active storage")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
   const before = app.calls.length;
+  await page.getByRole("combobox", { name: "All levels" }).click();
+  await page.getByRole("option", { name: "WARNING", exact: true }).click();
   await page.getByRole("searchbox", { name: "Message or provider" }).fill("market");
   await page.getByRole("button", { name: "Filter", exact: true }).click();
   await expect.poll(() => app.calls.some((x) => x.includes("contains=market"))).toBe(true);
   await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeEnabled();
+  expect(app.calls.slice(before).at(0)).toContain("level=WARNING");
   expect(app.calls.slice(before)).toEqual([
     expect.stringMatching(/^GET logging\/log\?.*contains=market/),
   ]);
@@ -320,7 +323,7 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   await page.getByRole("button", { name: "Restart server" }).click();
   expect(app.calls).not.toContain("POST admin/server/restart");
-  await page.getByRole("dialog").getByRole("button", { name: "Restart server" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Restart server" }).click();
   await expect(page.getByRole("status")).toContainText("Waiting for the server");
   expect(app.calls).toContain("POST admin/server/restart");
   const original = JSON.parse(answers.health.body);
@@ -403,6 +406,7 @@ test("settings apply a single scalar, then save to the file", async ({ page }) =
   const latitude = page.getByLabel("Latitude (°)", { exact: true });
   await latitude.fill("51.5");
   await latitude.press("Tab");
+  await expect(page.locator(".settings .status")).toHaveText("1 change not applied");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByText("In effect, saved automatically")).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -465,6 +469,11 @@ test("choosing a provider preserves its masked setting and clears a replacement 
   await page.getByRole("option", { name: "LoadVrm" }).click();
   const key = page.locator('input[type="password"]').first();
   await expect(key).toHaveValue("");
+  const reveal = page.getByRole("button", { name: "Show value" }).first();
+  await reveal.click();
+  await expect(page.locator(".secret input").first()).toHaveAttribute("type", "text");
+  await reveal.click();
+  await expect(key).toBeVisible();
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByText("In effect, saved automatically")).toBeVisible();
   expect(writes).toEqual(['load/provider "LoadVrm"']);
@@ -891,7 +900,7 @@ test("disabled and import-only weather keep their primary selection when staging
   const app = await ingress(page);
   await page.goto(base + "#/settings/weather");
   const primary = page.getByRole("combobox", { name: "Provider" });
-  const inactive = page.getByText(/EOS skips fallbacks and forecast reuse/);
+  const inactive = page.getByText(/Wattwerk skips fallbacks and forecast reuse/);
   await expect(inactive).toBeVisible();
   await page.getByRole("button", { name: "Add BrightSky" }).click();
   await expect(primary).toContainText("Not set");
@@ -1104,7 +1113,8 @@ test("a confirmed forecast import writes to the selected provider and refreshes 
   await page.goto(base + "#/system");
   await page.getByText("Transfer numeric readings").click();
   const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
-  await panel.getByLabel("Destination").selectOption("PVForecastImport");
+  await panel.getByRole("combobox", { name: "Destination" }).click();
+  await page.getByRole("option", { name: "PVForecastImport" }).click();
   await panel.getByLabel("Column key").fill("pvforecast_ac_power");
   await panel.getByLabel("Check JSON file").setInputFiles({
     name: "pv.json",
@@ -1149,7 +1159,9 @@ test("the heat source rejects a reversed absence and reports an open end in home
   await expect(panel).toContainText("Enter a start, and an end after it.");
   expect(reports).toEqual([]);
   await end.clear();
-  await panel.getByRole("checkbox", { name: "hall" }).click();
+  const hall = panel.getByRole("checkbox", { name: "hall" });
+  await expect(hall).toHaveAttribute("data-slot", "checkbox");
+  await hall.press("Space");
   await panel.getByLabel("Note").fill("  Trip  ");
   await submit.click();
   await expect(panel.getByRole("listitem")).toContainText("Trip · hall");
@@ -1412,7 +1424,7 @@ test("manual readings survive unrelated refreshes but never follow a replacement
   await expect(time).toHaveValue("2026-09-16T10:00");
   config.devices.batteries.bat1.measurement_key_soc_factor = "another-battery-soc";
   await refreshSettings(page);
-  await expect(panel.locator("select")).toHaveValue("another-battery-soc");
+  await expect(panel.getByRole("combobox")).toContainText("another-battery-soc");
   await expect(field).toHaveValue("");
   await expect(panel.getByRole("alert")).toContainText("measurement");
   await submit.click();
@@ -1437,7 +1449,7 @@ test("manual readings survive unrelated refreshes but never follow a replacement
   await submit.click();
   await saving;
   try {
-    await expect(panel.locator("select")).toBeDisabled();
+    await expect(panel.getByRole("combobox")).toBeDisabled();
     await expect(field).toBeDisabled();
     await expect(time).toBeDisabled();
   } finally {
@@ -1574,7 +1586,10 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await expect(interval).toHaveCount(0);
   const next = page.getByRole("button", { name: "Apply and continue" });
   await next.click();
-  await expect(page.locator(".steps [aria-current=step]")).toContainText("Solar");
+  const step = page.locator(".steps [aria-current=step] button");
+  await expect(step).toContainText("Solar");
+  await expect(step).toHaveAttribute("type", "button");
+  await expect(step).toHaveAttribute("data-slot", "button");
   expect(writes).toEqual(["general/latitude"]);
   for (const name of ["Consumption", "Prices", "Planning"]) {
     await next.click();

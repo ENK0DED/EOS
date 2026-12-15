@@ -59,7 +59,13 @@ async function complete() {
         :aria-current="position === index ? 'step' : undefined"
         :data-missing="missing(step.id) || undefined"
       >
-        <button type="button" :disabled="disabled" @click="index = position">
+        <Button
+          variant="ghost"
+          size="lg"
+          class="step"
+          :disabled="disabled"
+          @click="index = position"
+        >
           <span class="number">
             <HugeiconsIcon
               :icon="AlertCircleIcon"
@@ -70,10 +76,8 @@ async function complete() {
             <template v-else>{{ position + 1 }}</template>
           </span>
           <span>{{ t(`settings.setup.${step.id}`) }}</span>
-          <span v-if="missing(step.id)" class="visually-hidden">{{
-            t("settings.setup.missing")
-          }}</span>
-        </button>
+          <span v-if="missing(step.id)" class="sr-only">{{ t("settings.setup.missing") }}</span>
+        </Button>
       </li>
     </ol>
 
@@ -168,9 +172,8 @@ async function complete() {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.steps button {
-  display: flex;
-  align-items: center;
+.steps .step {
+  min-height: 40px;
   gap: 8px;
   padding: 8px 12px 8px 8px;
   border-radius: 999px;
@@ -179,7 +182,7 @@ async function complete() {
   color: var(--quiet);
   white-space: nowrap;
 }
-.steps [aria-current] button {
+.steps [aria-current] .step {
   background: var(--muted);
   color: var(--primary);
 }
@@ -245,13 +248,5 @@ async function complete() {
   grid-column: 2;
   color: var(--primary);
   font-weight: 620;
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 </style>

@@ -223,13 +223,11 @@ function update(at: Path, next: unknown) {
   overflow-wrap: anywhere;
 }
 .setting :deep(.error) {
-  color: var(--danger, #c2272d);
+  color: var(--danger);
   font-size: 13px;
   font-weight: 560;
 }
-.setting:where(.dark *) :deep(.error) {
-  color: #ff8f8f;
-}
+
 .setting :deep(.dot) {
   display: inline-block;
   flex: none;
@@ -237,24 +235,6 @@ function update(at: Path, next: unknown) {
   height: 7px;
   border-radius: 50%;
   background: var(--sun);
-}
-.setting :deep(.control) {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--card);
-  color: var(--foreground);
-  padding: 0 12px;
-  font: inherit;
-  font-size: 15px;
-}
-.setting :deep(.control:focus-within),
-.setting :deep(.control:focus-visible) {
-  outline: 2px solid var(--ring);
-  outline-offset: 1px;
 }
 .setting :deep(.control input) {
   flex: 1;
@@ -274,12 +254,5 @@ function update(at: Path, next: unknown) {
 .setting :deep(.control.code) {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 13px;
-}
-.setting :deep(input.control) {
-  height: 40px;
-}
-.setting :deep([aria-invalid="true"].control),
-.setting :deep(.field[data-invalid] .control) {
-  border-color: var(--danger, #c2272d);
 }
 </style>

@@ -34,8 +34,8 @@ const section: Record<(typeof sectionIds)[number], Pair> = {
 
 const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
   setup: [
-    "The few settings EOS needs before it can plan for your home.",
-    "Die wenigen Angaben, die EOS für die erste Planung braucht.",
+    "The few settings Wattwerk needs before it can plan for your home.",
+    "Die wenigen Angaben, die Wattwerk für die erste Planung braucht.",
   ],
   location: [
     "Where your home is. Solar and weather forecasts use this location.",
@@ -46,8 +46,8 @@ const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
     "Woher die Solarprognose kommt und welche Module du hast.",
   ],
   consumption: [
-    "How EOS estimates what your home consumes.",
-    "Wie EOS den Verbrauch deines Haushalts schätzt.",
+    "How Wattwerk estimates what your home consumes.",
+    "Wie Wattwerk den Verbrauch deines Haushalts schätzt.",
   ],
   prices: [
     "Grid prices, the feed-in tariff and fees the plan pays or earns.",
@@ -55,20 +55,20 @@ const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
   ],
   weather: ["The weather forecast for your location.", "Die Wetterprognose für deinen Standort."],
   devices: [
-    "Devices EOS schedules. Leave a list empty if you do not have the device.",
-    "Geräte, die EOS einplant. Lass eine Liste leer, wenn du das Gerät nicht hast.",
+    "Devices Wattwerk schedules. Leave a list empty if you do not have the device.",
+    "Geräte, die Wattwerk einplant. Lass eine Liste leer, wenn du das Gerät nicht hast.",
   ],
   heating: [
     "Heat sources and rooms for the thermal planning.",
     "Wärmequellen und Räume für die Wärmeplanung.",
   ],
   planning: [
-    "When EOS plans and how far ahead it looks.",
-    "Wann EOS plant und wie weit es vorausschaut.",
+    "When Wattwerk plans and how far ahead it looks.",
+    "Wann Wattwerk plant und wie weit es vorausschaut.",
   ],
   adapters: [
-    "Systems that send readings to EOS and receive its plan.",
-    "Systeme, die Messwerte an EOS senden und den Plan erhalten.",
+    "Systems that send readings to Wattwerk and receive its plan.",
+    "Systeme, die Messwerte an Wattwerk senden und den Plan erhalten.",
   ],
   advanced: [
     "Every setting of the configuration, generated from its schema.",
@@ -210,8 +210,8 @@ const group: Record<string, Pair> = {
   devices_inverters: ["Inverters", "Wechselrichter"],
   devices_home_appliances: ["Appliances", "Haushaltsgeräte"],
   devices_home_appliancesHint: [
-    "Appliances whose start EOS may shift, like a dishwasher or a washing machine.",
-    "Geräte, deren Start EOS verschieben darf, etwa Spül- oder Waschmaschine.",
+    "Appliances whose start Wattwerk may shift, like a dishwasher or a washing machine.",
+    "Geräte, deren Start Wattwerk verschieben darf, etwa Spül- oder Waschmaschine.",
   ],
   devices_grid_connection: ["Grid connection", "Netzanschluss"],
   devices_heat_sources: ["Heat sources", "Wärmequellen"],
@@ -242,8 +242,8 @@ const group: Record<string, Pair> = {
 const settings: Copy = {
   title: ["Settings", "Einstellungen"],
   subtitle: [
-    "Set up your home and how EOS plans for it.",
-    "Richte dein Zuhause ein und wie EOS dafür plant.",
+    "Set up your home and how Wattwerk plans for it.",
+    "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
   ],
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
@@ -253,12 +253,12 @@ const settings: Copy = {
   field,
   hint: {
     weather_fallback_providers: [
-      "If the primary provider fails, EOS tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
-      "Fällt der Hauptanbieter aus, versucht EOS die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",
+      "If the primary provider fails, Wattwerk tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
+      "Fällt der Hauptanbieter aus, versucht Wattwerk die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",
     ],
     weather_max_age_hours: [
-      "If all online providers fail, EOS can reuse the last valid forecast. Choose how old it may be (1–24 hours). Set 0 to disable reuse.",
-      "Fallen alle Online-Anbieter aus, kann EOS die letzte gültige Prognose weiterverwenden. Lege fest, wie alt sie sein darf (1–24 Stunden). Bei 0 ist die Wiederverwendung deaktiviert.",
+      "If all online providers fail, Wattwerk can reuse the last valid forecast. Choose how old it may be (1–24 hours). Set 0 to disable reuse.",
+      "Fallen alle Online-Anbieter aus, kann Wattwerk die letzte gültige Prognose weiterverwenden. Lege fest, wie alt sie sein darf (1–24 Stunden). Bei 0 ist die Wiederverwendung deaktiviert.",
     ],
     price_lookback_days: [
       "Choose 1 to 365 days of past prices for ETS extrapolation of electricity prices and feed-in tariffs. The default is 35 days. Longer windows fill as prices accumulate.",
@@ -276,8 +276,8 @@ const settings: Copy = {
       "Zuerst OpenMeteo, dann BrightSky, dann ClearOutside. Fallen alle drei aus, darf eine vollständige Prognose bis zu 3 Stunden alt sein. Die genutzten Anbieter erhalten deinen Standort.",
     ],
     inactive: [
-      "With no provider or WeatherImport selected, EOS skips fallbacks and forecast reuse.",
-      "Ohne Anbieter oder mit WeatherImport nutzt EOS weder Ersatzanbieter noch frühere Prognosen.",
+      "With no provider or WeatherImport selected, Wattwerk skips fallbacks and forecast reuse.",
+      "Ohne Anbieter oder mit WeatherImport nutzt Wattwerk weder Ersatzanbieter noch frühere Prognosen.",
     ],
     empty: ["No fallback providers selected.", "Keine Ersatzanbieter ausgewählt."],
     primary: ["Already selected as primary", "Bereits als Hauptanbieter gewählt"],
@@ -288,17 +288,26 @@ const settings: Copy = {
   option,
   group,
   status: {
-    pending: ["{n} changes not applied", "{n} Änderungen nicht übernommen"],
+    pending: [
+      "{n} change not applied | {n} changes not applied",
+      "{n} Änderung nicht übernommen | {n} Änderungen nicht übernommen",
+    ],
     automatic: ["In effect, saved automatically", "Aktiv, wird automatisch gespeichert"],
     unsaved: ["In effect, not saved", "Aktiv, nicht gespeichert"],
     saved: ["Saved", "Gespeichert"],
   },
-  changes: ["{n} changes", "{n} Änderungen"],
+  changes: ["{n} change | {n} changes", "{n} Änderung | {n} Änderungen"],
   changesRegion: ["Changes", "Änderungen"],
   changed: ["Changed", "Geändert"],
-  pending: ["{n} changes not applied yet.", "{n} Änderungen noch nicht übernommen."],
+  pending: [
+    "{n} change not applied yet. | {n} changes not applied yet.",
+    "{n} Änderung noch nicht übernommen. | {n} Änderungen noch nicht übernommen.",
+  ],
   refused: ["Not applied: {path}: {message}", "Nicht übernommen: {path}: {message}"],
-  fixFirst: ["Correct {n} values first.", "Korrigiere zuerst {n} Werte."],
+  fixFirst: [
+    "Correct {n} value first. | Correct {n} values first.",
+    "Korrigiere zuerst {n} Wert. | Korrigiere zuerst {n} Werte.",
+  ],
   autosave: [
     "Changes are saved automatically every {n} s.",
     "Änderungen werden alle {n} s automatisch gespeichert.",
@@ -308,8 +317,8 @@ const settings: Copy = {
     "Änderungen sind nicht gespeichert. Ein Neustart verwirft sie.",
   ],
   applyFirst: [
-    "Apply or discard the {n} open changes first.",
-    "Übernimm oder verwirf zuerst die {n} offenen Änderungen.",
+    "Apply or discard the {n} open change first. | Apply or discard the {n} open changes first.",
+    "Übernimm oder verwirf zuerst die {n} offene Änderung. | Übernimm oder verwirf zuerst die {n} offenen Änderungen.",
   ],
   discard: ["Discard", "Verwerfen"],
   removalConflict: [
@@ -323,13 +332,13 @@ const settings: Copy = {
   save: ["Save", "Speichern"],
   discardTitle: ["Discard changes?", "Änderungen verwerfen?"],
   discardText: [
-    "The {n} changes you have not applied are lost.",
-    "Die {n} nicht übernommenen Änderungen gehen verloren.",
+    "The {n} change you have not applied is lost. | The {n} changes you have not applied are lost.",
+    "Die {n} nicht übernommene Änderung geht verloren. | Die {n} nicht übernommenen Änderungen gehen verloren.",
   ],
   leaveTitle: ["Leave the settings?", "Einstellungen verlassen?"],
   leaveText: [
-    "You have {n} changes that are not applied. Leaving discards them.",
-    "Du hast {n} nicht übernommene Änderungen. Beim Verlassen gehen sie verloren.",
+    "You have {n} change that is not applied. Leaving discards it. | You have {n} changes that are not applied. Leaving discards them.",
+    "Du hast {n} nicht übernommene Änderung. Beim Verlassen geht sie verloren. | Du hast {n} nicht übernommene Änderungen. Beim Verlassen gehen sie verloren.",
   ],
   leave: ["Discard and leave", "Verwerfen und verlassen"],
   provider: ["Provider", "Anbieter"],
@@ -344,7 +353,10 @@ const settings: Copy = {
   unset: ["Not set", "Nicht gesetzt"],
   none: ["None", "Keine"],
   unused: ["Not used", "Nicht genutzt"],
-  more: ["{n} more settings", "{n} weitere Einstellungen"],
+  more: [
+    "{n} more setting | {n} more settings",
+    "{n} weitere Einstellung | {n} weitere Einstellungen",
+  ],
   dateTime: ["e.g. 2026-12-24T18:00:00+01:00", "z. B. 2026-12-24T18:00:00+01:00"],
   json: ["Value as JSON.", "Wert als JSON."],
   secret: {
@@ -404,8 +416,8 @@ const settings: Copy = {
     ],
     load: ["Consumption", "Verbrauch"],
     loadHint: [
-      "Choose how EOS estimates the consumption of your home.",
-      "Wähle, wie EOS den Verbrauch deines Haushalts schätzt.",
+      "Choose how Wattwerk estimates the consumption of your home.",
+      "Wähle, wie Wattwerk den Verbrauch deines Haushalts schätzt.",
     ],
     prices: ["Prices", "Preise"],
     pricesHint: [
@@ -414,8 +426,8 @@ const settings: Copy = {
     ],
     planning: ["Planning", "Planung"],
     planningHint: [
-      "Let EOS plan by itself at a fixed interval, or only when you ask.",
-      "Lass EOS in festen Abständen selbst planen oder nur auf Anforderung.",
+      "Let Wattwerk plan by itself at a fixed interval, or only when you ask.",
+      "Lass Wattwerk in festen Abständen selbst planen oder nur auf Anforderung.",
     ],
     missing: ["Needed for planning", "Für die Planung nötig"],
     gap: {
@@ -423,8 +435,8 @@ const settings: Copy = {
       planes: ["Add at least one solar panel surface.", "Füge mindestens eine Modulfläche hinzu."],
     },
     manual: [
-      "Without automatic planning, EOS plans only when you start a run.",
-      "Ohne automatische Planung plant EOS nur, wenn du eine Planung startest.",
+      "Without automatic planning, Wattwerk plans only when you start a run.",
+      "Ohne automatische Planung plant Wattwerk nur, wenn du eine Planung startest.",
     ],
     back: ["Back", "Zurück"],
     next: ["Apply and continue", "Übernehmen und weiter"],
@@ -435,8 +447,8 @@ const settings: Copy = {
     finish: ["Apply and save all changes", "Alle Änderungen übernehmen und speichern"],
     doneTitle: ["Settings saved", "Einstellungen gespeichert"],
     doneText: [
-      "EOS has what it needs to plan. The first plan appears on the overview.",
-      "EOS hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",
+      "Wattwerk has what it needs to plan. The first plan appears on the overview.",
+      "Wattwerk hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",
     ],
     stillMissing: [
       "Saved. Some settings needed for planning are still missing.",

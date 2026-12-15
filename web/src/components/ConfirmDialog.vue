@@ -7,30 +7,51 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@ui-sdk/vue/alert-dialog";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
-defineProps<{ title: string; description: string; confirmLabel: string; danger?: boolean }>();
-const open = defineModel<boolean>("open", { required: true });
+defineProps<{
+  title: string;
+  description: string;
+  confirmLabel: string;
+  danger?: boolean;
+  disabled?: boolean;
+}>();
+const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ confirm: [] }>();
 const { t } = useI18n();
 </script>
 
 <template>
   <AlertDialog v-model:open="open" :pending-announcement="t('ui.saving')">
+    <AlertDialogTrigger v-if="$slots.trigger" :disabled="disabled"
+      ><template #render="{ props: trigger }"
+        ><Button v-bind="trigger" variant="outline" size="lg"
+          ><slot name="trigger" /></Button></template
+    ></AlertDialogTrigger>
     <AlertDialogBackdrop class="backdrop" />
     <AlertDialogContent class="dialog">
       <AlertDialogTitle class="title">{{ title }}</AlertDialogTitle>
       <AlertDialogDescription class="description">{{ description }}</AlertDialogDescription>
       <div class="actions">
-        <AlertDialogClose :class="buttonVariants({ variant: 'outline', size: 'lg' })">{{
-          t("ui.cancel")
-        }}</AlertDialogClose>
         <AlertDialogClose
-          value="confirm"
-          :class="buttonVariants({ variant: danger ? 'destructive' : 'default', size: 'lg' })"
-          :action="() => emit('confirm')"
-          >{{ confirmLabel }}</AlertDialogClose
+          ><template #render="{ props: close }"
+            ><Button v-bind="close" variant="outline" size="lg">{{
+              t("ui.cancel")
+            }}</Button></template
+          ></AlertDialogClose
+        >
+        <AlertDialogClose value="confirm" :action="() => !disabled && emit('confirm')"
+          ><template #render="{ props: close }"
+            ><Button
+              v-bind="close"
+              :disabled="disabled"
+              :variant="danger ? 'destructive' : 'default'"
+              size="lg"
+              >{{ confirmLabel }}</Button
+            ></template
+          ></AlertDialogClose
         >
       </div>
     </AlertDialogContent>
@@ -51,6 +72,9 @@ const { t } = useI18n();
   top: 50%;
   transform: translate(-50%, -50%);
   width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  overflow-wrap: anywhere;
   background: var(--card);
   color: var(--foreground);
   border: 1px solid var(--border);

@@ -90,7 +90,7 @@ const { t } = useI18n();
 }
 .bar-problem {
   display: block;
-  color: var(--danger, #c2272d);
+  color: var(--danger);
   font-weight: 500;
 }
 .bar-actions {

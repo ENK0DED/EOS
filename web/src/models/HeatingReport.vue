@@ -5,12 +5,12 @@ import { api } from "@/api";
 import type { Identification } from "@/api/runtime";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
+import CheckBox from "@/components/CheckBox.vue";
 import { Button } from "@/components/ui/button";
 const { zone } = defineProps<{ zone: string }>();
 const { read, offline, busy, config } = useHome();
 const { stamp } = useFormat();
-const { locale } = useI18n();
-const label = (en: string, de: string) => (locale.value === "de" ? de : en);
+const { locale, t } = useI18n();
 const show = (n?: number | null) =>
   n == null ? "–" : n.toLocaleString(locale.value, { maximumFractionDigits: 4 });
 const result = shallowRef<typeof Identification.Type>();
@@ -49,40 +49,22 @@ async function evaluate() {
 </script>
 <template>
   <section class="panel grid gap-3">
-    <h2>{{ label("Heating check", "Heizungsprüfung") }} · {{ zone }}</h2>
+    <h2>{{ t("ui.heatingTitle") }} · {{ zone }}</h2>
     <p>
-      {{
-        label(
-          "Check up to seven days of measured room temperature, outdoor temperature and delivered heat. This report never changes your heating.",
-          "Bis zu sieben Tage Raumtemperatur, Außentemperatur und abgegebene Wärme prüfen. Der Bericht ändert die Heizung nie.",
-        )
-      }}
+      {{ t("ui.heatingDescription") }}
     </p>
-    <label
-      ><input type="checkbox" v-model="confirmed" />
-      {{
-        label(
-          "The meter measures only this room’s space heating, excluding hot water and electricity.",
-          "Der Zähler misst nur die Heizwärme dieses Raums, ohne Warmwasser und Strom.",
-        )
-      }}</label
+    <label class="choice"
+      ><CheckBox v-model:checked="confirmed" /> {{ t("ui.heatingConfirmation") }}</label
     >
     <Button
       class="justify-self-start"
       variant="outline"
       :disabled="!confirmed || !!busy || offline || working"
       @click="evaluate"
-      >{{
-        working ? label("Checking…", "Prüfe…") : label("Evaluate history", "Verlauf prüfen")
-      }}</Button
+      >{{ working ? t("ui.heatingChecking") : t("ui.heatingEvaluate") }}</Button
     >
     <p v-if="failed" role="status">
-      {{
-        label(
-          "Could not read the zone. Check the current configuration.",
-          "Zone nicht lesbar. Konfiguration prüfen.",
-        )
-      }}
+      {{ t("ui.heatingFailed") }}
     </p>
     <div v-if="result" role="status" class="grid gap-2">
       <strong v-if="result.reason">{{ result.reason }}</strong>
@@ -91,56 +73,50 @@ async function evaluate() {
         {{ stamp(Date.parse(result.start)) }} – {{ stamp(Date.parse(result.end)) }}
       </p>
       <p v-if="result.examined">
-        {{ label("Usable five-minute points", "Nutzbare Fünf-Minuten-Werte") }} ·
-        {{ result.usable }} / {{ result.examined }} ·
-        {{ label("Negative heat excluded", "Negative Wärme ausgeschlossen") }} ·
+        {{ t("ui.heatingUsable") }} · {{ result.usable }} / {{ result.examined }} ·
+        {{ t("ui.heatingExcluded") }} ·
         {{ result.negative }}
       </p>
       <template v-if="result.validation">
         <p>
-          {{ label("Training windows", "Trainingsfenster") }} · {{ result.training }} ·
-          {{ label("Later test windows", "Spätere Testfenster") }} · {{ result.validation }}
+          {{ t("ui.heatingTraining") }} · {{ result.training }} · {{ t("ui.heatingValidation") }} ·
+          {{ result.validation }}
         </p>
         <p>
-          {{
-            label(
-              "Average absolute temperature error after 30 minutes using measured inputs. Lower is better. This does not predict energy savings.",
-              "Mittlerer absoluter Temperaturfehler nach 30 Minuten mit gemessenen Eingaben. Kleiner ist besser. Keine Aussage zu Energieeinsparungen.",
-            )
-          }}
+          {{ t("ui.heatingMetric") }}
         </p>
         <dl>
           <div>
-            <dt>{{ label("Fitted model", "Angepasstes Modell") }}</dt>
+            <dt>{{ t("ui.heatingCandidate") }}</dt>
             <dd>{{ show(result.candidate) }} K</dd>
           </div>
           <div>
-            <dt>{{ label("Configured model", "Konfiguriertes Modell") }}</dt>
+            <dt>{{ t("ui.heatingConfigured") }}</dt>
             <dd>{{ result.configured == null ? "–" : show(result.configured) + " K" }}</dd>
           </div>
           <div>
-            <dt>{{ label("Unchanged temperature", "Unveränderte Temperatur") }}</dt>
+            <dt>{{ t("ui.heatingPersistence") }}</dt>
             <dd>{{ show(result.persistence) }} K</dd>
           </div>
         </dl>
       </template>
       <details v-if="result.parameters">
-        <summary>{{ label("Estimated parameters", "Geschätzte Parameter") }}</summary>
+        <summary>{{ t("ui.heatingParameters") }}</summary>
         <dl>
           <div>
-            <dt>{{ label("Heat loss", "Wärmeverlust") }}</dt>
+            <dt>{{ t("ui.heatingLoss") }}</dt>
             <dd>{{ show(result.parameters.loss) }} /h</dd>
           </div>
           <div>
-            <dt>{{ label("Heat exchange", "Wärmeaustausch") }}</dt>
+            <dt>{{ t("ui.heatingExchange") }}</dt>
             <dd>{{ show(result.parameters.exchange) }} /h</dd>
           </div>
           <div>
-            <dt>{{ label("Capacity ratio", "Kapazitätsverhältnis") }}</dt>
+            <dt>{{ t("ui.heatingCapacity") }}</dt>
             <dd>{{ show(result.parameters.capacity_ratio) }}</dd>
           </div>
           <div>
-            <dt>{{ label("Gain", "Erwärmung") }}</dt>
+            <dt>{{ t("ui.heatingGain") }}</dt>
             <dd>{{ show(result.parameters.gain) }} K/kWh</dd>
           </div>
         </dl>

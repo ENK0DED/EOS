@@ -173,3 +173,16 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
   `bun --bun oxfmt --write src/settings/schema.json`. The schema test checks for drift.
 
 Based on Akkudoktor-EOS and the work of its contributors. See the repository's LICENSE and NOTICE.
+
+### Dashboard controls
+
+Use the shared Button for actions. Only submit buttons should specify
+`type="submit"`. Compose SDK triggers through their render slots so
+focus, keyboard behavior and disabled state stay on one element. Use
+ConfirmDialog for confirmations, SelectOptions for single-choice lists
+and CheckBox for boolean choices in forms. Shared field styles live in
+`src/controls.css`. Keep native links, disclosure details, progress,
+file pickers and chart range inputs for their browser behavior.
+
+Use the translation catalogs for both languages, including count forms.
+Keep the EOS name for upstream attribution and imports.

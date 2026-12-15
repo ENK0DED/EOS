@@ -2,8 +2,8 @@
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Tick02Icon, Airplane01Icon } from "@hugeicons/core-free-icons";
-import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
+import { Airplane01Icon } from "@hugeicons/core-free-icons";
+import CheckBox from "@/components/CheckBox.vue";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { api } from "@/api";
@@ -183,14 +183,10 @@ async function revoke(item: Absence) {
       <fieldset class="zones">
         <legend class="legend">{{ t("devices.absences.zones") }}</legend>
         <label v-for="zone in zones" :key="zone" class="choice">
-          <Checkbox
+          <CheckBox
             :checked="chosen.includes(zone)"
-            @checked-change="(on) => toggleZone(zone, on === true)"
-          >
-            <CheckboxIndicator
-              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
-            /></CheckboxIndicator>
-          </Checkbox>
+            @update:checked="(on) => toggleZone(zone, on)"
+          />
           {{ zone }}
         </label>
         <p class="hint">{{ t("devices.absences.zonesHint") }}</p>

@@ -4,8 +4,8 @@ import { Effect, Exit } from "effect";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Tick02Icon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
-import { Checkbox, CheckboxIndicator } from "@ui-sdk/vue/checkbox";
+import { LoaderCircleIcon } from "@hugeicons/core-free-icons";
+import CheckBox from "@/components/CheckBox.vue";
 import { Field, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import RunCharge from "./RunCharge.vue";
@@ -298,16 +298,12 @@ async function submit() {
               <fieldset v-if="targets.zones.length > 1" class="checks">
                 <legend class="legend">{{ t("devices.run.absenceZones") }}</legend>
                 <label v-for="zone in targets.zones" :key="zone" class="choice">
-                  <Checkbox
+                  <CheckBox
                     :checked="form.absence.zones.includes(zone)"
-                    @checked-change="
-                      (on) => (form.absence.zones = toggle(form.absence.zones, zone, on === true))
+                    @update:checked="
+                      (on) => (form.absence.zones = toggle(form.absence.zones, zone, on))
                     "
-                  >
-                    <CheckboxIndicator
-                      ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
-                    /></CheckboxIndicator>
-                  </Checkbox>
+                  />
                   {{ zone }}
                 </label>
               </fieldset>
@@ -320,16 +316,10 @@ async function submit() {
             <fieldset class="checks">
               <legend class="sr-only">{{ t("devices.run.changedTitle") }}</legend>
               <label v-for="device in targets.changeable" :key="device.id" class="choice">
-                <Checkbox
+                <CheckBox
                   :checked="form.changed.includes(device.id)"
-                  @checked-change="
-                    (on) => (form.changed = toggle(form.changed, device.id, on === true))
-                  "
-                >
-                  <CheckboxIndicator
-                    ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true"
-                  /></CheckboxIndicator>
-                </Checkbox>
+                  @update:checked="(on) => (form.changed = toggle(form.changed, device.id, on))"
+                />
                 {{ nameOf(device.id) }}
               </label>
             </fieldset>

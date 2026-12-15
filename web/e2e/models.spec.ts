@@ -34,7 +34,9 @@ test("models use home time, distinguish missing baselines from zero and localize
     "12 von 30 Modellen für 2026-09",
   );
   await page.getByRole("button", { name: "Zurücksetzen" }).click();
-  await expect(page.getByRole("dialog")).toContainText("Messdaten und Prognosen bleiben erhalten");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "Messdaten und Prognosen bleiben erhalten",
+  );
   await fits(page);
   await page.keyboard.press("Escape");
   await page
@@ -158,7 +160,7 @@ test("background retraining reports acceptance and polls until the server suppli
   await page.goto(base + "#/models");
   const prices = page.getByRole("region", { name: "Residual-load prices" });
   await prices.getByRole("button", { name: "Retrain" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Retrain" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Retrain" }).click();
   await expect(prices.getByRole("status")).toContainText("Training started");
   await expect(prices.getByRole("button")).toHaveCount(0);
   state = "ready";
@@ -195,7 +197,7 @@ test("actions require confirmation, serialize writes and replace the whole snaps
   await page.goto(base + "#/models");
   const solar = page.getByRole("region", { name: "Adaptive PV" });
   const reset = solar.getByRole("button", { name: "Reset" });
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("alertdialog");
   await reset.click();
   await expect(dialog).toContainText("Reset Adaptive PV?");
   await expect(dialog).toContainText("The next update can train the model again.");
@@ -226,14 +228,14 @@ test("a server refresh can revoke reset while the confirmation is open", async (
   const app = await ingress(page);
   await page.goto(base + "#/models");
   await page.getByRole("button", { name: "Reset" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.route(base + "v1/models", (route) =>
     route.fulfill({
       json: { ...models, models: models.models.map((m) => ({ ...m, actions: [] })) },
     }),
   );
   await page.clock.fastForward(30_000);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(0);
   expect(app.calls.filter((call) => call.startsWith("POST"))).toEqual([]);
   app.check();
@@ -259,7 +261,7 @@ test("model failures leave the rest of the app usable and stale actions disabled
     .getByRole("region", { name: "Adaptive PV" })
     .getByRole("button", { name: "Retrain" });
   await retrain.click();
-  await page.getByRole("dialog").getByRole("button", { name: "Retrain" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Retrain" }).click();
   await expect(page.getByText("Training already in progress")).toBeVisible();
   await expect(page.getByText("Last available data")).toBeVisible();
   await expect(retrain).toBeDisabled();

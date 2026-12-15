@@ -94,7 +94,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(presence.getByRole("button", { name: "Reset" })).toHaveCount(0);
     await presence.getByRole("button", { name: "Retrain" }).click();
     const retrained = page.waitForResponse(base + "v1/models/presence/retrain");
-    await page.getByRole("dialog").getByRole("button", { name: "Retrain" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Retrain" }).click();
     expect((await retrained).status()).toBe(200);
     await expect(presence.getByRole("status")).toContainText("Training run finished");
     await page.goto(base + "#/settings/devices");

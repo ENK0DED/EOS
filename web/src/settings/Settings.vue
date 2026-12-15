@@ -5,22 +5,16 @@ import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Tick02Icon, ArrowDown01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemIndicator,
-  SelectTrigger,
-  SelectValue,
-} from "@ui-sdk/vue/select";
+import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { api, type Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
 import BackupsPanel from "./BackupsPanel.vue";
-import ConfirmDialog from "./ConfirmDialog.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import SettingsNavigation from "./SettingsNavigation.vue";
 import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
@@ -203,6 +197,13 @@ const part = computed(() => {
 });
 const partLabel = (key: string) =>
   te(`settings.part.${key}`) ? t(`settings.part.${key}`) : titleOf(key, undefined);
+const partOptions = computed(() =>
+  parts.value.map((value) => ({
+    value,
+    label: partLabel(value),
+    changed: changesIn(pending.value, [[value]]).length > 0,
+  })),
+);
 function choosePart(next: unknown) {
   if (typeof next === "string") void router.replace({ query: { ...route.query, part: next } });
 }
@@ -305,24 +306,7 @@ const status = computed(() => {
           <Field class="part">
             <FieldLabel class="part-label">{{ t("settings.partLabel") }}</FieldLabel>
             <Select :value="part" @value-change="choosePart">
-              <SelectTrigger class="part-trigger"
-                ><SelectValue /><HugeiconsIcon
-                  :icon="ArrowDown01Icon"
-                  :stroke-width="2"
-                  aria-hidden="true"
-              /></SelectTrigger>
-              <SelectContent class="popup">
-                <SelectItem v-for="key in parts" :key="key" :value="key" class="option"
-                  >{{ partLabel(key)
-                  }}<span
-                    v-if="changesIn(pending, [[key]]).length"
-                    class="dot" /><SelectItemIndicator class="check"
-                    ><HugeiconsIcon
-                      :icon="Tick02Icon"
-                      :stroke-width="2"
-                      aria-hidden="true" /></SelectItemIndicator
-                ></SelectItem>
-              </SelectContent>
+              <SelectOptions :options="partOptions" />
             </Select>
           </Field>
           <SettingsField
@@ -437,58 +421,6 @@ const status = computed(() => {
 .part-label {
   font-size: 14px;
   font-weight: 600;
-}
-.part-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--card);
-  font-size: 15px;
-}
-.part-trigger svg {
-  width: 16px;
-  color: var(--quiet);
-}
-.popup {
-  z-index: 50;
-  min-width: var(--anchor-width);
-  max-height: min(360px, var(--available-height, 360px));
-  overflow-y: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 28px #0e1b3426;
-  padding: 4px;
-}
-.option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-.option[data-highlighted] {
-  background: var(--muted);
-}
-.check {
-  margin-left: auto;
-  color: var(--primary);
-  display: inline-flex;
-}
-.check svg {
-  width: 16px;
-}
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sun);
 }
 @media (max-width: 860px) {
   .layout {

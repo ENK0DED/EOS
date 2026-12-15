@@ -138,7 +138,7 @@ const en = {
   },
   plugged: {
     title: "Plug-in times",
-    hint: "Without plug-in times, the plan assumes the vehicle is connected the whole time. You can set a window for the next run. EOS does not return previous plug-in times.",
+    hint: "Without plug-in times, the plan assumes the vehicle is connected the whole time. You can set a window for the next run. Wattwerk does not return previous plug-in times.",
     action: "Enter plug-in times",
   },
   settings: {
@@ -418,7 +418,7 @@ const de: Shape<typeof en> = {
   },
   plugged: {
     title: "Anschlusszeiten",
-    hint: "Ohne Anschlusszeiten nimmt der Plan an, dass das Auto die ganze Zeit angeschlossen ist. Du kannst ein Zeitfenster für die nächste Planung angeben. EOS liefert keine früheren Anschlusszeiten.",
+    hint: "Ohne Anschlusszeiten nimmt der Plan an, dass das Auto die ganze Zeit angeschlossen ist. Du kannst ein Zeitfenster für die nächste Planung angeben. Wattwerk liefert keine früheren Anschlusszeiten.",
     action: "Anschlusszeiten eingeben",
   },
   settings: {

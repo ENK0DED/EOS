@@ -2,13 +2,7 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import {
-  Tick02Icon,
-  ArrowDown01Icon,
-  ViewIcon,
-  ViewOffSlashIcon,
-  LockKeyholeIcon,
-} from "@hugeicons/core-free-icons";
+import { ViewIcon, ViewOffSlashIcon, LockKeyholeIcon } from "@hugeicons/core-free-icons";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { Textarea } from "@ui-sdk/vue/textarea";
@@ -19,14 +13,8 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from "@ui-sdk/vue/password-input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectItemIndicator,
-  SelectTrigger,
-  SelectValue,
-} from "@ui-sdk/vue/select";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
 
 import { Button } from "@/components/ui/button";
 import { deepEqual } from "./draft";
@@ -149,11 +137,8 @@ function editJson(text: string) {
         /></FieldLabel>
         <FieldDescription v-if="hint" class="hint">{{ hint }}</FieldDescription>
       </div>
-      <Switch
-        class="switch"
-        :checked="value === true"
-        @checked-change="(next: boolean) => update(next)"
-        ><SwitchThumb class="thumb"
+      <Switch :checked="value === true" @checked-change="(next: boolean) => update(next)"
+        ><SwitchThumb
       /></Switch>
     </template>
     <template v-else>
@@ -173,26 +158,7 @@ function editJson(text: string) {
         :placeholder="kind === 'choices' ? t('settings.none') : undefined"
         @value-change="choose"
       >
-        <SelectTrigger class="control select"
-          ><SelectValue /><HugeiconsIcon
-            :icon="ArrowDown01Icon"
-            :stroke-width="2"
-            aria-hidden="true"
-        /></SelectTrigger>
-        <SelectContent class="popup">
-          <SelectItem
-            v-for="choice in choices"
-            :key="choice.value"
-            :value="choice.value"
-            class="option"
-            >{{ choice.label
-            }}<SelectItemIndicator class="check"
-              ><HugeiconsIcon
-                :icon="Tick02Icon"
-                :stroke-width="2"
-                aria-hidden="true" /></SelectItemIndicator
-          ></SelectItem>
-        </SelectContent>
+        <SelectOptions :options="choices" />
       </Select>
       <NumberInput
         v-else-if="kind === 'integer' || kind === 'number'"
@@ -215,17 +181,15 @@ function editJson(text: string) {
               autocomplete="off"
               :placeholder="masked ? t('settings.secret.stored') : t('settings.secret.empty')"
             />
-            <PasswordInputToggle
-              v-slot="{ state }"
-              class="icon"
-              :aria-label="t('settings.secret.show')"
-            >
-              <HugeiconsIcon
-                :icon="state.visible ? ViewOffSlashIcon : ViewIcon"
-                :stroke-width="2"
-                aria-hidden="true"
-              />
-            </PasswordInputToggle>
+            <PasswordInputToggle :aria-label="t('settings.secret.show')"
+              ><template #render="{ props: toggle, state }"
+                ><Button v-bind="toggle" size="icon-sm" variant="ghost">
+                  <HugeiconsIcon
+                    :icon="state.visible ? ViewOffSlashIcon : ViewIcon"
+                    :stroke-width="2"
+                    aria-hidden="true"
+                  /> </Button></template
+            ></PasswordInputToggle>
           </div>
         </PasswordInput>
         <Button
@@ -280,74 +244,6 @@ function editJson(text: string) {
   height: 14px;
   color: var(--quiet);
 }
-.select {
-  justify-content: space-between;
-  gap: 8px;
-  text-align: left;
-}
-.select svg {
-  width: 16px;
-  color: var(--quiet);
-  flex: none;
-}
-.popup {
-  z-index: 50;
-  min-width: var(--anchor-width);
-  max-height: min(320px, var(--available-height, 320px));
-  overflow-y: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 28px #0e1b3426;
-  padding: 4px;
-  color: var(--foreground);
-}
-.option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 14px;
-  cursor: default;
-}
-.option[data-highlighted] {
-  background: var(--muted);
-}
-.check {
-  display: inline-flex;
-  color: var(--primary);
-}
-.check svg {
-  width: 16px;
-}
-.field :deep(.switch) {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 26px;
-  border-radius: 13px;
-  background: var(--border);
-  transition: background 0.15s;
-}
-.field :deep(.switch[data-checked]) {
-  background: var(--primary);
-}
-.thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 1px 3px #0003;
-  transition: transform 0.15s;
-}
-.thumb[data-checked] {
-  transform: translateX(18px);
-}
 .secret {
   display: flex;
   gap: 8px;
@@ -356,22 +252,5 @@ function editJson(text: string) {
 .secret > :first-child {
   flex: 1;
   min-width: 0;
-}
-.icon {
-  display: grid;
-  place-items: center;
-  color: var(--quiet);
-  width: 28px;
-  height: 28px;
-}
-.icon svg {
-  width: 17px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch,
-  .thumb {
-    transition: none;
-  }
 }
 </style>

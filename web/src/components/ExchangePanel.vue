@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
+import { Input } from "@ui-sdk/vue/input";
+import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { api } from "@/api";
 import { fileLimit, transfer, pages, ranges, rowLimit, type Row } from "@/api/exchange";
 import { useHome } from "@/state";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime } = useHome();
-const { locale } = useI18n();
-const l = (en: string, de: string) => (locale.value === "de" ? de : en);
+const { t } = useI18n();
 const column = ref(""),
   target = ref(""),
   start = ref(""),
@@ -21,6 +24,11 @@ const destinations = computed(
       ?.filter((source) => source.enabled && source.import)
       .map((source) => source.id) ?? [],
 );
+const options = computed(() => [
+  { value: "", label: t("ui.transferMeasurement") },
+  ...destinations.value.map((value) => ({ value, label: value })),
+]);
+const disabled = computed(() => working.value || !!busy.value || offline.value);
 watch(destinations, (available) => {
   if (target.value && !available.includes(target.value)) target.value = "";
 });
@@ -32,13 +40,7 @@ watch([column, target], () => {
 });
 function key() {
   const name = column.value.trim();
-  if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(name))
-    throw new Error(
-      l(
-        "Key must have 1–128 letters, digits, dots, underscores or hyphens.",
-        "Schlüssel mit 1–128 Buchstaben, Ziffern, Punkten, Unter- oder Bindestrichen angeben.",
-      ),
-    );
+  if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(name)) throw new Error(t("ui.transferInvalidKey"));
   return name;
 }
 async function preview(event: Event) {
@@ -49,10 +51,7 @@ async function preview(event: Event) {
   const current = ++generation;
   try {
     key();
-    if (file.size > fileLimit)
-      throw new Error(
-        l("File exceeds 16 MiB. Split it by month.", "Datei über 16 MiB. Nach Monaten aufteilen."),
-      );
+    if (file.size > fileLimit) throw new Error(t("ui.transferTooLarge"));
     const rows = pages(JSON.parse(await file.text()));
     if (generation === current) ready.value = rows;
   } catch (error) {
@@ -76,14 +75,13 @@ async function upload() {
     );
     const count = confirmed + " / " + batches.length;
     if (confirmed === batches.length) {
-      status.value = l("Imported", "Importiert") + " · " + count;
+      status.value = t("ui.transferImported") + " · " + count;
       await refresh();
     } else {
       status.value = [
-        l("Confirmed pages", "Bestätigte Seiten") + " · " + count,
-        uncertain &&
-          l("Check saved data", "Gespeicherte Daten prüfen") + " " + uncertain.join(" – "),
-        l("Unsent pages", "Nicht gesendete Seiten") + " " + unsent,
+        t("ui.transferConfirmed") + " · " + count,
+        uncertain && t("ui.transferVerify") + " " + uncertain.join(" – "),
+        t("ui.transferUnsent") + " " + unsent,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -104,28 +102,19 @@ async function download() {
         (target.value ? api.prediction : api.measurement)(name, from, to, { processing: "raw" }),
       );
       for (const [at, n] of Object.entries(series.data)) {
-        if (rows.length >= rowLimit)
-          throw new Error(
-            l(
-              "Over 200,000 rows. Export a shorter range.",
-              "Über 200.000 Zeilen. Kürzeren Zeitraum wählen.",
-            ),
-          );
+        if (rows.length >= rowLimit) throw new Error(t("ui.transferRowLimit"));
         rows.push([at, n]);
       }
     }
     const data = rows.length ? pages(rows).flat() : [];
     const file = new Blob([JSON.stringify(data)], { type: "application/json" });
-    if (file.size > fileLimit)
-      throw new Error(
-        l("Over 16 MiB. Export a shorter range.", "Über 16 MiB. Kürzeren Zeitraum wählen."),
-      );
+    if (file.size > fileLimit) throw new Error(t("ui.transferSizeLimit"));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
     link.download = name + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    status.value = l("Exported values", "Exportierte Werte") + " · " + data.length;
+    status.value = t("ui.transferExported") + " · " + data.length;
   } catch (error) {
     status.value = String(error);
   } finally {
@@ -136,57 +125,40 @@ async function download() {
 <template>
   <section class="panel">
     <details>
-      <summary>{{ l("Transfer numeric readings", "Zahlenwerte übertragen") }}</summary>
-      <fieldset :disabled="working || !!busy || offline">
+      <summary>{{ t("ui.transferTitle") }}</summary>
+      <fieldset :disabled="disabled">
         <p>
-          {{
-            l(
-              "Export by key. For imports, select the destination and check the units. Each page writes separately and can replace existing values.",
-              "Export nach Schlüssel. Für Importe Ziel wählen und Einheiten prüfen. Jede Seite wird einzeln geschrieben und kann Werte ersetzen.",
-            )
-          }}
+          {{ t("ui.transferInstructions") }}
         </p>
-        <label
-          >{{ l("Destination", "Ziel")
-          }}<select v-model="target">
-            <option value="">{{ l("Measurement", "Messwert") }}</option>
-            <option v-for="name in destinations" :key="name">
-              {{ name }}
-            </option>
-          </select></label
-        >
-        <label
-          >{{ l("Column key", "Spaltenschlüssel") }}<input v-model="column" placeholder="load0_emr"
-        /></label>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferDestination") }}</FieldLabel
+          ><Select v-model="target"><SelectOptions :options="options" /></Select
+        ></Field>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
+          ><Input class="control" v-model="column" placeholder="load0_emr"
+        /></Field>
         <p v-if="runtime?.utc_fallback">
-          {{
-            l(
-              "Using UTC days. No site zone configured.",
-              "UTC-Tage, da keine Standortzeitzone gesetzt ist.",
-            )
-          }}
+          {{ t("ui.transferUtc") }}
         </p>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
+          ><Input class="control" v-model="start" placeholder="2026-03-01T00:00:00Z"
+        /></Field>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
+          ><Input class="control" v-model="end" placeholder="2026-04-01T00:00:00Z"
+        /></Field>
+        <Button variant="outline" @click="download">{{ t("ui.transferDownload") }}</Button>
         <label
-          >{{ l("Start", "Beginn") }}<input v-model="start" placeholder="2026-03-01T00:00:00Z"
-        /></label>
-        <label
-          >{{ l("End (excluded)", "Ende (exklusiv)")
-          }}<input v-model="end" placeholder="2026-04-01T00:00:00Z"
-        /></label>
-        <Button variant="outline" @click="download">{{
-          l("Export JSON", "JSON exportieren")
-        }}</Button>
-        <label
-          >{{ l("Check JSON file", "JSON-Datei prüfen") }} · 16 MiB ·
-          {{ l("200,000 rows", "200.000 Zeilen") }}
+          >{{ t("ui.transferFile") }} · 16 MiB ·
+          {{ t("ui.transferRows") }}
           <code>[["2026-03-01T00:00:00Z", 120]]</code>
           <input :key="column + target" type="file" accept=".json" @change="preview"
         /></label>
         <template v-if="ready.length">
           <p>{{ ready[0]?.[0]?.[0] }} – {{ ready.at(-1)?.at(-1)?.[0] }}</p>
-          <Button @click="upload"
-            >{{ l("Import pages", "Seiten importieren") }} ({{ ready.length }})</Button
-          >
+          <Button @click="upload">{{ t("ui.transferUpload") }} ({{ ready.length }})</Button>
         </template>
       </fieldset>
       <p role="status" v-if="status">{{ status }}</p>
@@ -201,17 +173,18 @@ label {
   gap: 8px;
   margin-top: 12px;
 }
-input,
-select {
-  min-width: 0;
+input[type="file"] {
   max-width: 100%;
-  border: 1px solid var(--border);
-  padding: 6px;
-  border-radius: 6px;
-  background: var(--card);
+  min-width: 0;
 }
-summary {
+input[type="file"]::file-selector-button {
   cursor: pointer;
-  font-weight: 600;
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--control-edge);
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin-inline-end: 8px;
+  font-weight: 500;
 }
 </style>

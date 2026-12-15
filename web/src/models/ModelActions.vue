@@ -3,17 +3,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { RefreshCwIcon, RotateLeft01Icon } from "@hugeicons/core-free-icons";
 import type { Model, ModelAction } from "@/api";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
 defineProps<{
   model: Model;
@@ -30,44 +20,31 @@ const { t } = useI18n();
   <header class="line">
     <slot />
     <div v-if="model.actions.length" class="actions">
-      <Dialog v-for="action in model.actions" :key="action">
-        <DialogTrigger as-child>
-          <Button variant="outline" size="lg" :disabled="disabled">
-            <HugeiconsIcon
-              :icon="action === 'reset' ? RotateLeft01Icon : RefreshCwIcon"
-              :stroke-width="2"
-              aria-hidden="true"
-            />
-            {{ t("models." + action + ".label") }}
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{{ t("models." + action + ".title", { name }) }}</DialogTitle>
-            <DialogDescription>{{
-              t(
-                action === "reset" && model.id === "residual-load"
-                  ? "models.reset.month"
-                  : "models." + action + ".hint",
-              )
-            }}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose as-child
-              ><Button variant="outline">{{ t("ui.cancel") }}</Button></DialogClose
-            >
-            <DialogClose as-child>
-              <Button
-                :disabled="disabled"
-                :variant="action === 'reset' ? 'destructive' : 'default'"
-                @click="$emit('confirm', action)"
-              >
-                {{ t("models." + action + ".label") }}
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        v-for="action in model.actions"
+        :key="action"
+        :disabled="disabled"
+        :danger="action === 'reset'"
+        :title="t('models.' + action + '.title', { name })"
+        :description="
+          t(
+            action === 'reset' && model.id === 'residual-load'
+              ? 'models.reset.month'
+              : 'models.' + action + '.hint',
+          )
+        "
+        :confirm-label="t('models.' + action + '.label')"
+        @confirm="$emit('confirm', action)"
+      >
+        <template #trigger>
+          <HugeiconsIcon
+            :icon="action === 'reset' ? RotateLeft01Icon : RefreshCwIcon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+          {{ t("models." + action + ".label") }}
+        </template>
+      </ConfirmDialog>
     </div>
   </header>
   <p v-if="pending || completed" role="status" class="status">
@@ -99,7 +76,7 @@ const { t } = useI18n();
   }
 }
 @media (max-width: 570px) {
-  .actions button {
+  .actions :deep([data-slot="alert-dialog-trigger"]) {
     flex: 1;
   }
 }

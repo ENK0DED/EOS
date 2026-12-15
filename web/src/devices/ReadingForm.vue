@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
 import { Input } from "@ui-sdk/vue/input";
 import { api } from "@/api";
 import { useFormat } from "@/format";
@@ -15,6 +17,12 @@ const { t } = useI18n();
 const { num, stamp } = useFormat();
 const { execute, read, timezone, busy, refresh } = useHome();
 
+const options = computed(() =>
+  props.readings.map((item) => ({
+    value: item.key,
+    label: t("devices.reading." + item.label) + " (" + item.key + ")",
+  })),
+);
 const selected = shallowRef(props.readings[0]?.key ?? "");
 const value = shallowRef("");
 const time = shallowRef(toLocalInput(Date.now(), timezone.value));
@@ -127,21 +135,13 @@ async function submit() {
         <div class="fields">
           <Field>
             <FieldLabel>{{ t("devices.reading.key") }}</FieldLabel>
-            <FieldControl name="key">
-              <template #render="{ props: control }">
-                <select
-                  v-bind="control"
-                  v-model="selected"
-                  :disabled="busy === 'reading'"
-                  class="control"
-                  @change="problem = null"
-                >
-                  <option v-for="item in readings" :key="item.key" :value="item.key">
-                    {{ t(`devices.reading.${item.label}`) }} ({{ item.key }})
-                  </option>
-                </select>
-              </template>
-            </FieldControl>
+            <Select
+              v-model="selected"
+              name="key"
+              :disabled="busy === 'reading'"
+              @value-change="problem = null"
+              ><SelectOptions :options="options"
+            /></Select>
           </Field>
           <Field :invalid="problem === 'value' || problem === 'range' ? true : undefined">
             <FieldLabel

@@ -7,7 +7,7 @@ import { api, type ConfigBackups } from "@/api";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
-import ConfirmDialog from "./ConfirmDialog.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
 const props = defineProps<{ pending: number; disabled?: boolean }>();
 const emit = defineEmits<{ save: []; reset: []; revert: [id: string] }>();
@@ -192,7 +192,7 @@ defineExpose({ load });
   overflow-wrap: anywhere;
 }
 .error {
-  color: var(--danger, #c2272d);
+  color: var(--danger);
   font-size: 14px;
 }
 </style>

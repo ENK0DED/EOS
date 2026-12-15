@@ -5,20 +5,17 @@ import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { PowerIcon, RefreshCwIcon, ServerStack01Icon } from "@hugeicons/core-free-icons";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
+import { Input } from "@ui-sdk/vue/input";
+import { Badge } from "./ui/badge";
 import ExchangePanel from "./ExchangePanel.vue";
 import RuntimePanel from "./RuntimePanel.vue";
 import { api } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import { Button } from "./ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "./ui/dialog";
+import ConfirmDialog from "./ConfirmDialog.vue";
 
 const { t } = useI18n();
 const {
@@ -45,6 +42,10 @@ const facts = computed(() => ({
     : stampOf(health.value?.["energy-management"]?.last_run_datetime),
   zone: timezone.value,
 }));
+const levels = computed(() => [
+  { value: "", label: t("ui.logLevel") },
+  ...["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"].map((value) => ({ value, label: value })),
+]);
 const level = shallowRef("");
 const contains = shallowRef("");
 const component = shallowRef("");
@@ -190,9 +191,13 @@ async function restart() {
       <ul v-else>
         <li v-for="{ id, on } in providers" :key="id">
           <strong>{{ id }}</strong>
-          <span :class="{ active: on }">{{
-            t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
-          }}</span>
+          <Badge
+            :variant="on ? 'secondary' : 'outline'"
+            :class="{ active: on && !missingProviders.includes(id) }"
+            >{{
+              t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
+            }}</Badge
+          >
           <Button
             v-if="on"
             size="icon"
@@ -224,21 +229,20 @@ async function restart() {
     <section class="panel logs" :aria-busy="!logResult">
       <h2>{{ t("ui.log") }}</h2>
       <form class="flex flex-wrap gap-2" @submit.prevent="loadLog">
-        <select v-model="level" :aria-label="t('ui.logLevel')">
-          <option value="">{{ t("ui.logLevel") }}</option>
-          <option v-for="name in ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']" :key="name">
-            {{ name }}
-          </option>
-        </select>
+        <Select v-model="level"
+          ><SelectOptions :options="levels" :label="t('ui.logLevel')"
+        /></Select>
 
-        <input
+        <Input
           type="search"
+          class="control"
           v-model="component"
           :aria-label="t('ui.component')"
           :placeholder="t('ui.component')"
         />
-        <input
+        <Input
           type="search"
+          class="control"
           v-model="contains"
           :aria-label="t('ui.contains')"
           :placeholder="t('ui.contains')"
@@ -264,27 +268,22 @@ async function restart() {
       </template>
     </section>
   </div>
-  <Dialog v-model:open="confirming">
-    <DialogContent>
-      <DialogHeader
-        ><DialogTitle>{{ t("ui.restart") }}</DialogTitle
-        ><DialogDescription>{{ t("ui.restartHint") }}</DialogDescription></DialogHeader
-      >
-      <DialogFooter
-        ><Button variant="outline" @click="confirming = false">{{ t("ui.cancel") }}</Button
-        ><Button :disabled="disabled" @click="restart">{{ t("ui.restart") }}</Button></DialogFooter
-      >
-    </DialogContent>
-  </Dialog>
+  <ConfirmDialog
+    v-model:open="confirming"
+    :title="t('ui.restart')"
+    :description="t('ui.restartHint')"
+    :confirm-label="t('ui.restart')"
+    :disabled="disabled"
+    @confirm="restart"
+  />
 </template>
 <style scoped>
-form :is(input, select) {
-  min-width: 0;
-  max-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px;
-  background: var(--card);
+form :deep(.control) {
+  flex: 1 1 155px;
+  width: auto;
+}
+form {
+  align-items: center;
 }
 .sections {
   display: grid;
@@ -299,9 +298,10 @@ form :is(input, select) {
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
-.panel > button {
+.panel > [data-slot="button"] {
   justify-self: start;
   white-space: normal;
+  min-height: 36px;
   height: auto;
 }
 h2,
@@ -311,7 +311,7 @@ li {
   gap: 12px;
 }
 h2 svg,
-.active {
+ul [data-slot="badge"].active {
   color: var(--good);
 }
 dl > div {
@@ -322,7 +322,7 @@ dl > div {
 dt,
 p,
 time,
-ul span {
+ul [data-slot="badge"] {
   color: var(--quiet);
 }
 dd {
@@ -342,7 +342,7 @@ li {
 li:first-child {
   padding-top: 0;
 }
-ul span {
+ul [data-slot="badge"] {
   margin-left: auto;
 }
 ol span {
@@ -352,10 +352,7 @@ ol span {
 .logs {
   grid-column: 1/-1;
 }
-summary {
-  cursor: pointer;
-  color: var(--primary);
-}
+
 pre {
   margin-top: 8px;
   font-size: 13px;

@@ -2,6 +2,7 @@
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 
+import { Button } from "@/components/ui/button";
 import { computed, inject } from "vue";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
@@ -72,10 +73,14 @@ const shown = (value: unknown) =>
       "
       class="more"
     >
-      <CollapsibleTrigger class="more-trigger"
-        ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.more", { n: rest.length })
-        }}</CollapsibleTrigger
+      <CollapsibleTrigger
+        ><template #render="{ props: trigger }"
+          ><Button variant="link" v-bind="trigger" class="more-trigger"
+            ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.more", { n: rest.length })
+            }}</Button
+          ></template
+        ></CollapsibleTrigger
       >
       <CollapsiblePanel class="fields">
         <template v-for="field in rest" :key="field.name"
@@ -87,13 +92,15 @@ const shown = (value: unknown) =>
   <template v-else>
     <template v-for="field in fields" :key="field.name">
       <Collapsible v-if="depth > 0 && ['object', 'map'].includes(kindOf(field.node))" class="more">
-        <CollapsibleTrigger class="more-trigger"
-          ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
-            labelOf(field.name, resolve(field.node))
-          }}<span
-            v-if="!deepEqual(getAt(value, [field.name]), getAt(base, [field.name]))"
-            class="dot"
-        /></CollapsibleTrigger>
+        <CollapsibleTrigger
+          ><template #render="{ props: trigger }"
+            ><Button variant="link" v-bind="trigger" class="more-trigger"
+              ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
+                labelOf(field.name, resolve(field.node))
+              }}<span
+                v-if="!deepEqual(getAt(value, [field.name]), getAt(base, [field.name]))"
+                class="dot" /></Button></template
+        ></CollapsibleTrigger>
         <CollapsiblePanel>
           <slot :node="field.node" :subPath="[field.name]" :flat="true" />
         </CollapsiblePanel>
@@ -120,6 +127,9 @@ const shown = (value: unknown) =>
   font-weight: 600;
   color: var(--primary);
   padding: 4px 0;
+  white-space: normal;
+  text-align: start;
+  height: auto;
 }
 .more-trigger svg {
   width: 16px;

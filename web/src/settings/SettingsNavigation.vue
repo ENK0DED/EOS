@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Badge } from "@/components/ui/badge";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
@@ -23,11 +24,12 @@ const { t } = useI18n();
     >
       <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
       <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
-      <span
+      <Badge
+        variant="secondary"
         v-if="counts[item.id]"
         class="count"
         :aria-label="t('settings.changes', { n: counts[item.id] })"
-        >{{ counts[item.id] }}</span
+        >{{ counts[item.id] }}</Badge
       >
       <HugeiconsIcon
         :icon="AlertCircleIcon"
@@ -74,15 +76,8 @@ const { t } = useI18n();
 }
 .count {
   min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
   background: var(--sun);
-  color: #2a1a00;
-  font-size: 12px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
+  color: var(--on-sun);
 }
 .alert {
   color: var(--sun);

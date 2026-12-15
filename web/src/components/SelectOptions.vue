@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import {
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/vue/select";
+defineProps<{
+  options: readonly { value: string; label: string; changed?: boolean }[];
+  label?: string;
+}>();
+</script>
+<template>
+  <SelectTrigger class="control select" :aria-label="label"
+    ><SelectValue /><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
+  /></SelectTrigger>
+  <SelectContent class="popup"
+    ><SelectItem v-for="choice in options" :key="choice.value" :value="choice.value" class="option"
+      ><span>{{ choice.label }}</span><span v-if="choice.changed" class="dot" /><SelectItemIndicator
+        class="check"
+        ><HugeiconsIcon
+          :icon="Tick02Icon"
+          :stroke-width="2"
+          aria-hidden="true" /></SelectItemIndicator></SelectItem
+  ></SelectContent>
+</template>
+<style scoped>
+.select {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.select svg {
+  width: 16px;
+  color: var(--quiet);
+  flex: none;
+}
+.popup {
+  z-index: 50;
+  width: max-content;
+  min-width: min(var(--anchor-width), 94vw);
+  max-width: min(94vw, var(--available-width, 94vw));
+  overflow-wrap: anywhere;
+  max-height: min(320px, var(--available-height, 320px));
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #0e1b3426;
+  padding: 4px;
+  color: var(--foreground);
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: default;
+}
+.option[data-highlighted] {
+  background: var(--muted);
+}
+.check {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--primary);
+}
+.check svg {
+  width: 16px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+</style>
