@@ -45,8 +45,9 @@ const props = defineProps<{
   label: string;
   hint?: string;
   error?: string;
+  invalidJson?: string;
 }>();
-const emit = defineEmits<{ update: [value: unknown] }>();
+const emit = defineEmits<{ update: [value: unknown]; jsonDraft: [text?: string] }>();
 const update = (value: unknown) => emit("update", value);
 const { t, te, locale } = useI18n();
 const unset = "\u0000unset";
@@ -110,26 +111,26 @@ function typeSecret(text: string) {
   update(text === "" ? props.base : text);
 }
 
-const jsonText = shallowRef("");
-const jsonError = shallowRef(false);
-watch(
-  () => [props.value, props.kind] as const,
-  ([value]) => {
-    jsonError.value = false;
-    if (props.kind !== "json") return;
-    jsonText.value = value === undefined ? "" : JSON.stringify(value, null, 2);
-  },
-  { immediate: true },
+// Keep the caret stable while typing valid JSON. Only format it on blur.
+const editing = shallowRef<string>();
+const jsonError = computed(() => props.invalidJson !== undefined);
+const jsonText = computed(
+  () =>
+    editing.value ??
+    props.invalidJson ??
+    (props.value === undefined ? "" : JSON.stringify(props.value, null, 2)),
 );
-function commitJson() {
-  const text = jsonText.value.trim();
+function editJson(text: string) {
+  editing.value = text;
+  let next: unknown;
   try {
-    const next: unknown = text === "" ? null : JSON.parse(text);
-    jsonError.value = false;
-    if (!deepEqual(next, props.value)) update(next);
+    next = text.trim() === "" ? null : JSON.parse(text);
   } catch {
-    jsonError.value = true;
+    emit("jsonDraft", text);
+    return;
   }
+  emit("jsonDraft");
+  if (!deepEqual(next, props.value)) update(next);
 }
 </script>
 <template>
@@ -255,8 +256,8 @@ function commitJson() {
         :value="jsonText"
         rows="3"
         spellcheck="false"
-        @value-change="(next: string) => (jsonText = next)"
-        @blur="commitJson"
+        @value-change="editJson"
+        @blur="editing = undefined"
       />
 
       <FieldDescription v-if="description" class="hint">{{ description }}</FieldDescription>

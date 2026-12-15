@@ -236,5 +236,5 @@ export function sectionPaths(
 }
 
 /** The open changes that belong to one of the paths. */
-export const changesIn = (open: readonly Change[], paths: readonly Path[]): Change[] =>
+export const changesIn = (open: readonly Pick<Change, "path">[], paths: readonly Path[]) =>
   open.filter((change) => paths.some((path) => touches(change, path)));

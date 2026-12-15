@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { inject, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Badge } from "@/components/ui/badge";
-import { deepEqual, getAt, pathText } from "./draft";
+import { jsonDraftKey } from "./editor";
+import { deepEqual, getAt, pathText, touches } from "./draft";
 import { fieldLabelsDe } from "./fieldlabels";
 import {
   check,
@@ -55,7 +56,9 @@ const hint = computed(() => {
   if (te(message)) return t(message);
   return locale.value === "de" ? undefined : resolved.value.description;
 });
-const changed = computed(() => !deepEqual(props.value, props.base));
+const jsonDrafts = inject(jsonDraftKey, null);
+const invalid = computed(() => jsonDrafts?.entries().some((field) => touches(field, props.path)));
+const changed = computed(() => invalid.value || !deepEqual(props.value, props.base));
 const error = computed(() => {
   const server = props.errors[id.value];
   if (server) return server;
@@ -137,7 +140,7 @@ function update(at: Path, next: unknown) {
         :kind="kind"
         :resolved="resolved"
         :value="value"
-        :disabled="disabled"
+        :disabled="disabled || !!invalid"
         @update="(next) => update(path, next)"
         v-slot="field"
       >
@@ -159,6 +162,8 @@ function update(at: Path, next: unknown) {
       :label="label"
       :hint="hint"
       :error="error"
+      :invalid-json="jsonDrafts?.text(path)"
+      @json-draft="(text) => jsonDrafts?.change(path, text)"
       @update="(next) => update(path, next)"
     />
   </div>

@@ -1,8 +1,27 @@
 /** Settings transactions. Each successful path is already live until explicitly saved. */
+import { shallowReactive, type InjectionKey } from "vue";
 import { Effect, Result } from "effect";
 import type { Config, EosApiShape } from "@/api";
 import { pathText, rebase, touches, type Change } from "./draft";
 import { nodeAt, problemsOf, type Path } from "./schema";
+
+type InvalidJson = { path: Path; text: string };
+export const jsonDraftKey: InjectionKey<ReturnType<typeof createJsonDrafts>> = Symbol("jsonDrafts");
+
+/** Keep incomplete text outside the parsed configuration and its server writes. */
+export function createJsonDrafts() {
+  const fields = shallowReactive(new Map<string, InvalidJson>());
+  return {
+    entries: () => Array.from(fields.values()),
+    text: (path: Path) => fields.get(JSON.stringify(path))?.text,
+    change(path: Path, text?: string) {
+      const key = JSON.stringify(path);
+      if (text === undefined) fields.delete(key);
+      else fields.set(key, { path, text });
+    },
+    discard: () => fields.clear(),
+  };
+}
 
 const omitted = [
   "price_lookback_days",
@@ -25,8 +44,17 @@ export function applyEdits(
   open: readonly Change[],
   paths: readonly Path[],
   write: EosApiShape["setConfig"],
+  invalid: readonly InvalidJson[] = [],
 ) {
   const selected = open.filter((change) => paths.some((path) => touches(change, path)));
+  if (
+    invalid.some(
+      (field) =>
+        paths.some((path) => touches(field, path)) ||
+        selected.some((write) => touches(field, write.path)),
+    )
+  )
+    return null;
   if (selected.some((change) => problemsOf(nodeAt(change.path), change.value, change.path).length))
     return null;
   return Effect.gen(function* () {

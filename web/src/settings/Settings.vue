@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { acceptServer, applyEdits, saveEdits } from "./editor";
+import { acceptServer, applyEdits, createJsonDrafts, jsonDraftKey, saveEdits } from "./editor";
 import { computed, provide, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
@@ -26,7 +26,7 @@ import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import SetupWizard from "./SetupWizard.vue";
-import { changes, getAt, pathText, setAt, type Change } from "./draft";
+import { changes, getAt, pathText, setAt, touches, type Change } from "./draft";
 import { nodeAt, problemsOf, providerSettings, rootNode, titleOf, type Path } from "./schema";
 import {
   changesIn,
@@ -56,6 +56,14 @@ const root = rootNode();
 const open = computed<Change[]>(() =>
   base.value && draft.value ? changes(root, base.value, draft.value) : [],
 );
+
+const jsonDrafts = createJsonDrafts();
+provide(jsonDraftKey, jsonDrafts);
+const invalid = computed(jsonDrafts.entries);
+const pending = computed(() => [
+  ...open.value,
+  ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
+]);
 
 function loadDraft(next: Config, pending: readonly Change[]) {
   const accepted = acceptServer(next, pending);
@@ -90,7 +98,7 @@ const pathsOf = (item: Section): Path[] => {
 };
 const counts = computed(() =>
   Object.fromEntries(
-    sections.map((item) => [item.id, changesIn(open.value, pathsOf(item)).length]),
+    sections.map((item) => [item.id, changesIn(pending.value, pathsOf(item)).length]),
   ),
 );
 
@@ -116,7 +124,7 @@ function stageWeatherPreset() {
 
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
-  const program = applyEdits(open.value, paths, api.setConfig);
+  const program = applyEdits(open.value, paths, api.setConfig, invalid.value);
   if (!program) return false;
   const outcome = await execute(program, "settings");
   if (!outcome) return false;
@@ -129,6 +137,7 @@ async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
 }
 
 function discard() {
+  jsonDrafts.discard();
   if (base.value) draft.value = structuredClone(base.value);
   errors.value = {};
 }
@@ -158,12 +167,12 @@ async function revert(id: string) {
 const confirmDiscard = shallowRef(false);
 const leaving = shallowRef<RouteLocationRaw | null>(null);
 onBeforeRouteLeave((to) => {
-  if (open.value.length === 0 || leaving.value === to.fullPath) return true;
+  if (pending.value.length === 0 || leaving.value === to.fullPath) return true;
   leaving.value = to.fullPath;
   return false;
 });
 useEventListener(window, "beforeunload", (event: BeforeUnloadEvent) => {
-  if (open.value.length > 0) event.preventDefault();
+  if (pending.value.length > 0) event.preventDefault();
 });
 const refused = computed(() => {
   const [path, message] = Object.entries(errors.value)[0] ?? [];
@@ -191,7 +200,7 @@ const saveInterval = computed(
   () => getAt(config.value, ["general", "config_save_interval_sec"]) as number | null,
 );
 const status = computed(() => {
-  if (open.value.length > 0) return "pending";
+  if (pending.value.length > 0) return "pending";
   if (unsaved.value) return saveMode.value === "AUTOMATIC" ? "automatic" : "unsaved";
   return "saved";
 });
@@ -215,7 +224,7 @@ const status = computed(() => {
           :stroke-width="2"
           aria-hidden="true"
         />
-        {{ t(`settings.status.${status}`, { n: open.length }) }}
+        {{ t(`settings.status.${status}`, { n: pending.length }) }}
       </Badge>
     </div>
 
@@ -262,7 +271,7 @@ const status = computed(() => {
 
         <BackupsPanel
           v-else-if="section === 'backups'"
-          :pending="open.length"
+          :pending="pending.length"
           :disabled="disabled"
           @save="save"
           @reset="reset"
@@ -282,8 +291,9 @@ const status = computed(() => {
               <SelectContent class="popup">
                 <SelectItem v-for="key in parts" :key="key" :value="key" class="option"
                   >{{ partLabel(key)
-                  }}<span v-if="changesIn(open, [[key]]).length" class="dot" /><SelectItemIndicator
-                    class="check"
+                  }}<span
+                    v-if="changesIn(pending, [[key]]).length"
+                    class="dot" /><SelectItemIndicator class="check"
                     ><HugeiconsIcon
                       :icon="Tick02Icon"
                       :stroke-width="2"
@@ -322,9 +332,9 @@ const status = computed(() => {
     </div>
 
     <SettingsSaveBar
-      v-if="config && (open.length > 0 || (unsaved && section !== 'backups'))"
-      :pending="open.length"
-      :problems="problems.length"
+      v-if="config && (pending.length > 0 || (unsaved && section !== 'backups'))"
+      :pending="pending.length"
+      :problems="problems.length + invalid.length"
       :refused="refused"
       :automatic="saveMode === 'AUTOMATIC'"
       :save-interval="saveInterval"
@@ -337,15 +347,15 @@ const status = computed(() => {
     <ConfirmDialog
       v-model:open="confirmDiscard"
       :title="t('settings.discardTitle')"
-      :description="t('settings.discardText', { n: open.length })"
+      :description="t('settings.discardText', { n: pending.length })"
       :confirm-label="t('settings.discard')"
       danger
       @confirm="discard"
     />
     <ConfirmDialog
-      :open="leaving !== null && open.length > 0"
+      :open="leaving !== null && pending.length > 0"
       :title="t('settings.leaveTitle')"
-      :description="t('settings.leaveText', { n: open.length })"
+      :description="t('settings.leaveText', { n: pending.length })"
       :confirm-label="t('settings.leave')"
       danger
       @update:open="(value) => !value && (leaving = null)"

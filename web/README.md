@@ -10,7 +10,9 @@ automatically. Use a disposable EOS instance for development and import provider
 **Apply** and **Save** check the selected edits together. Fix any required
 fields, text lengths, numeric steps or list sizes flagged beside the fields
 before continuing. A local validation error prevents all writes in that
-selection. The server then checks each write individually. If it refuses a
+selection. Incomplete JSON stays in the draft across refreshes and section
+changes until corrected or discarded. Other setup steps remain usable.
+The server then checks each write individually. If it refuses a
 later edit, earlier accepted changes stay active. Correct the refused field
 and retry to send only the unconfirmed edits.
 

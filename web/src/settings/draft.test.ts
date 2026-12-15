@@ -258,3 +258,12 @@ it("distinguishes a nullable list from nullable list members in JSON fields", ()
   expect(prepare(windows, null)).toBeNull();
   expect(prepare(windows, [])).not.toBeNull();
 });
+
+it("blocks malformed JSON through parent writes and permits unrelated selections", () => {
+  const invalid = [{ path: ["devices", "items", "0", "options"], text: "{" }];
+  const write = () => Effect.succeed(Schema.decodeUnknownSync(Config)(configured));
+  const edits = [{ path: ["devices", "items"], value: [] }];
+  expect(applyEdits([], [["devices"]], write, invalid)).toBeNull();
+  expect(applyEdits(edits, [["devices", "items", "1"]], write, invalid)).toBeNull();
+  expect(applyEdits(edits, [["general"]], write, invalid)).not.toBeNull();
+});

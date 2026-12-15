@@ -1033,3 +1033,67 @@ test("provider failures explain the recovery action for each reason", async ({ p
     await expect(page.getByText(reason + " · " + advice, { exact: true })).toBeVisible();
   app.check();
 });
+
+test("invalid JSON alone survives a refresh and guards leaving until discarded", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  await page.goto(base + "#/settings/advanced?part=optimization");
+  const input = page.locator('[id="field-optimization/penalties"] textarea');
+  const original = await input.inputValue();
+  await input.fill("{");
+  await input.press("Tab");
+  await expect(page.getByRole("button", { name: "Apply", exact: true })).toBeDisabled();
+  const refresh = page.waitForResponse("**/v1/config");
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await refresh;
+  await page.getByRole("link", { name: "Forecast", exact: true }).click();
+  await expect(page.getByText("Leave the settings?")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(input).toHaveValue("{");
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
+  await expect(input).toHaveValue(original);
+  await expect(page.locator(".bar-text")).toHaveCount(0);
+  app.check();
+});
+
+test("invalid JSON blocks the selection but allows an unrelated wizard step and correction", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const writes: string[] = [];
+  await page.route("**/v1/config/**", (route) => {
+    const req = route.request();
+    if (req.method() !== "PUT") return route.fallback();
+    writes.push(req.url().split("/v1/config/")[1]!);
+    config.general.latitude = req.postDataJSON();
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  await latitude.fill("51.5");
+  await latitude.press("Tab");
+  const url = base + "#/settings/advanced?part=optimization";
+  await page.goto(url);
+  const input = page.locator('[id="field-optimization/penalties"] textarea');
+  const original = await input.inputValue();
+  await input.fill("{");
+  await input.press("Tab");
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await expect(apply).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Apply and save" })).toBeDisabled();
+  expect(writes).toEqual([]);
+  await page.goto(base + "#/settings/setup");
+  await page.getByRole("button", { name: "Apply and continue" }).click();
+  await expect.poll(() => writes).toEqual(["general/latitude"]);
+  await page.goto(url);
+  await expect(input).toHaveValue("{");
+  await expect(page.locator("main").getByText("This is not valid JSON.")).toBeVisible();
+  await input.fill(original);
+  await input.press("Tab");
+  await expect(apply).toHaveCount(0);
+  await expect(page.locator("main").getByText("This is not valid JSON.")).toHaveCount(0);
+  app.check();
+});

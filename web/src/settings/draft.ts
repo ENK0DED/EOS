@@ -137,7 +137,7 @@ function mergeOver(current: unknown, value: unknown): unknown {
 export const pathText = (path: Path): string => path.join("/");
 
 /** Whether the change writes at or below the prefix, or above it. */
-export const touches = (change: Change, prefix: Path): boolean => {
+export const touches = (change: Pick<Change, "path">, prefix: Path): boolean => {
   const length = Math.min(change.path.length, prefix.length);
   return change.path.slice(0, length).every((key, index) => key === prefix[index]);
 };
