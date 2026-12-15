@@ -2,7 +2,7 @@
 import { shallowReactive, type InjectionKey } from "vue";
 import { Effect, Result } from "effect";
 import type { Config, EosApiShape } from "@/api";
-import { pathText, rebase, touches, type Change } from "./draft";
+import { getAt, pathText, rebase, touches, writable, type Change } from "./draft";
 import { nodeAt, problemsOf, type Path } from "./schema";
 
 type InvalidJson = { path: Path; text: string };
@@ -36,7 +36,8 @@ export function acceptServer(next: Config, pending: readonly Change[]) {
     omitted.map((key) => [key, nodeAt(["prediction", key])?.default]),
   );
   const base = { ...next, prediction: { ...defaults, ...next.prediction } };
-  return { base, draft: rebase(base, pending) as Config };
+  const conflicts: Path[] = [];
+  return { base, draft: rebase(base, pending, conflicts) as Config, conflicts };
 }
 
 /** Validate the selected paths together. Stop on the first unconfirmed write. */
@@ -63,7 +64,14 @@ export function applyEdits(
     let failed: { path: string; message: string } | null = null;
     for (const change of selected) {
       const path = pathText(change.path);
-      const result = yield* Effect.result(write(path, change.value));
+      let value = change.value;
+      if (last && change.map) {
+        // An earlier write can return new devices or a change to a pending removal.
+        const { draft, conflicts } = acceptServer(last, [change]);
+        if (conflicts.length) break;
+        value = writable(nodeAt(change.path), getAt(draft, change.path));
+      }
+      const result = yield* Effect.result(write(path, value));
       if (Result.isFailure(result)) {
         failed = { path, message: result.failure.message };
         break;

@@ -267,3 +267,56 @@ it("blocks malformed JSON through parent writes and permits unrelated selections
   expect(applyEdits(edits, [["devices", "items", "1"]], write, invalid)).toBeNull();
   expect(applyEdits(edits, [["general"]], write, invalid)).not.toBeNull();
 });
+
+describe("pending map removals", () => {
+  const path = ["devices", "batteries"];
+  const batteries = configured.devices.batteries;
+  const draft = edit(configured, "devices/batteries", {
+    bat1: { ...batteries.bat1, max_soc_percentage: 81 },
+  });
+  const open = changes(root, configured, draft);
+  it("replays removals and individual edits without overwriting concurrent changes", () => {
+    const server = edit(configured, "devices/batteries", {
+      ...batteries,
+      bat1: { ...batteries.bat1, min_soc_percentage: 19 },
+      bat3: { device_id: "bat3" },
+    });
+    const next = rebase(server, open);
+    expect(getAt(next, path)).toEqual({
+      bat1: { ...batteries.bat1, min_soc_percentage: 19, max_soc_percentage: 81 },
+      bat3: { device_id: "bat3" },
+    });
+    expect(writes(server, next)[0]?.[0]).toBe("devices/batteries");
+  });
+  it("keeps a failed removal through partial save and accepts its eventual success", async () => {
+    const server = edit(configured, "general/latitude", 49) as Config;
+    const writes = changes(root, configured, edit(draft, "general/latitude", 49));
+    const result = await Effect.runPromise(
+      applyEdits(writes, [[]], (key) =>
+        key === "general/latitude"
+          ? Effect.succeed(server)
+          : Effect.fail(
+              new NetworkError({ method: "PUT", url: key, status: 0, message: "lost reply" }),
+            ),
+      )!,
+    );
+    expect(result.accepted.has("general/latitude")).toBe(true);
+    const retry = acceptServer(server, result.remaining);
+    expect(getAt(retry.draft, [...path, "bat2"])).toBeUndefined();
+    const accepted = acceptServer(retry.draft, []);
+    expect(changes(root, accepted.base, accepted.draft)).toEqual([]);
+  });
+  it("accepts a concurrent removal of the last entry even if the server clears the map", () => {
+    const clear = changes(root, configured, edit(configured, "devices/batteries", {}));
+    const server = edit(configured, "devices/batteries", null);
+    expect(rebase(server, clear)).toEqual(server);
+  });
+
+  it("stops before deleting an entry changed in the previous write's reply", async () => {
+    const server = edit(configured, "devices/batteries/bat2/max_soc_percentage", 81) as Config;
+    const edits = changes(root, configured, edit(draft, "general/latitude", 49));
+    const result = await Effect.runPromise(applyEdits(edits, [[]], () => Effect.succeed(server))!);
+    expect([...result.accepted]).toEqual(["general/latitude"]);
+    expect(acceptServer(server, result.remaining).conflicts).toEqual([[...path, "bat2"]]);
+  });
+});

@@ -1466,3 +1466,59 @@ test("late readings from the old key cannot replace the new latest value", async
   await expect(latest).toContainText("73");
   app.check();
 });
+
+test("a pending battery removal survives refresh and a concurrent addition", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  const writes: string[][] = [];
+  await page.route("**/v1/config/devices/batteries", (route) => {
+    config.devices.batteries = route.request().postDataJSON();
+    writes.push(Object.keys(config.devices.batteries));
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/devices");
+  const remove = page.getByRole("button", { name: "Remove bat2" });
+  await remove.click();
+  const batteries = config.devices.batteries;
+  batteries.bat3 = { ...batteries.bat1, device_id: "bat3" };
+  await refreshSettings(page);
+  await expect(page.getByRole("button", { name: "Remove bat3" })).toBeVisible();
+  await expect(remove).toHaveCount(0);
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect.poll(() => writes).toEqual([["bat1", "bat3"]]);
+  await refreshSettings(page);
+  await expect(remove).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Apply", exact: true })).toHaveCount(0);
+  app.check();
+});
+
+test("conflicting removals need a decision and discard restores the server entry", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.goto(base + "#/settings/devices");
+  const remove = page.getByRole("button", { name: "Remove bat2" });
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await remove.click();
+  config.devices.batteries.bat2.max_soc_percentage = 83;
+  await refreshSettings(page);
+  const keep = page.getByRole("button", { name: "Keep bat2" });
+  await expect(keep).toBeVisible();
+  await refreshSettings(page);
+  await expect(apply).toBeDisabled();
+  await keep.click();
+  await expect(apply).toHaveCount(0);
+  await remove.click();
+  config.devices.batteries.bat2.max_soc_percentage = 85;
+  await refreshSettings(page);
+  await page.getByRole("button", { name: "Confirm removal of bat2" }).click();
+  await expect(apply).toBeEnabled();
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
+  await expect(remove).toBeVisible();
+  expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
+  app.check();
+});

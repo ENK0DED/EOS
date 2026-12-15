@@ -97,6 +97,17 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("dialog").getByRole("button", { name: "Retrain" }).click();
     expect((await retrained).status()).toBe(200);
     await expect(presence.getByRole("status")).toContainText("Training run finished");
+    await page.goto(base + "#/settings/devices");
+    await page.getByRole("button", { name: "Remove ev1" }).click();
+    const refreshed = page.waitForResponse(base + "v1/config");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await refreshed;
+    const saved = page.waitForResponse(base + "v1/config/file");
+    await page.getByRole("button", { name: "Apply and save" }).click();
+    expect((await saved).status()).toBe(200);
+    const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
+    expect(stored.devices.electric_vehicles?.ev1).toBeUndefined();
+    expect(stored.devices.batteries.battery1.device_id).toBe("battery1");
     expect(errors).toEqual([]);
   } finally {
     await page.unrouteAll({ behavior: "wait" });

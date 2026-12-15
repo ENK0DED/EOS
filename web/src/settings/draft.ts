@@ -7,6 +7,8 @@ import { isMasked, isSecretKey, stripMasked } from "./secrets";
 export interface Change {
   path: readonly string[];
   value: unknown;
+  /** A replacement PUT must replay only local edits when the server refreshes. */
+  map?: { removed: [string, unknown][]; edits: Change[] };
 }
 
 type Json = Record<string, unknown>;
@@ -107,23 +109,38 @@ export function changes(
     );
   }
   if (kind === "map" && isObject(base) && isObject(draft)) {
-    const removed = Object.keys(base).some((name) => !(name in draft));
-    if (!removed) {
-      return Object.keys(draft).flatMap((name) =>
-        name in base
-          ? changes(resolved?.map, base[name], draft[name], [...path, name], from)
-          : [{ path: [...path, name], value: writable(resolved?.map, draft[name], from) }],
-      );
-    }
+    const removed = Object.entries(base).filter(([name]) => !Object.hasOwn(draft, name));
+    const edits = Object.keys(draft).flatMap((name) =>
+      name in base
+        ? changes(resolved?.map, base[name], draft[name], [...path, name], from)
+        : [{ path: [...path, name], value: writable(resolved?.map, draft[name], from) }],
+    );
+    if (!removed.length) return edits;
+    return [{ path, value: writable(resolved, draft, from), map: { removed, edits } }];
   }
   return [{ path, value: writable(resolved, draft, from) }];
 }
 
 /** The draft rebased on a new configuration: the server's values with the open changes on top. */
-export function rebase(next: unknown, open: readonly Change[]): unknown {
+export function rebase(next: unknown, open: readonly Change[], conflicts: Path[] = []): unknown {
   return Arr.reduce(open, structuredClone(next), (value, change) =>
-    setAt(value, change.path, mergeOver(getAt(value, change.path), change.value)),
+    replay(value, change, conflicts),
   );
+}
+
+function replay(value: unknown, change: Change, conflicts: Path[]): unknown {
+  const current = getAt(value, change.path);
+  if (!change.map) return setAt(value, change.path, mergeOver(current, change.value));
+  if (isObject(current)) {
+    const kept = { ...current };
+    for (const [name, previous] of change.map.removed) {
+      if (!Object.hasOwn(kept, name)) continue;
+      if (!deepEqual(kept[name], previous)) conflicts.push([...change.path, name]);
+      delete kept[name];
+    }
+    value = setAt(value, change.path, kept);
+  }
+  return Arr.reduce(change.map.edits, value, (draft, edit) => replay(draft, edit, conflicts));
 }
 
 function mergeOver(current: unknown, value: unknown): unknown {

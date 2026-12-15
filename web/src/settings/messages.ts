@@ -312,6 +312,12 @@ const settings: Copy = {
     "Übernimm oder verwirf zuerst die {n} offenen Änderungen.",
   ],
   discard: ["Discard", "Verwerfen"],
+  removalConflict: [
+    "{path} changed on the server after you marked it for removal. Review this change before applying.",
+    "{path} wurde auf dem Server geändert, nachdem du den Eintrag zum Entfernen vorgemerkt hast. Prüfe die Änderung vor dem Übernehmen.",
+  ],
+  keepEntry: ["Keep {name}", "{name} behalten"],
+  confirmRemoval: ["Confirm removal of {name}", "Entfernen von {name} bestätigen"],
   apply: ["Apply", "Übernehmen"],
   applySave: ["Apply and save", "Übernehmen und speichern"],
   save: ["Save", "Speichern"],
