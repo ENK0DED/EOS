@@ -33,11 +33,8 @@ interface TimelineContext {
   config: Wire | null;
   zone: string;
   interval: number;
-  all: readonly Configured[];
-  batteries: readonly Configured[];
-  batteryCapacities: readonly (number | null)[];
-  vehicles: readonly Configured[];
-  heaters: readonly Configured[];
+  configured: readonly Configured[];
+  capacityWh: (device: Configured) => number | null;
 }
 
 type Measurements = Record<Quantity, ReturnType<typeof sumReadings>>;
@@ -55,7 +52,12 @@ function overlay(slot: Slot, measurements: Measurements): Slot {
 }
 
 function measuredSeries(input: Observations, context: TimelineContext, maxAgeSeconds: number) {
-  const { config, interval, batteries, batteryCapacities, vehicles, heaters } = context;
+  // A published plan can still describe a device removed from the live installation.
+  const { config, interval, configured, capacityWh } = context;
+  const batteries = configured.filter((device) => device.kind === "battery");
+  const batteryCapacities = batteries.map(capacityWh);
+  const vehicles = configured.filter((device) => device.kind === "vehicle");
+  const heaters = configured.filter((device) => device.kind === "heat");
   const { now } = input;
   const maxGap = (finite(at(config, "measurement", "emr_max_gap_seconds")) ?? 10800) * 1000;
 
@@ -260,7 +262,7 @@ export function homeTimeline(
   planned: readonly { slot: Slot }[],
 ) {
   const { now } = input;
-  const { config, interval, zone, all } = context;
+  const { config, interval, zone, configured } = context;
   const maxAgeSeconds = finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
   const maxAge = Math.max(maxAgeSeconds * 1000, 60_000);
   const measured = measuredSeries(input, context, maxAgeSeconds);
@@ -268,7 +270,7 @@ export function homeTimeline(
   const timeline = mergeSlots(input, context, planned, measured);
   // Readings of the resources now.
   const readings = new Map<string, Reading>();
-  for (const device of all) {
+  for (const device of configured) {
     const status = input.statuses[device.id];
     if (status === undefined) continue;
     const reading = readStatus(status);

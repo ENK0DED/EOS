@@ -161,6 +161,7 @@ function planDevices(
   const batteryCapacities = batteries.map(capacityWh);
 
   return {
+    configured,
     all,
     isConfigured,
     known,
@@ -204,7 +205,7 @@ export function deriveHome(input: DeriveInput): Home {
   const planned = plannedSlots(rows, predictionRows, interval, solution, report, catalog);
   const { slots, current, readings, plannedStart, plannedEnd } = homeTimeline(
     input,
-    { config, interval, zone, ...catalog },
+    { config, interval, zone, configured: catalog.configured, capacityWh },
     planned,
   );
   const entriesOf = deviceSchedules(planned, plan, interval, input.thermal, heaters);

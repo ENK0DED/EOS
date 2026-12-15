@@ -260,6 +260,27 @@ describe("deriveHome with measurements and forecasts", () => {
     devices: { batteries: { bat1: { device_id: "bat1", effective_nominal_capacity_wh: 10000 } } },
   };
 
+  it("keeps the previous schedule without counting a removed battery in current totals", () => {
+    const config = fixture("configured/config.json") as {
+      devices: { batteries: Record<string, unknown> };
+    };
+    delete config.devices.batteries.bat2;
+    const home = configured({
+      config,
+      measurements: {
+        "bat1-charge-power-w": { data: { "2026-09-16T08:20:25Z": 1200 } },
+        "bat1-soc-factor": { data: { "2026-09-16T08:20:25Z": 0.67 } },
+      },
+    });
+    expect(device(home, "bat2").configured).toBe(false);
+    expect(device(home, "bat2").entries).toHaveLength(96);
+    expect(home.current).toMatchObject({
+      battery: 1.2,
+      soc: 67,
+      sources: { battery: "measured", soc: "measured" },
+    });
+  });
+
   it("keeps partial device readings visible and counts each device just once", () => {
     const stamp = "2026-09-16T08:20:25Z";
     const measurements = { "bat1-charge-power-w": { data: { [stamp]: 1200 } } };
