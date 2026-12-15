@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { useI18n } from "vue-i18n";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Undo02Icon, FloppyDiskIcon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+
+defineProps<{
+  pending: number;
+  problems: number;
+  refused: { path: string; message?: string } | null;
+  automatic: boolean;
+  saveInterval: number | null;
+  disabled: boolean;
+}>();
+const emit = defineEmits<{ discard: []; apply: []; save: [] }>();
+const { t } = useI18n();
+</script>
+<template>
+  <div class="bar" role="region" :aria-label="t('settings.changesRegion')">
+    <div class="wrap bar-inner">
+      <p class="bar-text">
+        <template v-if="pending > 0">
+          {{ t("settings.pending", { n: pending }) }}
+          <span v-if="problems > 0" class="bar-problem">{{
+            t("settings.fixFirst", { n: problems })
+          }}</span>
+          <span v-else-if="refused" class="bar-problem" role="alert">{{
+            t("settings.refused", refused)
+          }}</span>
+        </template>
+        <template v-else-if="automatic">{{
+          t("settings.autosave", { n: saveInterval ?? 0 })
+        }}</template>
+        <template v-else>{{ t("settings.notSaved") }}</template>
+      </p>
+      <div class="bar-actions">
+        <template v-if="pending > 0">
+          <Button variant="ghost" size="lg" :disabled="disabled" @click="emit('discard')"
+            ><HugeiconsIcon :icon="Undo02Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.discard")
+            }}</Button
+          >
+          <Button
+            variant="outline"
+            size="lg"
+            :disabled="disabled || problems > 0"
+            @click="emit('apply')"
+            >{{ t("settings.apply") }}</Button
+          >
+        </template>
+        <Button size="lg" :disabled="disabled || problems > 0" @click="emit('save')"
+          ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
+            pending > 0 ? t("settings.applySave") : t("settings.save")
+          }}</Button
+        >
+      </div>
+    </div>
+  </div>
+</template>
+<style scoped>
+.bar {
+  max-height: 48dvh;
+  overflow: auto;
+}
+.bar-text {
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px #0e1b3414;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+}
+.bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bar-text {
+  font-size: 14px;
+  font-weight: 600;
+}
+.bar-problem {
+  display: block;
+  color: var(--danger, #c2272d);
+  font-weight: 500;
+}
+.bar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  .bar-actions {
+    width: 100%;
+  }
+  .bar-actions > * {
+    flex: 1;
+  }
+}
+</style>

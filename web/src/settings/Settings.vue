@@ -5,13 +5,7 @@ import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import {
-  Tick02Icon,
-  ArrowDown01Icon,
-  AlertCircleIcon,
-  FloppyDiskIcon,
-  Undo02Icon,
-} from "@hugeicons/core-free-icons";
+import { Tick02Icon, ArrowDown01Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import {
   Select,
   SelectContent,
@@ -27,6 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
 import BackupsPanel from "./BackupsPanel.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
+import SettingsNavigation from "./SettingsNavigation.vue";
+import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import SetupWizard from "./SetupWizard.vue";
@@ -230,32 +226,7 @@ const status = computed(() => {
     </div>
 
     <div v-else-if="draft && base" class="layout">
-      <nav class="sections panel" :aria-label="t('settings.sections')">
-        <RouterLink
-          v-for="item in sections"
-          :key="item.id"
-          :to="{ name: 'settings', params: { section: item.id } }"
-          :aria-current="item.id === section ? 'page' : undefined"
-          class="section-link"
-          :data-setup="item.id === 'setup' && setupNeeded ? '' : undefined"
-        >
-          <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
-          <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
-          <span
-            v-if="counts[item.id]"
-            class="count"
-            :aria-label="t('settings.changes', { n: counts[item.id] })"
-            >{{ counts[item.id] }}</span
-          >
-          <HugeiconsIcon
-            :icon="AlertCircleIcon"
-            :stroke-width="2"
-            aria-hidden="true"
-            v-else-if="item.id === 'setup' && setupNeeded"
-            class="alert"
-          />
-        </RouterLink>
-      </nav>
+      <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
         <div class="content-head">
@@ -350,51 +321,18 @@ const status = computed(() => {
       </div>
     </div>
 
-    <div
+    <SettingsSaveBar
       v-if="config && (open.length > 0 || (unsaved && section !== 'backups'))"
-      class="bar"
-      role="region"
-      :aria-label="t('settings.changesRegion')"
-    >
-      <div class="wrap bar-inner">
-        <p class="bar-text">
-          <template v-if="open.length > 0">
-            {{ t("settings.pending", { n: open.length }) }}
-            <span v-if="problems.length > 0" class="bar-problem">{{
-              t("settings.fixFirst", { n: problems.length })
-            }}</span>
-            <span v-else-if="refused" class="bar-problem" role="alert">{{
-              t("settings.refused", refused)
-            }}</span>
-          </template>
-          <template v-else-if="saveMode === 'AUTOMATIC'">{{
-            t("settings.autosave", { n: saveInterval ?? 0 })
-          }}</template>
-          <template v-else>{{ t("settings.notSaved") }}</template>
-        </p>
-        <div class="bar-actions">
-          <template v-if="open.length > 0">
-            <Button variant="ghost" size="lg" :disabled="disabled" @click="confirmDiscard = true"
-              ><HugeiconsIcon :icon="Undo02Icon" :stroke-width="2" aria-hidden="true" />{{
-                t("settings.discard")
-              }}</Button
-            >
-            <Button
-              variant="outline"
-              size="lg"
-              :disabled="disabled || problems.length > 0"
-              @click="apply()"
-              >{{ t("settings.apply") }}</Button
-            >
-          </template>
-          <Button size="lg" :disabled="disabled || problems.length > 0" @click="save"
-            ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
-              open.length > 0 ? t("settings.applySave") : t("settings.save")
-            }}</Button
-          >
-        </div>
-      </div>
-    </div>
+      :pending="open.length"
+      :problems="problems.length"
+      :refused="refused"
+      :automatic="saveMode === 'AUTOMATIC'"
+      :save-interval="saveInterval"
+      :disabled="disabled"
+      @discard="confirmDiscard = true"
+      @apply="apply()"
+      @save="save"
+    />
 
     <ConfirmDialog
       v-model:open="confirmDiscard"
@@ -419,13 +357,6 @@ const status = computed(() => {
 <style scoped>
 .settings:has(.bar) {
   padding-bottom: 220px;
-}
-.bar {
-  max-height: 48dvh;
-  overflow: auto;
-}
-.bar-text {
-  overflow-wrap: anywhere;
 }
 .settings {
   min-width: 0;
@@ -452,53 +383,6 @@ const status = computed(() => {
   grid-template-columns: 236px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
-}
-.sections {
-  position: sticky;
-  top: 16px;
-  display: grid;
-  gap: 2px;
-  padding: 10px;
-}
-.section-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  font-size: 14px;
-  font-weight: 580;
-  color: var(--quiet);
-  text-decoration: none;
-}
-.section-link svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
-}
-.section-link:hover,
-.section-link[aria-current] {
-  background: var(--muted);
-  color: var(--primary);
-}
-.name {
-  flex: 1;
-  min-width: 0;
-}
-.count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--sun);
-  color: #2a1a00;
-  font-size: 12px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-.alert {
-  color: var(--sun);
 }
 .content {
   display: grid;
@@ -573,64 +457,14 @@ const status = computed(() => {
   border-radius: 50%;
   background: var(--sun);
 }
-.bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  background: var(--card);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 24px #0e1b3414;
-  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
-}
-.bar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.bar-text {
-  font-size: 14px;
-  font-weight: 600;
-}
-.bar-problem {
-  display: block;
-  color: var(--danger, #c2272d);
-  font-weight: 500;
-}
-.bar-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .sections {
-    position: static;
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 6px;
-    border-radius: 14px;
-  }
-  .section-link {
-    flex: none;
-    padding: 8px 10px;
   }
 }
 @media (max-width: 520px) {
   .content {
     padding: 18px 16px;
-  }
-  .bar-actions {
-    width: 100%;
-  }
-  .bar-actions > * {
-    flex: 1;
   }
 }
 </style>
