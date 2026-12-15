@@ -15,7 +15,7 @@ import {
   runTargets,
   segments,
 } from "./model";
-import { buildRunBody, initialRunForm, suggestCharge } from "./run";
+import { buildRunBody, initialRunForm, reconcileRunForm, suggestCharge } from "./run";
 import { fromLocalInput, slotStart, toLocalInput } from "./zoned";
 
 // Trimmed from the answer of PUT /v1/config in integ/all:parity/rest/golden/e/configured.json,
@@ -353,6 +353,45 @@ describe("planning run", () => {
       body: {},
       problems: [{ field: "soc.bat1", code: "expired" }],
     });
+  });
+
+  it("never converts a removed zone into a whole-home absence", () => {
+    const form = initialRunForm(targets, now, zone, toLocalInput, ["ev1"]);
+    form.absence.enabled = true;
+    form.absence.zones = ["living"];
+    form.plugged.ev1!.enabled = true;
+    form.blocks.hp1!.enabled = true;
+    const updated = reconcileRunForm(
+      form,
+      targets,
+      { ...targets, zones: ["hall"] },
+      now,
+      zone,
+      zone,
+    );
+    expect(updated.absenceChanged).toBe(true);
+    expect(updated.form.absence.enabled).toBe(false);
+    expect(updated.form.plugged.ev1).toEqual(form.plugged.ev1);
+    expect(updated.form.changed).toEqual(["ev1"]);
+    const changed = reconcileRunForm(form, targets, targets, now, "UTC", zone);
+    expect(changed.removed.sort()).toEqual(["ev1", "hp1"]);
+    expect(changed.form.blocks.hp1?.enabled).toBe(false);
+    expect(changed.form.absence.enabled).toBe(false);
+  });
+
+  it("drops changed device types and suggestions whose meter was replaced", () => {
+    const form = initialRunForm(targets, now, zone, toLocalInput, ["ev1"]);
+    form.soc.bat1 = { enabled: true, value: "50", suggestion: { key: "old-key", at: now } };
+    form.soc.ev1 = { enabled: true, value: "32" };
+    const next = {
+      ...targets,
+      changeable: targets.changeable.filter((d) => d.id !== "ev1"),
+      vehicles: [],
+    };
+    const updated = reconcileRunForm(form, targets, next, now, zone, zone);
+    expect(updated.removed.sort()).toEqual(["bat1", "ev1"]);
+    expect(updated.form.changed).toEqual([]);
+    expect(buildRunBody(updated.form, next, now, zone).body).toEqual({});
   });
 
   it("sends the switched-on runtime values", () => {

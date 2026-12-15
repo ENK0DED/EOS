@@ -1176,3 +1176,41 @@ test("a planned charge alone cannot prefill a measured override", async ({ page 
   await expect(dialog.locator('input[inputmode="decimal"]')).toHaveValue("");
   app.check();
 });
+
+test("an open planning draft follows device additions and removals", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  const refresh = async () => {
+    const preview = page.waitForResponse("**/v1/energy-management/workload");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await preview;
+  };
+  await page.goto(base);
+  await page.getByRole("button", { name: "Plan now" }).click();
+  const dialog = page.getByRole("dialog");
+  const battery = (id: string) => dialog.getByRole("switch", { name: "State of charge of " + id });
+  await battery("bat1").click();
+  const input = dialog.locator('input[inputmode="decimal"]');
+  await input.fill("67");
+  const batteries = config.devices.batteries;
+  batteries.bat3 = {
+    ...batteries.bat1,
+    device_id: "bat3",
+    measurement_key_soc_factor: "bat3-soc-factor",
+  };
+  await refresh();
+  await expect(battery("bat3")).not.toBeChecked();
+  await expect(input).toHaveValue("67");
+  await battery("bat3").click();
+  await input.last().fill("43");
+  delete batteries.bat1;
+  await refresh();
+  await expect(battery("bat1")).toHaveCount(0);
+  await expect(dialog.getByRole("alert")).toContainText("bat1");
+  await expect(input).toHaveValue("43");
+  const post = page.waitForRequest("**/v1/energy-management/run");
+  await dialog.getByRole("button", { name: "Start planning" }).click();
+  expect((await post).postDataJSON()).toEqual({ soc: { bat3: 43 } });
+  app.check();
+});

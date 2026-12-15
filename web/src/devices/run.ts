@@ -1,5 +1,5 @@
 import { lastPoint, type RunTargets } from "./model";
-import { fromLocalInput, slotStart, toIso } from "./zoned";
+import { fromLocalInput, slotStart, toIso, toLocalInput } from "./zoned";
 
 interface Period {
   start: string;
@@ -86,6 +86,60 @@ export function initialRunForm(
     },
     changed: [...changed],
   };
+}
+
+/** Keep overrides only while their original device and interpretation still exist. */
+export function reconcileRunForm(
+  previous: RunForm,
+  before: RunTargets,
+  targets: RunTargets,
+  now: number,
+  zone: string,
+  previousZone: string,
+) {
+  const form = initialRunForm(targets, now, zone, toLocalInput);
+  const removed = new Set<string>();
+  const compatible = (id: string) => {
+    const current = targets.changeable.find((device) => device.id === id);
+    return (
+      current &&
+      before.changeable.some((device) => device.id === id && device.kind === current.kind)
+    );
+  };
+  form.changed = previous.changed.filter((id) => {
+    if (compatible(id)) return true;
+    removed.add(id);
+    return false;
+  });
+  for (const [id, entry] of Object.entries(previous.soc)) {
+    const battery = targets.batteries.find((item) => item.id === id);
+    if (battery && compatible(id) && (!entry.suggestion || entry.suggestion.key === battery.socKey))
+      form.soc[id] = entry;
+    else if (entry.enabled) removed.add(id);
+  }
+  const absenceChanged = restorePeriods(previous, form, targets, zone === previousZone, removed);
+  return { form, removed: [...removed], absenceChanged };
+}
+
+function restorePeriods(
+  previous: RunForm,
+  form: RunForm,
+  targets: RunTargets,
+  sameZone: boolean,
+  removed: Set<string>,
+) {
+  for (const kind of ["plugged", "blocks"] as const) {
+    for (const [id, entry] of Object.entries(previous[kind])) {
+      if (sameZone && Object.hasOwn(form[kind], id)) form[kind][id] = entry;
+      else if (entry.enabled) removed.add(id);
+    }
+  }
+  // An empty selection means all zones. Never widen a specific absence after removal.
+  const selected = previous.absence.zones;
+  const zones = selected.filter((id) => targets.zones.includes(id));
+  const usable = sameZone && targets.zones.length > 0 && (!selected.length || zones.length > 0);
+  if (usable) form.absence = { ...previous.absence, zones };
+  return previous.absence.enabled && (!usable || zones.length !== selected.length);
 }
 
 interface RunRequest {

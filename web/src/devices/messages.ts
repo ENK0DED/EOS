@@ -218,6 +218,8 @@ const en = {
     description:
       "The planner uses your settings and the latest readings. Switch on a value below only where it differs from what the server knows.",
     stored: "Nothing switched on: the run uses the stored values.",
+    removed: "Settings changed. Review the run. Overrides were removed for {names}.",
+    absenceChanged: "The time zone or available zones changed. Review the absence before starting.",
     overrides: "{count} values for this run",
     socTitle: "State of charge",
     socHint:
@@ -487,6 +489,8 @@ const de: Shape<typeof en> = {
     description:
       "Die Planung nutzt deine Einstellungen und die letzten Messwerte. Schalte unten nur Werte ein, die von dem abweichen, was der Server kennt.",
     stored: "Nichts eingeschaltet: Die Planung nutzt die gespeicherten Werte.",
+    removed: "Einstellungen geändert. Prüfe die Planung. Vorgaben für {names} wurden entfernt.",
+    absenceChanged: "Zeitzone oder verfügbare Zonen geändert. Prüfe die Abwesenheit vor dem Start.",
     overrides: "{count} Werte für diese Planung",
     socTitle: "Ladestand",
     socHint:

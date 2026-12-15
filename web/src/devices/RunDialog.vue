@@ -25,6 +25,7 @@ import {
 import {
   buildRunBody,
   initialRunForm,
+  reconcileRunForm,
   suggestCharge,
   type RunField,
   type RunForm,
@@ -96,7 +97,21 @@ function enterCharge(id: string, value: string) {
   clear(`soc.${id}`);
 }
 
+const removed = shallowRef<string[]>([]);
+const absenceChanged = shallowRef(false);
+watch([targets, timezone], ([next, zone], [before, previousZone]) => {
+  if (!open.value) return;
+  const result = reconcileRunForm(form.value, before, next, Date.now(), zone, previousZone);
+  form.value = result.form;
+  removed.value = [...new Set([...removed.value, ...result.removed])];
+  absenceChanged.value ||= result.absenceChanged;
+  if (problems.value.length)
+    problems.value = buildRunBody(form.value, next, Date.now(), zone).problems;
+});
+
 watch(open, (isOpen) => {
+  removed.value = [];
+  absenceChanged.value = false;
   if (!isOpen || running.value) return;
   form.value = initialRunForm(
     targets.value,
@@ -202,6 +217,12 @@ async function submit() {
             </template>
           </div>
 
+          <div v-if="removed.length || absenceChanged" class="warning" role="alert">
+            <p v-if="removed.length">
+              {{ t("devices.run.removed", { names: removed.join(", ") }) }}
+            </p>
+            <p v-if="absenceChanged">{{ t("devices.run.absenceChanged") }}</p>
+          </div>
           <section v-if="targets.batteries.length" aria-labelledby="run-soc">
             <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
             <p class="hint">{{ t("devices.run.socHint") }}</p>

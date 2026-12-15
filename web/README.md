@@ -24,7 +24,9 @@ the submitted run independently. Actual data coverage can shorten the tail.
 Battery and vehicle charge overrides start switched off. Enabling one suggests
 a percentage only from a measurement within the configured maximum age.
 An untouched suggestion is checked again on submission. If it expires, enter
-the charge yourself or switch off the override.
+the charge yourself or switch off the override. If settings change while you
+edit, the dialog keeps compatible overrides and warns about removed ones.
+A change to the home time zone resets local time ranges.
 
 Open **Models** to inspect local training, available history and accuracy against the
 baseline. Each settings link opens the relevant provider or heating section. The native
