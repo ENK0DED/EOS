@@ -157,6 +157,7 @@ function numberProblem(node: SchemaNode, value: number): Problem | null {
 }
 
 function stringProblem(node: SchemaNode, value: string): Problem | null {
+  if (value === "" && node.type && node.type !== "string") return { code: "required" };
   // JSON Schema counts Unicode code points, including supplementary characters.
   const length =
     node.minLength !== undefined || node.maxLength !== undefined ? Array.from(value).length : 0;
@@ -186,7 +187,7 @@ export function check(
 ): Problem | null {
   const resolved = resolve(node, from);
   if (resolved.readOnly || (key && isSecretKey(key) && isMasked(key, value))) return null;
-  if (value == null || (value === "" && resolved.type !== "string")) {
+  if (value == null) {
     const unconstrained = !resolved.type && !resolved.anyOf && !resolved.enum;
     return resolved.nullable || unconstrained ? null : { code: "required" };
   }

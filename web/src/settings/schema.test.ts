@@ -201,3 +201,11 @@ it("inherits settings in any file order and overrides only directly used section
     });
   }
 });
+
+it("keeps an empty string distinct from null for string-valued penalty entries", () => {
+  const penalties = nodeAt(["optimization", "penalties"]);
+  expect(problemsOf(penalties, { custom: "" })).toEqual([]);
+  expect(problemsOf(penalties, { custom: null })).toEqual([
+    { path: ["custom"], problem: { code: "required" } },
+  ]);
+});
