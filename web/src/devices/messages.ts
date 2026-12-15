@@ -220,7 +220,8 @@ const en = {
     stored: "Nothing switched on: the run uses the stored values.",
     overrides: "{count} values for this run",
     socTitle: "State of charge",
-    socHint: "Instead of the latest reading, between 0 and 100 %.",
+    socHint:
+      "Only recent readings are suggested. Enter a percentage to override the charge for this run.",
     socFor: "State of charge of {name}",
     socRange: "Limits {min}–{max} %",
     pluggedTitle: "Plug-in time",
@@ -243,6 +244,8 @@ const en = {
     running: "Planning… This can take a few minutes.",
     done: "New plan ready.",
     problem: {
+      expired:
+        "This reading has expired or its source changed. Enter a percentage or turn off the override.",
       soc: "Enter a value from 0 to 100.",
       order: "The end has to lie after the start.",
       time: "Enter a valid time.",
@@ -486,7 +489,8 @@ const de: Shape<typeof en> = {
     stored: "Nichts eingeschaltet: Die Planung nutzt die gespeicherten Werte.",
     overrides: "{count} Werte für diese Planung",
     socTitle: "Ladestand",
-    socHint: "Statt des letzten Messwerts, zwischen 0 und 100 %.",
+    socHint:
+      "Nur aktuelle Messwerte werden vorgeschlagen. Gib einen Prozentwert für diesen Lauf ein.",
     socFor: "Ladestand von {name}",
     socRange: "Grenzen {min}–{max} %",
     pluggedTitle: "Anschlusszeit",
@@ -511,6 +515,8 @@ const de: Shape<typeof en> = {
     running: "Planung läuft… Das kann einige Minuten dauern.",
     done: "Neuer Plan bereit.",
     problem: {
+      expired:
+        "Der Messwert ist veraltet oder die Quelle hat sich geändert. Gib einen Prozentwert ein oder schalte die Vorgabe aus.",
       soc: "Gib einen Wert von 0 bis 100 ein.",
       order: "Das Ende muss nach dem Beginn liegen.",
       time: "Gib eine gültige Zeit ein.",

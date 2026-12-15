@@ -437,20 +437,24 @@ export function readingValue(
 }
 
 /** The last value of a series (`{data: {datetime: value}}`), with its time. */
-export function lastPoint(series: unknown): { at: number; value: number } | null {
+export function lastPoint(
+  series: unknown,
+  through = Infinity,
+): { at: number; value: number } | null {
   const data = asRecord(asRecord(series)?.data);
   if (!data) return null;
   let best: { at: number; value: number } | null = null;
   for (const [stamp, raw] of Object.entries(data)) {
     const at = Date.parse(stamp);
     const value = numberOf(raw);
-    if (!Number.isFinite(at) || value === null) continue;
+    if (!Number.isFinite(at) || at > through || value === null) continue;
     if (!best || at > best.at) best = { at, value };
   }
   return best;
 }
 
 export interface RunTargets {
+  measurementMaxAgeSeconds: number;
   intervalSeconds: number;
   controlSlots: number;
   batteries: {
@@ -473,6 +477,7 @@ export function runTargets(config: unknown): RunTargets {
   const interval = numberOf(optimization.interval_sec) ?? 3600;
   const horizon = numberOf(optimization.horizon_hours) ?? 24;
   const targets: RunTargets = {
+    measurementMaxAgeSeconds: numberOf(optimization.measurement_max_age_seconds) ?? 300,
     intervalSeconds: interval,
     controlSlots: Math.max(0, Math.round((horizon * 3600) / interval)),
     batteries: [],

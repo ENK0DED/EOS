@@ -22,8 +22,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { buildRunBody, initialRunForm, type RunField, type RunForm, type RunProblem } from "./run";
-import { lastPoint, runTargets } from "./model";
+import {
+  buildRunBody,
+  initialRunForm,
+  suggestCharge,
+  type RunField,
+  type RunForm,
+  type RunProblem,
+} from "./run";
+import { runTargets, type RunTargets } from "./model";
 import { toLocalInput } from "./zoned";
 
 const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { changed: () => [] });
@@ -34,9 +41,7 @@ const { config, model, measurements, timezone, run, busy, error } = useHome();
 const failure = shallowRef<string | null>(null);
 
 const targets = computed(() => runTargets(config.value));
-const form = ref<RunForm>(
-  initialRunForm(targets.value, Date.now(), timezone.value, {}, toLocalInput),
-);
+const form = ref<RunForm>(initialRunForm(targets.value, Date.now(), timezone.value, toLocalInput));
 const problems = shallowRef<RunProblem[]>([]);
 const emit = defineEmits<{ planned: [] }>();
 const running = shallowRef(false);
@@ -66,18 +71,25 @@ const devicesById = computed(
 );
 const nameOf = (id: string) => devicesById.value.get(id)?.name ?? id;
 
-/** State of charge the server would use: the latest reading, else the plan for now. */
-function knownSoc(): Record<string, number | null> {
-  const result: Record<string, number | null> = {};
-  const now = Date.now();
-  for (const { id, socKey } of targets.value.batteries) {
-    const point = socKey === null ? null : lastPoint(measurements.value[socKey]);
-    const planned = devicesById.value
-      .get(id)
-      ?.entries.find((entry) => entry.start <= now && now < entry.end)?.soc;
-    result[id] = point ? point.value * 100 : (planned ?? null);
+function enableCharge(item: RunTargets["batteries"][number], enabled: boolean) {
+  const entry = form.value.soc[item.id]!;
+  if (enabled && (entry.suggestion || !entry.value)) {
+    const series = item.socKey ? measurements.value[item.socKey] : undefined;
+    form.value.soc[item.id] = suggestCharge(
+      item.socKey,
+      series,
+      Date.now(),
+      targets.value.measurementMaxAgeSeconds,
+    );
+  } else {
+    entry.enabled = enabled;
   }
-  return result;
+  clear(`soc.${item.id}`);
+}
+
+function enterCharge(id: string, value: string) {
+  form.value.soc[id] = { enabled: true, value };
+  clear(`soc.${id}`);
 }
 
 watch(open, (isOpen) => {
@@ -86,7 +98,6 @@ watch(open, (isOpen) => {
     targets.value,
     Date.now(),
     timezone.value,
-    knownSoc(),
     toLocalInput,
     props.changed,
   );
@@ -193,10 +204,11 @@ async function submit() {
               :key="item.id"
               :item="item"
               :name="nameOf(item.id)"
-              v-model:enabled="form.soc[item.id]!.enabled"
-              v-model:value="form.soc[item.id]!.value"
+              :enabled="form.soc[item.id]!.enabled"
+              :value="form.soc[item.id]!.value"
               :problem="problemOf(`soc.${item.id}`)"
-              @clear="clear(`soc.${item.id}`)"
+              @update:enabled="enableCharge(item, $event)"
+              @update:value="enterCharge(item.id, $event)"
             />
           </section>
 

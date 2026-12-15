@@ -1097,3 +1097,52 @@ test("invalid JSON blocks the selection but allows an unrelated wizard step and 
   await expect(page.locator("main").getByText("This is not valid JSON.")).toHaveCount(0);
   app.check();
 });
+
+for (const fresh of [false, true]) {
+  test(
+    fresh
+      ? "charge suggestions expire while the dialog is open"
+      : "stale charge readings leave the override blank",
+    async ({ page }) => {
+      const app = await ingress(page);
+      const stamp = fresh ? "2026-09-16T08:19:30Z" : "2026-09-16T07:20:30Z";
+      await page.route("**/v1/measurement/keys", (route) =>
+        route.fulfill({ json: ["bat1-soc-factor"] }),
+      );
+      await page.route("**/v1/measurement/series?*", (route) =>
+        route.fulfill({
+          json: { tz: "UTC", dtype: "float64", data: { [stamp]: 0.83 } },
+        }),
+      );
+      await page.goto(base);
+      await page.getByRole("button", { name: "Plan now" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("switch").first().click();
+      const field = dialog.locator('input[inputmode="decimal"]');
+      await expect(field).toHaveValue(fresh ? "83" : "");
+      if (fresh) await page.clock.setFixedTime(new Date("2026-09-16T08:25:00Z"));
+      const start = dialog.getByRole("button", { name: "Start planning" });
+      await start.click();
+      await expect(dialog).toContainText(
+        fresh ? "This reading has expired" : "Enter a value from 0 to 100.",
+      );
+      expect(app.calls).not.toContain("POST energy-management/run");
+      await field.fill("0");
+      const post = page.waitForRequest("**/v1/energy-management/run");
+      await start.click();
+      expect((await post).postDataJSON()).toEqual({ soc: { bat1: 0 } });
+      app.check();
+    },
+  );
+}
+
+test("a planned charge alone cannot prefill a measured override", async ({ page }) => {
+  const app = await ingress(page);
+  await page.route("**/v1/measurement/keys", (route) => route.fulfill({ json: [] }));
+  await page.goto(base);
+  await page.getByRole("button", { name: "Plan now" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("switch").first().click();
+  await expect(dialog.locator('input[inputmode="decimal"]')).toHaveValue("");
+  app.check();
+});

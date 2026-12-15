@@ -15,7 +15,7 @@ import {
   runTargets,
   segments,
 } from "./model";
-import { buildRunBody, initialRunForm } from "./run";
+import { buildRunBody, initialRunForm, suggestCharge } from "./run";
 import { fromLocalInput, slotStart, toLocalInput } from "./zoned";
 
 // Trimmed from the answer of PUT /v1/config in integ/all:parity/rest/golden/e/configured.json,
@@ -322,13 +322,41 @@ describe("planning run", () => {
   });
 
   it("sends nothing while no override is switched on", () => {
-    const form = initialRunForm(targets, now, zone, { bat1: 61.6 }, toLocalInput);
-    expect(form.soc.bat1?.value).toBe("62");
+    const form = initialRunForm(targets, now, zone, toLocalInput);
+    expect(form.soc.bat1?.value).toBe("");
     expect(buildRunBody(form, targets, now, zone)).toEqual({ body: {}, problems: [] });
   });
 
+  it.each([
+    [0, 0, "0"],
+    [1, 30, "100"],
+    [0.625, 30, "62.5"],
+    [0.29, 1, "29"],
+    [0.6, 31, ""],
+    [0.83, -1, ""],
+    [null, 1, ""],
+    [1.01, 1, ""],
+    [-0.01, 1, ""],
+    [NaN, 1, ""],
+  ] as const)("checks charge factor %s at age %s seconds", (factor, age, expected) => {
+    const series = { data: { [new Date(now - age * 1000).toISOString()]: factor } };
+    expect(suggestCharge("soc", series, now, 30).value).toBe(expected);
+  });
+
+  it("rechecks the original reading against the current age limit", () => {
+    const form = initialRunForm(targets, now, zone, toLocalInput);
+    const series = { data: { "2026-09-16T08:20:00Z": 0.625, "2026-09-16T08:25:00Z": 0.77 } };
+    form.soc.bat1 = suggestCharge("bat1-soc-factor", series, now, 300);
+    expect(buildRunBody(form, targets, now, zone).body.soc).toEqual({ bat1: 62.5 });
+    const stricter = runTargets({ ...config, optimization: { measurement_max_age_seconds: 29 } });
+    expect(buildRunBody(form, stricter, now, zone)).toEqual({
+      body: {},
+      problems: [{ field: "soc.bat1", code: "expired" }],
+    });
+  });
+
   it("sends the switched-on runtime values", () => {
-    const form = initialRunForm(targets, now, zone, {}, toLocalInput, ["ev1"]);
+    const form = initialRunForm(targets, now, zone, toLocalInput, ["ev1"]);
     form.soc.ev1 = { enabled: true, value: "10" };
     form.plugged.ev1 = { enabled: true, start: "2026-09-16T10:15", end: "2026-09-16T11:15" };
     form.blocks.hp1 = { enabled: true, start: "2026-09-16T12:00", end: "2026-09-16T14:00" };
@@ -355,7 +383,7 @@ describe("planning run", () => {
   });
 
   it("omits a vehicle override without control slots and an invalid absence", () => {
-    const form = initialRunForm(targets, now, zone, {}, toLocalInput);
+    const form = initialRunForm(targets, now, zone, toLocalInput);
     form.plugged.ev1 = { enabled: true, start: "2026-09-16T10:15", end: "2026-09-16T11:15" };
     form.absence = {
       ...form.absence,
@@ -381,7 +409,7 @@ describe("planning run", () => {
   });
 
   it("refuses values the server would reject", () => {
-    const form = initialRunForm(targets, now, zone, {}, toLocalInput, ["inv1"]);
+    const form = initialRunForm(targets, now, zone, toLocalInput, ["inv1"]);
     form.soc.bat1 = { enabled: true, value: "120" };
     form.blocks.hp1 = { enabled: true, start: "2026-09-16T14:00", end: "2026-09-16T12:00" };
     form.plugged.ev1 = { enabled: true, start: "soon", end: "2026-09-16T12:00" };

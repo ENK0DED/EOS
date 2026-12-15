@@ -1,4 +1,4 @@
-import type { RunTargets } from "./model";
+import { lastPoint, type RunTargets } from "./model";
 import { fromLocalInput, slotStart, toIso } from "./zoned";
 
 interface Period {
@@ -6,8 +6,35 @@ interface Period {
   end: string;
 }
 
+interface Charge {
+  enabled: boolean;
+  value: string;
+  suggestion?: { key: string; at: number };
+}
+
+function fresh(at: number, now: number, seconds: number) {
+  return seconds > 0 && at <= now && now - at <= seconds * 1000;
+}
+
+/** Suggest a percentage only from a usable measured factor when the switch opens. */
+export function suggestCharge(
+  key: string | null,
+  series: unknown,
+  now: number,
+  maxAgeSeconds: number,
+): Charge {
+  const point = key ? lastPoint(series, now) : null;
+  if (!key || !point || point.value < 0 || point.value > 1 || !fresh(point.at, now, maxAgeSeconds))
+    return { enabled: true, value: "" };
+  return {
+    enabled: true,
+    value: String(Number((point.value * 100).toPrecision(12))),
+    suggestion: { key, at: point.at },
+  };
+}
+
 export interface RunForm {
-  soc: Record<string, { enabled: boolean; value: string }>;
+  soc: Record<string, Charge>;
   plugged: Record<string, { enabled: boolean } & Period>;
   blocks: Record<string, { enabled: boolean } & Period>;
   absence: { enabled: boolean; start: string; end: string; label: string; zones: string[] };
@@ -23,27 +50,21 @@ export type RunField =
 
 export interface RunProblem {
   field: RunField;
-  code: "soc" | "order" | "time" | "label" | "slots";
+  code: "soc" | "expired" | "order" | "time" | "label" | "slots";
 }
 
-/** A first form: every override off, values from the latest reading or the plan. */
+/** A first form: every override off until explicitly enabled. */
 export function initialRunForm(
   targets: RunTargets,
   now: number,
   timeZone: string,
-  known: Readonly<Record<string, number | null>>,
   toInput: (ms: number, timeZone: string) => string,
   changed: readonly string[] = [],
 ): RunForm {
   const hour = 3600000;
   const local = (ms: number) => toInput(ms, timeZone);
   return {
-    soc: Object.fromEntries(
-      targets.batteries.map((item) => {
-        const value = known[item.id];
-        return [item.id, { enabled: false, value: value == null ? "" : String(Math.round(value)) }];
-      }),
-    ),
+    soc: Object.fromEntries(targets.batteries.map(({ id }) => [id, { enabled: false, value: "" }])),
     plugged: Object.fromEntries(
       targets.vehicles.map((id) => [
         id,
@@ -90,11 +111,19 @@ function period(timeZone: string, problems: RunProblem[], field: RunField, value
   return { start, end };
 }
 
-function addCharge({ body, problems, targets }: RunRequest, form: RunForm) {
+function addCharge({ body, problems, targets, now }: RunRequest, form: RunForm) {
   const soc: Record<string, number> = {};
   for (const item of targets.batteries) {
     const entry = form.soc[item.id];
     if (!entry?.enabled) continue;
+    const source = entry.suggestion;
+    if (
+      source &&
+      (source.key !== item.socKey || !fresh(source.at, now, targets.measurementMaxAgeSeconds))
+    ) {
+      problems.push({ field: `soc.${item.id}`, code: "expired" });
+      continue;
+    }
     const value = Number(entry.value.trim().replace(",", "."));
     if (entry.value.trim() === "" || !Number.isFinite(value) || value < 0 || value > 100) {
       problems.push({ field: `soc.${item.id}`, code: "soc" });
