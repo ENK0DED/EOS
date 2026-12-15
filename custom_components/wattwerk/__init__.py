@@ -91,9 +91,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
     await plan.async_config_entry_first_refresh()
 
     # The system device first, so that the devices of the server can link to it.
-    system_device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **device_info(entry, SYSTEM, None)
-    )
+    info = device_info(entry, SYSTEM, None)
+    # Core 2026.10 still returns a plain dict. Newer Core uses a dataclass.
+    fields = info if isinstance(info, dict) else info.as_dict()
+    system_device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **fields)
     entry.runtime_data.system_device_id = system_device.id
 
     mapping = entry.options.get(CONF_MEASUREMENTS) or {}

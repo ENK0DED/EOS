@@ -77,6 +77,24 @@ async def test_setup_and_unload(hass: HomeAssistant, loaded: MockConfigEntry) ->
     assert loaded.state is ConfigEntryState.NOT_LOADED
 
 
+@pytest.mark.usefixtures("server")
+async def test_register_system_device_without_mapping_access(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """New Core versions expose the registry fields through DeviceInfo.as_dict()."""
+    with patch("custom_components.wattwerk.device_info") as info:
+        info.return_value.as_dict.return_value = {
+            "identifiers": {(DOMAIN, entry.entry_id)},
+            "name": entry.title,
+        }
+        await _setup(hass, entry)
+        info.return_value.as_dict.assert_called_once_with()
+    assert entry.state is ConfigEntryState.LOADED
+    system = dr.async_get(hass).async_get(entry.runtime_data.system_device_id)
+    assert system is not None
+    assert (DOMAIN, entry.entry_id) in system.identifiers
+
+
 async def test_setup_retry_when_unreachable(
     hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
