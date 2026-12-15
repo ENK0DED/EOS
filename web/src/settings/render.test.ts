@@ -134,3 +134,12 @@ describe("SettingsBlock", () => {
     expect(used).toContain("Add entry");
   });
 });
+
+it("shows local list and number constraints beside the changed fields", async () => {
+  const models = ["pvforecast", "akkudoktor", "weather_models"];
+  expect(await field(models, [], ["best_match"])).toContain("Minimum number of entries is 1.");
+  expect(await field(models, ["best_match"], [])).not.toContain("Minimum number of entries");
+  expect(await field(["thermal", "electric_power_block_seconds"], 901, 900)).toContain(
+    "Use a multiple of 900.",
+  );
+});

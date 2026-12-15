@@ -4,7 +4,16 @@ import { useI18n } from "vue-i18n";
 import { Badge } from "@/components/ui/badge";
 import { deepEqual, getAt, pathText } from "./draft";
 import { fieldLabelsDe } from "./fieldlabels";
-import { kindOf, resolve, titleOf, type SchemaNode, type Path, type ChildField } from "./schema";
+import {
+  check,
+  schema,
+  kindOf,
+  resolve,
+  titleOf,
+  type SchemaNode,
+  type Path,
+  type ChildField,
+} from "./schema";
 import SettingsScalar from "./SettingsScalar.vue";
 import SettingsObject from "./SettingsObject.vue";
 import SettingsCollection from "./SettingsCollection.vue";
@@ -45,6 +54,12 @@ const hint = computed(() => {
   return locale.value === "de" ? undefined : resolved.value.description;
 });
 const changed = computed(() => !deepEqual(props.value, props.base));
+const error = computed(() => {
+  const server = props.errors[id.value];
+  if (server || !changed.value) return server;
+  const problem = check(resolved.value, props.value, schema, key.value);
+  return problem ? t(`settings.problem.${problem.code}`, problem) : undefined;
+});
 function labelOf(name: string, node: SchemaNode | undefined): string {
   if (te(`settings.field.${name}`)) return t(`settings.field.${name}`);
   const german = locale.value === "de" ? fieldLabelsDe[name] : undefined;
@@ -115,7 +130,7 @@ function update(at: Path, next: unknown) {
       >
         <SettingsField v-bind="child(field)" @update="update" />
       </SettingsCollection>
-      <p v-if="errors[pathText(path)]" class="error" role="alert">{{ errors[pathText(path)] }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
     </component>
     <SettingsScalar
       v-else
@@ -130,7 +145,7 @@ function update(at: Path, next: unknown) {
       :changed="changed"
       :label="label"
       :hint="hint"
-      :error="errors[pathText(path)]"
+      :error="error"
       @update="(next) => update(path, next)"
     />
   </div>

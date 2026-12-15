@@ -187,3 +187,26 @@ it("validates the whole selection before constructing any write", () => {
     }),
   ).toBeNull();
 });
+
+it.each([
+  ["devices/batteries/bat1/battery_profile", ""],
+  ["thermal/electric_power_block_seconds", 901],
+  ["pvforecast/akkudoktor/weather_models", []],
+  ["presence/absences", Array.from({ length: 33 }, () => ({ start: "2026-12-24T08:00:00+01:00" }))],
+] as const)("sends no writes if a later %s edit is invalid", async (path, value) => {
+  const calls: string[] = [];
+  const pending = applyEdits(
+    [
+      { path: ["general", "latitude"], value: 51 },
+      { path: path.split("/"), value },
+    ],
+    [[]],
+    (key) => {
+      calls.push(key);
+      return Effect.succeed(Schema.decodeUnknownSync(Config)(fresh));
+    },
+  );
+  if (pending) await Effect.runPromise(pending);
+  expect(calls).toEqual([]);
+  expect(pending).toBeNull();
+});

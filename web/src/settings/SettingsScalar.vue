@@ -31,7 +31,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { deepEqual } from "./draft";
 import { isMasked, isSecretKey } from "./secrets";
-import { check, type SchemaNode, type FieldKind, type Problem } from "./schema";
+import { type SchemaNode, type FieldKind } from "./schema";
 const props = defineProps<{
   id: string;
   name: string;
@@ -56,19 +56,6 @@ const masked = computed(() => secret.value && isMasked(props.name, props.base));
 const description = computed(() => {
   if (masked.value) return t("settings.secret.kept");
   return props.hint ?? (props.kind === "json" ? t("settings.json") : undefined);
-});
-
-function describe(problem: Problem): string {
-  return t(`settings.problem.${problem.code}`, problem);
-}
-const problem = computed(() => {
-  const server = props.error;
-  if (server) return server;
-  if (!props.changed || !["boolean", "enum", "integer", "number", "string"].includes(props.kind))
-    return null;
-  if (secret.value && isMasked(props.name, props.value)) return null;
-  const found = check(props.resolved, props.value);
-  return found ? describe(found) : null;
 });
 
 const items = computed(() => (Array.isArray(props.value) ? (props.value as unknown[]) : []));
@@ -152,7 +139,7 @@ function commitJson() {
     :class="{ row: kind === 'boolean' }"
     :name="id"
     :disabled="disabled"
-    :invalid="jsonError || problem ? true : undefined"
+    :invalid="jsonError || error ? true : undefined"
   >
     <template v-if="kind === 'boolean'">
       <div class="grow">
@@ -275,7 +262,7 @@ function commitJson() {
       <FieldDescription v-if="description" class="hint">{{ description }}</FieldDescription>
     </template>
     <FieldError v-if="jsonError" match class="error">{{ t("settings.problem.json") }}</FieldError>
-    <FieldError v-else-if="problem" match class="error">{{ problem }}</FieldError>
+    <FieldError v-else-if="error" match class="error">{{ error }}</FieldError>
   </Field>
 </template>
 <style scoped>

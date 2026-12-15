@@ -100,8 +100,6 @@ export function nodeAt(path: Path, from: CompactSchema = schema): SchemaNode | u
   return node ? resolve(node, from) : undefined;
 }
 
-const scalarKinds: readonly FieldKind[] = ["boolean", "enum", "integer", "number", "string"];
-
 /** How a node is edited. Unions of several types fall back to JSON text. */
 export function kindOf(node: SchemaNode, from: CompactSchema = schema): FieldKind {
   const resolved = resolve(node, from);
@@ -128,9 +126,6 @@ export function kindOf(node: SchemaNode, from: CompactSchema = schema): FieldKin
   }
 }
 
-/** Whether this field uses a single scalar editor. */
-const isScalarKind = (kind: FieldKind): boolean => scalarKinds.includes(kind);
-
 /** A field label from the schema title, else from the key. */
 export function titleOf(key: string, node: SchemaNode | undefined): string {
   if (node?.title) return node.title;
@@ -147,44 +142,65 @@ export type Problem =
   | { code: "below"; limit: number }
   | { code: "minLength"; limit: number }
   | { code: "maxLength"; limit: number }
+  | { code: "minItems" | "maxItems" | "step"; limit: number }
   | { code: "pattern"; pattern: string }
   | { code: "choice" };
 
-/** The first constraint of a scalar node that the value breaks, checked before a write. */
+function numberProblem(node: SchemaNode, value: number): Problem | null {
+  if (node.type === "integer" && !Number.isInteger(value)) return { code: "integer" };
+  if (node.min !== undefined && value < node.min) return { code: "min", limit: node.min };
+  if (node.max !== undefined && value > node.max) return { code: "max", limit: node.max };
+  if (node.xmin !== undefined && value <= node.xmin) return { code: "above", limit: node.xmin };
+  if (node.xmax !== undefined && value >= node.xmax) return { code: "below", limit: node.xmax };
+  if (node.step !== undefined && value % node.step !== 0) return { code: "step", limit: node.step };
+  return null;
+}
+
+function stringProblem(node: SchemaNode, value: string): Problem | null {
+  // JSON Schema counts Unicode code points, including supplementary characters.
+  const length =
+    node.minLength !== undefined || node.maxLength !== undefined ? Array.from(value).length : 0;
+  if (node.minLength !== undefined && length < node.minLength)
+    return { code: "minLength", limit: node.minLength };
+  if (node.maxLength !== undefined && length > node.maxLength)
+    return { code: "maxLength", limit: node.maxLength };
+  if (node.pattern !== undefined && !new RegExp(node.pattern, "u").test(value))
+    return { code: "pattern", pattern: node.pattern };
+  return null;
+}
+
+function listProblem(node: SchemaNode, size: number): Problem | null {
+  if (node.minItems !== undefined && size < node.minItems)
+    return { code: "minItems", limit: node.minItems };
+  if (node.maxItems !== undefined && size > node.maxItems)
+    return { code: "maxItems", limit: node.maxItems };
+  return null;
+}
+
+/** Check one field for both inline feedback and validation before writing. */
 export function check(
   node: SchemaNode,
   value: unknown,
   from: CompactSchema = schema,
+  key?: string,
 ): Problem | null {
   const resolved = resolve(node, from);
-  if (value === null || value === undefined || value === "") {
-    if (resolved.nullable) return null;
-    return resolved.type === "string" && value === "" ? null : { code: "required" };
+  if (resolved.readOnly || (key && isSecretKey(key) && isMasked(key, value))) return null;
+  if (value == null || (value === "" && resolved.type !== "string")) {
+    return resolved.nullable || kindOf(resolved, from) === "json" ? null : { code: "required" };
   }
   if (resolved.enum && !resolved.enum.includes(value as string)) return { code: "choice" };
-  if (typeof value === "number") {
-    if (resolved.type === "integer" && !Number.isInteger(value)) return { code: "integer" };
-    if (resolved.min !== undefined && value < resolved.min)
-      return { code: "min", limit: resolved.min };
-    if (resolved.max !== undefined && value > resolved.max)
-      return { code: "max", limit: resolved.max };
-    if (resolved.xmin !== undefined && value <= resolved.xmin)
-      return { code: "above", limit: resolved.xmin };
-    if (resolved.xmax !== undefined && value >= resolved.xmax)
-      return { code: "below", limit: resolved.xmax };
-  }
-  if (typeof value === "string") {
-    if (resolved.minLength !== undefined && value.length < resolved.minLength) {
-      return { code: "minLength", limit: resolved.minLength };
-    }
-    if (resolved.maxLength !== undefined && value.length > resolved.maxLength) {
-      return { code: "maxLength", limit: resolved.maxLength };
-    }
-    if (resolved.pattern !== undefined && !new RegExp(resolved.pattern, "u").test(value)) {
-      return { code: "pattern", pattern: resolved.pattern };
-    }
-  }
+  if (Array.isArray(value)) return listProblem(resolved, value.length);
+  if (typeof value === "number") return numberProblem(resolved, value);
+  if (typeof value === "string") return stringProblem(resolved, value);
   return null;
+}
+
+function requiredFields(node: SchemaNode, from: CompactSchema): string[] {
+  return (node.required ?? []).filter((key) => {
+    const field = node.props?.[key];
+    return field && !resolve(field, from).readOnly;
+  });
 }
 
 /** A new value for a list item or map entry: its required, writable fields with their defaults. */
@@ -204,11 +220,8 @@ export function template(node: SchemaNode, from: CompactSchema = schema): unknow
     case "array":
       return [];
     case "object": {
-      const props = resolved.props ?? {};
       return Object.fromEntries(
-        (resolved.required ?? [])
-          .filter((key) => props[key] && !resolve(props[key]!, from).readOnly)
-          .map((key) => [key, template(props[key]!, from)]),
+        requiredFields(resolved, from).map((key) => [key, template(resolved.props![key]!, from)]),
       );
     }
     default:
@@ -242,36 +255,42 @@ export const usesPlanes = (
   from: CompactSchema = schema,
 ): boolean => provider != null && (from.providers[provider] ?? []).includes("pvforecast/planes");
 
-/** Every scalar below the value that breaks its node, with its path, for a check before a write. */
+type FieldProblem = { path: Path; problem: Problem };
+
+/** Check every submitted value and missing required member, leaving omitted defaults alone. */
 export function problemsOf(
   node: SchemaNode | undefined,
   value: unknown,
   path: Path = [],
   from: CompactSchema = schema,
-): { path: Path; problem: Problem }[] {
-  const key = path.at(-1);
-  if (!node || (key !== undefined && isSecretKey(key) && isMasked(key, value))) return [];
+): FieldProblem[] {
+  if (!node) return [];
   const resolved = resolve(node, from);
   if (resolved.readOnly) return [];
-  const kind = kindOf(resolved, from);
-  if (isScalarKind(kind)) {
-    const problem = check(resolved, value, from);
-    return problem ? [{ path, problem }] : [];
+  const problem = check(resolved, value, from, path.at(-1));
+  const found: FieldProblem[] = problem ? [{ path, problem }] : [];
+  if (value === null || typeof value !== "object") return found;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => {
+      found.push(
+        ...problemsOf(
+          resolved.items ?? resolved.tuple?.[index],
+          item,
+          [...path, String(index)],
+          from,
+        ),
+      );
+    });
+  } else {
+    for (const key of requiredFields(resolved, from)) {
+      if (!Object.hasOwn(value, key))
+        found.push({ path: [...path, key], problem: { code: "required" } });
+    }
+    for (const [key, item] of Object.entries(value)) {
+      found.push(...problemsOf(resolved.props?.[key] ?? resolved.map, item, [...path, key], from));
+    }
   }
-  if (value === null || value === undefined) {
-    return resolved.nullable || kind === "json" ? [] : [{ path, problem: { code: "required" } }];
-  }
-  if (kind === "list" && Array.isArray(value)) {
-    return value.flatMap((item, index) =>
-      problemsOf(resolved.items, item, [...path, String(index)], from),
-    );
-  }
-  if ((kind === "object" || kind === "map") && typeof value === "object" && !Array.isArray(value)) {
-    return Object.entries(value).flatMap(([key, item]) =>
-      problemsOf(resolved.props?.[key] ?? resolved.map, item, [...path, key], from),
-    );
-  }
-  return [];
+  return found;
 }
 
 /**

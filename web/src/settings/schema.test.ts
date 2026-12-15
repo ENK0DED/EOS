@@ -147,3 +147,41 @@ describe("providers", () => {
     }
   });
 });
+
+describe("collection drafts", () => {
+  it("copies defaults and keeps required writable fields editable", () => {
+    const list = nodeAt(["pvforecast", "akkudoktor", "weather_models"])!;
+    const items = template(list) as string[];
+    expect(items).toEqual(["best_match"]);
+    items.pop();
+    expect(check(list, items)).toEqual({ code: "minItems", limit: 1 });
+    expect(check(list, template(list))).toBeNull();
+    const entry = nodeAt(["presence", "absences", "0"])!;
+    expect(template(entry)).toEqual({ start: entry.props!.start!.example });
+    expect(problemsOf(entry, {})).toEqual([{ path: ["start"], problem: { code: "required" } }]);
+    expect(check(nodeAt(["presence", "absences"])!, Array(32))).toBeNull();
+  });
+
+  it("leaves missing values for the editor and respects masks and nulls", () => {
+    const entry = {
+      type: "object",
+      required: ["name", "token", "computed"],
+      props: {
+        name: { type: "string", minLength: 1 },
+        token: { type: "string", minLength: 5 },
+        computed: { type: "string", readOnly: true },
+      },
+    } as const;
+    const node = { ...entry, required: [...entry.required] };
+    expect(template(node)).toEqual({ name: "", token: "" });
+    expect(problemsOf(node, { name: "", token: "***" })).toEqual([
+      { path: ["name"], problem: { code: "minLength", limit: 1 } },
+    ]);
+    expect(check({ type: "string", maxLength: 1 }, "🌞")).toBeNull();
+    const block = nodeAt(["thermal", "electric_power_block_seconds"])!;
+    expect(check(block, null)).toBeNull();
+    expect(check(block, 900)).toBeNull();
+    expect(check(block, 1800)).toBeNull();
+    expect(check(block, 901)).toEqual({ code: "step", limit: 900 });
+  });
+});

@@ -2,10 +2,9 @@
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
 import { Delete02Icon, Add01Icon } from "@hugeicons/core-free-icons";
-import { Field, FieldLabel, FieldError } from "@ui-sdk/vue/field";
-import { Input } from "@ui-sdk/vue/input";
+import SettingsEntryForm from "./SettingsEntryForm.vue";
 import { Button } from "@/components/ui/button";
 import WeatherFallbacks from "./WeatherFallbacks.vue";
 import { entryFor, template, kindOf, type SchemaNode, type ChildField } from "./schema";
@@ -29,21 +28,9 @@ const entries = computed(() =>
     : [],
 );
 const items = computed(() => (Array.isArray(props.value) ? (props.value as unknown[]) : []));
-const newKey = shallowRef("");
-const keyProblem = computed(() => {
-  const text = newKey.value.trim();
-  if (text === "") return null;
-  if (!/^[A-Za-z0-9_.-]+$/.test(text)) return t("settings.entry.invalid");
-  if (entries.value.includes(text)) return t("settings.entry.taken");
-  return null;
-});
-function addEntry() {
-  const name = newKey.value.trim();
-  if (name === "" || keyProblem.value || !props.resolved.map) return;
-  const entry = entryFor(props.resolved, name);
+function addEntry(name: string) {
   const current = (props.value ?? {}) as Record<string, unknown>;
-  update({ ...current, [name]: entry });
-  newKey.value = "";
+  update({ ...current, [name]: entryFor(props.resolved, name) });
 }
 function removeEntry(name: string) {
   const { [name]: _removed, ...remaining } = (props.value ?? {}) as Record<string, unknown>;
@@ -55,6 +42,9 @@ function addItem() {
 function removeItem(index: number) {
   update(items.value.filter((_, position) => position !== index));
 }
+const objectItems = computed(
+  () => props.resolved.items && kindOf(props.resolved.items) === "object",
+);
 const canAdd = computed(
   () => props.resolved.maxItems === undefined || items.value.length < props.resolved.maxItems,
 );
@@ -79,24 +69,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
       </div>
       <slot v-if="resolved.map" :node="resolved.map" :subPath="[name]" :flat="true" />
     </div>
-    <form class="add" @submit.prevent="addEntry">
-      <Field class="field grow" :invalid="keyProblem ? true : undefined">
-        <FieldLabel class="label">{{ t("settings.entry.id") }}</FieldLabel>
-        <Input
-          class="control"
-          :value="newKey"
-          autocomplete="off"
-          spellcheck="false"
-          @value-change="(next: string) => (newKey = next)"
-        />
-        <FieldError v-if="keyProblem" match class="error">{{ keyProblem }}</FieldError>
-      </Field>
-      <Button type="submit" variant="outline" :disabled="disabled || !newKey.trim() || !!keyProblem"
-        ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.entry.add")
-        }}</Button
-      >
-    </form>
+    <SettingsEntryForm :entries="entries" :disabled="disabled" @add="addEntry" />
   </template>
   <template v-else>
     <WeatherFallbacks
@@ -108,12 +81,8 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
     />
     <template v-else>
       <p v-if="items.length === 0" class="empty">{{ t("settings.entry.empty") }}</p>
-      <div
-        v-for="(_, index) in items"
-        :key="index"
-        :class="resolved.items && kindOf(resolved.items) === 'object' ? 'entry' : 'item'"
-      >
-        <div v-if="resolved.items && kindOf(resolved.items) === 'object'" class="entry-head">
+      <div v-for="(_, index) in items" :key="index" :class="objectItems ? 'entry' : 'item'">
+        <div v-if="objectItems" class="entry-head">
           <h4>{{ itemLabel(index) }}</h4>
           <Button variant="ghost" size="sm" :disabled="disabled" @click="removeItem(index)"
             ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
@@ -129,7 +98,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
           :label="itemLabel(index)"
         />
         <Button
-          v-if="!resolved.items || kindOf(resolved.items) !== 'object'"
+          v-if="!objectItems"
           variant="ghost"
           size="icon"
           :disabled="disabled"
@@ -172,15 +141,6 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
   grid-template-columns: 1fr auto;
   align-items: end;
   gap: 8px;
-}
-.add {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.add .grow {
-  flex: 1 1 180px;
 }
 .empty {
   color: var(--quiet);
