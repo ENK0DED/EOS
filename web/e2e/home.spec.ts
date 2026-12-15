@@ -274,9 +274,22 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await page.goto(base + "#/system");
   await expect(page.getByText("plan 1 ready")).toBeVisible();
   await expect(page.getByText("Active storage")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
+  const before = app.calls.length;
   await page.getByRole("searchbox", { name: "Message or provider" }).fill("market");
   await page.getByRole("button", { name: "Filter", exact: true }).click();
   await expect.poll(() => app.calls.some((x) => x.includes("contains=market"))).toBe(true);
+  await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeEnabled();
+  expect(app.calls.slice(before)).toEqual([
+    expect.stringMatching(/^GET logging\/log\?.*contains=market/),
+  ]);
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect
+    .poll(() => app.calls.filter((call) => call.includes("contains=market")).length)
+    .toBe(2);
+  await expect
+    .poll(() => app.calls.filter((call) => call === "GET admin/database/stats").length)
+    .toBe(2);
   await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   await page.getByRole("button", { name: "Restart server" }).click();
@@ -469,6 +482,36 @@ test("show expired schedules and reload on document visibility", async ({ page }
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page.getByText(/This plan has expired/)).toHaveCount(0);
   await expect(page.getByText("No plan yet")).toBeVisible();
+  app.check();
+});
+
+test("a slow log request leaves diagnostics available and cannot overwrite a refresh", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    "**/v1/logging/log?*",
+    async (route) => {
+      await delayed;
+      await route.fulfill({ status: 500, json: { detail: "log unavailable" } });
+    },
+    { times: 1 },
+  );
+  await page.goto(base + "#/system");
+  await expect(page.locator(".logs")).toContainText("Loading log");
+  await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(page.locator(".logs")).toContainText("plan 1 ready");
+  const failed = page.waitForResponse(
+    (r) => r.url().includes("logging/log?") && r.status() === 500,
+  );
+  release();
+  await failed;
+  await expect(page.locator(".logs")).toContainText("plan 1 ready");
   app.check();
 });
 

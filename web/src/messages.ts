@@ -152,6 +152,7 @@ const copy: Record<string, [string, string]> = {
   disabled: ["Disabled", "Inaktiv"],
   refresh: ["Refresh", "Aktualisieren"],
   log: ["Server log", "Serverprotokoll"],
+  loadingLog: ["Loading log…", "Protokoll wird geladen…"],
   cache: ["Cache", "Zwischenspeicher"],
   database: ["Database", "Datenbank"],
   restart: ["Restart server", "Server neu starten"],

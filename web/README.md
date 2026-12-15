@@ -62,7 +62,8 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 ## Operations and data transfer
 
 **System** shows readiness, active storage, pending writes, job durations
-and recent operations. During a run, the banner reports measurement
+and recent operations. Filtering the log reloads only the log. Refresh
+updates all diagnostics, including the filtered log. During a run, the banner reports measurement
 collection, forecast updates, planning or adapter dispatch. The receipt
 for a plan or forecast refresh stays in
 the tab during reload. After a lost response, the planning dialog shows the

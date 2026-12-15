@@ -48,17 +48,27 @@ const facts = computed(() => ({
 const level = shallowRef("");
 const contains = shallowRef("");
 const component = shallowRef("");
+const queryLog = () =>
+  Effect.result(
+    api.logs(60, {
+      level: level.value || undefined,
+      component: component.value.trim() || undefined,
+      contains: contains.value.trim() || undefined,
+    }),
+  );
+const logResult = shallowRef<Effect.Success<ReturnType<typeof queryLog>>>();
+let logRequest = 0;
+async function loadLog() {
+  const request = ++logRequest;
+  logResult.value = undefined;
+  const result = await read(queryLog());
+  if (request === logRequest) logResult.value = result;
+}
+
 const reports = () =>
   Effect.all(
     {
       providers: Effect.result(Effect.all([api.providers(), api.providers(true)])),
-      log: Effect.result(
-        api.logs(60, {
-          level: level.value || undefined,
-          component: component.value.trim() || undefined,
-          contains: contains.value.trim() || undefined,
-        }),
-      ),
       cache: Effect.result(api.cache()),
       database: Effect.result(api.database()),
     },
@@ -83,6 +93,7 @@ async function load() {
   loading.value = true;
   try {
     void checkRuntime();
+    void loadLog();
     data.value = await read(reports());
   } finally {
     loading.value = false;
@@ -210,9 +221,9 @@ async function restart() {
       }}</Button>
     </section>
     <ExchangePanel />
-    <section class="panel logs">
+    <section class="panel logs" :aria-busy="!logResult">
       <h2>{{ t("ui.log") }}</h2>
-      <form class="flex flex-wrap gap-2" @submit.prevent="load">
+      <form class="flex flex-wrap gap-2" @submit.prevent="loadLog">
         <select v-model="level" :aria-label="t('ui.logLevel')">
           <option value="">{{ t("ui.logLevel") }}</option>
           <option v-for="name in ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']" :key="name">
@@ -232,13 +243,19 @@ async function restart() {
           :aria-label="t('ui.contains')"
           :placeholder="t('ui.contains')"
         />
-        <Button :disabled="disabled" type="submit" variant="outline">{{ t("ui.filter") }}</Button>
+        <Button
+          :disabled="!logResult || busy !== null || offline || restarting"
+          type="submit"
+          variant="outline"
+          >{{ t("ui.filter") }}</Button
+        >
       </form>
-      <p v-if="data?.log._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
-      <template v-else-if="data">
-        <p v-if="!data.log.success.length">{{ t("ui.noEntries") }}</p>
+      <p v-if="!logResult" aria-live="polite">{{ t("ui.loadingLog") }}</p>
+      <p v-else-if="logResult._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
+      <template v-else>
+        <p v-if="!logResult.success.length">{{ t("ui.noEntries") }}</p>
         <ol v-else tabindex="0">
-          <li v-for="(log, index) in data.log.success" :key="index">
+          <li v-for="(log, index) in logResult.success" :key="index">
             <time>{{ stampOf(log.time) }}</time>
             <strong>{{ typeof log.level === "string" ? log.level : log.level.name }}</strong>
             <span>{{ log.message }}</span>
