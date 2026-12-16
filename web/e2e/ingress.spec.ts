@@ -1,6 +1,27 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { answers } from "../src/api/fixtures/recorded.json";
 import { base, ingress, recording } from "./ingress";
+
+test("the production dashboard has byte-exact compressed assets and lazy WebGPU chunks", () => {
+  const assets = readdirSync("dist/assets");
+  const index = readFileSync("dist/index.html", "utf8");
+  for (const prefix of ["three-base-", "three-engine-", "render-"]) {
+    const scripts = assets.filter((name) => name.startsWith(prefix) && name.endsWith(".js"));
+    expect(scripts).toHaveLength(1);
+    expect(index).not.toContain(scripts[0]);
+    expect(readFileSync("dist/assets/" + scripts[0]).length).toBeLessThan(500_000);
+  }
+  for (const file of ["index.html", ...assets.map((name) => "assets/" + name)]) {
+    if (!/\.(js|css|html|svg)$/.test(file)) continue;
+    const source = readFileSync("dist/" + file);
+    expect(brotliDecompressSync(readFileSync("dist/" + file + ".br")).equals(source), file).toBe(
+      true,
+    );
+    expect(gunzipSync(readFileSync("dist/" + file + ".gz")).equals(source), file).toBe(true);
+  }
+});
 
 async function harness(page: Page) {
   const app = await ingress(page);

@@ -598,7 +598,9 @@ uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}'
 
 For the Rust server pass `--wattwerk` to `parity.rest.replay`. This selects the
 native database provider list in configuration responses and the native OpenAPI
-schema, including the Models operations. It keeps the original Python REST
+schema, including Models and household appearance. Eligible JSON reads of at
+least 4 KiB also expect `Vary: Accept-Encoding` with the original body bytes.
+The replay keeps the original Python REST
 fixtures and checks byte equality after those specific changes. Without this
 flag the comparison still uses the original Python contract. Rebuild the
 embedded schema with `python -m parity.rest.wattwerk`, then regenerate the

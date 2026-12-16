@@ -11816,14 +11816,37 @@ request can also discard the earlier answer that Python sometimes sends first.
 The production server can add `eos_http::dashboard::routes` before the
 redirects. The Vite build uses relative URLs with hash navigation. Both
 `/` and `/index.html` revalidate the page on each visit. Vite names the
-JavaScript, CSS and WOFF2 files under `assets/` by content hash, so they
+files under `assets/` by content hash, so they
 can be cached for a year. Updating the bundle requires a server restart.
 
+The built dashboard includes optional `.br` and `.gz` copies of HTML, JS,
+CSS and SVG files. Only the original URLs are routes. GET and HEAD select
+the same representation using `Accept-Encoding` and send `Vary: Accept-Encoding`.
+Ties prefer Brotli, then gzip. Without an encoding preference the server
+uses the original. If the client rejects every available representation,
+the response is an empty 406. The server still accepts older uncompressed
+builds. Upgrade the server before installing a bundle with compressed copies.
+
 The loader accepts up to 512 regular files in the flat assets directory,
-8 MiB per file and 32 MiB for the whole bundle including the page. Tests in
+8 MiB per file and 32 MiB for the whole bundle including the page and all
+compressed copies. Tests in
 `eos-http/tests/dashboard.rs` check path matching, headers and the startup
 snapshot. API-only servers can omit the dashboard and keep the original
 redirects.
+
+## Wattwerk JSON compression
+
+The native worker opts successful GETs under `/v1/measurement/`,
+`/v1/prediction/`, `/v1/energy-management/` and the `/v1/models` overview
+into Zstandard level 3 for JSON of at least 4 KiB. The server adds
+`Vary: Accept-Encoding` to those responses and compresses only when the
+client accepts Zstandard. When allowed, the original is used if compression
+fails or saves no bytes. Settings, logs, backups, errors and already encoded
+responses bypass this path.
+
+Compression runs after serialization on the blocking pool with at most
+two encoders active at once and an 8 MiB window limit. The worker's
+published bytes and the reference HTTP application remain unchanged.
 
 ## The Wattwerk server worker
 

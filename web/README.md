@@ -140,6 +140,17 @@ and REST calls are relative to that root. No history fallback, CDN or inline scr
 Set `WATTWERK_WEB_ROOT` to the absolute path of `dist` before starting the server.
 The [packaging guide](../rust/packaging/README.md) includes the dashboard in the Home Assistant app.
 
+Deploy the entire build together with the matching server. Vite writes Brotli (quality 11)
+and gzip (level 9) copies of the HTML, JavaScript, CSS and SVG alongside the originals.
+The server picks a copy at the original URL using `Accept-Encoding`. Keep the originals
+for clients that request uncompressed files. Fonts already use WOFF2. A reverse proxy
+should preserve `Vary: Accept-Encoding` and avoid compressing an encoded response twice.
+
+The WebGPU renderer loads on demand. Three.js core and shaders, the WebGPU engine with
+add-ons, and the Wattwerk scene have separate content hashes. A scene edit can reuse
+both cached library files. SVG mode loads none of the three. The browser suite checks
+this loading boundary, each chunk's size and both compressed copies against the originals.
+
 ## Data and maintenance
 
 - In **Settings → Appearance**, the native dashboard saves the house style, front door direction,

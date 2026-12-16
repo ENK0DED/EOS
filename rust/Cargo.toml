@@ -79,6 +79,8 @@ eos-predictionrest = { path = "crates/eos-predictionrest" }
 base64 = "0.22"
 cc = "1"
 miniz_oxide = "0.8"
+# Native HTTP responses use the bundled Zstandard codec without dictionary training.
+zstd = { version = "=0.14.3", default-features = false, features = ["vendored"] }
 # The big ints of pydantic-core 2.50.5 (its regular expressions: `regex` below).
 num-bigint = { version = "0.4", default-features = false, features = ["std"] }
 num-traits = { version = "0.2", default-features = false, features = ["std"] }

@@ -303,6 +303,16 @@ class TestDeterminism:
 
 
 class TestWattwerk:
+    def test_native_large_prediction_reads_only_add_vary(self) -> None:
+        expected = wattwerk.load_case("a/prediction", native=False)
+        for exchange in expected["exchanges"]:
+            if exchange["request"]["target"] in {
+                "/v1/prediction/pvforecast/pvlib/modules",
+                "/v1/prediction/pvforecast/pvlib/inverters",
+            }:
+                exchange["response"]["headers"].append(["vary", "Accept-Encoding"])
+        assert wattwerk.load_case("a/prediction", native=True) == expected
+
     def test_native_document_matches_generated_file(self) -> None:
         case = wattwerk.load_case("a/docs", native=True)
         body = next(

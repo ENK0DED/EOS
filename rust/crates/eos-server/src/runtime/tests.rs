@@ -92,9 +92,19 @@ async fn check_routes(
             })
             .await
             .unwrap();
-        let direct = reply
+        let mut direct = reply
             .and_then(|r| render_reply(r, &ResponseModel::None, row.2))
             .unwrap_or_else(|raised| app.raised(&raised, &request("GET", path, "")));
+        // The owner publishes identity bytes. Only the HTTP layer knows that
+        // large data reads also have a negotiated Zstandard representation.
+        if !matches!(path, CONFIG | "/v1/health")
+            && direct.status == 200
+            && direct.body.len() >= 4096
+        {
+            direct
+                .headers
+                .push(("vary".into(), b"Accept-Encoding".to_vec()));
+        }
         assert_eq!(response, direct, "{path}");
         assert_eq!(
             response.status,

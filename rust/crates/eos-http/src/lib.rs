@@ -8,6 +8,7 @@
 pub mod app;
 pub mod body;
 pub mod cli;
+mod compression;
 pub mod dashboard;
 pub mod docs;
 pub mod encode;

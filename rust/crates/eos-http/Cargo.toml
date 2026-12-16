@@ -18,6 +18,7 @@ num-bigint.workspace = true
 # The async runtime of the server: one thread for the event loop (asyncio), a pool for
 # the synchronous handlers (anyio's thread pool), sockets, timers and signals.
 tokio.workspace = true
+zstd.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

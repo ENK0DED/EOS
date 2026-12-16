@@ -76,9 +76,17 @@ class TestWattwerkPackage(TestCase):
         for link in links:
             self.assertTrue(link.startswith("./assets/"), link)
             self.assertTrue((web / link).is_file(), link)
-        for asset in (web / "assets").iterdir():
-            self.assertRegex(asset.name, r"^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(js|css|woff2)$")
+        for asset in [web / "index.html", *(web / "assets").iterdir()]:
+            self.assertRegex(
+                asset.name, r"^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(woff2|(js|css|html|svg)(\.br|\.gz)?)$"
+            )
             self.assertGreater(asset.stat().st_size, 0)
+            if asset.suffix in {".br", ".gz"}:
+                self.assertTrue(asset.with_suffix("").is_file(), asset)
+            elif asset.suffix != ".woff2":
+                self.assertGreater(asset.with_name(asset.name + ".br").stat().st_size, 0)
+                compressed = asset.with_name(asset.name + ".gz").read_bytes()
+                self.assertEqual(zlib.decompress(compressed, wbits=31), asset.read_bytes())
 
     def test_data(self) -> None:
         """Check every packed sky tile, database, profile kind and primary attribution."""

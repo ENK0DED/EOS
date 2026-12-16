@@ -44,6 +44,7 @@ eos-numeric.workspace = true
 eos-pydantic.workspace = true
 
 [dev-dependencies]
+zstd.workspace = true
 eos-residualload.workspace = true
 eos-providersettings.workspace = true
 eos-devsettings.workspace = true

@@ -216,7 +216,15 @@ impl<S: Service + 'static> Worker<S> {
                         .map_err(|_| HttpException::new(503, "EOS service stopped"))?
                 }
             });
-            app.push(eosroutes::route(row, handler).map_err(io::Error::other)?);
+            let mut route = eosroutes::route(row, handler).map_err(io::Error::other)?;
+            // Only compress data reads. In particular, keep settings, backups,
+            // administrative operations and logs out of the compression path.
+            route.compress_json = row.0 == "GET"
+                && (row.1.starts_with("/v1/measurement/")
+                    || row.1.starts_with("/v1/prediction/")
+                    || row.1.starts_with("/v1/energy-management/")
+                    || row.1 == "/v1/models");
+            app.push(route);
         }
         if let Some(web) = web {
             for route in dashboard::routes(web)? {

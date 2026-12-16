@@ -36,7 +36,7 @@ impl Service for Store {
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         match row.2 {
             "fastapi_config_put" => *self.0.lock().unwrap() = request.body,
-            "fastapi_config_get" => (),
+            "fastapi_config_get" | "fastapi_prediction_series_get" => (),
             _ => return Err(HttpException::new(409, "unexpected operation").into()),
         }
         Ok(Reply::Response(Response::new(
@@ -88,6 +88,75 @@ async fn mutations_and_reads_share_one_owner() {
         .await;
     assert_eq!(response.status, 200);
     assert_eq!(response.body, br#"{"value":42}"#);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn large_data_reads_negotiate_zstd_without_changing_the_stored_json() {
+    let app = application(None).await;
+    let request = Request {
+        method: "GET".into(),
+        path: "/v1/prediction/series".into(),
+        headers: vec![
+            (b"accept-encoding".to_vec(), b"br, gzip".to_vec()),
+            (b"accept-encoding".to_vec(), b"Zstd".to_vec()),
+        ],
+        ..Request::default()
+    };
+    let config = Request {
+        path: "/v1/config".into(),
+        ..request.clone()
+    };
+    for data in [
+        b"[]".to_vec(),
+        format!("[{}0]", "42,".repeat(2000)).into_bytes(),
+    ] {
+        let update = app
+            .handle(Request {
+                method: "PUT".into(),
+                body: data.clone(),
+                ..config.clone()
+            })
+            .await;
+        assert_eq!(update.body, data);
+        assert_eq!(app.handle(config.clone()).await.body, data);
+        let refused = app
+            .handle(Request {
+                headers: vec![(b"accept-encoding".to_vec(), b"br, *;q=0".to_vec())],
+                ..request.clone()
+            })
+            .await;
+        assert_eq!(refused.status, 406);
+        assert_eq!(refused.header("vary").unwrap(), b"Accept-Encoding");
+        let reply = app.handle(request.clone()).await;
+        assert_eq!(reply.status, 200);
+        if data == b"[]" {
+            assert_eq!(reply.body, data);
+            assert!(reply.header("content-encoding").is_none());
+            continue;
+        }
+        assert_eq!(reply.header("content-encoding").unwrap(), b"zstd");
+        assert_eq!(reply.header("vary").unwrap(), b"Accept-Encoding");
+        assert_eq!(
+            reply.header("content-length").unwrap(),
+            reply.body.len().to_string().as_bytes()
+        );
+        assert!(reply.body.len() < data.len());
+        assert_eq!(
+            zstd::bulk::decompress(&reply.body, data.len()).unwrap(),
+            data
+        );
+        for value in ["", "br, gzip", "zstd;q=0, *", "identity;q=1,zstd;q=0.5"] {
+            let original = app
+                .handle(Request {
+                    headers: vec![(b"accept-encoding".to_vec(), value.as_bytes().to_vec())],
+                    ..request.clone()
+                })
+                .await;
+            assert_eq!(original.body, data);
+            assert_eq!(original.header("vary").unwrap(), b"Accept-Encoding");
+            assert!(original.header("content-encoding").is_none());
+        }
+    }
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -179,23 +248,61 @@ async fn serve_production_bundle_on_loopback() {
         },
     ));
     let mut files = vec![("/".to_owned(), web.join("index.html"))];
+    let mut connection = TcpStream::connect(address).await.unwrap();
+    connection
+        .write_all(b"HEAD / HTTP/1.1\r\nHost: localhost\r\nAccept-Encoding: br\r\nConnection: close\r\n\r\n")
+        .await
+        .unwrap();
+    let mut head = String::new();
+    connection.read_to_string(&mut head).await.unwrap();
+    let length = web.join("index.html.br").metadata().unwrap().len();
+    assert!(head.starts_with("HTTP/1.1 200 OK"));
+    assert!(head.contains("content-encoding: br\r\n"));
+    assert!(head.contains(&format!("content-length: {length}\r\n")));
+    assert!(head.ends_with("\r\n\r\n"));
     for entry in std::fs::read_dir(web.join("assets")).unwrap() {
         let entry = entry.unwrap();
+        if matches!(
+            entry.path().extension().and_then(|s| s.to_str()),
+            Some("br" | "gz")
+        ) {
+            continue;
+        }
         files.push((
             format!("/assets/{}", entry.file_name().to_str().unwrap()),
             entry.path(),
         ));
     }
     for (path, file) in files {
-        let mut connection = TcpStream::connect(address).await.unwrap();
-        let request =
-            format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
-        connection.write_all(request.as_bytes()).await.unwrap();
-        let mut response = Vec::new();
-        connection.read_to_end(&mut response).await.unwrap();
-        assert!(response.starts_with(b"HTTP/1.1 200 OK"));
-        let start = response.windows(4).position(|w| w == b"\r\n\r\n").unwrap() + 4;
-        assert_eq!(&response[start..], std::fs::read(file).unwrap());
+        for (accept, coding, suffix) in [
+            ("", "", ""),
+            ("gzip", "gzip", "gz"),
+            ("gzip, br", "br", "br"),
+        ] {
+            let compressed = !suffix.is_empty() && !path.ends_with(".woff2");
+            let expected = if compressed {
+                file.with_added_extension(suffix)
+            } else {
+                file.clone()
+            };
+            let mut connection = TcpStream::connect(address).await.unwrap();
+            let request = format!(
+                "GET {path} HTTP/1.1\r\nHost: localhost\r\nAccept-Encoding: {accept}\r\nConnection: close\r\n\r\n"
+            );
+            connection.write_all(request.as_bytes()).await.unwrap();
+            let mut response = Vec::new();
+            connection.read_to_end(&mut response).await.unwrap();
+            let start = response.windows(4).position(|w| w == b"\r\n\r\n").unwrap() + 4;
+            let headers = std::str::from_utf8(&response[..start]).unwrap();
+            assert!(headers.starts_with("HTTP/1.1 200 OK"));
+            if compressed {
+                assert!(headers.contains(&format!("content-encoding: {coding}\r\n")));
+            } else {
+                assert!(!headers.contains("content-encoding:"));
+            }
+            assert!(headers.contains("vary: Accept-Encoding\r\n"));
+            assert_eq!(&response[start..], std::fs::read(expected).unwrap());
+        }
     }
     stop.send(()).unwrap();
     server.await.unwrap().unwrap();

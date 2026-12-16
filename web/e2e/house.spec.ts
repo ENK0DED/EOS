@@ -267,7 +267,7 @@ test("SVG previews every style and only configured accessories without loading T
   await page.addInitScript(() => localStorage.setItem("wattwerk-render-mode", "svg"));
   const rendered: string[] = [];
   page.on("request", (r) => {
-    if (/\/assets\/render-/.test(r.url())) rendered.push(r.url());
+    if (/\/assets\/(?:render|three-base|three-engine)-/.test(r.url())) rendered.push(r.url());
   });
   await page.goto(base + "#/settings/appearance");
   const panel = page.locator(".appearance");

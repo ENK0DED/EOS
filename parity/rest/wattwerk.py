@@ -505,6 +505,21 @@ def load_case(name: str, *, native: bool) -> dict[str, Any]:
         response = exchange["response"]
         if response["status"] != 200:
             continue
+        # Recordings use identity bytes. The native server advertises negotiation
+        # on large data reads even when a client does not request compression.
+        path = target.partition("?")[0]
+        headers = dict(response["headers"])
+        if (
+            exchange["request"]["method"] == "GET"
+            and (
+                path.startswith(("/v1/measurement/", "/v1/prediction/", "/v1/energy-management/"))
+                or path == "/v1/models"
+            )
+            and headers.get("content-type") == "application/json"
+            and "content-encoding" not in headers
+            and len(fmt.decode_bytes(response["body"], fmt.ROOT_TOKEN)) >= 4096
+        ):
+            response["headers"].append(["vary", "Accept-Encoding"])
         if target not in ("/openapi.json", "/v1/config") and not target.startswith("/v1/config/"):
             continue
         original = fmt.decode_bytes(response["body"], fmt.ROOT_TOKEN)

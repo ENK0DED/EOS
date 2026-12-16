@@ -19,13 +19,13 @@ use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::schema::Type;
 use eos_pydantic::value::{PyErrorValue, Value};
 
-use crate::encode;
 use crate::log::{LogSink, StderrLog};
 use crate::params::Signature;
 use crate::problem::{self, Raised, StarletteHttpException};
 use crate::request::Request;
 use crate::response::Response;
 use crate::router::{self, RouteError, RouteKind, RouteShape, Routed};
+use crate::{compression, encode};
 
 /// What a handler returns.
 #[derive(Clone, Debug)]
@@ -114,6 +114,8 @@ pub struct Route {
     /// The operation has a body parameter: FastAPI reads the body (and uvicorn sends
     /// `100 Continue` first if the client asked for it).
     pub reads_body: bool,
+    /// Opt in to negotiated compression of large, non-secret JSON responses.
+    pub compress_json: bool,
     /// The serialization of the reply.
     pub response_model: ResponseModel,
     /// The parameters FastAPI validates before the handler runs, if declared.
@@ -208,6 +210,7 @@ impl App {
             name: name.to_owned(),
             include_in_schema: true,
             reads_body: false,
+            compress_json: false,
             response_model: ResponseModel::None,
             signature: None,
             handler,
@@ -231,6 +234,7 @@ impl App {
             name: name.to_owned(),
             include_in_schema: false,
             reads_body: false,
+            compress_json: false,
             response_model: ResponseModel::None,
             signature: None,
             handler,
@@ -325,6 +329,9 @@ impl App {
                     Err(raised) => Err(raised),
                 };
                 match rendered {
+                    Ok(response) if route.compress_json => compression::json(&request, response)
+                        .await
+                        .unwrap_or_else(|error| self.raised(&join_error(error), &request)),
                     Ok(response) => response,
                     Err(raised) => self.raised(&raised, &request),
                 }
