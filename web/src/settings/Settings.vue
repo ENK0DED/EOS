@@ -224,14 +224,9 @@ const status = computed(() => {
     <div class="page-title line flex-wrap">
       <div>
         <h1>{{ t("settings.title") }}</h1>
-        <p class="subtitle">{{ t("settings.subtitle") }}</p>
+        <p class="muted">{{ t("settings.subtitle") }}</p>
       </div>
-      <Badge
-        v-if="config"
-        :variant="status === 'saved' ? 'secondary' : 'default'"
-        class="status"
-        role="status"
-      >
+      <Badge v-if="config" :variant="status === 'saved' ? 'secondary' : 'default'" role="status">
         <HugeiconsIcon
           :icon="status !== 'saved' ? AlertCircleIcon : Tick02Icon"
           :stroke-width="2"
@@ -241,9 +236,11 @@ const status = computed(() => {
       </Badge>
     </div>
 
-    <div v-if="!config && loading" class="panel state" role="status">{{ t("ui.loading") }}</div>
+    <div v-if="!config && loading" class="panel muted state" role="status">
+      {{ t("ui.loading") }}
+    </div>
     <div v-else-if="!config" class="panel state" role="alert">
-      <p>{{ loadError ?? t("ui.failed") }}</p>
+      <p class="problem">{{ loadError ?? t("ui.failed") }}</p>
       <Button variant="outline" @click="refresh()">{{ t("ui.retry") }}</Button>
     </div>
 
@@ -264,11 +261,11 @@ const status = computed(() => {
         </div>
         <div class="content-head">
           <h2 class="section-title">{{ t(`settings.section.${section}`) }}</h2>
-          <p class="lead">{{ t(`settings.sectionHint.${section}`) }}</p>
+          <p class="muted">{{ t(`settings.sectionHint.${section}`) }}</p>
         </div>
 
         <div v-if="section === 'weather'" class="line flex-wrap gap-3">
-          <p class="lead min-w-0 flex-1 basis-64" id="weather-preset">
+          <p class="muted min-w-0 flex-1 basis-64" id="weather-preset">
             {{ t("settings.weather.presetHint") }}
           </p>
           <Button
@@ -377,18 +374,6 @@ const status = computed(() => {
 }
 .settings {
   min-width: 0;
-}
-.subtitle,
-.lead {
-  color: var(--quiet);
-  font-size: 15px;
-}
-.status {
-  gap: 6px;
-  flex: none;
-}
-.status svg {
-  width: 14px;
 }
 .state {
   display: grid;

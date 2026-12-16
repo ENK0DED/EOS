@@ -39,7 +39,7 @@ function move(name: string, index: number) {
         <span class="muted me-1 tabular-nums">{{ index + 1 }}.</span>
         <span class="grow font-semibold wrap-anywhere"
           >{{ name }}
-          <span v-if="name === primary" class="block muted font-normal">{{
+          <span v-if="name === primary" class="hint block font-normal">{{
             t("settings.weather.primary")
           }}</span>
         </span>

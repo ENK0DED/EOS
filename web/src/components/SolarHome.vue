@@ -74,12 +74,7 @@ defineProps<{ solar: boolean; vehicle: boolean }>();
         <path d="M-2 35h53" stroke="#fff" stroke-width="3" />
       </g>
     </defs>
-    <path
-      d="M17 211L202 306L397 211L218 137Z"
-      fill="#396790"
-      opacity=".11"
-      style="filter: blur(7px)"
-    />
+    <path d="M17 211L202 306L397 211L218 137Z" fill="#396790" opacity=".11" class="blur-sm" />
     <path d="M16 202v8l183 86 187-86v-8" fill="#abc0cc" />
     <path d="M16 202l183 86 187-86-181-80Z" fill="#daebe0" />
     <path d="M37 200L201 275L370 199L209 130Z" fill="#e1e9ed" />

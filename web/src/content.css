@@ -1,0 +1,141 @@
+/* Shared looks for text, values, tables, messages and device modes. */
+
+/* Intros, notes and empty states. */
+.muted {
+  color: var(--quiet);
+  font-size: 14px;
+}
+/* Beside or below a control, a value or a chart. */
+.hint,
+[data-slot="field-description"] {
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.problem,
+[data-slot="field-error"] {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+.status {
+  color: var(--good);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* A message for the whole page. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.notice span {
+  flex: 1;
+  min-width: 150px;
+  white-space: pre-line;
+}
+.notice svg {
+  width: 20px;
+  flex: none;
+  color: var(--primary);
+}
+.notice.warning,
+.callout {
+  border-inline-start: 3px solid var(--sun);
+}
+.notice.warning > svg {
+  color: var(--foreground);
+}
+/* A message inside a panel or dialog. */
+.callout {
+  padding-inline-start: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Names and values: stacked, as .rows with the value on the right, or as large .figures. */
+.facts dt {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.facts dd {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts.rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 7px;
+  border-top: 1px solid var(--border);
+}
+.facts.rows dd {
+  font-size: 13px;
+  text-align: end;
+}
+.facts.figures dd {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+/* Add .num to columns of numbers. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table :is(th, td) {
+  padding: 7px 8px;
+  text-align: start;
+}
+.data-table thead th {
+  color: var(--quiet);
+  font-weight: 600;
+}
+.data-table tbody th {
+  font-weight: 400;
+}
+.data-table tbody :is(th, td) {
+  border-top: 1px solid var(--border);
+}
+.data-table [aria-current] > * {
+  background: var(--muted);
+  font-weight: 600;
+}
+.data-table .num {
+  text-align: end;
+}
+.data-table caption:not(.sr-only) {
+  caption-side: bottom;
+  padding: 7px 8px 0;
+  color: var(--quiet);
+  text-align: start;
+}
+
+/* Set by bandClass() in devices/modes.ts. The colors are in style.css. */
+.band-charge {
+  background: var(--mode-charge);
+}
+.band-discharge {
+  background: var(--mode-discharge);
+}
+.band-auto {
+  background: var(--mode-auto);
+}
+.band-run {
+  background: var(--mode-run);
+}
+.band-off {
+  background: var(--mode-off);
+}

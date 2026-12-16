@@ -181,7 +181,8 @@ Use the shared Button for actions. Only submit buttons should specify
 focus, keyboard behavior and disabled state stay on one element. Use
 ConfirmDialog for confirmations, SelectOptions for single-choice lists
 and CheckBox for boolean choices in forms. Shared field styles live in
-`src/controls.css`. Keep native links, disclosure details, progress,
+`src/controls.css`, shared text, list, table and message styles in
+`src/content.css`. Keep native links, disclosure details, progress,
 file pickers and chart range inputs for their browser behavior.
 
 Use the translation catalogs for both languages, including count forms.

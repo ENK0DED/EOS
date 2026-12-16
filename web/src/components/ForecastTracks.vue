@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { computed } from "vue";
-import { modeLabel } from "@/devices/modes";
+import { bandClass, modeLabel } from "@/devices/modes";
 import { useFormat } from "@/format";
 import { segments, type Device, type Slot } from "@/domain";
 
@@ -28,7 +28,7 @@ const tracks = computed(() =>
     >
       <span>{{ device.name || device.id }}</span>
       <template v-for="entry in device.entries" :key="entry.start">
-        <small v-if="entry.start <= selected.start && entry.end > selected.start">{{
+        <small class="hint" v-if="entry.start <= selected.start && entry.end > selected.start">{{
           modeLabel(device.kind, entry.mode, t, te)
         }}</small>
       </template>
@@ -40,10 +40,7 @@ const tracks = computed(() =>
             left: x(e.start) + '%',
             width: x(e.end) - x(e.start) + '%',
           }"
-          :class="{
-            idle: ['OFF', 'IDLE', 'DEFER', 'PAUSE'].includes(e.mode),
-            discharge: (e.peak ?? 0) < 0,
-          }"
+          :class="bandClass(e.mode)"
           :title="stamp(e.start) + ' · ' + modeLabel(device.kind, e.mode, t, te)"
         />
         <i class="cursor" />
@@ -69,9 +66,6 @@ const tracks = computed(() =>
   margin-bottom: 12px;
   overflow-wrap: anywhere;
 }
-.schedule small {
-  color: var(--quiet);
-}
 .schedule a:hover {
   color: var(--primary);
 }
@@ -86,14 +80,7 @@ const tracks = computed(() =>
 .track b {
   position: absolute;
   inset-block: 0;
-  background: var(--usage);
   border-right: 1px solid var(--card);
-}
-.track b.discharge {
-  background: var(--charge);
-}
-.track b.idle {
-  opacity: 0.16;
 }
 .track .cursor {
   border-color: var(--foreground);

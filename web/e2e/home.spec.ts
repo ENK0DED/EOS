@@ -173,6 +173,12 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
   ]);
   await expect(dialog.getByRole("definition")).toHaveText(["96", "24", "192", "19,200"]);
   await expect(dialog.getByText(workload.warnings[0]!)).toBeVisible();
+  // Layout widths ignore the opening animation.
+  const [footer, content] = await dialog.evaluate((box) => [
+    box.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!.offsetWidth,
+    box.clientWidth,
+  ]);
+  expect(footer).toBe(content);
   const override = dialog.getByRole("switch").first();
   await override.click();
   await expect(dialog.getByText("1 value for this run", { exact: true })).toBeVisible();
@@ -410,7 +416,9 @@ test("settings apply a single scalar, then save to the file", async ({ page }) =
   const latitude = page.getByLabel("Latitude (°)", { exact: true });
   await latitude.fill("51.5");
   await latitude.press("Tab");
-  await expect(page.locator(".settings .status")).toHaveText("1 change not applied");
+  await expect(page.locator(".settings [data-slot=badge][role=status]")).toHaveText(
+    "1 change not applied",
+  );
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.getByText("In effect, saved automatically")).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -422,7 +430,7 @@ test("settings apply a single scalar, then save to the file", async ({ page }) =
 test("manual state of charge uses a factor, and a run uses percentages", async ({ page }) => {
   const app = await ingress(page);
   await page.goto(base + "#/devices/bat1");
-  await expect(page.locator('[aria-labelledby="reading-title"] .lead')).toHaveCSS(
+  await expect(page.locator('[aria-labelledby="reading-title"] > .muted')).toHaveCSS(
     "margin-bottom",
     "16px",
   );
@@ -1502,7 +1510,7 @@ test("late readings from the old key cannot replace the new latest value", async
   await first;
   battery.measurement_key_soc_factor = "new-soc";
   await refreshSettings(page);
-  const latest = page.locator('[aria-labelledby="reading-title"] .latest');
+  const latest = page.locator('[aria-labelledby="reading-title"] dl');
   await expect(latest).toContainText("73");
   const done = page.waitForResponse("**/v1/measurement/series?*old-soc*");
   release();
@@ -1552,6 +1560,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep bat2" });
   await expect(keep).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCSS("color", "rgb(180, 35, 24)");
   await refreshSettings(page);
   await expect(apply).toBeDisabled();
   await keep.click();
@@ -1591,6 +1600,8 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await latitude.press("Tab");
   await page.goto(base + "#/settings/setup");
   await expect(interval).toHaveCount(0);
+  const place = page.locator(".wizard div:has(> .setting)");
+  await expect(place.first()).toHaveCSS("row-gap", "18px");
   const next = page.getByRole("button", { name: "Apply and continue" });
   await next.click();
   const step = page.locator(".steps [aria-current=step] button");

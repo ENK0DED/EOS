@@ -58,13 +58,13 @@ const { width } = useElementSize(section);
       <h2>{{ t("ui.energy") }}</h2>
       <Choices :label="t('ui.forecast')" v-model="choice" :options="options" />
     </div>
-    <div v-if="!selected || plot.empty" class="empty">{{ t("ui.missing") }}</div>
+    <div v-if="!selected || plot.empty" class="muted py-6">{{ t("ui.missing") }}</div>
     <template v-if="selected">
       <div v-if="!plot.empty" class="legend">
         <span v-for="k in plot.keys" :key="k"
-          ><i :style="{ background: colors[k] }" />{{ channelLabel(k) }}
+          ><i :style="{ '--tone': colors[k] }" />{{ channelLabel(k) }}
           <strong>{{ text(selected, k) }}</strong>
-          <small>{{ t("ui." + origin(selected, k)) }}</small>
+          <small class="hint">{{ t("ui." + origin(selected, k)) }}</small>
         </span>
         <b>{{ stamp(selected.start) }}</b>
       </div>
@@ -98,11 +98,6 @@ const { width } = useElementSize(section);
 .line {
   flex-wrap: wrap;
 }
-.empty {
-  font-size: 14px;
-  color: var(--quiet);
-  padding: 24px 0;
-}
 .legend {
   display: flex;
   align-items: center;
@@ -122,6 +117,7 @@ const { width } = useElementSize(section);
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  background: var(--tone);
 }
 .legend strong {
   color: var(--foreground);
@@ -148,7 +144,6 @@ const { width } = useElementSize(section);
 }
 @media (max-width: 600px) {
   .legend {
-    font-size: 12px;
     gap: 6px 12px;
   }
   .legend b {

@@ -168,6 +168,7 @@ const copy: Record<string, [string, string]> = {
     "Based on Akkudoktor-EOS and the work of its contributors.",
     "Basierend auf Akkudoktor-EOS und der Arbeit seiner Mitwirkenden.",
   ],
+  gallery: ["Component gallery", "Komponentengalerie"],
   close: ["Close", "Schließen"],
   cancel: ["Cancel", "Abbrechen"],
   confirm: ["Confirm", "Bestätigen"],

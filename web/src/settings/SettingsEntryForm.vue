@@ -27,7 +27,7 @@ function addEntry() {
 </script>
 <template>
   <form class="add" @submit.prevent="addEntry">
-    <Field class="field grow" :invalid="keyProblem ? true : undefined">
+    <Field class="field grow" :disabled="disabled" :invalid="keyProblem ? true : undefined">
       <FieldLabel class="label">{{ t("settings.entry.id") }}</FieldLabel>
       <Input
         class="control"
@@ -36,9 +36,14 @@ function addEntry() {
         spellcheck="false"
         @value-change="(next: string) => (newKey = next)"
       />
-      <FieldError v-if="keyProblem" match class="error">{{ keyProblem }}</FieldError>
+      <FieldError v-if="keyProblem" match class="problem">{{ keyProblem }}</FieldError>
     </Field>
-    <Button type="submit" variant="outline" :disabled="disabled || !newKey.trim() || !!keyProblem"
+    <!-- At the height of the input, also when an error appears below it. -->
+    <Button
+      type="submit"
+      variant="outline"
+      class="mt-7.5"
+      :disabled="disabled || !newKey.trim() || !!keyProblem"
       ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
         t("settings.entry.add")
       }}</Button
@@ -48,11 +53,11 @@ function addEntry() {
 <style scoped>
 .add {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 8px;
   flex-wrap: wrap;
 }
 .add .grow {
-  flex: 1 1 180px;
+  flex: 1 1 120px;
 }
 </style>

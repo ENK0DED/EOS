@@ -1206,7 +1206,15 @@
     },
     "EOSdashCommonSettings": {
       "type": "object",
-      "props": { "plan": { "ref": "EOSdashPlanSettings", "description": "Plan page settings." } },
+      "props": {
+        "plan": { "ref": "EOSdashPlanSettings", "description": "Plan page settings." },
+        "home": {
+          "nullable": true,
+          "ref": "WattwerkHome",
+          "description": "Shared household appearance.",
+          "default": null
+        }
+      },
       "title": "EOSdashCommonSettings",
       "description": "EOS-Dash Configuration."
     },
@@ -3818,6 +3826,39 @@
       "title": "EOSdashPlanSettings",
       "description": "EOSdash plan page settings.\n\nKeys are the columns of the optimization solution chart (e.g. ``battery1_soc_factor``)\nor EMS plan commands (operation modes) with the prefix ``mode_``\n(e.g. ``mode_SELF_CONSUMPTION``). A command applies to the plan timeline and to the\noperation mode factor columns of all devices. Only choices of the user are stored,\neverything else uses the defaults of EOSdash."
     },
+    "WattwerkHome": {
+      "type": "object",
+      "props": {
+        "shape": {
+          "type": "string",
+          "enum": ["row", "bungalow", "house", "villa", "apartment", "cabin", "castle"],
+          "default": "house"
+        },
+        "facing": {
+          "type": "string",
+          "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+          "default": "S"
+        },
+        "garage": { "type": "boolean", "default": true },
+        "solar_layout": {
+          "type": "string",
+          "enum": ["roof", "balcony", "both"],
+          "default": "roof"
+        },
+        "balcony_panels": { "type": "integer", "min": 1, "max": 4, "default": 2 },
+        "hidden_equipment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["solar", "battery", "inverter", "heat", "vehicle"]
+          },
+          "maxItems": 5
+        },
+        "cars": { "type": "array", "items": { "ref": "WattwerkCar" }, "maxItems": 2 }
+      },
+      "title": "WattwerkHome",
+      "description": "Shared household appearance."
+    },
     "BatteryCapacityEstimationSettings": {
       "type": "object",
       "props": {
@@ -4429,6 +4470,21 @@
       "title": "EnergyChartsBiddingZones",
       "description": "Energy Charts Bidding Zones."
     },
+    "WattwerkCar": {
+      "type": "object",
+      "props": {
+        "vehicle_id": { "type": "string", "minLength": 1 },
+        "body": {
+          "type": "string",
+          "enum": ["hatchback", "sedan", "estate", "suv"],
+          "default": "hatchback"
+        },
+        "paint": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#347AC8" }
+      },
+      "required": ["vehicle_id"],
+      "title": "WattwerkCar",
+      "description": "Vehicle appearance on the driveway."
+    },
     "ValueTimeWindow-Output": {
       "type": "object",
       "props": {
@@ -4899,37 +4955,7 @@
     }
   },
   "providers": {
-    "FeedInTariffFixed": ["feedintariff/feedintarifffixed", "prediction/hours"],
-    "PVForecastPVNode": [
-      "general/latitude",
-      "general/longitude",
-      "general/timezone",
-      "pvforecast/planes",
-      "pvforecast/pvnode"
-    ],
-    "PVForecastForecastSolar": [
-      "general/latitude",
-      "general/longitude",
-      "general/timezone",
-      "pvforecast/forecastsolar",
-      "pvforecast/planes"
-    ],
-    "WeatherProvider": ["weather/provider"],
-    "ClearOutside": [
-      "general/latitude",
-      "general/longitude",
-      "general/timezone",
-      "weather/provider"
-    ],
-    "BrightSky": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
-    "ElecPriceProvider": ["elecprice/provider"],
-    "ElecPriceResidualLoad": [
-      "elecprice/smard",
-      "general/data_folder_path",
-      "general/timezone",
-      "prediction/hours"
-    ],
-    "ElecFeeProvider": ["elecfee/provider"],
+    "PVForecastVrm": ["general/timezone", "prediction/hours", "pvforecast/vrm"],
     "PresenceHistory": [
       "general/data_folder_path",
       "general/timezone",
@@ -4938,19 +4964,51 @@
       "presence/provider",
       "presence/zones"
     ],
-    "ElecPriceFixed": ["elecprice/elecpricefixed", "prediction/hours"],
-    "PVForecastHomeAssistant": ["general/timezone", "pvforecast/homeassistant"],
-    "ElecFeeImport": ["elecfee/elecfeeimport"],
-    "ElecPriceSMARD": ["elecprice/smard", "general/timezone", "prediction/hours"],
-    "LoadVrm": ["general/timezone", "load/vrm", "prediction/hours"],
-    "OpenMeteo": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
+    "ClearOutside": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "weather/provider"
+    ],
     "LoadProvider": ["load/provider"],
+    "FeedInTariffSMARD": [
+      "elecprice/energycharts",
+      "elecprice/provider",
+      "elecprice/smard",
+      "feedintariff/direct_marketing_enabled",
+      "feedintariff/energycharts",
+      "general/timezone",
+      "prediction/hours"
+    ],
+    "ElecPriceImport": ["elecprice/elecpriceimport"],
+    "PVForecastHomeAssistant": ["general/timezone", "pvforecast/homeassistant"],
     "PVForecastPVLib": [
       "general/latitude",
       "general/longitude",
       "prediction/hours",
       "pvforecast/planes"
     ],
+    "ElecPriceSMARD": ["elecprice/smard", "general/timezone", "prediction/hours"],
+    "ElecPriceProvider": ["elecprice/provider"],
+    "LoadAkkudoktor": ["general/timezone", "load/loadakkudoktor", "prediction/hours"],
+    "LoadAkkudoktorAdjusted": [
+      "general/timezone",
+      "load/loadakkudoktor",
+      "measurement/load_emr_keys",
+      "prediction/hours"
+    ],
+    "PVForecastPVNode": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "pvforecast/planes",
+      "pvforecast/pvnode"
+    ],
+    "BrightSky": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
+    "PVForecastImport": ["pvforecast/pvforecastimport"],
+    "ElecFeeImport": ["elecfee/elecfeeimport"],
+    "ElecFeeFixed": ["elecfee/elecfeefixed", "prediction/hours"],
+    "OpenMeteo": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
     "PVForecastAkkudoktor": [
       "general/latitude",
       "general/longitude",
@@ -4961,17 +5019,14 @@
       "pvforecast/akkudoktor",
       "pvforecast/planes"
     ],
-    "LoadAkkudoktor": ["general/timezone", "load/loadakkudoktor", "prediction/hours"],
-    "LoadAkkudoktorAdjusted": [
+    "FeedInTariffImport": ["feedintariff/feedintariffimport"],
+    "ElecPriceResidualLoad": [
+      "elecprice/smard",
+      "general/data_folder_path",
       "general/timezone",
-      "load/loadakkudoktor",
-      "measurement/load_emr_keys",
       "prediction/hours"
     ],
-    "FeedInTariffImport": ["feedintariff/feedintariffimport"],
-    "PVForecastProvider": ["pvforecast/provider"],
-    "ElecPriceEnergyCharts": ["elecprice/energycharts", "general/timezone", "prediction/hours"],
-    "FeedInTariffSMARD": [
+    "FeedInTariffEnergyCharts": [
       "elecprice/energycharts",
       "elecprice/provider",
       "elecprice/smard",
@@ -4980,6 +5035,29 @@
       "general/timezone",
       "prediction/hours"
     ],
+    "PVForecastForecastSolar": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "pvforecast/forecastsolar",
+      "pvforecast/planes"
+    ],
+    "FeedInTariffProvider": ["feedintariff/provider"],
+    "FeedInTariffTibber": [
+      "elecprice/tibber",
+      "feedintariff/provider",
+      "general/timezone",
+      "prediction/hours"
+    ],
+    "LoadImport": ["load/loadimport"],
+    "ElecPriceTibber": ["elecprice/tibber", "general/timezone", "prediction/hours"],
+    "FeedInTariffDvhubOnline": ["feedintariff/dvhubonline", "general/timezone"],
+    "ElecFeeProvider": ["elecfee/provider"],
+    "ElecPriceEnergyCharts": ["elecprice/energycharts", "general/timezone", "prediction/hours"],
+    "FeedInTariffAkkudoktor": ["feedintariff/provider", "general/timezone", "prediction/hours"],
+    "WeatherProvider": ["weather/provider"],
+    "ElecPriceFixed": ["elecprice/elecpricefixed", "prediction/hours"],
+    "ElecPriceAkkudoktor": ["elecprice/provider", "general/timezone", "prediction/hours"],
     "PVForecastAdaptiveAkkudoktor": [
       "database/provider",
       "general/data_folder_path",
@@ -4990,32 +5068,10 @@
       "pvforecast/adaptive",
       "pvforecast/planes"
     ],
-    "ElecPriceTibber": ["elecprice/tibber", "general/timezone", "prediction/hours"],
-    "FeedInTariffTibber": [
-      "elecprice/tibber",
-      "feedintariff/provider",
-      "general/timezone",
-      "prediction/hours"
-    ],
-    "PVForecastVrm": ["general/timezone", "prediction/hours", "pvforecast/vrm"],
-    "FeedInTariffDvhubOnline": ["feedintariff/dvhubonline", "general/timezone"],
-    "ElecFeeFixed": ["elecfee/elecfeefixed", "prediction/hours"],
+    "PVForecastProvider": ["pvforecast/provider"],
     "PVForecastSolcast": ["general/timezone", "pvforecast/solcast"],
-    "LoadImport": ["load/loadimport"],
-    "ElecPriceImport": ["elecprice/elecpriceimport"],
-    "FeedInTariffAkkudoktor": ["feedintariff/provider", "general/timezone", "prediction/hours"],
-    "FeedInTariffEnergyCharts": [
-      "elecprice/energycharts",
-      "elecprice/provider",
-      "elecprice/smard",
-      "feedintariff/direct_marketing_enabled",
-      "feedintariff/energycharts",
-      "general/timezone",
-      "prediction/hours"
-    ],
-    "PVForecastImport": ["pvforecast/pvforecastimport"],
     "WeatherImport": ["weather/weatherimport"],
-    "FeedInTariffProvider": ["feedintariff/provider"],
-    "ElecPriceAkkudoktor": ["elecprice/provider", "general/timezone", "prediction/hours"]
+    "FeedInTariffFixed": ["feedintariff/feedintarifffixed", "prediction/hours"],
+    "LoadVrm": ["general/timezone", "load/vrm", "prediction/hours"]
   }
 }

@@ -32,12 +32,12 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
       </Button>
     </header>
     <div class="grid gap-4 border-t pt-4 sm:grid-cols-2 sm:gap-8">
-      <dl class="grid content-start gap-3">
+      <dl class="facts grid content-start gap-3">
         <div>
           <dt>{{ t("models.price.provider") }}</dt>
           <dd>
             {{ forecast.provider ?? t("models.price.none") }}
-            <span v-if="forecast.provider" class="block muted font-normal">
+            <span v-if="forecast.provider" class="hint block font-normal">
               {{ t(forecast.uses_price_history ? "models.price.ets" : "models.price.unused") }}
             </span>
           </dd>
@@ -63,7 +63,11 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
           <dd>{{ t(forecast.keep_history ? "models.price.keep" : "models.price.cleanup") }}</dd>
         </div>
       </dl>
-      <table v-if="forecast.benchmark.length" :aria-label="t('models.price.benchmark')">
+      <table
+        v-if="forecast.benchmark.length"
+        class="data-table self-start"
+        :aria-label="t('models.price.benchmark')"
+      >
         <caption>
           {{ t("models.price.sample") }}
           {{ t("models.mae") }}
@@ -71,17 +75,17 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
         <thead>
           <tr>
             <th scope="col">{{ t("models.price.window") }}</th>
-            <th scope="col" class="text-right">MAE (€/MWh)</th>
+            <th scope="col" class="num">MAE (€/MWh)</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="row in forecast.benchmark"
             :key="row.days"
-            :class="{ selected: row.days === forecast.lookback_days }"
+            :aria-current="row.days === forecast.lookback_days || undefined"
           >
-            <th scope="row" class="font-normal">{{ days(row.days) }}</th>
-            <td class="text-right tabular-nums">{{ numbers.format(row.mae_eur_mwh) }}</td>
+            <th scope="row">{{ days(row.days) }}</th>
+            <td class="num">{{ numbers.format(row.mae_eur_mwh) }}</td>
           </tr>
         </tbody>
       </table>
@@ -92,32 +96,5 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
 <style scoped>
 .device-icon {
   --icon: var(--tariff);
-}
-dt,
-thead th,
-caption {
-  color: var(--quiet);
-  font-size: 13px;
-}
-dd,
-td,
-.selected th {
-  font-weight: 600;
-}
-table {
-  text-align: left;
-  align-self: start;
-}
-th,
-td {
-  padding: 2px 6px;
-}
-.selected {
-  background: var(--muted);
-}
-caption {
-  caption-side: bottom;
-  margin-top: 6px;
-  text-align: left;
 }
 </style>

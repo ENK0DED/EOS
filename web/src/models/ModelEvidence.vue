@@ -60,13 +60,13 @@ const progress = computed(() => {
 });
 </script>
 <template>
-  <ul v-if="gaps.length" class="fallback">
+  <ul v-if="gaps.length" class="callout">
     <li v-for="[key, areas] in gaps" :key="key">
-      <strong>{{ t("models.gaps." + key) }}</strong> {{ areas.join(", ") }}
+      <strong class="me-2">{{ t("models.gaps." + key) }}</strong> {{ areas.join(", ") }}
     </li>
   </ul>
-  <p v-if="model.fallback" class="fallback">
-    <strong>{{ t("models.fallback") }}</strong> {{ label(model.fallback) }}
+  <p v-if="model.fallback" class="callout">
+    <strong class="me-2">{{ t("models.fallback") }}</strong> {{ label(model.fallback) }}
   </p>
   <p v-if="!hasEvidence" class="muted">{{ t("models.noEvidence") }}</p>
   <div v-else class="details" :class="{ archive: hasAllocation }">
@@ -91,18 +91,18 @@ const progress = computed(() => {
     </div>
     <div>
       <h3>{{ t("models.history") }}</h3>
-      <dl v-if="model.coverage.length">
-        <div v-for="item in model.coverage" :key="item.code" class="line">
+      <dl v-if="model.coverage.length" class="facts rows">
+        <div v-for="item in model.coverage" :key="item.code">
           <dt>{{ diagnosticLabel(item, locale) }}</dt>
           <dd>{{ amount(item.value, item.unit) }}</dd>
         </div>
       </dl>
       <span v-else class="muted">{{ t("ui.unavailable") }}</span>
-      <p v-if="hasAllocation" class="mt-1 text-[13px] text-muted-foreground">
+      <p v-if="hasAllocation" class="hint mt-1">
         {{ t("models.pv.allocation") }}
       </p>
     </div>
-    <table v-if="model.metrics.length" :aria-label="accuracy">
+    <table v-if="model.metrics.length" class="data-table" :aria-label="accuracy">
       <caption v-if="hasMae">
         {{ t("models.mae") }}
         <template v-if="model.id === 'adaptive-pv'">{{ t("models.pvBaseline") }}</template>
@@ -110,8 +110,8 @@ const progress = computed(() => {
       <thead>
         <tr>
           <th scope="col">{{ accuracy }}</th>
-          <th scope="col">{{ t("models.model") }}</th>
-          <th scope="col">{{ t("models.baseline") }}</th>
+          <th scope="col" class="num">{{ t("models.model") }}</th>
+          <th scope="col" class="num">{{ t("models.baseline") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -120,8 +120,8 @@ const progress = computed(() => {
           :key="[metric.code, metric.scope, metric.horizon_minutes].join(':')"
         >
           <th scope="row">{{ diagnosticLabel(metric, locale) }}</th>
-          <td>{{ amount(metric.value, metric.unit) }}</td>
-          <td :class="{ muted: metric.baseline === null }">
+          <td class="num">{{ amount(metric.value, metric.unit) }}</td>
+          <td class="num" :class="{ 'text-muted-foreground': metric.baseline === null }">
             {{
               metric.baseline === null ? t("ui.unavailable") : amount(metric.baseline, metric.unit)
             }}
@@ -137,13 +137,6 @@ const progress = computed(() => {
   <PvAccuracy v-if="history?.length" :history="history" />
 </template>
 <style scoped>
-.fallback {
-  border-inline-start: 3px solid var(--sun);
-  padding-inline-start: 10px;
-}
-.fallback strong {
-  margin-inline-end: 8px;
-}
 .details {
   display: grid;
   grid-template-columns: 1fr 1fr 1.45fr;
@@ -153,21 +146,14 @@ const progress = computed(() => {
   margin-top: 4px;
   align-items: start;
 }
-h3,
-thead th {
+h3 {
   color: var(--quiet);
   font-size: 13px;
-  font-weight: 550;
-  padding-bottom: 5px;
-}
-time,
-dd,
-td {
   font-weight: 600;
+  padding-block: 7px;
 }
-dt,
-tbody th {
-  font-weight: 400;
+time {
+  font-weight: 600;
 }
 progress {
   display: block;
@@ -188,33 +174,6 @@ progress::-webkit-progress-value {
 }
 progress::-moz-progress-bar {
   background: var(--primary);
-}
-table {
-  width: 100%;
-}
-caption {
-  caption-side: bottom;
-  margin-top: 6px;
-  font-size: 13px;
-  text-align: left;
-  color: var(--quiet);
-}
-th {
-  text-align: left;
-}
-td,
-dd,
-thead th:not(:first-child) {
-  text-align: right;
-}
-td,
-thead th:not(:first-child) {
-  padding-inline-start: 10px;
-}
-tbody th,
-td,
-dl > div {
-  padding-block: 2px;
 }
 .archive dd {
   overflow-wrap: normal;
@@ -242,12 +201,6 @@ dl > div {
   }
   thead th:first-child {
     width: 40%;
-  }
-}
-@media (max-width: 350px) {
-  td,
-  thead th:not(:first-child) {
-    padding-inline-start: 4px;
   }
 }
 </style>

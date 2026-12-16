@@ -21,10 +21,10 @@ const { t } = useI18n();
       <p class="bar-text">
         <template v-if="pending > 0">
           {{ t("settings.pending", { n: pending }) }}
-          <span v-if="problems > 0" class="bar-problem">{{
+          <span v-if="problems > 0" class="problem block">{{
             t("settings.fixFirst", { n: problems })
           }}</span>
-          <span v-else-if="refused" class="bar-problem" role="alert">{{
+          <span v-else-if="refused" class="problem block" role="alert">{{
             t("settings.refused", refused)
           }}</span>
         </template>
@@ -87,11 +87,6 @@ const { t } = useI18n();
 .bar-text {
   font-size: 14px;
   font-weight: 600;
-}
-.bar-problem {
-  display: block;
-  color: var(--danger);
-  font-weight: 500;
 }
 .bar-actions {
   display: flex;

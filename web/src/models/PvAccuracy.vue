@@ -29,35 +29,36 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
 <template>
   <div class="border-t pt-3">
     <h3 id="pv-accuracy" class="font-semibold">{{ t("models.pv.retained") }}</h3>
-    <table class="w-full text-right" aria-labelledby="pv-accuracy">
-      <caption class="text-left text-[13px] text-muted-foreground mt-1 mb-3">
+    <table class="data-table mt-1" aria-labelledby="pv-accuracy">
+      <caption>
         {{ t("models.pv.sample") }}
       </caption>
       <thead class="max-sm:sr-only">
         <tr>
-          <th scope="col" class="text-left">{{ t("models.pv.horizon") }}</th>
-          <th scope="col">{{ t("models.pv.model") }}</th>
-          <th scope="col">{{ t("models.pv.baseline") }}</th>
-          <th scope="col">{{ t("models.pv.change") }}</th>
+          <th scope="col">{{ t("models.pv.horizon") }}</th>
+          <th scope="col" class="num">{{ t("models.pv.model") }}</th>
+          <th scope="col" class="num">{{ t("models.pv.baseline") }}</th>
+          <th scope="col" class="num">{{ t("models.pv.change") }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="row in history" :key="row.horizon_minutes">
-          <th scope="row" class="text-left">
+          <th scope="row">
             {{ row.horizon_minutes }} min
-            <span class="block text-[13px] font-normal text-muted-foreground">
+            <span class="hint block">
               {{ count(row.n, "pairs") }} · {{ count(row.days, "days") }}
             </span>
           </th>
-          <td>
+          <td class="num">
             <span aria-hidden="true" class="sm:hidden">{{ t("models.pv.model") }}</span>
             {{ watts.format(row.adaptive_mae_w) }} W
           </td>
-          <td>
+          <td class="num">
             <span aria-hidden="true" class="sm:hidden">{{ t("models.pv.baseline") }}</span>
             {{ row.raw_mae_w == null ? t("ui.unavailable") : watts.format(row.raw_mae_w) + " W" }}
           </td>
           <td
+            class="num"
             :class="{
               lower: row.raw_mae_w != null && row.adaptive_mae_w < row.raw_mae_w,
               higher: row.raw_mae_w != null && row.adaptive_mae_w > row.raw_mae_w,
@@ -72,20 +73,6 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
 </template>
 
 <style scoped>
-thead th,
-td span {
-  color: var(--quiet);
-  font-size: 13px;
-  font-weight: 550;
-}
-tbody tr {
-  border-top: 1px solid var(--border);
-}
-th,
-td {
-  padding-block: 5px;
-  font-weight: 600;
-}
 .lower {
   color: var(--good);
 }
@@ -94,15 +81,20 @@ td {
 }
 @media (width < 40rem) {
   tbody tr {
+    border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 8px;
   }
+  .data-table tbody :is(th, td) {
+    border-top: 0;
+  }
   td:first-of-type {
-    text-align: left;
+    text-align: start;
   }
   td span {
     display: block;
+    color: var(--quiet);
   }
   td:last-child {
     grid-area: 1 / 2;

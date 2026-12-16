@@ -117,7 +117,7 @@ const source = computed(() => {
   <section class="panel flow">
     <div class="line">
       <h2>{{ t("ui.flow") }}</h2>
-      <span class="flow-note" :class="{ importing: (grid ?? 0) > 0 }">
+      <span class="flow-note" :class="(grid ?? 0) > 0 ? 'hint' : 'status'">
         <i v-if="grid != null" />{{ t("ui." + gridState) }}
       </span>
     </div>
@@ -140,7 +140,7 @@ const source = computed(() => {
             :d="node.path"
             class="pulse"
             :class="{ reverse: node.reverse }"
-            stroke="white"
+            stroke="var(--pulse)"
             stroke-width="2.5"
             stroke-dasharray="4 28"
           />
@@ -176,9 +176,11 @@ const source = computed(() => {
       }}
       <div><i :style="{ width: Math.min(100, Math.max(0, current?.soc ?? 0)) + '%' }" /></div>
       <strong>{{ num(current?.soc, 0) }} %</strong>
-      <small v-if="current?.sources.soc">{{ t("ui." + current.sources.soc) }}</small>
+      <small v-if="current?.sources.soc" class="hint font-normal">{{
+        t("ui." + current.sources.soc)
+      }}</small>
     </div>
-    <p class="origin">
+    <p class="hint origin">
       {{ t("ui." + source) }} ·
       {{ current ? time(current.start) + " – " + time(current.end) : time(now) }}
     </p>
@@ -196,11 +198,10 @@ const source = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.charge-level {
   font-size: 13px;
   font-weight: 600;
-}
-.flow-note {
-  color: var(--good);
 }
 .flow-note i {
   width: 7px;
@@ -293,9 +294,6 @@ const source = computed(() => {
 .pulse.reverse {
   animation-direction: reverse;
 }
-.flow-note.importing {
-  color: var(--quiet);
-}
 .reading {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -358,8 +356,6 @@ const source = computed(() => {
 }
 .origin {
   text-align: center;
-  color: var(--quiet);
-  font-size: 12px;
   margin-top: 8px;
 }
 .charge-level {
@@ -370,9 +366,6 @@ const source = computed(() => {
 }
 .charge-level div {
   min-width: 50px;
-}
-.charge-level small {
-  color: var(--quiet);
 }
 .charge-level svg {
   color: var(--good);
@@ -393,9 +386,6 @@ const source = computed(() => {
 @media (max-width: 375px) {
   .compact .reading svg {
     display: none;
-  }
-  .flow-note {
-    font-size: 11px;
   }
   .compact .reading {
     font-size: 10px;

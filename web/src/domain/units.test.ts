@@ -218,11 +218,9 @@ describe("segments", () => {
       entry(2, "B", 1, null),
       entry(3, "B", 1, 1),
     ]);
-    expect(
-      merged.map((s) => [s.start, s.end, s.mode, s.energy, s.peak, s.socStart, s.socEnd]),
-    ).toEqual([
-      [0, 2, "A", 3, 2, 0, 10],
-      [2, 4, "B", null, 1, 20, 30],
+    expect(merged.map((s) => [s.start, s.end, s.mode, s.energy, s.socStart, s.socEnd])).toEqual([
+      [0, 2, "A", 3, 0, 10],
+      [2, 4, "B", null, 20, 30],
     ]);
     expect(segments([entry(0, "A", 1, 1), entry(1, "A", 0.5, 2)], true)).toHaveLength(2);
   });

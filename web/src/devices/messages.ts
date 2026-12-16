@@ -392,7 +392,7 @@ const de: Shape<typeof en> = {
     useAll: "Alle Zonen verwenden",
     keep: "Ausgewählte Zonen behalten",
     zoneChanged: "Die Zeitzone hat sich geändert. Prüfe die für {zone} eingegebenen Zeiten.",
-    useTimes: "Diese Zeiten in {zone} verwenden",
+    useTimes: "Zeiten in {zone} nutzen",
     back: "Ich bin zurück",
     backDone: "Willkommen zurück. Laufende Abwesenheiten sind beendet.",
     start: "Abwesend ab",

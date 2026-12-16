@@ -15,8 +15,6 @@ export interface Segment {
   readonly socEnd: number | null;
   /** Energy of the run [kWh], null when any entry lacks it. */
   readonly energy: number | null;
-  /** Highest power of the run [kW] by magnitude, keeping its sign. */
-  readonly peak: number | null;
 }
 
 /**
@@ -35,18 +33,11 @@ export function segments(entries: readonly Entry[], byFactor = false): readonly 
       last.mode === entry.mode &&
       (!byFactor || last.factor === entry.factor);
     if (same) {
-      const peak =
-        entry.power === null
-          ? last.peak
-          : last.peak === null || Math.abs(entry.power) > Math.abs(last.peak)
-            ? entry.power
-            : last.peak;
       result[result.length - 1] = {
         ...last,
         end: entry.end,
         socEnd: entry.soc ?? last.socEnd,
         energy: last.energy === null || entry.energy === null ? null : last.energy + entry.energy,
-        peak,
       };
     } else {
       result.push({
@@ -58,7 +49,6 @@ export function segments(entries: readonly Entry[], byFactor = false): readonly 
         socStart: entry.soc,
         socEnd: entry.soc,
         energy: entry.energy,
-        peak: entry.power,
       });
     }
   }

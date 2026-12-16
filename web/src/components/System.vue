@@ -173,27 +173,32 @@ async function restart() {
           t("ui.health")
         }}
       </h2>
-      <dl>
+      <dl class="facts">
         <div v-for="(value, key) in facts" :key="key">
           <dt>{{ t("ui." + key) }}</dt>
           <dd>{{ value }}</dd>
         </div>
       </dl>
-      <Button variant="outline" :disabled="disabled" @click="confirming = true"
+      <Button
+        variant="outline"
+        size="lg"
+        class="justify-self-start"
+        :disabled="disabled"
+        @click="confirming = true"
         ><HugeiconsIcon :icon="PowerIcon" :stroke-width="2" aria-hidden="true" />{{
           t("ui.restart")
         }}</Button
       >
     </section>
-    <section class="panel providers">
+    <section class="panel">
       <h2>{{ t("ui.providers") }}</h2>
-      <p v-if="data?.providers._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
+      <p v-if="data?.providers._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
       <ul v-else>
         <li v-for="{ id, on } in providers" :key="id">
           <strong>{{ id }}</strong>
           <Badge
-            :variant="on ? 'secondary' : 'outline'"
-            :class="{ active: on && !missingProviders.includes(id) }"
+            :variant="!on ? 'outline' : missingProviders.includes(id) ? 'warning' : 'success'"
+            class="ml-auto"
             >{{
               t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
             }}</Badge
@@ -214,16 +219,23 @@ async function restart() {
     <section v-for="key in storage" :key="key" class="panel">
       <h2>{{ t("ui." + key) }}</h2>
       <template v-if="data">
-        <p v-if="data[key]._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
-        <p v-else-if="!Object.keys(data[key].success).length">{{ t("ui.noEntries") }}</p>
+        <p v-if="data[key]._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
+        <p v-else-if="!Object.keys(data[key].success).length" class="muted">
+          {{ t("ui.noEntries") }}
+        </p>
         <details v-else>
           <summary>{{ t("ui.details") }}</summary>
           <pre tabindex="0">{{ JSON.stringify(data[key].success, null, 2) }}</pre>
         </details>
       </template>
-      <Button variant="outline" :disabled="disabled" @click="maintain(key)">{{
-        t(key === "cache" ? "ui.clear" : "ui.saveDb")
-      }}</Button>
+      <Button
+        variant="outline"
+        size="lg"
+        class="justify-self-start"
+        :disabled="disabled"
+        @click="maintain(key)"
+        >{{ t(key === "cache" ? "ui.clear" : "ui.saveDb") }}</Button
+      >
     </section>
     <ExchangePanel />
     <section class="panel logs" :aria-busy="!logResult">
@@ -254,10 +266,10 @@ async function restart() {
           >{{ t("ui.filter") }}</Button
         >
       </form>
-      <p v-if="!logResult" aria-live="polite">{{ t("ui.loadingLog") }}</p>
-      <p v-else-if="logResult._tag === 'Failure'">{{ t("ui.unavailable") }}</p>
+      <p v-if="!logResult" class="muted" aria-live="polite">{{ t("ui.loadingLog") }}</p>
+      <p v-else-if="logResult._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
       <template v-else>
-        <p v-if="!logResult.success.length">{{ t("ui.noEntries") }}</p>
+        <p v-if="!logResult.success.length" class="muted">{{ t("ui.noEntries") }}</p>
         <ol v-else tabindex="0">
           <li v-for="(log, index) in logResult.success" :key="index">
             <time>{{ stampOf(log.time) }}</time>
@@ -298,35 +310,21 @@ form {
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
-.panel > [data-slot="button"] {
-  justify-self: start;
-  white-space: normal;
-  min-height: 36px;
-  height: auto;
-}
 h2,
 li {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-h2 svg,
-ul [data-slot="badge"].active {
+h2 svg {
   color: var(--good);
 }
-dl > div {
+dl {
   display: grid;
-  gap: 2px;
-  margin-bottom: 12px;
+  gap: 12px;
 }
-dt,
-p,
-time,
-ul [data-slot="badge"] {
+time {
   color: var(--quiet);
-}
-dd {
-  font-weight: 600;
 }
 ul,
 ol,
@@ -341,9 +339,6 @@ li {
 }
 li:first-child {
   padding-top: 0;
-}
-ul [data-slot="badge"] {
-  margin-left: auto;
 }
 ol span {
   flex: 1 1 270px;

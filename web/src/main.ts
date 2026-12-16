@@ -8,9 +8,12 @@ import App from "./App.vue";
 import Overview from "./components/Overview.vue";
 import "./style.css";
 
+// The gallery replaces the network and the clock of its page, so it starts and ends with a load.
+const gallery = location.hash.startsWith("#/gallery");
 const devices = () => import("./devices/Devices.vue");
 void Effect.runPromise(
   Effect.gen(function* () {
+    if (gallery) (yield* Effect.promise(() => import("./gallery/sample"))).install();
     const router = createRouter({
       history: createWebHashHistory(),
       routes: [
@@ -29,6 +32,11 @@ void Effect.runPromise(
           component: () => import("./settings/Settings.vue"),
         },
         { path: "/system", name: "system", component: () => import("./components/System.vue") },
+        {
+          path: "/gallery",
+          name: "gallery",
+          component: () => import("./gallery/Gallery.vue"),
+        },
         { path: "/:pathMatch(.*)*", redirect: "/" },
       ],
       scrollBehavior: (to) => {
@@ -36,6 +44,14 @@ void Effect.runPromise(
         const target = typeof path === "string" && document.getElementById("field-" + path);
         return target ? { el: target, top: 60 } : { top: 0 };
       },
+    });
+    router.beforeEach((to) => {
+      if ((to.name === "gallery") === gallery) return;
+      const { href } = router.resolve(to);
+      // Unlike an assigned location, this raises no event that runs this guard again.
+      if (location.hash !== href) history.pushState(null, "", href);
+      location.reload();
+      return new Promise<never>(() => {});
     });
     const i18n = createI18n({
       legacy: false,

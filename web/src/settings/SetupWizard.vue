@@ -59,13 +59,7 @@ async function complete() {
         :aria-current="position === index ? 'step' : undefined"
         :data-missing="missing(step.id) || undefined"
       >
-        <Button
-          variant="ghost"
-          size="lg"
-          class="step"
-          :disabled="disabled"
-          @click="index = position"
-        >
+        <Button variant="ghost" size="pill" :disabled="disabled" @click="index = position">
           <span class="number">
             <HugeiconsIcon
               :icon="AlertCircleIcon"
@@ -85,7 +79,7 @@ async function complete() {
       <HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
       <div>
         <h2>{{ t("settings.setup.doneTitle") }}</h2>
-        <p>
+        <p class="muted">
           {{ gaps.length > 0 ? t("settings.setup.stillMissing") : t("settings.setup.doneText") }}
         </p>
       </div>
@@ -97,8 +91,8 @@ async function complete() {
     <template v-else>
       <div class="intro">
         <h2>{{ t(`settings.setup.${current.id}`) }}</h2>
-        <p>{{ t(`settings.setup.${current.id}Hint`) }}</p>
-        <ul v-if="gaps.some((gap) => gap.step === current.id)" class="gaps">
+        <p class="muted">{{ t(`settings.setup.${current.id}Hint`) }}</p>
+        <ul v-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
           <li
             v-for="gap in gaps.filter((item) => item.step === current.id)"
             :key="gap.section + gap.reason"
@@ -108,12 +102,12 @@ async function complete() {
             }}
           </li>
         </ul>
-        <p v-if="current.id === 'planning' && !plansAutomatically(config)" class="note">
+        <p v-if="current.id === 'planning' && !plansAutomatically(config)" class="muted">
           {{ t("settings.setup.manual") }}
         </p>
       </div>
       <template v-for="block in blocks" :key="JSON.stringify(block)">
-        <div v-if="block.kind === 'fields'" class="fields">
+        <div v-if="block.kind === 'fields'" class="grid gap-4.5">
           <SettingsField
             v-for="path in blockPaths([block], draft)"
             :key="path.join('/')"
@@ -136,7 +130,7 @@ async function complete() {
           @update="(path, value) => emit('update', path, value)"
         />
       </template>
-      <p v-if="last" class="note">{{ t("settings.setup.finishHint") }}</p>
+      <p v-if="last" class="muted">{{ t("settings.setup.finishHint") }}</p>
       <div class="actions">
         <Button v-if="index > 0" variant="ghost" size="lg" :disabled="disabled" @click="index -= 1"
           ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{
@@ -164,6 +158,8 @@ async function complete() {
   min-width: 0;
 }
 .steps {
+  /* Holds the hidden text of the steps, which would otherwise widen the page. */
+  position: relative;
   display: flex;
   gap: 6px;
   list-style: none;
@@ -172,17 +168,11 @@ async function complete() {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.steps .step {
-  min-height: 40px;
-  gap: 8px;
-  padding: 8px 12px 8px 8px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+.steps li {
+  border-radius: 24px;
   color: var(--quiet);
-  white-space: nowrap;
 }
-.steps [aria-current] .step {
+.steps [aria-current] {
   background: var(--muted);
   color: var(--primary);
 }
@@ -210,17 +200,6 @@ async function complete() {
   display: grid;
   gap: 6px;
 }
-.intro p,
-.note {
-  color: var(--quiet);
-  font-size: 14px;
-}
-.gaps {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  color: var(--foreground);
-}
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -240,9 +219,6 @@ async function complete() {
   border-radius: 50%;
   color: var(--good);
   background: color-mix(in srgb, var(--good) 14%, var(--card));
-}
-.done p {
-  color: var(--quiet);
 }
 .link {
   grid-column: 2;

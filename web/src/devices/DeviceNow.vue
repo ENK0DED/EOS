@@ -35,7 +35,9 @@ const differs = computed(() => {
       <DeviceGlyph :kind="kind" />
       <div>
         <h2 id="device-title">{{ name }}</h2>
-        <small>{{ t(`devices.kind.${kind}`) }} · <span class="id">{{ id }}</span></small>
+        <small class="hint"
+          >{{ t(`devices.kind.${kind}`) }} · <span class="font-mono">{{ id }}</span></small
+        >
       </div>
     </div>
     <Badge v-if="measured" variant="secondary">{{ t("devices.now.powerMeasured") }}</Badge>
@@ -49,7 +51,7 @@ const differs = computed(() => {
     }}
     <strong>{{ current ? modeLabel(kind, current.mode, t, te) : "–" }}</strong>
   </div>
-  <dl v-if="reported?.mode" class="now">
+  <dl v-if="reported?.mode" class="facts figures now">
     <div>
       <dt>{{ t("devices.now.reported") }}</dt>
       <dd>{{ modeLabel(kind, reported.mode, t, te) }}</dd>
@@ -59,9 +61,11 @@ const differs = computed(() => {
       <dd>{{ stamp(reported.at) }}</dd>
     </div>
   </dl>
-  <p v-if="differs" role="status" class="difference">{{ t("devices.now.differs") }}</p>
-  <p v-else-if="reported && !reported.modeFresh">{{ t("devices.now.unconfirmed") }}</p>
-  <dl v-if="measured" class="now">
+  <p v-if="differs" role="status" class="callout mt-3">{{ t("devices.now.differs") }}</p>
+  <p v-else-if="reported && !reported.modeFresh" class="hint mt-3">
+    {{ t("devices.now.unconfirmed") }}
+  </p>
+  <dl v-if="measured" class="facts figures now">
     <div v-if="measured.power !== null">
       <dt>{{ t("devices.now.powerMeasured") }}</dt>
       <dd>{{ power(measured.power) }}</dd>
@@ -79,7 +83,7 @@ const differs = computed(() => {
       <dd>{{ num(current!.soc, 0) }} %</dd>
     </div>
   </dl>
-  <dl v-else-if="current" class="now">
+  <dl v-else-if="current" class="facts figures now">
     <div v-if="current.soc !== null">
       <dt>{{ t("devices.now.soc") }}</dt>
       <dd>{{ num(current.soc, 0) }} %</dd>
@@ -101,6 +105,7 @@ const differs = computed(() => {
 <style scoped>
 .head {
   align-items: flex-start;
+  flex-wrap: wrap;
 }
 .name {
   display: flex;
@@ -115,14 +120,6 @@ const differs = computed(() => {
 .head h2 {
   font-size: 23px;
   overflow-wrap: anywhere;
-}
-.name small {
-  color: var(--quiet);
-  font-size: 13px;
-}
-.id {
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
 }
 .window {
   display: flex;
@@ -151,22 +148,6 @@ const differs = computed(() => {
   flex-wrap: wrap;
   gap: 10px 28px;
   margin: 14px 0 0;
-}
-.difference {
-  margin-top: 12px;
-  padding-left: 10px;
-  border-left: 3px solid var(--sun);
-  font-weight: 600;
-}
-.now dt {
-  font-size: 12px;
-  color: var(--quiet);
-}
-.now dd {
-  overflow-wrap: anywhere;
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
 }
 @media (max-width: 790px) {
   .window {

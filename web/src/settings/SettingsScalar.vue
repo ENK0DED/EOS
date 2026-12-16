@@ -226,8 +226,8 @@ function editJson(text: string) {
 
       <FieldDescription v-if="description" class="hint">{{ description }}</FieldDescription>
     </template>
-    <FieldError v-if="jsonError" match class="error">{{ t("settings.problem.json") }}</FieldError>
-    <FieldError v-else-if="error" match class="error">{{ error }}</FieldError>
+    <FieldError v-if="jsonError" match class="problem">{{ t("settings.problem.json") }}</FieldError>
+    <FieldError v-else-if="error" match class="problem">{{ error }}</FieldError>
   </Field>
 </template>
 <style scoped>
@@ -236,7 +236,7 @@ function editJson(text: string) {
   align-items: center;
   column-gap: 16px;
 }
-.row .error {
+.row .problem {
   grid-column: 1 / -1;
 }
 .lock {
@@ -246,6 +246,7 @@ function editJson(text: string) {
 }
 .secret {
   display: flex;
+  min-width: 0;
   gap: 8px;
   align-items: center;
 }

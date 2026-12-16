@@ -10,6 +10,7 @@ import {
   AlertDialogTrigger,
 } from "@ui-sdk/vue/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { dialogLooks } from "@/components/ui/dialog";
 
 defineProps<{
   title: string;
@@ -30,11 +31,15 @@ const { t } = useI18n();
         ><Button v-bind="trigger" variant="outline" size="lg"
           ><slot name="trigger" /></Button></template
     ></AlertDialogTrigger>
-    <AlertDialogBackdrop class="backdrop" />
-    <AlertDialogContent class="dialog">
-      <AlertDialogTitle class="title">{{ title }}</AlertDialogTitle>
-      <AlertDialogDescription class="description">{{ description }}</AlertDialogDescription>
-      <div class="actions">
+    <AlertDialogBackdrop :class="dialogLooks.overlay" />
+    <AlertDialogContent :class="dialogLooks.content">
+      <div :class="dialogLooks.header">
+        <AlertDialogTitle :class="dialogLooks.title">{{ title }}</AlertDialogTitle>
+        <AlertDialogDescription :class="dialogLooks.description">{{
+          description
+        }}</AlertDialogDescription>
+      </div>
+      <div :class="dialogLooks.footer">
         <AlertDialogClose
           ><template #render="{ props: close }"
             ><Button v-bind="close" variant="outline" size="lg">{{
@@ -57,47 +62,3 @@ const { t } = useI18n();
     </AlertDialogContent>
   </AlertDialog>
 </template>
-
-<style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: #0b162a80;
-}
-.dialog {
-  position: fixed;
-  z-index: 61;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(440px, calc(100vw - 32px));
-  max-height: calc(100dvh - 28px);
-  overflow: auto;
-  overflow-wrap: anywhere;
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 18px 50px #0e1b3440;
-  display: grid;
-  gap: 10px;
-}
-.title {
-  font-size: 19px;
-  font-weight: 680;
-  letter-spacing: -0.03em;
-}
-.description {
-  color: var(--quiet);
-  font-size: 14px;
-}
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-</style>

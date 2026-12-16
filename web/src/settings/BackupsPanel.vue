@@ -52,11 +52,11 @@ defineExpose({ load });
   <div class="backups">
     <section class="block">
       <h2>{{ t("settings.file.title") }}</h2>
-      <p class="lead">{{ t("settings.file.hint") }}</p>
-      <p v-if="file" class="path">
-        <span>{{ t("settings.file.path") }}</span> <span class="file">{{ file }}</span>
+      <p class="muted">{{ t("settings.file.hint") }}</p>
+      <p v-if="file" class="muted">
+        {{ t("settings.file.path") }} <span class="wrap-anywhere text-foreground">{{ file }}</span>
       </p>
-      <p class="state" role="status">
+      <p :class="unsaved ? 'callout' : 'hint'" role="status">
         {{ unsaved ? t("settings.status.unsaved") : t("settings.status.saved") }}
       </p>
       <div class="actions">
@@ -71,7 +71,7 @@ defineExpose({ load });
           }}</Button
         >
       </div>
-      <p v-if="props.pending > 0" class="note">
+      <p v-if="props.pending > 0" class="muted">
         {{ t("settings.applyFirst", { n: props.pending }) }}
       </p>
     </section>
@@ -83,20 +83,20 @@ defineExpose({ load });
           t("ui.refresh")
         }}</Button>
       </div>
-      <p class="lead">{{ t("settings.backups.hint") }}</p>
-      <p v-if="failed" class="error" role="alert">{{ failed }}</p>
-      <p v-else-if="loading && !backups" class="note">{{ t("ui.loading") }}</p>
-      <p v-else-if="list.length === 0" class="note">{{ t("settings.backups.none") }}</p>
+      <p class="muted">{{ t("settings.backups.hint") }}</p>
+      <p v-if="failed" class="problem" role="alert">{{ failed }}</p>
+      <p v-else-if="loading && !backups" class="muted">{{ t("ui.loading") }}</p>
+      <p v-else-if="list.length === 0" class="muted">{{ t("settings.backups.none") }}</p>
       <ul v-else class="list">
         <li v-for="backup in list" :key="backup.id">
           <HugeiconsIcon :icon="HistoryIcon" :stroke-width="2" aria-hidden="true" />
           <div class="grow">
             <strong>{{ Number.isFinite(backup.time) ? stamp(backup.time) : backup.id }}</strong>
-            <small>{{
+            <small class="hint block">{{
               t("settings.backups.meta", { id: backup.id, version: backup.version ?? "–" })
             }}</small>
           </div>
-          <span v-if="backup.invalid" class="error">{{ t("ui.badBackup") }}</span>
+          <span v-if="backup.invalid" class="problem">{{ t("ui.badBackup") }}</span>
           <Button
             v-else
             variant="outline"
@@ -142,20 +142,6 @@ defineExpose({ load });
   border-top: 1px solid var(--border);
   padding-top: 24px;
 }
-.lead,
-.note,
-.path span {
-  color: var(--quiet);
-  font-size: 14px;
-}
-.path .file {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.state {
-  font-weight: 600;
-  font-size: 14px;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -184,15 +170,5 @@ defineExpose({ load });
 .grow {
   flex: 1;
   min-width: 0;
-}
-.grow small {
-  display: block;
-  color: var(--quiet);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.error {
-  color: var(--danger);
-  font-size: 14px;
 }
 </style>

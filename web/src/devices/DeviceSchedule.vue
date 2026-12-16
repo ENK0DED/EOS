@@ -29,10 +29,10 @@ const hasPower = computed(() =>
 <template>
   <section class="panel" aria-labelledby="schedule-title">
     <h2 id="schedule-title">{{ t("devices.schedule.title") }}</h2>
-    <p class="hint">{{ t("devices.schedule.hint") }}</p>
-    <p v-if="parts.length === 0" class="hint">{{ t("devices.schedule.empty") }}</p>
-    <div v-else class="scroll">
-      <table>
+    <p class="muted mt-1 mb-4">{{ t("devices.schedule.hint") }}</p>
+    <p v-if="parts.length === 0" class="muted">{{ t("devices.schedule.empty") }}</p>
+    <div v-else class="overflow-x-auto">
+      <table class="data-table whitespace-nowrap">
         <caption class="sr-only">
           {{ t("devices.schedule.caption", { name }) }}
         </caption>
@@ -82,20 +82,5 @@ const hasPower = computed(() =>
   border-radius: 3px;
   margin-right: 7px;
   vertical-align: 0;
-}
-.dot.band-charge {
-  background: var(--charge);
-}
-.dot.band-discharge {
-  background: var(--sun);
-}
-.dot.band-auto {
-  background: var(--good);
-}
-.dot.band-run {
-  background: var(--tariff);
-}
-.dot.band-off {
-  background: var(--border);
 }
 </style>

@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./controls.css";
+@import "./content.css";
 @custom-variant dark (&:is(.dark *));
 @font-face {
   font-family: "DM Sans";
@@ -25,6 +26,10 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-destructive: var(--danger);
   --color-ring: var(--ring);
+  --color-success: var(--good);
+  --color-warning: var(--sun);
+  --color-warning-foreground: var(--on-sun);
+  --text-caption: 0.8125rem;
 }
 :root {
   --background: #eff5fc;
@@ -48,6 +53,12 @@
   --tariff: #9461df;
   --feature: #17594b;
   --on-feature: #fff;
+  --pulse: #fff;
+  --mode-charge: #12966f;
+  --mode-discharge: #c77700;
+  --mode-auto: #4787f4;
+  --mode-run: #7a35c8;
+  --mode-off: #c5d0de;
   font:
     16px/1.45 "DM Sans",
     sans-serif;
@@ -71,6 +82,19 @@
   --charge: #51dec6;
   --tariff: #bf9cf8;
   --danger: #ff9a8d;
+  --mode-charge: #1fa582;
+  --mode-discharge: #cf8a1c;
+  --mode-auto: #5f9cf7;
+  --mode-run: #9a5ce0;
+  --mode-off: #435673;
+}
+/* The green device card needs lighter steps of the same hues. */
+.feature {
+  --mode-charge: #7df0bf;
+  --mode-discharge: #ffb54a;
+  --mode-auto: #8ec4ff;
+  --mode-run: #bf87fb;
+  --mode-off: #ffffff31;
 }
 @layer base {
   * {
@@ -150,10 +174,6 @@ button {
   font-weight: 500;
   color: var(--quiet);
   margin-right: 8px;
-}
-.tools [data-slot="button"] svg {
-  width: 19px;
-  height: 19px;
 }
 main {
   padding: 30px 0 56px;
@@ -356,14 +376,12 @@ h2 {
     transition: none !important;
   }
 }
-[data-slot="dialog-content"] {
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
   max-height: calc(100dvh - 28px);
+  overflow-wrap: anywhere;
   overflow-y: auto;
 }
 @media (max-width: 530px) {
-  [data-slot="dialog-content"] {
-    padding: 16px;
-  }
   [data-slot="dialog-content"] .flow {
     padding: 0;
     border: none;
@@ -379,47 +397,11 @@ h2 {
   height: 7px;
   border-radius: 50%;
 }
-.notice {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--card);
-  padding: 16px;
-  margin-bottom: 20px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.notice span {
-  flex: 1;
-  min-width: 150px;
-  white-space: pre-line;
-}
-.notice svg {
-  width: 20px;
-  flex: none;
-  color: var(--primary);
-}
-.notice.warning {
-  border-left: 4px solid var(--sun);
-}
-.notice.warning > svg {
-  color: var(--foreground);
-}
-.muted {
-  color: var(--quiet);
-  font-size: 14px;
-}
 [data-slot="button"]:disabled {
   cursor: default;
 }
 [data-slot="dialog-title"] {
   padding-inline-end: 28px;
-}
-[data-slot="dialog-content"] {
-  overflow-wrap: anywhere;
 }
 @media (max-width: 1100px) {
   .main-nav a {

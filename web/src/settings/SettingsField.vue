@@ -146,7 +146,7 @@ function update(at: Path, next: unknown) {
       >
         <SettingsField v-bind="child(field)" @update="update" />
       </SettingsCollection>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-if="error" class="problem" role="alert">{{ error }}</p>
     </component>
     <SettingsScalar
       v-else
@@ -215,17 +215,6 @@ function update(at: Path, next: unknown) {
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-.setting :deep(.hint) {
-  color: var(--quiet);
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.setting :deep(.error) {
-  color: var(--danger);
-  font-size: 13px;
-  font-weight: 560;
 }
 
 .setting :deep(.dot) {

@@ -52,7 +52,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
 </script>
 <template>
   <template v-if="kind === 'map'">
-    <p v-if="entries.length === 0" class="empty">{{ t("settings.entry.none") }}</p>
+    <p v-if="entries.length === 0" class="muted">{{ t("settings.entry.none") }}</p>
     <div v-for="name in entries" :key="name" class="entry">
       <div class="entry-head">
         <h4>{{ name }}</h4>
@@ -80,7 +80,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
       @update="update"
     />
     <template v-else>
-      <p v-if="items.length === 0" class="empty">{{ t("settings.entry.empty") }}</p>
+      <p v-if="items.length === 0" class="muted">{{ t("settings.entry.empty") }}</p>
       <div v-for="(_, index) in items" :key="index" :class="objectItems ? 'entry' : 'item'">
         <div v-if="objectItems" class="entry-head">
           <h4>{{ itemLabel(index) }}</h4>
@@ -101,6 +101,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
           v-if="!objectItems"
           variant="ghost"
           size="icon"
+          class="mt-7.5"
           :disabled="disabled"
           :aria-label="t('settings.entry.removeItem', { n: index + 1 })"
           @click="removeItem(index)"
@@ -139,11 +140,7 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
 .item {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: end;
+  align-items: start;
   gap: 8px;
-}
-.empty {
-  color: var(--quiet);
-  font-size: 14px;
 }
 </style>

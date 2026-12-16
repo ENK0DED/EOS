@@ -178,7 +178,7 @@ async function submit() {
       }
     "
   >
-    <DialogContent class="run p-6 sm:max-w-xl" :show-close-button="!running">
+    <DialogContent data-form class="sm:max-w-xl" :show-close-button="!running">
       <DialogHeader>
         <DialogTitle>{{ t("devices.run.title") }}</DialogTitle>
         <DialogDescription>{{ t("devices.run.description") }}</DialogDescription>
@@ -198,7 +198,7 @@ async function submit() {
             <p v-if="workload === undefined">{{ t("devices.run.checking") }}</p>
             <template v-else-if="workload">
               <h3 id="run-workload">{{ t("devices.run.workload") }}</h3>
-              <dl aria-labelledby="run-workload">
+              <dl aria-labelledby="run-workload" class="facts rows">
                 <div v-for="field in slotFields" :key="field">
                   <dt>{{ t(`devices.run.${field}`) }}</dt>
                   <dd>
@@ -206,7 +206,7 @@ async function submit() {
                   </dd>
                 </div>
               </dl>
-              <div v-if="workload.warnings.length" class="warning">
+              <div v-if="workload.warnings.length" class="callout">
                 <strong>{{ t("devices.run.warning") }}</strong>
                 <p v-for="warning in workload.warnings" :key="warning">{{ warning }}</p>
               </div>
@@ -217,7 +217,7 @@ async function submit() {
             </template>
           </div>
 
-          <div v-if="removed.length || absenceChanged" class="warning" role="alert">
+          <div v-if="removed.length || absenceChanged" class="callout" role="alert">
             <p v-if="removed.length">
               {{ t("devices.run.removed", { names: removed.join(", ") }) }}
             </p>
@@ -326,9 +326,9 @@ async function submit() {
           </section>
         </fieldset>
       </form>
-      <p v-if="failure" class="problem failure" role="alert">{{ failure }}</p>
-      <DialogFooter class="footer">
-        <p class="hint" role="status" aria-live="polite">
+      <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
+      <DialogFooter class="sm:items-center">
+        <p class="hint summary" role="status" aria-live="polite">
           <template v-if="running"
             ><HugeiconsIcon
               :icon="LoaderCircleIcon"
@@ -367,18 +367,6 @@ async function submit() {
   gap: 6px;
   font-size: 13px;
 }
-.preview dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.preview dd {
-  font-weight: 650;
-}
-.warning {
-  border-inline-start: 3px solid var(--sun);
-  padding-inline-start: 10px;
-}
 section {
   display: grid;
   gap: 8px;
@@ -405,24 +393,11 @@ h3 {
 .checks legend {
   margin-bottom: 4px;
 }
-.failure {
-  margin: 0;
-  font-size: 13px;
-}
-.footer {
-  align-items: center;
-  gap: 12px;
-}
-.footer .hint {
+.summary {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-right: auto;
-}
-.footer [data-slot="button"] {
-  border-radius: 24px;
-  padding: 0 18px;
-  height: 40px;
 }
 .spin {
   width: 16px;

@@ -112,9 +112,9 @@ async function revoke(item: Absence) {
 <template>
   <section class="panel" aria-labelledby="absences-title">
     <h2 id="absences-title">{{ t("devices.absences.title") }}</h2>
-    <p class="hint lead">{{ t("devices.absences.hint") }}</p>
-    <p v-if="failed" class="problem">{{ t("devices.absences.failed") }}</p>
-    <p v-else-if="shown.length === 0" class="hint">{{ t("devices.absences.empty") }}</p>
+    <p class="muted mt-1 mb-4">{{ t("devices.absences.hint") }}</p>
+    <p v-if="failed" class="problem mb-4">{{ t("devices.absences.failed") }}</p>
+    <p v-else-if="shown.length === 0" class="muted mb-4">{{ t("devices.absences.empty") }}</p>
     <ul v-else class="absences">
       <li v-for="item in shown" :key="item.id">
         <HugeiconsIcon :icon="Airplane01Icon" :stroke-width="2" aria-hidden="true" />
@@ -125,7 +125,7 @@ async function revoke(item: Absence) {
               ? t("devices.absences.open")
               : t("devices.absences.until", { time: stamp(item.end) })
           }}
-          <small>
+          <small class="hint block">
             {{ item.label ?? "" }}{{ item.label ? " · " : ""
             }}{{ item.zones.length ? item.zones.join(", ") : t("devices.absences.allZones") }}
           </small>
@@ -150,13 +150,13 @@ async function revoke(item: Absence) {
     <Button
       v-if="active"
       variant="secondary"
-      size="lg"
-      class="back"
+      size="pill"
+      class="mb-4.5"
       :disabled="busy !== null"
       @click="backHome"
       >{{ t("devices.absences.back") }}</Button
     >
-    <form class="form add" novalidate @submit.prevent="add">
+    <form class="form" novalidate @submit.prevent="add">
       <div class="fields">
         <Field :invalid="invalid ? true : undefined">
           <FieldLabel>{{ t("devices.absences.start") }}</FieldLabel>
@@ -195,7 +195,7 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.removed", { zones: unavailable.join(", ") }) }}
         </p>
-        <Button type="button" variant="secondary" @click="confirmZones">
+        <Button variant="secondary" size="pill" @click="confirmZones">
           {{
             t(
               chosen.length === unavailable.length
@@ -209,12 +209,12 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
         </p>
-        <Button type="button" variant="secondary" @click="timeZoneOfDraft = timezone">
+        <Button variant="secondary" size="pill" @click="timeZoneOfDraft = timezone">
           {{ t("devices.absences.useTimes", { zone: timezone }) }}
         </Button>
       </div>
       <div class="actions">
-        <Button type="submit" size="lg" :disabled="busy !== null || needsReview">{{
+        <Button type="submit" size="pill" :disabled="busy !== null || needsReview">{{
           t("devices.absences.add")
         }}</Button>
         <p class="status" role="status">{{ status }}</p>
@@ -223,9 +223,6 @@ async function revoke(item: Absence) {
   </section>
 </template>
 <style scoped>
-.lead {
-  margin: 4px 0 16px;
-}
 .absences {
   list-style: none;
   padding: 0;
@@ -247,15 +244,6 @@ async function revoke(item: Absence) {
 .when {
   flex: 1 1 180px;
 }
-.when small {
-  display: block;
-  color: var(--quiet);
-  font-size: 12px;
-}
-.back {
-  border-radius: 24px;
-  margin-bottom: 18px;
-}
 .zones {
   border: 0;
   padding: 0;
@@ -275,10 +263,5 @@ async function revoke(item: Absence) {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-.actions [data-slot="button"] {
-  border-radius: 24px;
-  padding: 0 18px;
-  height: 40px;
 }
 </style>

@@ -64,9 +64,6 @@ const { t } = useI18n();
   flex-wrap: wrap;
   gap: 8px;
 }
-.status {
-  color: var(--good);
-}
 @media (max-width: 880px) {
   header {
     flex-wrap: wrap;

@@ -22,13 +22,19 @@ import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
 import { createReadingFreshness, loadSnapshot, type Snapshot } from "./snapshot";
 
-const key: InjectionKey<ReturnType<typeof createHome>> = Symbol("home");
+export type HomeStore = ReturnType<typeof createHome>;
+const key: InjectionKey<HomeStore> = Symbol("home");
 
 /** Access the home provided by the application root. */
 export function useHome() {
   const home = inject(key);
   if (!home) throw new Error("Missing home provider");
   return home;
+}
+
+/** Show the components below in another state, for the component gallery. */
+export function overrideHome(changes: Partial<HomeStore>) {
+  provide(key, { ...useHome(), ...changes });
 }
 
 /** Provide a snapshot and refresh while this tab is visible. */

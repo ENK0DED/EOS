@@ -32,12 +32,12 @@ const bandLimit = 8;
 <template>
   <section class="panel" aria-labelledby="rooms-title">
     <h2 id="rooms-title">{{ t("devices.thermal.title") }}</h2>
-    <p class="hint">{{ t("devices.thermal.hint") }}</p>
-    <p v-if="roomPlans.length === 0" class="hint">{{ t("devices.thermal.none") }}</p>
+    <p class="muted mt-1 mb-4">{{ t("devices.thermal.hint") }}</p>
+    <p v-if="roomPlans.length === 0" class="muted">{{ t("devices.thermal.none") }}</p>
     <div v-for="room in roomPlans" :key="room.zone" class="room">
       <div class="line">
         <h3>{{ t("devices.thermal.zone", { zone: room.zone }) }}</h3>
-        <small v-if="Number.isFinite(room.validUntil)">{{
+        <small v-if="Number.isFinite(room.validUntil)" class="hint">{{
           t("devices.thermal.validUntil", { time: stamp(room.validUntil) })
         }}</small>
       </div>
@@ -50,8 +50,8 @@ const bandLimit = 8;
           })
         }}
       </p>
-      <div class="scroll">
-        <table>
+      <div class="overflow-x-auto">
+        <table class="data-table whitespace-nowrap">
           <caption class="sr-only">
             {{ t("devices.thermal.caption", { zone: room.zone }) }}
           </caption>
@@ -116,10 +116,6 @@ const bandLimit = 8;
 .room h3 {
   font-size: 15px;
   font-weight: 650;
-}
-.room small {
-  font-size: 12px;
-  color: var(--quiet);
 }
 .room-now {
   font-size: 15px;

@@ -17,15 +17,15 @@ const tableKeys = Object.values(metrics).flat();
     <Button variant="outline" :aria-expanded="table" @click="table = !table">{{
       t("ui.table")
     }}</Button>
-    <div v-if="table" class="scroll" tabindex="0">
-      <table>
+    <div v-if="table" class="mt-4 max-h-110 overflow-auto" tabindex="0">
+      <table class="data-table whitespace-nowrap">
         <caption class="sr-only">
           {{ t("ui.table") }}
         </caption>
-        <thead>
+        <thead class="sticky top-0 bg-muted">
           <tr>
-            <th>{{ t("ui.interval") }}</th>
-            <th v-for="k in tableKeys" :key="k">{{ channelLabel(k) }}</th>
+            <th scope="col">{{ t("ui.interval") }}</th>
+            <th v-for="k in tableKeys" :key="k" scope="col" class="num">{{ channelLabel(k) }}</th>
           </tr>
         </thead>
         <tbody>
@@ -35,9 +35,11 @@ const tableKeys = Object.values(metrics).flat();
             :aria-current="slot.start === selected.start || undefined"
           >
             <th scope="row">{{ stamp(slot.start) }}</th>
-            <td v-for="k in tableKeys" :key="k">
+            <td v-for="k in tableKeys" :key="k" class="num">
               {{ text(slot, k) }}
-              <small v-if="value(slot, k) != null">{{ t("ui." + origin(slot, k)) }}</small>
+              <small v-if="value(slot, k) != null" class="hint block">{{
+                t("ui." + origin(slot, k))
+              }}</small>
             </td>
           </tr>
         </tbody>
@@ -45,31 +47,3 @@ const tableKeys = Object.values(metrics).flat();
     </div>
   </div>
 </template>
-<style scoped>
-td small {
-  display: block;
-  color: var(--quiet);
-}
-
-.scroll {
-  overflow: auto;
-  max-height: 440px;
-  margin-top: 15px;
-}
-table {
-  width: 100%;
-  white-space: nowrap;
-  text-align: right;
-  font-size: 13px;
-}
-th,
-td {
-  padding: 10px;
-  border-bottom: 1px solid var(--border);
-}
-thead {
-  position: sticky;
-  top: 0;
-  background: var(--muted);
-}
-</style>

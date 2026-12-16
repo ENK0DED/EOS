@@ -1,5 +1,6 @@
 [data-slot="field"] {
   display: grid;
+  align-content: start;
   min-width: 0;
   gap: 6px;
 }
@@ -100,4 +101,23 @@ summary:hover {
   gap: 9px;
   font-size: 14px;
   min-height: 32px;
+}
+/* Values stay readable while a request runs. */
+:is(.control, [data-slot="input"]):is(:disabled, [data-disabled], :has(input:disabled)) {
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--quiet);
+  cursor: not-allowed;
+}
+:is([data-slot="switch"], [data-slot="checkbox"]):is(:disabled, [data-disabled]),
+input[type="file"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.choice:has(:disabled),
+label:has(> input[type="file"]:disabled),
+[data-slot="field"]:has(:is(input, textarea, .control, [data-slot="switch"]):disabled)
+  [data-slot="field-label"] {
+  color: var(--quiet);
+  cursor: not-allowed;
 }

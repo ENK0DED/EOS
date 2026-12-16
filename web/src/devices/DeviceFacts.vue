@@ -111,9 +111,9 @@ function settingsLink(path: string) {
         }}
       </RouterLink>
     </div>
-    <p class="hint">{{ t("devices.settings.hint") }}</p>
-    <p v-if="facts.length === 0" class="hint">{{ t("devices.settings.none") }}</p>
-    <dl v-else class="facts">
+    <p class="muted mt-1 mb-4">{{ t("devices.settings.hint") }}</p>
+    <p v-if="facts.length === 0" class="muted">{{ t("devices.settings.none") }}</p>
+    <dl v-else class="facts rows columns">
       <div v-for="fact in facts" :key="fact.key">
         <dt>{{ t(`devices.fact.${fact.key}`) }}</dt>
         <dd>
@@ -138,27 +138,12 @@ function settingsLink(path: string) {
 .field-link:hover {
   color: var(--primary);
 }
-.facts {
+.columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0 24px;
-  margin: 0;
 }
-.facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-  font-size: 14px;
-}
-.facts dt {
-  color: var(--quiet);
-}
-.facts dd {
-  margin: 0;
-  font-weight: 600;
-  text-align: right;
+.columns dd {
   white-space: pre-line;
 }
 </style>

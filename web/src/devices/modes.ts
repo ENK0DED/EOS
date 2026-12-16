@@ -16,6 +16,7 @@ const auto = new Set([
   "RESERVE_BACKUP",
   "RAMP_RATE_CONTROL",
   "FREQUENCY_REGULATION",
+  "TARGET",
 ]);
 const run = new Set(["RUN", "HEAT", "FORCED_RUN", "RESUME", "LIMIT_POWER"]);
 

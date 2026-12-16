@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ModelActions from "./ModelActions.vue";
 import ModelEvidence from "./ModelEvidence.vue";
+import { reasonClass, stateVariants } from "./states";
 const props = defineProps<{
   model: Model;
   disabled: boolean;
@@ -57,7 +58,7 @@ const settingsLabel = computed(() =>
         </span>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 :id="'model-' + model.id">{{ name }}</h2>
-          <Badge variant="secondary" :class="model.state">{{
+          <Badge :variant="stateVariants[model.state]">{{
             t("models.state." + model.state)
           }}</Badge>
         </div>
@@ -79,7 +80,7 @@ const settingsLabel = computed(() =>
         </RouterLink>
       </Button>
     </ModelActions>
-    <p v-if="model.reason" lang="en" :class="{ error: model.state === 'error' }">
+    <p v-if="model.reason" lang="en" :class="reasonClass(model.state)">
       {{ model.reason }}
     </p>
     <ModelEvidence :model="model" />
@@ -107,16 +108,5 @@ const settingsLabel = computed(() =>
 }
 .thermal {
   --icon: var(--danger);
-}
-.ready {
-  color: var(--good);
-  background: color-mix(in srgb, var(--good) 10%, var(--card));
-}
-.error {
-  color: var(--danger);
-}
-.learning,
-.training {
-  color: var(--primary);
 }
 </style>

@@ -105,6 +105,17 @@ const part: Record<string, Pair> = {
 };
 
 const field: Record<string, Pair> = {
+  home: ["Your home", "Dein Zuhause"],
+  garage: ["Garage", "Garage"],
+  shape: ["House style", "Haustyp"],
+  facing: ["Front door faces", "Ausrichtung der Haustür"],
+  solar_layout: ["Panel placement", "Modulanordnung"],
+  balcony_panels: ["Balcony panels", "Balkonmodule"],
+  hidden_equipment: ["Hidden equipment", "Ausgeblendete Geräte"],
+  cars: ["Cars", "Autos"],
+  vehicle_id: ["Vehicle", "Fahrzeug"],
+  body: ["Body style", "Karosserie"],
+  paint: ["Paint", "Lackfarbe"],
   latitude: ["Latitude (°)", "Breitengrad (°)"],
   longitude: ["Longitude (°)", "Längengrad (°)"],
   timezone_override: ["Time zone (leave empty to derive it)", "Zeitzone (leer: aus dem Standort)"],
@@ -444,7 +455,7 @@ const settings: Copy = {
       "The final save includes all pending edits, even those made outside setup.",
       "Beim letzten Schritt werden auch ausstehende Änderungen außerhalb der Einrichtung gespeichert.",
     ],
-    finish: ["Apply and save all changes", "Alle Änderungen übernehmen und speichern"],
+    finish: ["Apply and save all changes", "Alles übernehmen und speichern"],
     doneTitle: ["Settings saved", "Einstellungen gespeichert"],
     doneText: [
       "Wattwerk has what it needs to plan. The first plan appears on the overview.",

@@ -48,9 +48,9 @@ async function evaluate() {
 }
 </script>
 <template>
-  <section class="panel grid gap-3">
+  <section class="panel grid gap-3 text-sm">
     <h2>{{ t("ui.heatingTitle") }} · {{ zone }}</h2>
-    <p>
+    <p class="muted">
       {{ t("ui.heatingDescription") }}
     </p>
     <label class="choice"
@@ -63,7 +63,7 @@ async function evaluate() {
       @click="evaluate"
       >{{ working ? t("ui.heatingChecking") : t("ui.heatingEvaluate") }}</Button
     >
-    <p v-if="failed" role="status">
+    <p v-if="failed" role="status" class="problem">
       {{ t("ui.heatingFailed") }}
     </p>
     <div v-if="result" role="status" class="grid gap-2">
@@ -82,10 +82,10 @@ async function evaluate() {
           {{ t("ui.heatingTraining") }} · {{ result.training }} · {{ t("ui.heatingValidation") }} ·
           {{ result.validation }}
         </p>
-        <p>
+        <p class="hint">
           {{ t("ui.heatingMetric") }}
         </p>
-        <dl>
+        <dl class="facts rows">
           <div>
             <dt>{{ t("ui.heatingCandidate") }}</dt>
             <dd>{{ show(result.candidate) }} K</dd>
@@ -102,7 +102,7 @@ async function evaluate() {
       </template>
       <details v-if="result.parameters">
         <summary>{{ t("ui.heatingParameters") }}</summary>
-        <dl>
+        <dl class="facts rows">
           <div>
             <dt>{{ t("ui.heatingLoss") }}</dt>
             <dd>{{ show(result.parameters.loss) }} /h</dd>
@@ -128,13 +128,5 @@ async function evaluate() {
 section {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-dd {
-  font-variant-numeric: tabular-nums;
 }
 </style>

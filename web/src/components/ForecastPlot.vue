@@ -64,73 +64,74 @@ function inspect(e: PointerEvent) {
 }
 </script>
 <template>
-  <ChartContainer :config="config" class="plot" :class="{ large }">
-    <span class="axis-unit">{{ unit }}</span>
-    <div v-for="(n, i) in plot.ticks" :key="i" class="rule" :style="{ bottom: i * 25 + '%' }">
-      <span>{{
-        plot.metric === "prices" ? priceTick(n) : num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1)
-      }}</span>
-    </div>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <g v-for="s in plot.series" :key="s.key">
-        <defs>
-          <linearGradient :id="id + s.key" x2="0" y2="1">
-            <stop :stop-color="colors[s.key]" stop-opacity=".36" />
-            <stop offset="1" :stop-color="colors[s.key]" stop-opacity=".03" />
-          </linearGradient>
-        </defs>
-        <g v-for="(seg, index) in s.segments" :key="index">
-          <path :d="seg.area" :fill="'url(#' + id + s.key + ')'" />
-          <path
-            :d="seg.line"
-            :stroke="colors[s.key]"
-            fill="none"
-            :stroke-dasharray="seg.source === 'partialMeasurement' ? '4 3' : undefined"
-            :stroke-width="seg.source === 'measured' ? 3.5 : 2.2"
-            vector-effect="non-scaling-stroke"
-            stroke-linejoin="round"
-          />
+  <div class="plot" :class="{ large }">
+    <ChartContainer :config="config" class="aspect-auto">
+      <span class="axis-unit">{{ unit }}</span>
+      <div v-for="(n, i) in plot.ticks" :key="i" class="rule" :style="{ bottom: i * 25 + '%' }">
+        <span>{{
+          plot.metric === "prices" ? priceTick(n) : num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1)
+        }}</span>
+      </div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g v-for="s in plot.series" :key="s.key">
+          <defs>
+            <linearGradient :id="id + s.key" x2="0" y2="1">
+              <stop :stop-color="colors[s.key]" stop-opacity=".36" />
+              <stop offset="1" :stop-color="colors[s.key]" stop-opacity=".03" />
+            </linearGradient>
+          </defs>
+          <g v-for="(seg, index) in s.segments" :key="index">
+            <path :d="seg.area" :fill="'url(#' + id + s.key + ')'" />
+            <path
+              :d="seg.line"
+              :stroke="colors[s.key]"
+              fill="none"
+              :stroke-dasharray="seg.source === 'partialMeasurement' ? '4 3' : undefined"
+              :stroke-width="seg.source === 'measured' ? 3.5 : 2.2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+            />
+          </g>
         </g>
-      </g>
-    </svg>
-    <div class="cursor">
-      <template v-for="k in plot.keys" :key="k">
-        <i
-          v-if="value(selected, k) != null"
-          :style="{ top: plot.y(value(selected, k) ?? 0) + '%', background: colors[k] }"
-        />
-      </template>
-    </div>
-    <input
-      type="range"
-      min="0"
-      :max="plot.slots.length - 1"
-      :value="position"
-      :aria-label="t('ui.inspect')"
-      :aria-valuetext="
-        stamp(selected.start) +
-        ', ' +
-        plot.keys.map((k) => channelLabel(k) + ' ' + text(selected, k)).join(', ')
-      "
-      @input="emit('select', Number(($event.target as HTMLInputElement).value))"
-      @pointerdown.prevent="inspect"
-      @pointermove="
-        (e) => {
-          if (e.buttons === 1) inspect(e);
-        }
-      "
-    />
-    <span class="hour" v-for="ms in labels" :key="ms" :style="{ left: plot.x(ms) + '%' }"
-      >{{ time(ms) }}<small v-if="large">{{ shortDate(ms) }}</small></span
-    >
-  </ChartContainer>
+      </svg>
+      <div class="cursor">
+        <template v-for="k in plot.keys" :key="k">
+          <i
+            v-if="value(selected, k) != null"
+            :style="{ top: plot.y(value(selected, k) ?? 0) + '%', '--tone': colors[k] }"
+          />
+        </template>
+      </div>
+      <input
+        type="range"
+        min="0"
+        :max="plot.slots.length - 1"
+        :value="position"
+        :aria-label="t('ui.inspect')"
+        :aria-valuetext="
+          stamp(selected.start) +
+          ', ' +
+          plot.keys.map((k) => channelLabel(k) + ' ' + text(selected, k)).join(', ')
+        "
+        @input="emit('select', Number(($event.target as HTMLInputElement).value))"
+        @pointerdown.prevent="inspect"
+        @pointermove="
+          (e) => {
+            if (e.buttons === 1) inspect(e);
+          }
+        "
+      />
+      <span class="hour" v-for="ms in labels" :key="ms" :style="{ left: plot.x(ms) + '%' }"
+        >{{ time(ms) }}<small v-if="large">{{ shortDate(ms) }}</small></span
+      >
+    </ChartContainer>
+  </div>
 </template>
 <style scoped>
 .plot {
   position: relative;
   height: 155px;
   width: 100%;
-  aspect-ratio: auto;
   margin: 22px 0 38px;
   color: var(--quiet);
 }
@@ -179,6 +180,7 @@ function inspect(e: PointerEvent) {
   height: 12px;
   border-radius: 50%;
   border: 2px solid var(--card);
+  background: var(--tone);
   transform: translate(-55%, -50%);
 }
 .hour {

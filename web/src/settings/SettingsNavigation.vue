@@ -25,9 +25,8 @@ const { t } = useI18n();
       <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
       <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
       <Badge
-        variant="secondary"
+        variant="count"
         v-if="counts[item.id]"
-        class="count"
         :aria-label="t('settings.changes', { n: counts[item.id] })"
         >{{ counts[item.id] }}</Badge
       >
@@ -73,11 +72,6 @@ const { t } = useI18n();
 .name {
   flex: 1;
   min-width: 0;
-}
-.count {
-  min-width: 20px;
-  background: var(--sun);
-  color: var(--on-sun);
 }
 .alert {
   color: var(--sun);

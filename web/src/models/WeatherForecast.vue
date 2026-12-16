@@ -7,6 +7,7 @@ import type { Models } from "@/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
+import { reasonClass, stateVariants } from "./states";
 
 const props = defineProps<{ weather: Models["weather"] }>();
 const { t, locale } = useI18n();
@@ -33,7 +34,7 @@ const remaining = computed(() => {
         </span>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 id="weather-forecast">{{ t("models.weather.title") }}</h2>
-          <Badge variant="secondary" :class="weather.state">
+          <Badge :variant="stateVariants[weather.state]">
             {{ t("models.weather.state." + weather.state) }}
           </Badge>
         </div>
@@ -44,8 +45,8 @@ const remaining = computed(() => {
         </RouterLink>
       </Button>
     </header>
-    <p v-if="weather.reason" lang="en" :class="weather.state">{{ weather.reason }}</p>
-    <dl class="grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <p v-if="weather.reason" lang="en" :class="reasonClass(weather.state)">{{ weather.reason }}</p>
+    <dl class="facts grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       <div>
         <dt>{{ t("models.weather.active") }}</dt>
         <dd>{{ weather.active_provider ?? "–" }}</dd>
@@ -78,24 +79,3 @@ const remaining = computed(() => {
     </dl>
   </section>
 </template>
-
-<style scoped>
-dt {
-  color: var(--quiet);
-  font-size: 13px;
-}
-dd {
-  font-weight: 600;
-}
-.ready {
-  color: var(--good);
-}
-.error {
-  color: var(--danger);
-}
-p.fallback,
-p.stale {
-  border-inline-start: 3px solid var(--sun);
-  padding-inline-start: 10px;
-}
-</style>

@@ -7,7 +7,7 @@
     "dev": "bun --bun vite",
     "typecheck": "bun check --no-script && bun --bun vue-tsc --noEmit -p tsconfig.vue.json",
     "build": "bun --bun vite build",
-    "lint": "bun --bun oxlint src e2e *.ts",
+    "lint": "bun --bun oxlint src e2e *.ts && bun --bun eslint src",
     "format": "bun --bun oxfmt --check src e2e *.ts *.json index.html",
     "test": "bun --bun vitest run src --maxWorkers=2",
     "test:e2e": "bun --bun playwright test"
@@ -31,9 +31,12 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@shadcn/lint": "^0.2.5",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.76.0",
     "@vitejs/plugin-vue": "^6.1.1",
+    "eslint": "^10.17.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "shadcn-vue": "^2.9.0",
@@ -41,6 +44,7 @@
     "typescript": "6.0.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "^3.4.1"
   }
 }

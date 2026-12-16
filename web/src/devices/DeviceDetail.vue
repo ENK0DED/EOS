@@ -94,11 +94,11 @@ const zones = computed(() =>
           />
           <b v-if="nowAt !== null" class="now-mark" :style="{ left: `${nowAt}%` }" />
         </div>
-        <div class="line ticks" aria-hidden="true">
+        <div class="hint line mt-1.5" aria-hidden="true">
           <span>{{ stamp(span.start) }}</span><span>{{ stamp(span.end) }}</span>
         </div>
       </template>
-      <p class="note">
+      <p class="muted mt-5 mb-3.5">
         <template v-if="!plan">{{ t("devices.noPlan") }}</template>
         <template v-else-if="expired">{{ t("devices.expired") }}</template>
         <template v-else-if="next">{{
@@ -107,7 +107,7 @@ const zones = computed(() =>
         <template v-else-if="device">{{ t("devices.noChange") }}</template>
         <template v-else>{{ t("devices.notPlanned") }}</template>
       </p>
-      <Button v-if="kind !== 'inverter'" size="lg" @click="emit('plan', [id])">
+      <Button v-if="kind !== 'inverter'" size="pill" @click="emit('plan', [id])">
         <HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
@@ -117,20 +117,27 @@ const zones = computed(() =>
       </Button>
     </article>
 
-    <section v-if="warnings.length" class="panel warnings" aria-labelledby="warnings-title">
+    <section v-if="warnings.length" class="panel" aria-labelledby="warnings-title">
       <h2 id="warnings-title">
-        <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("devices.warnings")
-        }}
+        <HugeiconsIcon
+          :icon="Alert02Icon"
+          :stroke-width="2"
+          aria-hidden="true"
+          class="size-5 text-warning"
+        />{{ t("devices.warnings") }}
       </h2>
-      <ul>
-        <li v-for="warning in warnings" :key="`${warning.code}\n${warning.message}`">
+      <ul class="mt-3 grid gap-3">
+        <li
+          v-for="warning in warnings"
+          :key="`${warning.code}\n${warning.message}`"
+          class="callout"
+        >
           <strong>{{
             te(`devices.warning.${warning.code}`)
               ? t(`devices.warning.${warning.code}`)
               : warning.code
           }}</strong>
-          <span>{{ warning.message }}</span>
+          <span class="hint block">{{ warning.message }}</span>
         </li>
       </ul>
     </section>
@@ -145,7 +152,7 @@ const zones = computed(() =>
     />
     <section v-if="kind === 'vehicle'" class="panel" aria-labelledby="plugged-title">
       <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>
-      <p class="hint">{{ t("devices.plugged.hint") }}</p>
+      <p class="muted mt-1 mb-4">{{ t("devices.plugged.hint") }}</p>
       <Button variant="outline" @click="emit('plan', [id])">
         <HugeiconsIcon
           :icon="CalendarClockIcon"
@@ -213,100 +220,11 @@ const zones = computed(() =>
   background: var(--on-feature);
   border-radius: 1px;
 }
-.band-charge {
-  background: #d9ee95;
-}
-.band-discharge {
-  background: #ffbd62;
-}
-.band-auto {
-  background: #8fd3bd;
-}
-.band-run {
-  background: #c9b5ff;
-}
-.band-off {
-  background: #ffffff31;
-}
-.ticks {
-  font-size: 12px;
-  color: var(--quiet);
-  margin-top: 6px;
-}
-.note {
-  margin: 20px 0 14px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.feature [data-slot="button"] {
-  padding: 0 20px;
-  height: 42px;
-  border-radius: 24px;
-}
 .panel h2,
 .detail-panel :deep(h2) {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.hint,
-.detail-panel :deep(.hint) {
-  color: var(--quiet);
-  font-size: 13px;
-  margin: 4px 0 12px;
-  line-height: 1.5;
-}
-.warnings {
-  border-color: color-mix(in srgb, var(--sun) 55%, var(--border));
-  background: color-mix(in srgb, var(--sun) 9%, var(--card));
-}
-.warnings h2 svg {
-  width: 20px;
-  color: var(--sun);
-}
-.warnings ul {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.warnings li span {
-  display: block;
-  color: var(--quiet);
-  font-size: 13px;
-}
-.detail-panel :deep(.scroll) {
-  overflow-x: auto;
-  margin: 0 -4px;
-  padding: 0 4px;
-}
-.detail-panel :deep(table) {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.detail-panel :deep(th) {
-  text-align: left;
-  font-weight: 600;
-  color: var(--quiet);
-  padding: 6px 10px 6px 0;
-  white-space: nowrap;
-}
-.detail-panel :deep(td) {
-  padding: 7px 10px 7px 0;
-  border-top: 1px solid var(--border);
-  white-space: nowrap;
-}
-.detail-panel :deep(.num) {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.detail-panel :deep(tr[aria-current] td) {
-  background: var(--muted);
-  font-weight: 600;
 }
 .detail-panel :deep(.edit),
 .detail-panel :deep(.field-link) {

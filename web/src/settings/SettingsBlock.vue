@@ -59,7 +59,7 @@ const titleKey = computed(() => {
   <section class="block">
     <header>
       <h2>{{ text(titleKey) }}</h2>
-      <p v-if="te(`${titleKey}Hint`)" class="lead">{{ t(`${titleKey}Hint`) }}</p>
+      <p v-if="te(`${titleKey}Hint`)" class="muted">{{ t(`${titleKey}Hint`) }}</p>
     </header>
 
     <template v-if="block.kind === 'fields' && nodeAt(block.path)">
@@ -125,14 +125,14 @@ const titleKey = computed(() => {
           provider.static.length === 0 &&
           at([provider.section, 'provider']).value
         "
-        class="note"
+        class="muted"
       >
         {{ t("settings.noProviderSettings") }}
       </p>
     </template>
 
     <template v-else-if="block.kind === 'planes' && planes.node">
-      <p v-if="!planes.used" class="note">{{ t("settings.planesUnused") }}</p>
+      <p v-if="!planes.used" class="muted">{{ t("settings.planesUnused") }}</p>
       <SettingsField
         v-if="planes.used || planes.present"
         :node="planes.node"
@@ -161,11 +161,6 @@ const titleKey = computed(() => {
 header {
   display: grid;
   gap: 4px;
-}
-.lead,
-.note {
-  color: var(--quiet);
-  font-size: 14px;
 }
 .nested {
   border: 1px solid var(--border);

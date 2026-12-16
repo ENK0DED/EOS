@@ -81,12 +81,12 @@ function openRun(ids: string[] = []) {
     <div class="line top">
       <div>
         <h1 class="page-title">{{ t("devices.title") }}</h1>
-        <p class="intro">{{ t("devices.intro") }}</p>
+        <p class="muted mb-5">{{ t("devices.intro") }}</p>
       </div>
       <Button
         v-if="items.length"
-        size="lg"
-        class="plan"
+        size="pill"
+        class="max-[381px]:w-full"
         :disabled="busy !== null"
         @click="openRun()"
       >
@@ -99,10 +99,12 @@ function openRun(ids: string[] = []) {
       </Button>
     </div>
 
-    <p v-if="loading && !config" class="panel state" role="status">{{ t("devices.loading") }}</p>
+    <p v-if="loading && !config" class="panel muted state" role="status">
+      {{ t("devices.loading") }}
+    </p>
     <section v-else-if="items.length === 0" class="panel state">
       <h2>{{ t("devices.none") }}</h2>
-      <p>{{ t("devices.noneHint") }}</p>
+      <p class="muted">{{ t("devices.noneHint") }}</p>
       <RouterLink class="edit" :to="{ name: 'settings', params: { section: 'devices' } }">
         <HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
           t("devices.openSettings")
@@ -132,7 +134,7 @@ function openRun(ids: string[] = []) {
                 {{ item.name }}
                 <small>{{ summary(item) }}</small>
               </span>
-              <Badge v-if="item.warnings.length" variant="outline" class="warn">
+              <Badge v-if="item.warnings.length" variant="warning">
                 <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" /><span
                   class="sr-only"
                   >{{ t("devices.warningCount", { count: item.warnings.length }) }}</span
@@ -154,11 +156,11 @@ function openRun(ids: string[] = []) {
             @plan="openRun"
           />
           <section v-else-if="selectedId" class="panel state" role="status">
-            <p>{{ t("devices.notFound", { id: selectedId }) }}</p>
+            <p class="muted">{{ t("devices.notFound", { id: selectedId }) }}</p>
             <RouterLink class="edit" :to="{ name: 'devices' }">{{ t("devices.back") }}</RouterLink>
           </section>
-          <AbsencesPanel v-else-if="hasHeat && zones.length" :zones="zones" class="aside" />
-          <p v-else class="panel pick">{{ t("devices.pick") }}</p>
+          <AbsencesPanel v-else-if="hasHeat && zones.length" :zones="zones" />
+          <p v-else class="panel muted pick">{{ t("devices.pick") }}</p>
         </div>
       </div>
     </template>
@@ -173,32 +175,10 @@ function openRun(ids: string[] = []) {
 .page-title {
   margin-bottom: 4px;
 }
-.intro {
-  color: var(--quiet);
-  font-size: 14px;
-  margin: 0 0 20px;
-}
-.plan {
-  border-radius: 24px;
-  padding: 0 20px;
-  height: 42px;
-}
 .state {
   display: grid;
   gap: 8px;
   justify-items: start;
-}
-.state p {
-  margin: 0;
-  color: var(--quiet);
-  font-size: 14px;
-}
-.notice {
-  margin: 0 0 14px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--muted);
-  font-size: 14px;
 }
 .equipment {
   display: grid;
@@ -232,22 +212,8 @@ function openRun(ids: string[] = []) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.warn {
-  gap: 3px;
-  color: var(--foreground);
-  border-color: color-mix(in srgb, var(--sun) 60%, var(--border));
-}
-.warn svg {
-  width: 13px;
-  color: var(--sun);
-}
 .main {
   min-width: 0;
-}
-.pick {
-  margin: 0;
-  color: var(--quiet);
-  font-size: 14px;
 }
 .edit {
   display: inline-flex;
@@ -277,11 +243,6 @@ function openRun(ids: string[] = []) {
   .main:empty,
   .pick {
     display: none;
-  }
-}
-@media (max-width: 380px) {
-  .plan {
-    width: 100%;
   }
 }
 </style>

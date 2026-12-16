@@ -111,9 +111,14 @@ watchEffect(() => {
             :icon="dark ? Sun03Icon : Moon02Icon"
             :stroke-width="2"
             aria-hidden="true"
+            class="size-4.75"
         /></Button>
         <Button size="icon-lg" variant="ghost" :aria-label="t('ui.about')" @click="about = true"
-          ><HugeiconsIcon :icon="InformationCircleIcon" :stroke-width="2" aria-hidden="true"
+          ><HugeiconsIcon
+            :icon="InformationCircleIcon"
+            :stroke-width="2"
+            aria-hidden="true"
+            class="size-4.75"
         /></Button>
       </div>
     </div>
@@ -214,6 +219,8 @@ watchEffect(() => {
       ><DialogHeader
         ><DialogTitle>{{ t("ui.about") }}</DialogTitle
         ><DialogDescription>{{ t("ui.credit") }}</DialogDescription></DialogHeader
+      ><Button as-child variant="link" size="inline" class="justify-self-start"
+        ><RouterLink to="/gallery">{{ t("ui.gallery") }}</RouterLink></Button
       ></DialogContent
     >
   </Dialog>

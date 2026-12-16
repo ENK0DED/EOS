@@ -1,5 +1,5 @@
 import { catalog, storageKeys } from "@/domain/devices";
-import { modeLabel } from "./modes";
+import { bandClass, modeLabel } from "./modes";
 import { describe, expect, it } from "vitest";
 import {
   absencesOf,
@@ -587,4 +587,9 @@ it("shares identity without allowing inferred measurements to be written", () =>
   expect(modeLabel("battery", "GRID_SUPPORT_IMPORT", label, () => true)).not.toBe(
     modeLabel("vehicle", "GRID_SUPPORT_IMPORT", label, () => true),
   );
+});
+
+it("does not draw a room target as an idle device", () => {
+  expect(bandClass("TARGET")).toBe("band-auto");
+  expect(bandClass("BLOCKED")).toBe("band-off");
 });

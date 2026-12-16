@@ -15,7 +15,8 @@ const column = ref(""),
   target = ref(""),
   start = ref(""),
   end = ref(""),
-  status = ref("");
+  status = ref(""),
+  failed = ref(false);
 const working = ref(false),
   ready = shallowRef<Row[][]>([]);
 const destinations = computed(
@@ -37,6 +38,7 @@ watch([column, target], () => {
   generation++;
   ready.value = [];
   status.value = "";
+  failed.value = false;
 });
 function key() {
   const name = column.value.trim();
@@ -47,15 +49,19 @@ async function preview(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
   ready.value = [];
   status.value = "";
-  if (!file) return;
+  failed.value = false;
   const current = ++generation;
+  if (!file) return;
   try {
     key();
     if (file.size > fileLimit) throw new Error(t("ui.transferTooLarge"));
     const rows = pages(JSON.parse(await file.text()));
     if (generation === current) ready.value = rows;
   } catch (error) {
-    if (generation === current) status.value = String(error);
+    if (generation === current) {
+      status.value = String(error);
+      failed.value = true;
+    }
   }
 }
 async function upload() {
@@ -64,6 +70,8 @@ async function upload() {
     provider = target.value || undefined;
   ready.value = [];
   working.value = true;
+  failed.value = false;
+  status.value = "0 / " + batches.length;
   try {
     const { confirmed, uncertain, unsent } = await transfer(
       batches,
@@ -78,6 +86,7 @@ async function upload() {
       status.value = t("ui.transferImported") + " · " + count;
       await refresh();
     } else {
+      failed.value = true;
       status.value = [
         t("ui.transferConfirmed") + " · " + count,
         uncertain && t("ui.transferVerify") + " " + uncertain.join(" – "),
@@ -92,6 +101,7 @@ async function upload() {
 }
 async function download() {
   working.value = true;
+  failed.value = false;
   try {
     const name = key(),
       bounds = ranges(start.value, end.value);
@@ -114,9 +124,11 @@ async function download() {
     link.download = name + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    failed.value = false;
     status.value = t("ui.transferExported") + " · " + data.length;
   } catch (error) {
     status.value = String(error);
+    failed.value = true;
   } finally {
     working.value = false;
   }
@@ -127,7 +139,7 @@ async function download() {
     <details>
       <summary>{{ t("ui.transferTitle") }}</summary>
       <fieldset :disabled="disabled">
-        <p>
+        <p class="muted">
           {{ t("ui.transferInstructions") }}
         </p>
         <Field :disabled="disabled"
@@ -138,7 +150,7 @@ async function download() {
           ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
           ><Input class="control" v-model="column" placeholder="load0_emr"
         /></Field>
-        <p v-if="runtime?.utc_fallback">
+        <p v-if="runtime?.utc_fallback" class="callout">
           {{ t("ui.transferUtc") }}
         </p>
         <Field :disabled="disabled"
@@ -161,7 +173,9 @@ async function download() {
           <Button @click="upload">{{ t("ui.transferUpload") }} ({{ ready.length }})</Button>
         </template>
       </fieldset>
-      <p role="status" v-if="status">{{ status }}</p>
+      <p role="status" v-if="status" class="mt-3" :class="failed ? 'problem' : 'status'">
+        {{ status }}
+      </p>
     </details>
   </section>
 </template>
@@ -173,12 +187,15 @@ label {
   gap: 8px;
   margin-top: 12px;
 }
+input[type="file"]:enabled {
+  cursor: pointer;
+}
 input[type="file"] {
   max-width: 100%;
   min-width: 0;
 }
 input[type="file"]::file-selector-button {
-  cursor: pointer;
+  cursor: inherit;
   background: var(--muted);
   color: var(--foreground);
   border: 1px solid var(--control-edge);

@@ -45,7 +45,7 @@ const today = computed(() => {
 <template>
   <div class="page-title line">
     <h1>{{ t("ui.title") }}</h1>
-    <span
+    <span class="muted"
       ><HugeiconsIcon :icon="CalendarDaysIcon" :stroke-width="2" aria-hidden="true" />{{
         date(now)
       }}</span
@@ -74,8 +74,10 @@ const today = computed(() => {
             data-icon="inline-end"
         /></Button>
       </div>
-      <p v-if="!plan">{{ t("ui.noPlan") }}</p>
-      <p v-else-if="!rows.some((r) => r.entry)">{{ t("ui.emptyAgenda") }}</p>
+      <p v-if="!plan" class="muted mt-1 mb-3">{{ t("ui.noPlan") }}</p>
+      <p v-else-if="!rows.some((r) => r.entry)" class="muted mt-1 mb-3">
+        {{ t("ui.emptyAgenda") }}
+      </p>
       <div class="plans">
         <RouterLink
           v-for="{ device, entry } in rows"
@@ -108,7 +110,7 @@ const today = computed(() => {
     <section v-if="model.totals.cost != null || model.totals.revenue != null" class="panel totals">
       <template v-if="today">
         <h2>{{ t("ui.todayCost") }}</h2>
-        <dl>
+        <dl class="facts figures">
           <div v-for="(value, key) in today" :key="key">
             <dt>{{ t("ui." + key) }}</dt>
             <dd>{{ money(value) }}</dd>
@@ -116,7 +118,7 @@ const today = computed(() => {
         </dl>
       </template>
       <h2>{{ t("ui.summary") }}</h2>
-      <dl>
+      <dl class="facts figures">
         <div
           v-for="(value, key) in {
             cost: money(model.totals.cost),
@@ -138,9 +140,6 @@ const today = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: var(--quiet);
-  font-weight: 500;
 }
 .page-title svg {
   width: 17px;
@@ -153,11 +152,6 @@ const today = computed(() => {
 .agenda {
   display: flex;
   flex-direction: column;
-}
-.agenda p {
-  color: var(--quiet);
-  font-size: 14px;
-  margin: 3px 0 11px;
 }
 .agenda .device-row {
   flex: 1;
@@ -210,9 +204,6 @@ const today = computed(() => {
     flex-direction: column;
     gap: 3px;
   }
-  .page-title span {
-    font-size: 12px;
-  }
   .page-title svg {
     display: none;
   }
@@ -247,21 +238,9 @@ dl + h2 {
   padding-top: 18px;
   margin-top: 18px;
 }
-dt {
-  color: var(--quiet);
-  font-size: 13px;
-}
-dd {
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
 @media (max-width: 620px) {
   dl {
     grid-template-columns: 1fr 1fr;
-  }
-  dd {
-    font-size: 18px;
   }
 }
 @media (max-width: 390px) {

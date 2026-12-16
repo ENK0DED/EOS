@@ -115,34 +115,36 @@ async function submit() {
 <template>
   <section class="panel" aria-labelledby="reading-title">
     <h2 id="reading-title">{{ t("devices.reading.title") }}</h2>
-    <p class="hint lead">{{ t("devices.reading.hint") }}</p>
-    <p v-if="readings.length === 0" class="hint">{{ t("devices.reading.none") }}</p>
+    <p class="muted mt-1 mb-4">{{ t("devices.reading.hint") }}</p>
+    <p v-if="readings.length === 0" class="muted">{{ t("devices.reading.none") }}</p>
     <template v-else>
-      <ul class="latest">
-        <li v-for="item in readings" :key="item.key">
-          <span>{{ t(`devices.reading.${item.label}`) }}</span>
-          <strong v-if="latest[item.key]">{{
-            t("devices.reading.latest", {
-              value: shown(item, latest[item.key]!.value),
-              time: stamp(latest[item.key]!.at),
-            })
-          }}</strong>
-          <span v-else class="hint">{{ t("devices.reading.noLatest") }}</span>
-        </li>
-      </ul>
+      <dl class="facts rows mb-4">
+        <div v-for="item in readings" :key="item.key">
+          <dt>{{ t(`devices.reading.${item.label}`) }}</dt>
+          <dd v-if="latest[item.key]">
+            {{
+              t("devices.reading.latest", {
+                value: shown(item, latest[item.key]!.value),
+                time: stamp(latest[item.key]!.at),
+              })
+            }}
+          </dd>
+          <dd v-else class="hint font-normal!">{{ t("devices.reading.noLatest") }}</dd>
+        </div>
+      </dl>
       <form class="form" novalidate @submit.prevent="submit">
         <p v-if="cleared" role="alert" class="problem">{{ t(`devices.reading.${cleared}`) }}</p>
+        <Field>
+          <FieldLabel>{{ t("devices.reading.key") }}</FieldLabel>
+          <Select
+            v-model="selected"
+            name="key"
+            :disabled="busy === 'reading'"
+            @value-change="problem = null"
+            ><SelectOptions :options="options"
+          /></Select>
+        </Field>
         <div class="fields">
-          <Field>
-            <FieldLabel>{{ t("devices.reading.key") }}</FieldLabel>
-            <Select
-              v-model="selected"
-              name="key"
-              :disabled="busy === 'reading'"
-              @value-change="problem = null"
-              ><SelectOptions :options="options"
-            /></Select>
-          </Field>
           <Field :invalid="problem === 'value' || problem === 'range' ? true : undefined">
             <FieldLabel
               >{{ t("devices.reading.value")
@@ -180,7 +182,7 @@ async function submit() {
           </Field>
         </div>
         <div class="actions">
-          <Button type="submit" size="lg" :disabled="busy !== null">{{
+          <Button type="submit" size="pill" :disabled="busy !== null">{{
             t("devices.reading.submit")
           }}</Button>
           <p class="status" role="status">{{ saved }}</p>
@@ -190,37 +192,10 @@ async function submit() {
   </section>
 </template>
 <style scoped>
-.lead {
-  margin: 4px 0 16px;
-}
-.latest {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 18px;
-  display: grid;
-  gap: 2px;
-}
-.latest li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  font-size: 14px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border);
-}
-.latest strong {
-  font-weight: 600;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-.actions [data-slot="button"] {
-  border-radius: 24px;
-  padding: 0 18px;
-  height: 40px;
 }
 </style>

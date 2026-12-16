@@ -75,10 +75,13 @@ const shown = (value: unknown) =>
     >
       <CollapsibleTrigger
         ><template #render="{ props: trigger }"
-          ><Button variant="link" v-bind="trigger" class="more-trigger"
-            ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
-              t("settings.more", { n: rest.length })
-            }}</Button
+          ><Button variant="link" size="inline" v-bind="trigger"
+            ><HugeiconsIcon
+              :icon="ArrowDown01Icon"
+              :stroke-width="2"
+              aria-hidden="true"
+              class="transition-transform group-data-open/button:rotate-180"
+            />{{ t("settings.more", { n: rest.length }) }}</Button
           ></template
         ></CollapsibleTrigger
       >
@@ -94,8 +97,12 @@ const shown = (value: unknown) =>
       <Collapsible v-if="depth > 0 && ['object', 'map'].includes(kindOf(field.node))" class="more">
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
-            ><Button variant="link" v-bind="trigger" class="more-trigger"
-              ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{
+            ><Button variant="link" size="inline" v-bind="trigger"
+              ><HugeiconsIcon
+                :icon="ArrowDown01Icon"
+                :stroke-width="2"
+                aria-hidden="true"
+                class="transition-transform group-data-open/button:rotate-180" />{{
                 labelOf(field.name, resolve(field.node))
               }}<span
                 v-if="!deepEqual(getAt(value, [field.name]), getAt(base, [field.name]))"
@@ -107,36 +114,17 @@ const shown = (value: unknown) =>
       </Collapsible>
       <slot v-else :node="field.node" :subPath="[field.name]" />
     </template>
-    <dl v-if="readOnly.length > 0" class="computed">
-      <template v-for="name in readOnly" :key="name">
+    <dl v-if="readOnly.length > 0" class="facts rows">
+      <div v-for="name in readOnly" :key="name">
         <dt>{{ labelOf(name, node.props?.[name]) }}</dt>
         <dd>{{ shown(getAt(value, [name])) }}</dd>
-      </template>
+      </div>
     </dl>
   </template>
 </template>
 <style scoped>
 .more {
   min-width: 0;
-}
-.more-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-  padding: 4px 0;
-  white-space: normal;
-  text-align: start;
-  height: auto;
-}
-.more-trigger svg {
-  width: 16px;
-  transition: transform 0.15s;
-}
-.more-trigger[data-open] svg {
-  transform: rotate(180deg);
 }
 .more :deep([data-slot="collapsible-panel"]) {
   padding: 12px 0 0 12px;
@@ -145,22 +133,5 @@ const shown = (value: unknown) =>
 }
 .more > .fields {
   padding-top: 12px;
-}
-.computed {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px 12px;
-  font-size: 13px;
-  color: var(--quiet);
-}
-.computed dd {
-  overflow-wrap: anywhere;
-  color: var(--foreground);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .more-trigger svg {
-    transition: none;
-  }
 }
 </style>

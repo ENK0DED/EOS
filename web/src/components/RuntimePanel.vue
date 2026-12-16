@@ -25,39 +25,39 @@ function remedy(reason: string) {
 }
 </script>
 <template>
-  <section class="panel">
+  <section class="panel grid grid-cols-1 gap-3">
     <h2>{{ t("ui.runtimeReadiness") }}</h2>
-    <p v-if="info.draining">
+    <p v-if="info.draining" class="callout">
       {{ t("ui.runtimeStopping") }}
     </p>
-    <p v-if="info.writable === false || info.save_failed">
+    <p v-if="info.writable === false || info.save_failed" class="callout">
       {{ t("ui.runtimeSaveFailed") }}
     </p>
-    <p v-if="info.settings_unreadable">
+    <p v-if="info.settings_unreadable" class="callout">
       {{ t("ui.runtimeUnreadable") }}
     </p>
-    <p v-if="info.storage_imported">
+    <p v-if="info.storage_imported" class="muted">
       {{ t("ui.runtimeImported") }}
     </p>
-    <p v-if="info.network_unsupported">
+    <p v-if="info.network_unsupported" class="callout">
       {{ t("ui.runtimeNetwork") }}
     </p>
-    <p v-if="info.database_failed">
+    <p v-if="info.database_failed" class="callout">
       {{ t("ui.runtimeDatabase") }}
     </p>
-    <p v-if="info.storage.restart_required">
+    <p v-if="info.storage.restart_required" class="callout">
       {{ t("ui.runtimeRestart") }}
     </p>
-    <p v-if="info.utc_fallback">
+    <p v-if="info.utc_fallback" class="callout">
       {{ t("ui.runtimeUtc") }}
     </p>
-    <p v-if="info.probe_bound === false">
+    <p v-if="info.probe_bound === false" class="callout">
       {{ t("ui.runtimeProbe") }}
     </p>
-    <p v-if="info.solar === false || info.dashboard === false">
+    <p v-if="info.solar === false || info.dashboard === false" class="callout">
       {{ t("ui.runtimePackage") }}
     </p>
-    <dl>
+    <dl class="facts rows">
       <div>
         <dt>{{ t("ui.runtimeActive") }}</dt>
         <dd>{{ info.storage.active }}</dd>
@@ -85,7 +85,7 @@ function remedy(reason: string) {
     </dl>
     <details v-if="info.operations.length">
       <summary>{{ t("ui.runtimeOperations") }}</summary>
-      <p v-for="op in info.operations" :key="op.id">
+      <p v-for="op in info.operations" :key="op.id" class="muted">
         {{ op.operation }} · <code>{{ op.id }}</code> · {{ op.state }} ·
         {{ time(op.finished_at ?? op.accepted_at) }}
       </p>
@@ -95,7 +95,7 @@ function remedy(reason: string) {
         {{ job.name }} ·
         {{ job.failed ? t("ui.runtimeFailed") : job.running ? t("ui.runtimeRunning") : job.runs }}
       </summary>
-      <dl>
+      <dl class="facts rows">
         <div>
           <dt>{{ t("ui.runtimeInterval") }}</dt>
           <dd>{{ secs(job.interval_s) }}</dd>
@@ -115,9 +115,9 @@ function remedy(reason: string) {
       </dl>
     </details>
   </section>
-  <section class="panel">
+  <section class="panel grid grid-cols-1 gap-3">
     <h2>{{ t("ui.runtimeDelivery") }}</h2>
-    <dl>
+    <dl class="facts rows">
       <div>
         <dt>{{ t("ui.runtimeAcquisition") }}</dt>
         <dd>{{ time(info.last_acquisition_at) }}</dd>
@@ -143,12 +143,14 @@ function remedy(reason: string) {
         <dd>{{ info.missed_notifications ?? 0 }}</dd>
       </div>
     </dl>
-    <p>
+    <p class="muted">
       {{ t("ui.runtimeDispatchHint") }}
     </p>
     <div v-for="source in info.providers" :key="source.id">
       <strong>{{ source.id }}</strong> · {{ time(source.updated_at) }}
-      <p v-if="source.failure">{{ source.failure }} · {{ remedy(source.failure) }}</p>
+      <p v-if="source.failure" class="problem">
+        {{ source.failure }} · {{ remedy(source.failure) }}
+      </p>
     </div>
   </section>
 </template>
@@ -156,19 +158,5 @@ function remedy(reason: string) {
 section {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-block: 8px;
-}
-dt,
-p {
-  color: var(--quiet);
-}
-dd {
-  text-align: end;
-  font-weight: 600;
 }
 </style>
