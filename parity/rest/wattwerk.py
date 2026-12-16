@@ -25,6 +25,69 @@ def _array(items: dict[str, Any]) -> dict[str, Any]:
     return {"type": "array", "items": items}
 
 
+def _dashboard(schemas: dict[str, Any]) -> dict[str, Any]:
+    """Keep the native appearance models next to their owner in the published document."""
+    description = "Shared household appearance."
+    schemas["EOSdashCommonSettings"]["properties"]["home"] = {
+        "anyOf": [{"$ref": "#/components/schemas/WattwerkHome"}, {"type": "null"}],
+        "default": None,
+        "description": description,
+    }
+    home = {
+        "type": "object",
+        "title": "WattwerkHome",
+        "description": description,
+        "properties": {
+            "shape": {
+                "type": "string",
+                "enum": ["row", "bungalow", "house", "villa", "apartment", "cabin", "castle"],
+                "default": "house",
+            },
+            "facing": {
+                "type": "string",
+                "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+                "default": "S",
+            },
+            "garage": {"type": "boolean", "default": True},
+            "solar_layout": {
+                "type": "string",
+                "enum": ["roof", "balcony", "both"],
+                "default": "roof",
+            },
+            "balcony_panels": {"type": "integer", "minimum": 1, "maximum": 4, "default": 2},
+            "hidden_equipment": {
+                **_array(
+                    {"type": "string", "enum": ["solar", "battery", "inverter", "heat", "vehicle"]}
+                ),
+                "maxItems": 5,
+            },
+            "cars": {**_array({"$ref": "#/components/schemas/WattwerkCar"}), "maxItems": 2},
+        },
+    }
+    car = {
+        "type": "object",
+        "title": "WattwerkCar",
+        "description": "Vehicle appearance on the driveway.",
+        "required": ["vehicle_id"],
+        "properties": {
+            "vehicle_id": {"type": "string", "minLength": 1},
+            "body": {
+                "type": "string",
+                "enum": ["hatchback", "sedan", "estate", "suv"],
+                "default": "hatchback",
+            },
+            "paint": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#347AC8"},
+        },
+    }
+    result: dict[str, Any] = {}
+    for name, schema in schemas.items():
+        result[name] = schema
+        if name == "EOSdashCommonSettings":
+            result["WattwerkHome"] = home
+            result["WattwerkCar"] = car
+    return result
+
+
 def _models(document: dict[str, Any]) -> None:
     text = {"type": "string"}
     optional = {"type": ["string", "null"]}
@@ -426,6 +489,7 @@ def openapi(source: bytes) -> bytes:
             "Hours of recent history to preload, measured back from the latest stored timestamp. "
             "Null uses 48 hours. Zero skips preloading. Older records remain available on demand."
         )
+    document["components"]["schemas"] = _dashboard(schemas)
     _models(document)
     _runtime(document)
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode()
