@@ -185,6 +185,7 @@ it("locks writes across pages while planning", async () => {
 });
 
 it("reports missing weather and fee data separately, accepting zero as a reading", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-09-16T08:20:00Z"));
   const { home } = setup();
   const cfg = Schema.decodeUnknownSync(Config)({
     weather: { provider: "WeatherImport" },
@@ -196,14 +197,18 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   );
   const series = vi.spyOn(api, "prediction").mockImplementation((key) =>
     Effect.succeed({
-      data: { "2026-09-16T08:00:00Z": key === "weather_temp_air" ? null : 0 },
+      data: {
+        "2026-09-16T07:00:00Z": 12,
+        "2026-09-16T08:00:00Z": key === "weather_temp_air" ? null : 0,
+      },
     }),
   );
   await home.refresh();
+  expect(series).toHaveBeenCalledWith("weather_temp_air", "2026-09-15T20:20:00.000Z");
   expect(home.missingProviders.value).toEqual(["WeatherImport"]);
   series.mockImplementation((key) =>
     Effect.succeed({
-      data: { "2026-09-16T08:00:00Z": key === "weather_temp_air" ? 0 : null },
+      data: { "2026-09-16T08:00:00": key === "weather_temp_air" ? 0 : null },
     }),
   );
   await home.refresh();

@@ -141,9 +141,9 @@ button {
   letter-spacing: -0.055em;
   font-size: 24px;
 }
-.brand svg {
-  color: var(--primary);
-  width: 34px;
+.brand img {
+  width: 38px;
+  height: auto;
 }
 .main-nav {
   gap: 3px;
@@ -327,8 +327,8 @@ h2 {
     font-size: 21px;
     gap: 6px;
   }
-  .brand svg {
-    width: 28px;
+  .brand img {
+    width: 32px;
   }
   .panel {
     border-radius: 17px;

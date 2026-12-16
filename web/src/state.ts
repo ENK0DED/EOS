@@ -17,6 +17,7 @@ import {
   type Series,
   type Status,
 } from "@/api";
+import { epoch } from "./domain/wire";
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
@@ -111,8 +112,11 @@ export function createHome(t: (key: string) => string) {
     return streams.flatMap(([section, keys]) => {
       const provider = section?.provider;
       const available = keys.some((key) =>
-        Object.values(predictions.value[key]?.data ?? {}).some(
-          (n) => typeof n === "number" && Number.isFinite(n),
+        Object.entries(predictions.value[key]?.data ?? {}).some(
+          ([stamp, n]) =>
+            typeof n === "number" &&
+            Number.isFinite(n) &&
+            (section !== cfg.weather || (epoch(stamp) ?? -Infinity) > now.value - 3_600_000),
         ),
       );
       return provider && !available ? [provider] : [];

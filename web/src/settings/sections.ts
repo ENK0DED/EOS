@@ -26,6 +26,7 @@ export type Block =
 
 export type SectionId =
   | "setup"
+  | "appearance"
   | "location"
   | "solar"
   | "consumption"
@@ -82,6 +83,11 @@ export const sections: readonly Section[] = [
         ],
       },
     ],
+  },
+  {
+    id: "appearance",
+    icon: Home01Icon,
+    blocks: [{ kind: "fields", path: ["eosdash"], fields: ["home"] }],
   },
   {
     id: "solar",

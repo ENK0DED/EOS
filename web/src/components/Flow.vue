@@ -13,9 +13,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
-import SolarHome from "./SolarHome.vue";
+import { useIllustration, useRendering } from "./house/view";
+import HomeInspector from "./HomeInspector.vue";
 const { t } = useI18n();
+const props = defineProps<{ sample?: boolean }>();
 const { model, now, offline } = useHome();
+const view = useIllustration(undefined, props.sample);
+const mode = useRendering();
 const { num, time } = useFormat();
 const current = computed(() => model.value.current);
 const grid = computed(() =>
@@ -64,8 +68,8 @@ const nodes = computed(() => {
       const fraction = (i + 0.5) / group.length;
       const x = compact ? w * fraction : side ? w - 60 : 60;
       const y = compact ? (side ? h - 45 : 45) : h * fraction;
-      const destX = w / 2 + (x - w / 2) * 0.34;
-      const destY = h / 2 + (y - h / 2) * 0.32;
+      const destX = w / 2 + (x - w / 2) * 0.22;
+      const destY = h / 2 + (y - h / 2) * 0.22;
       const path = compact
         ? "M" + x + " " + y + " Q" + x + " " + destY + " " + destX + " " + destY
         : "M" +
@@ -122,11 +126,6 @@ const source = computed(() => {
       </span>
     </div>
     <div ref="scene" class="scene" :class="{ compact: width < 445, many: nodes.length > 4 }">
-      <SolarHome
-        :solar="model.solarConfigured"
-        :vehicle="has('vehicle')"
-        :class="{ night: current?.solar === 0 }"
-      />
       <svg class="paths" aria-hidden="true">
         <g
           v-for="node in nodes"
@@ -146,6 +145,7 @@ const source = computed(() => {
           />
         </g>
       </svg>
+      <HomeInspector :view="view" :mode="sample ? 'static' : mode" :weather-frame="scene" />
       <div
         v-for="node in nodes"
         :key="node.key"
@@ -215,6 +215,8 @@ const source = computed(() => {
   min-height: 294px;
   margin: 0 -4px;
   isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: 6px;
 }
 .scene:before {
   content: "";
@@ -224,11 +226,12 @@ const source = computed(() => {
   mask-image: radial-gradient(ellipse, #000 30%, transparent 79%);
   z-index: -1;
 }
-.villa {
+.scene > .home-art {
   position: absolute;
-  width: 60%;
+  width: min(60%, 100% - 244px);
   height: 100%;
-  left: 20%;
+  inset-inline: 0;
+  margin-inline: auto;
   filter: drop-shadow(0 10px 10px #192e5517);
 }
 .paths {
@@ -257,14 +260,10 @@ const source = computed(() => {
 .scene.compact {
   min-height: 342px;
 }
-.compact .villa {
+.compact .home-art {
   width: 76%;
-  left: 12%;
-  height: 62%;
-  top: 19%;
-}
-.villa.night {
-  filter: saturate(0.6) brightness(0.85);
+  height: calc(100% - 168px);
+  top: 84px;
 }
 .solar {
   --tone: var(--sun);

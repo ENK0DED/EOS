@@ -113,6 +113,7 @@ pub fn update(
                     let label = |key| {
                         data.get_str(key)
                             .and_then(Value::as_str_like)
+                            .map(str::trim)
                             .filter(|s| !s.is_empty() && s.len() <= 64)
                     };
                     if let Some(condition) = label("condition").or_else(|| label("icon")) {

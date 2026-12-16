@@ -48,7 +48,7 @@ export const overrides: { files: string[]; rules: Rules }[] = [
   },
   {
     // Artwork keeps its own colors in both themes.
-    files: ["src/components/Brand.vue", "src/components/SolarHome.vue"],
+    files: ["src/components/SolarHome.vue", "src/components/house/*Drawing.vue"],
     rules: { "shadcn/no-raw-colors": "off" },
   },
   {

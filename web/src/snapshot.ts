@@ -12,6 +12,7 @@ import type {
 } from "@/api";
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
+import { surfaceKeys, surfaceHours } from "@/domain/weather";
 import { chartHistorySeconds } from "@/domain/requests";
 
 /** Missing means a confirmed 404. Unavailable means the read failed. */
@@ -190,6 +191,8 @@ function readDetails(
       new Date(
         Math.max(Date.parse("0001-01-01T00:00:00Z"), previous.now - seconds * 1000),
       ).toISOString();
+    // Without an explicit lower bound the native service starts at the planning slot.
+    const weatherStart = since(surfaceHours * 3600);
     const chartStart = since(chartSeconds);
     const chargeStart = since(Math.max(chartSeconds, age));
     const [status, meters, forecasts] = yield* Effect.all(
@@ -198,7 +201,9 @@ function readDetails(
         readSeries("measurements", mk, selected.measurements, (id) =>
           api.measurement(id, selected.chargeKeys.has(id) ? chargeStart : chartStart),
         ),
-        readSeries("predictions", pk, selected.predictions, (id) => api.prediction(id)),
+        readSeries("predictions", pk, selected.predictions, (id) =>
+          surfaceKeys.includes(id) ? api.prediction(id, weatherStart) : api.prediction(id),
+        ),
       ],
       { concurrency: 2 },
     );

@@ -4,6 +4,7 @@
 import { Array as Arr } from "effect";
 import { configuredDevices, heatKey, planeKeys, storageKeys } from "./devices";
 import { at, record, texts } from "./wire";
+import { sceneKeys } from "./weather";
 
 /** Prediction keys the forecast uses, in the order of preference per quantity. */
 export const predictionKeys = {
@@ -84,7 +85,7 @@ export function requests(
       ...firstAvailable(predictionKeys.tariff),
       // Check weather and fee availability separately from the price used by the optimizer.
       ...(at(settings, "weather", "provider")
-        ? predictionKeys.weather.filter((key) => predicted.has(key))
+        ? [...predictionKeys.weather, ...sceneKeys].filter((key) => predicted.has(key))
         : []),
       ...(at(settings, "elecfee", "provider")
         ? predictionKeys.fees.filter((key) => predicted.has(key))

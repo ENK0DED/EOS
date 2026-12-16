@@ -5,6 +5,8 @@ import {
   liveCharge,
   validCharge,
   counterPower,
+  counterGapMs,
+  measurementAgeSeconds,
   readStatus,
   sampleAt,
   sampleMean,
@@ -59,7 +61,7 @@ function measuredSeries(input: Observations, context: TimelineContext, maxAgeSec
   const vehicles = configured.filter((device) => device.kind === "vehicle");
   const heaters = configured.filter((device) => device.kind === "heat");
   const { now } = input;
-  const maxGap = (finite(at(config, "measurement", "emr_max_gap_seconds")) ?? 10800) * 1000;
+  const maxGap = counterGapMs(config);
 
   const measured = (key: string): readonly Point[] => seriesPoints(input.measurements[key]);
   const emr = (name: string) => texts(at(config, "measurement", name)).map(measured);
@@ -263,7 +265,7 @@ export function homeTimeline(
 ) {
   const { now } = input;
   const { config, interval, zone, configured } = context;
-  const maxAgeSeconds = finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
+  const maxAgeSeconds = measurementAgeSeconds(config);
   const maxAge = Math.max(maxAgeSeconds * 1000, 60_000);
   const measured = measuredSeries(input, context, maxAgeSeconds);
   const { measure } = measured;

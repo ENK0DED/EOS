@@ -142,6 +142,75 @@ The [packaging guide](../rust/packaging/README.md) includes the dashboard in the
 
 ## Data and maintenance
 
+- In **Settings → Appearance**, the native dashboard saves the house style, front door direction,
+  garage, solar placement, equipment visibility and up to two vehicles under `eosdash.home`.
+  If an older configuration repeats a vehicle ID, the first appearance is kept.
+  Only configured devices appear. Cable and fan activity use fresh device power, the battery
+  indicator and inverter use measured readings, and parking and room lighting are decorative.
+  Balcony panels and vehicle styling have no effect on the energy model.
+  The unbranded hatchback, sedan, estate and SUV take their proportions from the VW ID.3,
+  Hyundai IONIQ 6, BMW i5 Touring and Tesla Model Y. Both 3D and SVG use the same dimensions,
+  body profiles, wheel designs and charging ports. These are body styles, independent of
+  statistical market segments. Existing paint, vehicle IDs and body choices carry over.
+  Each parking space aligns with its garage door. Without a garage the battery and inverter stand
+  on a separate rack. The heat pump always has its own pad. Balcony-only solar hides
+  the wall-mounted inverter. The illustrated panel choice does not change the stored
+  inverter or the battery.
+  The battery light uses fresh measured power. Green means charging, amber means
+  discharging and blue means idle. Violet means different batteries are charging and
+  discharging at the same time. The power label gives their net transfer. If any pack
+  lacks fresh power or the dashboard is offline, the light stays off. Single-channel
+  meters are supported. When both channels report, a stale channel makes the net
+  battery reading unavailable. Measured charge percentage is independent.
+  The green inverter light follows fresh solar power or an increasing energy counter.
+  The latest counter sample must be fresh. The previous one must be within the
+  configured meter gap. The **Equipment** view spells out the battery state in English or German.
+  A fresh positive vehicle reading shows charging and a negative one shows discharge.
+  Idle, stale and offline readings leave the cable on its stand. A charging schedule
+  is not evidence that a vehicle is plugged in. The gallery includes a connected,
+  idle car to show the separate state without implying live connection telemetry.
+- Each browser saves its rendering preference separately. Animated 3D uses Three.js with WebGPU,
+  waits for submitted work and can reach 60 fps in active weather when the device keeps up.
+  Quiet nights update only a few times per second. Between room lighting changes the
+  sun and shadows move without rebuilding the house. Chimney smoke and runoff fade
+  with the weather.
+  Slow devices reduce resolution and frame rate. The scene releases the device offscreen or
+  when the tab is hidden. Still 3D (also used for reduced motion) caches up to 12 images and
+  releases the device after rendering. SVG skips the renderer and doubles as the WebGPU fallback.
+- Select the house on the overview to explore it. Drag or use arrow keys to orbit, scroll
+  or pinch to zoom, and hold Shift while dragging or use two fingers to pan. Home resets
+  the view. Escape closes it and returns focus to the house. SVG supports zoom and pan.
+  The dashboard pauses its animation while the larger view is open. The expanded still
+  view redraws on demand. **Equipment** labels the configured devices and shows available
+  measurements. Each parked car shows its own signed power. Heat pump and radiator
+  readings are separate. A missing meter leaves its group total blank.
+  Plans and forecasts remain in the surrounding dashboard.
+- `SolarHome.vue` keeps the viewport transparent. An atmospheric sky and the garden illuminate
+  physical glass with furnished rooms behind it. The sun follows the configured coordinates
+  and time. Forecast daylight and local clock time are fallbacks. The front door faces south by
+  default. Changing its orientation rotates wind and sunlight while the camera stays fixed.
+  WebGPU uses screen-space indirect lighting and ambient occlusion where the adapter
+  supports the required render target. It reuses that pass until the view or sky changes.
+  Other WebGPU adapters use ambient occlusion alone. Architecture, planting and paving
+  share small locally generated normal maps. Device changes can update utility fittings
+  or the cars independently of the structure, garden and environment capture.
+  Illuminated windows, chimney plumes, curtains, birds and insects are decorative.
+  Room light does not indicate occupancy.
+- The garden follows the home's local calendar. Northern spring, summer, autumn and winter
+  begin in March, June, September and December. Negative latitudes shift the seasons by
+  six months. Missing coordinates use the northern calendar. Forecasts determine snow
+  independently, including on the roof and balcony panels.
+- `src/domain/weather.ts` recognizes Open-Meteo WMO codes, Bright Sky conditions and icons,
+  Clear Outside descriptions and matching WeatherImport values. Cloud cover, visibility, wind
+  and precipitation amount refine each scene. Precipitation probability alone leaves it dry.
+  Rain falls into irregular reflective pools. Fog extends through the open air, and
+  silent lightning lights nearby surfaces. The weather fades at the edges. Gusts affect
+  branches, ground cover, airborne leaves and precipitation together.
+  During changes in surface moisture or snow, WebGPU briefly retains the previous
+  color buffer to blend matching surfaces. Moving the camera ends that transition.
+  Up to 12 hours of available weather, temperature and irradiance inform visual estimates
+  of lingering snow and wetness. Gaps reset the estimates. In `#/gallery`, use **House style**,
+  **House season**, **House weather**, **Battery status** and **Night lighting** to preview combinations offline.
 - Vue 3, Tailwind, shadcn-vue and Vercel UI SDK render the interface. English and German
   labels are in the message modules. Server diagnostics and provider identifiers stay intact.
 - shadcn-vue uses Hugeicons. Import individual icons from `@hugeicons/core-free-icons`

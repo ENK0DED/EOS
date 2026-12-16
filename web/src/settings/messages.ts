@@ -2,6 +2,7 @@
 
 const sectionIds = [
   "setup",
+  "appearance",
   "location",
   "solar",
   "consumption",
@@ -19,6 +20,7 @@ type Copy = { [key: string]: Pair | Copy };
 
 const section: Record<(typeof sectionIds)[number], Pair> = {
   setup: ["Set-up", "Einrichtung"],
+  appearance: ["Appearance", "Darstellung"],
   location: ["Home & location", "Zuhause & Standort"],
   solar: ["Solar", "Solar"],
   consumption: ["Consumption", "Verbrauch"],
@@ -33,6 +35,10 @@ const section: Record<(typeof sectionIds)[number], Pair> = {
 };
 
 const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
+  appearance: [
+    "Choose how your home appears in the energy flow. These settings never change your energy plan.",
+    "So erscheint dein Zuhause im Energiefluss. Diese Einstellungen ändern deine Energieplanung nicht.",
+  ],
   setup: [
     "The few settings Wattwerk needs before it can plan for your home.",
     "Die wenigen Angaben, die Wattwerk für die erste Planung braucht.",
@@ -259,6 +265,74 @@ const settings: Copy = {
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,
+  appearance: {
+    rendering: ["Display on this device", "Anzeige auf diesem Gerät"],
+    modes: {
+      animated: ["Animated 3D", "3D animiert"],
+      static: ["Still 3D", "3D statisch"],
+      svg: ["SVG", "SVG"],
+    },
+    local: [
+      "Saved in this browser. Reduced motion uses a still image. Devices without WebGPU use SVG.",
+      "Lokal gespeichert. Bei reduzierter Bewegung bleibt das Bild statisch. Ohne WebGPU wird SVG verwendet.",
+    ],
+    shared: ["Your home", "Dein Zuhause"],
+    note: [
+      "House and vehicle details are shared across your household.",
+      "Haus und Fahrzeuge werden für den ganzen Haushalt gespeichert.",
+    ],
+    shapes: {
+      row: ["Terraced house", "Reihenhaus"],
+      bungalow: ["Bungalow", "Bungalow"],
+      house: ["House", "Haus"],
+      villa: ["Large house", "Großes Haus"],
+      apartment: ["Apartment block", "Mehrfamilienhaus"],
+      cabin: ["Cabin", "Hütte"],
+      castle: ["Castle", "Schloss"],
+    },
+    equipment: ["Equipment", "Ausstattung"],
+    hint: [
+      "Only configured equipment is available here.",
+      "Hier erscheint nur die eingerichtete Ausstattung.",
+    ],
+    gear: {
+      solar: ["Solar panels", "Solarmodule"],
+      battery: ["Home battery", "Batteriespeicher"],
+      inverter: ["Inverter", "Wechselrichter"],
+      heat: ["Heating", "Heizung"],
+      vehicle: ["Cars and chargers", "Autos und Ladestationen"],
+    },
+    layouts: {
+      roof: ["Rooftop", "Dachanlage"],
+      balcony: ["Balcony solar", "Balkonkraftwerk"],
+      both: ["Roof and balcony", "Dach und Balkon"],
+    },
+    compass: {
+      N: ["North", "Norden"],
+      NE: ["Northeast", "Nordosten"],
+      E: ["East", "Osten"],
+      SE: ["Southeast", "Südosten"],
+      S: ["South", "Süden"],
+      SW: ["Southwest", "Südwesten"],
+      W: ["West", "Westen"],
+      NW: ["Northwest", "Nordwesten"],
+    },
+    bodies: {
+      hatchback: ["Hatchback", "Schrägheck"],
+      sedan: ["Sedan", "Limousine"],
+      estate: ["Estate", "Kombi"],
+      suv: ["SUV", "SUV"],
+    },
+    driveway: ["Driveway", "Einfahrt"],
+    stall: ["Parking space {n}", "Stellplatz {n}"],
+    carHint: [
+      "Show up to two configured EVs. Parking is illustrative. A cable appears during measured charging or discharging.",
+      "Zeige bis zu zwei eingerichtete E-Autos. Der Stellplatz zeigt keine Anwesenheit an. Das Kabel erscheint, wenn das Auto laut Messung lädt oder Strom abgibt.",
+    ],
+    empty: ["Empty", "Leer"],
+    swatches: ["Paint colors for {name}", "Lackfarben für {name}"],
+    custom: ["Custom color for {name}", "Eigene Farbe für {name}"],
+  },
   part,
   partLabel: ["Part of the configuration", "Teil der Konfiguration"],
   field,

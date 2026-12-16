@@ -333,6 +333,54 @@ export const groups: readonly Group[] = [
     look: "Native controls and controls with a local layout.",
     items: [
       {
+        name: "Front door and garage",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".appearance .pair",
+      },
+      {
+        name: "Visible equipment",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".switches",
+      },
+      {
+        name: "Household heading",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".appearance h3",
+      },
+      {
+        name: "House preview",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".preview",
+      },
+      {
+        name: "House styles",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".styles",
+      },
+      {
+        name: "Vehicle paint",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".paints",
+      },
+      {
+        name: "Custom paint",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: "details",
+      },
+      {
+        name: "Rendering modes",
+        file: "settings/AppearancePanel.vue",
+        from: "house preferences",
+        select: ".modes",
+      },
+      {
         name: "File input",
         file: "components/ExchangePanel.vue",
         from: "exchange",

@@ -97,6 +97,11 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("alertdialog").getByRole("button", { name: "Retrain" }).click();
     expect((await retrained).status()).toBe(200);
     await expect(presence.getByRole("status")).toContainText("Training run finished");
+    await page.goto(base + "#/settings/appearance");
+    await page.getByRole("radio", { name: "SVG" }).click();
+    await page.getByRole("radio", { name: "Castle" }).click();
+    await page.getByRole("combobox", { name: "Front door faces" }).click();
+    await page.getByRole("option", { name: "East", exact: true }).click();
     await page.goto(base + "#/settings/devices");
     await page.getByRole("button", { name: "Remove ev1" }).click();
     const refreshed = page.waitForResponse(base + "v1/config");
@@ -106,6 +111,12 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("button", { name: "Apply and save" }).click();
     expect((await saved).status()).toBe(200);
     const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
+    expect(stored.eosdash.home).toMatchObject({ shape: "castle", facing: "E" });
+    expect(stored.eosdash.home).not.toHaveProperty("mode");
+    await page.goto(base);
+    await page.reload();
+    await expect(page.locator(".villa svg[data-shape=castle]")).toBeVisible();
+    await expect(page.locator(".villa [data-part=car]")).toHaveCount(0);
     expect(stored.devices.electric_vehicles?.ev1).toBeUndefined();
     expect(stored.devices.batteries.battery1.device_id).toBe("battery1");
     expect(errors).toEqual([]);

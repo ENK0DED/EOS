@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Settings fields, blocks and bars. */
 import { computed, onMounted, provide, shallowRef, useTemplateRef } from "vue";
+import AppearancePanel from "@/settings/AppearancePanel.vue";
 import BackupsPanel from "@/settings/BackupsPanel.vue";
 import SettingsBlock from "@/settings/SettingsBlock.vue";
 import SettingsField from "@/settings/SettingsField.vue";
@@ -27,6 +28,12 @@ provide(
 );
 
 const draft = shallowRef(config);
+const household = shallowRef(
+  setAt(config, ["devices", "electric_vehicles", "ev2"], { device_id: "ev2", name: "Second car" }),
+);
+const updateHome = (path: Path, value: unknown) => {
+  household.value = setAt(household.value, path, value);
+};
 const update = (path: Path, value: unknown) => (draft.value = setAt(draft.value, path, value));
 const at = (path: Path) => ({
   path,
@@ -93,6 +100,9 @@ const backups: Record<string, Partial<HomeStore>> = {
 </script>
 
 <template>
+  <Specimen component="AppearancePanel" source="house preferences" title="home appearance" panel
+    ><AppearancePanel :draft="household" sample @update="updateHome"
+  /></Specimen>
   <Specimen
     component="SettingsField"
     title="every kind: unchanged, changed, refused, disabled"

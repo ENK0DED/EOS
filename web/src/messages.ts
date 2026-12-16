@@ -4,6 +4,31 @@ import { modelsMessages } from "@/models/messages";
 import { settingsMessages } from "@/settings/messages";
 
 const copy: Record<string, [string, string]> = {
+  inspectHome: ["Explore the house", "Haus ansehen"],
+  camera3d: [
+    "Drag or use the arrow keys to rotate. Pinch or scroll to zoom. Hold Shift to pan.",
+    "Ziehe oder nutze die Pfeiltasten zum Drehen. Zoome mit zwei Fingern oder dem Mausrad. Halte die Umschalttaste zum Verschieben.",
+  ],
+  camera2d: [
+    "Pinch or scroll to zoom. Drag or use the arrow keys to move around.",
+    "Zoome mit zwei Fingern oder dem Mausrad. Ziehe oder nutze die Pfeiltasten zum Verschieben.",
+  ],
+  houseZoomIn: ["Zoom in", "Vergrößern"],
+  houseZoomOut: ["Zoom out", "Verkleinern"],
+  houseLeft: ["Rotate left", "Nach links drehen"],
+  houseRight: ["Rotate right", "Nach rechts drehen"],
+  houseReset: ["Reset view", "Ansicht zurücksetzen"],
+  houseLabels: ["Equipment", "Geräte"],
+  houseSensors: ["Only measured values are shown.", "Nur gemessene Werte werden angezeigt."],
+  houseBatteryStatus: ["Battery status", "Batteriestatus"],
+  houseBattery_charging: ["Charging", "Lädt"],
+  houseBattery_discharging: ["Discharging", "Entlädt"],
+  houseBattery_idle: ["Idle", "Inaktiv"],
+  houseBattery_mixed: ["Charging and discharging", "Laden und Entladen"],
+  houseBattery_unknown: ["Power unavailable", "Leistung unbekannt"],
+  housePanel: ["Balcony solar", "Balkonkraftwerk"],
+  houseHeatPump: ["Heat pump", "Wärmepumpe"],
+  houseRadiator: ["Radiator", "Heizkörper"],
   transferMeasurement: ["Measurement", "Messwert"],
   transferInvalidKey: [
     "Key must have 1–128 letters, digits, dots, underscores or hyphens.",

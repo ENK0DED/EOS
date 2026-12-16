@@ -7,7 +7,17 @@
  * 0…1. Resource statuses (`GET /v1/resource/status`) give the power of a resource now.
  */
 import { Number as Num } from "effect";
-import { epoch, finite, list, record, text, type Point } from "./wire";
+import { at, epoch, finite, list, record, text, type Point } from "./wire";
+
+/** Configured freshness for a single observation, in seconds. */
+export function measurementAgeSeconds(config: unknown) {
+  return finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
+}
+
+/** Largest permitted interval between cumulative meter readings, in milliseconds. */
+export function counterGapMs(config: unknown) {
+  return (finite(at(config, "measurement", "emr_max_gap_seconds")) ?? 10800) * 1000;
+}
 
 /** Charge measurements are fractions, including both empty and full. */
 export function validCharge(value: number | null): value is number {

@@ -285,6 +285,23 @@ fn shared_house_appearance_is_optional_validated_and_persistent() {
     let mut c = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
     let path = "eosdash/home";
     assert!(matches!(c.get_nested_value(path).unwrap(), Value::None));
+    // Older clients could save the same vehicle in both spaces. As in the
+    // dashboard, keep the first appearance and leave the other space free.
+    let duplicate = loads(
+        r#"{"cars":[{"vehicle_id":"ev1","body":"sedan"},{"vehicle_id":"ev1","body":"suv"}]}"#,
+    )
+    .unwrap();
+    c.set_nested_value(path, &duplicate).unwrap();
+    let Value::List(cars) = c.get_nested_value("eosdash/home/cars").unwrap() else {
+        panic!("Expected a list of parked vehicles");
+    };
+    assert_eq!(cars.len(), 1);
+    assert!(cars[0].repr().contains("sedan"));
+    let distinct = loads(r#"[{"vehicle_id":"ev1"},{"vehicle_id":"ev2"}]"#).unwrap();
+    c.set_nested_value("eosdash/home/cars", &distinct).unwrap();
+    assert!(
+        matches!(c.get_nested_value("eosdash/home/cars").unwrap(), Value::List(cars) if cars.len() == 2)
+    );
     let home = loads(r##"{"shape":"castle","garage":false,"solar_layout":"both","facing":"NW","balcony_panels":4,"cars":[{"vehicle_id":"ev1","body":"estate","paint":"#AB34EF"}]}"##).unwrap();
     c.set_nested_value(path, &home).unwrap();
     for invalid in [

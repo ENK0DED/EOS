@@ -6,7 +6,13 @@ import { createI18n } from "vue-i18n";
 import { translations } from "./messages";
 import App from "./App.vue";
 import Overview from "./components/Overview.vue";
+import mark from "./components/wattwerk.svg?inline";
 import "./style.css";
+
+const icon = document.createElement("link");
+icon.rel = "icon";
+icon.href = mark;
+document.head.append(icon);
 
 // The gallery replaces the network and the clock of its page, so it starts and ends with a load.
 const gallery = location.hash.startsWith("#/gallery");

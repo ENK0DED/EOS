@@ -19,6 +19,7 @@ import SettingsNavigation from "./SettingsNavigation.vue";
 import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
+import AppearancePanel from "./AppearancePanel.vue";
 import SetupWizard from "./SetupWizard.vue";
 import { changes, getAt, pathText, setAt, touches, type Change } from "./draft";
 import { nodeAt, problemsOf, rootNode, titleOf, type Path } from "./schema";
@@ -290,6 +291,13 @@ const status = computed(() => {
           @update="update"
         />
 
+        <AppearancePanel
+          v-else-if="section === 'appearance'"
+          :draft="draft"
+          :disabled="disabled"
+          :errors="errors"
+          @update="update"
+        />
         <BackupsPanel
           v-else-if="section === 'backups'"
           :pending="pending.length"

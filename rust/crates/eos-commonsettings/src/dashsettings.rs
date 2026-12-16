@@ -4,7 +4,7 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_pydantic::model::{self, Error};
-use eos_pydantic::schema::{Field, Meta, ModelBuilder, ModelClass, Type};
+use eos_pydantic::schema::{Field, FieldValidatorFn, Meta, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 
 use crate::configabc::settings_model;
@@ -266,6 +266,22 @@ pub fn native_settings() -> Arc<ModelClass> {
             "cars",
             Type::list(Type::Model(car)),
             Field::factory("list", || Value::List(Vec::new())).max_length(2),
+        )
+        .field_validator(
+            &["cars"],
+            "unique_vehicles",
+            FieldValidatorFn::After(Arc::new(|value, _| {
+                // Older saved drafts may name the same car in both spaces.
+                // Match the dashboard by keeping its first appearance.
+                if let Value::List(cars) = value
+                    && let [Value::Model(a), Value::Model(b)] = cars.as_slice()
+                    && a.get("vehicle_id").and_then(Value::as_str_like)
+                        == b.get("vehicle_id").and_then(Value::as_str_like)
+                {
+                    return Ok(Value::List(vec![cars[0].clone()]));
+                }
+                Ok(value.clone())
+            })),
         )
         .build();
     dashboard()

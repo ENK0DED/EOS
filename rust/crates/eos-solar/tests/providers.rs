@@ -148,6 +148,37 @@ mod weather {
     }
 
     #[test]
+    fn invalid_optional_weather_codes_leave_the_forecast_intact() -> Result<()> {
+        let w = World::new("weather-codes");
+        let c = config(
+            &w,
+            r#"{"weather":{"provider":"OpenMeteo"},"general":{"latitude":50,"longitude":10,"timezone_override":"UTC"},"prediction":{"hours":5}}"#,
+        );
+        let mut p = Prediction::new(&c)?;
+        register(&mut p)?;
+        let mut body = response(START, 5)?;
+        body["hourly"]["weather_code"] = json!([null, "rain", 101, 2.5, 65]);
+        let t = meteo(body);
+        let mut m = Measurement::new(c.section("measurement").unwrap(), &[])?;
+        let cache = cache(&w);
+        let mut inputs = Inputs::new(&c, &mut m, None, &cache, &t);
+        frozen(START, || {
+            p.update_provider(PRIMARY, &mut inputs, false, false)
+        })?;
+        let temp = p.key_to_raw_series(&c, "weather_temp_air", None, None, true)?;
+        assert_eq!(temp.values.as_floats(), &[21.; 5]);
+        let codes = p.key_to_raw_series(&c, "weather_condition", None, None, true)?;
+        // Raw series omit missing observations. The only recognised code
+        // belongs to the fifth hour, with all temperature rows still present.
+        assert_eq!(codes.index, &temp.index[4..]);
+        assert_eq!(
+            codes.values.get(0).as_ref().and_then(Value::as_str_like),
+            Some("wmo:65")
+        );
+        Ok(())
+    }
+
+    #[test]
     fn before_first_ems_run_fallback_uses_the_current_hour_and_checks_the_bound() -> Result<()> {
         let w = World::new("weather-startup");
         let mut c = config(
@@ -447,15 +478,16 @@ mod weather {
         let bright = "https://api.brightsky.dev/weather";
         let mut incomplete = response(first, 4)?;
         incomplete["hourly"]["temperature_2m"] = json!([42]);
+        let mut backup: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../tests/testdata/weatherforecast_brightsky_1.json"
+        ))
+        .unwrap();
+        backup["weather"][0]["condition"] = json!(null);
+        backup["weather"][1]["condition"] = json!("   ");
         let fallbacks = Fixtures::new(vec![
             Fixture::reply("GET", URL, 200, incomplete.to_string().as_bytes()),
             Fixture::reply("GET", clear, 503, b""),
-            Fixture::reply(
-                "GET",
-                bright,
-                200,
-                include_bytes!("../../../../tests/testdata/weatherforecast_brightsky_1.json"),
-            ),
+            Fixture::reply("GET", bright, 200, backup.to_string().as_bytes()),
         ]);
         let outage = Fixtures::new(vec![]);
         let recovered = meteo(response(first, 4)?);
@@ -482,6 +514,13 @@ mod weather {
         let temp = p.key_to_raw_series(&c, "weather_temp_air", None, None, true)?;
         assert_eq!(temp.values.as_floats()[0], 6.2);
         assert_eq!(temp.index.len(), 50);
+        let labels = p.key_to_raw_series(&c, "weather_condition", None, None, true)?;
+        for i in 0..2 {
+            assert_eq!(
+                labels.values.get(i).as_ref().and_then(Value::as_str_like),
+                Some("cloudy")
+            );
+        }
 
         inputs.transport = &outage;
         frozen(first + HOUR, || {
