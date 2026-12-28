@@ -12,8 +12,8 @@ use eos_data::{
     series::{Column, Series},
 };
 use eos_ems::{
-    EnergyManagement, Error, Event, Mode, PREDICTION_UPDATE_ERROR, Published, Result, RunInputs,
-    RunOptions, Schedule, Services, Stage,
+    CANCELLED_ERROR, EnergyManagement, Error, Event, Mode, PREDICTION_UPDATE_ERROR, Published,
+    Result, RunInputs, RunOptions, Schedule, Services, Stage, Stop,
 };
 use eos_optimization::{
     forecast::{RawSeries, raw_series},
@@ -31,6 +31,10 @@ use eos_time::{
     tzdb::TzSource,
 };
 use serde_json::Value as Json;
+use std::sync::{
+    Arc,
+    atomic::{AtomicIsize, Ordering},
+};
 use support::World;
 fn date(iso: &str) -> DateTime {
     let Formatted::Value(observation) = to_datetime(
@@ -305,8 +309,26 @@ struct Hooks {
     fail_notify: bool,
     prediction_hours: Option<i64>,
     acquired_interval: Option<i64>,
+    /// The server stops this many questions after the event.
+    stop: Option<(&'static str, isize)>,
+    left: Arc<AtomicIsize>,
+}
+/// More questions than a run has.
+const FAR: isize = isize::MAX / 2;
+impl Hooks {
+    fn event(&mut self, event: &'static str) {
+        self.events.push(event);
+        if let Some((_, questions)) = self.stop.filter(|(after, _)| *after == event) {
+            self.left.store(questions, Ordering::Relaxed);
+        }
+    }
 }
 impl Services for Hooks {
+    fn stop(&self) -> Option<Stop> {
+        self.stop?;
+        let left = self.left.clone();
+        Some(Arc::new(move || left.fetch_sub(1, Ordering::Relaxed) <= 0))
+    }
     fn adapter_mut(
         &mut self,
         config: &mut ConfigEos,
@@ -319,7 +341,7 @@ impl Services for Hooks {
     ) -> Result<()> {
         assert!(!force);
         assert!(start.timestamp()? < observation.timestamp()?);
-        self.events.push(stage.as_str());
+        self.event(stage.as_str());
         if stage == Stage::DataAcquisition {
             if let Some(interval) = self.acquired_interval {
                 config
@@ -351,21 +373,21 @@ impl Services for Hooks {
         update: bool,
     ) -> Result<()> {
         assert!(enable && update);
-        self.events.push("update");
+        self.event("update");
         Err(Error::value("provider offline"))
     }
     fn before_planning(&mut self, _: &eos_optimization::task::PlanningTask<'_>) -> Result<()> {
-        self.events.push("resolved");
+        self.event("resolved");
         if self.refuse {
             return Err(Error::value("too many devices"));
         }
         Ok(())
     }
     fn plan_committed(&mut self) {
-        self.events.push("committed");
+        self.event("committed");
     }
     fn before_publish(&mut self, _: &PlanningOutcome<'_>) -> Result<()> {
-        self.events.push("prepare");
+        self.event("prepare");
         if self.reject {
             Err(Error::value("translation failed"))
         } else {
@@ -373,7 +395,7 @@ impl Services for Hooks {
         }
     }
     fn notify(&mut self, url: &str, event: &Json) -> Result<()> {
-        self.events.push("notify");
+        self.event("notify");
         assert_eq!(url, "https://example.invalid/ready");
         assert_eq!(event["algorithm"], "OHMRAKEL42");
         assert_eq!(event["event"], "optimization_completed");
@@ -604,6 +626,71 @@ fn predictions_are_updated_once_per_run_and_a_provider_alone() {
                 );
             }
         }
+    });
+}
+
+#[test]
+fn a_run_ends_at_the_next_step_when_the_server_stops() {
+    let trace: Json =
+        serde_json::from_str(include_str!("../../../../parity/rest/golden/e/run.json")).unwrap();
+    let now = date(trace["setup"]["now"].as_str().unwrap());
+    with_clock(&now, || {
+        let world = World::new("stopping");
+        let body = |i: usize| {
+            trace["exchanges"][i]["request"]["body"]["text"]
+                .as_str()
+                .unwrap()
+        };
+        let (mut ems, mut config, mut measurement) = setup(&world, body(0));
+        // The clock of the server, on which several threads search.
+        ems.frozen_search = false;
+        let mut opts = options(body(1));
+        opts.force_enable = true;
+        opts.force_update = true;
+        // Returns how often the run asked after the event, and what had happened.
+        let mut run = |after: Option<&'static str>, questions: isize| {
+            let mut hooks = Hooks {
+                stop: Some((after.unwrap_or("start"), questions)),
+                ..Default::default()
+            };
+            let left = hooks.left.clone();
+            left.store(if after.is_none() { 0 } else { FAR }, Ordering::Relaxed);
+            let result = ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts);
+            let class = result.map(drop).err().map(|error| error.class);
+            assert_eq!(ems.stage(), Stage::Idle);
+            assert!(ems.take_failure().is_none());
+            assert!(!ems.log.iter().any(|line| line.contains("run failed")));
+            let asked = questions - left.load(Ordering::Relaxed);
+            let planned = ems.plan().is_some();
+            (
+                asked,
+                hooks.events,
+                class == Some(CANCELLED_ERROR),
+                planned,
+            )
+        };
+        let steps = ["DATA_AQUISITION", "update", "resolved"];
+        assert_eq!(run(None, 0).1, [""; 0]);
+        for (count, step) in steps.iter().enumerate() {
+            let (_, events, cancelled, planned) = run(Some(step), 0);
+            assert_eq!(events, steps[..=count]);
+            assert!(cancelled && !planned);
+        }
+        // The question before the search, then those of the search and the last one.
+        let (stopped, events, cancelled, planned) = run(Some("resolved"), 1);
+        assert_eq!(events, steps);
+        assert!(cancelled && !planned);
+        assert!(stopped > 2, "the search did not ask");
+        let (complete, events, cancelled, planned) = run(Some("resolved"), FAR);
+        assert_eq!(events.last(), Some(&"CONTROL_DISPATCH"));
+        assert!(!cancelled && planned);
+        assert!(
+            stopped < complete,
+            "the search went on: {stopped} of {complete}"
+        );
+        let (_, events, cancelled, _) = run(Some("committed"), 0);
+        assert_eq!(events.last(), Some(&"notify"), "no command after the stop");
+        assert!(cancelled);
     });
 }
 

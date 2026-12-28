@@ -619,8 +619,13 @@ impl EnergyManagement {
             let _active = ActiveRun(self.times.clone());
             self.events.push(Event::RunStarted);
             self.times.set_stage(Stage::DataAcquisition);
-            let result = self.execute(access, measurement, services, options, mode);
-            if let Err(error) = &result {
+            let result = self
+                .execute(access, measurement, services, options, mode)
+                // A step that fails because the server refuses its requests is cancelled, too.
+                .or_else(|error| check_stop(services).and(Err(error)));
+            if let Err(error) = &result
+                && error.class != CANCELLED_ERROR
+            {
                 let stage = self.stage();
                 if stage == Stage::Optimization {
                     self.events.push(Event::OptimizationFailed);
@@ -633,7 +638,9 @@ impl EnergyManagement {
             }
             result
         };
-        if let Err(error) = &result {
+        if let Err(error) = &result
+            && error.class != CANCELLED_ERROR
+        {
             self.log
                 .push(format!("Energy management run failed: {error}"));
         }
