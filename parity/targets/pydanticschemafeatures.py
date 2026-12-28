@@ -2,7 +2,7 @@
 
 ``rust/crates/eos-pydantic-schema`` declares these models with ``eos-pydantic`` and
 replays ``model_json_schema`` in both modes, ``TypeAdapter.json_schema``,
-``models_json_schema`` and FastAPI 0.162.0's ``get_definitions``. Each result is the text
+``models_json_schema`` and FastAPI 0.168.4's ``get_definitions``. Each result is the text
 ``json.dumps`` writes, with the texts of the ``PydanticJsonSchemaWarning`` the call
 emitted; an exception is recorded with its class, its text and the warnings emitted
 before it. The text keeps everything but the address of a function repr (``0x?``).
@@ -549,6 +549,7 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "body": ("body", list[Inner], {}),
     "pets": ("pets", Pets, {}),
     "data": ("data", bytes, {}),
+    "computed_items": ("items", Optional[dict[str, tuple[Computed, int]]], {"default": None}),
 }
 
 
@@ -734,6 +735,11 @@ def record() -> list[Case]:
     definitions.call(
         "without separate schemas",
         [["computed", "serialization"], ["outer", "serialization"], ["limit", "validation"]],
+        False,
+    )
+    definitions.call(
+        "a computed field within the annotation, without separate schemas",
+        [["computed_items", "validation"], ["computed_items", "serialization"]],
         False,
     )
 

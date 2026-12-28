@@ -961,6 +961,14 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
         ),
         "pets" => ("pets", model(classes.model("Pets")), Field::required()),
         "data" => ("data", Type::Bytes, Field::required()),
+        "computed_items" => (
+            "items",
+            Type::optional(Type::dict(
+                Type::Str,
+                Type::Tuple(vec![model(classes.model("Computed")), Type::Int]),
+            )),
+            Field::default(Value::None),
+        ),
         other => panic!("no field {other}"),
     };
     let mut api = ApiField::new(name, annotation, mode);

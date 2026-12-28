@@ -7198,7 +7198,7 @@ The JSON Schema pydantic 2.14.4 generates for a model declared with `eos-pydanti
 for byte as `json.dumps` writes it (`Json::dumps`: `ensure_ascii`, `", "` and `": "`,
 `repr` of floats, `NaN` and `Infinity`): `model_json_schema` in both modes with
 `by_alias` and `ref_template`, `TypeAdapter(...).json_schema()`, `models_json_schema`
-(`generate_definitions`), and FastAPI 0.162.0's `get_definitions` with
+(`generate_definitions`), and FastAPI 0.168.4's `get_definitions` with
 `get_schema_from_model_field` (`fastapi/_compat/v2.py`). The logic is ported by hand
 from `json_schema.py`, the parts of `_generate_schema.py`, `_known_annotated_metadata.py`
 and `functional_validators.py` that shape the core schema, and pydantic-core's
