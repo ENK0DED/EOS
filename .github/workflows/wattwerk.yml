@@ -29,9 +29,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7.2.0
         with:
-          bun-version: 1.4.5
+          node-version: "26.15.1"
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
       - name: Test Home Assistant and the production server
         run: |
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/ha"
@@ -70,9 +73,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.4.5
+          bun-version: 1.5.0
       - name: Check the Supervisor build context and container lifecycle
         run: |
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/eos"

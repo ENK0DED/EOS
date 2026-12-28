@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { appearance, houseEquipment, parkedCar, selectedCars, shapes } from "./appearance";
+import {
+  appearance,
+  findChoice,
+  houseEquipment,
+  parkedCar,
+  selectedCars,
+  shapes,
+} from "./appearance";
 import { daylight, solarPosition } from "./daylight";
 import { layout, snowCover } from "@/components/house/layout";
 import { vehicles, chargePort, profile } from "@/components/house/profiles";
@@ -38,6 +45,12 @@ function example(at = "2026-09-16T08:20:00Z", batteryWatts?: number) {
 }
 
 describe("household appearance", () => {
+  it("only accepts values from the available choices", () => {
+    expect(findChoice(shapes, "castle")).toBe("castle");
+    expect(findChoice(shapes, "unknown")).toBeUndefined();
+    expect(findChoice(shapes, null)).toBeUndefined();
+  });
+
   it("starts with the south-facing gabled house and bounds values from imported files", () => {
     expect(appearance()).toMatchObject({
       shape: "house",

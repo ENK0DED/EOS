@@ -57,7 +57,7 @@ export default defineConfig({
             // scene can then leave both cached files intact.
             {
               name: "three-base",
-              test: /node_modules\/three\/build\/three\.(core|tsl)\.js$/,
+              test: /node_modules\/three\/build\/three\.(core|tsl|nodes)\.js$/,
               priority: 2,
               includeDependenciesRecursively: false,
             },

@@ -36,8 +36,8 @@ export type Appearance = {
   cars: Car[];
 };
 
-function choice<T extends string>(options: readonly T[], value: unknown, fallback: T): T {
-  return options.find((item) => item === value) ?? fallback;
+export function findChoice<T extends string>(options: readonly T[], value: unknown): T | undefined {
+  return options.find((item) => item === value);
 }
 
 export const paintColors = [
@@ -70,16 +70,16 @@ export function appearance(config?: unknown): Appearance {
     if (!id || cars.some((c) => c.vehicle_id === id)) continue;
     cars.push({
       vehicle_id: id,
-      body: choice(bodies, car?.body, "hatchback"),
+      body: findChoice(bodies, car?.body) ?? "hatchback",
       paint: validPaint(paint) ? paint : paintColors[0],
     });
     if (cars.length === 2) break;
   }
   return {
-    shape: choice(shapes, saved?.shape, "house"),
+    shape: findChoice(shapes, saved?.shape) ?? "house",
     garage: saved?.garage !== false,
-    facing: choice(directions, saved?.facing, "S"),
-    solar_layout: choice(layouts, saved?.solar_layout, "roof"),
+    facing: findChoice(directions, saved?.facing) ?? "S",
+    solar_layout: findChoice(layouts, saved?.solar_layout) ?? "roof",
     balcony_panels: Math.min(4, Math.max(1, Math.round(finite(saved?.balcony_panels) ?? 2))),
     hidden_equipment: equipment.filter((k) => hidden.includes(k)),
     cars,

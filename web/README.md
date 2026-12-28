@@ -101,10 +101,10 @@ No results are applied to heating or saved.
 
 ## Develop and verify
 
-Run these commands from `web/` with Bun 1.4.5 or compatible.
+Run these commands from `web/` with Bun 1.5.0 and Node.js 26.15.1, the versions used in CI.
 
 ```sh
-bun install --frozen-lockfile
+bun install --ignore-scripts --frozen-lockfile
 env EOS_API_ORIGIN=http://127.0.0.1:18652 bun run dev
 ```
 
@@ -122,8 +122,25 @@ bun --bun playwright install chromium
 bun run test:e2e
 ```
 
-The type check uses `bun check` for TypeScript and `vue-tsc` for Vue. Playwright loads the
-built files under a simulated Home Assistant ingress prefix and intercepts the requests.
+The type check runs `bun check` and TypeScript 7.1.2 (`tsc --noEmit`) over the app's
+TypeScript, tooling and browser tests. [Golar's compiler mode](https://golar.dev/modes/tsc/)
+uses its own bundled compiler and [Vue plugin](https://golar.dev/languages/vue/) for
+the app's TypeScript and Vue templates. Run Golar under Node. Forcing Bun with
+`--bun` prevents the plugin from loading Vue's template generator.
+
+Keep the [TypeScript aliases](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60)
+until a typescript-eslint release [formally supports TypeScript 7.1](https://github.com/typescript-eslint/typescript-eslint/issues/13457).
+Version 8.77.0 still stops when `typescript` resolves to 7.x.
+`@typescript/native` supplies the stable [7.1 compiler](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/).
+The `typescript` alias supplies the 6.x API that the ESLint parser still needs for the
+Vue design rules. Oxlint continues to check TypeScript and imports.
+
+Keep DM Sans at 5.3.1. Version 6.0.0 fixes its `wght` files at optical size 9 instead
+of 14, which changes the width of all text. Fontsource tracks the same change
+[in other families](https://github.com/fontsource/fontsource/issues/2022).
+
+Playwright loads the built files under a simulated Home Assistant ingress prefix
+and intercepts the requests.
 Set `WATTWERK_TEST_BINARY` to an absolute path to the executable to also run
 the native ingress test. It starts a disposable process on loopback with the
 test household, refreshes forecasts, reloads the route and runs the planner. To reuse an installed Chromium, set

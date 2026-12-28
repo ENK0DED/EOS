@@ -124,6 +124,8 @@ test("the solar array, charger and night lighting each change the rendered house
 }) => {
   // Multiple stills share a software WebGPU device in this test.
   test.setTimeout(60_000);
+  // Keep the next row of Flow samples offscreen while the day and night views render.
+  await page.setViewportSize({ width: 1240, height: 480 });
   const app = await ingress(page);
   await page.goto(base + "#/gallery");
   const flows = page.locator('[data-specimen="Flow"]');

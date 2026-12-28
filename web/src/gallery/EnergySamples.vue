@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { seasons, type Season } from "@/domain/daylight";
 import {
   appearance,
+  findChoice,
   batteryStates,
   paintColors,
   shapes,
@@ -129,7 +130,7 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
           :value="shape"
           @value-change="
             (value) => {
-              const chosen = shapes.find((s) => s === value);
+              const chosen = findChoice(shapes, value);
               if (chosen) shape = chosen;
             }
           "
@@ -142,7 +143,7 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
           :value="season"
           @value-change="
             (value) => {
-              const chosen = seasons.find((s) => s === value);
+              const chosen = findChoice(seasons, value);
               if (chosen) season = chosen;
             }
           "
@@ -179,7 +180,7 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
         :value="batteryState"
         @value-change="
           (value) => {
-            const chosen = batteryStates.find((s) => s === value);
+            const chosen = findChoice(batteryStates, value);
             if (chosen) batteryState = chosen;
           }
         "

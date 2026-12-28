@@ -22,6 +22,7 @@ import HomeDrawing from "@/components/house/HomeDrawing.vue";
 import { useIllustration, useRendering } from "@/components/house/view";
 import {
   appearance,
+  findChoice,
   installed,
   parkedCar,
   selectedCars,
@@ -118,7 +119,7 @@ function editCar(index: number, change: Partial<Car>) {
       :disabled="disabled"
       @value-change="
         (value) => {
-          const shape = shapes.find((s) => s === value);
+          const shape = findChoice(shapes, value);
           if (shape) update({ shape });
         }
       "
@@ -148,7 +149,7 @@ function editCar(index: number, change: Partial<Car>) {
           :disabled="disabled"
           @value-change="
             (v) => {
-              const facing = directions.find((d) => d === v);
+              const facing = findChoice(directions, v);
               if (facing) update({ facing });
             }
           "
@@ -186,7 +187,7 @@ function editCar(index: number, change: Partial<Car>) {
             :disabled="disabled"
             @value-change="
               (v) => {
-                const solar_layout = layouts.find((l) => l === v);
+                const solar_layout = findChoice(layouts, v);
                 if (solar_layout) update({ solar_layout });
               }
             "
@@ -234,7 +235,7 @@ function editCar(index: number, change: Partial<Car>) {
               :disabled="disabled"
               @value-change="
                 (v) => {
-                  const body = bodies.find((b) => b === v);
+                  const body = findChoice(bodies, v);
                   if (body) editCar(n - 1, { body });
                 }
               "
