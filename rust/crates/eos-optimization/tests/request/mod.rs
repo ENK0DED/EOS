@@ -12,7 +12,9 @@ use eos_optimization::forecast::{PredictionSource, RawSeries};
 use eos_optimization::request::{
     PenaltyValue, RequestSettings, RuntimeForecasts, SearchEffort, forecasts, planning_task,
 };
-use eos_optimization::requestdevices::{BatterySearchSettings, ElectricDevices};
+use eos_optimization::requestdevices::{
+    BatterySearchSettings, ElectricDevices, pooled_charge_rates,
+};
 use eos_time::datetime::DateTime;
 use eos_timewindow::configabc::{TimeWindow, ValueTimeWindow};
 
@@ -133,6 +135,7 @@ fn settings(v: &Value) -> Result<RequestSettings, Error> {
         export_limit_w: v.get("export_limit_w")?.as_optional_f64()?,
         import_limit_penalty_eur_per_kwh: v.get("import_limit_penalty_eur_per_kwh")?.as_f64()?,
         direct_marketing_enabled: v.get("direct_marketing_enabled")?.as_bool()?,
+        feed_in_tariff_provider: false,
     })
 }
 fn warnings(values: &Value) -> Result<Vec<PlanningWarning>, Error> {
@@ -216,6 +219,7 @@ fn task_value(t: &PlanningTask<'_>) -> Value {
                     "initial_soc",
                     Value::list(p.batteries.iter().map(|b| b.initial_soc_pct)),
                 ),
+                ("load_margin_wh", list(&p.load_margin_wh)),
             ]),
         ),
         (
@@ -230,6 +234,10 @@ fn task_value(t: &PlanningTask<'_>) -> Value {
                     "battery_pv_switchable",
                     Value::list(s.battery_pv_switchable.clone()),
                 ),
+                (
+                    "battery_pv_limitable",
+                    Value::list(s.battery_pv_limitable.clone()),
+                ),
                 ("dp_transitions", s.dp_transitions.into()),
                 ("max_passes", s.max_passes.into()),
                 ("time_budget_s", number(s.time_budget_s)),
@@ -243,6 +251,7 @@ fn task_value(t: &PlanningTask<'_>) -> Value {
                 ("lookahead", term.lookahead.into()),
                 ("window_slots", term.window_slots.into()),
                 ("tail_charge_rates", list(&term.tail_charge_rates)),
+                ("tail_discharge_limit", term.tail_discharge_limit.into()),
                 ("tail_export_rates", list(&term.tail_export_rates)),
                 (
                     "tail_pv_charge_switchable",
@@ -290,6 +299,7 @@ fn task_value(t: &PlanningTask<'_>) -> Value {
                 Value::list([
                     Value::list(a.allowed_starts.iter().cloned().map(Value::list)),
                     a.min_gap_slots.into(),
+                    a.first_gap_slots.map_or(Value::Null, Value::Int),
                 ])
             })),
         ),
@@ -329,7 +339,15 @@ fn replay_task(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Err
     if let Some(soc) = v.get("soc")?.as_optional_f64()? {
         d.batteries[0].initial_soc_pct = soc;
     }
-    d.collect_charge_rates();
+    if let Value::List(own) = v.get("charge_rates")? {
+        for (unit, rates) in d.batteries.iter_mut().zip(own) {
+            unit.charge_rates = floats(rates)?;
+        }
+    }
+    d.charge_rates = pooled_charge_rates(&d.batteries);
+    if let Some(margin) = opt(v.get("load_margin_wh")?)? {
+        d.load_margin_wh = margin;
+    }
     for b in v.get("battery_settings")?.as_list()? {
         d.battery_settings.push(BatterySearchSettings {
             discharge_rates: opt(b.get("discharge_rates")?)?,
@@ -338,6 +356,9 @@ fn replay_task(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Err
                 .get("adapter_supports_discharge_limit")?
                 .as_bool()?,
             pv_charge_switchable: b.get("pv_charge_switchable")?.as_bool()?,
+            adapter_supports_pv_charge_limit: b
+                .get("adapter_supports_pv_charge_limit")?
+                .as_bool()?,
         });
     }
     let appliances;
@@ -358,7 +379,10 @@ fn replay_task(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Err
                     base.grid.slot_duration_h(),
                     base.grid.control_slots,
                     desc.get("completed_cycles")?.as_i64()?.into(),
-                    None,
+                    match desc.get("run_started")? {
+                        Value::Null => None,
+                        started => Some(datetime(started)?),
+                    },
                     false,
                     false,
                 );
@@ -401,6 +425,7 @@ fn replay_task(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Err
         base.forecasts,
         d,
         base.thermal,
+        warnings(v.get("forecast_warnings")?)?,
         warnings(call.arg("thermal_warnings")?)?,
         &config,
     ) {
@@ -438,13 +463,20 @@ fn replay_task(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Err
 struct Provider {
     origin: i64,
     step: i64,
-    series: Vec<(String, Vec<f64>)>,
+    series: Vec<(String, Vec<Option<f64>>)>,
+    error: Option<String>,
     updates: i64,
 }
 impl PredictionSource for Provider {
     fn update_data(&mut self) -> OptResult<()> {
         self.updates += 1;
-        Ok(())
+        match &self.error {
+            Some(message) => Err(eos_optimization::Error::new(
+                "RuntimeError",
+                message.clone(),
+            )),
+            None => Ok(()),
+        }
     }
     fn key_to_raw_series(&mut self, key: &str) -> OptResult<Option<RawSeries>> {
         let Some((_, v)) = self.series.iter().find(|(k, _)| k == key) else {
@@ -454,7 +486,9 @@ impl PredictionSource for Provider {
             records: v
                 .iter()
                 .enumerate()
-                .map(|(i, &x)| ((self.origin + i as i64 * self.step) * 1_000_000_000, x))
+                .filter_map(|(i, x)| {
+                    x.map(|x| ((self.origin + i as i64 * self.step) * 1_000_000_000, x))
+                })
                 .collect(),
         }))
     }
@@ -472,13 +506,33 @@ fn replay_forecasts(call: &Call) -> Result<OptResult<Value>, Error> {
         origin: g.origin.timestamp().map_err(super::py)? as i64,
         step: g.interval_seconds,
         series: vec![],
+        error: match call.arg("update_error")? {
+            Value::Null => None,
+            message => Some(message.as_str()?.to_owned()),
+        },
         updates: 0,
     };
     for (key, values) in call.arg("series")?.as_map()?.iter() {
-        provider.series.push((key.clone(), floats(values)?));
+        let held = values
+            .as_list()?
+            .iter()
+            .map(Value::as_optional_f64)
+            .collect::<Result<Vec<_>, _>>()?;
+        provider.series.push((key.clone(), held));
     }
-    Ok(forecasts(&g, &mut provider, &runtime).map(|f| {
-        Value::map([
+    // The log is not compared: the message of a missing feed-in tariff provider is logged
+    // once per process (`without_remuneration_warns_once` of the crate checks it).
+    let mut log = Vec::new();
+    let read = forecasts(
+        &g,
+        &mut provider,
+        &runtime,
+        call.arg("predictions_updated")?.as_bool()?,
+        !call.arg("provider")?.is_null(),
+        &mut log,
+    );
+    Ok(match read {
+        Ok((f, found)) => Ok(Value::map([
             ("pv_wh", list(&f.pv_wh)),
             ("load_wh", list(&f.load_wh)),
             ("price_per_wh", list(&f.price_per_wh)),
@@ -486,9 +540,60 @@ fn replay_forecasts(call: &Call) -> Result<OptResult<Value>, Error> {
             ("control_slots", Value::Int(f.control_slots as i64)),
             ("tail_limited_by", names(&f.tail_limited_by)),
             ("updates", provider.updates.into()),
-        ])
-    }))
+            ("warnings", warning_values(&found)),
+        ])),
+        Err(error) => match error.coverage {
+            Some(coverage) => {
+                let control = coverage.control;
+                Ok(Value::map([
+                    (
+                        "error",
+                        Value::list([
+                            Value::from(error.class),
+                            Value::from(error.message.as_str()),
+                        ]),
+                    ),
+                    (
+                        "control",
+                        Value::map([
+                            ("requested_slots", Value::Int(control.requested_slots)),
+                            ("pv", Value::Int(control.pv)),
+                            ("load", Value::Int(control.load)),
+                            ("import_price", Value::Int(control.import_price)),
+                            ("feed_in_tariff", Value::Int(control.feed_in_tariff)),
+                        ]),
+                    ),
+                    ("updates", provider.updates.into()),
+                ]))
+            }
+            None => Err(error),
+        },
+    })
 }
+
+#[test]
+fn pooled_charge_rates_cases() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    let unit = search.problem("small")?.batteries[0].clone();
+    let mut report = Report::new();
+    for call in &Case::load("optimization/request/pooled_charge_rates")?.calls {
+        let powers = floats(call.arg("powers_w")?)?;
+        let batteries: Vec<_> = powers
+            .iter()
+            .zip(call.arg("rates")?.as_list()?)
+            .map(|(&power, rates)| {
+                let mut battery = unit.clone();
+                battery.max_charge_power_w = power;
+                battery.charge_rates = floats(rates)?;
+                Ok(battery)
+            })
+            .collect::<Result<_, Error>>()?;
+        report.add(call.compare_result(list(&pooled_charge_rates(&batteries))));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn request_cases() -> Result<(), Error> {
     let mut search = Search::load()?;

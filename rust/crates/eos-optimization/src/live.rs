@@ -135,6 +135,10 @@ impl Settings {
                     field(section(config, "feedintariff")?, "direct_marketing_enabled"),
                     Value::Bool(true)
                 ),
+                feed_in_tariff_provider: !matches!(
+                    field(section(config, "feedintariff")?, "provider"),
+                    Value::None
+                ),
             },
             sizes: GridSizes {
                 interval_seconds: integer(opt, "interval_sec")?,
@@ -157,6 +161,11 @@ pub struct LiveMeasurements<'a> {
 }
 
 impl MeasurementSource for LiveMeasurements<'_> {
+    /// Answers with the value nearest to the observation within the maximum age, as before
+    /// upstream `d461b80d`. `Measurement.latest_reading` of the reference (the latest valid
+    /// reading at or before the observation) is ported with the measurement store, in
+    /// `eos_data::measurement::Measurement::latest_reading`; where that exists, this body is
+    /// `self.store.borrow_mut().latest_reading(key, self.observation, &age)`.
     fn latest_reading(&self, key: &str) -> std::result::Result<Option<f64>, String> {
         let Formatted::Value(age) =
             to_duration(&Input::Str(DEVICE_MEASUREMENT_MAX_AGE.into()), &Input::None)

@@ -6435,6 +6435,29 @@ sum of 1e308 and 1.1e308 overflows), the two comfort rows of a slot swapped
 (`search/heatplan/plan_heat` "heated, swap"), and the `np.unique` after the inserted target
 of `plan_single` removed (`search/review/solve_given` "inserted target, three nodes").
 
+### PV charge ceilings, the first gap and mandatory actions (upstream up to `d7ec2cbe`)
+
+- `actions.py:_export_limit_ceiling`, `end_waiting`, `feed_in_first` and `release_pv_limit`
+  read rows of a plan they got from a caller. The Rust functions call `Plan::validate`
+  first and return its error; numpy would raise an `IndexError` of its own for a plan of
+  another shape. No caller of the reference passes such a plan
+  (`search/basics/export_limit_ceiling`, `end_waiting`, `feed_in_first`,
+  `release_pv_limit`).
+- `ApplianceSchedule.next_start` adds two Python ints without a bound; the port returns an
+  `i128`, and `starts_after` compares in `i128`. The recorder writes the result as text,
+  because an int beyond 64 bits cannot be recorded (`search/basics/next_start`).
+- `release_pv_limit` stops on the time budget with `time.perf_counter` of `actions.py`, not
+  with the clock of `search.py`. The search hands its `Clock` over, so one scripted clock
+  answers both in the order of the reference (`search/search/solve_limit`, the budgets with
+  a step of 1 s).
+- `dpkernel.py` marks an action of a slot with `2` where the slot allows no other
+  (`MANDATORY`): it is taken even if it is worse than doing nothing. The mask stays a
+  `uint8` array, and every test for "allowed" is `!= 0`, not `== 1`
+  (`search/dpkernel/solve_single`, `usable`).
+- `heatplan.py:first_heat_w` is the first operating point above `RUN_TOLERANCE_W` among the
+  `operating_count` valid ones of the slot, else the tolerance itself; points behind the
+  count are not read (`search/heatplan/first_heat_w`).
+
 ## pydantic-settings and the settings of EOS (`eos-settings`)
 
 pydantic-settings 2.16.3 on top of `eos-pydantic`, on Python 3.13.13, as the three settings
@@ -12041,6 +12064,42 @@ overrides, all solution views, plan history and failed requests. The published
 task retains appliance runs. The full borrowed settings are available to
 `before_publish`. Worker scheduling, actual transports and traceback formatting
 are outside this package.
+
+### Forecast coverage, blocks in wall time and the outputs of a plan (upstream up to `d7ec2cbe`)
+
+- `ForecastCoverageError` carries its coverage lazily in Python (a property that reads the
+  series again). `Error::forecast_coverage` holds the two windows computed when the error
+  is made; the values are the same, because the series do not change in between
+  (`optimization/grid/forecast_coverage`).
+- `validity_seconds` exists twice until the packages are joined: `forecast.rs` holds the
+  copy the planning uses, `eos_data::validity` the one of the stores. Both are replayed
+  against the same reference function (`optimization/grid/validity_seconds`).
+- `_without_remuneration` logs a warning for the first run of the process that needs the
+  zeros and a debug message later. `without_remuneration` pushes the line for the first
+  run only (a static flag); the debug message is not written.
+- `PlanningRequest.heat_source_blocks` is a dict in the order of the request, and the first
+  block that does not end after its start is the one reported. `Blocks` is therefore a
+  list of pairs, not a sorted map (`optimization/devices/thermal_blocks`, "the first of two
+  faulty heat sources"). A time without timezone is written out and read again as wall
+  time of `general.timezone` (`UTC` for none or an empty one), so a wall time that does
+  not exist or exists twice resolves as `to_datetime` resolves a text.
+- `at_shared_comfort_price` multiplies the first two tiers by `comfort / shared` and the
+  third by `1.0` (`weight * scale` of numpy): the multiplication by one stays, it turns a
+  signalling NaN quiet and keeps `-0.0` (`optimization/devices/at_shared_comfort_price`).
+- `pooled_charge_rates` returns no level when no battery has a positive one; the dataclass
+  default of `ElectricDevices.charge_rates` is still `(1.0,)`
+  (`optimization/request/pooled_charge_rates`).
+- `battery_operation` compares the PV charge ceiling with `LEVEL_TOLERANCE` on both ends
+  (`p > 1e-9` is on, `p > 1 - 1e-9` is full); a NaN ceiling is neither, so it is "off" for
+  a battery whose instructions carry no limit (`optimization/planner/battery_operation`).
+- `check_output_names` keeps the first owner of a name (`owners` of the reference is a
+  dict that is only read after the test), and an empty id (the figures of the house, or a
+  device with an empty id) is left out of the message
+  (`optimization/planner/check_output_names`, "house figure of an appliance", "empty ids").
+- `appliance_starts_from_periods` takes the periods as time stamps (floats) and adds
+  `1e-3` s before the floor division by the interval; the comparison with the end of a
+  run is in seconds as float, not in whole microseconds
+  (`optimization/request/planning_task`, "a run in progress ...").
 
 ## Optimization compatibility (eos-legacy)
 

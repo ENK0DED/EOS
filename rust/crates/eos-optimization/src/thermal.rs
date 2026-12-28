@@ -9,6 +9,7 @@ use eos_heatpump::heatpump::{
     WeatherAttributes, evaluate_water_heating_curve, infer_thermal_power_from_electric,
 };
 use eos_models::thermal::ThermalParams;
+use eos_numeric::NdArray;
 use eos_numeric::{py, pyfmt::float_fixed};
 use eos_thermal::presencehistory::PresenceDiagnostics;
 use eos_thermal::quality::MeasurementSample;
@@ -18,25 +19,119 @@ use eos_thermal::thermallearning::{
 };
 use eos_thermal::thermalmodels::{RoomModel, RoomModelKind};
 use eos_time::datetime::DateTime;
-use eos_time::datetimeutil::from_timestamp;
+use eos_time::datetimeutil::{Formatted, Input, compare_datetimes, from_timestamp, to_datetime};
 use eos_time::timedelta::Num;
 use eos_time::tz::{self, TzArg};
 use std::collections::BTreeMap;
 
-/// `PlanningRequest.heat_source_blocks` keyed by heat source ID.
-pub type Blocks = BTreeMap<String, Vec<(DateTime, DateTime)>>;
+/// `PlanningRequest.heat_source_blocks`: per heat source ID its periods, in the order of the
+/// request (the first faulty block is the one reported). An ID appears once.
+pub type Blocks = Vec<(String, Vec<(DateTime, DateTime)>)>;
+
+/// `blocks.get(source_id)`: the periods of a heat source, none without an entry.
+#[must_use]
+pub fn periods_of<'a>(blocks: &'a Blocks, source_id: &str) -> &'a [(DateTime, DateTime)] {
+    blocks
+        .iter()
+        .find(|(id, _)| id == source_id)
+        .map_or(&[], |(_, periods)| periods.as_slice())
+}
 
 /// `ThermalResolver.__init__`: only enabled heat sources may be blocked.
 ///
 /// # Errors
 /// Unknown or disabled heat source.
 pub fn check_blocks(blocks: &Blocks, enabled: &[&str]) -> Result<()> {
-    if let Some(ids) = unknown_ids(blocks.keys(), |s| enabled.contains(&s)) {
+    if let Some(ids) = unknown_ids(blocks.iter().map(|(id, _)| id), |s| enabled.contains(&s)) {
         return Err(Error::value(format!(
             "Blocks supplied for unknown or disabled heat sources: {ids}."
         )));
     }
     Ok(())
+}
+
+/// The blocks of `ThermalResolver.__init__` as moments: a time without timezone is local
+/// time of the configured location (`to_wall_datetime` in `general.timezone`, `UTC`
+/// without one); an explicit offset or timezone keeps its instant.
+///
+/// # Errors
+/// A time outside the calendar; `ValueError` for a block that does not end after its start.
+pub fn wall_blocks(blocks: &Blocks, timezone: Option<&str>) -> Result<Blocks> {
+    let zone = Input::Str(
+        timezone
+            .filter(|zone| !zone.is_empty())
+            .unwrap_or("UTC")
+            .to_owned(),
+    );
+    let wall = |moment: &DateTime| -> Result<DateTime> {
+        // Written out, a datetime object without timezone is read like a text.
+        let input = if moment.tz.is_none() {
+            Input::Str(moment.isoformat('T')?)
+        } else {
+            Input::DateTime(moment.clone())
+        };
+        match to_datetime(&input, &Input::None, &zone, false, false)? {
+            Formatted::Value(moment) => Ok(moment),
+            Formatted::Text(_) => Err(Error::undefined("a date-time as text")),
+        }
+    };
+    let mut result = Blocks::new();
+    for (source_id, periods) in blocks {
+        let mut intervals = Vec::with_capacity(periods.len());
+        for (start, end) in periods {
+            intervals.push((wall(start)?, wall(end)?));
+        }
+        result.push((source_id.clone(), intervals));
+    }
+    for (source_id, intervals) in &result {
+        for (start, end) in intervals {
+            if compare_datetimes(end, start, &Input::None)?.le() {
+                return Err(Error::value(format!(
+                    "A block of heat source {source_id} must end after its start: {} to {}.",
+                    start.isoformat(' ')?,
+                    end.isoformat(' ')?
+                )));
+            }
+        }
+    }
+    Ok(result)
+}
+
+/// `at_shared_comfort_price`: the devices with the first two shortfall tiers relative to
+/// the shared price.
+///
+/// The objective multiplies the tier weights of all heat sources by the highest comfort
+/// price. The prices of the first two tiers belong to their source and must not rise with
+/// it. The third tier is the comfort price itself.
+///
+/// # Errors
+/// None for weights of the shape the device was built with.
+pub fn at_shared_comfort_price(devices: Vec<ThermalDeviceInfo>) -> Result<Vec<ThermalDeviceInfo>> {
+    // `max(..., default=0.0)`.
+    let shared = devices
+        .iter()
+        .map(|info| info.comfort_eur_per_kh)
+        .reduce(py::max)
+        .unwrap_or(0.0);
+    devices
+        .into_iter()
+        .map(|mut info| {
+            // Only with a presence forecast there are tiers.
+            if info.presence_comfort_weight.is_some() && info.comfort_eur_per_kh < shared {
+                let ratio = info.comfort_eur_per_kh / shared;
+                let weight = info.params.under_weight();
+                let scaled: Vec<f64> = weight
+                    .as_slice()
+                    .chunks(3)
+                    .flat_map(|row| [row[0] * ratio, row[1] * ratio, row[2] * 1.0])
+                    .collect();
+                let scaled = NdArray::from_vec(weight.shape(), scaled)
+                    .map_err(|_| Error::value("Invalid comfort weight shape."))?;
+                info.params = info.params.with_under_weight(scaled)?;
+            }
+            Ok(info)
+        })
+        .collect()
 }
 
 fn count(grid: &TimeGrid) -> Result<usize> {
@@ -285,8 +380,9 @@ pub struct ThermalInput<'a> {
     pub protection: Vec<f64>,
     /// Shortfall of occupied comfort, priced separately.
     pub shortfall: Option<f64>,
-    /// Terminal reference room temperature.
-    pub reference: Option<f64>,
+    /// Reference room temperature of each slot: the thermal references blended with the
+    /// presence of the slot.
+    pub reference: Option<Vec<f64>>,
     /// Relative penalties by tier.
     pub weights: Option<Vec<[f64; 3]>>,
 }
@@ -345,8 +441,11 @@ pub struct ThermalResolver<'a> {
     pub sources: &'a [HeatSource],
     /// Zones by ID.
     pub zones: &'a BTreeMap<String, Zone>,
-    /// Runtime block periods.
+    /// Runtime block periods. Times without timezone are local time of the configured
+    /// location.
     pub blocks: &'a Blocks,
+    /// `general.timezone` of the configuration, `None` without one (UTC).
+    pub timezone: Option<&'a str>,
     /// Maximum measurement age.
     pub age: i64,
     /// Whether provisional history may lower comfort.
@@ -376,7 +475,7 @@ fn series(
     g: &TimeGrid,
     key: &str,
 ) -> Result<Option<Vec<f64>>> {
-    let all = read_series(prediction, g, key, false, None, None)?;
+    let all = read_series(prediction, g, key, false, None)?;
     let first = usize::try_from(g.first).map_err(|_| Error::undefined("negative grid start"))?;
     Ok(all
         .get(first..first.saturating_add(count(g)?))
@@ -510,16 +609,17 @@ impl ThermalResolver<'_> {
         prediction: &mut dyn PredictionSource,
         skip_failed: bool,
     ) -> Result<(Vec<ThermalDeviceInfo>, Vec<PlanningWarning>)> {
+        let blocks = wall_blocks(self.blocks, self.timezone)?;
         let enabled: Vec<_> = self.sources.iter().filter(|s| s.enabled).collect();
         check_blocks(
-            self.blocks,
+            &blocks,
             &enabled.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(),
         )?;
         let mut devices = vec![];
         let mut warnings = vec![];
         let mut cache = BTreeMap::new();
         for s in enabled {
-            match self.device(s, g, prediction, &mut cache) {
+            match self.device(s, g, prediction, &blocks, &mut cache) {
                 Ok(d) => {
                     if let Some(evidence) = cache.get(&d.zone_id).and_then(|p| p.diagnostics)
                         && let Some(area) = self
@@ -548,7 +648,7 @@ impl ThermalResolver<'_> {
                 Err(e) => return Err(e),
             }
         }
-        Ok((devices, warnings))
+        Ok((at_shared_comfort_price(devices)?, warnings))
     }
 
     fn device(
@@ -556,6 +656,7 @@ impl ThermalResolver<'_> {
         s: &HeatSource,
         g: &TimeGrid,
         prediction: &mut dyn PredictionSource,
+        blocks: &Blocks,
         cache: &mut BTreeMap<String, ZonePresence>,
     ) -> Result<ThermalDeviceInfo> {
         let id = &s.id;
@@ -848,7 +949,7 @@ impl ThermalResolver<'_> {
             humidity,
             delivery,
             source_c,
-            blocked: blocked(g, self.blocks.get(id).map_or(&[], Vec::as_slice))?,
+            blocked: blocked(g, periods_of(blocks, id))?,
             bands: vec![occupied; slots],
             protection: vec![floor; slots],
             shortfall: None,
@@ -867,9 +968,12 @@ impl ThermalResolver<'_> {
             let rows = &rows.slots;
             let absence = data.absence_band(occupied, zone)?;
             let target = py::min(occupied.target_temperature_c, absence.target_temperature_c);
-            input.reference = rows
-                .last()
-                .map(|p| target + p.effective * (occupied.target_temperature_c - target));
+            // Blend the two thermal references smoothly with the presence of each slot.
+            input.reference = Some(
+                rows.iter()
+                    .map(|p| target + p.effective * (occupied.target_temperature_c - target))
+                    .collect(),
+            );
             let lower = py::min(floor, occupied.min_temperature_c);
             let upper = occupied.max_temperature_c;
             let mut away = zone.unoccupied.map_or(upper, |b| b.max_temperature_c);

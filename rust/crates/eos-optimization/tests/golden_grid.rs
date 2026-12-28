@@ -4,7 +4,9 @@
 mod dates;
 
 use dates::{context, datetime, encode_datetime, py};
-use eos_optimization::forecast::{PredictionSource, RawSeries, bounded_forecast_array};
+use eos_optimization::forecast::{
+    ForecastCoverageWindow, PredictionSource, RawSeries, bounded_forecast_array, validity_seconds,
+};
 use eos_optimization::grid::{
     Forecasts, GridSizes, TimeGrid, build_time_grid, finite_prefix, read_series, slice_forecasts,
 };
@@ -120,8 +122,8 @@ impl PredictionSource for Store {
 /// Runs a replay in the context of its call.
 ///
 /// The recorded aliases are the zone descriptors that the date-times of a call share, and
-/// in `read_series` the `updated` list that the result holds: a zone is no object in Rust,
-/// and both `updated` values are compared, so the aliases are read and not replayed.
+/// a zone is no object in Rust,
+/// so the aliases are read and not replayed.
 fn in_context<T>(call: &Call, f: impl FnOnce() -> Result<T, Error>) -> Result<T, Error> {
     let _ = call.aliases();
     let (ctx, _files) = context(call)?;
@@ -219,6 +221,7 @@ fn finite_prefix_cases() -> Result<(), Error> {
             &values,
             call.arg("start")?.as_i64()?,
             call.arg("limit")?.as_i64()?,
+            call.arg("nonnegative")?.as_bool()?,
         );
         report.add(call.compare_result(Value::Int(result)));
     }
@@ -240,40 +243,86 @@ fn read_series_cases() -> Result<(), Error> {
                 series: records(call.arg("records")?)?,
                 updates: 0,
             };
-            let mut flag = match call.arg("updated")? {
-                Value::Null => None,
-                list => Some(
-                    list.as_list()?
-                        .first()
-                        .ok_or_else(|| Error::Value("updated is empty".into()))?
-                        .as_bool()?,
-                ),
-            };
             let values = read_series(
                 &mut store,
                 &built,
                 "loadforecast_power_w",
                 call.arg("energy")?.as_bool()?,
                 supplied.as_deref(),
-                flag.as_mut(),
             );
-            let updated = flag.map_or(Value::Null, |f| Value::List(vec![Value::Bool(f)]));
-            Ok((
-                values.map(|values| {
-                    Value::map([
-                        ("values", Value::from(values)),
-                        ("updated", updated.clone()),
-                        ("updates", Value::Int(store.updates)),
-                    ])
-                }),
-                updated,
-            ))
+            Ok(values.map(|values| {
+                Value::map([
+                    ("values", Value::from(values)),
+                    ("updates", Value::Int(store.updates)),
+                ])
+            }))
         })?;
-        let (outcome, updated) = outcome;
         report.add(call.compare_outcome(outcome));
-        if call.changed().any(|name| name == "updated") {
-            report.add(call.compare_after("updated", updated));
-        }
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn validity_seconds_cases() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("optimization/grid/validity_seconds")?.calls {
+        // Where the reference gets one array for both, the same slice is handed over twice.
+        let stamps = floats(call.arg("stamps")?)?;
+        let own = floats(call.arg("record_stamps")?)?;
+        let shared = call
+            .aliases()
+            .before
+            .iter()
+            .any(|alias| matches!(alias, eos_parity::Alias::Same { .. }));
+        let result = validity_seconds(&stamps, if shared { &stamps } else { &own });
+        report.add(call.compare_result(Value::from(result)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// A coverage window as the recorder writes it.
+fn window_value(window: &ForecastCoverageWindow) -> Value {
+    Value::map([
+        ("requested_slots", Value::Int(window.requested_slots)),
+        ("pv", Value::Int(window.pv)),
+        ("load", Value::Int(window.load)),
+        ("import_price", Value::Int(window.import_price)),
+        ("feed_in_tariff", Value::Int(window.feed_in_tariff)),
+    ])
+}
+
+#[test]
+fn forecast_coverage_cases() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("optimization/grid/forecast_coverage")?.calls {
+        let outcome = in_context(call, || {
+            let built = grid_of(call.arg("grid")?)?;
+            let series = ["pv", "load", "prices", "tariffs"]
+                .iter()
+                .map(|name| floats(call.arg(name)?))
+                .collect::<Result<Vec<_>, Error>>()?;
+            Ok(
+                match slice_forecasts(&built, &series[0], &series[1], &series[2], &series[3]) {
+                    Ok(_) => Value::Null,
+                    Err(error) => {
+                        let coverage = error
+                            .coverage
+                            .as_ref()
+                            .ok_or_else(|| Error::Value(format!("no coverage: {error}")))?;
+                        Value::map([
+                            ("type", Value::from(error.class)),
+                            ("is_value_error", Value::Bool(error.is_value_error())),
+                            ("message", Value::from(error.message.as_str())),
+                            ("control", window_value(&coverage.control)),
+                            ("tail", window_value(&coverage.tail)),
+                        ])
+                    }
+                },
+            )
+        })?;
+        report.add(call.compare_result(outcome));
     }
     report.finish();
     Ok(())

@@ -26,6 +26,7 @@ import pandas as pd
 from akkudoktoreos.core import emplan
 from akkudoktoreos.optimization import planner as pl
 from akkudoktoreos.optimization import solution as so
+from akkudoktoreos.optimization.kernel import Plan
 from akkudoktoreos.optimization.objective import ObjectiveSettings
 from akkudoktoreos.optimization.request.grid import Forecasts, TimeGrid
 from akkudoktoreos.optimization.request.task import PlanningTask
@@ -71,6 +72,11 @@ def _counted_uuids() -> Iterator[None]:
 def ids(prefix: str, count: int) -> list[str]:
     """Device ids ``<prefix>1``, ``<prefix>2``, ..."""
     return [f"{prefix}{index + 1}" for index in range(count)]
+
+
+def _ids(setup: dict[str, Any], kind: str, prefix: str, count: int) -> tuple[str, ...]:
+    """The first ``count`` ids a setup names for a kind of device (``ids``), else generated."""
+    return tuple(setup.get("ids", {}).get(kind, ids(prefix, count))[:count])
 
 
 def grid_fields(problem: str, start: Any, observation: Any, tail_hours: int = 0) -> dict[str, Any]:
@@ -128,7 +134,7 @@ def make_task(
     space = _space(schedules) or SearchSpace.default(problem)
     infos = tuple(
         ThermalDeviceInfo(
-            source_id=f"heatpump{number + 1}",
+            source_id=_ids(setup, "heat_sources", "heatpump", len(problem.thermal))[number],
             zone_id=f"zone{number + 1}",
             params=unit,
             bands=tuple(
@@ -167,10 +173,10 @@ def make_task(
         space=space,
         grid=make_grid(grid),
         forecasts=forecasts,
-        battery_ids=tuple(ids("battery", len(problem.batteries))),
-        vehicle_ids=tuple(ids("ev", len(problem.vehicles))),
+        battery_ids=_ids(setup, "batteries", "battery", len(problem.batteries)),
+        vehicle_ids=_ids(setup, "vehicles", "ev", len(problem.vehicles)),
         inverter_ids=tuple(ids("inverter", len(problem.inverters))),
-        appliance_ids=tuple(ids("dishwasher", len(problem.appliances))),
+        appliance_ids=_ids(setup, "appliances", "dishwasher", len(problem.appliances)),
         appliance_pinned_end_slots=tuple(setup.get("pinned", (0,) * len(problem.appliances))),
         thermal=infos,
         warnings=tuple(PlanningWarning(**warning) for warning in setup.get("warnings", ())),
@@ -274,10 +280,52 @@ def run_planning(
         return _outcome(outcome)
 
 
-def battery_operation(g: float, d: float, p: float, e: float) -> list[Any]:
+def battery_operation(g: float, d: float, p: float, e: float, carries_pv_limit: bool) -> list[Any]:
     """``battery_operation`` with the mode as its value."""
-    mode, factor = so.battery_operation(g, d, p, e)
+    mode, factor = so.battery_operation(g, d, p, e, carries_pv_limit=carries_pv_limit)
     return [str(mode), factor]
+
+
+def output_names(
+    ctx: dict[str, Any], setup: dict[str, Any], grid: dict[str, Any], names: dict[str, list[str]]
+) -> dict[str, Any]:
+    """``output_names`` of a task whose devices have the given ids (``ids`` of the setup)."""
+    with dtu_target._context(ctx):
+        task = make_task({**setup, "ids": names}, grid, None, thermal_inputs(setup["problem"]))
+        found = so.output_names(task)
+        return {table: [list(pair) for pair in pairs] for table, pairs in found.items()}
+
+
+def check_output_names(
+    ctx: dict[str, Any], setup: dict[str, Any], grid: dict[str, Any], names: dict[str, list[str]]
+) -> None:
+    """``check_output_names`` of a task whose devices have the given ids."""
+    with dtu_target._context(ctx):
+        task = make_task({**setup, "ids": names}, grid, None, thermal_inputs(setup["problem"]))
+        so.check_output_names(task)
+
+
+def reserve_slots(problem: str) -> Any:
+    """``reserve_slots`` of a problem of ``searchscenarios``."""
+    return so.reserve_slots(ss.problem(problem))
+
+
+def reserve_limited_slots(problem: str, plan: Plan) -> Any:
+    """``reserve_limited_slots`` of a plan and its simulation."""
+    built = ss.problem(problem)
+    return so.reserve_limited_slots(built, plan, so.simulate(built, plan))
+
+
+def planned_import_w(problem: str, plan: Plan) -> Any:
+    """``planned_import_w`` of a plan and its simulation."""
+    built = ss.problem(problem)
+    return so.planned_import_w(built, plan, so.simulate(built, plan))
+
+
+def battery_import_thresholds(problem: str, plan: Plan) -> Any:
+    """``battery_import_thresholds`` of a plan and its simulation."""
+    built = ss.problem(problem)
+    return so.battery_import_thresholds(built, plan, so.simulate(built, plan))
 
 
 def vehicle_operation(level: float) -> list[Any]:
@@ -307,7 +355,9 @@ def _cases() -> list[Case]:
         "each, an absent vehicle, heat pumps with and without presence, 15-minute and "
         "uneven slots, a tail), with the run inside slot 0 and on its start; warm starts "
         "(the same devices, others, one that starts after the run, one that has elapsed), "
-        "events of planned and left-out devices and of an unknown one.",
+        "events of planned and left-out devices and of an unknown one; batteries whose "
+        "instructions carry a PV charge limit on the setups with curtailed PV, and one whose "
+        "do not although the search limits it; reserves with an import threshold.",
     )
     start = _dt((2026, 9, 16, 10, 0, 0), BERLIN)
     inside = _dt((2026, 9, 16, 10, 20, 30), BERLIN)
@@ -423,14 +473,67 @@ def _cases() -> list[Case]:
         CLOCK,
     )
 
+    for problem, objective in ss.LIMIT_SETUPS:
+        for search in ("limitfewer", "limitsome"):
+            runs.call(
+                f"{problem}: {objective}, {search}",
+                CTX,
+                _setup(problem, objective, search),
+                grid_fields(problem, start, inside),
+                None,
+                thermal_inputs(problem),
+                [],
+                None,
+                1800,
+                CLOCK,
+            )
+    for label, names in (
+        (
+            "grid charging of a battery and charging of a vehicle",
+            {"vehicles": ["battery1_grid", "e", "f"]},
+        ),
+        (
+            "other ids",
+            {"batteries": ["cellar", "attic", "shed"], "vehicles": ["car", "bike", "van"]},
+        ),
+    ):
+        runs.call(
+            label,
+            CTX,
+            _setup("many", "targets", "fewer", ids=names),
+            grid_fields("many", start, inside),
+            None,
+            [],
+            [],
+            None,
+            1800,
+            CLOCK,
+        )
+
     operations = Case(
         "optimization/planner/battery_operation",
         battery_operation,
         "battery_operation of every carried combination and every refused one, at the "
-        "boundaries (PV charge 0.5, discharge ceiling 1 within the tolerance).",
+        "boundaries (PV charge on and full and discharge ceiling 1 within the tolerance), "
+        "each for a battery whose instructions carry a PV charge limit and for one without.",
     )
     for g, d, p, e in (
         (0.0, 0.0, 0.0, 0.0),
+        (0.0, 0.0, 1e-9, 0.0),
+        (0.0, 0.0, 1.0000000000000002e-9, 0.0),
+        (0.0, 0.0, 1.0 - 1e-9, 0.0),
+        (0.0, 0.0, 0.9999999989999999, 0.0),
+        (0.0, 0.4, 1e-9, 0.0),
+        (0.0, 0.4, 0.3, 0.0),
+        (0.0, 0.4, 1.0 - 1e-10, 0.0),
+        (0.7, 0.0, 0.3, 0.0),
+        (0.7, 0.0, 1.0 - 1e-10, 0.0),
+        (0.7, 0.0, 1.0 - 1e-8, 0.0),
+        (0.0, 1.0, 1e-10, 0.5),
+        (0.0, 1.0, 1e-8, 0.5),
+        (0.0, 1.0 + 1e-8, 0.0, 0.5),
+        (0.0, 0.0, float("nan"), 0.0),
+        (0.0, 0.3, float("nan"), 0.0),
         (0.0, 0.0, 1.0, 0.0),
         (0.0, 0.0, 0.5, 0.0),
         (0.0, 0.0, 0.5000001, 0.0),
@@ -448,7 +551,70 @@ def _cases() -> list[Case]:
         (-0.0, -0.0, 0.0, -0.0),
         (float("nan"), 0.0, 1.0, 0.0),
     ):
-        operations.call(f"g={g} d={d} p={p} e={e}", g, d, p, e)
+        for carries in (False, True):
+            operations.call(f"g={g} d={d} p={p} e={e} limit={carries}", g, d, p, e, carries)
+
+    table_names = Case(
+        "optimization/planner/output_names",
+        output_names,
+        "output_names of no device, of every kind of device and of several of each.",
+    )
+    checks = Case(
+        "optimization/planner/check_output_names",
+        check_output_names,
+        "check_output_names of ids whose results overwrite those of another device (controls, "
+        "solution, prediction) or of the house, of equal ids of one kind, and of ids that "
+        "only look alike.",
+    )
+    for problem, objective in (("nothing", "default"), ("many", "targets"), ("heated", "thermal")):
+        fields = grid_fields(problem, start, start)
+        table_names.call(problem, CTX, _setup(problem, objective), fields, {})
+        checks.call(problem, CTX, _setup(problem, objective), fields, {})
+    for label, problem, objective, names in (
+        ("vehicle and grid charging", "many", "targets", {"vehicles": ["battery1_grid", "e"]}),
+        ("vehicle and PV charging", "many", "targets", {"vehicles": ["e", "battery3_pv"]}),
+        ("equal batteries", "many", "targets", {"batteries": ["a", "a", "c"]}),
+        ("battery and vehicle", "many", "targets", {"batteries": ["b", "ev2", "c"]}),
+        ("vehicle and appliance", "many", "targets", {"appliances": ["ev1", "z"]}),
+        ("house figure of an appliance", "many", "targets", {"appliances": ["z", "load"]}),
+        ("house figure of a vehicle", "many", "targets", {"vehicles": ["load", "e"]}),
+        ("equal heat sources", "heated", "thermal", {"heat_sources": ["hp"] * 4}),
+        ("alike only", "many", "targets", {"batteries": ["ev1_", "EV1", "ev1_grid_"]}),
+        ("empty ids", "many", "targets", {"batteries": ["", "", "c"]}),
+        ("a quote in an id", "many", "targets", {"batteries": ["it's", "it's", "c"]}),
+    ):
+        fields = grid_fields(problem, start, start)
+        table_names.call(label, CTX, _setup(problem, objective), fields, names)
+        checks.call(label, CTX, _setup(problem, objective), fields, names)
+
+    reserved = Case(
+        "optimization/planner/reserve_slots",
+        reserve_slots,
+        "reserve_slots of problems with and without discharge floors.",
+    )
+    limited = Case(
+        "optimization/planner/reserve_limited_slots",
+        reserve_limited_slots,
+        "reserve_limited_slots of random plans: batteries with and without an import "
+        "threshold, floors in some slots, export and discharge in a reserve window.",
+    )
+    imports = Case(
+        "optimization/planner/planned_import_w",
+        planned_import_w,
+        "planned_import_w of random plans: a load margin, vehicles that get full, cycles "
+        "started in a first slot already running, uneven slots.",
+    )
+    thresholds = Case(
+        "optimization/planner/battery_import_thresholds",
+        battery_import_thresholds,
+        "battery_import_thresholds of random plans: the connection limit, the reserve, both, "
+        "none; grid charging and a held full charge in a reserve window.",
+    )
+    for problem in ("standby", "many", "many~hold", "rough", "house", "small~limit", "bare"):
+        reserved.call(problem, problem)
+        for choice in (None, 0, 1, 2):
+            for case in (limited, imports, thresholds):
+                case.call(f"{problem} {choice}", problem, ss.plan(problem, choice))
 
     controls = Case(
         "optimization/planner/battery_controls",
@@ -483,4 +649,16 @@ def _cases() -> list[Case]:
     )
     for mode, factor in (("GRID_SUPPORT_IMPORT", 0.4), ("IDLE", 1.0), ("FORCED_CHARGE", 1.0)):
         levels.call(mode, mode, factor)
-    return [runs, operations, controls, vehicles, levels]
+    return [
+        runs,
+        operations,
+        controls,
+        vehicles,
+        levels,
+        table_names,
+        checks,
+        reserved,
+        limited,
+        imports,
+        thresholds,
+    ]

@@ -24,8 +24,8 @@ use eos_time::datetime::DateTime;
 use crate::error::{Error, Result};
 use crate::grid::seconds_between;
 use crate::solution::{
-    OutcomeParts, PlanningOutcome, Statistics, build_outcome, column, item, row, row_mut,
-    terminal_value_of,
+    OutcomeParts, PlanningOutcome, Statistics, build_outcome, check_output_names, column, item,
+    row, row_mut, terminal_value_of,
 };
 use crate::task::{PlanningTask, PlanningWarning};
 
@@ -165,7 +165,7 @@ pub fn devices_of(task: &PlanningTask<'_>, ids: &[String]) -> Result<Vec<DeviceR
         .collect();
     if !unknown.is_empty() {
         let names: Vec<&str> = known.iter().map(|(key, _)| *key).collect();
-        return Err(Error::value(format!(
+        return Err(Error::rejection(format!(
             "Unknown devices in changed_devices: {}; planned devices are {}.",
             sorted_repr(&unknown),
             sorted_repr(&names)
@@ -236,13 +236,14 @@ pub struct PlanningRun<'r> {
 ///
 /// # Errors
 ///
-/// `ValueError` for an unknown device id, an electrical plan that violates the allowed
-/// control values, an objective that is not finite, or a control no operation mode
-/// carries; the errors of the parts.
+/// `ValueError` for an unknown device id, device ids whose results would overwrite each
+/// other, an electrical plan that violates the allowed control values, an objective that
+/// is not finite, or a control no operation mode carries; the errors of the parts.
 pub fn run_planning<'a>(
     task: PlanningTask<'a>,
     run: PlanningRun<'_>,
 ) -> Result<PlanningOutcome<'a>> {
+    check_output_names(&task)?;
     let affected = devices_of(&task, run.changed_devices)?;
     plan(
         task,
@@ -471,7 +472,7 @@ fn plan<'a>(
             )));
         }
         if !found.objective.total_eur.is_finite() {
-            return Err(Error::value(
+            return Err(Error::rejection(
                 "The objective of the plan is not finite. Check for very large prices, penalties \
                  and values of vehicle energy (soc_value_steps).",
             ));

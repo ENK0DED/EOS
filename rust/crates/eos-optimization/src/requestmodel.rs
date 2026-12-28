@@ -153,7 +153,7 @@ impl RunInputs {
                                 |key| as_datetime(field(item, key)).cloned().ok_or_else(invalid);
                             periods.push((dt("start")?, dt("end")?));
                         }
-                        result.blocks.insert(id, periods);
+                        result.blocks.push((id, periods));
                     }
                     _ => return Err(invalid()),
                 }

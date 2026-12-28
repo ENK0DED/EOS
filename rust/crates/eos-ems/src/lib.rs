@@ -600,6 +600,9 @@ impl EnergyManagement {
             start: &start,
             absences: &inputs.absences,
         };
+        // `general.timezone`: blocks without timezone are local time of the location.
+        let site_zone = eos_config::general::timezone(section(config, "general")?)
+            .map_err(|e| Error::value(e.message))?;
         let request = PlanningRequest {
             settings: &settings.request,
             sizes: &settings.sizes,
@@ -617,7 +620,10 @@ impl EnergyManagement {
                 age: thermal.age,
                 allow_provisional: thermal.allow_provisional,
                 data: Some(&history),
+                timezone: site_zone.as_str_like(),
             },
+            // The update above may have failed: planning tries once more.
+            predictions_updated: false,
         };
         let mut clock = eos_search::search::StepClock::new(0.0, 0.0);
         let run = PlanningRun {

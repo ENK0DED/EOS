@@ -1,11 +1,84 @@
-//! `optimization/forecast.py`: forecast interval averages on a slot grid, without filling
-//! gaps or extrapolating the tail.
+//! `optimization/forecast.py`: forecast coverage and forecast interval averages on a slot
+//! grid, without filling gaps or extrapolating the tail.
 
 use crate::error::{Error, Result};
 use eos_numeric::py::{max as py_max, min as py_min, modulo};
 
 /// Inclusive control grid bound and exclusive live forecast array bound.
 pub const MAX_FORECAST_SLOTS: usize = 400 * 96;
+
+/// A stored value is valid for one hour at most (`MAX_VALIDITY_SECONDS`).
+pub const MAX_VALIDITY_SECONDS: f64 = 3600.0;
+
+/// Number of following distances that must be at least as long before a longer distance
+/// counts as a new time grid instead of a gap (`GRID_CHANGE_DISTANCES`).
+pub const GRID_CHANGE_DISTANCES: usize = 4;
+
+/// `validity_seconds(stamps, record_stamps)`: how long each stored value is valid, at most
+/// until the next one.
+///
+/// A longer distance to the next value counts if the following distances confirm it as the
+/// new time grid. Any other longer distance is a gap, and the value keeps the validity
+/// before. Both slices are ascending and unique, in seconds; `record_stamps` has all
+/// records, also those without a value. Without a stamp the result is empty (the reference
+/// raises `IndexError`; its callers never pass none).
+#[must_use]
+pub fn validity_seconds(stamps: &[f64], record_stamps: &[f64]) -> Vec<f64> {
+    let Some(&first) = stamps.first() else {
+        return Vec::new();
+    };
+    let distances: Vec<f64> = stamps.windows(2).map(|pair| pair[1] - pair[0]).collect();
+    let shortest = |values: &[f64]| values.iter().copied().fold(f64::INFINITY, py_min);
+    let head = &distances[..distances.len().min(GRID_CHANGE_DISTANCES)];
+    let mut current = py_min(MAX_VALIDITY_SECONDS, shortest(head));
+    if let Some(next) = record_stamps.get(record_stamps.partition_point(|&stamp| stamp <= first)) {
+        current = py_min(current, next - first);
+    }
+    let mut validity = Vec::with_capacity(stamps.len());
+    for (position, &distance) in distances.iter().enumerate() {
+        let confirmed = distances
+            .get(position..position + GRID_CHANGE_DISTANCES)
+            .map_or(0.0, shortest);
+        // The tolerance covers the float rounding of timestamps with a fraction of a second.
+        if distance <= py_max(current, confirmed) + 1e-3 {
+            current = distance;
+        }
+        validity.push(current);
+    }
+    validity.push(current);
+    // `np.minimum(validity, MAX_VALIDITY_SECONDS)`
+    for value in &mut validity {
+        if *value > MAX_VALIDITY_SECONDS {
+            *value = MAX_VALIDITY_SECONDS;
+        }
+    }
+    validity
+}
+
+/// Requested slots and valid counts per series in one forecast window
+/// (`ForecastCoverageWindow`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ForecastCoverageWindow {
+    /// Slots of the window.
+    pub requested_slots: i64,
+    /// Valid slots of the PV forecast.
+    pub pv: i64,
+    /// Valid slots of the load forecast.
+    pub load: i64,
+    /// Valid slots of the import price.
+    pub import_price: i64,
+    /// Valid slots of the feed-in tariff.
+    pub feed_in_tariff: i64,
+}
+
+/// Coverage of the control horizon and the requested forecast tail (`ForecastCoverage`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ForecastCoverage {
+    /// The control horizon.
+    pub control: ForecastCoverageWindow,
+    /// The requested tail.
+    pub tail: ForecastCoverageWindow,
+}
 
 /// The raw series of one prediction key as the store returns it
 /// (`prediction.key_to_raw_series(key=..., dropna=False)`): the records in the order of
@@ -77,9 +150,6 @@ pub fn bounded_forecast_array(
     let Some(series) = series else {
         return Ok(result);
     };
-    if series.records.is_empty() {
-        return Ok(result);
-    }
     let mut records = series.records.clone();
     records.sort_by_key(|&(time, _)| time);
     // `duplicated(keep="last")`: of equal times the last record stays.
@@ -90,17 +160,17 @@ pub fn bounded_forecast_array(
             _ => kept.push(record),
         }
     }
-    let stamps: Vec<f64> = kept.iter().map(|&(time, _)| time as f64 / 1e9).collect();
-    let values: Vec<f64> = kept.iter().map(|&(_, value)| value).collect();
-    let cadence = if stamps.len() > 1 {
-        let smallest = stamps
-            .windows(2)
-            .map(|pair| pair[1] - pair[0])
-            .fold(f64::INFINITY, py_min);
-        py_min(3600.0, smallest)
-    } else {
-        3600.0
-    };
+    if !kept.iter().any(|&(_, value)| value.is_finite()) {
+        return Ok(result);
+    }
+    let record_stamps: Vec<f64> = kept.iter().map(|&(time, _)| time as f64 / 1e9).collect();
+    let (stamps, values): (Vec<f64>, Vec<f64>) = kept
+        .iter()
+        .zip(&record_stamps)
+        .filter(|((_, value), _)| value.is_finite())
+        .map(|(&(_, value), &stamp)| (stamp, value))
+        .unzip();
+    let validity = validity_seconds(&stamps, &record_stamps);
     for (slot, cell) in result.iter_mut().enumerate() {
         let left = start + (slot as f64) * seconds_f;
         let right = left + seconds_f;
@@ -111,7 +181,7 @@ pub fn bounded_forecast_array(
         let mut covered = 0.0;
         let mut weighted = 0.0;
         while position < stamps.len() && stamps[position] < right {
-            let mut source_end = stamps[position] + cadence;
+            let mut source_end = stamps[position] + validity[position];
             if position + 1 < stamps.len() {
                 source_end = py_min(source_end, stamps[position + 1]);
             }
@@ -119,7 +189,7 @@ pub fn bounded_forecast_array(
                 0.0,
                 py_min(right, source_end) - py_max(left, stamps[position]),
             );
-            if overlap != 0.0 && values[position].is_finite() {
+            if overlap != 0.0 {
                 covered += overlap;
                 weighted += (overlap / seconds_f) * values[position];
             }

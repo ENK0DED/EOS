@@ -670,6 +670,18 @@ impl ThermalParams {
         self.initial_temperature_c.len()
     }
 
+    /// Returns the device with other weights of the shortfall tiers:
+    /// `dataclasses.replace(params, under_weight=under_weight)`.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` for weights that are not of the shape `(slots, 3)`.
+    pub fn with_under_weight(mut self, under_weight: NdArray<f64>) -> Result<Self, Error> {
+        check_shape("under_weight", under_weight.shape(), &[self.slots(), 3])?;
+        self.under_weight = under_weight;
+        Ok(self)
+    }
+
     /// Returns whether the shortfall below the comfort minimum is weighted by tier and
     /// slot.
     ///

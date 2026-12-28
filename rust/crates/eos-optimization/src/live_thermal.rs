@@ -305,7 +305,7 @@ pub fn build(input: &ThermalInput<'_>) -> Result<ThermalParams> {
         relative_humidity: input.humidity.as_deref(),
         defrost: input.pump.defrost.clone().unwrap_or_default(),
         protection_min_c: Some(PerSlot::Series(&input.protection)),
-        reference_room_c: input.reference.map(PerSlot::Scalar),
+        reference_room_c: input.reference.as_deref().map(PerSlot::Series),
         max_electric_power_w: input.source.max_power_w,
         under_weight: weights.as_ref(),
         name: &input.source.id,

@@ -12,12 +12,15 @@ mod support;
 use dates::{context, datetime, encode_datetime, py};
 use eos_emplan::emplan::ids::with_counted_uuids;
 use eos_kernel::PlanningProblem;
+use eos_kernel::simulate::simulate;
 use eos_optimization::devicesabc::BatteryOperationMode;
 use eos_optimization::grid::{Forecasts, TimeGrid};
 use eos_optimization::planner::{PlanningRun, WarmStart, run_planning, signature_of};
 use eos_optimization::solution::{
-    Column, Frame, PlanningOutcome, battery_controls, battery_operation, json_dump,
-    plan_from_frames, plan_from_instructions, solution_frames, vehicle_level, vehicle_operation,
+    Column, Frame, PlanningOutcome, battery_controls, battery_import_thresholds, battery_operation,
+    check_output_names, json_dump, output_names, plan_from_frames, plan_from_instructions,
+    planned_import_w, reserve_limited_slots, reserve_slots, solution_frames, vehicle_level,
+    vehicle_operation,
 };
 use eos_optimization::task::{ComfortBand, PlanningTask, PlanningWarning, ThermalDeviceInfo};
 use eos_optimization::{Error as OptError, Result as OptResult};
@@ -95,8 +98,15 @@ fn optional<'v>(setup: &'v Value, key: &str) -> Result<Option<&'v Value>, Error>
     Ok(setup.as_map()?.get(key))
 }
 
-fn ids(prefix: &str, count: usize) -> Vec<String> {
-    (1..=count).map(|n| format!("{prefix}{n}")).collect()
+/// `_ids`: the first ids a setup names for a kind of device, else generated ones.
+fn ids(setup: &Value, kind: &str, prefix: &str, count: usize) -> Result<Vec<String>, Error> {
+    if !setup.is_null()
+        && let Some(named) = optional(setup, "ids")?
+        && let Some(names) = named.as_map()?.get(kind)
+    {
+        return Ok(strings(names)?.into_iter().take(count).collect());
+    }
+    Ok((1..=count).map(|n| format!("{prefix}{n}")).collect())
 }
 
 /// The planning task of a call (`make_task`).
@@ -105,7 +115,24 @@ fn task(
     call: &Call,
     schedules: &Value,
 ) -> Result<PlanningTask<'static>, Error> {
-    let setup = call.arg("setup")?;
+    let fields = call.arg("grid")?;
+    make_task(
+        search,
+        call.arg("setup")?,
+        grid(fields)?,
+        call.arg("thermal")?,
+        schedules,
+    )
+}
+
+/// `make_task`.
+fn make_task(
+    search: &mut Search,
+    setup: &Value,
+    grid: TimeGrid,
+    thermal_specs: &Value,
+    schedules: &Value,
+) -> Result<PlanningTask<'static>, Error> {
     let name = setup.get("problem")?.as_str()?;
     let problem: PlanningProblem = search.problem(name)?.clone();
     let objective = search
@@ -121,7 +148,8 @@ fn task(
         None => SearchSpace::anywhere(&problem).map_err(|e| Error::Value(e.to_string()))?,
     };
     let mut thermal = Vec::new();
-    for (number, spec) in call.arg("thermal")?.as_list()?.iter().enumerate() {
+    let sources = ids(setup, "heat_sources", "heatpump", problem.thermal.len())?;
+    for (number, spec) in thermal_specs.as_list()?.iter().enumerate() {
         let params = problem.thermal[number].clone();
         let bands = spec
             .get("bands")?
@@ -159,7 +187,7 @@ fn task(
             values => Some(floats(values)?),
         };
         thermal.push(ThermalDeviceInfo {
-            source_id: format!("heatpump{}", number + 1),
+            source_id: sources[number].clone(),
             zone_id: format!("zone{}", number + 1),
             params,
             bands,
@@ -211,10 +239,15 @@ fn task(
         None => Vec::new(),
     };
     Ok(PlanningTask {
-        battery_ids: ids("battery", problem.batteries.len()),
-        vehicle_ids: ids("ev", problem.vehicles.len()),
-        inverter_ids: ids("inverter", problem.inverters.len()),
-        appliance_ids: ids("dishwasher", problem.appliances.len()),
+        battery_ids: ids(setup, "batteries", "battery", problem.batteries.len())?,
+        vehicle_ids: ids(setup, "vehicles", "ev", problem.vehicles.len())?,
+        inverter_ids: ids(
+            &Value::Null,
+            "inverters",
+            "inverter",
+            problem.inverters.len(),
+        )?,
+        appliance_ids: ids(setup, "appliances", "dishwasher", problem.appliances.len())?,
         appliance_pinned_end_slots: pinned,
         thermal,
         appliance_inputs: Vec::new(),
@@ -222,7 +255,7 @@ fn task(
         objective,
         search: settings,
         space,
-        grid: grid(call.arg("grid")?)?,
+        grid,
         forecasts,
         problem,
     })
@@ -442,11 +475,16 @@ fn battery_operation_cases() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("optimization/planner/battery_operation")?.calls {
         let arg = |name: &str| call.arg(name).and_then(Value::as_f64);
-        let outcome = battery_operation(arg("g")?, arg("d")?, arg("p")?, arg("e")?).map(
-            |(mode, factor): (BatteryOperationMode, f64)| {
-                Value::list([Value::from(mode.as_str()), Value::Float(factor)])
-            },
-        );
+        let outcome = battery_operation(
+            arg("g")?,
+            arg("d")?,
+            arg("p")?,
+            arg("e")?,
+            call.arg("carries_pv_limit")?.as_bool()?,
+        )
+        .map(|(mode, factor): (BatteryOperationMode, f64)| {
+            Value::list([Value::from(mode.as_str()), Value::Float(factor)])
+        });
         report.add(call.compare_outcome(outcome));
     }
     report.finish();
@@ -490,3 +528,107 @@ fn vehicle_level_cases() -> Result<(), Error> {
     Ok(())
 }
 mod request;
+
+/// `thermal_inputs` without presence: per thermal device the bands of the comfort range.
+fn thermal_inputs(problem: &PlanningProblem) -> Value {
+    Value::list(problem.thermal.iter().map(|unit| {
+        let bands = unit
+            .comfort_min_c()
+            .iter()
+            .zip(unit.comfort_max_c())
+            .map(|(&low, &high)| Value::list([low, (low + high) / 2.0, high]));
+        Value::map([
+            ("bands", Value::list(bands)),
+            ("presence_probability", Value::Null),
+            ("presence_comfort_weight", Value::Null),
+        ])
+    }))
+}
+
+/// The task of a setup with the ids of the call (`names`).
+fn named_task(search: &mut Search, call: &Call) -> Result<PlanningTask<'static>, Error> {
+    let setup = call.arg("setup")?;
+    let problem = search.problem(setup.get("problem")?.as_str()?)?;
+    let Value::Map(mut fields) = setup.clone() else {
+        return Err(Error::Value("a setup is a dict".into()));
+    };
+    fields.insert("ids".to_owned(), call.arg("names")?.clone());
+    let thermal = thermal_inputs(problem);
+    let grid = grid(call.arg("grid")?)?;
+    make_task(search, &Value::Map(fields), grid, &thermal, &Value::Null)
+}
+
+#[test]
+fn output_names_cases() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    let mut report = Report::new();
+    for call in &Case::load("optimization/planner/output_names")?.calls {
+        // The start, the observation time and the origin of the grid are one object.
+        let _ = call.aliases();
+        let (ctx, _files) = context(call)?;
+        let task = with_context(ctx, || named_task(&mut search, call))?;
+        let tables = output_names(&task).into_iter().map(|(table, names)| {
+            let pairs = names
+                .into_iter()
+                .map(|(device, name)| Value::list([Value::from(device), Value::from(name)]));
+            (table, Value::list(pairs))
+        });
+        report.add(call.compare_result(Value::map(tables)));
+    }
+    for call in &Case::load("optimization/planner/check_output_names")?.calls {
+        let _ = call.aliases();
+        let (ctx, _files) = context(call)?;
+        let task = with_context(ctx, || named_task(&mut search, call))?;
+        report.add(call.compare_outcome(check_output_names(&task).map(|()| Value::Null)));
+    }
+    report.finish();
+    Ok(())
+}
+
+fn flags(rows: &[Vec<bool>], slots: usize) -> Value {
+    let values: Vec<bool> = rows.iter().flatten().copied().collect();
+    Value::Array(eos_parity::Array::from_bool(&[rows.len(), slots], &values))
+}
+
+#[test]
+fn reserve_cases() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    let mut report = Report::new();
+    for call in &Case::load("optimization/planner/reserve_slots")?.calls {
+        let problem = search.problem_of(call)?;
+        report.add(
+            call.compare_outcome(reserve_slots(problem).map(|rows| flags(&rows, problem.slots()))),
+        );
+    }
+    for file in [
+        "optimization/planner/reserve_limited_slots",
+        "optimization/planner/planned_import_w",
+        "optimization/planner/battery_import_thresholds",
+    ] {
+        for call in &Case::load(file)?.calls {
+            let problem = search.problem_of(call)?;
+            let chosen = plan(call.arg("plan")?)?;
+            let simulation = simulate(problem, &chosen, 0, None, None, None)
+                .map_err(|e| Error::Value(e.to_string()))?;
+            let outcome = match file {
+                "optimization/planner/reserve_limited_slots" => {
+                    reserve_limited_slots(problem, &chosen, &simulation)
+                        .map(|rows| flags(&rows, problem.slots()))
+                }
+                "optimization/planner/planned_import_w" => {
+                    planned_import_w(problem, &chosen, &simulation).map(|values| {
+                        Value::Array(eos_parity::Array::from_f64(&[values.len()], &values))
+                    })
+                }
+                _ => battery_import_thresholds(problem, &chosen, &simulation).map(|rows| {
+                    Value::list(rows.iter().map(|row| {
+                        Value::list(row.iter().map(|v| v.map_or(Value::Null, Value::Float)))
+                    }))
+                }),
+            };
+            report.add(call.compare_outcome(outcome));
+        }
+    }
+    report.finish();
+    Ok(())
+}

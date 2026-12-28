@@ -148,7 +148,6 @@ def read_series(
     energy: bool,
     supplied: Optional[list[float]],
     records: Optional[list[list[Any]]],
-    updated: Optional[list[bool]],
 ) -> dict[str, Any]:
     """``read_series`` of a store holding ``records``; the updates of the store counted."""
     with dtu_target._context(ctx):
@@ -160,10 +159,44 @@ def read_series(
                 "loadforecast_power_w",
                 energy=energy,
                 supplied=supplied,
-                updated=updated,
             )
         )
-        return {"values": values, "updated": updated, "updates": store.updates}
+        return {"values": values, "updates": store.updates}
+
+
+def finite_prefix(values: np.ndarray, start: int, limit: int, nonnegative: bool) -> int:
+    """``finite_prefix(values, start, limit, nonnegative=...)``."""
+    return gr.finite_prefix(values, start, limit, nonnegative=nonnegative)
+
+
+def validity_seconds(stamps: list[float], record_stamps: list[float]) -> np.ndarray:
+    """``forecast.validity_seconds`` of time stamps [s]."""
+    return fc.validity_seconds(np.asarray(stamps, dtype=float), np.asarray(record_stamps, float))
+
+
+def forecast_coverage(
+    ctx: dict[str, Any],
+    grid: dict[str, Any],
+    pv: np.ndarray,
+    load: np.ndarray,
+    prices: np.ndarray,
+    tariffs: np.ndarray,
+) -> Optional[dict[str, Any]]:
+    """The class, message and coverage of the error ``slice_forecasts`` raises, None for none."""
+    with dtu_target._context(ctx):
+        try:
+            gr.slice_forecasts(
+                make_grid(grid), *(np.array(values) for values in (pv, load, prices, tariffs))
+            )
+        except fc.ForecastCoverageError as error:
+            return {
+                "type": type(error).__name__,
+                "is_value_error": isinstance(error, ValueError),
+                "message": str(error),
+                "control": vars(error.coverage.control),
+                "tail": vars(error.coverage.tail),
+            }
+        return None
 
 
 def slice_forecasts(
@@ -335,10 +368,12 @@ def _cases(rng: np.random.Generator) -> list[Case]:
         bounded_forecast_array,
         "Stored interval averages on hourly and 15-minute grids: hourly and 15-minute "
         "sources, a source of 30 minutes on an hourly grid, a cadence of 10 minutes, "
-        "irregular times (the smallest step is the cadence), a gap, NaN and None values, "
-        "text that is no number, a repeated time, unsorted times, a single record (cadence "
+        "irregular times, a gap, NaN and None values, "
+        "text that is no number, a repeated time, unsorted times, a single record (valid "
         "one hour), the end of the forecast, an empty series and an unknown key, a day with a "
-        "change of the clock, bounds that are refused, and random values.",
+        "change of the clock, bounds that are refused, random values; a source that changes "
+        "its time grid from 15 minutes to an hour and back, a single longer distance (a gap), "
+        "records without a value between the values, a series without any value.",
     )
     day = _dt((2026, 9, 16, 0, 0, 0), BERLIN)
     noon = _dt((2026, 9, 16, 12, 0, 0), BERLIN)
@@ -414,11 +449,83 @@ def _cases(rng: np.random.Generator) -> list[Case]:
             int(rng.choice([900, 3600])),
         )
 
+    # 15 minutes for three hours, then hourly: the hour counts once four distances confirm it.
+    changing = _records(day, 900, quarter_values[:12]) + _records(
+        _dt((2026, 9, 16, 3, 0, 0), BERLIN), 3600, hourly_values[:9]
+    )
+    arrays.call("grid change to hourly", CTX, changing, day, noon, 900)
+    arrays.call("grid change to hourly, hourly grid", CTX, changing, day, noon, 3600)
+    back = _records(day, 3600, hourly_values[:6]) + _records(six, 900, quarter_values[:24])
+    arrays.call("grid change to quarter", CTX, back, day, noon, 900)
+    # One hour is missing in a 15-minute source: three distances do not confirm an hour.
+    one_gap = _records(day, 900, quarter_values[:48], skip=(9, 10, 11))
+    arrays.call("single longer distance", CTX, one_gap, day, noon, 900)
+    short_change = _records(day, 900, quarter_values[:8]) + _records(
+        _dt((2026, 9, 16, 2, 0, 0), BERLIN), 3600, hourly_values[:3]
+    )
+    arrays.call("grid change at the end, not confirmed", CTX, short_change, day, noon, 900)
+    # Records without a value: of another key or a missing value.
+    sparse: list[Any] = list(hourly_values[:12])
+    for index in (1, 2, 3, 6):
+        sparse[index] = None
+    arrays.call("records without value", CTX, _records(day, 3600, sparse), day, noon, 900)
+    arrays.call("records without value, hourly", CTX, _records(day, 3600, sparse), day, noon, 3600)
+    marked: list[Any] = [None] * 24
+    for index in range(0, 24, 4):
+        marked[index] = hourly_values[index]
+    arrays.call("hourly values in quarter records", CTX, _records(day, 900, marked), day, six, 900)
+    arrays.call("no value at all", CTX, _records(day, 3600, [None, NAN, "x"]), day, noon, 3600)
+    arrays.call(
+        "value after records without value",
+        CTX,
+        _records(day, 900, [None, None, 5.0, None, 7.0]),
+        day,
+        six,
+        900,
+    )
+    fraction = [[ns + 250_000_000, v] for ns, v in _records(day, 900, quarter_values[:30])]
+    arrays.call("times with a fraction of a second", CTX, fraction, day, six, 900)
+
+    validity = Case(
+        "optimization/grid/validity_seconds",
+        validity_seconds,
+        "validity_seconds of time stamps: a regular grid, one stamp, a change of the time grid "
+        "confirmed by four distances and one not confirmed, a gap, a shorter distance, more "
+        "than an hour, records without a value after the first value, distances within the "
+        "tolerance of a millisecond.",
+    )
+    regular = [float(v) for v in range(0, 7200, 900)]
+    validity.call("regular", regular, regular)
+    validity.call("one stamp", [100.0], [100.0])
+    validity.call("one stamp, a record after it", [100.0], [100.0, 400.0])
+    validity.call("two stamps", [0.0, 600.0], [0.0, 600.0])
+    validity.call("two hours apart", [0.0, 7200.0, 14400.0], [0.0, 7200.0, 14400.0])
+    to_hours = [0.0, 900.0, 1800.0, 2700.0, 6300.0, 9900.0, 13500.0, 17100.0, 20700.0]
+    validity.call("to hours, confirmed", to_hours, to_hours)
+    validity.call("to hours, three distances", to_hours[:7], to_hours[:7])
+    validity.call("to hours, four distances", to_hours[:8], to_hours[:8])
+    gap = [0.0, 900.0, 1800.0, 5400.0, 6300.0, 7200.0, 8100.0, 9000.0]
+    validity.call("gap", gap, gap)
+    validity.call("to quarters", [0.0, 3600.0, 7200.0, 8100.0, 9000.0], [0.0, 3600.0, 7200.0])
+    validity.call(
+        "record after the first value", [0.0, 3600.0, 7200.0], [0.0, 900.0, 3600.0, 7200.0]
+    )
+    validity.call("records before the first value", [1800.0, 3600.0], [0.0, 900.0, 1800.0, 3600.0])
+    validity.call("within the tolerance", [0.0, 900.0, 1800.0009, 2700.0], [0.0])
+    validity.call("beyond the tolerance", [0.0, 900.0, 1800.002, 2700.0], [0.0])
+    validity.call("first distances longer than an hour", [0.0, 5000.0, 10000.0], [0.0])
+    for index in range(6):
+        steps = rng.choice([300.0, 900.0, 900.0, 3600.0, 5400.0], int(rng.integers(1, 14)))
+        stamps = [float(v) for v in np.concatenate(([0.0], np.cumsum(steps)))]
+        extra = [float(v) for v in rng.uniform(0.0, stamps[-1], int(rng.integers(0, 4)))]
+        validity.call(f"random {index}", stamps, sorted({*stamps, *extra}))
+
     prefix = Case(
         "optimization/grid/finite_prefix",
-        gr.finite_prefix,
+        finite_prefix,
         "finite_prefix: NaN and infinities at the start, inside and at the end, limits beyond "
-        "the length, a start beyond the limit and beyond the length.",
+        "the length, a start beyond the limit and beyond the length; with nonnegative also "
+        "values below zero (a negative zero counts as zero).",
     )
     prefix_values = np.array([1.0, 2.0, NAN, 4.0, INF, 6.0, -INF, 8.0])
     for start_index, limit in (
@@ -433,23 +540,32 @@ def _cases(rng: np.random.Generator) -> list[Case]:
         (0, 0),
         (2, 2),
     ):
-        prefix.call(f"start {start_index} limit {limit}", prefix_values, start_index, limit)
-    prefix.call("all finite", np.arange(5, dtype=float), 1, 10)
-    prefix.call("empty", np.zeros(0), 0, 5)
+        prefix.call(f"start {start_index} limit {limit}", prefix_values, start_index, limit, False)
+    prefix.call("all finite", np.arange(5, dtype=float), 1, 10, False)
+    prefix.call("empty", np.zeros(0), 0, 5, False)
+    signed = np.array([1.0, 0.0, -0.0, 3.0, -1e-300, 5.0, NAN, -2.0])
+    for start_index, limit in ((0, 8), (0, 4), (5, 8), (4, 8), (7, 8), (2, 3)):
+        for nonnegative in (False, True):
+            prefix.call(
+                f"signed, start {start_index} limit {limit}, nonnegative {nonnegative}",
+                signed,
+                start_index,
+                limit,
+                nonnegative,
+            )
 
     reads = Case(
         "optimization/grid/read_series",
         read_series,
         "read_series: supplied values (not read, no update), read power converted to energy "
-        "per slot, read prices, the update done once, an unknown key, a quarter grid.",
+        "per slot, read prices, no update of the providers, an unknown key, a quarter grid.",
     )
     load_records = _records(day, 3600, [float(v) for v in rng.uniform(100.0, 900.0, 60)])
-    reads.call("supplied", CTX, HOURLY, True, [1.0, 2.5, NAN], load_records, [False])
-    reads.call("read energy", CTX, HOURLY, True, None, load_records, [False])
-    reads.call("read energy, updated", CTX, HOURLY, True, None, load_records, [True])
-    reads.call("read prices", CTX, HOURLY, False, None, load_records, None)
-    reads.call("read energy quarter", CTX, QUARTER, True, None, load_records, [False])
-    reads.call("unknown key", CTX, HOURLY, True, None, None, [False])
+    reads.call("supplied", CTX, HOURLY, True, [1.0, 2.5, NAN], load_records)
+    reads.call("read energy", CTX, HOURLY, True, None, load_records)
+    reads.call("read prices", CTX, HOURLY, False, None, load_records)
+    reads.call("read energy quarter", CTX, QUARTER, True, None, load_records)
+    reads.call("unknown key", CTX, HOURLY, True, None, None)
 
     sliced = Case(
         "optimization/grid/slice_forecasts",
@@ -457,23 +573,35 @@ def _cases(rng: np.random.Generator) -> list[Case]:
         "slice_forecasts: complete series, a tail cut by one series (and by several: their "
         "order in tail_limited_by), series of different lengths, NaN, infinity and a gap in "
         "the control horizon of each series (the first invalid interval and the count), "
-        "negative PV and load, empty series, too short series, a quarter grid over a change "
-        "of the clock.",
+        "negative PV and load (in the tail they end it), empty series, too short series, a "
+        "quarter grid over a change of the clock.",
     )
+    coverage = Case(
+        "optimization/grid/forecast_coverage",
+        forecast_coverage,
+        "The ForecastCoverageError of slice_forecasts with its coverage of the control horizon "
+        "and of the requested tail (valid slots of each series, counted on the series as "
+        "given, not cut to the common length); None where slice_forecasts raises nothing.",
+    )
+
+    def both(label: str, *arguments: Any) -> None:
+        sliced.call(label, *arguments)
+        coverage.call(label, *arguments)
+
     length = 72
     pv = rng.uniform(0.0, 4000.0, length)
     load = rng.uniform(200.0, 1500.0, length)
     prices = rng.uniform(0.0001, 0.0004, length)
     tariffs = rng.uniform(0.0, 0.0001, length)
-    sliced.call("complete", CTX, HOURLY, pv, load, prices, tariffs)
+    both("complete", CTX, HOURLY, pv, load, prices, tariffs)
 
     def changed(values: np.ndarray, index: int, value: float) -> np.ndarray:
         copy = values.copy()
         copy[index] = value
         return copy
 
-    sliced.call("tail cut by load", CTX, HOURLY, pv, changed(load, 50, NAN), prices, tariffs)
-    sliced.call(
+    both("tail cut by load", CTX, HOURLY, pv, changed(load, 50, NAN), prices, tariffs)
+    both(
         "tail cut by prices and pv",
         CTX,
         HOURLY,
@@ -482,27 +610,56 @@ def _cases(rng: np.random.Generator) -> list[Case]:
         changed(prices, 45, INF),
         tariffs,
     )
-    sliced.call("short tariffs", CTX, HOURLY, pv, load, prices, tariffs[:40])
-    sliced.call("tail none", CTX, HOURLY, pv, load, prices, tariffs[:34])
+    both("short tariffs", CTX, HOURLY, pv, load, prices, tariffs[:40])
+    both("tail none", CTX, HOURLY, pv, load, prices, tariffs[:34])
     for name, index in (("pv", 0), ("load", 1), ("prices", 2), ("tariffs", 3)):
         series = [pv, load, prices, tariffs]
         series[index] = changed(changed(series[index], 12, NAN), 20, -INF)
-        sliced.call(f"invalid {name} in the control horizon", CTX, HOURLY, *series)
-    sliced.call("nan in slot 0", CTX, HOURLY, changed(pv, 10, NAN), load, prices, tariffs)
-    sliced.call("nan before slot 0", CTX, HOURLY, changed(pv, 9, NAN), load, prices, tariffs)
-    sliced.call("negative pv", CTX, HOURLY, changed(pv, 15, -0.5), load, prices, tariffs)
-    sliced.call("negative load", CTX, HOURLY, pv, changed(load, 33, -1.0), prices, tariffs)
-    sliced.call("negative zero load", CTX, HOURLY, pv, changed(load, 33, -0.0), prices, tariffs)
-    sliced.call(
-        "negative pv in the tail", CTX, HOURLY, changed(pv, 40, -5.0), load, prices, tariffs
-    )
-    sliced.call("negative price", CTX, HOURLY, pv, load, changed(prices, 12, -0.0002), tariffs)
-    sliced.call("empty", CTX, HOURLY, np.zeros(0), load, prices, tariffs)
-    sliced.call("too short", CTX, HOURLY, pv[:30], load, prices, tariffs)
+        both(f"invalid {name} in the control horizon", CTX, HOURLY, *series)
+    both("nan in slot 0", CTX, HOURLY, changed(pv, 10, NAN), load, prices, tariffs)
+    both("nan before slot 0", CTX, HOURLY, changed(pv, 9, NAN), load, prices, tariffs)
+    both("negative pv", CTX, HOURLY, changed(pv, 15, -0.5), load, prices, tariffs)
+    both("negative load", CTX, HOURLY, pv, changed(load, 33, -1.0), prices, tariffs)
+    both("negative zero load", CTX, HOURLY, pv, changed(load, 33, -0.0), prices, tariffs)
+    both("negative pv in the tail", CTX, HOURLY, changed(pv, 40, -5.0), load, prices, tariffs)
+    both("negative price", CTX, HOURLY, pv, load, changed(prices, 12, -0.0002), tariffs)
+    both("empty", CTX, HOURLY, np.zeros(0), load, prices, tariffs)
+    both("too short", CTX, HOURLY, pv[:30], load, prices, tariffs)
     quarter_length = 192
     spring = [rng.uniform(0.0, 1000.0, quarter_length) for _ in range(2)] + [
         rng.uniform(0.0001, 0.0004, quarter_length) for _ in range(2)
     ]
-    sliced.call("spring quarter", CTX, SPRING, *spring)
-    sliced.call("fall", CTX, FALL, *(values[:30] for values in (pv, load, prices, tariffs)))
-    return [grids, slot_of_case, starts, arrays, prefix, reads, sliced]
+    both("spring quarter", CTX, SPRING, *spring)
+    both("fall", CTX, FALL, *(values[:30] for values in (pv, load, prices, tariffs)))
+    both("negative load in the tail", CTX, HOURLY, pv, changed(load, 44, -1.0), prices, tariffs)
+    both(
+        "negative pv and price in the tail",
+        CTX,
+        HOURLY,
+        changed(pv, 52, -1e-9),
+        load,
+        changed(prices, 40, -0.0001),
+        tariffs,
+    )
+    # Valid slots of the longer series behind the end of the shortest one count as coverage.
+    both("too short pv, nan in load", CTX, HOURLY, pv[:20], changed(load, 30, NAN), prices, tariffs)
+    both("empty prices", CTX, HOURLY, pv, load, np.zeros(0), tariffs[:50])
+    both(
+        "negative pv and nan tariff in the control horizon",
+        CTX,
+        HOURLY,
+        changed(pv, 15, -0.5),
+        load,
+        prices,
+        changed(changed(tariffs, 22, NAN), 60, NAN),
+    )
+    both(
+        "negative load only, short tail series",
+        CTX,
+        HOURLY,
+        pv[:50],
+        changed(changed(load, 11, -3.0), 45, -3.0),
+        prices[:36],
+        tariffs,
+    )
+    return [grids, slot_of_case, starts, arrays, validity, prefix, reads, sliced, coverage]

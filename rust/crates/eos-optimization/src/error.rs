@@ -4,6 +4,8 @@ use std::fmt;
 
 use eos_numeric::PyException;
 
+use crate::forecast::ForecastCoverage;
+
 /// A failure of a function of the reference: the class of the Python exception and its
 /// message (`str(exception)`).
 ///
@@ -17,6 +19,9 @@ pub struct Error {
     pub class: &'static str,
     /// `str(exception)`.
     pub message: String,
+    /// `ForecastCoverageError.coverage`: the coverage of the forecasts, for the diagnostics
+    /// of a run. `None` for every other class.
+    pub coverage: Option<Box<ForecastCoverage>>,
 }
 
 impl Error {
@@ -25,7 +30,25 @@ impl Error {
         Self {
             class,
             message: message.into(),
+            coverage: None,
         }
+    }
+
+    /// Returns a `ForecastCoverageError` (a `ValueError`): unusable forecasts within the
+    /// control horizon. The reference counts the coverage when it is read; the port
+    /// counts it here.
+    pub fn forecast_coverage(message: impl Into<String>, coverage: ForecastCoverage) -> Self {
+        Self {
+            class: "ForecastCoverageError",
+            message: message.into(),
+            coverage: Some(Box::new(coverage)),
+        }
+    }
+
+    /// Returns a `PlanningRejection` (a `ValueError`): the expected rejection of a planning
+    /// request or of its requested output format.
+    pub fn rejection(message: impl Into<String>) -> Self {
+        Self::new("PlanningRejection", message)
     }
 
     /// Returns a `ValueError`.
@@ -48,6 +71,17 @@ impl Error {
         Self::new(error.class_name(), error.to_string())
     }
 
+    /// Whether the error is a `PlanningRejection` or one of its subclasses
+    /// (`LegacyRepresentationError`): the expected rejection of a planning request or of its
+    /// requested output format.
+    #[must_use]
+    pub fn is_planning_rejection(&self) -> bool {
+        matches!(
+            self.class,
+            "PlanningRejection" | "LegacyRepresentationError"
+        )
+    }
+
     /// Whether the error is a `ValueError` or one of its subclasses: what an `except
     /// ValueError` of the reference catches.
     #[must_use]
@@ -55,6 +89,8 @@ impl Error {
         matches!(
             self.class,
             "ValueError"
+                | "ForecastCoverageError"
+                | "PlanningRejection"
                 | "BatteryResolutionError"
                 | "BatterySocRangeError"
                 | "InverterResolutionError"

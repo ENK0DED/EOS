@@ -1,0 +1,252 @@
+{
+ "format": "eos-golden/3",
+ "case": "optimization/request/pooled_charge_rates",
+ "function": "parity.targets.optimizationrequest:pooled_charge_rates",
+ "description": "pooled_charge_rates of batteries: the same levels, levels of their own (each battery at its highest level up to the common one), a battery without grid charging, a minimum charge power that leaves no level, no charge power at all, no battery.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "one battery",
+   "args": {
+    "powers_w": [
+     {"$f64": "40b3880000000000", "repr": "5000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fe0000000000000", "repr": "0.5"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "the same levels",
+   "args": {
+    "powers_w": [
+     {"$f64": "40b3880000000000", "repr": "5000.0"},
+     {"$f64": "40a7700000000000", "repr": "3000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fe0000000000000", "repr": "0.5"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "no positive level and one",
+   "args": {
+    "powers_w": [
+     {"$f64": "40b3880000000000", "repr": "5000.0"},
+     {"$f64": "40b3880000000000", "repr": "5000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fe0000000000000", "repr": "0.5"}
+   ]
+  },
+  {
+   "label": "levels of their own",
+   "args": {
+    "powers_w": [
+     {"$f64": "40b3880000000000", "repr": "5000.0"},
+     {"$f64": "40a7700000000000", "repr": "3000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fc4000000000000", "repr": "0.15625"},
+    {"$f64": "3fd6000000000000", "repr": "0.34375"},
+    {"$f64": "3fea000000000000", "repr": "0.8125"}
+   ]
+  },
+  {
+   "label": "three batteries",
+   "args": {
+    "powers_w": [
+     {"$f64": "40af400000000000", "repr": "4000.0"},
+     {"$f64": "40a3880000000000", "repr": "2500.0"},
+     {"$f64": "4097700000000000", "repr": "1500.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3f93333333333333", "repr": "0.01875"},
+    {"$f64": "3fa3333333333333", "repr": "0.0375"},
+    {"$f64": "3fc8000000000000", "repr": "0.1875"},
+    {"$f64": "3fd599999999999a", "repr": "0.3375"},
+    {"$f64": "3fde000000000000", "repr": "0.46875"},
+    {"$f64": "3fe9000000000000", "repr": "0.78125"}
+   ]
+  },
+  {
+   "label": "no battery charges",
+   "args": {
+    "powers_w": [
+     {"$f64": "40b3880000000000", "repr": "5000.0"},
+     {"$f64": "40a7700000000000", "repr": "3000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     []
+    ]
+   },
+   "result": []
+  },
+  {
+   "label": "no charge power",
+   "args": {
+    "powers_w": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fe0000000000000", "repr": "0.5"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "one without charge power",
+   "args": {
+    "powers_w": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "40af400000000000", "repr": "4000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "no battery",
+   "args": {
+    "powers_w": [],
+    "rates": []
+   },
+   "result": []
+  },
+  {
+   "label": "equal pooled levels",
+   "args": {
+    "powers_w": [
+     {"$f64": "408f400000000000", "repr": "1000.0"},
+     {"$f64": "408f400000000000", "repr": "1000.0"}
+    ],
+    "rates": [
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": [
+    {"$f64": "3fe0000000000000", "repr": "0.5"},
+    {"$f64": "3fe8000000000000", "repr": "0.75"}
+   ]
+  }
+ ]
+}

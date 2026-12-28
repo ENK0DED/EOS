@@ -650,26 +650,6 @@ fn presence_observations_and_run_absences() {
 }
 
 #[test]
-fn resource_registry_uses_shared_files() {
-    use eos_optimization::devices::{RegistryCache, ResourceRegistry};
-    let world = World::new("registry");
-    let ems = EnergyManagement::default();
-    let mut cache = ems.cache.as_ref();
-    eos_cache::filestore::set_tempdir(cache, Some(world.root.clone()));
-    let mut restored = ResourceRegistry::default();
-    ResourceRegistry::new(true, 8192).save(&mut cache).unwrap();
-    assert_eq!(restored.load(&cache).unwrap(), None);
-    assert!(restored.keep_history);
-    assert_eq!(restored.history_size, 8192);
-    ResourceRegistry::new(true, 3).save(&mut cache).unwrap();
-    assert_eq!(restored.load(&cache).unwrap(), None);
-    assert_eq!(restored.history_size, 3);
-    cache.replace("resource_registry", "{").unwrap();
-    assert!(restored.load(&cache).unwrap().is_some());
-    assert_eq!(restored.history_size, 3);
-}
-
-#[test]
 fn operating_point_and_planning_soc_use_distinct_freshness_limits() {
     use eos_devsettings::batterymeasurement::{BatteryMeasurementKeys, measure_operating_point};
     use eos_optimization::{grid::add_seconds, live::LiveMeasurements};

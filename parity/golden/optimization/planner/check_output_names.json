@@ -1,0 +1,1244 @@
+{
+ "format": "eos-golden/3",
+ "case": "optimization/planner/check_output_names",
+ "function": "parity.targets.optimizationplanner:check_output_names",
+ "description": "check_output_names of ids whose results overwrite those of another device (controls, solution, prediction) or of the house, of equal ids of one kind, and of ids that only look alike.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "nothing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "nothing",
+     "objective": "default",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 0,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {}
+   },
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "many",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {}
+   },
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "heated",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "heated",
+     "objective": "thermal",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 24,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {}
+   },
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "vehicle and grid charging",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "vehicles": ["battery1_grid", "e"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'battery1' and 'battery1_grid' would overwrite others: the name 'battery1_grid_charge' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "vehicle and PV charging",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "vehicles": ["e", "battery3_pv"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'battery3' and 'battery3_pv' would overwrite others: the name 'battery3_pv_charge' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal batteries",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "batteries": ["a", "a", "c"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'a' and 'a' would overwrite others: the name 'a_grid_charge' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "battery and vehicle",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "batteries": ["b", "ev2", "c"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'ev2' and 'ev2' would overwrite others: the name 'ev2_soc_factor' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "vehicle and appliance",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "appliances": ["ev1", "z"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'ev1' and 'ev1' would overwrite others: the name 'ev1_energy_wh' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "house figure of an appliance",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "appliances": ["z", "load"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'load' would overwrite others: the name 'load_energy_wh' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "house figure of a vehicle",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "vehicles": ["load", "e"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'load' would overwrite others: the name 'load_energy_wh' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal heat sources",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "heated",
+     "objective": "thermal",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 24,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "heat_sources": ["hp", "hp", "hp", "hp"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device 'hp' and 'hp' would overwrite others: the name 'hp_heat_w' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "alike only",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "batteries": ["ev1_", "EV1", "ev1_grid_"]
+    }
+   },
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "empty ids",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "batteries": ["", "", "c"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device  would overwrite others: the name '_grid_charge' is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "a quote in an id",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "setup": {
+     "problem": "many",
+     "objective": "targets",
+     "search": null
+    },
+    "grid": {
+     "interval_seconds": 3600,
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "observation": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "origin": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2026, 9, 16, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "first": 0,
+     "control_slots": 48,
+     "requested_tail_slots": 0,
+     "prediction_hours": 48,
+     "configured_tail_slots": 0
+    },
+    "names": {
+     "batteries": ["it's", "it's", "c"]
+    }
+   },
+   "raises": {
+    "type": "PlanningRejection",
+    "message": "The results of the device \"it's\" and \"it's\" would overwrite others: the name \"it's_grid_charge\" is not unique. Change a device id."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start"],
+       ["args", "grid", "observation"],
+       ["args", "grid", "origin"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "fields"],
+       ["args", "grid", "observation", "fields"],
+       ["args", "grid", "origin", "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "grid", "start", "tz"],
+       ["args", "grid", "observation", "tz"],
+       ["args", "grid", "origin", "tz"]
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
