@@ -315,9 +315,8 @@ fn hourly(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         .config
         .get_nested_value("general/timezone")
         .map_err(|_| Raised::other("RuntimeError", "Cannot read configured time zone"))?;
-    let zone = zone
-        .as_str_like()
-        .map_or(TzArg::Local, |s| TzArg::Name(s.into()));
+    // `_location_timezone()`: UTC without a location, whatever the zone of the host.
+    let zone = TzArg::Name(zone.as_str_like().unwrap_or("UTC").into());
     let now = DateTime::now(&zone).map_err(|error| unexpected(error.into()))?;
     let value = state
         .legacy
