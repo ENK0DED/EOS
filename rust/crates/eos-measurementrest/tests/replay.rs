@@ -248,7 +248,7 @@ fn writes_reads_and_deletes() {
 }
 #[test]
 fn local_times_of_the_location_and_text() {
-    replay("d/measurement_times", 41);
+    replay("d/measurement_times", 44);
 }
 #[test]
 fn sparse_series_dst_and_energy() {

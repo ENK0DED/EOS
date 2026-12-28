@@ -1587,6 +1587,12 @@ impl DataSequence {
                 dropna,
                 |dt, value| {
                     empty = false;
+                    // `pd.to_numeric` of the date-times of the records: microseconds.
+                    let value = if request.key == DATE_TIME {
+                        Value::from(instant_us(dt)?)
+                    } else {
+                        value
+                    };
                     push(instant_us(dt)?, value, false)
                 },
             )?;
