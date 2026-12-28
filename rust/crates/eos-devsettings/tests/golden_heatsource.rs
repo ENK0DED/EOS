@@ -18,7 +18,8 @@ use eos_devsettings::heatpump::{
     heat_pump_profile, heat_pump_provenance, missing_preset, startup_modelled, water_heating_curve,
 };
 use eos_devsettings::heatsourcesettings::{
-    HeatSourceError, WarningSink, heat_pump_configuration, heat_source_settings, resolve_profile,
+    HeatSourceError, WarningSink, heat_pump_configuration, heat_source_settings, measurement_keys,
+    measurement_quantities, resolve_profile,
 };
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{model_construct, model_validate};
@@ -218,6 +219,27 @@ fn startup_modelled_cases() -> Result<(), Error> {
             panic!("a model")
         };
         Ok(Golden::Bool(startup_modelled(model)))
+    })
+}
+
+#[test]
+fn measurement_quantities_cases() -> Result<(), Error> {
+    replay("devsettings/heatsource/measurement_quantities", |call| {
+        let value =
+            model_validate(settings_class(), &document(call), None).expect("valid settings");
+        let Value::Model(source) = &value else {
+            panic!("a model")
+        };
+        let text = |text: &str| Golden::Str(text.to_owned());
+        let quantities = measurement_quantities(source)
+            .iter()
+            .map(|(key, quantity)| Golden::List(vec![text(key), text(quantity)]))
+            .collect();
+        let keys = measurement_keys(source).into_iter().map(Golden::Str);
+        Ok(Golden::map([
+            ("quantities", Golden::List(quantities)),
+            ("keys", Golden::List(keys.collect())),
+        ]))
     })
 }
 

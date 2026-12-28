@@ -146,6 +146,15 @@ def startup_modelled(document: dict[str, Any]) -> bool:
     return HeatPumpElectricalSettings.model_validate(document).startup_modelled
 
 
+def measurement_quantities(document: dict[str, Any]) -> dict[str, Any]:
+    """``HeatSourceSettings.measurement_quantities`` in its order, and ``measurement_keys``."""
+    source = HeatSourceSettings.model_validate(document)
+    return {
+        "quantities": [list(pair) for pair in source.measurement_quantities.items()],
+        "keys": source.measurement_keys,
+    }
+
+
 # --------------------------------------------------------------------------------------
 # Inputs
 # --------------------------------------------------------------------------------------
@@ -778,7 +787,48 @@ def _method_cases() -> list[Case]:
         ("standby only", {"standby_power_w": 3.0, "extras_are_outside_cop": True}),
     ):
         startup.call(label, document)
-    return [resolve, startup]
+    quantities = Case(
+        "devsettings/heatsource/measurement_quantities",
+        measurement_quantities,
+        "measurement_quantities and measurement_keys: the powers, then the temperatures of the "
+        "heat pump; an unset key does not count, a key bound twice keeps its first quantity.",
+    )
+    temperatures = {
+        "delivery_temperature_measurement_key": "hp1-flow-c",
+        "source_temperature_measurement_key": "hp1-source-c",
+    }
+    for label, document in (
+        ("heater", HEATER),
+        ("heater power", {**HEATER, "electric_power_measurement_key": "heater1-w"}),
+        ("heat pump", HEAT_PUMP),
+        ("all", {**HEAT_PUMP, "heat_pump": {"preset": "aira_8", **temperatures}}),
+        (
+            "unset",
+            {
+                **HEAT_PUMP,
+                "thermal_power_measurement_key": None,
+                "thermal_power_is_estimated": False,
+                "thermal_power_idle_electric_threshold_w": None,
+                "heat_pump": {
+                    "preset": "aira_8",
+                    "source_temperature_measurement_key": "hp1-source-c",
+                },
+            },
+        ),
+        (
+            "twice",
+            {
+                **HEAT_PUMP,
+                "heat_pump": {
+                    "preset": "aira_8",
+                    "delivery_temperature_measurement_key": "hp1-heat-w",
+                    "source_temperature_measurement_key": "outdoor",
+                },
+            },
+        ),
+    ):
+        quantities.call(label, document)
+    return [resolve, startup, quantities]
 
 
 def record() -> list[Case]:

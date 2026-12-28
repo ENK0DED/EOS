@@ -1,0 +1,213 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/heatsource/measurement_quantities",
+ "function": "parity.targets.devsettingsheatsource:measurement_quantities",
+ "description": "measurement_quantities and measurement_keys: the powers, then the temperatures of the heat pump; an unset key does not count, a key bound twice keeps its first quantity.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "heater",
+   "args": {
+    "document": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["living"],
+     "enabled": true
+    }
+   },
+   "result": {
+    "quantities": [],
+    "keys": []
+   }
+  },
+  {
+   "label": "heater power",
+   "args": {
+    "document": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["living"],
+     "enabled": true,
+     "electric_power_measurement_key": "heater1-w"
+    }
+   },
+   "result": {
+    "quantities": [
+     ["heater1-w", "power"]
+    ],
+    "keys": ["heater1-w"]
+   }
+  },
+  {
+   "label": "heat pump",
+   "args": {
+    "document": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    }
+   },
+   "result": {
+    "quantities": [
+     ["hp1-power-w", "power"],
+     ["hp1-heat-w", "power"]
+    ],
+    "keys": ["hp1-power-w", "hp1-heat-w"]
+   }
+  },
+  {
+   "label": "all",
+   "args": {
+    "document": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "delivery_temperature_measurement_key": "hp1-flow-c",
+      "source_temperature_measurement_key": "hp1-source-c"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    }
+   },
+   "result": {
+    "quantities": [
+     ["hp1-power-w", "power"],
+     ["hp1-heat-w", "power"],
+     ["hp1-flow-c", "temperature"],
+     ["hp1-source-c", "temperature"]
+    ],
+    "keys": ["hp1-power-w", "hp1-heat-w", "hp1-flow-c", "hp1-source-c"]
+   }
+  },
+  {
+   "label": "unset",
+   "args": {
+    "document": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "source_temperature_measurement_key": "hp1-source-c"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": null,
+     "thermal_power_is_estimated": false,
+     "thermal_power_idle_electric_threshold_w": null,
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    }
+   },
+   "result": {
+    "quantities": [
+     ["hp1-power-w", "power"],
+     ["hp1-source-c", "temperature"]
+    ],
+    "keys": ["hp1-power-w", "hp1-source-c"]
+   }
+  },
+  {
+   "label": "twice",
+   "args": {
+    "document": {
+     "device_id": "hp1",
+     "kind": "heat_pump",
+     "heat_pump": {
+      "preset": "aira_8",
+      "delivery_temperature_measurement_key": "hp1-heat-w",
+      "source_temperature_measurement_key": "outdoor"
+     },
+     "enabled": true,
+     "max_electric_power_w": 3000,
+     "min_electric_power_w": 400,
+     "electric_power_measurement_key": "hp1-power-w",
+     "thermal_power_measurement_key": "hp1-heat-w",
+     "thermal_power_is_estimated": true,
+     "thermal_power_idle_electric_threshold_w": {"$f64": "403e000000000000", "repr": "30.0"},
+     "idle_power_tolerance_w": {"$f64": "4014000000000000", "repr": "5.0"},
+     "zone_ids": ["living", "bath"],
+     "comfort_penalty_eur_per_kh": {"$f64": "4054000000000000", "repr": "80.0"},
+     "shortfall_price_first_eur_per_kh": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "shortfall_price_second_eur_per_kh": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "protection_penalty_eur_per_kh": {"$f64": "407f400000000000", "repr": "500.0"}
+    }
+   },
+   "result": {
+    "quantities": [
+     ["hp1-power-w", "power"],
+     ["hp1-heat-w", "power"],
+     ["outdoor", "temperature"]
+    ],
+    "keys": ["hp1-power-w", "hp1-heat-w", "outdoor"]
+   }
+  }
+ ]
+}
