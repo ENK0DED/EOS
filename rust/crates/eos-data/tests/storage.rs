@@ -1718,3 +1718,39 @@ fn the_text_of_a_data_frame_is_bounded() -> TestResult {
     assert_eq!(error.class, "NotSupported");
     Ok(())
 }
+
+/// `to_wall_datetime` and `_localize_import_index`: no caller of the server passes a
+/// date-time without a time zone, `to_dataframe` and the models make them aware.
+#[test]
+fn a_naive_start_is_local_and_a_naive_index_is_refused() -> TestResult {
+    use eos_data::import::{Frame, FrameColumn, ImportOptions};
+    use eos_pydantic_time::objects::from_datetime;
+    let naive = datetime("2025-07-01T08:00Z", "UTC")?.naive();
+    let settings = SequenceSettings {
+        timezone: Some("Europe/Berlin".into()),
+        ..SequenceSettings::default()
+    };
+    let mut seq = DataSequence::new(parity_record(None), "load");
+    seq.settings = settings;
+    let data = Value::Dict(eos_pydantic::value::Dict::from_str_pairs(vec![
+        ("start_datetime".into(), from_datetime(naive.clone())),
+        ("power_w".into(), Value::List(vec![1.0.into()])),
+    ]));
+    seq.import_from_dict(&data, &ImportOptions::default())?;
+    let expected = DbTimestamp::from_datetime(&datetime("2025-07-01T06:00Z", "UTC")?)?;
+    assert_eq!(seq.db_timestamp_range()?.0, Some(expected));
+    let frame = Frame {
+        index: Some(vec![naive]),
+        columns: vec![FrameColumn {
+            name: "power_w".into(),
+            values: Column::Float(vec![2.0]),
+            datetime: false,
+        }],
+    };
+    let error = seq
+        .import_from_dataframe(&frame, &ImportOptions::default())
+        .unwrap_err();
+    assert_eq!(error.class, "NotSupported");
+    assert_eq!(seq.db_count_records()?, 1);
+    Ok(())
+}
