@@ -308,7 +308,8 @@ async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
         assert!(runtime["running"].is_null());
         assert!(runtime["last_run_at"].is_null());
         assert!(runtime["dispatch_errors"].is_null(), "{runtime}");
-        // A cancelled run is no failed one.
+        // A cancelled run is no failed one, nor is the provider it was waiting for.
+        assert!(!eos.logged("request refused"));
         assert!(!eos.logged("Energy management failed"));
         assert!(!eos.file("output/ems-reports").exists());
     }

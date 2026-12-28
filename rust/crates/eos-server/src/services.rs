@@ -154,6 +154,33 @@ pub struct Run<'a> {
     pub connections: &'a mut Connections,
 }
 
+/// Drops the messages of an operation that the server has ended: a provider whose requests
+/// are refused then did not fail.
+struct Quiet {
+    sink: eos_log::SharedSink,
+    monitor: crate::monitor::Monitor,
+}
+
+impl eos_log::Sink for Quiet {
+    fn enabled(&self, level: eos_log::Level) -> bool {
+        !self.monitor.cancelled() && self.sink.enabled(level)
+    }
+
+    fn write(&self, record: &eos_log::Record<'_>) {
+        self.sink.write(record);
+    }
+}
+
+fn quiet_when_cancelled<R>(monitor: &crate::monitor::Monitor, update: impl FnOnce() -> R) -> R {
+    let sink = eos_log::current().map(|sink| {
+        Arc::new(Quiet {
+            sink,
+            monitor: monitor.clone(),
+        }) as eos_log::SharedSink
+    });
+    eos_log::with_sink(sink, update)
+}
+
 /// The delay between two attempts of a provider, none after the server has ended the run.
 fn retry_delay(connections: &Connections) -> impl Fn(u64) + '_ {
     |seconds| {
@@ -188,15 +215,11 @@ impl Services for Run<'_> {
         );
         let wait = retry_delay(c);
         inputs.wait = &wait;
-        self.prediction
-            .update_provider(id, &mut inputs, force_enable, force_update)
-            .map_err(|error| {
-                if let Some(name) = eos_prediction::provider_name(id) {
-                    let enabled = self.prediction.enabled_provider_ids(config).contains(&name);
-                    c.log.provider_failure(name, enabled);
-                }
-                Error::of(&error)
-            })
+        let prediction = &mut self.prediction;
+        quiet_when_cancelled(&c.monitor, || {
+            prediction.update_provider(id, &mut inputs, force_enable, force_update)
+        })
+        .map_err(|error| Error::of(&error))
     }
 
     fn update_prediction_with_config(
@@ -217,11 +240,11 @@ impl Services for Run<'_> {
         );
         let wait = retry_delay(c);
         inputs.wait = &wait;
-        self.prediction
-            .update_reporting(&mut inputs, force_enable, force_update, |id, enabled| {
-                c.log.provider_failure(id, enabled);
-            })
-            .map_err(|error| Error::of(&error))
+        let prediction = &mut self.prediction;
+        quiet_when_cancelled(&c.monitor, || {
+            prediction.update_data(&mut inputs, force_enable, force_update)
+        })
+        .map_err(|error| Error::of(&error))
     }
 
     fn raw_series_with_config(

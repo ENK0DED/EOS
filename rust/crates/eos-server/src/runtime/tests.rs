@@ -128,6 +128,7 @@ async fn block_provider(
     owner
         .call(move |state| {
             let mut gate = Some((entered, wait));
+            let monitor = state.monitor.clone();
             state
                 .data
                 .prediction
@@ -135,6 +136,9 @@ async fn block_provider(
                     if let Some((entered, wait)) = gate.take() {
                         let _ = entered.send(());
                         let _ = wait.blocking_recv();
+                    }
+                    if monitor.cancelled() {
+                        return Err(eos_data::DataError::runtime("request refused"));
                     }
                     Ok(())
                 })
