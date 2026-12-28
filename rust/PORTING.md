@@ -10904,7 +10904,13 @@ before plain JSON. An import checks all values before it stores the first.
 it on for predictions (`data/import/run_covered`). Naive date-times of an import are
 local times of the location. `import::with_naive_input_timezone` replaces the ContextVar
 of `core/pydantic.py`; `data/import/run_location` covers it. A naive index of a data
-frame (`_localize_import_index`) cannot occur, Rust frames always carry a time zone.
+frame (`_localize_import_index`, which drops local times the clock skips and orders repeated
+ones) is not ported and refused with `NotSupported`: the only frames that are imported come
+from `to_dataframe` and `to_measurement_dataframe`, which give every row a time zone. A naive
+`start_datetime` of a dictionary is a local time, as in `to_wall_datetime`. A store that
+fails while an import is written keeps the values written before, as in the reference; only
+the check of the values comes before the first write. The error text of a typed column named in
+`datetime_columns` shows the date-time, not the `Timestamp` of pandas; no case records it.
 
 `measurement`, `household`, `quality`, `settings` and `batterycapacity` use the
 existing channel models, thermal sample types, device profile resolution and
@@ -10931,7 +10937,11 @@ has one metadata dict with a cutoff per compaction tier. Records are stored with
 their date-time in UTC. Files of former versions hold local times, in the second
 hour of a clock change as a datetime with its fold (`tests/data/former_storage.db`).
 Where a date-time does not match its key, the key is right. A record that cannot be
-read is skipped, by deletions, vacuum and compaction too, and stays in the database;
+read is skipped, by deletions, vacuum and compaction too, and stays in the database.
+In the reference it survives deletions and vacuum as well, by age or of everything, but
+compaction overwrites it if its key is that of a compacted record. Here compaction leaves out
+such a bucket with the readable records in it and compacts the rest. Only a value written to
+exactly its time replaces it.
 `DataSequence::take_unreadable_report` tells the server to log it once. Vacuum and deletions
 therefore read what they remove. Open failures and keys that are no timestamp
 propagate to the caller (Python skips such a key on loading). Migration of arbitrary
@@ -10941,7 +10951,9 @@ Python files is outside scope.
 write of `measurement.json` is an error here, the reference logs it and returns false; both
 keep the former file. `load` renames a file that cannot be read to
 `measurement.json.invalid-<UTC time>` and the server logs that and starts; it refuses to
-start only if the file cannot be renamed, as the next save would replace it.
+start only if the file cannot be renamed, as the next save would replace it. The name gets
+`-1`, `-2` and so on if it exists, the reference replaces a file set aside within the same
+second.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
@@ -10958,7 +10970,9 @@ set iteration order, unused DataSequence.to_dataframe and arbitrary pandas dtype
 are omitted. Warning topics are available to callers. The container sorts key
 sets. Nonempty datetime columns other than date_time and
 mixed timestamp text shapes are unsupported. To bound expansion the port limits
-series and meter grids to two million slots, import frames and household inputs
+series and meter grids to two million slots, the text of a resampled series or data
+frame to 64 MiB (`resample::MAX_TEXT_BYTES`, as a text fills every slot up to the
+next), both answered with 400 beyond, import frames and household inputs
 to two million cells, output frames
 and multi-meter grids to ten million cells and regular input files to 128 MiB.
 
@@ -12518,7 +12532,8 @@ writes even though EOS can return success. See
 Native settings and measurement files use a synchronized temporary file
 and rename in the same directory. A failed directory sync leaves durability
 uncertain even if the new file is visible. An unreadable measurement file
-prevents fallback startup. Broken settings backups are flagged individually.
+is set aside, see `eos-data`; fallback startup fails only if that fails. Broken
+settings backups are flagged individually.
 The range DELETE handlers prepare the response before mutation, or accept
 `Prefer: return=minimal` for a small receipt. A native numeric frame can
 require a writable key with `X-Wattwerk-Column`. See

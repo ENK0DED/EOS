@@ -469,6 +469,37 @@
    "ends_server": false
   },
   {
+   "label": "the index resampled",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&processing=resampled&start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "207"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1782885600000000.0,\"2026-07-01T07:00:00Z\":1782889200000000.0,\"2026-07-01T08:00:00Z\":1782892800000000.0,\"2026-07-01T09:00:00Z\":1782896400000000.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "delete in local bounds",
    "request": {
     "method": "DELETE",
@@ -1121,6 +1152,39 @@
    "ends_server": false
   },
   {
+   "label": "data of 900 seconds",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "81"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-07-03 08:00:00\",\"interval\":\"900\",\"load0_emr\":[41.0,42.0]}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "data of -900 seconds",
    "request": {
     "method": "PUT",
@@ -1146,6 +1210,37 @@
     ],
     "body": {
      "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"Interval -900 seconds does not fit into hour in whole seconds.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw after 900 seconds",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&start_datetime=2026-07-03&end_datetime=2026-07-04",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "95"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-03T06:00:00Z\":41.0,\"2026-07-03T06:15:00Z\":42.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
     }
    },
    "files": {},
@@ -1336,11 +1431,11 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "314"],
+     ["content-length", "370"],
      ["content-type", "application/json"]
     ],
     "body": {
-     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-08-01T08:00:00Z\":6.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-07-03T06:00:00Z\":41.0,\"2026-07-03T06:15:00Z\":42.0,\"2026-08-01T08:00:00Z\":6.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
     }
    },
    "files": {},
@@ -1369,11 +1464,11 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "341"],
+     ["content-length", "397"],
      ["content-type", "application/json"]
     ],
     "body": {
-     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-08-01T08:00:00Z\":6.0,\"2026-08-01T09:00:00Z\":7.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-07-03T06:00:00Z\":41.0,\"2026-07-03T06:15:00Z\":42.0,\"2026-08-01T08:00:00Z\":6.0,\"2026-08-01T09:00:00Z\":7.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
     }
    },
    "files": {},

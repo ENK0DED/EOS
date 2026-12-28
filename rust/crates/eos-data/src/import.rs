@@ -1137,6 +1137,12 @@ impl DataSequence {
             Some(index) => {
                 let mut out = Vec::with_capacity(index.len());
                 for dt in index {
+                    // `_localize_import_index` drops skipped and orders repeated hours.
+                    if dt.timezone().is_none() {
+                        return Err(DataError::not_supported(
+                            "a data frame index without a time zone",
+                        ));
+                    }
                     match datetime_in(&from_datetime(dt.clone()), Some(&zone)) {
                         Ok(dt) => out.push(dt),
                         Err(e) if value_or_type_error(&e) => {

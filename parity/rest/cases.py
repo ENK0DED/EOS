@@ -1417,7 +1417,13 @@ def _naive_time_cases() -> list[Scenario]:
                     f"{series}&processing=resampled&interval=30%20minutes&{day}",
                 ),
                 _get("the index", f"/v1/measurement/series?key=date_time&{day}"),
-                Step("delete in local bounds", "DELETE", f"/v1/measurement/range?key=load0_emr&{day}"),
+                _get(
+                    "the index resampled",
+                    f"/v1/measurement/series?key=date_time&processing=resampled&{day}",
+                ),
+                Step(
+                    "delete in local bounds", "DELETE", f"/v1/measurement/range?key=load0_emr&{day}"
+                ),
                 Step(
                     "delete with a bad start",
                     "DELETE",
@@ -1464,7 +1470,20 @@ def _naive_time_cases() -> list[Scenario]:
                 ),
                 _get("raw after the bodies", series),
                 put("data of 50 minutes", "data", {"interval": "50 minutes", "load0_emr": [1.0]}),
+                put(
+                    "data of 900 seconds",
+                    "data",
+                    {
+                        "start_datetime": "2026-07-03 08:00:00",
+                        "interval": "900",
+                        "load0_emr": [41.0, 42.0],
+                    },
+                ),
                 put("data of -900 seconds", "data", {"interval": "-900", "load0_emr": [1.0]}),
+                _get(
+                    "raw after 900 seconds",
+                    f"{series}&start_datetime=2026-07-03&end_datetime=2026-07-04",
+                ),
                 put("data of 22.5 s", "data", {"interval": "22.5 seconds", "load0_emr": [1.0]}),
                 put(
                     "data without a known key",
@@ -1480,7 +1499,9 @@ def _naive_time_cases() -> list[Scenario]:
                 nowhere,
                 Step("a time in UTC", "PUT", f"{value}2026-08-01T08:00:00&value=6"),
                 put("series in UTC", "series?key=load0_emr", {"data": {"2026-08-01T09:00:00": 7}}),
-                put("data in UTC", "data", {"start_datetime": "2026-08-01 10:00", "load0_emr": [8]}),
+                put(
+                    "data in UTC", "data", {"start_datetime": "2026-08-01 10:00", "load0_emr": [8]}
+                ),
                 _get("raw in UTC", f"{series}&start_datetime=2026-08-01T09:00"),
             ),
         ),

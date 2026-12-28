@@ -226,6 +226,7 @@ impl<C: ?Sized> DataContainer<C> {
         let mut index = None;
         let mut columns = Vec::new();
         let mut seen = BTreeSet::new();
+        let mut text = 0usize;
         for key in keys {
             if !seen.insert(key) {
                 continue;
@@ -243,6 +244,8 @@ impl<C: ?Sized> DataContainer<C> {
             if columns.len().saturating_add(1).saturating_mul(series.len()) > 10_000_000 {
                 return Err(DataError::not_supported("frame exceeds ten million cells"));
             }
+            text = text.saturating_add(series.values.text_bytes());
+            crate::resample::check_text_bytes(text)?;
             if let Some(reference) = &index {
                 if reference != &series.index {
                     return Err(DataError::value(format!(

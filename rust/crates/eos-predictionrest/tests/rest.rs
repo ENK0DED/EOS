@@ -584,5 +584,22 @@ fn import_limits_reject_expansion_before_changing_provider() {
         assert!(provider.sequence.records().unwrap().is_empty());
         let ordinary = json!({"note": "[\"".repeat(70), "loadforecast_power_w":[1,2]}).to_string();
         assert_eq!(request(state, "PUT", path, &ordinary).status, 200);
+        // A year of seconds is beyond the slots of a resampled series.
+        state
+            .config
+            .set_nested_value("load/provider", &"LoadImport".into())
+            .unwrap();
+        let year = "start_datetime=2026-01-01&end_datetime=2027-01-01&interval=1%20second";
+        for read in [
+            "series?processing=resampled&key",
+            "list?key",
+            "dataframe?keys",
+        ] {
+            let target = format!("/v1/prediction/{read}=loadforecast_power_w&{year}");
+            let refused = request(state, "GET", &target, "");
+            assert_eq!(refused.status, 400, "{read}");
+            let body = String::from_utf8_lossy(&refused.body);
+            assert!(body.contains("the port computes at most"), "{body}");
+        }
     });
 }
