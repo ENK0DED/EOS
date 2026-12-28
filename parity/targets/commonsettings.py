@@ -1109,7 +1109,9 @@ def _optimization_cases() -> list[Case]:
         case.call(
             f"penalty {price!r}", model, encode({"penalties": {"ev_soc_miss": price}}), "python"
         )
-    unknown = {"penalties": {"former": -1, "ev_soc_miss": "5", "older": "x", "battery_reserve_miss": 0}}
+    unknown = {
+        "penalties": {"former": -1, "ev_soc_miss": "5", "older": "x", "battery_reserve_miss": 0}
+    }
     case.call("penalties unknown names", model, encode(unknown), "python")
     case.call("penalties int key", model, encode({"penalties": {1: 1}}), "python")
     case.call("penalties json", model, '{"penalties": {"a": 1, "b": 1.0, "c": "x"}}', "json")
@@ -1309,7 +1311,7 @@ MDNS_HOSTS = [
     "ff02::1",
     "::",
     "::1",
-    "0.0.0.0",
+    "0.0.0.0",  # noqa: S104 - an address to check
     "127.1.2.3",
     "169.254.1.1",
     "224.0.0.251",

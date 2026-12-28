@@ -985,7 +985,7 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn restart_saves_pending_automatic_settings_only() {
+async fn restart_saves_automatic_settings_only() {
     for mode in ["AUTOMATIC", "MANUAL", "untouched"] {
         let world = support::World::new(mode);
         let (_owner, app, _) = start_with_clock(&world, None).await;
@@ -1003,12 +1003,22 @@ async fn restart_saves_pending_automatic_settings_only() {
                 .status,
             200
         );
-        if mode == "AUTOMATIC" {
-            let saved: Json = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
-            assert_eq!(saved["ems"]["interval"], 607.0);
-        } else {
-            assert_eq!(std::fs::read(file).ok(), before);
+        let after = std::fs::read(&file).ok();
+        if mode == "MANUAL" {
+            assert_eq!(after, before);
+            continue;
         }
+        // The settings in use also replace the untouched minimum file of a first start.
+        let saved: Json = serde_json::from_slice(&after.unwrap()).unwrap();
+        assert_eq!(saved["cache"]["subpath"], "cache");
+        assert_eq!(
+            saved["ems"]["interval"],
+            if mode == "AUTOMATIC" {
+                607.0.into()
+            } else {
+                Json::Null
+            }
+        );
     }
 }
 

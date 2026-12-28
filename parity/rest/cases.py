@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from parity.rest import format as fmt
 from parity.rest import harness
 from parity.rest.harness import Fixture
 from parity.rest.scenario import BUNDLED_PROFILES, NEW_PID, PID, Scenario, Step
@@ -184,7 +185,7 @@ def _group_a() -> list[Scenario]:
             "a/config",
             "Every configuration operation once: read, read a value, write a value, write "
             "settings, save the file, list backups, reset, revert to a backup id that does not "
-            "exist (the save makes no backup with that id: 500).",
+            "exist (the save makes no backup with that id: 404).",
             (
                 _get("config", "/v1/config"),
                 _get("backups", "/v1/config/backup"),
@@ -205,24 +206,29 @@ def _group_a() -> list[Scenario]:
         Scenario(
             "a/logging_file",
             "GET /v1/logging/log on a log file of the case (file logging stays off, so the "
-            "server does not write to it): every filter once, a bad time.",
+            "server does not write to it): every filter once, a time without UTC offset (local "
+            "time at the site), a bad time.",
             (
                 _get("log", "/v1/logging/log"),
                 _get("limit", "/v1/logging/log?limit=2"),
                 _get("level", "/v1/logging/log?level=warning"),
                 _get("contains", "/v1/logging/log?contains=BATTERY"),
-                _get("regex", "/v1/logging/log?regex=%5Eplan%20%5Cd"),
+                _get("contains no regular expression", "/v1/logging/log?contains=%5Eplan%20%5Cd"),
                 _get(
                     "time window",
                     "/v1/logging/log?from_time=2026-09-16T08:00:30Z&to_time=2026-09-16T08:10:00Z",
                 ),
+                _get(
+                    "time window at the site",
+                    "/v1/logging/log?from_time=2026-09-16T10:00:30&to_time=2026-09-16T10:10:00",
+                ),
                 _get("tail", "/v1/logging/log?tail=true&limit=2"),
+                _get("tail with filters", "/v1/logging/log?tail=true&limit=1&level=info"),
                 _get("bad time", "/v1/logging/log?from_time=yesterday"),
                 _get(
                     "every filter",
-                    "/v1/logging/log?level=info&contains=plan&regex=ready%24&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
+                    "/v1/logging/log?level=info&contains=ready&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
                 ),
-                _get("malformed regex", "/v1/logging/log?regex=%28"),
                 _get("limit zero", "/v1/logging/log?limit=0"),
                 _get("negative limit", "/v1/logging/log?limit=-1"),
             ),
@@ -929,6 +935,34 @@ def _config_file(name: str) -> bytes:
     return (reference.source_checkout() / "tests" / "testdata" / name).read_bytes()
 
 
+def _tag(number: int) -> str:
+    """The entity tag that the server sent as the given one of the case."""
+    return f'"{fmt.ETAG_TOKEN.format(number)}"'
+
+
+def _if_match(label: str, path: str, value: Any, tags: str) -> Step:
+    """Set a configuration value if it still has one of the tags."""
+    return Step(label, "PUT", f"/v1/config/{path}", json=value, headers=(("if-match", tags),))
+
+
+def _current_file(settings: dict[str, Any]) -> bytes:
+    """Settings as a configuration file of the current version, which is not migrated."""
+    from akkudoktoreos.core.version import __version__
+
+    general = {"version": __version__, **settings.get("general", {})}
+    return json.dumps({**settings, "general": general}).encode()
+
+
+# A thermal zone with the heat source and the presence area it needs.
+HEAT_PUMP = {"device_id": "hp", "zone_ids": ["living"], "max_electric_power_w": 3000.0}
+HEATED_HOME = {
+    "general": {"latitude": 50.0, "longitude": 8.0},
+    "thermal": {"zones": {"living": {"zone_id": "living", "presence_area_id": "home"}}},
+    "presence": {"zones": {"home": {"measurement_key": "pir"}}},
+    "devices": {"heat_sources": {"hp": HEAT_PUMP}},
+}
+
+
 def _group_c() -> list[Scenario]:
     return [
         Scenario(
@@ -1025,6 +1059,136 @@ def _group_c() -> list[Scenario]:
                 _get("latitude", "/v1/config/general/latitude"),
             ),
             files=(("EOS.config.json", b'{"general": {"latitude": 50.0,'),),
+        ),
+        Scenario(
+            "c/invalid_file",
+            "A server started with a configuration file that holds invalid values: it runs "
+            "with the defaults, reports the settings and keeps the file, also at the "
+            "automatic save; reset is refused and saving keeps a copy of the file.",
+            (
+                _get("config", "/v1/config/general"),
+                _get("valid value of the file", "/v1/config/server/port"),
+                Step("reset refused", "POST", "/v1/config/reset"),
+                Step("change", "PUT", "/v1/config/general/latitude", json=51.0),
+                Step("automatic save", "POST", STEP),
+                Step("save", "PUT", "/v1/config/file"),
+                _get("latitude", "/v1/config/general/latitude"),
+            ),
+            environment=CONTROL,
+            files=(
+                (
+                    "EOS.config.json",
+                    _current_file(
+                        {
+                            "general": {"latitude": "north", "longitude": 500},
+                            "server": {"port": 8555},
+                        }
+                    ),
+                ),
+            ),
+        ),
+        Scenario(
+            "c/conditional",
+            "Changes on condition that a value is the one read (ETag, If-Match): accepted, "
+            "refused after another change, a list of tags, any value, no value, a secret, "
+            "and the tag of a former path.",
+            (
+                _get("value", "/v1/config/prediction/hours"),
+                _get("value again", "/v1/config/prediction/hours/"),
+                _get("same value elsewhere", "/v1/config/prediction/historic_hours"),
+                _if_match("change", "prediction/hours", 24, _tag(1)),
+                _if_match("changed meanwhile", "prediction/hours", 36, _tag(1)),
+                _get("new value", "/v1/config/prediction/hours"),
+                _if_match("one of two tags", "prediction/hours", 48, f'"x", {_tag(3)}'),
+                _get("former value", "/v1/config/prediction/hours"),
+                _if_match("any value", "prediction/hours", 72, "*"),
+                _if_match("empty condition", "prediction/hours", 24, ""),
+                _if_match("invalid value", "prediction/hours", "x", "*"),
+                _if_match("no value", "prediction/parity", 1, "*"),
+                _get("no secret", "/v1/config/elecprice/tibber/access_token"),
+                _if_match("secret", "elecprice/tibber/access_token", "example-credential", _tag(4)),
+                _get("secret set", "/v1/config/elecprice/tibber/access_token"),
+                _if_match("mask", "elecprice/tibber/access_token", "***", _tag(5)),
+                _get("secret kept", "/v1/config/elecprice/tibber/access_token"),
+                _get("section", "/v1/config/elecprice/tibber"),
+            ),
+        ),
+        Scenario(
+            "c/refused",
+            "Changes and backups the configuration refuses: the answer names the setting and "
+            "nothing changes. Then a backup that is accepted: what it does not hold is gone.",
+            (
+                Step(
+                    "two invalid settings",
+                    "PUT",
+                    "/v1/config",
+                    json={"prediction": {"hours": 60}, "general": {"latitude": 91, "x": 1}},
+                ),
+                Step("zones without presence", "PUT", "/v1/config/presence/zones", json={}),
+                Step(
+                    "battery with the id of another device",
+                    "PUT",
+                    "/v1/config",
+                    json={"devices": {"batteries": {"hp": {}}}, "prediction": {"hours": 60}},
+                ),
+                Step("remove the heat source", "PUT", "/v1/config/devices/heat_sources", json={}),
+                _get("horizon", "/v1/config/prediction/hours"),
+                Step("invalid backup", "PUT", "/v1/config/revert?backup_id=1"),
+                Step("backup that is no object", "PUT", "/v1/config/revert?backup_id=2"),
+                Step("backup that is no JSON", "PUT", "/v1/config/revert?backup_id=3"),
+                _get("latitude", "/v1/config/general/latitude"),
+                Step("backup", "PUT", "/v1/config/revert?backup_id=4"),
+                _get("zones", "/v1/config/thermal/zones"),
+                _get("latitude of the backup", "/v1/config/general/latitude"),
+                Step("save", "PUT", "/v1/config/file"),
+            ),
+            files=(
+                ("EOS.config.json", _current_file(HEATED_HOME)),
+                ("EOS.config.1", b'{"general": {"version": "0.4.0", "latitude": "north"}}'),
+                ("EOS.config.2", b"[]"),
+                ("EOS.config.3", b"{"),
+                ("EOS.config.4", b'{"general": {"version": "0.4.0", "longitude": 7.5}}'),
+            ),
+        ),
+        Scenario(
+            "c/groups",
+            "Devices replaced as a whole: the ones of the file do not come back, the former "
+            "import limit of a replaced inverter is kept, and the ids follow the keys.",
+            (
+                Step(
+                    "replace the batteries",
+                    "PUT",
+                    "/v1/config/devices/batteries",
+                    json={"new": {"min_soc_percentage": 10}},
+                ),
+                Step(
+                    "another setting",
+                    "PUT",
+                    "/v1/config",
+                    json={"devices": {"batteries": {"new": {"max_soc_percentage": 90}}}},
+                ),
+                _get("batteries", "/v1/config/devices/batteries/new/max_soc_percentage"),
+                _get("former battery", "/v1/config/devices/batteries/bat/device_id"),
+                Step(
+                    "replace the inverters",
+                    "PUT",
+                    "/v1/config/devices/inverters",
+                    json={"inv2": {}},
+                ),
+                _get("import limit", "/v1/config/devices/grid_connection/import_limit_w"),
+                Step("remove the batteries", "PUT", "/v1/config/devices/batteries", json=None),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("batteries after reset", "/v1/config/devices/batteries"),
+            ),
+            files=(
+                (
+                    "EOS.config.json",
+                    b'{"general": {"version": "0.4.0"}, "devices": {'
+                    b'"batteries": {"0": {"device_id": "bat"}}, "inverters": '
+                    b'{"inv": {"device_id": "inv", "max_grid_import_power_w": 7000.0}}}}',
+                ),
+            ),
         ),
         Scenario(
             "c/secrets",

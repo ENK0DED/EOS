@@ -172,9 +172,12 @@ def _files_difference(
 
 
 def _send(
-    base: urllib.parse.SplitResult, request: dict[str, Any]
+    base: urllib.parse.SplitResult, request: dict[str, Any], tags: fmt.EntityTags
 ) -> tuple[int, list[tuple[str, str]], bytes]:
-    """Send a recorded request as it is and return status, headers and body."""
+    """Send a recorded request as it is and return status, headers and body.
+
+    Only the entity tags are those of this server, in the request and in the answer.
+    """
     connection = http.client.HTTPConnection(
         base.hostname or "127.0.0.1", base.port or 80, timeout=_REQUEST_TIMEOUT
     )
@@ -183,12 +186,13 @@ def _send(
             request["method"], request["target"], skip_host=True, skip_accept_encoding=True
         )
         for name, value in request["headers"]:
-            connection.putheader(name, value)
+            connection.putheader(name, tags.expanded(name, value))
         body = fmt.decode_bytes(request["body"], "")
         connection.endheaders(body if body else None)
         response = connection.getresponse()
         data = response.read()
-        return response.status, response.getheaders(), data
+        headers = [(name, tags.shown(name, value)) for name, value in response.getheaders()]
+        return response.status, headers, data
     finally:
         connection.close()
 
@@ -393,13 +397,14 @@ def replay_case(
     ]
     ended = False
     values: dict[str, str] = {}
+    tags = fmt.EntityTags()
     attempted = 0
     for exchange in document["exchanges"]:
         label = exchange["label"]
         scenario_module.pin_backup_times(root, setup["now"])
         try:
             attempted += 1
-            status, headers, body = _send(base, exchange["request"])
+            status, headers, body = _send(base, exchange["request"], tags)
         except (OSError, http.client.HTTPException) as error:
             problems.append(f"{label}: no answer ({error})")
             if report is not None:

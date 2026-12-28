@@ -597,9 +597,19 @@ CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
         _place(files={f"e/{CONFIG_FILE}": "{}"}),
         "u",
     ),
-    ("config dir missing, eos dir", _env("EOS_CONFIG_DIR=<root>/l/c/d", "EOS_DIR=e"), _place(["e", "r"], links={"l": "r"}), "u"),
+    (
+        "config dir missing, eos dir",
+        _env("EOS_CONFIG_DIR=<root>/l/c/d", "EOS_DIR=e"),
+        _place(["e", "r"], links={"l": "r"}),
+        "u",
+    ),
     ("eos dir, no platform folder", _env("EOS_DIR=e"), _place(["e"]), "<root>/u"),
-    ("no platform folder, read-only", [], _place(["home"], modes={"home": 0o500}), "home/.config/eos"),
+    (
+        "no platform folder, read-only",
+        [],
+        _place(["home"], modes={"home": 0o500}),
+        "home/.config/eos",
+    ),
     ("no platform folder, file in the way", [], _place(files={"f": "x"}), "f/eos"),
     (
         "link not UTF-8",

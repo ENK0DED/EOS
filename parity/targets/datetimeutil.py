@@ -682,9 +682,7 @@ def to_datetime(
 
 def to_wall_datetime(ctx: dict[str, Any], value: Any, in_timezone: Any = None) -> Any:
     """``datetimeutil.to_wall_datetime`` on decoded arguments."""
-    return _call(
-        ctx, lambda: dtu.to_wall_datetime(decode(value), in_timezone=decode(in_timezone))
-    )
+    return _call(ctx, lambda: dtu.to_wall_datetime(decode(value), in_timezone=decode(in_timezone)))
 
 
 def to_time(
@@ -2189,7 +2187,9 @@ def _wall_case() -> Case:
         values[f"{cls} naive in a gap"] = _dt((2026, 3, 29, 2, 30, 0, 5), None, cls)
         values[f"{cls} naive repeated"] = _dt((2026, 10, 25, 2, 30), None, cls, 1)
         values[f"{cls} aware"] = _dt(
-            (2026, 1, 15, 7), {"type": "ZoneInfo", "key": "Asia/Tokyo"} if cls == "stdlib" else fixed, cls
+            (2026, 1, 15, 7),
+            {"type": "ZoneInfo", "key": "Asia/Tokyo"} if cls == "stdlib" else fixed,
+            cls,
         )
         values[f"{cls} date"] = {"kind": "date", "class": cls, "fields": [2026, 7, 1]}
     for label, value in values.items():

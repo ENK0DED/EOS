@@ -140,7 +140,6 @@ pub(crate) struct Application {
     pub(crate) log: Arc<Logger>,
     settings: watch::Sender<Settings>,
     published: publication::Publication,
-    pub(crate) pending_config_edit: bool,
     settings_generation: u64,
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
@@ -341,7 +340,6 @@ impl Application {
             connections,
             settings,
             published: publication::Publication::default(),
-            pending_config_edit: false,
             settings_generation: generation,
             log_generation: generation,
             stop,
@@ -411,13 +409,7 @@ impl Application {
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
-            return configrest::handle_with_logger(
-                row,
-                request,
-                config,
-                Some(&self.log),
-                &mut self.pending_config_edit,
-            );
+            return configrest::handle_with_logger(row, request, config, Some(&self.log));
         }
         if path.starts_with("/v1/logging/") {
             return eos_logging::handle(row, request, config);

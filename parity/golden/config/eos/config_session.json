@@ -2691,7 +2691,7 @@
      ["EOS_CONFIG_DIR", "<root>"]
     ],
     "files": {
-     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ],\n                \"max_electric_power_w\": 3000.0\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
     },
     "argv": [],
     "steps": [
@@ -2742,7 +2742,9 @@
       "devices/heat_sources",
       {
        "hp": {
-        "zone_ids": ["none"]
+        "device_id": "hp",
+        "zone_ids": ["none"],
+        "max_electric_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"}
        }
       }
      ],
@@ -2755,20 +2757,20 @@
      "cli": "{}",
      "generation": 1
     },
-    null,
-    null,
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Heat source 'hp' references unknown thermal zones: ['living'] [type=value_error, input_value={'general': {'data_folder...thermal': {'zones': {}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Heat source 'hp' references unknown thermal zones: ['living'] [type=value_error, input_value={'general': {'data_folder...e, distribution=None)}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     {
-     "load_error": true,
-     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
-     "file_in_use": false,
-     "groups": ["thermal/zones"],
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 3,
-     "runtime": "{\"thermal\": {\"zones\": {\"bath\": {\"__model__\": \"ThermalZoneSettings\", \"zone_id\": \"bath\", \"enabled\": false, \"room_temperature_measurement_key\": null, \"presence_measurement_key\": null, \"presence_area_id\": null, \"model_reference\": null, \"model_parameters\": null, \"outdoor_temperature_measurement_key\": null, \"state_history_hours\": 48, \"minimum_state_history_hours\": 12, \"state_room_observation_window_seconds\": null, \"recovery_max_heating_rate_kelvin_per_hour\": null, \"comfort\": null, \"target_measurement_key\": null, \"target_max_age_seconds\": 14400, \"unoccupied_comfort\": null, \"absence_minimum_temperature_c\": null, \"allow_warm_coasting\": false, \"distribution_measurements\": {\"air_temperature_measurement_key\": null, \"water_temperature_measurement_key\": null, \"emitter_temperature_measurement_key\": null, \"buffer_temperature_measurement_key\": null}, \"distribution_observer\": null, \"distribution\": null}}}}",
+     "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
     },
-    ["raised", "KeyError", "\"Invalid dict key at 'thermal/zones/living/zone_id': living; 'living'\""],
+    "\"living\"",
     null,
-    null,
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Thermal zone 'living' references an unknown presence area [type=value_error, input_value={'general': {'data_folder...resence': {'zones': {}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     null,
     null,
     null,
@@ -2781,9 +2783,9 @@
      "runtime": "{\"devices\": {\"heat_sources\": {}}, \"thermal\": {\"zones\": {}}, \"presence\": {\"zones\": {}}}",
      "config_file_path": "<root>/EOS.config.json"
     },
-    ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nheat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'zone_ids': ['none'], 'device_id': 'hp'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"],
     null,
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Heat source 'hp' references unknown thermal zones: ['none'] [type=value_error, input_value={'general': {'data_folder...ty_eur_per_kh=1000.0)}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"max_electric_power_w\": 3000.0,\n                \"zone_ids\": [\n                    \"none\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -2890,7 +2892,7 @@
      ["EOS_CONFIG_DIR", "<root>"]
     ],
     "files": {
-     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ],\n                \"max_electric_power_w\": 3000.0\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
     },
     "argv": [],
     "steps": [
@@ -2941,18 +2943,18 @@
      "cli": "{}",
      "generation": 1
     },
-    ["raised", "ValidationError", "1 validation error for ConfigEOS\ndevices.heat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'hp', 'zone_ids': ['living']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"],
-    ["raised", "ValidationError", "2 validation errors for ConfigEOS\ndevices.heat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'hp', 'zone_ids': ['living']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nprediction.hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
-    null,
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Thermal zone 'living' references an unknown presence area [type=value_error, input_value={'general': {'data_folder...surement_key': 'pir'}}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\nprediction.hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Heat-source device IDs must be unique across device groups [type=value_error, input_value={'general': {'data_folder...surement_key': 'pir'}}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     "8503",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"hp\": {\n                \"device_id\": \"hp\"\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"max_electric_power_w\": 3000.0,\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"presence_area_id\": \"home\",\n                \"zone_id\": \"living\"\n            }\n        }\n    }\n}",
     {
-     "load_error": true,
-     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
-     "file_in_use": false,
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
      "groups": [],
      "generation": 4,
-     "runtime": "{\"devices\": {\"batteries\": {\"hp\": {}}}}",
+     "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
     }
    ]
@@ -3101,7 +3103,7 @@
      ["EOS_CONFIG_DIR", "<root>"]
     ],
     "files": {
-     "EOS.config.json": "{\"general\": {\"version\": \"0.4.0\"}, \"thermal\": {\"zones\": {\"old\": {\"zone_id\": \"living\"}}}, \"presence\": {\"zones\": {\"home\": {\"measurement_key\": \"pir\"}}}, \"devices\": {\"heat_sources\": {\"hp\": {\"device_id\": \"hp\", \"zone_ids\": [\"living\"]}}}}"
+     "EOS.config.json": "{\"general\": {\"version\": \"0.4.0\"}, \"thermal\": {\"zones\": {\"old\": {\"zone_id\": \"living\"}}}, \"presence\": {\"zones\": {\"home\": {\"measurement_key\": \"pir\"}}}, \"devices\": {\"heat_sources\": {\"hp\": {\"device_id\": \"hp\", \"zone_ids\": [\"living\"], \"max_electric_power_w\": 3000.0}}}}"
     },
     "argv": [],
     "steps": [
@@ -3119,17 +3121,17 @@
      "cli": "{}",
      "generation": 1
     },
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"max_electric_power_w\": 3000.0,\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\"\n            }\n        }\n    }\n}",
     {
-     "load_error": true,
-     "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
-     "file_in_use": false,
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
      "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
     },
-    "{}"
+    "{\"20260916082030\": {\"date_time\": \"mtime 1758010830.0\", \"version\": \"0.4.0\"}}"
    ]
   },
   {

@@ -620,10 +620,11 @@ def _scheduled_settings() -> dict[str, Any]:
 
 
 # A thermal zone with the heat source and the presence area it needs.
+HEAT_PUMP = {"device_id": "hp", "zone_ids": ["living"], "max_electric_power_w": 3000.0}
 HEATED: dict[str, Any] = {
     "thermal": {"zones": {"living": {"zone_id": "living", "presence_area_id": "home"}}},
     "presence": {"zones": {"home": {"measurement_key": "pir"}}},
-    "devices": {"heat_sources": {"hp": {"device_id": "hp", "zone_ids": ["living"]}}},
+    "devices": {"heat_sources": {"hp": HEAT_PUMP}},
 }
 TWO_BATTERIES: dict[str, Any] = {
     "devices": {
@@ -924,7 +925,7 @@ def _life_cycle_sessions() -> list[Any]:
                 ["set", "presence/zones", {}],
                 ["update"],
                 ["state"],
-                ["set", "devices/heat_sources", {"hp": {"zone_ids": ["none"]}}],
+                ["set", "devices/heat_sources", {"hp": {**HEAT_PUMP, "zone_ids": ["none"]}}],
                 ["update"],
                 ["config_json"],
             ],
@@ -1086,7 +1087,10 @@ def _life_cycle_sessions() -> list[Any]:
                 "EOS.config.20250104000000": json.dumps(
                     {
                         "general": {"version": "0.1.0"},
-                        "optimization": {"algorithm": "GENETIC0", "genetic0": {"interval_sec": 3600}},
+                        "optimization": {
+                            "algorithm": "GENETIC0",
+                            "genetic0": {"interval_sec": 3600},
+                        },
                     }
                 ),
                 "EOS.config.20250105000000": "[]",

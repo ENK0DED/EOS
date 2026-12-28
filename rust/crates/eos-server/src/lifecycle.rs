@@ -81,23 +81,21 @@ enum Operation {
 }
 
 impl Application {
-    // A pending automatic settings write may still be waiting for its periodic
-    // job. Manual settings must keep their explicit save semantics.
+    // `save_eos_state`: a configuration change may still be waiting for its periodic
+    // save. The configuration decides whether it is saved automatically at all.
     pub(crate) fn save_for_exit(&mut self) -> Result<(), PyException> {
-        let data = self.data.stores().save().map_err(failed);
-        // The isolated reference harness disables periodic jobs, including
-        // automatic settings saves. It only runs them on explicit steps.
-        if self.pending_config_edit && self.pins.is_none() {
-            data.and(self.autosave_settings())
-        } else {
-            data
+        if self.autosave_settings().is_err() {
+            // The remaining state must be saved nevertheless.
+            self.log.event(
+                eos_http::log::Level::Error,
+                "Cannot save the configuration.",
+            );
         }
+        self.data.stores().save().map_err(failed)
     }
 
     fn autosave_settings(&mut self) -> Result<(), PyException> {
-        self.config.autosave().map_err(failed)?;
-        self.pending_config_edit = false;
-        Ok(())
+        self.config.autosave().map_err(failed)
     }
 
     fn perform(&mut self, job: Operation) -> Result<(), PyException> {
