@@ -72,6 +72,54 @@ fn restart_preserves_receipts_and_freezes_day_ahead_baseline() -> Result<()> {
 }
 
 #[test]
+fn reading_alone_changes_and_creates_no_file() -> Result<()> {
+    // Characters with a meaning in a URI are part of the name.
+    let folder = std::env::temp_dir().join(format!(
+        "eos-pvadapt-read ?#%41ä-{}",
+        eos_coremodel::pydantic::uuid4()
+    ));
+    fs::create_dir(&folder).unwrap();
+    let path = folder.join("archive.sqlite3");
+    let names = || fs::read_dir(&folder).unwrap().count();
+    assert!(Store::open_read_only(&path).is_err());
+    assert_eq!(names(), 0);
+
+    fs::write(&path, "").unwrap();
+    assert!(Store::open_read_only(&path)?.is_none());
+    assert_eq!((names(), fs::metadata(&path).unwrap().len()), (1, 0));
+
+    let status = json!({"state":"active"});
+    let mut store = Store::open(Some(&path))?;
+    store.metadata("status", Some(&status))?;
+    // What a crash leaves: the status is in the write-ahead log alone.
+    let log = |path: &std::path::Path| path.with_extension("sqlite3-wal");
+    let crashed = folder.join("crashed.sqlite3");
+    fs::copy(&path, &crashed).unwrap();
+    fs::copy(log(&path), log(&crashed)).unwrap();
+    assert!(fs::metadata(log(&crashed)).unwrap().len() > 0);
+    let mut read = Store::open_read_only(&crashed)?.unwrap();
+    assert_eq!(read.metadata("status", None)?, status);
+    drop(read);
+    drop(store);
+
+    fs::remove_file(&crashed).unwrap();
+    for name in ["crashed.sqlite3-wal", "crashed.sqlite3-shm"] {
+        let _ = fs::remove_file(folder.join(name));
+    }
+    let before = fs::read(&path).unwrap();
+    let mut read = Store::open_read_only(&path)?.unwrap();
+    assert_eq!(read.metadata("status", None)?, status);
+    assert!(read.metadata("status", Some(&json!({}))).is_err());
+    assert_eq!((names(), fs::read(&path).unwrap()), (1, before));
+    drop(read);
+
+    fs::write(&path, [255; 512]).unwrap();
+    assert!(Store::open_read_only(&path).is_err());
+    fs::remove_dir_all(&folder).unwrap();
+    Ok(())
+}
+
+#[test]
 fn refuse_foreign_or_damaged_archive_without_overwriting_it() -> Result<()> {
     let path = File::new();
     fs::write(&path.0, [255; 512]).unwrap();

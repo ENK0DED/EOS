@@ -17,28 +17,27 @@ from uuid import UUID
 
 from akkudoktoreos.config.config import ConfigEOS
 from akkudoktoreos.core import ems, emsdiagnostics
-from akkudoktoreos.core.emplan import PlanningRejection
 from akkudoktoreos.core.emsdiagnostics import DiagnosticEvent
 from akkudoktoreos.core.emsettings import EnergyManagementStage
-from akkudoktoreos.devices.settings.batteryresolution import BatteryResolutionError
 from akkudoktoreos.optimization.forecast import (
     ForecastCoverage,
     ForecastCoverageError,
     ForecastCoverageWindow,
 )
-from akkudoktoreos.server.rest.legacysolution import LegacyRepresentationError
+from akkudoktoreos.server.rest import legacysolution  # noqa: F401 - defines a rejection
 from parity.case import Case
 from parity.targets.configeos import world
 
-ERRORS: dict[str, type[Exception]] = {
-    "RuntimeError": RuntimeError,
-    "KeyError": KeyError,
-    "ValueError": ValueError,
-    "PlanningRejection": PlanningRejection,
-    "LegacyRepresentationError": LegacyRepresentationError,
-    "BatteryResolutionError": BatteryResolutionError,
-    "PredictionUpdateError": ems.PredictionUpdateError,
-}
+
+def _with_subclasses(error: type[Exception]) -> list[type[Exception]]:
+    """Return a class and everything ``except`` catches with it."""
+    return [error, *(sub for child in error.__subclasses__() for sub in _with_subclasses(child))]
+
+
+_KINDS: list[type[Exception]] = [RuntimeError, KeyError, ValueError]
+for _expected in (*ems.PLANNING_REJECTIONS, ems.PredictionUpdateError):
+    _KINDS += _with_subclasses(_expected)
+ERRORS = {error.__name__: error for error in _KINDS}
 RESOLVED = [
     "Starting energy management run.",
     "Starting energy management prediction update.",

@@ -159,7 +159,34 @@ impl Store {
         Ok(store)
     }
 
+    /// Open an archive only to read it: `None` for an empty file, which gets no schema.
+    ///
+    /// # Errors
+    /// A file that cannot be opened or is no archive.
+    pub fn open_read_only(path: &Path) -> Result<Option<Self>> {
+        let mut db = Connection::connect_read_only(path.as_os_str().as_encoded_bytes())?;
+        db.execute("PRAGMA trusted_schema=OFF", &[])?;
+        let mut store = Self {
+            db,
+            persistent: true,
+        };
+        Ok(store.has_schema()?.then_some(store))
+    }
+
     fn initialize(&mut self) -> Result<()> {
+        if !self.has_schema()? {
+            for sql in SCHEMA
+                .into_iter()
+                .chain(["PRAGMA application_id=1162826544"])
+            {
+                self.db.execute(sql, &[])?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether the file is an archive, `false` for an empty one.
+    fn has_schema(&mut self) -> Result<bool> {
         let db = &mut self.db;
         let schema = db.execute(
             "SELECT substr(sql,1,1024)
@@ -169,13 +196,9 @@ impl Store {
             &[],
         )?;
         if schema.is_empty() {
-            for sql in SCHEMA
-                .into_iter()
-                .chain(["PRAGMA application_id=1162826544"])
-            {
-                db.execute(sql, &[])?;
-            }
-        } else if schema.len() != SCHEMA.len()
+            return Ok(false);
+        }
+        if schema.len() != SCHEMA.len()
             || schema
                 .iter()
                 .zip(SCHEMA)
@@ -184,7 +207,7 @@ impl Store {
         {
             return Err(Error::port("Foreign adaptive PV database"));
         }
-        Ok(())
+        Ok(true)
     }
 
     fn execute(&mut self, sql: &str, params: &[&str]) -> Result<Vec<Vec<SqlValue>>> {

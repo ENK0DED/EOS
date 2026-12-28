@@ -549,6 +549,16 @@ def _prices() -> dict[str, str]:
         "no quantiles": _band({"quantiles": None}),
         "level missing": _band({"quantiles": without_median}),
         "no time": _band({"issued_at": "yesterday"}),
+        "of the year 2300": _band({"issued_at": "2300-01-01T00:00:00Z"}),
+        "of the year 1600": _band({"issued_at": "1600-01-01T00:00:00Z"}),
+        "an hour of the year 2300": _band(
+            {
+                "hours_utc": [
+                    *json.loads(_band({}))["hours_utc"][:-1],
+                    "2300-01-01T00:00:00Z",
+                ]
+            }
+        ),
         "a list": "[]",
         "cut off": _band({})[:200],
     }.items():
@@ -717,7 +727,34 @@ def _heat() -> dict[str, str]:
         "absence with a broken time": _scenario(
             now, settings, absences={"active": None, "next": {**absence, "end": "later"}}
         ),
-        "no heat source": _scenario(now, {**settings, "heat_sources": {}}, plan=heated),
+        "absence after the last time of pandas": _scenario(
+            now,
+            settings,
+            absences={
+                "active": absence,
+                "next": {**until_back, "start": "2262-04-11T23:47:17+00:00"},
+            },
+        ),
+        "absence of the year 2300": _scenario(
+            now, settings, absences={"active": {**absence, "end": "2300-01-01T00:00:00Z"}}
+        ),
+        "absence before the first time of pandas": _scenario(
+            now, settings, absences={"active": {**absence, "start": "1677-09-21T00:12:43Z"}}
+        ),
+        "absences of the whole time of pandas": _scenario(
+            now,
+            settings,
+            absences={
+                "active": {**absence, "start": "1677-09-21T00:12:44Z"},
+                "next": {**absence, "end": "2262-04-11T23:47:16Z"},
+            },
+        ),
+        "no heat source": _scenario(
+            now,
+            {**settings, "heat_sources": {}},
+            plan=heated,
+            absences={"active": absence, "next": None},
+        ),
     }
 
 
