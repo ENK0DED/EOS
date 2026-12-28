@@ -12012,7 +12012,21 @@ Only the offline replay process uses the reference sequence of instruction UUIDs
 once per worker across requests and scheduled runs. There is
 room for eight queued calls in addition to the active one. Other callers wait
 asynchronously for space. A stopped service returns 503. Once accepted, an
-operation runs to completion even if its caller disconnects.
+operation runs to completion even if its caller disconnects, until a stop ends it.
+`GET /v1/homeassistant/location` reads its settings on the worker and asks Home Assistant
+in a thread of its own (`Service::outside`).
+
+A save does not wait for a long operation of the worker (`eos_server::checkpoint`). Before
+an operation that can wait for the network or plan, the worker offers the unsaved
+configuration and measurements of that moment, again after the adapters have read new
+values and before it publishes changed settings. With SQLite it writes the changed rows
+then, so they can reach the database earlier than in the reference. While the operation
+runs, the periodic jobs and the save of a stop write the offer from another thread. The
+worker takes it back, waiting for a write in progress, before it changes anything after the
+operation: an older state never replaces a newer one. A new route gets an offer unless
+`runtime::scope` names it as local. The lock of the offer, the one of the cache and the one
+of the runtime observations are never held together. See
+`runtime/tests/stop.rs` `periodic_saves_do_not_wait_for_a_prediction_update`.
 
 `eos-server/tests/worker.rs` exercises the router with a thread-confined store.
 After building the web app, run the optional loopback check from `rust/` with
@@ -12586,14 +12600,28 @@ IPv6 wildcard listener. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
-shutdown has fenced the queue. A restart and a stop answer at once, also while an
-optimization runs, and refuse new operations. The server then ends its open answers
-(at most 30 s), waits for the running job (10 s) and saves configuration, measurements,
-predictions and cache in this order (15 s together, a failed part does not keep the
-others from being saved). That stays below the 60 s that the Home Assistant app gives a
-stop. A stop replaces a pending restart; a restart after a stop answers 503. SIGTERM
-does the same as the shutdown, at any time of the process. An accepted operation that
-did not start before the stop answers 503. Restart and
+shutdown has fenced the queue. Restart and stop refuse new operations; only a stop is still
+accepted, at any time, and replaces a restart. SIGTERM does the same as the stop. A restart
+saves the state, answers, and lets the server run for 5 s more. A stop answers at once. The
+server then ends in this order:
+
+| Step | Longest time |
+|---|---|
+| The listener is closed, running requests end. An optimization or an update that a client started and that still runs is then cancelled | 30 s |
+| Running background jobs end. A scheduled run that still runs is then cancelled | 10 s |
+| Save: configuration, measurements, predictions, cache index, each with its own limit. A part that fails or takes too long is logged and does not prevent the next | 3 + 5 + 5 + 2 s |
+
+That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. Only the
+save of the predictions waits for the worker, as an update may be changing them; like in
+the reference, a hanging provider costs the predictions since their last save. A cancelled
+run stops at its next step: before the acquisition, the update, the search, the
+publication, the dispatch and every single request, and within the search where that checks
+its time. It publishes no plan, sends no command, leaves no report and ends with the stage
+`IDLE`. A request that is already on its way is not interrupted, and its answer is ignored.
+An accepted operation that did not start before the stop answers 503. See
+`eos-server/src/lifecycle.rs`, `runtime/tests/stop.rs` and `eos-ems`
+`a_run_ends_at_the_next_step_when_the_server_stops`.
+Restart and
 shutdown flush pending automatic edits without rewriting an untouched
 configuration or persisting manual changes. As in the Python recording
 harness, the parity executable disables automatic jobs, including the exit
@@ -12622,7 +12650,7 @@ The range DELETE handlers prepare the response before mutation, or accept
 `Prefer: return=minimal` for a small receipt. A native numeric frame can
 require a writable key with `X-Wattwerk-Column`. See
 `numeric_transfer_checks_destination_before_importing`,
-`restart_answers_at_once_and_saves_after_the_accepted_work`,
+`a_restart_saves_before_its_answer_and_a_stop_replaces_it`,
 `a_stop_replaces_a_restart_but_not_the_other_way_round` and
 `broken_backup_does_not_hide_restorable_settings`.
 
