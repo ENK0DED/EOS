@@ -153,6 +153,24 @@ fn open<'a>(
         .ok_or_else(|| DataError::runtime("Missing absence store"))
 }
 
+/// The stored absences with the running and the next one at `now`, as `GET
+/// /v1/thermal/absences` answers them.
+///
+/// # Errors
+/// An unreadable absence file or an invalid time zone.
+pub fn absence_summary(
+    config: &ConfigEos,
+    history: &Mutex<PresenceHistory>,
+    now: &DateTime,
+) -> DataResult<Value> {
+    let mut history = history
+        .lock()
+        .map_err(|_| DataError::runtime("Presence history unavailable"))?;
+    open(config, &mut history, &|| store_io(config))?
+        .summary(Some(now))
+        .map_err(data_error)
+}
+
 /// In the offline replay worker only, open the store with the per-process UUID
 /// sequence specified by parity/rest/harness.py before any other consumer opens it.
 pub fn open_fixture_store(config: &ConfigEos, history: &Mutex<PresenceHistory>) -> DataResult<()> {

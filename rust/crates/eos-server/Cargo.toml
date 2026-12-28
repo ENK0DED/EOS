@@ -44,6 +44,7 @@ socket2.workspace = true
 tokio.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
 
 [dev-dependencies]
 eos-database.workspace = true
@@ -53,5 +54,4 @@ eos-providersettings.workspace = true
 eos-devsettings.workspace = true
 eos-profile.workspace = true
 eos-parity.workspace = true
-eos-pydantic-time.workspace = true
 num-bigint.workspace = true

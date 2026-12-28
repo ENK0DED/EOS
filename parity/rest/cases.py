@@ -2790,6 +2790,7 @@ def scenarios() -> tuple[Scenario, ...]:
         *_group_b(),
         *_group_c(),
         newendpoints.readiness(),
+        *newendpoints.overview(),
         *_group_d(),
         *_naive_time_cases(),
         *_group_e(),

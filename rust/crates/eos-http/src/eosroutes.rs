@@ -467,6 +467,14 @@ pub const ROUTES: &[RouteRow] = &[
         true,
     ),
     (
+        "GET",
+        "/v1/prediction/overview",
+        "fastapi_prediction_overview_get",
+        Kind::Async,
+        false,
+        true,
+    ),
+    (
         "PUT",
         "/v1/prediction/import/{provider_id}",
         "fastapi_prediction_import_provider",

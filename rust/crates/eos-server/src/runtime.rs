@@ -35,6 +35,7 @@ use tokio::sync::watch;
 
 mod identification;
 mod models;
+mod overview;
 mod publication;
 
 pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
@@ -467,6 +468,7 @@ impl Application {
                 changes,
                 connections: &mut self.connections,
                 database: &self.data.database,
+                archive: &self.archive,
             };
             let reply = eos_predictionrest::handle(
                 row,
@@ -658,6 +660,7 @@ struct Forecast<'a> {
     changes: &'a mut RunChanges,
     connections: &'a mut Connections,
     database: &'a eos_data::store::DatabaseStore,
+    archive: &'a eos_livepv::Archive,
 }
 
 impl eos_predictionrest::Runtime for Forecast<'_> {
@@ -692,6 +695,9 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             m,
             self.database.sequence_settings(text(c, "general/timezone")),
         )
+    }
+    fn overview(&mut self, c: &ConfigEos, now: &DateTime) -> eos_predictionrest::overview::Extras {
+        overview::extras(self.ems, self.archive, c, now)
     }
 }
 
@@ -837,6 +843,46 @@ mod settings_tests {
             &before
         ));
         assert!(success(config(&mut app, "GET", "logging/file_level", "")).is_null());
+    }
+
+    #[test]
+    fn prediction_overview_creates_and_changes_no_file() {
+        fn files(folder: &std::path::Path, found: &mut Vec<(std::path::PathBuf, Vec<u8>)>) {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    files(&path, found);
+                    found.push((path, vec![]));
+                } else {
+                    let content = fs::read(&path).unwrap();
+                    found.push((path, content));
+                }
+            }
+            found.sort();
+        }
+        let world = support::World::new("overview-read-only");
+        let mut app = application(&world);
+        let update = r#"{"pvforecast":{"provider":"PVForecastAdaptiveAkkudoktor"},
+            "presence":{"provider":"PresenceHistory","zones":{"home":{"measurement_key":"away"}}},
+            "measurement":{"channels":{"away":{"quantity":"presence","unit":"1"}}}}"#;
+        success(config(&mut app, "PUT", "", update));
+        let row = ROUTES
+            .iter()
+            .find(|row| row.1 == "/v1/prediction/overview")
+            .unwrap();
+        let (mut before, mut after) = (vec![], vec![]);
+        files(&world.root, &mut before);
+        let answer = success(app.handle(
+            row,
+            Request {
+                method: "GET".into(),
+                path: row.1.into(),
+                ..Request::default()
+            },
+        ));
+        assert_eq!(answer["notes"][0]["code"], "no_data", "{answer}");
+        files(&world.root, &mut after);
+        assert_eq!(before, after);
     }
 
     #[test]
