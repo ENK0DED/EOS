@@ -267,7 +267,7 @@
     "headers": [
      ["content-length", "5"],
      ["content-type", "application/json"],
-     ["etag", "\"04416065b1b72dda07c665c0d7d16b93cd2b6dc3c658ffe7afd08a51e81b1056\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "52.52"
@@ -299,7 +299,7 @@
     "headers": [
      ["content-length", "5"],
      ["content-type", "application/json"],
-     ["etag", "\"04416065b1b72dda07c665c0d7d16b93cd2b6dc3c658ffe7afd08a51e81b1056\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "52.52"
@@ -435,7 +435,7 @@
     "headers": [
      ["content-length", "4"],
      ["content-type", "application/json"],
-     ["etag", "\"d8739356fb2f3081fa1557f6fe0f2c7468fb932d86efc2eefa066272609a6e73\""]
+     ["etag", "\"@EOS_PARITY_ETAG_2@\""]
     ],
     "body": {
      "text": "51.5"
