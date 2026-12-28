@@ -6,7 +6,7 @@ use crate::{
     configrest,
     installation::{Installation, integer, text},
     services::{Connections, Notifications, RunChanges, Stoppable},
-    worker::{Probe, Service},
+    worker::{Outside, Probe, Service},
 };
 use eos_adapter::{Adapter, HomeAssistant};
 use eos_commonsettings::runtime::{FixedEnvironment, HostLookup, Runtime};
@@ -465,13 +465,6 @@ impl Application {
         if path.starts_with("/v1/energy-management/reports") {
             return self.reports(row, &request);
         }
-        if path == "/v1/homeassistant/location" {
-            return crate::location::handle(
-                &self.config,
-                self.connections.transport.as_ref(),
-                self.supervisor_token.as_deref(),
-            );
-        }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
             return configrest::handle_with_logger(row, request, config, Some(&self.log));
@@ -553,6 +546,7 @@ impl Application {
             },
         );
         if result.is_err()
+            && !self.monitor.cancelled()
             && row.0 == "POST"
             && matches!(
                 path,
@@ -578,7 +572,7 @@ impl Application {
             .map(drop);
         // The services hold parts of the application until here.
         drop(services);
-        if result.is_err() {
+        if result.is_err() && !self.monitor.cancelled() {
             self.log.ems_error(failed_stage(&self.ems));
         }
         self.report_run(true);
@@ -679,6 +673,16 @@ impl Service for Application {
         probes.push(self.control("fastapi_admin_server_restart_post"));
         probes.push(self.control("fastapi_admin_server_shutdown_post"));
         probes
+    }
+    fn outside(&mut self, row: &'static RouteRow) -> Option<Outside> {
+        if row.1 != "/v1/homeassistant/location" {
+            return None;
+        }
+        let access = crate::location::access(&self.config, self.supervisor_token.as_deref());
+        let transport = self.connections.transport.clone();
+        Some(Box::new(move || {
+            crate::location::handle(access, transport.as_ref())
+        }))
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();

@@ -7,6 +7,7 @@ use crate::{
     lifecycle::{Exit, Limits},
 };
 use eos_http::{lifespan::Lifespan, wire::ServerConfig};
+use eos_requests::Transport;
 use std::{
     path::PathBuf,
     sync::atomic::{AtomicBool, AtomicU32, Ordering},
@@ -306,6 +307,9 @@ async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
         assert!(runtime["running"].is_null());
         assert!(runtime["last_run_at"].is_null());
         assert!(runtime["dispatch_errors"].is_null(), "{runtime}");
+        // A cancelled run is no failed one.
+        assert!(!eos.logged("Energy management failed"));
+        assert!(!eos.file("output/ems-reports").exists());
     }
 }
 
@@ -349,4 +353,39 @@ async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
         let exit = eos.exit.borrow().clone();
         assert_eq!(exit, Some(if stop { Exit::Stop } else { restart }));
     }
+}
+
+#[tokio::test]
+async fn requests_are_answered_while_home_assistant_is_asked_for_the_location() {
+    struct Slow(std::sync::Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>);
+    impl Transport for Slow {
+        fn send(
+            &self,
+            _: &mut eos_requests::Pools,
+            _: &eos_requests::PreparedRequest,
+            _: &eos_requests::Timeout,
+        ) -> eos_requests::Result<eos_requests::Reply> {
+            let (entered, release) = self.0.lock().unwrap().take().unwrap();
+            entered.send(()).unwrap();
+            let _ = release.blocking_recv();
+            Err(eos_requests::Error::unported("no Home Assistant"))
+        }
+    }
+    let eos = Running::start("location", LONG, false).await;
+    let (entered, asked) = oneshot::channel();
+    let (release, wait) = oneshot::channel();
+    eos.owner
+        .call(move |state| {
+            state.supervisor_token = Some("test-only".into());
+            let gate = std::sync::Mutex::new(Some((entered, wait)));
+            state.connections.transport = Arc::new(Slow(gate));
+        })
+        .await
+        .unwrap();
+    let location = tokio::spawn(send(eos.port, "GET", "/v1/homeassistant/location", ""));
+    tokio::time::timeout(LONG, asked).await.unwrap().unwrap();
+    let put = eos.send("PUT", "/v1/config/ems/interval", "607").await;
+    assert_eq!(put.0, 200);
+    release.send(()).unwrap();
+    assert_eq!(location.await.unwrap().unwrap().0, 502);
 }

@@ -11,17 +11,21 @@ use std::pin::Pin;
 use std::sync::{Arc, OnceLock};
 use std::thread;
 
-use eos_http::app::{App, Handler, HandlerResult};
+use eos_http::app::{App, Handler, HandlerResult, Reply};
 use eos_http::eosredirect::SettingsSource;
 use eos_http::eosroutes::RouteRow;
 use eos_http::log::LogSink;
 use eos_http::problem::{HttpException, Raised};
 use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
+use eos_pydantic::value::Value;
 use tokio::sync::{mpsc, oneshot};
 
 /// Answer without queuing a worker job.
 pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
+
+/// The rest of a read that waits for another system and needs the live state no more.
+pub type Outside = Box<dyn FnOnce() -> HandlerResult + Send>;
 
 /// The stateful operations between the documentation and redirect routes.
 pub trait Service {
@@ -37,6 +41,12 @@ pub trait Service {
     /// The owner supplies these once, after initialization.
     fn probes(&self) -> Vec<(&'static str, Probe)> {
         Vec::new()
+    }
+
+    /// Take what a GET needs from the live state and return the rest of it, which then runs
+    /// without the owner. `None` for operations that [`Service::handle`] answers.
+    fn outside(&mut self, _row: &'static RouteRow) -> Option<Outside> {
+        None
     }
 
     /// Dispatch an operation. The request has the path parameters of the
@@ -251,11 +261,25 @@ impl<S: Service + 'static> Worker<S> {
                         if read && tx.is_closed() {
                             return;
                         }
-                        let result = operation.run(|| state.handle(row, request));
-                        let _ = tx.send(result);
+                        let mut outside = None;
+                        let result = operation.run(|| {
+                            outside = if read { state.outside(row) } else { None };
+                            if outside.is_some() {
+                                return Ok(Reply::Content(Value::None));
+                            }
+                            state.handle(row, request)
+                        });
+                        let _ = tx.send((result, outside));
                     }));
-                    rx.await
-                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?
+                    let (result, outside) = rx
+                        .await
+                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
+                    match outside {
+                        Some(work) => tokio::task::spawn_blocking(work)
+                            .await
+                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?,
+                        None => result,
+                    }
                 }
             });
             let mut route = eosroutes::route(row, handler).map_err(io::Error::other)?;

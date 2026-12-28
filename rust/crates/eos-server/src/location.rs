@@ -26,7 +26,10 @@ pub fn coordinates(latitude: &Value, longitude: &Value) -> Option<(f64, f64)> {
 /// `homeassistant_api(settings, "adapter.homeassistant")`: the REST API and its token. The
 /// token of the Supervisor goes to the Supervisor alone, also if the settings have a
 /// `base_url` without a token.
-fn access(config: &ConfigEos, supervisor_token: Option<&str>) -> Option<(String, String)> {
+pub(crate) fn access(
+    config: &ConfigEos,
+    supervisor_token: Option<&str>,
+) -> Option<(String, String)> {
     let setting = |name: &str| {
         let value = config
             .get_nested_value(&format!("adapter/homeassistant/{name}"))
@@ -74,13 +77,9 @@ pub fn read_home(transport: &dyn Transport, api: &str, token: &str) -> Option<(f
     coordinates(home.get_str("latitude")?, home.get_str("longitude")?)
 }
 
-/// `GET /v1/homeassistant/location`.
-pub(crate) fn handle(
-    config: &ConfigEos,
-    transport: &dyn Transport,
-    supervisor_token: Option<&str>,
-) -> HandlerResult {
-    let (api, token) = access(config, supervisor_token).ok_or_else(|| {
+/// `GET /v1/homeassistant/location` with the result of [`access`]. It waits for Home Assistant.
+pub(crate) fn handle(access: Option<(String, String)>, transport: &dyn Transport) -> HandlerResult {
+    let (api, token) = access.ok_or_else(|| {
         EosProblem::new(
             503,
             "Home Assistant access unavailable",
