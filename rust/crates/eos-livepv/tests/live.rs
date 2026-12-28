@@ -253,7 +253,7 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
             vec![("meter".into(), Value::Float(kwh))],
         )?;
     }
-    m.report_conversion_failure(load::ADJUSTED_ID);
+    m.report_conversion_failure(load::ADJUSTED_ID, "failed");
     run(&mut p, &mut m, load::ADJUSTED_ID, false)?;
     assert!(m.reported_warnings().is_empty());
     let mut powers = |id| {

@@ -77,8 +77,8 @@ pub(super) fn profile(u: &mut Update<'_, '_>) -> Result<()> {
         load::update
     };
     let (stamp, feedback) = update(&mut u.base.sequence, &input, u.inputs.transport)?;
-    if feedback.failure.is_some() {
-        measurement.report_conversion_failure(u.id);
+    if let Some(message) = &feedback.failure {
+        measurement.report_conversion_failure(u.id, message);
     } else if feedback.window.is_some() {
         measurement.clear_conversion_failure(u.id);
     }

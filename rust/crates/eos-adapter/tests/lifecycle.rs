@@ -225,7 +225,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
     m.sequence
         .update_value(&old, vec![("existing".into(), 1.0.into())])
         .unwrap();
-    m.report_conversion_failure("test");
+    m.report_conversion_failure("test", "failed");
     let stage = Stage::DataAcquisition {
         start: &start,
         observation: &observation,
@@ -266,7 +266,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         }
     }
     assert!(wire.fixtures.unanswered().is_empty());
-    assert!(!m.report_conversion_failure("test"));
+    assert!(!m.report_conversion_failure("test", "failed"));
     assert!(matches!(
         m.sequence
             .get_by_datetime(&old, None)

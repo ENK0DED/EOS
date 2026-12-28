@@ -117,8 +117,8 @@ impl MeterSource for Production<'_> {
 
     fn conversion(&self, consumer: &'static str, error: Option<String>) {
         let mut store = self.store.borrow_mut();
-        if error.is_some() {
-            store.report_conversion_failure(consumer);
+        if let Some(message) = error {
+            store.report_conversion_failure(consumer, &message);
         } else {
             store.clear_conversion_failure(consumer);
         }

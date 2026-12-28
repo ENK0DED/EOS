@@ -549,7 +549,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Vacuumed 0 old records from database 'Parity' (before 20241026T190000Z)"],
+     ["INFO", "core.databaseabc", "Vacuumed 3 old records from database 'Parity' (before UNBOUND_END)"]
+    ]
    ]
   },
   {
@@ -1065,7 +1069,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Vacuumed 0 old records from database 'Parity' (before 20240330T220000Z)"],
+     ["INFO", "core.databaseabc", "Vacuumed 2 old records from database 'Parity' (before UNBOUND_END)"]
+    ]
    ]
   },
   {
@@ -1598,7 +1606,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Vacuumed 0 old records from database 'Parity' (before 20241026T190000Z)"],
+     ["INFO", "core.databaseabc", "Vacuumed 4 old records from database 'Parity' (before UNBOUND_END)"]
+    ]
    ]
   },
   {
@@ -2136,7 +2148,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Vacuumed 0 old records from database 'Parity' (before 20240330T220000Z)"],
+     ["INFO", "core.databaseabc", "Vacuumed 3 old records from database 'Parity' (before UNBOUND_END)"]
+    ]
    ]
   },
   {
@@ -2668,7 +2684,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Vacuumed 0 old records from database 'Parity' (before 20241026T190000Z)"],
+     ["INFO", "core.databaseabc", "Vacuumed 4 old records from database 'Parity' (before UNBOUND_END)"]
+    ]
    ]
   }
  ]

@@ -2,7 +2,7 @@
 mod common;
 use common::{
     columns, context, date_arg, decode, duration_arg, encode, encode_datetime, error,
-    first_difference, ok, setup,
+    first_difference, logged, ok, setup,
 };
 use eos_core::pathlib::{Fs, PyPath};
 use eos_data::{
@@ -329,7 +329,7 @@ fn run(call: &Call) -> Result<Vec<G>, Error> {
         .map(|k| k.as_str().map(str::to_owned))
         .transpose()?;
     let fs = Fs::current().map_err(setup)?;
-    let folder = std::env::temp_dir().join(format!("eos-measurement-{}", std::process::id()));
+    let folder = folder();
     let path = if fields.get("data_folder").is_some() {
         std::fs::create_dir(&folder).map_err(setup)?;
         Some(PyPath::new(folder.as_os_str().as_bytes()))
@@ -351,10 +351,31 @@ fn run(call: &Call) -> Result<Vec<G>, Error> {
     Ok(out)
 }
 
+/// The temporary folder has another name in the recording, and the reference replaces a file
+/// it set aside within the same second (see "files").
+fn as_recorded(message: &str) -> String {
+    let text = message.replace(&folder().display().to_string(), "<folder>");
+    match text.rsplit_once('-') {
+        Some((name, "1'" | "2'")) if text.starts_with("Cannot load") => format!("{name}'"),
+        _ => text,
+    }
+}
+fn folder() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("eos-measurement-{}", std::process::id()))
+}
+
 fn replay(case: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(case)?.calls {
-        let actual = with_context(context(call)?, || run(call))?;
+        let (actual, messages) = logged(|| with_context(context(call)?, || run(call)));
+        let mut actual = actual?;
+        let mut entries = Vec::new();
+        for entry in messages.as_list()? {
+            let mut entry = entry.as_list()?.to_vec();
+            entry[2] = G::Str(as_recorded(entry[2].as_str()?));
+            entries.push(G::List(entry));
+        }
+        actual.push(G::List(entries));
         if let Some(diff) = first_difference(call, &actual) {
             eprintln!("{diff}");
         }

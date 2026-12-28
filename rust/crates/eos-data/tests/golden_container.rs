@@ -1,7 +1,9 @@
 //! Dispatch and bulk operations of parity/targets/datacontainer.py.
 mod common;
 
-use common::{columns, context, datetime, encode, encode_series, error, parity_record, setup};
+use common::{
+    columns, context, datetime, encode, encode_series, error, logged, parity_record, setup,
+};
 use eos_data::DataError;
 use eos_data::container::DataContainer;
 use eos_data::provider::Provider;
@@ -154,7 +156,8 @@ fn providers() -> Result<(), Error> {
     let case = Case::load("data/container/run")?;
     let mut report = Report::new();
     for call in &case.calls {
-        report.add(call.compare_result(with_context(context(call)?, || run(call))?));
+        let (result, messages) = logged(|| with_context(context(call)?, || run(call)));
+        report.add(call.compare_result(G::list([result?, messages])));
     }
     report.finish();
     Ok(())
