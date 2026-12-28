@@ -1,7 +1,7 @@
 //! prediction/pvforecastforecastsolar.py. Integrate each plane before combining it.
 use super::*;
 use eos_numeric::py;
-use eos_requests::Transport;
+use eos_requests::{Arguments, Response, Seconds, Timeout, Transport};
 use eos_time::{datetime::Units, timedelta::Num};
 use std::collections::{BTreeMap, BTreeSet};
 /// PVForecastForecastSolar.provider_id.
@@ -177,6 +177,34 @@ fn plane_url(i: &PlaneInputs<'_>, plane: &Value) -> Result<String> {
         parts.join("/")
     ))
 }
+/// `_get`: the message of a failure names neither the URL nor the API key in it.
+fn get(url: &str, t: &dyn Transport) -> Result<Response> {
+    let args = Arguments {
+        headers: Some(vec![("Accept".into(), Some("application/json".into()))]),
+        timeout: Timeout::both(Seconds::Int(30)),
+        ..Default::default()
+    };
+    let response = eos_requests::request(t, "GET", url, &args)
+        .and_then(|r| {
+            r.raise_for_status()?;
+            Ok(r)
+        })
+        .map_err(|e| {
+            let failure = if e.is_instance("HTTPError") {
+                let status = e.response().map(|r| r.status_code.to_string());
+                format!("HTTP status {}", status.as_deref().unwrap_or("unknown"))
+            } else if e.is_instance("RequestException") {
+                e.class().name().into()
+            } else {
+                return http_error(e);
+            };
+            DataError::runtime(format!(
+                "Failed to fetch pvforecast from Forecast.Solar API: {failure}"
+            ))
+        })?;
+    check_body(&response.content)?;
+    Ok(response)
+}
 /// Sum only fully covered slots across the plant.
 pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Slots> {
     let planes = i.planes()?;
@@ -188,14 +216,7 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Slots> {
     let mut all = vec![];
     let mut times = BTreeSet::new();
     for plane in planes {
-        let r = request(
-            t,
-            &plane_url(i, plane)?,
-            &[("Accept", "application/json")],
-            30,
-            None,
-            Some("Failed to fetch pvforecast from Forecast.Solar API"),
-        )?;
+        let r = get(&plane_url(i, plane)?, t)?;
         let slots = parse(&r.json().map_err(http_error)?, i.zone)?;
         times.extend(slots.keys().copied());
         if times.len() > MAX_ROWS {
@@ -203,7 +224,7 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Slots> {
         }
         all.push(slots);
     }
-    Ok(times
+    let summed: Slots = times
         .into_iter()
         .map(|ts| {
             let powers: Vec<_> = all
@@ -212,20 +233,19 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Slots> {
                 .collect();
             (ts, py::sum(&powers))
         })
-        .collect())
+        .collect();
+    if !summed.values().any(|power| power.is_finite()) {
+        return Err(DataError::value(
+            "The answer of the Forecast.Solar API holds no PV forecast values.",
+        ));
+    }
+    Ok(summed)
 }
 // WAITING (eos-data provider)
-/// Refresh Forecast.Solar when enabled.
-pub fn update(
-    seq: &mut DataSequence,
-    i: &PlaneInputs<'_>,
-    t: &dyn Transport,
-) -> Result<Option<DateTime>> {
-    if !enabled(i.settings, ID) {
-        return Ok(None);
-    }
+/// Refresh Forecast.Solar.
+pub fn update(seq: &mut DataSequence, i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<DateTime> {
     apply(seq, forecast(i, t)?)?;
-    Ok(Some(datetime(Input::None, i.zone)?))
+    datetime(Input::None, i.zone)
 }
 
 /// Remove irregular legacy rows, or replace from the first new slot onwards.

@@ -7,9 +7,7 @@ use eos_loadfeed::{
     support::{datetime, field, list, number, section},
 };
 use eos_prediction::Update;
-use eos_pvfeed::{
-    PlaneInputs, akkudoktor, enabled, forecastsolar, homeassistant, pvnode, solcast, vrm,
-};
+use eos_pvfeed::{PlaneInputs, akkudoktor, forecastsolar, homeassistant, pvnode, solcast, vrm};
 use eos_pydantic::value::Value;
 use eos_requests::Transport;
 use eos_time::{datetime::DateTime, datetimeutil::Input};
@@ -224,10 +222,6 @@ fn invalid_slots() -> DataError {
 pub(super) fn site(u: &mut Update<'_, '_>) -> Result<()> {
     let zone = u.base.sequence.settings.timezone.clone();
     let site = planes(u.inputs.config, zone.as_deref())?;
-    // These three handlers check enabled() again inside _update_data.
-    if !enabled(site.settings, u.id) {
-        return Ok(());
-    }
     let transport = u.inputs.transport;
     let mut stamp: Option<DateTime> = None;
     let result = match u.id {
@@ -242,17 +236,20 @@ pub(super) fn site(u: &mut Update<'_, '_>) -> Result<()> {
             ))
         }),
         pvnode::ID => cached(u, pvnode::CACHE_PATHS, || {
-            pvnode::forecast_tracked(&site, transport, &mut stamp)
+            let body = pvnode::forecast(&site, transport)?;
+            stamp = Some(datetime(Input::None, site.zone)?);
+            Ok(body)
         }),
         solcast::ID => cached(u, solcast::CACHE_PATHS, || {
-            solcast::forecast_tracked(
+            let body = solcast::forecast(
                 &solcast::SolcastInputs {
                     settings: site.settings,
                     zone: site.zone,
                 },
                 transport,
-                &mut stamp,
-            )
+            )?;
+            stamp = Some(datetime(Input::None, site.zone)?);
+            Ok(body)
         }),
         _ => return Err(DataError::value("Unknown PV site provider")),
     };

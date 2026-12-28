@@ -303,14 +303,6 @@ fn inline_plane_uses_north_as_zero_and_kw() {
     assert_eq!(number(field(&strings[0], "slope")), Some(27.5));
     assert_eq!(number(field(&strings[0], "orientation")), Some(185.));
     assert_eq!(number(field(&strings[0], "power_kw")), Some(4.5));
-    let mut seq = DataSequence::new(record_class(false), forecastsolar::ID);
-    let t = eos_requests::Fixtures::new(vec![]);
-    assert!(
-        forecastsolar::update(&mut seq, &site, &t)
-            .unwrap()
-            .is_none()
-    );
-    assert!(t.outgoing().is_empty());
 }
 
 #[test]

@@ -4,6 +4,7 @@ pub mod akkudoktor;
 pub mod forecastsolar;
 pub mod homeassistant;
 pub mod pvnode;
+pub mod records;
 pub mod solcast;
 pub mod vrm;
 
