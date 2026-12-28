@@ -699,6 +699,7 @@ pub fn in_context<T>(call: &Call, f: impl FnOnce() -> T) -> (T, Arc<Observed>) {
     let ignored = preset_ignored(context(call));
     let result = runtime::scoped(runtime, || {
         optimization::set_ignored_search_settings(ignored);
+        optimization::clear_unknown_penalties();
         let result = f();
         *observed
             .ignored

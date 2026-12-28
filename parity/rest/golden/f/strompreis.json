@@ -116,7 +116,7 @@
     "headers": [
      ["content-length", "443"],
      ["content-type", "application/json"],
-     ["etag", "\"0fd4bdb57ff25b14a7a1da5b146fb89e452455ade9f283773cc32f31b8c2e7a1\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"

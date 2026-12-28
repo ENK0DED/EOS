@@ -25,6 +25,10 @@ ROOT_TOKEN = "@EOS_PARITY_ROOT@"  # noqa: S105 - a path placeholder
 # never replaced back: a case whose answer names that folder excludes it.
 PACKAGE_TOKEN = "@EOS_PARITY_PACKAGE@"  # noqa: S105 - a path placeholder
 
+# Stands for an entity tag of a configuration value, numbered in the order in which the
+# server first sent them. Its key is random, so the tag itself differs in every process.
+ETAG_TOKEN = "@EOS_PARITY_ETAG_{}@"  # noqa: S105 - a placeholder
+
 # Bytes up to this length that are UTF-8 are written as text.
 TEXT_LIMIT = 64 * 1024
 
@@ -42,11 +46,47 @@ GROUPS = {
     "f": "the legacy endpoints",
 }
 
+_ETAG = re.compile(r'(?<=")[0-9a-f]{64}(?=")')
+_ETAG_TOKEN = re.compile(ETAG_TOKEN.format(r"(\d+)"))
 _CASE_NAME = re.compile(r"^[a-f]/[a-z0-9_]+$")
 
 
 class FormatError(ValueError):
     """A file is not a REST case as the recorder writes it."""
+
+
+class EntityTags:
+    """The entity tags one server sent in a case, for ``ETAG_TOKEN``.
+
+    Equal numbers mean equal tags: a case shows which change gives a value a new tag.
+    """
+
+    def __init__(self) -> None:
+        self._sent: list[str] = []
+
+    def shown(self, name: str, value: str) -> str:
+        """The value of a response header, a tag in it as its placeholder."""
+        if name.lower() != "etag":
+            return value
+
+        def number(found: re.Match[str]) -> str:
+            if found.group() not in self._sent:
+                self._sent.append(found.group())
+            return ETAG_TOKEN.format(self._sent.index(found.group()) + 1)
+
+        return _ETAG.sub(number, value)
+
+    def expanded(self, name: str, value: str) -> str:
+        """The value of a request header, the placeholders as the tags the server sent."""
+        if name.lower() != "if-match":
+            return value
+
+        def tag(found: re.Match[str]) -> str:
+            number = int(found.group(1))
+            # An unknown one stays: the replay reports the missing tag at its own answer.
+            return self._sent[number - 1] if number <= len(self._sent) else found.group()
+
+        return _ETAG_TOKEN.sub(tag, value)
 
 
 def spellings(folder: str) -> list[str]:

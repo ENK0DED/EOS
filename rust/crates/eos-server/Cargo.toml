@@ -32,12 +32,14 @@ serde_json.workspace = true
 serde = { workspace = true, features = ["derive"] }
 eos-cache.workspace = true
 eos-core.workspace = true
+eos-coremodel.workspace = true
 eos-data.workspace = true
 eos-prediction.workspace = true
 eos-time.workspace = true
 eos-config.workspace = true
 eos-commonsettings.workspace = true
 eos-http.workspace = true
+sha2.workspace = true
 socket2.workspace = true
 tokio.workspace = true
 eos-numeric.workspace = true

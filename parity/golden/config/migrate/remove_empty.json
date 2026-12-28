@@ -125,6 +125,76 @@
     }
    },
    "result": {}
+  },
+  {
+   "label": "windows",
+   "args": {
+    "obj": {
+     "dw": {
+      "time_windows": {},
+      "windows": [],
+      "x": {
+       "cycle_time_windows": {}
+      }
+     }
+    }
+   },
+   "result": {
+    "dw": {
+     "time_windows": {},
+     "x": {
+      "cycle_time_windows": {}
+     }
+    }
+   }
+  },
+  {
+   "label": "windows of a list",
+   "args": {
+    "obj": [
+     {
+      "reserve_soc_time_windows": {}
+     },
+     {
+      "time_windows": []
+     }
+    ]
+   },
+   "result": [
+    {
+     "reserve_soc_time_windows": {}
+    }
+   ]
+  },
+  {
+   "label": "nulls",
+   "args": {
+    "obj": {
+     "database": {
+      "autosave_interval_sec": null,
+      "path": null
+     },
+     "measurement": {
+      "historic_hours": null,
+      "x": {
+       "historic_hours": null
+      }
+     },
+     "x": {
+      "measurement": {
+       "historic_hours": null
+      }
+     }
+    }
+   },
+   "result": {
+    "database": {
+     "autosave_interval_sec": null
+    },
+    "measurement": {
+     "historic_hours": null
+    }
+   }
   }
  ]
 }

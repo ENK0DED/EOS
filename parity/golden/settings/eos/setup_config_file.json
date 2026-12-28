@@ -54,7 +54,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/user/config/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/user/config"],
     "file": ["path", "PosixPath", "<root>/user/config/EOS.config.json"]
    }
@@ -73,7 +73,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/user/config/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/user/config"],
     "file": ["path", "PosixPath", "<root>/user/config/EOS.config.json"]
    }
@@ -136,7 +136,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/c/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/c"],
     "file": ["path", "PosixPath", "<root>/c/EOS.config.json"]
    }
@@ -157,7 +157,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/c/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/c"],
     "file": ["path", "PosixPath", "<root>/c/EOS.config.json"]
    }
@@ -178,7 +178,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/c/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/c"],
     "file": ["path", "PosixPath", "<root>/c/EOS.config.json"]
    }
@@ -231,6 +231,114 @@
    }
   },
   {
+   "label": "config dir missing, file elsewhere",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "<root>/c"],
+     ["EOS_DIR", "e"]
+    ],
+    "folders": [],
+    "files": {
+     "e/EOS.config.json": "{}"
+    },
+    "links": {},
+    "modes": {},
+    "user_config_dir": "u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/e/EOS.config.json"],
+    "text": "{}",
+    "folder": ["path", "PosixPath", "<root>/e"],
+    "file": ["path", "PosixPath", "<root>/e/EOS.config.json"]
+   }
+  },
+  {
+   "label": "config dir missing, eos dir",
+   "args": {
+    "environ": [
+     ["EOS_CONFIG_DIR", "<root>/l/c/d"],
+     ["EOS_DIR", "e"]
+    ],
+    "folders": ["e", "r"],
+    "files": {},
+    "links": {
+     "l": "r"
+    },
+    "modes": {},
+    "user_config_dir": "u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/r/c/d/EOS.config.json"],
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
+    "folder": ["path", "PosixPath", "<root>/r/c/d"],
+    "file": ["path", "PosixPath", "<root>/r/c/d/EOS.config.json"]
+   }
+  },
+  {
+   "label": "eos dir, no platform folder",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "e"]
+    ],
+    "folders": ["e"],
+    "files": {},
+    "links": {},
+    "modes": {},
+    "user_config_dir": "<root>/u",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/e/EOS.config.json"],
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
+    "folder": ["path", "PosixPath", "<root>/e"],
+    "file": ["path", "PosixPath", "<root>/e/EOS.config.json"]
+   }
+  },
+  {
+   "label": "no platform folder, read-only",
+   "args": {
+    "environ": [],
+    "folders": ["home"],
+    "files": {},
+    "links": {},
+    "modes": {
+     "home": 320
+    },
+    "user_config_dir": "home/.config/eos",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "path": ["path", "PosixPath", "<root>/EOS.config.json"],
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
+    "folder": ["path", "PosixPath", "<root>"],
+    "file": ["path", "PosixPath", "<root>/EOS.config.json"]
+   }
+  },
+  {
+   "label": "no platform folder, file in the way",
+   "args": {
+    "environ": [],
+    "folders": [],
+    "files": {
+     "f": "x"
+    },
+    "links": {},
+    "modes": {},
+    "user_config_dir": "f/eos",
+    "version": "1.2.3",
+    "mkdtemp": "<root>/tmp"
+   },
+   "result": {
+    "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '<root>/tmp/EOS.config.json'"]
+   }
+  },
+  {
    "label": "read-only folder",
    "args": {
     "environ": [
@@ -248,7 +356,7 @@
    },
    "result": {
     "path": ["path", "PosixPath", "<root>/tmp/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": ["path", "PosixPath", "<root>/tmp"],
     "file": ["path", "PosixPath", "<root>/tmp/EOS.config.json"]
    }
@@ -317,7 +425,7 @@
      "PosixPath",
      {"$bytes": "PHJvb3Q+L3Qt/y9FT1MuY29uZmlnLmpzb24="}
     ],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "text": "{ \"general\": { \"version\": \"1.2.3\" } }",
     "folder": [
      "path",
      "PosixPath",

@@ -2,32 +2,100 @@
 //! is an IPv4 or an IPv6 address, as the settings of the server ask it.
 //!
 //! The parsing follows `IPv4Address._ip_int_from_string` and `_parse_octet`,
-//! `IPv6Address._split_scope_id`, `_ip_int_from_string` and `_parse_hextet` rule by rule;
-//! the address objects themselves (their int, their text forms) are not ported, as no
-//! caller of this crate uses them. Only the message of `ip_address` is reproduced: the
+//! `IPv6Address._split_scope_id`, `_ip_int_from_string` and `_parse_hextet` rule by rule.
+//! Of the address objects, the text form and the properties `mdns_host` asks for are
+//! ported ([`Address`]). Only the message of `ip_address` is reproduced: the
 //! messages of `AddressValueError` that it catches do not reach a caller.
 
-/// The version of the address `ip_address(text)` returns.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IpVersion {
+use std::fmt;
+use std::net::{Ipv4Addr, Ipv6Addr};
+
+/// The address `ip_address(text)` returns.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Address {
     /// An `IPv4Address`.
-    V4,
-    /// An `IPv6Address`.
-    V6,
+    V4(Ipv4Addr),
+    /// An `IPv6Address` with its scope id.
+    V6(Ipv6Addr, Option<String>),
 }
 
-/// `ipaddress.ip_address(text)`: the version of the address.
+impl Address {
+    /// The IPv4 address, also the one an IPv6 address maps; the properties of an
+    /// `IPv6Address` ask that one.
+    fn v4(&self) -> Option<Ipv4Addr> {
+        match self {
+            Self::V4(address) => Some(*address),
+            Self::V6(address, _) => address.to_ipv4_mapped(),
+        }
+    }
+
+    fn property(&self, v4: fn(&Ipv4Addr) -> bool, v6: fn(&Ipv6Addr) -> bool) -> bool {
+        match (self.v4(), self) {
+            (Some(address), _) => v4(&address),
+            (None, Self::V6(address, _)) => v6(address),
+            (None, Self::V4(_)) => false,
+        }
+    }
+
+    /// `address.is_loopback`.
+    #[must_use]
+    pub fn is_loopback(&self) -> bool {
+        self.property(Ipv4Addr::is_loopback, Ipv6Addr::is_loopback)
+    }
+
+    /// `address.is_unspecified`.
+    #[must_use]
+    pub fn is_unspecified(&self) -> bool {
+        self.property(Ipv4Addr::is_unspecified, Ipv6Addr::is_unspecified)
+    }
+
+    /// `address.is_link_local`: `169.254.0.0/16` or `fe80::/10`.
+    #[must_use]
+    pub fn is_link_local(&self) -> bool {
+        self.property(Ipv4Addr::is_link_local, Ipv6Addr::is_unicast_link_local)
+    }
+
+    /// `address.is_multicast`: `224.0.0.0/4` or `ff00::/8`.
+    #[must_use]
+    pub fn is_multicast(&self) -> bool {
+        self.property(Ipv4Addr::is_multicast, Ipv6Addr::is_multicast)
+    }
+}
+
+/// `str(address)`: the longest run of at least two zero groups compressed, a mapped IPv4
+/// address in dotted form, the scope id after `%`.
+impl fmt::Display for Address {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::V4(address) => write!(f, "{address}"),
+            Self::V6(address, scope) => {
+                write!(f, "{address}")?;
+                scope.iter().try_for_each(|scope| write!(f, "%{scope}"))
+            }
+        }
+    }
+}
+
+/// `ipaddress.ip_address(text)`.
 ///
 /// # Errors
 ///
 /// `ValueError`'s message `'<text>' does not appear to be an IPv4 or IPv6 address` (with
 /// the `repr` of the text) where neither class takes the text.
-pub fn ip_address(text: &str) -> Result<IpVersion, String> {
-    if is_ipv4_address(text) {
-        return Ok(IpVersion::V4);
+pub fn ip_address(text: &str) -> Result<Address, String> {
+    if !text.contains('/')
+        && let Some(address) = ipv4_int(text)
+    {
+        return Ok(Address::V4(Ipv4Addr::from_bits(address)));
     }
     if is_ipv6_address(text) {
-        return Ok(IpVersion::V6);
+        let (address, scope) = match text.split_once('%') {
+            Some((address, scope)) => (address, Some(scope.to_owned())),
+            None => (text, None),
+        };
+        if let Ok(address) = address.parse() {
+            return Ok(Address::V6(address, scope));
+        }
     }
     Err(format!(
         "{} does not appear to be an IPv4 or IPv6 address",

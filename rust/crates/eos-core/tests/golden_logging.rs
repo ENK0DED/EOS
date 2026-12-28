@@ -20,6 +20,7 @@ use eos_core::loguru::{self, ExtraValue, LevelArg, Record, Serialized};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_parity::{Call, Case, Error, Map, PyException, Report, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
+use eos_time::datetimeutil::Input;
 use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::pyint::BigInt;
 use eos_time::timedelta::{Num, TimeDelta};
@@ -345,6 +346,17 @@ impl JsonEntry for Json {
             _ => None,
         }
     }
+
+    fn scalar(&self) -> Option<Input> {
+        match self {
+            Json::Null => Some(Input::None),
+            Json::Bool(b) => Some(Input::Bool(*b)),
+            Json::Int(i) => Some(Input::Int(*i)),
+            Json::Float(x) => Some(Input::Float(*x)),
+            Json::Str(s) => Some(Input::Str(s.clone())),
+            Json::CodePoints(_) | Json::List(_) | Json::NestedLists(_) | Json::Dict(_) => None,
+        }
+    }
 }
 
 /// `json.loads` from the recorded table, in its order.
@@ -468,17 +480,17 @@ fn read_file_log_file() -> Result<(), Error> {
         }
         let level = optional_str(call.arg("level")?)?;
         let contains = optional_str(call.arg("contains")?)?;
-        let regex = optional_str(call.arg("regex")?)?;
+        let timezone = optional_str(call.arg("timezone")?)?;
         let from_time = optional_str(call.arg("from_time")?)?;
         let to_time = optional_str(call.arg("to_time")?)?;
         let options = ReadOptions {
             limit: call.arg("limit")?.as_i64()?,
             level: level.as_deref(),
             contains: contains.as_deref(),
-            regex: regex.as_deref(),
             from_time: from_time.as_deref(),
             to_time: to_time.as_deref(),
             tail: call.arg("tail")?.as_bool()?,
+            timezone: timezone.as_deref(),
         };
         let fs = Fs::new(&tree.root);
         let outcome = in_folder(&tree.root, || {
@@ -492,8 +504,8 @@ fn read_file_log_file() -> Result<(), Error> {
             Ok::<_, Error>(logread::read_file_log(&fs, &path, &options, &mut table))
         })??;
         if call.label.contains(": refused ") {
-            // Python runs the call (the case holds its outcome); the port refuses it: a
-            // regex outside the subset, a filter on a str with a lone surrogate.
+            // Python runs the call (the case holds its outcome); the port refuses it:
+            // `contains` on a str with a lone surrogate.
             let class = outcome.as_ref().err().map(PyException::class_name);
             assert_eq!(class, Some("NotImplementedError"), "{:?}", call.label);
             call.skip("a call the port refuses with NotImplementedError");
@@ -565,18 +577,6 @@ fn read_file_log_border() -> Result<(), Error> {
     Ok(())
 }
 
-/// A pattern nested deeper than the `regex` crate takes is refused with a typed error, on
-/// a thread with a stack of 2 MiB.
-#[test]
-fn deep_regex_is_refused_without_overflow() {
-    let handle = std::thread::Builder::new().stack_size(2 << 20).spawn(|| {
-        let pattern = format!("{}a{}", "(".repeat(100_000), ")".repeat(100_000));
-        logread::compile_user_regex(&pattern).err().map(|e| e.kind)
-    });
-    let kind = handle.ok().and_then(|h| h.join().ok()).flatten();
-    assert_eq!(kind, Some(Kind::NotImplementedError));
-}
-
 // ------------------------------------------------------------------------- track config
 
 /// The recorder's `_LoguruRecorder` and `_StdLoggingRecorder`.
@@ -644,7 +644,12 @@ impl LoguruControl for Recorder {
     fn add_console(&mut self, level: &str) -> i64 {
         self.add(
             "stderr",
-            vec![("backtrace", "True"), ("enqueue", "True"), ("level", level)],
+            vec![
+                ("backtrace", "True"),
+                ("diagnose", "False"),
+                ("enqueue", "True"),
+                ("level", level),
+            ],
         )
     }
 
@@ -653,6 +658,7 @@ impl LoguruControl for Recorder {
             &path.text(),
             vec![
                 ("backtrace", "True"),
+                ("diagnose", "False"),
                 ("enqueue", "True"),
                 ("level", level),
                 ("retention", FILE_RETENTION),
@@ -680,7 +686,7 @@ impl LoguruControl for Recorder {
 fn logging_track_config_state() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("core/logging/logging_track_config_state")?.calls {
-        let mut logging = TrackedLogging {
+        let logging = TrackedLogging {
             console_level: optional_str(call.arg("console_level")?)?,
             file_level: optional_str(call.arg("file_level")?)?,
             file_path: optional_str(call.arg("file_path")?)?.map(PyPath::new),
@@ -702,7 +708,7 @@ fn logging_track_config_state() -> Result<(), Error> {
         let env_level = optional_str(call.arg("env_level")?)?;
         let error = match eoslog::track_config_plan(
             call.arg("path")?.as_str()?,
-            &mut logging,
+            &logging,
             env_level.as_deref(),
             handlers,
         ) {
@@ -794,6 +800,23 @@ fn intercept_emit() -> Result<(), Error> {
             ]),
         };
         report.add(call.compare_result(actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn effective_console_level() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/logging/effective_console_level")?.calls {
+        let (level, error) = eoslog::effective_console_level(
+            optional_str(call.arg("console_level")?)?.as_deref(),
+            optional_str(call.arg("env_level")?)?.as_deref(),
+        );
+        report.add(call.compare_result(Value::map([
+            ("level", Value::from(level)),
+            ("error", text_or_null(error.as_deref())),
+        ])));
     }
     report.finish();
     Ok(())

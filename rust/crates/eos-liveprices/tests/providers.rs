@@ -559,7 +559,7 @@ fn akkudoktor_distinguishes_an_unset_location_zone_from_explicit_utc() {
         let mut run = Run::new(market_fixtures(), None);
         run.set("elecprice/provider", id);
         run.set("general/timezone_override", Value::None);
-        run.set("general/latitude", Value::Float(0.0));
+        run.set("general/latitude", Value::None);
         run.update(id, false).unwrap();
         assert!(run.transport.outgoing()[0].ends_with("tz=None"));
         run.set("general/timezone_override", "UTC");

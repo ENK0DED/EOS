@@ -14,7 +14,7 @@ use eos_providersettings::seams::HostResolver;
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 
 /// `__version__` of the reference.
-pub const VERSION: &str = "0.4.0rc7.dev2612111285354784";
+pub const VERSION: &str = "0.4.2.dev2612280362093933";
 
 /// The fixed stamp of the recording's clock.
 pub const STAMP: &str = "20260916082030";

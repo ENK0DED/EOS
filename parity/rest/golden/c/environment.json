@@ -78,7 +78,7 @@
     "headers": [
      ["content-length", "399"],
      ["content-type", "application/json"],
-     ["etag", "\"38c6a9ddd529e48edad0e274ff98759f91bbc9e41ddf644b51063c0e25753e80\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.2.dev2612280362093933\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":45.5,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Zagreb\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"}"
@@ -211,7 +211,7 @@
     "headers": [
      ["content-length", "399"],
      ["content-type", "application/json"],
-     ["etag", "\"38c6a9ddd529e48edad0e274ff98759f91bbc9e41ddf644b51063c0e25753e80\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.2.dev2612280362093933\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":45.5,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Zagreb\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"}"

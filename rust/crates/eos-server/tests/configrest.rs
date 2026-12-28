@@ -40,7 +40,46 @@ impl Service for Configuration {
     }
 }
 
-fn request(input: &Json) -> Request {
+/// The entity tags the server sent, for the placeholders `@EOS_PARITY_ETAG_<n>@` of a case
+/// (`EntityTags` of `parity/rest/format.py`).
+#[derive(Default)]
+struct Tags(Vec<String>);
+
+impl Tags {
+    fn token(number: usize) -> String {
+        format!("\"@EOS_PARITY_ETAG_{number}@\"")
+    }
+
+    /// The quoted tag of a response as its placeholder.
+    fn shown(&mut self, tag: &str) -> String {
+        let index = self.0.iter().position(|sent| sent == tag);
+        Self::token(index.map_or_else(
+            || {
+                self.0.push(tag.to_owned());
+                self.0.len()
+            },
+            |index| index + 1,
+        ))
+    }
+
+    fn expanded(&self, text: &str) -> String {
+        self.0
+            .iter()
+            .enumerate()
+            .fold(text.to_owned(), |text, (index, tag)| {
+                text.replace(&Self::token(index + 1), tag)
+            })
+    }
+}
+
+fn etag<'a>(headers: impl Iterator<Item = (&'a str, &'a str)>) -> Option<String> {
+    headers
+        .filter(|(name, _)| *name == "etag")
+        .map(|(_, value)| value.to_owned())
+        .next()
+}
+
+fn request(input: &Json, tags: &Tags) -> Request {
     let target = input["target"].as_str().unwrap();
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     Request {
@@ -56,7 +95,7 @@ fn request(input: &Json) -> Request {
             .map(|h| {
                 (
                     h[0].as_str().unwrap().to_ascii_lowercase().into_bytes(),
-                    h[1].as_str().unwrap().as_bytes().into(),
+                    tags.expanded(h[1].as_str().unwrap()).into_bytes(),
                 )
             })
             .collect(),
@@ -94,14 +133,14 @@ async fn replay(name: &str) {
     let case: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     let world = support::World::new("configrest");
     let root = world.text.clone();
-    let initial = case["startup"]["files"]["EOS.config.json"]["text"]
-        .as_str()
+    for (name, content) in case["startup"]["files"].as_object().unwrap() {
+        let content = content["text"].as_str().unwrap();
+        std::fs::write(
+            world.root.join(name),
+            content.replace("@EOS_PARITY_ROOT@", &root),
+        )
         .unwrap();
-    std::fs::write(
-        world.root.join("EOS.config.json"),
-        initial.replace("@EOS_PARITY_ROOT@", &root),
-    )
-    .unwrap();
+    }
     let environment = case["setup"]["environment"].as_object().unwrap().clone();
     let worker = Worker::start(move || {
         let mut environ = vec![
@@ -120,10 +159,7 @@ async fn replay(name: &str) {
                 Value::Bool(false),
             )])),
         )]);
-        let mut config = world.config(environ, cli, &Dict::new()).unwrap();
-        config
-            .assign("logging", "console_level", Value::from("INFO"))
-            .unwrap();
+        let config = world.config(environ, cli, &Dict::new()).unwrap();
         Ok(Configuration {
             config,
             _world: world,
@@ -137,8 +173,9 @@ async fn replay(name: &str) {
         .app(Arc::new(MemoryLog::default()), &settings, None)
         .unwrap();
     let mut differences = Vec::new();
+    let mut tags = Tags::default();
     for (index, exchange) in case["exchanges"].as_array().unwrap().iter().enumerate() {
-        let req = request(&exchange["request"]);
+        let req = request(&exchange["request"], &tags);
         if !req.path.starts_with("/v1/config") {
             continue;
         }
@@ -151,6 +188,23 @@ async fn replay(name: &str) {
                 response.status, expected["status"]
             ));
             continue;
+        }
+        let sent = etag(
+            response
+                .headers
+                .iter()
+                .map(|(name, value)| (name.as_str(), std::str::from_utf8(value).unwrap())),
+        )
+        .map(|tag| tags.shown(&tag));
+        let recorded = etag(
+            expected["headers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|h| (h[0].as_str().unwrap(), h[1].as_str().unwrap())),
+        );
+        if sent != recorded {
+            differences.push(format!("{label} tag {sent:?} wanted {recorded:?}"));
         }
         let actual: Json = serde_json::from_str(
             &String::from_utf8(response.body)
@@ -170,6 +224,26 @@ async fn replay(name: &str) {
 #[tokio::test(flavor = "current_thread")]
 async fn configuration_lifecycle() {
     replay("a/config").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn conditional_changes() {
+    replay("c/conditional").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn refused_changes_and_backups() {
+    replay("c/refused").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn replaced_groups() {
+    replay("c/groups").await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn file_with_invalid_values() {
+    replay("c/invalid_file").await;
 }
 
 #[tokio::test(flavor = "current_thread")]

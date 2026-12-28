@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "a/config",
- "description": "Every configuration operation once: read, read a value, write a value, write settings, save the file, list backups, reset, revert to a backup id that does not exist (the save makes no backup with that id: 500).",
+ "description": "Every configuration operation once: read, read a value, write a value, write settings, save the file, list backups, reset, revert to a backup id that does not exist (the save makes no backup with that id: 404).",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -137,7 +137,7 @@
     "headers": [
      ["content-length", "5"],
      ["content-type", "application/json"],
-     ["etag", "\"5ae49f2cda49e8692767e686cbfcb9ec19423ec2df7a95a3f49900db44be1398\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "52.52"

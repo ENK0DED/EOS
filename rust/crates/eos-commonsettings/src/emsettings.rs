@@ -91,7 +91,8 @@ pub fn energy_management_common_settings() -> &'static Arc<ModelClass> {
             "interval",
             Type::Float,
             Field::default(300.0).ge(60.0).json_schema_extra(extra(
-                "Intervall between EOS energy management runs [seconds].",
+                "Interval between EOS energy management runs [seconds]. With a heat pump \
+                 'thermal.plan_ttl_seconds' must be longer.",
                 Some(vec![Value::from("300")]),
             )),
         )

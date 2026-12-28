@@ -346,14 +346,14 @@ pub enum TimeTz {
 }
 
 /// `Time.__new__`'s conversion of `tzinfo`: names and `tzinfo` objects other than
-/// pendulum's `Timezone` become `pendulum.timezone(str(tz))`.
+/// pendulum's `Timezone` and `FixedTimezone` become `pendulum.timezone(str(tz))`.
 ///
-/// A `FixedTimezone` therefore raises `InvalidTimezone` (its `str` is its `repr`), and a
-/// `datetime.timezone` does unless it is UTC (reference bug, ported).
+/// A `datetime.timezone` therefore raises `InvalidTimezone` unless it is UTC (reference
+/// bug, ported).
 fn convert_tzinfo(tzinfo: TimeTz) -> PyResult<Tz> {
     match tzinfo {
         TimeTz::Name(name) => tz::timezone(&name),
-        TimeTz::Tz(t @ Tz::Zone(_)) if t.is_pendulum() => Ok(t),
+        TimeTz::Tz(t) if t.is_pendulum() => Ok(t),
         TimeTz::Tz(t) => tz::timezone(&t.str()?),
     }
 }
@@ -1155,10 +1155,9 @@ fn to_time_inner(
                 zone = match named {
                     Some(z) => z,
                     None => {
-                        // `pendulum.FixedTimezone(int(total_seconds // 60))`: minutes as
-                        // seconds (reference bug, ported).
+                        // `pendulum.FixedTimezone(int(total_seconds))`.
                         let total = d.utcoffset()?.map_or(0.0, |o| o.total_seconds());
-                        tz::fixed(py_int((total / 60.0).floor())?, None)
+                        tz::fixed(py_int(total)?, None)
                     }
                 };
             }
@@ -1276,7 +1275,7 @@ pub fn to_time(
 
 static ISO_INSTANT_EXTENDED: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
     pyre::full(
-        r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})",
+        r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2}(?::[0-5]\d)?)",
         true,
         false,
     )
@@ -1313,12 +1312,17 @@ pub fn parse_iso_instant(value: &str) -> PyResult<Option<DateTime>> {
     let zone = if offset == "Z" {
         tz::utc()
     } else {
-        let minutes = int_of(&offset[1..3])? * 60 + int_of(&offset[4..6])?;
-        if minutes >= 24 * 60 {
+        // Offsets before standard time have seconds, e.g. `+00:53:28` in Berlin.
+        let seconds = match offset.get(7..9) {
+            Some(text) => int_of(text)?,
+            None => 0,
+        };
+        let seconds = int_of(&offset[1..3])? * 3600 + int_of(&offset[4..6])? * 60 + seconds;
+        if seconds >= 24 * 3600 {
             return Ok(None);
         }
         let sign = if offset.starts_with('-') { -1 } else { 1 };
-        tz::fixed(sign * minutes * 60, None)
+        tz::fixed(sign * seconds, None)
     };
     let microsecond = match fraction {
         Some(fr) if !fr.is_empty() => int_of(&pystr::ljust(fr, 6, '0'))?,
@@ -1410,9 +1414,12 @@ fn datetime_of_string(date_input: &str, timezone: &Tz) -> PyResult<DateTime> {
                 tz: TzArg::Tz(timezone.clone()),
             },
         ) {
-            // The trace message formats `{dt}` outside the `except`; its error is the one
-            // `str(dt_in_tz)` raises below, in the same zone.
-            Ok(parsing::Value::DateTime(dt)) => found = Some(dt),
+            // The trace message formats `{dt}` outside the `except`: `str()` raises for an
+            // offset of a day or more (`in_timezone=86400`).
+            Ok(parsing::Value::DateTime(dt)) => {
+                dt.str()?;
+                found = Some(dt);
+            }
             // The trace message reads `dt.tz`.
             Ok(other) => return Err(other.no_attribute("tz")),
             Err(e) if e.is_pendulum_parser_error() => {}
@@ -1488,7 +1495,8 @@ pub fn to_datetime(
     let utc = TzArg::Tz(tz::utc());
     let dt = match date_input {
         Input::DateTime(d) if d.class == DtClass::Pydantic => d.clone(),
-        Input::Date(d) if d.class == DateClass::Pydantic => {
+        // A calendar day, also as `Date` of pendulum: the day in the target zone.
+        Input::Date(d) => {
             let dt = DateTime::create(
                 d.year,
                 i64::from(d.month),
@@ -1512,22 +1520,6 @@ pub fn to_datetime(
         Input::None => DateTime::now(&TzArg::Tz(timezone.clone()))?,
         Input::DateTime(d) if d.class == DtClass::Pendulum => d.clone(),
         Input::DateTime(d) => DateTime::instance(d, Some(&utc))?,
-        Input::Date(d) => {
-            let n = if to_maxtime {
-                Naive {
-                    year: d.year,
-                    month: d.month,
-                    day: d.day,
-                    hour: 23,
-                    minute: 59,
-                    second: 59,
-                    microsecond: 999_999,
-                }
-            } else {
-                Naive::date(d.year, d.month, d.day)
-            };
-            DateTime::instance(&DateTime::new(n, 0, None, DtClass::Stdlib), Some(&utc))?
-        }
         Input::Int(i) => from_timestamp(Num::Int(*i), &TzArg::Name("UTC".to_owned()))?,
         // `_PyTime_ObjectToTimeval` of `datetime.fromtimestamp`.
         Input::BigInt(_) => {
@@ -1544,12 +1536,7 @@ pub fn to_datetime(
             )));
         }
     };
-    let dt_in_tz = dt.in_timezone(&TzArg::Tz(timezone))?;
-    // The trace message formats `{dt}` and `{dt_in_tz}`: `str()` raises for an offset of a
-    // day or more (`to_datetime(..., in_timezone=86400)`).
-    dt.str()?;
-    dt_in_tz.str()?;
-    let mut dt = dt_in_tz;
+    let mut dt = dt.in_timezone(&TzArg::Tz(timezone))?;
     if to_naiv {
         dt = dt.naive();
     }
@@ -1564,6 +1551,26 @@ pub fn to_datetime(
         )?)),
         Input::Bool(true) => Ok(Formatted::Text(dt.to_iso8601_string()?)),
         _ => Ok(Formatted::Value(dt)),
+    }
+}
+
+/// `to_wall_datetime(value, in_timezone)`: [`to_datetime`], with a datetime object without
+/// zone read as wall-clock time in `in_timezone`, like a string without zone, and not as
+/// UTC.
+///
+/// # Errors
+///
+/// As [`to_datetime`].
+pub fn to_wall_datetime(value: &Input, in_timezone: &Input) -> PyResult<DateTime> {
+    let written = match value {
+        Input::DateTime(d) if d.tz.is_none() => Some(Input::Str(d.isoformat('T')?)),
+        _ => None,
+    };
+    let value = written.as_ref().unwrap_or(value);
+    match to_datetime(value, &Input::None, in_timezone, false, false)? {
+        Formatted::Value(dt) => Ok(dt),
+        // Not without `as_string`.
+        Formatted::Text(text) => Err(PyError::value(text)),
     }
 }
 
@@ -1714,54 +1721,127 @@ fn num_of(value: &Input) -> PyResult<Num> {
     }
 }
 
-static DURATION_UNITS: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
-    pyre::compile(
-        r"(\d+(?:\.\d+)?)\s*(days?|hours?|minutes?|seconds?)",
+static DURATION_NUMBER: LazyLock<PyResult<Regex>> =
+    LazyLock::new(|| pyre::full(r"[+-]?\d+(\.\d+)?", false, false));
+static DURATION_CLOCK: LazyLock<PyResult<Regex>> = LazyLock::new(|| {
+    pyre::full(
+        r"T?(\d{1,2}):([0-5]\d)(?::([0-5]\d(?:[.,]\d+)?))?",
         false,
         false,
     )
 });
 
-fn duration_of_string(input: &str) -> PyResult<Duration> {
-    match parsing::parse(
-        input,
-        &Options {
-            strict: false,
-            tz: TzArg::Tz(tz::utc()),
-        },
-    ) {
-        Ok(parsing::Value::Duration(d)) => return Ok(d),
-        Ok(parsing::Value::DateTime(dt)) => return dt.minus_datetime(&dt.start_of("day")?),
-        Err(e) if e.is_pendulum_parser_error() => {}
-        Err(e) => return Err(e),
+/// `_DURATION_UNITS[unit]`: the seconds of a unit.
+fn duration_unit(unit: &str) -> Option<f64> {
+    Some(match unit {
+        "week" | "weeks" => 604_800.0,
+        "day" | "days" => 86400.0,
+        "hour" | "hours" | "hr" | "hrs" | "h" => 3600.0,
+        "minute" | "minutes" | "min" | "mins" | "m" => 60.0,
+        "second" | "seconds" | "sec" | "secs" | "s" => 1.0,
+        _ => return None,
+    })
+}
+
+/// `re.findall(r"[\d.]+|[^\W\d]+|[^\s,]", text)`: runs of digits and dots, runs of other
+/// word characters, and any other character than white space and commas by itself.
+fn duration_words(text: &str) -> Vec<&str> {
+    #[derive(PartialEq)]
+    enum Kind {
+        Number,
+        Word,
+        Other,
     }
+    let kind = |c: char| {
+        if c == '.' || pystr::decimal_value(c).is_some() {
+            Kind::Number
+        } else if c == '_' || pystr::is_alpha(c) || pystr::is_digit(c) || c.is_numeric() {
+            Kind::Word
+        } else {
+            Kind::Other
+        }
+    };
+    let mut words = Vec::new();
+    let mut chars = text.char_indices().peekable();
+    while let Some((start, c)) = chars.next() {
+        let first = kind(c);
+        if first == Kind::Other {
+            if !pystr::is_space(c) && c != ',' {
+                words.push(&text[start..start + c.len_utf8()]);
+            }
+            continue;
+        }
+        let mut end = start + c.len_utf8();
+        while let Some((at, next)) = chars.next_if(|&(_, next)| kind(next) == first) {
+            end = at + next.len_utf8();
+        }
+        words.push(&text[start..end]);
+    }
+    words
+}
+
+/// The body of the `try` of `_parse_duration(text)`.
+fn duration_forms(text: &str) -> PyResult<Duration> {
+    let none = || PyError::value("No duration");
+    if text.starts_with('P') {
+        return match parsing::parse(text, &Options::default())? {
+            parsing::Value::Duration(d) => Ok(d),
+            _ => Err(none()),
+        };
+    }
+    if pyre::constant(&DURATION_NUMBER)?.is_match(text) {
+        return Duration::from_seconds(Num::Float(pystr::float(text)?));
+    }
+    if let Some(clock) = pyre::constant(&DURATION_CLOCK)?.captures(text) {
+        let part = |i| group(&clock, i).unwrap_or("0");
+        return Duration::new_wide(
+            WideNum::Num(Num::ZERO),
+            WideNum::Num(Num::Float(pystr::float(&part(3).replace(',', "."))?)),
+            WideNum::Num(Num::Int(int_of(part(2))?)),
+            WideNum::Num(Num::Int(int_of(part(1))?)),
+            DurClass::Pendulum,
+        );
+    }
+    let text = pystr::lower(text);
+    let mut words = duration_words(&text);
+    words.retain(|word| *word != "and");
+    if words.is_empty() || words.iter().any(|w| w.starts_with('.') || w.ends_with('.')) {
+        return Err(none());
+    }
+    let mut parts = Vec::with_capacity(words.len() / 2);
+    for pair in words.chunks(2) {
+        let [value, unit] = pair else {
+            return Err(PyError::value(
+                "zip() argument 2 is shorter than argument 1",
+            ));
+        };
+        let value = pystr::float(value)?;
+        let factor =
+            duration_unit(unit).ok_or_else(|| PyError::new(Kind::KeyError, pystr::repr(unit)))?;
+        parts.push(value * factor);
+    }
+    Duration::from_seconds(Num::Float(eos_numeric::py::sum(&parts)))
+}
+
+/// `_parse_duration(text)`: only forms that name a duration. A date or a part that is not
+/// understood is an error.
+fn parse_duration(text: &str) -> PyResult<Duration> {
+    duration_forms(text).map_err(|error| {
+        if error.is_value_error() || matches!(error.kind, Kind::KeyError | Kind::OverflowError) {
+            PyError::value(format!("Invalid time string format '{text}'")).from_cause(error)
+        } else {
+            error
+        }
+    })
+}
+
+fn duration_of_string(input: &str) -> PyResult<Duration> {
     if pystr::len(input) > MAX_DURATION_STRING_LENGTH {
         return Err(PyError::value(format!(
             "Input string exceeds maximum allowed length ({MAX_DURATION_STRING_LENGTH})."
         )));
     }
-    let mut total = 0.0_f64;
-    let mut any = false;
-    for caps in pyre::constant(&DURATION_UNITS)?.captures_iter(input) {
-        any = true;
-        let value = pystr::float(group(&caps, 1).unwrap_or(""))?;
-        let unit = pystr::lower(group(&caps, 2).unwrap_or(""));
-        let unit = unit.trim_end_matches('s');
-        let factor = match unit {
-            "day" => 86400.0,
-            "hour" => 3600.0,
-            "minute" => 60.0,
-            "second" => 1.0,
-            _ => return Err(PyError::value(format!("Unsupported time unit: {unit}"))),
-        };
-        total += value * factor;
-    }
-    if !any {
-        return Err(PyError::value(format!(
-            "Invalid time string format '{input}'"
-        )));
-    }
-    Duration::from_seconds(Num::Float(total))
+    parse_duration(pystr::strip(input))
 }
 
 /// `to_duration(input_value, as_string)`.
@@ -1988,8 +2068,8 @@ fn zone_of_location(location: &Input) -> PyResult<String> {
 
 /// `to_timezone(utc_offset, location, as_string, date_time)`.
 ///
-/// The location lookup is tzfpy 2.1.2: the crates `tzf-rs` 2.1.4 and `tzf-dist`
-/// 0.0.2026-f with the default (lite) data, as the wheel is built.
+/// The location lookup is tzfpy 2.2.0: the crates `tzf-rs` 2.3.1 and `tzf-dist`
+/// 0.0.2026-f-fix1 with the default (lite) data, as the wheel is built.
 ///
 /// # Errors
 ///
@@ -2126,14 +2206,14 @@ pub struct DatetimesComparisonResult {
     pub timezone_diff: bool,
     /// Different `is_dst()`.
     pub dst_diff: bool,
-    /// `time_diff <= tolerance` (not the absolute difference: reference behavior).
+    /// `abs(time_diff) <= tolerance`.
     pub approximately_equal: bool,
 }
 
 impl DatetimesComparisonResult {
     /// `ge`.
     pub fn ge(&self) -> bool {
-        self.equal || self.time_diff > 0
+        self.equal || self.time_diff >= 0
     }
     /// `gt`.
     pub fn gt(&self) -> bool {
@@ -2141,7 +2221,7 @@ impl DatetimesComparisonResult {
     }
     /// `le`.
     pub fn le(&self) -> bool {
-        self.equal || self.time_diff < 0
+        self.equal || self.time_diff <= 0
     }
     /// `lt`.
     pub fn lt(&self) -> bool {
@@ -2239,8 +2319,8 @@ pub fn compare_datetimes(
     let timezone_diff = dt1.timezone_name() != dt2.timezone_name();
     let dst_diff = dt1.is_dst()? != dt2.is_dst()?;
     let approximately_equal = match tolerance {
-        Tolerance::Int(t) => BigInt::from(time_diff) <= t,
-        Tolerance::Float(t) => crate::pyint::cmp_i64_f64(time_diff, t)
+        Tolerance::Int(t) => BigInt::from(time_diff.abs()) <= t,
+        Tolerance::Float(t) => crate::pyint::cmp_i64_f64(time_diff.abs(), t)
             .is_some_and(|o| o != std::cmp::Ordering::Greater),
     };
     Ok(DatetimesComparisonResult {

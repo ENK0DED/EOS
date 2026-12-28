@@ -1905,17 +1905,50 @@ impl SequenceFields {
         Ok(cycles)
     }
 
-    /// `CycleTimeWindowSequence.num_cycles()`.
+    /// `CycleTimeWindowSequence.cycle_indices()`.
     ///
     /// # Errors
     ///
     /// The `AttributeError` of an item without `value`, those of `int()` of the values.
+    pub fn cycle_indices(&self) -> Result<Vec<Cycle>, PyErrorValue> {
+        self.require("cycle_indices", true)?;
+        if let Some(plain) = self.plain_cycles() {
+            return plain.cycle_indices().map_err(|e| exception(&e));
+        }
+        let mut cycles = self.cycle_set()?;
+        cycles.sort_by(|a, b| a.order(*b));
+        Ok(cycles)
+    }
+
+    /// `CycleTimeWindowSequence.num_cycles()`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::cycle_indices`].
     pub fn num_cycles(&self) -> Result<usize, PyErrorValue> {
         self.require("num_cycles", true)?;
-        if let Some(plain) = self.plain_cycles() {
-            return plain.num_cycles().map_err(|e| exception(&e));
+        self.cycle_indices().map(|cycles| cycles.len())
+    }
+
+    /// `CycleTimeWindowSequence.cycle_windows(position)`: the places of the windows of the
+    /// cycle at `position` of [`Self::cycle_indices`], none if there is no such cycle.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::cycle_indices`].
+    pub fn cycle_windows(&self, position: i64) -> Result<Vec<usize>, PyErrorValue> {
+        self.require("cycle_windows", true)?;
+        let indices = self.cycle_indices()?;
+        let Some(cycle) = usize::try_from(position).ok().and_then(|p| indices.get(p)) else {
+            return Ok(Vec::new());
+        };
+        let mut places = Vec::new();
+        for (place, item) in self.items.iter().enumerate() {
+            if item.cycle()?.as_ref() == Some(cycle) {
+                places.push(place);
+            }
         }
-        self.cycle_set().map(|cycles| cycles.len())
+        Ok(places)
     }
 
     /// The order of `sort_windows_by_start_time(reference_date)`: the places of the items

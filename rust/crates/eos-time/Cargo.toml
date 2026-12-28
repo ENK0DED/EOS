@@ -14,7 +14,7 @@ workspace = true
 [dependencies]
 eos-numeric.workspace = true
 regex.workspace = true
-# Location to zone name: the code and data tzfpy 2.1.2 is built from (its Cargo.lock).
+# Location to zone name: the code and data tzfpy 2.2.0 is built from (its Cargo.lock).
 tzf-rs.workspace = true
 tzf-dist.workspace = true
 geometry-rs.workspace = true

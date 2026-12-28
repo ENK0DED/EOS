@@ -1,7 +1,7 @@
-//! `tzfpy.get_tz(lng, lat)` of tzfpy 2.1.2: `tzf_rs::DefaultFinder::get_tz_name`.
+//! `tzfpy.get_tz(lng, lat)` of tzfpy 2.2.0: `tzf_rs::DefaultFinder::get_tz_name`.
 //!
-//! The PyPI wheel of tzfpy 2.1.2 is built with its default feature `lite`: a global
-//! `tzf_rs::DefaultFinder::new()` (tzf-rs 2.1.4, its bundled data tzf-dist 0.0.2026-f,
+//! The PyPI wheel of tzfpy 2.2.0 is built with its default feature `lite`: a global
+//! `tzf_rs::DefaultFinder::new()` (tzf-rs 2.3.1, its bundled data tzf-dist 0.0.2026-f-fix1,
 //! geometry-rs 0.5.1, the versions of tzfpy's `Cargo.lock`). The port uses the same
 //! crates at the same versions (pinned with `=` in the workspace), so it runs the same
 //! code on the same data.

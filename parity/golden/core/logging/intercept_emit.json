@@ -659,6 +659,252 @@
    }
   },
   {
+   "label": "urllib3.connectionpool 10 DEBUG via logger False",
+   "args": {
+    "name": "urllib3.connectionpool",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "urllib3.connectionpool 10 DEBUG via logger True",
+   "args": {
+    "name": "urllib3.connectionpool",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "urllib3 20 INFO via logger False",
+   "args": {
+    "name": "urllib3",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "urllib3 20 INFO via logger True",
+   "args": {
+    "name": "urllib3",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access INFO GET /v1/health HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "DEBUG", "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access INFO GET /eosdash/footer HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"GET /eosdash/footer HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "DEBUG", "127.0.0.1:5 - \"GET /eosdash/footer HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access WARNING GET /v1/health HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 30,
+    "levelname": "WARNING",
+    "message": "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "WARNING", "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access INFO GET /v1/health?x=1 HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"GET /v1/health?x=1 HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "127.0.0.1:5 - \"GET /v1/health?x=1 HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access INFO POST /v1/health HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"POST /v1/health HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "127.0.0.1:5 - \"POST /v1/health HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.access INFO GET /v1/healthy HTTP/1.1",
+   "args": {
+    "name": "uvicorn.access",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"GET /v1/healthy HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "127.0.0.1:5 - \"GET /v1/healthy HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn INFO GET /v1/health HTTP/1.1",
+   "args": {
+    "name": "uvicorn",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "127.0.0.1:5 - \"GET /v1/health HTTP/1.1\" 200"]
+    ],
+    "error": null
+   }
+  },
+  {
    "label": "with exception",
    "args": {
     "name": "app",

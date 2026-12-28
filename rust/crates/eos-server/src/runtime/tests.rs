@@ -985,13 +985,17 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn restart_saves_pending_automatic_settings_only() {
-    for mode in ["AUTOMATIC", "MANUAL", "untouched"] {
+async fn restart_saves_automatic_settings_only() {
+    for mode in ["AUTOMATIC", "MANUAL", "untouched", "refused"] {
         let world = support::World::new(mode);
         let (_owner, app, _) = start_with_clock(&world, None).await;
         let file = world.root.join("EOS.config.json");
         let before = std::fs::read(&file).ok();
-        if mode != "untouched" {
+        if mode == "refused" {
+            // The remaining state is saved nevertheless.
+            std::fs::remove_file(&file).unwrap();
+            std::fs::create_dir(&file).unwrap();
+        } else if mode != "untouched" {
             let body =
                 serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
             let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
@@ -1003,13 +1007,71 @@ async fn restart_saves_pending_automatic_settings_only() {
                 .status,
             200
         );
-        if mode == "AUTOMATIC" {
-            let saved: Json = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
-            assert_eq!(saved["ems"]["interval"], 607.0);
-        } else {
-            assert_eq!(std::fs::read(file).ok(), before);
+        let after = std::fs::read(&file).ok();
+        if mode == "refused" {
+            continue;
         }
+        if mode == "MANUAL" {
+            assert_eq!(after, before);
+            continue;
+        }
+        // The settings in use also replace the untouched minimum file of a first start.
+        let saved: Json = serde_json::from_slice(&after.unwrap()).unwrap();
+        assert_eq!(saved["cache"]["subpath"], "cache");
+        assert_eq!(
+            saved["ems"]["interval"],
+            if mode == "AUTOMATIC" {
+                607.0.into()
+            } else {
+                Json::Null
+            }
+        );
     }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn an_edited_file_is_kept_and_reported() {
+    let world = support::World::new("edited");
+    let file = world.root.join("EOS.config.json");
+    let settings = |latitude: &str| {
+        format!(
+            r#"{{"general": {{"version": "{}", "latitude": {latitude}}}, "logging": {{"file_level": "INFO"}}}}"#,
+            crate::startup::EOS_VERSION
+        )
+    };
+    std::fs::write(&file, settings("50.0")).unwrap();
+    let (_owner, app, _) = start_with_clock(&world, None).await;
+    let reports = |text: &str| {
+        std::fs::read_to_string(world.root.join("output/eos.log"))
+            .unwrap()
+            .lines()
+            .filter(|line| line.contains(text))
+            .count()
+    };
+    // Files that cannot be loaded: the settings in use and the file stay. The log names the
+    // mistake, but not a rejected value.
+    for edited in ["{".to_owned(), settings(r#""north-private""#)] {
+        std::fs::write(&file, &edited).unwrap();
+        let reset = app.handle(request("POST", "/v1/config/reset", "")).await;
+        assert_eq!(reset.status, 400);
+        assert_eq!(reports("Failed to read configuration file"), 1);
+        assert_eq!(reports("line 1 column 2"), 1);
+        let latitude = app
+            .handle(request("GET", "/v1/config/general/latitude", ""))
+            .await;
+        assert_eq!(json(&latitude), 50.0);
+    }
+    let restart = app
+        .handle(request("POST", "/v1/admin/server/restart", ""))
+        .await;
+    assert_eq!(restart.status, 200);
+    assert_eq!(reports("was changed since EOS last read or saved it."), 1);
+    assert_eq!(reports("north-private"), 0);
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("north-private")
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]

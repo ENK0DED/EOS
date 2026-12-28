@@ -59,9 +59,11 @@ pub fn to_site_datetime(value: &Value) -> Result<Value, FnError> {
     {
         input = Input::Str(moment.isoformat('T').map_err(|error| fn_error(&error))?);
     }
-    let zone = SITE_TIMEZONE
-        .with(|site| site.borrow().clone())
-        .map_or(Input::None, Input::Str);
+    let zone = match SITE_TIMEZONE.with(|site| site.borrow().clone()) {
+        Some(zone) => Some(zone),
+        None => eos_commonsettings::runtime::site_timezone().map_err(FnError::Other)?,
+    }
+    .map_or(Input::None, Input::Str);
     match to_datetime(&input, &Input::None, &zone, false, false)
         .map_err(|error| fn_error(&error))?
     {

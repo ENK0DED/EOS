@@ -702,7 +702,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"x\":1},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'x' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {

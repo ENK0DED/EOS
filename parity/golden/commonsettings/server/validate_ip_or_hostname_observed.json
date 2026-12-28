@@ -411,6 +411,46 @@
    }
   },
   {
+   "label": "'192.0.2.300'",
+   "args": {
+    "value": "192.0.2.300",
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "Not a valid hostname: 192.0.2.300"]
+   }
+  },
+  {
+   "label": "'a.1.'",
+   "args": {
+    "value": "a.1.",
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "Not a valid hostname: a.1."]
+   }
+  },
+  {
+   "label": "'a.1b'",
+   "args": {
+    "value": "a.1b",
+    "context": null
+   },
+   "result": {
+    "ok": "a.1b"
+   }
+  },
+  {
+   "label": "'a.\u0663'",
+   "args": {
+    "value": "a.\u0663",
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "Not a valid hostname: a.\u0663"]
+   }
+  },
+  {
    "label": "'a b'",
    "args": {
     "value": "a b",

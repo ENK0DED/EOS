@@ -11,7 +11,7 @@ use eos_pydantic::value::{Dict, Int, Value};
 use std::{env, io, path::PathBuf};
 
 /// Version of the pinned EOS reference used to interpret configuration files.
-pub const EOS_VERSION: &str = "0.4.0rc7.dev2612111285354784";
+pub const EOS_VERSION: &str = "0.4.2.dev2612280362093933";
 const APP_NAME: &str = "net.akkudoktor.eos";
 
 /// `ConfigEOS` command line source for the server.
