@@ -840,9 +840,19 @@ fn import_refresh_keeps_the_rest_timestamp_and_respects_data_interval() -> Resul
     Ok(())
 }
 
-/// The records of the fixed providers after each update and its warnings about slots
-/// without a window.
-fn fixed_updates(steps: &[(i64, String)]) -> (Vec<Golden>, Vec<Golden>) {
+/// What a run logged, as the reference logged it.
+fn messages(entries: Vec<eos_log::Entry>) -> Golden {
+    Golden::list(entries.into_iter().map(|e| {
+        Golden::list([
+            Golden::from(e.level.name()),
+            Golden::from(e.module),
+            Golden::Str(e.message),
+        ])
+    }))
+}
+
+/// The records of the fixed providers after each update.
+fn fixed_updates(steps: &[(i64, String)]) -> Vec<Golden> {
     let w = World::new("schedule");
     let mut c = config(&w);
     let mut p = Prediction::new(&c).unwrap();
@@ -878,13 +888,7 @@ fn fixed_updates(steps: &[(i64, String)]) -> (Vec<Golden>, Vec<Golden>) {
         }
         updates.push(Golden::list(results));
     }
-    let warnings = cache
-        .take_logs()
-        .into_iter()
-        .filter(|log| log.message.contains("no time window for"))
-        .map(|log| Golden::Str(log.message))
-        .collect();
-    (updates, warnings)
+    updates
 }
 
 #[test]
@@ -893,8 +897,10 @@ fn fixed_forecasts_match_python_across_clock_changes_and_gaps() {
     for call in Case::load("prediction/fixed_forecasts").unwrap().calls {
         let start = call.arg("start").unwrap().as_i64().unwrap();
         let settings = call.arg("settings").unwrap().as_str().unwrap();
-        let (mut updates, _) = fixed_updates(&[(start, settings.to_owned())]);
-        report.add(call.compare_result(updates.remove(0)));
+        let (mut updates, logged) = eos_log::capture(eos_log::Level::Info, || {
+            fixed_updates(&[(start, settings.to_owned())])
+        });
+        report.add(call.compare_result(Golden::list([updates.remove(0), messages(logged)])));
     }
     report.finish();
 }
@@ -909,10 +915,10 @@ fn fixed_schedule_changes_replace_stored_prices_and_report_gaps() {
         let steps: Vec<(i64, serde_json::Value)> =
             serde_json::from_str(call.arg("steps").unwrap().as_str().unwrap()).unwrap();
         let steps: Vec<_> = steps.iter().map(|(at, s)| (*at, s.to_string())).collect();
-        let (results, warnings) = fixed_updates(&steps);
+        let (results, logged) = eos_log::capture(eos_log::Level::Info, || fixed_updates(&steps));
         report.add(call.compare_result(Golden::map([
             ("results", Golden::list(results)),
-            ("warnings", Golden::list(warnings)),
+            ("messages", messages(logged)),
         ])));
     }
     report.finish();

@@ -148,6 +148,10 @@
       1774710000000000,
       1774710900000000
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: PV production meter 'pv_meter' last reported at 2026-03-28 16:15:00+01:00, more than 24 h ago - calibration can only use data up to then."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: measurement window too short - skipping."]
     ]
    }
   },
@@ -422,6 +426,10 @@
       1774752300000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: PV production meter 'pv_meter' last reported at 2026-03-29 04:45:00+02:00, more than 24 h ago - calibration can only use data up to then."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: only 47 usable 15-minute intervals - skipping."]
     ]
    }
   },
@@ -3199,6 +3207,10 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 260 intervals: global factor 0.808, 8 azimuth bins at 15-minute measurement resolution, MAE 0.048 -> 0.039 kWh per interval"]
     ]
    }
   },
@@ -5977,6 +5989,9 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 192 intervals: global factor 0.900, 8 azimuth bins at 15-minute measurement resolution, MAE 0.025 -> 0.000 kWh per interval"]
     ]
    }
   },
@@ -8755,6 +8770,9 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 668 intervals: global factor 0.656, 8 azimuth bins at 15-minute measurement resolution, MAE 0.086 -> 0.077 kWh per interval"]
     ]
    }
   },
@@ -11533,6 +11551,9 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 672 intervals: global factor 0.657, 8 azimuth bins at 15-minute measurement resolution, MAE 0.086 -> 0.076 kWh per interval"]
     ]
    }
   },
@@ -14311,6 +14332,10 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: global factor 0.808 from 260 15-minute intervals."]
     ]
    }
   },
@@ -17766,6 +17791,10 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 1.800)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 65 intervals: global factor 1.500, 8 azimuth bins at 60-minute measurement resolution, MAE 0.811 -> 0.423 kWh per interval"]
     ]
    }
   },
@@ -20544,6 +20573,11 @@
       1775314800000000,
       900000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 200 15-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 212 intervals: global factor 0.820, 8 azimuth bins at 15-minute measurement resolution, MAE 0.045 -> 0.031 kWh per interval"]
     ]
    }
   },
@@ -20634,6 +20668,10 @@
       1774713600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: PV production meter 'pv_meter' last reported at 2026-03-28 17:00:00+01:00, more than 24 h ago - calibration can only use data up to then."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: only 1 usable 60-minute intervals - skipping."]
     ]
    }
   },
@@ -20764,6 +20802,10 @@
       1774749600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: PV production meter 'pv_meter' last reported at 2026-03-29 04:00:00+02:00, more than 24 h ago - calibration can only use data up to then."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: only 11 usable 60-minute intervals - skipping."]
     ]
    }
   },
@@ -21525,6 +21567,10 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 65 intervals: global factor 0.808, 8 azimuth bins at 60-minute measurement resolution, MAE 0.192 -> 0.139 kWh per interval"]
     ]
    }
   },
@@ -22287,6 +22333,9 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 48 intervals: global factor 0.900, 8 azimuth bins at 60-minute measurement resolution, MAE 0.100 -> 0.000 kWh per interval"]
     ]
    }
   },
@@ -23049,6 +23098,9 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 167 intervals: global factor 0.656, 8 azimuth bins at 60-minute measurement resolution, MAE 0.344 -> 0.280 kWh per interval"]
     ]
    }
   },
@@ -23811,6 +23863,9 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 168 intervals: global factor 0.657, 8 azimuth bins at 60-minute measurement resolution, MAE 0.343 -> 0.279 kWh per interval"]
     ]
    }
   },
@@ -24573,6 +24628,10 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: global factor 0.808 from 65 60-minute intervals."]
     ]
    }
   },
@@ -25508,6 +25567,10 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-31, 2026-04-01, 2026-04-02] (healthy reference 1.800)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 65 intervals: global factor 1.500, 8 azimuth bins at 60-minute measurement resolution, MAE 0.811 -> 0.426 kWh per interval"]
     ]
    }
   },
@@ -26270,6 +26333,11 @@
       1775314800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 100 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-04-02] (healthy reference 0.900)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 44 intervals: global factor 0.842, 8 azimuth bins at 60-minute measurement resolution, MAE 0.158 -> 0.096 kWh per interval"]
     ]
    }
   },
@@ -27030,6 +27098,10 @@
       1767826800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-01-03, 2026-01-04, 2026-01-05] (healthy reference 0.975)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 96 intervals: global factor 0.987, 8 azimuth bins at 60-minute measurement resolution, MAE 0.062 -> 0.062 kWh per interval"]
     ]
    }
   },
@@ -28462,6 +28534,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 58 intervals: global factor 0.550, 8 azimuth bins at 60-minute measurement resolution, MAE 2.540 -> 1.399 kWh per interval"]
     ]
    }
   },
@@ -29894,6 +29969,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 156 intervals: global factor 0.707, 8 azimuth bins at 60-minute measurement resolution, MAE 1.739 -> 1.159 kWh per interval"]
     ]
    }
   },
@@ -31326,6 +31404,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 58 intervals: global factor 0.550, 8 azimuth bins at 60-minute measurement resolution, MAE 2.540 -> 1.399 kWh per interval"]
     ]
    }
   },
@@ -32758,6 +32839,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 156 intervals: global factor 0.707, 8 azimuth bins at 60-minute measurement resolution, MAE 1.739 -> 1.159 kWh per interval"]
     ]
    }
   },
@@ -34190,6 +34274,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 58 intervals: global factor 0.500, 8 azimuth bins at 60-minute measurement resolution, MAE 2.827 -> 2.051 kWh per interval"]
     ]
    }
   },
@@ -35622,6 +35709,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 156 intervals: global factor 0.500, 8 azimuth bins at 60-minute measurement resolution, MAE 3.495 -> 2.048 kWh per interval"]
     ]
    }
   },
@@ -37054,6 +37144,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 1.000)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 54 intervals: global factor 0.700, 8 azimuth bins at 60-minute measurement resolution, MAE 1.806 -> 0.029 kWh per interval"]
     ]
    }
   },
@@ -38486,6 +38580,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 1.000)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 152 intervals: global factor 0.840, 8 azimuth bins at 60-minute measurement resolution, MAE 0.973 -> 0.907 kWh per interval"]
     ]
    }
   },
@@ -39918,6 +40016,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-10, 2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 0.800)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 42 intervals: global factor 0.800, 8 azimuth bins at 60-minute measurement resolution, MAE 1.227 -> 0.000 kWh per interval"]
     ]
    }
   },
@@ -41350,6 +41452,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-10, 2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 0.800)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 140 intervals: global factor 0.800, 8 azimuth bins at 60-minute measurement resolution, MAE 1.224 -> 0.000 kWh per interval"]
     ]
    }
   },
@@ -42782,6 +42888,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 80 intervals: global factor 0.783, 8 azimuth bins at 60-minute measurement resolution, MAE 0.977 -> 0.146 kWh per interval"]
     ]
    }
   },
@@ -44214,6 +44323,9 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 178 intervals: global factor 0.794, 8 azimuth bins at 60-minute measurement resolution, MAE 1.112 -> 0.067 kWh per interval"]
     ]
    }
   },
@@ -45646,6 +45758,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-10, 2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 0.880)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 42 intervals: global factor 0.880, 8 azimuth bins at 60-minute measurement resolution, MAE 0.734 -> 0.250 kWh per interval"]
     ]
    }
   },
@@ -47078,6 +47194,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-10, 2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 0.880)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 140 intervals: global factor 0.880, 8 azimuth bins at 60-minute measurement resolution, MAE 0.732 -> 0.249 kWh per interval"]
     ]
    }
   },
@@ -48510,6 +48630,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 1.000)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 32 intervals: global factor 0.700, 8 azimuth bins at 60-minute measurement resolution, MAE 1.932 -> 0.109 kWh per interval"]
     ]
    }
   },
@@ -49942,6 +50066,10 @@
       1781474400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-11, 2026-06-12, 2026-06-13] (healthy reference 1.000)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 88 intervals: global factor 0.838, 8 azimuth bins at 60-minute measurement resolution, MAE 1.049 -> 0.962 kWh per interval"]
     ]
    }
   }

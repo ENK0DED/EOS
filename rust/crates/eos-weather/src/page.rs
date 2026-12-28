@@ -20,8 +20,11 @@ pub(crate) struct Item {
     pub angle: Option<f64>,
 }
 
+/// The start of the errors about a page that is not as expected.
+pub(crate) const CHANGED: &str = "Clearoutside schema change.";
+
 pub(crate) fn schema(detail: impl std::fmt::Display) -> DataError {
-    DataError::value(format!("Clearoutside schema change. {detail}"))
+    DataError::value(format!("{CHANGED} {detail}"))
 }
 
 fn selector(css: &str) -> Selector {

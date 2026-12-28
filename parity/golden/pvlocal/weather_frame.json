@@ -257,7 +257,8 @@
     "diffuse_radiation": {"$shared": "s5"},
     "direct_normal_irradiance": {"$shared": "s6"},
     "snowfall_cm": {"$shared": "s7"},
-    "snow_depth_cm": {"$shared": "s7"}
+    "snow_depth_cm": {"$shared": "s7"},
+    "messages": []
    }
   },
   {
@@ -1038,7 +1039,8 @@
     "diffuse_radiation": {"$nd": {"dtype": "<f8", "shape": [93], "zlib": "eNpjYBhO4I89hOZxgNCiUFoGShtCaWsI3eAEpd0htIM3VN4fQicEQsWDIfSFUKh4BIT+EAXVHwuhKxIgtEEShH6RDKEXpELoCWlQ9ekQuiADal4mhN4BlRdIgdAZiajmN8RB6Xiou6D2HYDSDQmo4gwJqOoXREPVh0PoB1B/MQRA+R5QeUeoOaZo4QcLT1j4wsJ78AMAfQEtJw=="}},
     "direct_normal_irradiance": {"$nd": {"dtype": "<f8", "shape": [93], "zlib": "eNpjYBge4PBXjZj+Q4oOYM4BQwf51teBO+ZZQfmODtUi69wf/op3MAaB7myHHXJABT3FEH5wpcOsmUCgWANR/6EOIn6/wSENBNyaHPoPAS2Qb4LwfzRC+BcbIfxVUP7CBoezZ4DAoB5in1wthM9TDTFvN9SezAqIPRLlEP3HSiHqJKoh8qZQc+41QdR1tDosKbDlun63GSJvDHVPJ9R9+2oh4gsrIfpaSiH6Mgoh8tOyHLiuLy6w3ZUB4d9Lg/CZUiF8tWSHh1VAB1+MhfDDQh2+gYJzqyfEnAZDB1uwBi0oX9EBFLxyrYIOQyV9AABTLJjg"}},
     "snowfall_cm": {"$shared": "s8"},
-    "snow_depth_cm": {"$shared": "s8"}
+    "snow_depth_cm": {"$shared": "s8"},
+    "messages": []
    }
   },
   {
@@ -1245,7 +1247,10 @@
     "diffuse_radiation": {"$shared": "s5"},
     "direct_normal_irradiance": {"$shared": "s6"},
     "snowfall_cm": {"$shared": "s7"},
-    "snow_depth_cm": {"$shared": "s7"}
+    "snow_depth_cm": {"$shared": "s7"},
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo response carries no hourly snow data; local pvforecast assumes snow-free modules."]
+    ]
    }
   },
   {
@@ -2710,7 +2715,10 @@
     "diffuse_radiation": {"$shared": "s5"},
     "direct_normal_irradiance": {"$shared": "s6"},
     "snowfall_cm": {"$shared": "s7"},
-    "snow_depth_cm": {"$shared": "s7"}
+    "snow_depth_cm": {"$shared": "s7"},
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo response is missing snowfall or snow_depth; local pvforecast assumes snow-free modules."]
+    ]
    }
   },
   {
@@ -2893,7 +2901,10 @@
     "diffuse_radiation": {"$shared": "s5"},
     "direct_normal_irradiance": {"$shared": "s6"},
     "snowfall_cm": {"$shared": "s7"},
-    "snow_depth_cm": {"$shared": "s7"}
+    "snow_depth_cm": {"$shared": "s7"},
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo response is missing snowfall or snow_depth; local pvforecast assumes snow-free modules."]
+    ]
    }
   },
   {
@@ -3316,7 +3327,8 @@
     "wind_speed_10m": {"$shared": "s3"},
     "shortwave_radiation": {"$shared": "s4"},
     "diffuse_radiation": {"$shared": "s5"},
-    "direct_normal_irradiance": {"$shared": "s6"}
+    "direct_normal_irradiance": {"$shared": "s6"},
+    "messages": []
    }
   },
   {
@@ -3496,7 +3508,8 @@
     "wind_speed_10m": {"$shared": "s3"},
     "shortwave_radiation": {"$shared": "s4"},
     "diffuse_radiation": {"$shared": "s5"},
-    "direct_normal_irradiance": {"$shared": "s6"}
+    "direct_normal_irradiance": {"$shared": "s6"},
+    "messages": []
    }
   },
   {
@@ -3676,7 +3689,8 @@
     "wind_speed_10m": {"$shared": "s3"},
     "shortwave_radiation": {"$shared": "s4"},
     "diffuse_radiation": {"$shared": "s5"},
-    "direct_normal_irradiance": {"$shared": "s6"}
+    "direct_normal_irradiance": {"$shared": "s6"},
+    "messages": []
    }
   },
   {
@@ -4093,7 +4107,8 @@
     "diffuse_radiation": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMQAAAAAAAAPA/AAAAAABAU0AAAAAAAEBOQAAAAAAAIFZAAAAAAAAA+H8AAAAAAABPQAAAAAAAoFFAAAAAAACAX0AAAAAAAAAiQAAAAAAAACFAAAAAAAAAAAAAAAAAAAAYQAAAAAAAACpAAAAAAAAAAAAAAAAAAAAeQAAAAAAAACBA"}},
     "direct_normal_irradiance": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAxQAAAAAAAAPA/ZmZmZmZGgkBmZmZmZsJxQM3MzMzMTGtAAAAAAAAA+H8AAAAAALh1QGZmZmZmLm5AZmZmZmaWakAAAAAAAAAiQAAAAAAAgCtAAAAAAAAAAAAAAAAAAAAYQAAAAAAAACpAAAAAAAAAAAAAAAAAAAAeQAAAAAAAACBA"}},
     "snowfall_cm": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAD4PwAAAAAAAABAAAAAAAAAAAAAAAAAAAAIQAAAAAAAAAxAAAAAAAAAAAAAAAAAAAAiQAAAAAAAABRAAAAAAAAAAAAAAAAAAAAYQAAAAAAAACpAAAAAAAAAAAAAAAAAAAAeQAAAAAAAACBA"}},
-    "snow_depth_cm": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAAAAAAAAAAMBiQAAAAAAAAGlAAAAAAABAb0AAAAAAAMByQAAAAAAA4HVAAAAAAAAAAAAAAAAAACCMQAAAAAAAQH9AAAAAAAAAAAAAAAAAAMCCQAAAAAAAUJRAAAAAAAAAAAAAAAAAAHCHQAAAAAAAAIlA"}}
+    "snow_depth_cm": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAAAAAAAAAAMBiQAAAAAAAAGlAAAAAAABAb0AAAAAAAMByQAAAAAAA4HVAAAAAAAAAAAAAAAAAACCMQAAAAAAAQH9AAAAAAAAAAAAAAAAAAMCCQAAAAAAAUJRAAAAAAAAAAAAAAAAAAHCHQAAAAAAAAIlA"}},
+    "messages": []
    }
   },
   {
@@ -4324,7 +4339,8 @@
     "wind_speed_10m": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "7FG4HoXrGUDXo3A9CtcbQOxRuB6F6xlAmpmZmZmZGkDhehSuR+EaQKRwPQrXoxhAKVyPwvUoF0D2KFyPwvUVQClcj8L1KBNAAAAAAAAAAAAAAAAAAAAAAKRwPQrXo/g/pHA9CtejCEDhehSuR+EGQDMzMzMzM+s/4XoUrkfh9j8zMzMzMzP7PxSuR+F6FO4/zczMzMzM7D8zMzMzMzPzP+xRuB6F6+k/pHA9Ctej8D9SuB6F61HgP7gehetRuOY/"}},
     "shortwave_radiation": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiQAAAAAAAgFtAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/AAAAAAAwd0AAAAAAADB7QAAAAAAAIHRAAAAAAACAZ0AAAAAAAABWQAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
     "diffuse_radiation": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcQAAAAAAAgEdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/AAAAAABgaUAAAAAAAIBdQAAAAAAAwGBAAAAAAACAX0AAAAAAAABQQAAAAAAAABxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-    "direct_normal_irradiance": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBBQDMzMzMzU3lAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/ZmZmZmbGdUAAAAAAAIiFQGZmZmZmvn1AZmZmZmaWakBmZmZmZiZjQAAAAAAAgDFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+    "direct_normal_irradiance": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBBQDMzMzMzU3lAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/ZmZmZmbGdUAAAAAAAIiFQGZmZmZmvn1AZmZmZmaWakBmZmZmZiZjQAAAAAAAgDFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "messages": []
    }
   }
  ]

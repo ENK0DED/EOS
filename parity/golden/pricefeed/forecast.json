@@ -48,7 +48,12 @@
     "rate": 1,
     "tibber": false
    },
-   "result": "No data available"
+   "result": [
+    "No data available",
+    [
+     ["ERROR", "prediction.priceabc", "No data available for prediction"]
+    ]
+   ]
   },
   {
    "label": "False 1",
@@ -61,10 +66,15 @@
     "tibber": false
    },
    "result": [
-    {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
-    {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
-    {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
-    {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"}
+    [
+     {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
+     {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
+     {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"},
+     {"$f64": "3f0187aa8566c60a", "repr": "3.343571795556492e-05"}
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 1 values."]
+    ]
    ]
   },
   {
@@ -124,10 +134,15 @@
     "tibber": false
    },
    "result": [
-    {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
-    {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
-    {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
-    {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"}
+    [
+     {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
+     {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
+     {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"},
+     {"$f64": "3f087f1036436886", "repr": "4.672306275362117e-05"}
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 47 values."]
+    ]
    ]
   },
   {
@@ -188,10 +203,13 @@
     "tibber": false
    },
    "result": [
-    {"$f64": "3f18b86367c22a1f", "repr": "9.430033418503972e-05"},
-    {"$f64": "bec3dd2f22aeeb00", "repr": "-2.3679733849013e-06"},
-    {"$f64": "3ef0a1c366ce22ce", "repr": "1.5861404267822e-05"},
-    {"$f64": "3f149fb47fc1e918", "repr": "7.867373636997012e-05"}
+    [
+     {"$f64": "3f18b86367c22a1f", "repr": "9.430033418503972e-05"},
+     {"$f64": "bec3dd2f22aeeb00", "repr": "-2.3679733849013e-06"},
+     {"$f64": "3ef0a1c366ce22ce", "repr": "1.5861404267822e-05"},
+     {"$f64": "3f149fb47fc1e918", "repr": "7.867373636997012e-05"}
+    ],
+    []
    ]
   },
   {
@@ -539,10 +557,13 @@
     "tibber": false
    },
    "result": [
-    {"$f64": "3f1de02dc0bc0f18", "repr": "0.00011396674397806358"},
-    {"$f64": "beaf5d402b905b00", "repr": "-9.347278001639277e-07"},
-    {"$f64": "3f05174636be7389", "repr": "4.022772813459033e-05"},
-    {"$f64": "3eff7d57dbe30928", "repr": "3.0030843611647155e-05"}
+    [
+     {"$f64": "3f1de02dc0bc0f18", "repr": "0.00011396674397806358"},
+     {"$f64": "beaf5d402b905b00", "repr": "-9.347278001639277e-07"},
+     {"$f64": "3f05174636be7389", "repr": "4.022772813459033e-05"},
+     {"$f64": "3eff7d57dbe30928", "repr": "3.0030843611647155e-05"}
+    ],
+    []
    ]
   },
   {
@@ -891,10 +912,13 @@
     "tibber": false
    },
    "result": [
-    {"$f64": "bf0eb86b01a628da", "repr": "-5.859448011154437e-05"},
-    {"$f64": "3f26cd7466fdbc0e", "repr": "0.00017396970678926243"},
-    {"$f64": "befc064ef768a014", "repr": "-2.6726381714109527e-05"},
-    {"$f64": "3f15f2e24dca213c", "repr": "8.372789620570293e-05"}
+    [
+     {"$f64": "bf0eb86b01a628da", "repr": "-5.859448011154437e-05"},
+     {"$f64": "3f26cd7466fdbc0e", "repr": "0.00017396970678926243"},
+     {"$f64": "befc064ef768a014", "repr": "-2.6726381714109527e-05"},
+     {"$f64": "3f15f2e24dca213c", "repr": "8.372789620570293e-05"}
+    ],
+    []
    ]
   },
   {
@@ -905,7 +929,12 @@
     "rate": 1,
     "tibber": true
    },
-   "result": "No data available"
+   "result": [
+    "No data available",
+    [
+     ["ERROR", "prediction.elecpricetibber", "No data available for prediction"]
+    ]
+   ]
   },
   {
    "label": "True 168",
@@ -1085,10 +1114,15 @@
     "tibber": true
    },
    "result": [
-    {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
-    {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
-    {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
-    {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"}
+    [
+     {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
+     {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
+     {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"},
+     {"$f64": "3f0cd07e2115c70a", "repr": "5.49591533268845e-05"}
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 168 historical values are available."]
+    ]
    ]
   },
   {
@@ -1270,10 +1304,15 @@
     "tibber": true
    },
    "result": [
-    {"$f64": "3efe228dcd1da47b", "repr": "2.873895284186523e-05"},
-    {"$f64": "3eb42254697449e0", "repr": "1.2000859095957574e-06"},
-    {"$f64": "3f157a09ccee3282", "repr": "8.192715470851412e-05"},
-    {"$f64": "3f04d11486571bd8", "repr": "3.970474135033653e-05"}
+    [
+     {"$f64": "3efe228dcd1da47b", "repr": "2.873895284186523e-05"},
+     {"$f64": "3eb42254697449e0", "repr": "1.2000859095957574e-06"},
+     {"$f64": "3f157a09ccee3282", "repr": "8.192715470851412e-05"},
+     {"$f64": "3f04d11486571bd8", "repr": "3.970474135033653e-05"}
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Using daily seasonal ETS forecast for Tibber electricity prices with 169 historical values."]
+    ]
    ]
   },
   {
@@ -2126,10 +2165,15 @@
     "tibber": true
    },
    "result": [
-    {"$f64": "3f100891ed3c93e5", "repr": "6.116285959174813e-05"},
-    {"$f64": "3f13d0619cd69f90", "repr": "7.558437137922106e-05"},
-    {"$f64": "3f0356588486022e", "repr": "3.6882950158027456e-05"},
-    {"$f64": "3f01e50851a8244a", "repr": "3.4131351828455505e-05"}
+    [
+     {"$f64": "3f100891ed3c93e5", "repr": "6.116285959174813e-05"},
+     {"$f64": "3f13d0619cd69f90", "repr": "7.558437137922106e-05"},
+     {"$f64": "3f0356588486022e", "repr": "3.6882950158027456e-05"},
+     {"$f64": "3f01e50851a8244a", "repr": "3.4131351828455505e-05"}
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Using daily seasonal ETS forecast for Tibber electricity prices with 840 historical values."]
+    ]
    ]
   },
   {
@@ -2983,10 +3027,15 @@
     "tibber": true
    },
    "result": [
-    {"$f64": "3f0140ef3565aa72", "repr": "3.290872580204587e-05"},
-    {"$f64": "3efa29c21c6f1f94", "repr": "2.495109381664381e-05"},
-    {"$f64": "3f1b892ad2bfeb40", "repr": "0.0001050407778961206"},
-    {"$f64": "3f01c9f53cc2d10e", "repr": "3.392963080398231e-05"}
+    [
+     {"$f64": "3f0140ef3565aa72", "repr": "3.290872580204587e-05"},
+     {"$f64": "3efa29c21c6f1f94", "repr": "2.495109381664381e-05"},
+     {"$f64": "3f1b892ad2bfeb40", "repr": "0.0001050407778961206"},
+     {"$f64": "3f01c9f53cc2d10e", "repr": "3.392963080398231e-05"}
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Using weekly seasonal ETS forecast for Tibber electricity prices with 841 historical values."]
+    ]
    ]
   }
  ]

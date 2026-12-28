@@ -19,11 +19,13 @@ from akkudoktoreos.measurement.quality import MeasurementSample
 from akkudoktoreos.prediction import pvakkuadapt as pv
 from akkudoktoreos.prediction import pvakkuadaptresponse as response
 from akkudoktoreos.prediction import pvakkuadaptstore as archive
+from akkudoktoreos.prediction import pvforecastakkudoktorlocal
 from akkudoktoreos.prediction.pvforecast import PVForecastPlaneSetting
 from akkudoktoreos.prediction.pvforecastakkudoktorlocal import OPENMETEO_URL, OPENMETEO_VARIABLES
 from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity import reference
 from parity.case import Case
+from parity.logcapture import messages
 from parity.rest import harness
 
 ZONE = "Europe/Berlin"
@@ -343,7 +345,8 @@ class _Provider:
         return True
 
     def _horizon_days(self) -> tuple[int, int]:
-        return (3, 2)
+        # 48 hours of quarter hours, as the replay asks for.
+        return (4, 2)
 
     def _request_local_forecast(self, force_update: bool) -> Any:
         # Bypass only the shared cache decorator. The service call goes to _pin_network.
@@ -428,7 +431,15 @@ def update_data(settings: str, fixture: str, samples: str, history: str) -> dict
         failed = history in ("failed", "unfiltered")
         if failed or history in ("trained", "outage"):
             _history(store, provider._signature(), history == "outage", failed)
-        asyncio.run(provider._update_data(True))
+        # The second update finds the service down and keeps the forecast of the first one.
+        down = harness.Fixture("GET", OPENMETEO_URL, error="connection")
+        with (
+            messages() as logged,
+            patch.object(pvforecastakkudoktorlocal, "time", SimpleNamespace(sleep=id)),
+        ):
+            asyncio.run(provider._update_data(True))
+            harness._pin_network([down])
+            asyncio.run(provider._update_data(True))
         sig = provider._signature()
         return _result(
             [
@@ -438,6 +449,7 @@ def update_data(settings: str, fixture: str, samples: str, history: str) -> dict
                 store.long_rows(sig, NOW, NOW + pd.Timedelta(days=1)),
                 store.counts(),
                 store.metadata("daily_models")["fit_parameters"],
+                logged,
             ]
         )
 
@@ -471,6 +483,12 @@ def _provider_args(variant: str) -> tuple[str, str, str]:
                 ).model_dump(mode="json")
             ]
             if variant == "hybrid"
+            else [
+                PVForecastPlaneSetting(
+                    measurement_key="plant", inverter_paco=600, curtailment_sensitive=True
+                ).model_dump(mode="json")
+            ]
+            if variant == "unrated"
             else []
         ),
         channels={k: channel.model_dump(mode="json") for k in ("plant", "micro")},
@@ -558,6 +576,7 @@ def record() -> list[Case]:
             "failed",
             "unfiltered",
             "hybrid",
+            "unrated",
             "cold",
             "local",
             "limit",

@@ -17,6 +17,9 @@ use eos_time::{
     datetime::{DateTime, Units},
     timedelta::Num,
 };
+use std::collections::BTreeSet;
+
+const MODULE: &str = "prediction.pvforecastpvlib";
 
 /// Provider ID.
 pub const PROVIDER_ID: &str = "PVForecastPVLib";
@@ -67,6 +70,15 @@ pub struct Query {
     pub boundary: &'static str,
     /// Align to slot grid.
     pub align: bool,
+}
+
+/// What the provider warned about already, kept from one update to the next.
+#[derive(Default)]
+pub struct Reported {
+    /// End of the weather data within the horizon, UTC microseconds.
+    weather_end: Option<i64>,
+    /// Ignored and defaulted settings.
+    features: BTreeSet<String>,
 }
 
 /// Inputs to the CEC forecast. No network request is made by this provider.
@@ -186,9 +198,11 @@ pub fn weather_query(start: &DateTime, hours: i64) -> Result<Query> {
 pub fn update(
     sequence: &mut DataSequence,
     inputs: &PvlibInputs<'_>,
+    reported: &mut Reported,
     _transport: &dyn eos_requests::Transport,
 ) -> Result<()> {
     if inputs.planes.is_empty() {
+        eos_log::error!(MODULE, "Configuration error: {NO_PLANES}");
         return Err(DataError::value(NO_PLANES));
     }
     let query = weather_query(inputs.start, inputs.hours)?;
@@ -210,22 +224,30 @@ pub fn update(
             sequence.key_delete_by_datetime(key, Some(&weather_end), None)?;
         }
         let known = instant_us(&weather_end)?;
-        if known < end {
+        if known >= end {
+            reported.weather_end = None;
+        } else {
+            let end = inputs.start.add(&Units {
+                hours: Num::Int(inputs.hours),
+                ..Default::default()
+            })?;
+            let message = format!(
+                "PVForecastPVLib: the weather data of '{}' end at {}, before the end of the prediction at {}. There is no PV forecast from then on.",
+                inputs.weather_provider.unwrap_or("None"),
+                weather_end.str()?,
+                end.str()?
+            );
+            if reported.weather_end.replace(known) == Some(known) {
+                eos_log::debug!(MODULE, "{message}");
+            } else {
+                eos_log::warning!(MODULE, "{message}");
+            }
             rows = w
                 .index
                 .nanoseconds()
                 .partition_point(|&ns| ns < known * 1000);
             if rows == 0 {
-                let end = inputs.start.add(&Units {
-                    hours: Num::Int(inputs.hours),
-                    ..Default::default()
-                })?;
-                return Err(DataError::value(format!(
-                    "PVForecastPVLib: the weather data of '{}' end at {}, before the end of the prediction at {}. There is no PV forecast from then on.",
-                    inputs.weather_provider.unwrap_or("None"),
-                    weather_end.str()?,
-                    end.str()?
-                )));
+                return Err(DataError::value(message));
             }
         }
     }
@@ -249,6 +271,7 @@ pub fn update(
         inputs.planes,
         &inputs.databases.modules,
         &inputs.databases.inverters,
+        &mut reported.features,
     )
     .map_err(|e| match e {
         PvlibPowerError::Model(ModelError::UnknownModel(key)) => DataError::key(key.0),

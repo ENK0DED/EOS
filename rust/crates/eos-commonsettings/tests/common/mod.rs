@@ -14,8 +14,8 @@ use std::ffi::OsString;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_commonsettings::runtime::{
-    self, EnergyManagement, FileSystem, FixedEnvironment, HostLookup, LogSink, Runtime,
-    SettingsConfig, UserDatabase,
+    self, EnergyManagement, FileSystem, FixedEnvironment, HostLookup, Runtime, SettingsConfig,
+    UserDatabase,
 };
 use eos_commonsettings::{
     configabc, dashsettings, emsettings, logsettings, optimization, searchsettings, server, utils,
@@ -465,21 +465,6 @@ impl Observed {
     }
 }
 
-struct RecordingLog(Arc<Observed>);
-
-impl LogSink for RecordingLog {
-    fn log(&self, level: &str, message: &str) {
-        self.0
-            .logs
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(Golden::List(vec![
-                Golden::Str(level.to_owned()),
-                Golden::Str(message.to_owned()),
-            ]));
-    }
-}
-
 /// The stand-in of `SettingsBaseModel.config`: `general.data_output_path`.
 struct StubConfig(Value);
 
@@ -544,7 +529,6 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
         ems,
         hosts: Arc::new(StubHosts(Arc::clone(&observed))),
         users: Arc::new(StubUsers(Arc::clone(&observed))),
-        log: Arc::new(RecordingLog(Arc::clone(&observed))),
         files: Arc::new(StubFiles { docker }),
     };
     (runtime, observed)
@@ -697,20 +681,32 @@ pub fn context(call: &Call) -> Option<&Golden> {
 pub fn in_context<T>(call: &Call, f: impl FnOnce() -> T) -> (T, Arc<Observed>) {
     let (runtime, observed) = runtime_of(context(call));
     let ignored = preset_ignored(context(call));
-    let result = runtime::scoped(runtime, || {
-        optimization::set_ignored_search_settings(ignored);
-        optimization::clear_unknown_penalties();
-        let result = f();
-        *observed
-            .ignored
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = optimization::ignored_search_settings()
-            .into_iter()
-            .map(Golden::Str)
-            .collect();
-        optimization::set_ignored_search_settings(Vec::new());
-        result
-    });
+    let scope = || {
+        runtime::scoped(runtime, || {
+            optimization::set_ignored_search_settings(ignored);
+            optimization::clear_unknown_penalties();
+            let result = f();
+            *observed
+                .ignored
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner) = optimization::ignored_search_settings()
+                .into_iter()
+                .map(Golden::Str)
+                .collect();
+            optimization::set_ignored_search_settings(Vec::new());
+            result
+        })
+    };
+    let (result, logs) = eos_log::capture(eos_log::Level::Trace, scope);
+    *observed.logs.lock().unwrap_or_else(PoisonError::into_inner) = logs
+        .into_iter()
+        .map(|entry| {
+            Golden::List(vec![
+                Golden::Str(entry.level.name().to_owned()),
+                Golden::Str(entry.message),
+            ])
+        })
+        .collect();
     (result, observed)
 }
 

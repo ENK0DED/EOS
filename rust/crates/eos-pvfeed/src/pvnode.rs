@@ -5,6 +5,7 @@ use eos_pydantic::value::Dict;
 use eos_requests::{Transport, url::quote};
 /// PVForecastPVNode.provider_id.
 pub const ID: &str = "PVForecastPVNode";
+const MODULE: &str = "prediction.pvforecastpvnode";
 /// Configuration paths used by predictionabc.cache_request.
 pub const CACHE_PATHS: &[&str] = &[
     "general/latitude",
@@ -86,8 +87,14 @@ pub fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime,
             .map(|k| field(row, k))
             .find(|v| !matches!(v, Value::None))
             .map_or(Ok(0.), power)?;
-        if let Ok(dt) = wall_time(&stamp.str(), &tz) {
-            values.push((dt, py::round_digits(watts, 1)))
+        match wall_time(stamp, &tz) {
+            Ok(dt) => values.push((dt, py::round_digits(watts, 1))),
+            Err(e) => eos_log::warning!(
+                MODULE,
+                "pvnode: skipping unparseable timestamp {}: {}",
+                stamp.repr(),
+                e.py_str()
+            ),
         }
     }
     Ok(values)
@@ -123,13 +130,17 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
     };
     let days = field(settings, "forecast_days").str();
     let url = format!("https://api.pvnode.com/v2/forecast/{path}?forecast_days={days}");
-    let response = request(
+    let response = request_logged(
         t,
         &url,
         &headers,
         30,
         body,
-        Some("Failed to fetch pvforecast from pvnode API"),
+        &Failure {
+            module: MODULE,
+            message: "Failed to fetch pvforecast from pvnode",
+            error: "Failed to fetch pvforecast from pvnode API",
+        },
     )?;
     let answer = response.json().map_err(http_error)?;
     if extract_values(&answer, i.zone)?.is_empty() {

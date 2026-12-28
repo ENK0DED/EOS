@@ -493,9 +493,21 @@ mod weather {
         let outage = Fixtures::new(vec![]);
         let recovered = meteo(response(first, 4)?);
         let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &fallbacks);
-        frozen(first, || {
-            p.update_provider(PRIMARY, &mut inputs, false, false)
-        })?;
+        let (updated, messages) = eos_log::capture(eos_log::Level::Warning, || {
+            frozen(first, || {
+                p.update_provider(PRIMARY, &mut inputs, false, false)
+            })
+        });
+        updated?;
+        let causes: Vec<_> = messages
+            .iter()
+            .filter(|e| e.module == "prediction.weatherabc")
+            .map(|e| e.message.as_str())
+            .collect();
+        assert_eq!(causes.len(), 2, "{messages:?}");
+        for (cause, source) in causes.iter().zip(["OpenMeteo", "ClearOutside"]) {
+            assert!(cause.starts_with(&format!("{source} request or response failed: ")));
+        }
         let requests = fallbacks.outgoing();
         assert_eq!(requests.len(), 3);
         for (request, url) in requests.iter().zip([URL, clear, bright]) {

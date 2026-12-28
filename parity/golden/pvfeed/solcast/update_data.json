@@ -99,7 +99,8 @@
       "none": {"$shared": "s1"}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -154,7 +155,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/a%20b%2Fc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/a%20b%2Fc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -209,7 +211,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -264,7 +267,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -319,7 +323,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastsolcast", "Failed to fetch pvforecast from Solcast: 403 Client Error: Error for url: https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    ]
    }
   },
   {
@@ -370,7 +377,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastsolcast", "Failed to fetch pvforecast from Solcast: EOS parity: fixture fails GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    ]
    }
   },
   {
@@ -425,7 +435,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -480,7 +491,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -535,7 +547,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -590,7 +603,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -645,7 +659,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   },
   {
@@ -700,7 +715,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": [
+     ["WARNING", "prediction.pvforecastsolcast", "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats."],
+     ["WARNING", "prediction.pvforecastsolcast", "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats."]
+    ]
    }
   },
   {
@@ -755,7 +774,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"],
+    "messages": []
    }
   }
  ]

@@ -29,7 +29,8 @@ pub fn register(
     entity: impl Fn(&dyn Transport, Option<&str>, Option<&str>, &str) -> Result<Value> + 'static,
 ) -> Result<Archive> {
     for id in [loadakkudoktor::ID, loadakkudoktor::ADJUSTED_ID] {
-        prediction.set_updater(id, feeds::profile)?;
+        let mut reported = None;
+        prediction.set_updater(id, move |u| feeds::profile(u, &mut reported))?;
     }
     for id in [loadvrm::ID, vrm::ID] {
         prediction.set_updater(id, feeds::victron)?;

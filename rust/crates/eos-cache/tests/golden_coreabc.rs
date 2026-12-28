@@ -519,7 +519,9 @@ fn run_script(ops: &[Value]) -> Result<Value, Error> {
         for op in ops {
             TRACE.with(|t| t.borrow_mut().clear());
             let mut entries: Vec<(String, Value)> = Vec::new();
-            match operation(&r, op.as_list()?)? {
+            let op = op.as_list()?;
+            let (outcome, logs) = eos_log::capture(eos_log::Level::Trace, || operation(&r, op));
+            match outcome? {
                 Ok(value) => entries.push(("result".to_owned(), value)),
                 Err(e) => entries.push(("raises".to_owned(), error_value(&e))),
             }
@@ -527,8 +529,7 @@ fn run_script(ops: &[Value]) -> Result<Value, Error> {
                 "trace".to_owned(),
                 Value::List(TRACE.with(|t| t.borrow().clone())),
             ));
-            let logs = r
-                .take_logs()
+            let logs = logs
                 .into_iter()
                 .map(|record| Value::list([record.level.name(), record.message.as_str()]))
                 .collect();

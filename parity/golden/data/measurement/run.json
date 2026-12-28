@@ -5968,7 +5968,13 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["WARNING", "measurement.measurement", "test: meter(s) ['meter', 'aux', 'watts'] have no valid readings (check the keys) - waiting for them."],
+     ["INFO", "measurement.measurement", "test: the meters ['presence'] have no period yet (2024-03-30 23:00:45+01:00) - waiting."],
+     ["ERROR", "measurement.measurement", "Cannot load measurements, keeping the file as '<folder>/measurement.json.invalid-20241026T220000'"],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'ev': 3 readings between 2024-03-30 22:00:00+00:00 and 2024-03-30 23:00:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."]
+    ]
    ]
   },
   {
@@ -11891,7 +11897,13 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["WARNING", "measurement.measurement", "test: meter(s) ['meter', 'aux', 'watts'] have no valid readings (check the keys) - waiting for them."],
+     ["INFO", "measurement.measurement", "test: the meters ['presence'] have no period yet (2024-10-27 00:00:45+02:00) - waiting."],
+     ["ERROR", "measurement.measurement", "Cannot load measurements, keeping the file as '<folder>/measurement.json.invalid-20241026T220000'"],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'ev': 3 readings between 2024-10-26 22:00:00+00:00 and 2024-10-26 23:00:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."]
+    ]
    ]
   },
   {
@@ -11961,7 +11973,11 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["ERROR", "measurement.measurement", "Path for measurements is missing. Please configure data folder path or database!"],
+     ["ERROR", "measurement.measurement", "Path for measurements is missing. Please configure data folder path or database!"]
+    ]
    ]
   }
  ]

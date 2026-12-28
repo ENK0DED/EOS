@@ -692,6 +692,10 @@
       {"$f64": "3f20ffac9e0335bf", "repr": "0.00012969"},
       {"$f64": "3f20ffac9e0335bf", "repr": "0.00012969"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2026-10-12 01:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-20, hours=4, resolution_seconds=3600, highest_orig_datetime=2026-11-16 23:00:00+00:00, start_datetime=2026-11-16 00:00:00+01:00"]
     ]
    ]
   },
@@ -746,6 +750,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
     ]
    ]
   },
@@ -800,6 +807,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2026-10-12 01:00:00+02:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD price schema change: 1 validation error for SmardChunk\nmeta_data\n  Field required [type=missing, input_value={'series': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"]
     ]
    ]
   },
@@ -854,6 +865,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2026-10-12 01:00:00+02:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD price schema change: 1 validation error for SmardChunk\n  Invalid JSON: EOF while parsing a list at line 1 column 1 [type=json_invalid, input_value=b'[', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"]
     ]
    ]
   },
@@ -1017,6 +1032,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 01:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -3922,6 +3941,10 @@
       {"$f64": "3f1a43a317f29000", "repr": "0.00010019"},
       {"$f64": "3f1a43a317f29000", "repr": "0.00010019"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-11 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-23, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-11 00:00:00+01:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -6431,6 +6454,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-11 00:00:00+01:00, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -8946,6 +8973,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 01:00:00+01:00, force_update=False, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -9073,6 +9104,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 00:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -9284,6 +9319,244 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 1/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 2/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 3/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
+   ]
+  },
+  {
+   "label": "outage and recovery",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"history\": 6, \"highest\": 1733781600, \"then\": [[60, [{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1733180400000,1733180400000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.2],[1733788800000,-4.5],[1733792400000,2.2]]}\"}]], [900, [{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\", \"error\": \"connection\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\", \"error\": \"connection\"}]], [1860, [{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1733180400000,1733180400000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.2],[1733788800000,-4.5],[1733792400000,2.2]]}\"}]]]}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"error\":\"connection\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\",\"error\":\"connection\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    null,
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json"],
+    [2, 4, 2, 4],
+    1733792400000000,
+    1795263425479000,
+    [
+     [
+      1733763600000000,
+      {"$f64": "3f1a3a3de96f9ac3", "repr": "0.00010005"},
+      null,
+      null
+     ],
+     [
+      1733767200000000,
+      {"$f64": "3f1a39921cf8893f", "repr": "0.00010004000000000001"},
+      null,
+      null
+     ],
+     [
+      1733770800000000,
+      {"$f64": "3f1a38e6508177ba", "repr": "0.00010003"},
+      null,
+      null
+     ],
+     [
+      1733774400000000,
+      {"$f64": "3f1a383a840a6636", "repr": "0.00010002000000000001"},
+      null,
+      null
+     ],
+     [
+      1733778000000000,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      null,
+      null
+     ],
+     [
+      1733781600000000,
+      {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+      null,
+      null
+     ],
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733786100000000,
+      null,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733787000000000,
+      null,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733787900000000,
+      null,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733789700000000,
+      null,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733790600000000,
+      null,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733791500000000,
+      null,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733793300000000,
+      null,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733794200000000,
+      null,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733795100000000,
+      null,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733796900000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733797800000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733798700000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733800500000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733801400000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ],
+     [
+      1733802300000000,
+      null,
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3fb99a415f45e0b5", "repr": "0.10001"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "3f1a378eb79354b1", "repr": "0.00010001"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 1/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 2/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 3/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["INFO", "prediction.elecpriceenergycharts", "ElecPriceEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00+00:00"],
+     ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 1/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 2/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 3/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."]
     ]
    ]
   },
@@ -9338,6 +9611,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD index schema change: 1 validation error for SmardIndex\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value=b'{', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"]
     ]
    ]
   },
@@ -9392,6 +9669,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD index schema change: 1 validation error for SmardIndex\ntimestamps\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"]
     ]
    ]
   },
@@ -9446,6 +9727,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD index schema change: 1 validation error for SmardIndex\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"]
     ]
    ]
   },
@@ -9500,6 +9785,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD index schema change: 1 validation error for SmardIndex\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"]
     ]
    ]
   },
@@ -9554,6 +9843,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
     ]
    ]
   },
@@ -9572,6 +9864,7 @@
     [],
     null,
     null,
+    [],
     [],
     []
    ]
@@ -9627,6 +9920,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
     ]
    ]
   },
@@ -9681,6 +9977,191 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 1/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 2/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"],
+     ["WARNING", "prediction.elecpricesmard", "SMARD request attempt 3/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json"]
+    ]
+   ]
+  },
+  {
+   "label": "spring",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-04-09T22:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1712700000, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"timestamps\\\":[1712095200000,1712095200000]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1712095200000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1712700000000,1.0],[1712703600000,2.0],[1712707200000,3.0]]}\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    null,
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1712095200000.json"],
+    [],
+    1712707200000000,
+    1795263425479000,
+    [
+     [
+      1712700000000000,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1712700900000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1712701800000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1712702700000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1712703600000000,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712704500000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712705400000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712706300000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712707200000000,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1712708100000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1712709000000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1712709900000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1712710800000000,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712711700000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712712600000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712713500000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712714400000000,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712715300000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712716200000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1712717100000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-03-05 23:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -9832,6 +10313,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 1 values."]
     ]
    ]
   },
@@ -9886,6 +10371,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpricesmard", "SMARD price schema change: 1 validation error for SmardChunk\nseries.0.1\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ]
    ]
   },
@@ -10061,6 +10550,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 1 values."]
     ]
    ]
   },
@@ -10122,6 +10615,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=0, hours=0, resolution_seconds=3600, highest_orig_datetime=2024-12-09 23:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -10183,6 +10680,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
     ]
    ]
   },
@@ -10358,6 +10858,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -10569,6 +11073,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10672,6 +11181,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."]
     ]
    ]
   },
@@ -10811,6 +11324,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -11010,6 +11527,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
     ]
    ]
   },
@@ -11245,6 +11766,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -11438,6 +11963,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 7 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -11655,6 +12185,10 @@
       {"$f64": "3f1f77d329024303", "repr": "0.00012004114455722516"},
       {"$f64": "3f1f77d329024303", "repr": "0.00012004114455722516"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -11914,6 +12448,10 @@
       {"$f64": "3f15727559054ae8", "repr": "8.18142054915084e-05"},
       {"$f64": "3f15727559054ae8", "repr": "8.18142054915084e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."]
     ]
    ]
   },
@@ -12233,6 +12771,10 @@
       {"$f64": "3efafbb54e9dd320", "repr": "2.573321845696357e-05"},
       {"$f64": "3efafbb54e9dd320", "repr": "2.573321845696357e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -12414,6 +12956,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-5, hours=1, resolution_seconds=1200, highest_orig_datetime=2024-10-27 02:40:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -12541,6 +13088,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=2, resolution_seconds=900, highest_orig_datetime=2024-12-10 01:15:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -12686,6 +13237,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 13 values."]
     ]
    ]
   },
@@ -12909,6 +13464,10 @@
       {"$f64": "3f1d3afc5f027ce6", "repr": "0.00011150517798562721"},
       {"$f64": "3f1d3afc5f027ce6", "repr": "0.00011150517798562721"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=4, resolution_seconds=1800, highest_orig_datetime=2024-10-27 05:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -13324,6 +13883,11 @@
       {"$f64": "3f0cd70fc9e4247b", "repr": "5.500809605691548e-05"},
       {"$f64": "3f0cd70fc9e4247b", "repr": "5.500809605691548e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-7, hours=5, resolution_seconds=3600, highest_orig_datetime=2024-12-10 11:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -13631,6 +14195,10 @@
       {"$f64": "3ef3cfc03d8d8aac", "repr": "1.889374457010133e-05"},
       {"$f64": "3ef3cfc03d8d8aac", "repr": "1.889374457010133e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 16 values."]
     ]
    ]
   },
@@ -13872,6 +14440,10 @@
       {"$f64": "3f139eac5257d0c3", "repr": "7.484366195581724e-05"},
       {"$f64": "3f139eac5257d0c3", "repr": "7.484366195581724e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -14137,6 +14709,10 @@
       {"$f64": "3ef443063224b684", "repr": "1.9323170939936174e-05"},
       {"$f64": "3ef443063224b684", "repr": "1.9323170939936174e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -14252,6 +14828,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=0, hours=1, resolution_seconds=1800, highest_orig_datetime=2024-03-31 01:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -14451,6 +15032,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 03:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -14650,6 +15235,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 7 values."]
     ]
    ]
   },
@@ -14819,6 +15408,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -15012,6 +15605,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15247,6 +15845,10 @@
       {"$f64": "3f14cb441a080b1d", "repr": "7.932284507465274e-05"},
       {"$f64": "3f14cb441a080b1d", "repr": "7.932284507465274e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -15566,6 +16168,10 @@
       {"$f64": "3f0fbd1a4895a25d", "repr": "6.053673230150124e-05"},
       {"$f64": "3f0fbd1a4895a25d", "repr": "6.053673230150124e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=7, resolution_seconds=3600, highest_orig_datetime=2024-03-31 08:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -15945,6 +16551,10 @@
       {"$f64": "3f04d05800ec9e43", "repr": "3.969925466256994e-05"},
       {"$f64": "3f04d05800ec9e43", "repr": "3.969925466256994e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
     ]
    ]
   },
@@ -16078,6 +16688,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-6, hours=1, resolution_seconds=900, highest_orig_datetime=2024-12-10 01:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -16217,6 +16832,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=2, resolution_seconds=900, highest_orig_datetime=2024-03-31 02:45:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -16452,6 +17071,10 @@
       {"$f64": "3ee2be59eff4ef6f", "repr": "8.937625806219628e-06"},
       {"$f64": "3ee2be59eff4ef6f", "repr": "8.937625806219628e-06"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-6, hours=3, resolution_seconds=1800, highest_orig_datetime=2024-10-27 06:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -16891,6 +17514,10 @@
       {"$f64": "3f13f803f9479f1f", "repr": "7.617496732558987e-05"},
       {"$f64": "3f13f803f9479f1f", "repr": "7.617496732558987e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-9, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 12:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -17144,6 +17771,11 @@
       {"$f64": "3ee760c801767e5c", "repr": "1.1147523806098024e-05"},
       {"$f64": "3ee760c801767e5c", "repr": "1.1147523806098024e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -17361,6 +17993,10 @@
       {"$f64": "3f0e5fd9d67085e8", "repr": "5.793460405124543e-05"},
       {"$f64": "3f0e5fd9d67085e8", "repr": "5.793460405124543e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -17602,6 +18238,10 @@
       {"$f64": "3f1a3116ace73385", "repr": "9.991360568690877e-05"},
       {"$f64": "3f1a3116ace73385", "repr": "9.991360568690877e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
     ]
    ]
   },
@@ -17885,6 +18525,10 @@
       {"$f64": "3f121a6b403baf68", "repr": "6.90582237969341e-05"},
       {"$f64": "3f121a6b403baf68", "repr": "6.90582237969341e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -18108,6 +18752,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-10-27 04:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -18271,6 +18920,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -18416,6 +19069,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."]
     ]
    ]
   },
@@ -18585,6 +19242,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -18796,6 +19457,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 11 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19139,6 +19805,10 @@
       {"$f64": "3f042eb84243f5f7", "repr": "3.849506200202448e-05"},
       {"$f64": "3f042eb84243f5f7", "repr": "3.849506200202448e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=6, resolution_seconds=3600, highest_orig_datetime=2024-03-31 09:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -19482,6 +20152,10 @@
       {"$f64": "3f06c6402ab82bb4", "repr": "4.343875238185056e-05"},
       {"$f64": "3f06c6402ab82bb4", "repr": "4.343875238185056e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 13 values."]
     ]
    ]
   },
@@ -19747,6 +20421,10 @@
       {"$f64": "3f14e91b9aed880d", "repr": "7.976752270402749e-05"},
       {"$f64": "3f14e91b9aed880d", "repr": "7.976752270402749e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 14 values."]
     ]
    ]
   },
@@ -19892,6 +20570,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-8, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 03:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20139,6 +20822,10 @@
       {"$f64": "3f109b8a89a8750e", "repr": "6.335290019206607e-05"},
       {"$f64": "3f109b8a89a8750e", "repr": "6.335290019206607e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-9, hours=2, resolution_seconds=1800, highest_orig_datetime=2024-10-27 06:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -20338,6 +21025,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -20573,6 +21264,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -20766,6 +21461,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20983,6 +21683,10 @@
       {"$f64": "3f1576a081202365", "repr": "8.187632218449382e-05"},
       {"$f64": "3f1576a081202365", "repr": "8.187632218449382e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -21242,6 +21946,10 @@
       {"$f64": "3f02ebb1e18d520b", "repr": "3.608833885119033e-05"},
       {"$f64": "3f02ebb1e18d520b", "repr": "3.608833885119033e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 7 values."]
     ]
    ]
   },
@@ -21561,6 +22269,10 @@
       {"$f64": "3ee3dcdc657b07c1", "repr": "9.471291533617064e-06"},
       {"$f64": "3ee3dcdc657b07c1", "repr": "9.471291533617064e-06"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -21718,6 +22430,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=1, resolution_seconds=1200, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -21839,6 +22556,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -21984,6 +22705,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 11 values."]
     ]
    ]
   },
@@ -22183,6 +22908,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=4, resolution_seconds=1800, highest_orig_datetime=2024-12-10 03:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -22550,6 +23279,11 @@
       {"$f64": "3f185cb28bbb8732", "repr": "9.293403393997589e-05"},
       {"$f64": "3f185cb28bbb8732", "repr": "9.293403393997589e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-5, hours=5, resolution_seconds=3600, highest_orig_datetime=2024-03-31 10:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -22857,6 +23591,10 @@
       {"$f64": "3f0b3d6497cc26ac", "repr": "5.195582614276931e-05"},
       {"$f64": "3f0b3d6497cc26ac", "repr": "5.195582614276931e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 14 values."]
     ]
    ]
   },
@@ -23098,6 +23836,10 @@
       {"$f64": "3f0e3ec3be928c73", "repr": "5.768809189390317e-05"},
       {"$f64": "3f0e3ec3be928c73", "repr": "5.768809189390317e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 15 values."]
     ]
    ]
   },
@@ -23363,6 +24105,10 @@
       {"$f64": "3f02ad4a6ef04b50", "repr": "3.562339212961083e-05"},
       {"$f64": "3f02ad4a6ef04b50", "repr": "3.562339212961083e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 16 values."]
     ]
    ]
   },
@@ -23490,6 +24236,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."]
     ]
    ]
   },
@@ -23665,6 +24415,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -23864,6 +24618,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
     ]
    ]
   },
@@ -24033,6 +24791,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -24226,6 +24988,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 7 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -24461,6 +25228,10 @@
       {"$f64": "3f086bc5ff8ff80c", "repr": "4.6579341820049495e-05"},
       {"$f64": "3f086bc5ff8ff80c", "repr": "4.6579341820049495e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -24756,6 +25527,10 @@
       {"$f64": "3f175ece6d5b217a", "repr": "8.915076190441586e-05"},
       {"$f64": "3f175ece6d5b217a", "repr": "8.915076190441586e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."]
     ]
    ]
   },
@@ -25135,6 +25910,10 @@
       {"$f64": "3f0b29432616a1b0", "repr": "5.180584117720226e-05"},
       {"$f64": "3f0b29432616a1b0", "repr": "5.180584117720226e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -25256,6 +26035,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-4, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 02:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -25383,6 +26167,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=2, resolution_seconds=900, highest_orig_datetime=2024-10-27 02:15:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -25594,6 +26382,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-4, hours=3, resolution_seconds=1800, highest_orig_datetime=2024-12-10 04:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -25985,6 +26777,10 @@
       {"$f64": "3f00aa114a88ece2", "repr": "3.1784680065227865e-05"},
       {"$f64": "3f00aa114a88ece2", "repr": "3.1784680065227865e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-7, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 11:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -26250,6 +27046,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 15 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -26467,6 +27268,10 @@
       {"$f64": "3f115a28e0e2f288", "repr": "6.61933374627809e-05"},
       {"$f64": "3f115a28e0e2f288", "repr": "6.61933374627809e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 16 values."]
     ]
    ]
   },
@@ -26708,6 +27513,10 @@
       {"$f64": "3ef0e3a9970b6d63", "repr": "1.6106897819818065e-05"},
       {"$f64": "3ef0e3a9970b6d63", "repr": "1.6106897819818065e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -26991,6 +27800,10 @@
       {"$f64": "3f0e4f6700023baa", "repr": "5.7812052547060705e-05"},
       {"$f64": "3f0e4f6700023baa", "repr": "5.7812052547060705e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -27166,6 +27979,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -27329,6 +28147,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -27474,6 +28296,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 7 values."]
     ]
    ]
   },
@@ -27643,6 +28469,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -27854,6 +28684,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -28149,6 +28984,10 @@
       {"$f64": "3f21260512dd8428", "repr": "0.00013083278593753575"},
       {"$f64": "3f21260512dd8428", "repr": "0.00013083278593753575"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=6, resolution_seconds=3600, highest_orig_datetime=2024-10-27 07:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -28492,6 +29331,10 @@
       {"$f64": "3f05a60a64d2e2e6", "repr": "4.1291420168792535e-05"},
       {"$f64": "3f05a60a64d2e2e6", "repr": "4.1291420168792535e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 11 values."]
     ]
    ]
   },
@@ -28757,6 +29600,10 @@
       {"$f64": "3f0256ec31cc2b50", "repr": "3.497989948727262e-05"},
       {"$f64": "3f0256ec31cc2b50", "repr": "3.497989948727262e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
     ]
    ]
   },
@@ -28890,6 +29737,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-6, hours=1, resolution_seconds=900, highest_orig_datetime=2024-10-27 02:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -29113,6 +29965,10 @@
       {"$f64": "3f167ebde9afce17", "repr": "8.581194053630007e-05"},
       {"$f64": "3f167ebde9afce17", "repr": "8.581194053630007e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-7, hours=2, resolution_seconds=1800, highest_orig_datetime=2024-12-10 04:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -29528,6 +30384,10 @@
       {"$f64": "3f1ccf0890ea97bb", "repr": "0.00010989656241608321"},
       {"$f64": "3f1ccf0890ea97bb", "repr": "0.00010989656241608321"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-9, hours=3, resolution_seconds=3600, highest_orig_datetime=2024-03-31 12:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -29775,6 +30635,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=4, resolution_seconds=1200, highest_orig_datetime=2024-10-27 04:20:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -29974,6 +30838,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."]
     ]
    ]
   },
@@ -30191,6 +31059,10 @@
       {"$f64": "3f15ead3f539d2fc", "repr": "8.360785187184675e-05"},
       {"$f64": "3f15ead3f539d2fc", "repr": "8.360785187184675e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -30450,6 +31322,10 @@
       {"$f64": "3f0e7e0ad8dad9bc", "repr": "5.8159547831438074e-05"},
       {"$f64": "3f0e7e0ad8dad9bc", "repr": "5.8159547831438074e-05"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
     ]
    ]
   },
@@ -30769,6 +31645,10 @@
       {"$f64": "3f1d76730e5d5637", "repr": "0.00011239125487113524"},
       {"$f64": "3f1d76730e5d5637", "repr": "0.00011239125487113524"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -30902,6 +31782,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=1, resolution_seconds=1200, highest_orig_datetime=2024-03-31 01:20:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -31023,6 +31908,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   }

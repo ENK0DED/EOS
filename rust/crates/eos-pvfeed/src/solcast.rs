@@ -5,6 +5,7 @@ use eos_requests::{Transport, url::quote};
 use eos_time::{datetime::Units, timedelta::Num};
 /// PVForecastSolcast.provider_id.
 pub const ID: &str = "PVForecastSolcast";
+const MODULE: &str = "prediction.pvforecastsolcast";
 /// Configuration paths used by predictionabc.cache_request.
 pub const CACHE_PATHS: &[&str] = &["pvforecast/solcast"];
 /// Inputs for one registered rooftop site.
@@ -55,8 +56,17 @@ pub fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
     if matches!(estimate, Value::None) || matches!(stamp, Value::None) {
         return Ok(None);
     }
-    let Ok(end) = date(stamp, None) else {
-        return Ok(None);
+    let end = match date(stamp, None) {
+        Ok(end) => end,
+        Err(e) => {
+            eos_log::warning!(
+                MODULE,
+                "Solcast: skipping unparseable period_end {}: {}",
+                stamp.repr(),
+                e.py_str()
+            );
+            return Ok(None);
+        }
     };
     let minutes = period_minutes(text(row, "period"))?;
     if minutes > 5_300_000 {
@@ -108,7 +118,7 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
         "https://api.solcast.com.au/rooftop_sites/{}/forecasts?format=json&hours=72",
         quote(site, "")
     );
-    let response = request(
+    let response = request_logged(
         t,
         &url,
         &[
@@ -117,7 +127,11 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
         ],
         30,
         None,
-        Some("Failed to fetch pvforecast from Solcast API"),
+        &Failure {
+            module: MODULE,
+            message: "Failed to fetch pvforecast from Solcast",
+            error: "Failed to fetch pvforecast from Solcast API",
+        },
     )?;
     let answer = response.json().map_err(http_error)?;
     if extract_values(&answer)?.is_empty() {

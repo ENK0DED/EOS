@@ -1,6 +1,9 @@
 //! Meter slots and daily and azimuth fits of `pvforecastakkudoktorlocal.py`.
 
-use crate::{HOUR, MAX_ROWS, MINUTE, Settings, bounds, local::Frame};
+use crate::{
+    HOUR, MAX_ROWS, MINUTE, MODULE, Settings, bounds,
+    local::{Frame, LocalInputs, capacities},
+};
 use eos_data::{
     DataError, Result, resample,
     series::Column,
@@ -9,8 +12,42 @@ use eos_data::{
 use eos_numeric::{np, py};
 use eos_pvlib::npmath::remainder;
 use eos_scipy::openblas::ddot;
-use eos_time::{datetime::Units, timedelta::Num};
-use std::collections::{BTreeMap, BTreeSet};
+use eos_time::{calendar::ordinal_to_ymd, datetime::Units, timedelta::Num};
+use std::{
+    cell::Cell,
+    collections::{BTreeMap, BTreeSet},
+};
+
+/// Age of the last reading that is reported (`CALIBRATION_STALE_HOURS`).
+const CALIBRATION_STALE_HOURS: i64 = 24;
+/// The same for the snow feedback (`SNOW_FEEDBACK_STALE_HOURS`).
+const SNOW_FEEDBACK_STALE_HOURS: i64 = 3;
+
+/// The conditions reported last, kept from one update to the next: a warning once, then a
+/// debug message until the condition changes. Times are UTC microseconds.
+#[derive(Default)]
+pub struct Reported {
+    calibration_end: Cell<Option<i64>>,
+    snow_end: Cell<Option<i64>>,
+    /// Last known row before the gap, and whether intervals stay without a value.
+    pub(crate) irradiance_gap: Cell<Option<(Option<i64>, bool)>>,
+}
+
+pub(crate) fn report<T: PartialEq>(
+    last: &Cell<Option<T>>,
+    state: T,
+    message: std::fmt::Arguments<'_>,
+) {
+    let state = Some(state);
+    let repeated = last.take() == state;
+    last.set(state);
+    let level = if repeated {
+        eos_log::Level::Debug
+    } else {
+        eos_log::Level::Warning
+    };
+    eos_log::log(level, MODULE, message);
+}
 
 /// Whole UTC slots, end exclusive. All fields are microseconds.
 #[derive(Debug, Clone, Copy)]
@@ -123,11 +160,24 @@ fn validate(meters: &[Meter]) -> Result<()> {
     Ok(())
 }
 
-/// First and last valid production readings shared by all meters (UTC microseconds).
-pub type Period = Option<(i64, i64)>;
+/// Common period of the meters (UTC microseconds).
+#[derive(Clone, Debug)]
+pub struct Common {
+    /// Latest first reading.
+    pub first: i64,
+    /// Earliest last reading.
+    pub last: i64,
+    /// Meter limiting the end of the period.
+    pub last_key: String,
+}
+
+/// Valid production readings shared by all meters.
+pub type Period = Option<Common>;
 
 /// Store operations used by both calibration and snow feedback.
 pub trait MeterSource {
+    /// Whether any production meter is configured.
+    fn configured(&self) -> bool;
     /// Common period, or None if any configured meter lacks coverage.
     fn period(&self) -> Result<Period>;
     /// An on-demand store can restrict period discovery to the possible
@@ -161,20 +211,30 @@ impl Measurements<'_> {
         }
         validate(self.meters)?;
         (self.notify)(Event::Period);
-        let mut start = i64::MIN;
-        let mut end = i64::MAX;
+        let mut common = Common {
+            first: i64::MIN,
+            last: i64::MAX,
+            last_key: String::new(),
+        };
         for meter in self.meters {
             let (Some(first), Some(last)) = (meter.readings.first(), meter.readings.last()) else {
                 return Ok(None);
             };
-            start = start.max(first.0);
-            end = end.min(last.0);
+            common.first = common.first.max(first.0);
+            if last.0 < common.last {
+                common.last = last.0;
+                common.last_key.clone_from(&meter.key);
+            }
         }
-        Ok((start < end).then_some((start, end)))
+        Ok((common.first < common.last).then_some(common))
     }
 }
 
 impl MeterSource for Measurements<'_> {
+    fn configured(&self) -> bool {
+        !self.meters.is_empty()
+    }
+
     fn period(&self) -> Result<Period> {
         self.period()
     }
@@ -223,17 +283,87 @@ fn interval(series: &[Vec<i64>], native: i64) -> i64 {
     native
 }
 
+/// `logger.info` of the calibration.
+fn info(text: std::fmt::Arguments<'_>) {
+    eos_log::info!(MODULE, "PVForecastAkkudoktorLocal calibration{text}");
+}
+
+/// Input of the two consumers of the meters.
+pub(crate) struct Consumer<'a> {
+    pub(crate) settings: &'a Settings,
+    pub(crate) meters: &'a dyn MeterSource,
+    pub(crate) zone: &'a str,
+    /// Run start, UTC microseconds.
+    pub(crate) start: i64,
+    pub(crate) reported: &'a Reported,
+}
+
+impl<'a> Consumer<'a> {
+    pub(crate) fn new<M: MeterSource>(inputs: &'a LocalInputs<'_, M>) -> Self {
+        Self {
+            settings: inputs.settings,
+            meters: &inputs.measurements,
+            zone: inputs.site.timezone.as_deref().unwrap_or("UTC"),
+            start: inputs.start,
+            reported: inputs.reported,
+        }
+    }
+
+    /// Report readings that ended long before the run start.
+    fn report_stale(&self, period: &Common, snow: bool) -> Result<()> {
+        let hours = if snow {
+            SNOW_FEEDBACK_STALE_HOURS
+        } else {
+            CALIBRATION_STALE_HOURS
+        };
+        let Common { last, last_key, .. } = period;
+        if last.saturating_add(hours * HOUR) >= self.start {
+            return Ok(());
+        }
+        let at = datetime_in(*last, self.zone)?.str()?;
+        if snow {
+            report(
+                &self.reported.snow_end,
+                *last,
+                format_args!(
+                    "PVForecastAkkudoktorLocal snow feedback: last PV production reading {at} is \
+                     older than {hours} h - the snow coverage relies on the weather model since \
+                     then."
+                ),
+            );
+        } else {
+            report(
+                &self.reported.calibration_end,
+                *last,
+                format_args!(
+                    "PVForecastAkkudoktorLocal calibration: PV production meter '{last_key}' last \
+                     reported at {at}, more than {hours} h ago - calibration can only use data up \
+                     to then."
+                ),
+            );
+        }
+        Ok(())
+    }
+}
+
+/// The measured energy per slot from the model row at `first` on. The reason why there is
+/// none is logged.
 pub(crate) fn samples(
-    meters: &dyn MeterSource,
-    s: &Settings,
-    period: Period,
+    consumer: &Consumer<'_>,
+    period: &Common,
     first: i64,
     snow: bool,
-    zone: &str,
 ) -> Result<Option<(Window, Vec<f64>)>> {
-    let Some((min, last)) = period else {
-        return Ok(None);
-    };
+    consumer.report_stale(period, snow)?;
+    let &Consumer {
+        settings: s,
+        meters,
+        zone,
+        ..
+    } = consumer;
+    let &Common {
+        first: min, last, ..
+    } = period;
     let (consumer, fallback, days) = if snow {
         (
             "PVForecastAkkudoktorLocal snow feedback",
@@ -264,6 +394,9 @@ pub(crate) fn samples(
         Err(e) => return Err(e),
     };
     let Some(grid) = slot_window(minutes, lower, last, &[first, min]) else {
+        if !snow {
+            info(format_args!(": measurement window too short - skipping."));
+        }
         return Ok(None);
     };
     let values = match meters.energy(grid) {
@@ -272,7 +405,8 @@ pub(crate) fn samples(
         Err(e) => return Err(e),
     };
     meters.conversion(consumer, None);
-    if values.is_empty() {
+    if !snow && !values.iter().any(|v| v.is_finite()) {
+        info(format_args!(": no usable PV measurements - skipping."));
         return Ok(None);
     }
     if values.len() as i64 != (grid.end - grid.start) / grid.step {
@@ -464,7 +598,8 @@ fn judge_gap_days(s: &Settings, samples: &[Sample], days: &mut BTreeMap<i64, Day
     }
 }
 
-/// Days without a probable outage. `gaps` are the days with unknown irradiance.
+/// Days without a probable outage. `gaps` are the days with unknown irradiance. The other
+/// days are logged.
 fn healthy_days(
     s: &Settings,
     samples: &[Sample],
@@ -504,7 +639,8 @@ fn healthy_days(
     if candidates().count() < s.healthy {
         return healthy;
     }
-    let limit = upper_quartile(candidates().map(|d| d.ratio)) * s.outage;
+    let reference = upper_quartile(candidates().map(|d| d.ratio));
+    let limit = reference * s.outage;
     let outage: BTreeSet<_> = days
         .iter()
         .filter_map(|(&day, d)| (d.judged && d.ratio < limit).then_some(day))
@@ -513,6 +649,20 @@ fn healthy_days(
     healthy.retain(|d| {
         !(outage.contains(d) || (outage.contains(&(d - 1)) && outage.contains(&(d + 1))))
     });
+    if healthy.len() < days.len() {
+        let excluded: Vec<_> = days
+            .keys()
+            .filter(|day| !healthy.contains(day))
+            .map(|&day| {
+                let (year, month, day) = ordinal_to_ymd(day);
+                format!("{year:04}-{month:02}-{day:02}")
+            })
+            .collect();
+        info(format_args!(
+            ": excluded probable outage/curtailment days [{}] (healthy reference {reference:.3}).",
+            excluded.join(", ")
+        ));
+    }
     healthy
 }
 
@@ -531,24 +681,42 @@ pub struct Fit {
 /// `_fit_calibration`: use only slots in the intersection of model and meter
 /// history. The caller shares the meter period with snow feedback.
 pub(crate) fn fit(
-    s: &Settings,
+    consumer: &Consumer<'_>,
     frame: &Frame,
-    meters: &dyn MeterSource,
-    period: Period,
+    period: Option<&Common>,
     capacity: f64,
-    zone: &str,
 ) -> Result<Option<Fit>> {
-    if !s.calibrate || period.is_none() || frame.times.is_empty() {
+    let &Consumer {
+        settings: s, zone, ..
+    } = consumer;
+    if !s.calibrate || frame.times.is_empty() {
         return Ok(None);
     }
-    let starts = frame.starts(s)?;
-    let Some((grid, energy)) = samples(meters, s, period, starts[0], false, zone)? else {
+    if !consumer.meters.configured() {
+        info(format_args!(
+            " is enabled but measurement.pv_production_emr_keys is not configured - skipping."
+        ));
         return Ok(None);
+    }
+    let Some(period) = period else {
+        info(format_args!(": no PV measurements yet - skipping."));
+        return Ok(None);
+    };
+    let starts = frame.starts(s)?;
+    let Some((grid, energy)) = samples(consumer, period, starts[0], false)? else {
+        return Ok(None);
+    };
+    let minutes = grid.step / MINUTE;
+    let too_few = |count: usize| {
+        info(format_args!(
+            ": only {count} usable {minutes}-minute intervals - skipping."
+        ));
+        Ok(None)
     };
     let from = starts.partition_point(|&t| t < grid.start);
     let to = starts.partition_point(|&t| t < grid.end);
     if from == to {
-        return Ok(None);
+        return too_few(0);
     }
     // Slice before resampling: even centuries between weather rows never expand the grid.
     let mean = |values: &[f64]| {
@@ -566,6 +734,7 @@ pub(crate) fn fit(
     let slots = 24 * HOUR / grid.step;
     let mut gaps = BTreeSet::new();
     let mut samples = Vec::new();
+    let mut snowy = 0;
     for ((t, power), angle) in ac
         .index
         .into_iter()
@@ -592,6 +761,7 @@ pub(crate) fn fit(
         if let Some(snow) = &frame.possible
             && snow[rows].contains(&true)
         {
+            snowy += 1;
             continue;
         }
         samples.push(Sample {
@@ -601,6 +771,11 @@ pub(crate) fn fit(
             actual,
             angle,
         });
+    }
+    if snowy > 0 {
+        info(format_args!(
+            ": excluded {snowy} {minutes}-minute intervals with possible snow on the modules."
+        ));
     }
     let mut first = day(lookback_start(grid.end, s.days, zone)?, zone)?;
     if s.filter {
@@ -617,13 +792,10 @@ pub(crate) fn fit(
     } else {
         samples.retain(|v| v.day >= first);
     }
-    let (m, a): (Vec<_>, Vec<_>) = samples
-        .iter()
-        .filter(|v| v.day >= first)
-        .map(|v| (v.model, v.actual))
-        .unzip();
+    let recent = || samples.iter().filter(|v| v.day >= first);
+    let (m, a): (Vec<_>, Vec<_>) = recent().map(|v| (v.model, v.actual)).unzip();
     if (m.len() as i64) * grid.step < 12 * HOUR {
-        return Ok(None);
+        return too_few(m.len());
     }
     let total = np::sum(&m);
     if total <= 0.0 {
@@ -633,21 +805,44 @@ pub(crate) fn fit(
     let model: Vec<_> = samples.iter().map(|v| v.model).collect();
     let actual: Vec<_> = samples.iter().map(|v| v.actual).collect();
     let angles: Vec<_> = samples.iter().map(|v| v.angle).collect();
-    Ok(Some(Fit {
-        global,
-        factors: fit_azimuth_factors(s, &model, &actual, &angles, global)?,
-    }))
+    let factors = fit_azimuth_factors(s, &model, &actual, &angles, global)?;
+    let count = m.len();
+    if factors.len() == 1 {
+        info(format_args!(
+            ": global factor {global:.3} from {count} {minutes}-minute intervals."
+        ));
+    } else {
+        // How much of the bias the fit removes on its own training window.
+        let angles: Vec<_> = recent().map(|v| v.angle).collect();
+        let scale = interpolate_azimuth_factors(&angles, &factors)?;
+        let error = |scale: &dyn Fn(usize) -> f64| {
+            let errors: Vec<_> = m
+                .iter()
+                .zip(&a)
+                .enumerate()
+                .map(|(i, (m, a))| (m * scale(i) - a).abs())
+                .collect();
+            np::sum(&errors) / count as f64
+        };
+        info(format_args!(
+            " over {count} intervals: global factor {global:.3}, {} azimuth bins at \
+             {minutes}-minute measurement resolution, MAE {:.3} -> {:.3} kWh per interval",
+            factors.len(),
+            error(&|_| 1.0),
+            error(&|i| scale[i])
+        ));
+    }
+    Ok(Some(Fit { global, factors }))
 }
 
 /// Fit a stand-alone model frame on the common PV meter history.
-pub fn fit_calibration(
-    s: &Settings,
-    frame: &Frame,
-    meters: &Measurements<'_>,
-    capacity: f64,
-    zone: &str,
-) -> Result<Option<Fit>> {
-    fit(s, frame, meters, meters.period()?, capacity, zone)
+pub fn fit_calibration(inputs: &LocalInputs<'_>, frame: &Frame) -> Result<Option<Fit>> {
+    fit(
+        &Consumer::new(inputs),
+        frame,
+        inputs.measurements.period()?.as_ref(),
+        capacities(inputs.planes).0,
+    )
 }
 
 /// `_apply_calibration`: preserve each local day's calibrated energy before clipping AC.
@@ -702,8 +897,15 @@ fn meter_budget_preserves_uncalibrated_and_weather_only_forecasts() {
         warning: std::cell::RefCell<Option<String>>,
     }
     impl MeterSource for Dense {
+        fn configured(&self) -> bool {
+            true
+        }
         fn period(&self) -> Result<Period> {
-            Ok(Some((0, 24 * HOUR)))
+            Ok(Some(Common {
+                first: 0,
+                last: 24 * HOUR,
+                last_key: "pv".into(),
+            }))
         }
         fn stamps(&self, _: i64, _: i64) -> Result<Vec<Vec<i64>>> {
             if self.resolution_limit {
@@ -729,11 +931,15 @@ fn meter_budget_preserves_uncalibrated_and_weather_only_forecasts() {
             (false, "uncalibrated model"),
             (true, "weather-only snow model"),
         ] {
-            assert!(
-                samples(&meters, &settings, meters.period().unwrap(), 0, snow, "UTC")
-                    .unwrap()
-                    .is_none()
-            );
+            let consumer = Consumer {
+                settings: &settings,
+                meters: &meters,
+                zone: "UTC",
+                start: 0,
+                reported: &Reported::default(),
+            };
+            let period = meters.period().unwrap().unwrap();
+            assert!(samples(&consumer, &period, 0, snow).unwrap().is_none());
             assert!(meters.warning.take().unwrap().contains(fallback));
         }
     }

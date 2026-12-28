@@ -32,6 +32,7 @@ from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 from parity import reference
 from parity.case import Case
 from parity.datastandin import stand_ins
+from parity.logcapture import messages
 from parity.rest import harness
 from parity.targets.datasequence import _quiet
 
@@ -108,10 +109,12 @@ async def _update(name: str, setup: dict[str, Any], config: Any) -> dict[str, An
         provider.highest_orig_datetime = to_datetime(setup["highest"], in_timezone=BERLIN)
     error = None
     with patch.object(coreabc, "get_prediction", return_value=prediction):
-        try:
-            await provider._update_data(force_update=setup["force"])
-        except Exception as exc:  # noqa: BLE001 - record failures including partial writes
-            error = [type(exc).__name__, str(exc)]
+        for _ in range(setup["updates"]):
+            error = None
+            try:
+                await provider._update_data(force_update=setup["force"])
+            except Exception as exc:  # noqa: BLE001 - record failures including partial writes
+                error = [type(exc).__name__, str(exc)]
     keys = [key for key in provider.record_keys if key != "date_time"]
     rows = [[_stamp(r.date_time), *(getattr(r, key) for key in keys)] for r in provider.records]
     arrays = []
@@ -167,11 +170,13 @@ def update_data(name: str, setup: dict[str, Any], fixtures: str) -> dict[str, An
                 return request(self, **kwargs)
 
             stack.enter_context(patch.object(cls, "_request_forecast", uncached))
-        with stand_ins({"timezone": BERLIN, "ems_start": ems}) as config:
+        # The warning about the zone is logged once per process.
+        stack.enter_context(patch.object(cls, "_zone_warning_logged", False, create=True))
+        with stand_ins({"timezone": BERLIN, "ems_start": ems}) as config, messages() as logged:
             result = asyncio.run(_update(name, setup, config))
         if harness.PINS.unanswered:
             raise RuntimeError(str(harness.PINS.unanswered))
-        return {**result, "outgoing": harness.PINS.outgoing, "waits": waits}
+        return {**result, "outgoing": harness.PINS.outgoing, "waits": waits, "messages": logged}
 
 
 def _setup(**kwargs: Any) -> dict[str, Any]:
@@ -194,6 +199,7 @@ def _setup(**kwargs: Any) -> dict[str, Any]:
         "prior": [],
         "highest": None,
         "force": False,
+        "updates": 1,
         **kwargs,
     }
 
@@ -334,6 +340,12 @@ def _remote(case: Case, name: str, rng: np.random.Generator) -> None:
     if name != "dvhubonline":
         prior = [[START + i * step, i / 1e5] for i in range(-6, -1)]
         call("retain history on outage", {}, prior=prior, highest=prior[-1][0], hours=3)
+        case.call(
+            "two updates in an outage",
+            name,
+            _setup(prior=prior, highest=prior[-1][0], hours=3, updates=2),
+            _fixtures(name, {}, error="connection"),
+        )
     if name == "tibber":
         data = _answer(name, template, [(START, 1.0), (START + 3600, 2.0)])
         call("no token", data, token=None)
@@ -390,7 +402,9 @@ def _remote(case: Case, name: str, rng: np.random.Generator) -> None:
             ("zone", mirror, "AT"),
             ("no series", [], "DE-LU"),
         ):
-            call(label, {}, direct=True, purchase="ElecPriceSMARD", mirror=rows, zone=zone)
+            call(
+                label, {}, direct=True, purchase="ElecPriceSMARD", mirror=rows, zone=zone, updates=2
+            )
         call(
             "other filter",
             {},

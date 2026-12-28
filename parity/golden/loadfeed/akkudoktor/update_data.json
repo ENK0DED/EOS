@@ -98,6 +98,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -138,6 +139,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -178,6 +180,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -218,6 +221,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -258,6 +262,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -298,6 +303,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -338,6 +344,9 @@
      }
     },
     "outgoing": [],
+    "messages": [
+     ["ERROR", "prediction.loadakkudoktor", "An error occurred while loading data: unsupported operand type(s) for *: 'float' and 'NoneType'"]
+    ],
     "events": []
    }
   },
@@ -378,6 +387,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -418,6 +428,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": []
    }
   },
@@ -458,6 +469,9 @@
      }
     },
     "outgoing": [],
+    "messages": [
+     ["INFO", "prediction.loadakkudoktor", "LoadAkkudoktorAdjusted: measurement.load_emr_keys is not configured - no load adjustment."]
+    ],
     "events": []
    }
   },
@@ -500,6 +514,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -548,6 +563,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -599,6 +615,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -650,6 +667,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -701,6 +719,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -752,6 +771,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -802,6 +822,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -851,6 +872,9 @@
      }
     },
     "outgoing": [],
+    "messages": [
+     ["WARNING", "prediction.loadakkudoktor", "LoadAkkudoktorAdjusted: load meter 'meter' last reported at 2024-12-27 13:14:59+01:00, more than 7 days ago - no load adjustment."]
+    ],
     "events": [
      [
       ["meter"],
@@ -900,6 +924,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -951,6 +976,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],
@@ -1002,6 +1028,7 @@
      }
     },
     "outgoing": [],
+    "messages": [],
     "events": [
      [
       ["meter"],

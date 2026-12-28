@@ -139,6 +139,7 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
     let ending = Arc::new(AtomicBool::new(false));
     let mut forced = watch_signals(stop.clone(), ending.clone())?;
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
+    eos_log::install(log.clone());
     let init_log = log.clone();
     let frozen = pins.clone();
     let owner = Worker::start_inner(

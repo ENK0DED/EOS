@@ -29,6 +29,12 @@ use std::path::PathBuf;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+/// The errors that `f` logs.
+fn errors<R>(f: impl FnOnce() -> R) -> (R, Vec<String>) {
+    let (result, entries) = eos_log::capture(eos_log::Level::Error, f);
+    (result, entries.into_iter().map(|e| e.message).collect())
+}
+
 #[test]
 fn persisted_cutoff_and_deletion_only_save() -> Result<(), Box<dyn std::error::Error>> {
     let mut store = MemoryStore::new();
@@ -236,14 +242,14 @@ fn live_settings_preserve_history_warnings_and_pending_writes() -> TestResult {
         };
         m.sequence
             .update_value(&t, vec![("meter".into(), 5.0.into())])?;
-        assert!(m.report_conversion_failure("test"));
+        assert!(m.report_conversion_failure("test", "failed"));
         let settings = SequenceSettings {
             timezone: Some("Europe/Berlin".into()),
             keep_duration_h: Some(48),
             autosave_interval_sec: Some(20),
         };
         m.reconfigure(&updated, &["soc".into()], settings)?;
-        assert!(!m.report_conversion_failure("test"));
+        assert!(!m.report_conversion_failure("test", "failed"));
         assert!(m.sequence.record_keys().contains(&"soc".into()));
         m.measurement_channel("aux")?;
         m.import_samples(&[MeasurementSample {
@@ -411,11 +417,12 @@ fn a_file_of_the_former_format_opens_and_keeps_its_data() -> TestResult {
     .map(|iso| instant_us(&datetime(iso, "UTC").unwrap()).unwrap());
     let expected = [0.0, 1.0, 3.0, 2.0, 4.0, 5.0];
     let check = |seq: &mut DataSequence, key: &str| -> TestResult {
-        let series = seq.key_to_raw_series(key, None, None, false)?;
+        let (series, errors) = errors(|| seq.key_to_raw_series(key, None, None, false));
+        let series = series?;
+        assert_eq!(errors, [""; 0]);
         assert_eq!(series.index, times);
         assert_eq!(series.values.as_floats(), expected);
         assert_eq!(seq.db_count_records()?, 6);
-        assert_eq!(seq.take_unreadable_report(), None);
         Ok(())
     };
     let key = b"20241027T013001Z".to_vec();
@@ -835,9 +842,16 @@ fn unreadable_records_are_skipped_and_stay_in_the_database() -> TestResult {
     ] {
         disk.save_records(&[(key.clone(), bad.clone())], Some("LoadImport"))?;
         let mut cold = provider(&db)?;
-        assert!(!cold.load()?);
-        assert!(cold.get_by_datetime(&damaged, None)?.is_none());
-        let report = cold.take_unreadable_report().expect("a report");
+        let (found, reports) = errors(|| -> eos_data::Result<_> {
+            Ok((
+                cold.load()?,
+                cold.get_by_datetime(&damaged, None)?.is_some(),
+            ))
+        });
+        assert_eq!(found?, (false, false));
+        let [report] = &reports[..] else {
+            panic!("one report: {reports:?}")
+        };
         assert!(
             report.starts_with(
                 "Skipped 1 unreadable records of database 'LoadImport', they stay in the \
@@ -845,7 +859,6 @@ fn unreadable_records_are_skipped_and_stay_in_the_database() -> TestResult {
             ),
             "{report}"
         );
-        assert_eq!(cold.take_unreadable_report(), None);
         let later = datetime("2026-01-01T00:00Z", "UTC")?;
         cold.update_value(&later, vec![("power_w".into(), 5.0.into())])?;
         let (_, values) = cold.key_to_lists("power_w", None, None, true)?;
@@ -1113,12 +1126,16 @@ fn old_corruption_does_not_disturb_startup_queries_and_vacuum() -> TestResult {
         (measurement(&db)?.sequence, "meter"),
         (provider(&db)?, "power_w"),
     ] {
-        assert!(seq.load()?);
+        let (loaded, reports) = errors(|| seq.load());
+        assert!(loaded?);
+        assert_eq!(reports, [""; 0]);
         assert_eq!(seq.len(), 1);
         assert_eq!(seq.db_count_records()?, 2);
-        assert_eq!(seq.take_unreadable_report(), None);
-        assert_eq!(seq.key_to_lists(key, None, None, true)?.1.len(), 1);
-        assert!(seq.take_unreadable_report().is_some());
+        for expected in [1, 0] {
+            let (lists, reports) = errors(|| seq.key_to_lists(key, None, None, true));
+            assert_eq!(lists?.1.len(), 1);
+            assert_eq!(reports.len(), expected, "{reports:?}");
+        }
         assert_eq!(seq.collect_records()?.len(), 1);
         assert!(py_eq(&seq.key_to_value(key, &t, None)?, &15.0.into()));
         assert_eq!(seq.db_vacuum(Some(1), None)?, 0);
@@ -1625,8 +1642,14 @@ fn a_broken_file_never_replaces_one_set_aside_before() -> TestResult {
                 std::fs::write(dir.0.join("measurement.json"), text)?;
                 let settings = SequenceSettings::default();
                 let mut m = Measurement::with_settings(&meter(), &[], settings)?;
-                assert!(!m.load(&Fs::new(&dir.0), Some(&folder))?);
-                assert!(m.take_file_set_aside());
+                let (loaded, reports) = errors(|| m.load(&Fs::new(&dir.0), Some(&folder)));
+                assert!(!loaded?);
+                assert_eq!(reports.len(), 1);
+                let kept = reports[0]
+                    .strip_prefix("Cannot load measurements, keeping the file as '")
+                    .and_then(|rest| rest.strip_suffix("'"))
+                    .expect("the name of the kept file");
+                assert_eq!(std::fs::read_to_string(kept)?, text);
                 assert!(!dir.0.join("measurement.json").exists());
             }
             for (suffix, text) in [("", "{first"), ("-1", "{second"), ("-2", "{third")] {

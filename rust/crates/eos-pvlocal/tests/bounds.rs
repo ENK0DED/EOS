@@ -11,7 +11,7 @@ use eos_pvlocal::{
         Measurements, Meter, Window, fit_azimuth_factors, fit_calibration, meter_totals,
         slot_window,
     },
-    local::Frame,
+    local::{Frame, LocalInputs},
     local_plane, pvlib_plane,
     weather::{Site, horizon_days, request_local_forecast, weather_frame},
 };
@@ -168,9 +168,14 @@ fn fit_never_expands_a_centuries_long_gap() {
         convert: &meter_totals,
         notify: &|_| {},
     };
-    assert!(
-        fit_calibration(&settings, &frame, &meters, 5000.0, "UTC")
-            .unwrap()
-            .is_none()
-    );
+    let inputs = LocalInputs {
+        settings: &settings,
+        planes: &[local_plane(&loads(r#"{"peakpower":5}"#).unwrap()).unwrap()],
+        site: &Site::default(),
+        start: 0,
+        measurements: meters,
+        delay: &|_| {},
+        reported: &Default::default(),
+    };
+    assert!(fit_calibration(&inputs, &frame).unwrap().is_none());
 }

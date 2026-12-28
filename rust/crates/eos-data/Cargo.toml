@@ -16,6 +16,7 @@ eos-core.workspace = true
 eos-coremodel.workspace = true
 eos-database.workspace = true
 eos-devsettings.workspace = true
+eos-log.workspace = true
 eos-measurement.workspace = true
 eos-numeric.workspace = true
 eos-providersettings.workspace = true

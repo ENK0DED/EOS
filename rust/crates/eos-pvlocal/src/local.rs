@@ -1,8 +1,8 @@
 //! `prediction/pvforecastakkudoktorlocal.py:PVForecastAkkudoktorLocal`.
 
 use crate::{
-    AC, DC, NO_PLANES, Settings, bounds,
-    calibration::{self, Measurements, MeterSource},
+    AC, DC, HOUR, MODULE, NO_PLANES, Settings, bounds,
+    calibration::{self, Consumer, Measurements, MeterSource, Reported},
     index,
     settings::number,
     snow,
@@ -40,6 +40,8 @@ pub struct LocalInputs<'a, M = Measurements<'a>> {
     pub measurements: M,
     /// Retry delay in seconds.
     pub delay: &'a dyn Fn(u64),
+    /// What earlier updates reported.
+    pub reported: &'a Reported,
 }
 
 /// `_forecast_frame` columns, one entry per weather row.
@@ -109,6 +111,16 @@ pub fn capacities(planes: &[pv::Plane]) -> (f64, f64) {
     (installed, peak)
 }
 
+/// The warning of `_plane_power_and_poa` about a plane that yields nothing.
+pub fn warn_no_power(plane: &pv::Plane) {
+    if plane.peakpower.is_none() {
+        eos_log::warning!(
+            MODULE,
+            "Plane without peakpower skipped by local pvforecast."
+        );
+    }
+}
+
 /// Run the uncorrected plane chain and optionally apply calibration and snow feedback.
 pub fn forecast_frame(
     inputs: &LocalInputs<'_, impl MeterSource>,
@@ -161,6 +173,7 @@ pub fn forecast_frame(
     let mut dc = vec![0.0; n];
     let mut planes = Vec::new();
     for p in inputs.planes {
+        warn_no_power(p);
         let power = pv::plane_power_and_poa(
             &s.model,
             p,
@@ -225,29 +238,25 @@ fn correct(
     mut planes: Vec<snow::Plane>,
 ) -> Result<()> {
     let s = inputs.settings;
-    let meters = &inputs.measurements;
-    let zone = inputs.site.timezone.as_deref().unwrap_or("UTC");
+    let consumer = Consumer::new(inputs);
+    let Consumer { meters, zone, .. } = consumer;
     let calibration_days = if s.calibrate { s.history() } else { 0 };
     let snow_days = if s.snow && s.feedback { s.lookback } else { 0 };
     let days = calibration_days.max(snow_days);
     let period = if days > 0
         && let (Some(&first), Some(&last)) = (weather.times.first(), weather.times.last())
     {
-        // A meter lookback can overlap the model only if its end reaches the
-        // first slot and its start precedes the final slot's end. Weather
-        // timestamps denote slot ends. Frame::starts subtracts one step
-        // unless the frame already took that shift when it was built. Keep the
-        // entire lookback for resolution selection, even before the model.
+        // Older and newer readings cannot overlap the model. Weather timestamps
+        // denote slot ends. Keep the entire lookback for resolution selection,
+        // even before the model.
         let earliest = calibration::lookback_start(first - s.step(), days, zone)?;
         let latest = calibration::lookback_start(last, -days, zone)?;
-        meters
-            .period_in(earliest..latest)?
-            .filter(|&(start, end)| end >= first && start < last && end < latest)
+        meters.period_in(earliest..latest)?
     } else {
         None
     };
     let (capacity, peak) = capacities(inputs.planes);
-    if let Some(fit) = calibration::fit(s, frame, meters, period, capacity, zone)? {
+    if let Some(fit) = calibration::fit(&consumer, frame, period.as_ref(), capacity)? {
         let raw = frame.ac.clone();
         calibration::apply_calibration(frame, &fit.factors, capacity, Some(fit.global), zone)?;
         for p in &mut planes {
@@ -262,10 +271,10 @@ fn correct(
         && !planes.is_empty()
     {
         snow::assume_usual_sun(frame, &mut planes);
-        let observations = snow::observations(s, frame, meters, period, peak, zone)?;
+        let observations = snow::observations(&consumer, frame, period.as_ref(), peak)?;
         let temp = &weather.columns[0];
         let coverage = snow::simulate_snow_coverage(s, w, temp, &planes, &observations, peak)?;
-        snow::apply(frame, &planes, coverage);
+        snow::apply(frame, &planes, coverage, inputs.start, observations.len());
     }
     Ok(())
 }
@@ -278,6 +287,44 @@ fn usable(sequence: &mut DataSequence, start: i64) -> Result<bool> {
         }
     }
     Ok(false)
+}
+
+/// Log the intervals of the prediction horizon without irradiance, a warning once per gap.
+fn report_irradiance_gap(
+    inputs: &LocalInputs<'_, impl MeterSource>,
+    frame: &Frame,
+    unknown: &[bool],
+) -> Result<()> {
+    let hours = inputs.site.hours.unwrap_or(0);
+    let horizon = inputs.start..inputs.start.saturating_add(hours.saturating_mul(HOUR));
+    let gap: Vec<_> = (0..unknown.len())
+        .filter(|&row| unknown[row] && horizon.contains(&frame.times[row]))
+        .collect();
+    let Some(&first) = gap.first() else {
+        return Ok(());
+    };
+    let missing = gap
+        .iter()
+        .filter(|&&row| frame.dc[row].is_nan() || frame.ac[row].is_nan())
+        .count();
+    // The last known row before the gap stays the same while the run start moves into the gap.
+    let known = (0..first).rfind(|&row| !unknown[row]);
+    let from = datetime_in(
+        frame.times[first],
+        inputs.site.timezone.as_deref().unwrap_or("UTC"),
+    )?;
+    calibration::report(
+        &inputs.reported.irradiance_gap,
+        (known.map(|row| frame.times[row]), missing > 0),
+        format_args!(
+            "Open-Meteo has no irradiance for {} daytime interval(s) of the local pvforecast from \
+             {} on: {} keep the value of the previous forecast, {missing} stay without a value.",
+            gap.len(),
+            from.str()?,
+            gap.len() - missing
+        ),
+    );
+    Ok(())
 }
 
 /// `_update_local_data`: retain a previous finite forecast only on request failure.
@@ -299,15 +346,29 @@ pub fn update_with_request(
     request: impl FnOnce() -> Result<Value>,
 ) -> Result<Option<DateTime>> {
     if inputs.planes.is_empty() {
+        eos_log::error!(MODULE, "Configuration error: {NO_PLANES}");
         return Err(DataError::value(NO_PLANES));
     }
     let data = match request() {
         Ok(data) => data,
-        Err(_) if usable(sequence, inputs.start)? => return Ok(None),
+        Err(e) if usable(sequence, inputs.start)? => {
+            let until = match sequence.max_datetime()? {
+                Some(last) => last.str()?,
+                None => "None".into(),
+            };
+            eos_log::warning!(
+                MODULE,
+                "PVForecastAkkudoktorLocal update failed ({}); keeping the forecast from the \
+                 previous run until {until}.",
+                e.py_str()
+            );
+            return Ok(None);
+        }
         Err(e) => return Err(e),
     };
     let mut frame = forecast_frame(inputs, &data, true)?;
-    if frame.ac.iter().any(|v| v.is_nan()) {
+    let unknown: Vec<_> = frame.ac.iter().map(|v| v.is_nan()).collect();
+    if unknown.contains(&true) {
         // Keep what an earlier forecast says there. Without one the value stays missing.
         for (key, values) in [(DC, &mut frame.dc), (AC, &mut frame.ac)] {
             let held = sequence.key_to_raw_series(key, None, None, true)?;
@@ -321,6 +382,7 @@ pub fn update_with_request(
             }
         }
     }
+    report_irradiance_gap(inputs, &frame, &unknown)?;
     let mut slots = Vec::with_capacity(frame.times.len());
     for ((&time, dc), ac) in frame.times.iter().zip(frame.dc).zip(frame.ac) {
         if !dc.is_nan() && !ac.is_nan() {

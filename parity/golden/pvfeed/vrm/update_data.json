@@ -101,7 +101,10 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -156,7 +159,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "Failed to fetch pvforecast: 401 Client Error: Error for url: https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    ]
    }
   },
   {
@@ -207,7 +214,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "Failed to fetch pvforecast: EOS parity: fixture fails GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    ]
    }
   },
   {
@@ -262,7 +273,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "VRM-API schema change:\nField: \nError: Invalid JSON: expected value at line 1 column 1\nType: json_invalid"]
+    ]
    }
   },
   {
@@ -317,7 +332,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "VRM-API schema change:\nField: records\nError: Field required\nType: missing"]
+    ]
    }
   },
   {
@@ -372,7 +391,10 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -427,7 +449,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "VRM-API schema change:\nField: totals\nError: Input should be an object\nType: dict_type"]
+    ]
    }
   },
   {
@@ -482,7 +508,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"],
+     ["ERROR", "prediction.pvforecastvrm", "VRM-API schema change:\nField: records -> solar_yield_forecast -> 3\nError: Tuple should have at most 2 items after validation, not 3\nType: too_long\nField: records -> solar_yield_forecast -> 4 -> 0\nError: Input should be a valid integer, unable to parse string as an integer\nType: int_parsing\nField: records -> solar_yield_forecast -> 6 -> 0\nError: Input should be a valid integer, got a number with a fractional part\nType: int_from_float\nField: records -> solar_yield_forecast -> 7 -> 1\nError: Input should be a valid number\nType: float_type"]
+    ]
    }
   },
   {
@@ -537,7 +567,10 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -592,7 +625,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -647,7 +683,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -702,7 +741,10 @@
       "none": {"$shared": "s5"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1729980000&end=1730152800&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1729980000&end=1730152800&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2024-10-27 00:00:00+02:00 to 2024-10-28 23:00:00+01:00"]
+    ]
    }
   },
   {
@@ -757,7 +799,10 @@
       "none": {"$shared": "s6"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+01:00 to 2025-01-03 10:20:00+01:00"]
+    ]
    }
   },
   {
@@ -812,7 +857,10 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735689600&end=1735862399&interval=hours"]
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735689600&end=1735862399&interval=hours"],
+    "messages": [
+     ["INFO", "prediction.pvforecastvrm", "Updating PV forecast from VRM: 2025-01-01 00:00:00+00:00 to 2025-01-02 23:59:59+00:00"]
+    ]
    }
   }
  ]

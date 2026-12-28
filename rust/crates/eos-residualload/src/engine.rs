@@ -16,6 +16,8 @@ use eos_time::{context, datetimeutil::Input, timedelta::Num};
 use serde_json::{Value as Json, json};
 use std::{cell::RefCell, collections::BTreeMap, sync::Arc, thread, time::Duration};
 
+const MODULE: &str = "prediction.elecpriceresidualloadengine";
+
 fn now() -> Ns {
     context::now_us().saturating_mul(1000)
 }
@@ -128,11 +130,16 @@ impl Calibration {
     /// for the lifetime of this engine, as in _load_calibration.
     pub fn load(cache: &DataCache) -> Result<Self> {
         let archived = archive(cache);
-        let policy = if archived.is_some() || cache.archive_missing() {
-            policy(cache)
-        } else {
-            None
-        };
+        let usable =
+            archived.is_some() || cache.missing(&format!("calibration_{BASIS_VERSION}.rl"));
+        let policy = if usable { policy(cache) } else { None };
+        let configured = !cache.missing(&format!("calibration_policy_{BASIS_VERSION}.json"));
+        if !usable || (configured && policy.is_none()) {
+            eos_log::warning!(
+                MODULE,
+                "ResidualLoad: calibration unavailable (ValueError); raw U3 retained"
+            );
+        }
         Ok(Self {
             raw: archived.unwrap_or(calibration::new_archive(BASIS_VERSION)?),
             policy,
@@ -224,7 +231,12 @@ impl Calibration {
         fc: &DayForecast,
         month: Day,
     ) -> (Quantiles, Json) {
-        self.apply(cache, q, inputs, fc, month).unwrap_or_else(|_| {
+        self.apply(cache, q, inputs, fc, month).unwrap_or_else(|e| {
+            eos_log::warning!(
+                MODULE,
+                "ResidualLoad: calibration failed ({}); raw U3 retained",
+                e.class
+            );
             (
                 q.clone(),
                 json!({"status":"unavailable","basis_version":BASIS_VERSION}),
@@ -260,11 +272,41 @@ impl History {
     }
 }
 
+/// `_load_models`: whether the models of the month are in memory or could be read.
+fn load_models(cache: &DataCache, stage: &mut StageA, month: Day) -> bool {
+    let loaded = cache.load_month(stage, month);
+    let name = format!("stage_a_{}.rl", month.year_month());
+    if !loaded && !cache.missing(&name) {
+        eos_log::warning!(
+            MODULE,
+            "ResidualLoad: could not read saved model {name} (the file is damaged); retraining"
+        );
+    }
+    loaded
+}
+
+/// Fit the models of a month and note the time it takes.
+fn train(cache: &DataCache, inputs: &Inputs, month: Day, complete: bool) -> Result<StageA> {
+    let began = now();
+    let name = month.year_month();
+    eos_log::info!(MODULE, "ResidualLoad: training stage A models for {name}");
+    let mut trained = StageA::default();
+    trained.train_month(inputs, month)?;
+    if complete && trained.models.values().any(Option::is_none) {
+        return Err(Error::value("Insufficient eligible price history"));
+    }
+    cache.save_month(&trained, month)?;
+    eos_log::info!(
+        MODULE,
+        "ResidualLoad: training for {name} completed in {:.0} s",
+        now().saturating_sub(began) as f64 / 1e9
+    );
+    Ok(trained)
+}
+
 fn ensure_month(cache: &DataCache, stage: &mut StageA, inputs: &Inputs, month: Day) -> Result<()> {
-    if !cache.load_month(stage, month) {
-        let mut trained = StageA::default();
-        trained.train_month(inputs, month)?;
-        cache.save_month(&trained, month)?;
+    if !load_models(cache, stage, month) {
+        let trained = train(cache, inputs, month, false)?;
         stage.import_month(trained.models);
         stage.audit.extend(trained.audit);
     }
@@ -346,6 +388,31 @@ fn refresh(
     Ok(())
 }
 
+/// The state of the engine after a failed refresh and the reason.
+fn failure(e: &Error) -> (&'static str, String) {
+    if e.class == "RateLimited" {
+        (
+            "rate-limited",
+            format!("{e}; next retry in at least 30 min"),
+        )
+    } else {
+        ("error", format!("{}: {e}", e.class))
+    }
+}
+
+/// Log a failed refresh where it fails, not when the engine looks at the result.
+fn log_failure(result: &Result<()>) {
+    if let Err(e) = result {
+        match failure(e) {
+            ("rate-limited", reason) => eos_log::warning!(MODULE, "ResidualLoad: {reason}"),
+            (_, reason) => eos_log::warning!(
+                MODULE,
+                "ResidualLoad: background update failed ({reason}); using ETS"
+            ),
+        }
+    }
+}
+
 /// A background worker owns its transport. A borrowed fixture used by update
 /// is never silently replaced by a live network connection.
 pub type Background = Arc<dyn Transport + Send + Sync>;
@@ -396,11 +463,21 @@ pub struct ResidualLoadEngine {
     requested_month: Option<Day>,
     /// What replaced the requested model on the last completed update.
     pub(crate) fallback: Option<&'static str>,
+    /// `_last_fallback_log`: when each reason for the fallback was logged last.
+    logged: BTreeMap<String, Ns>,
 }
 
 impl ResidualLoadEngine {
     /// Load this folder once. Supply an owned transport for automatic asynchronous refresh.
     pub fn new(cache: DataCache, background: Option<Background>) -> Result<Self> {
+        if !cache.missing(&format!("records_{BASIS_VERSION}.rl")) && cache.load_records().is_none()
+        {
+            eos_log::warning!(
+                MODULE,
+                "ResidualLoad: could not read error history (error history basis differs); \
+                 rebuilding"
+            );
+        }
         Ok(Self {
             history: History::load(&cache),
             calibration: Calibration::load(&cache)?,
@@ -416,7 +493,22 @@ impl ResidualLoadEngine {
             last_error: None,
             requested_month: None,
             fallback: None,
+            logged: BTreeMap::new(),
         })
+    }
+    /// `_log_fallback`: each reason at most once in six hours.
+    pub(crate) fn log_fallback(&mut self, reason: &str) {
+        const THROTTLE: Ns = 6 * 3600 * SECOND;
+        let now = now();
+        self.logged
+            .retain(|_, at| now.saturating_sub(*at) <= THROTTLE);
+        if !self.logged.contains_key(reason) {
+            self.logged.insert(reason.to_owned(), now);
+            eos_log::warning!(
+                "prediction.elecpriceresidualload",
+                "ElecPriceResidualLoad: falling back to ETS ({reason})"
+            );
+        }
     }
     /// Current model inputs, optionally overriding exchange prices.
     pub fn inputs(&self, known: Option<&Series>) -> Result<Option<Inputs>> {
@@ -431,6 +523,7 @@ impl ResidualLoadEngine {
     ) -> Result<()> {
         self.wait();
         let result = refresh(&self.cache, &mut self.history, day, transport, wait);
+        log_failure(&result);
         self.finished(&result, now());
         result
     }
@@ -442,13 +535,9 @@ impl ResidualLoadEngine {
             }
             Err(e) => {
                 self.backoff_until = end.saturating_add(BACKOFF);
-                if e.class == "RateLimited" {
-                    self.status = "rate-limited";
-                    self.last_error = Some(format!("{e}; next retry in at least 30 min"))
-                } else {
-                    self.status = "error";
-                    self.last_error = Some(format!("{}: {e}", e.class))
-                }
+                let (status, reason) = failure(e);
+                self.status = status;
+                self.last_error = Some(reason);
             }
         }
     }
@@ -475,7 +564,11 @@ impl ResidualLoadEngine {
                     self.history = history;
                     self.finished(&result, end)
                 }
-                Err(_) => self.finished(&Err(Error::runtime("price worker stopped")), now()),
+                Err(_) => {
+                    let result = Err(Error::runtime("price worker stopped"));
+                    log_failure(&result);
+                    self.finished(&result, now());
+                }
             },
         }
     }
@@ -553,7 +646,7 @@ impl ResidualLoadEngine {
         }
         let month = self.model_month();
         let cache = self.cache.clone();
-        let ctx = context::current();
+        let (ctx, sink) = (context::current(), eos_log::current());
         let inputs = self
             .inputs(None)?
             .ok_or_else(|| Error::value("Missing history"))?;
@@ -561,15 +654,8 @@ impl ResidualLoadEngine {
             thread::Builder::new()
                 .name("price-refit".into())
                 .spawn(move || {
-                    context::with_context(ctx, || {
-                        let mut trained = StageA::default();
-                        trained.train_month(&inputs, month)?;
-                        if trained.models.values().any(Option::is_none) {
-                            return Err(Error::value("Insufficient eligible price history"));
-                        }
-                        cache.save_month(&trained, month)?;
-                        Ok((month, now()))
-                    })
+                    let work = || train(&cache, &inputs, month, true).map(|_| (month, now()));
+                    eos_log::with_sink(sink, || context::with_context(ctx, work))
                 })?,
         ));
         self.status = "training";
@@ -613,26 +699,32 @@ impl ResidualLoadEngine {
         };
         let cache = self.cache.clone();
         let (smard_at, weather_at) = (self.history.smard_at, self.history.weather_at);
-        let ctx = context::current();
+        let (ctx, sink) = (context::current(), eos_log::current());
         let worker = thread::Builder::new()
             .name("elecprice-residualload".into())
             .spawn(move || {
-                context::with_context(ctx, || {
+                let work = || {
                     let mut history = History::load(&cache);
                     history.smard_at = smard_at;
                     history.weather_at = weather_at;
                     let result = refresh(&cache, &mut history, today, transport.as_ref(), &|s| {
                         thread::sleep(Duration::from_secs_f64(s))
                     });
+                    log_failure(&result);
                     (history, result, now())
-                })
+                };
+                eos_log::with_sink(sink, || context::with_context(ctx, work))
             });
         match worker {
             Ok(w) => {
                 self.worker = Some(Worker::Refresh(w));
                 self.status = "updating"
             }
-            Err(e) => self.finished(&Err(e.into()), now()),
+            Err(e) => {
+                let result = Err(e.into());
+                log_failure(&result);
+                self.finished(&result, now());
+            }
         }
     }
 
@@ -686,9 +778,9 @@ impl ResidualLoadEngine {
         self.curve
             .thresholds
             .retain(|w, _| (first..=last).contains(w));
-        if !self.cache.load_month(&mut self.stage, month) {
+        if !load_models(&self.cache, &mut self.stage, month) {
             self.start_refresh(today);
-            if !self.cache.load_month(&mut self.stage, prev) {
+            if !load_models(&self.cache, &mut self.stage, prev) {
                 return Ok((
                     None,
                     format!("Stage A model for {} is being trained", month.year_month()),
@@ -767,12 +859,16 @@ impl ResidualLoadEngine {
             }
             Err(e) => return Err(e),
         }
-        if let Ok(revision) = revise(&self.cache, &inputs, &sa, &mut self.curve, known, &out) {
-            out.forecast.point.values = revision.point;
-            out.quantiles = revision.quantiles;
-            out.revision = revision.meta;
-        } else {
-            out.revision = json!({"status":"unavailable"})
+        match revise(&self.cache, &inputs, &sa, &mut self.curve, known, &out) {
+            Ok(revision) => {
+                out.forecast.point.values = revision.point;
+                out.quantiles = revision.quantiles;
+                out.revision = revision.meta;
+            }
+            Err(e) => {
+                eos_log::warning!(MODULE, "Price revision unavailable: {}", e.py_str());
+                out.revision = json!({"status":"unavailable"});
+            }
         }
         if out.revision["status"]
             .as_str()

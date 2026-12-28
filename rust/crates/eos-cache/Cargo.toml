@@ -16,6 +16,7 @@ workspace = true
 eos-pydantic.workspace = true
 num-bigint.workspace = true
 # Exceptions, OSError texts, repr of str and float, date-times and durations.
+eos-log.workspace = true
 eos-time.workspace = true
 # Exceptions of any class, json.dumps and json.loads of the standard library.
 eos-coremodel.workspace = true

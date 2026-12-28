@@ -31,6 +31,24 @@ use ints::{int_of, int_value, mask_of, mask_value, masks_value};
 
 type Replayed = Result<Value, Error>;
 
+type Entries = Vec<(&'static str, Value)>;
+
+/// The result of `run` and the messages it logs, as the entry `log`.
+fn logged<T>(run: impl FnOnce() -> Result<T, Error>) -> Result<(T, (&'static str, Value)), Error> {
+    let (result, messages) = eos_log::capture(eos_log::Level::Info, run);
+    let log = messages
+        .into_iter()
+        .map(|entry| {
+            Value::List(vec![
+                Value::Str(entry.level.name().to_owned()),
+                Value::Str(entry.module.to_owned()),
+                Value::Str(entry.message),
+            ])
+        })
+        .collect();
+    Ok((result?, ("log", Value::List(log))))
+}
+
 /// Replays every call of the case `name` in the context of the call.
 fn replay(
     name: &str,
@@ -426,7 +444,18 @@ fn times_args(call: &Call) -> Result<TimesArgs, eos_parity::Error> {
     })
 }
 
+/// The results of the steps, then their messages.
 fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Replayed {
+    let (mut results, log) = logged(|| step_results(settings, args, steps))?;
+    results.push(map(vec![log]));
+    Ok(Value::List(results))
+}
+
+fn step_results(
+    settings: &TestSettings,
+    args: TimesArgs,
+    steps: Vec<Step>,
+) -> Result<Vec<Value>, Error> {
     let mut times = ApplianceTimes::new(
         settings,
         args.slot_duration_h,
@@ -498,11 +527,11 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
                     Value::Bool(daily_run_has_no_room(&planned, &slot0)?),
                 ));
                 out.push(map(entries));
-                return Ok(Value::List(out));
+                return Ok(out);
             }
         });
     }
-    Ok(Value::List(out))
+    Ok(out)
 }
 
 /// One appliance of the case `household`.
@@ -538,7 +567,7 @@ struct HouseholdArgs {
     strict: bool,
 }
 
-fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Replayed {
+fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Result<Entries, Error> {
     let origin = &args.slot0;
     let mut plans = Vec::new();
     let mut out = Vec::new();
@@ -590,12 +619,12 @@ fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Replayed {
     let tail = estimate_daily_load(&plans, origin, args.total_slots, end, false)?;
     let whole = estimate_daily_load(&plans, origin, 0, end, true)?;
     let horizon = estimate_daily_load(&plans, origin, 0, args.total_slots, false)?;
-    Ok(map(vec![
+    Ok(vec![
         ("appliances", Value::List(out)),
         ("tail", floats(&tail)),
         ("whole", floats(&whole)),
         ("horizon", floats(&horizon)),
-    ]))
+    ])
 }
 
 fn replay_household(name: &str) -> Result<(), eos_parity::Error> {
@@ -615,7 +644,12 @@ fn replay_household(name: &str) -> Result<(), eos_parity::Error> {
             tail_slots: call.arg("tail_slots")?.as_i64()?,
             strict: call.arg("strict")?.as_bool()?,
         };
-        Ok(household(&appliances, &args))
+        Ok(
+            logged(|| household(&appliances, &args)).map(|(mut entries, log)| {
+                entries.push(log);
+                map(entries)
+            }),
+        )
     })
 }
 

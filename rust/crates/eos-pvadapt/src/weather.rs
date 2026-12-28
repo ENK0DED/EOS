@@ -16,9 +16,12 @@ use eos_pvlib::{
         pvforecastakkudoktorlocal::{Weather, plane_power_and_poa},
     },
 };
-use eos_pvlocal::weather::forecast_days;
+use eos_pvlocal::{
+    local::warn_no_power,
+    weather::{fetch, forecast_days},
+};
 use eos_pydantic::value::Value as Py;
-use eos_requests::{Arguments, Params, Seconds, Timeout, Transport, get};
+use eos_requests::{Arguments, Params, Seconds, Timeout, Transport};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -90,29 +93,15 @@ pub fn request_with_wait(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(30))),
         ..Default::default()
     };
-    for attempt in 1..=3 {
-        if let Ok(response) = get(transport, "https://api.open-meteo.com/v1/forecast", &args) {
-            if response.ok() {
-                check_answer(&response.content)?;
-                let data = response.json().map_err(|e| Error::value(e.to_string()))?;
-                if object(&data)?.get_str("minutely_15").is_none() {
-                    return Err(Error::value(
-                        "Open-Meteo response is missing the 'minutely_15' block",
-                    ));
-                }
-                return Ok(data);
-            }
-            if !matches!(response.status_code, 429 | 500 | 502 | 503 | 504) {
-                break;
-            }
-        }
-        if attempt < 3 {
-            wait(attempt * 2);
-        }
+    let response = fetch(transport, &args, wait)?;
+    check_answer(&response.content)?;
+    let data = response.json().map_err(|e| Error::value(e.to_string()))?;
+    if object(&data)?.get_str("minutely_15").is_none() {
+        return Err(Error::value(
+            "Open-Meteo response is missing the 'minutely_15' block",
+        ));
     }
-    Err(Error::runtime(
-        "Failed to fetch weather from Open-Meteo API",
-    ))
+    Ok(data)
 }
 
 /// A bounded set of interval ends and numeric columns.
@@ -362,6 +351,7 @@ impl Input {
                 direct_normal_irradiance: &source[5],
             };
             for (key, plane) in c.keys.iter().zip(&c.planes) {
+                warn_no_power(plane);
                 let power = plane_power_and_poa(
                     &c.settings,
                     plane,

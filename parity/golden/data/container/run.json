@@ -52,73 +52,81 @@
     "force": false
    },
    "result": [
-    null,
-    [],
-    [],
-    [],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w' in enabled providers '[]'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '[]'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    {
-     "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
-    },
-    {
-     "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
-    },
-    {
-     "error": ["KeyError", "'key `power_w` is not in predictions'"]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+    [
+     null,
+     [],
+     [],
+     [],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w' in enabled providers '[]'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '[]'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     {
+      "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
+     },
+     {
+      "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
+     },
+     {
+      "error": ["KeyError", "'key `power_w` is not in predictions'"]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -133,77 +141,87 @@
     "force": true
    },
    "result": [
-    null,
     [
-     ["Source", false],
-     ["Second", false],
-     ["Other", false]
-    ],
-    [],
-    [],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w' in enabled providers '[]'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '[]'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    {
-     "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
-    },
-    {
-     "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
-    },
-    {
-     "error": ["KeyError", "'key `power_w` is not in predictions'"]
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'power_w'.\""]
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     null,
+     [
+      ["Source", false],
+      ["Second", false],
+      ["Other", false]
+     ],
+     [],
+     [],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w' in enabled providers '[]'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '[]'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     {
+      "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
+     },
+     {
+      "error": ["ValueError", "Can not determine datetime range. Got 'None'..'None'."]
+     },
+     {
+      "error": ["KeyError", "'key `power_w` is not in predictions'"]
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["WARNING", "core.dataabc", "Provider Source fails on update - enabled=False, force_enable=True, force_update=False:\noffline"],
+     ["WARNING", "core.dataabc", "Provider Second fails on update - enabled=False, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -218,93 +236,102 @@
     "force": false
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:"],
     [
-     ["Source", true]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:"],
+     [
+      ["Source", true]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=False, force_update=True:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -319,95 +346,105 @@
     "force": true
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
-     ["Source", false],
-     ["Second", false],
-     ["Other", false]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
+     [
+      ["Source", false],
+      ["Second", false],
+      ["Other", false]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=True, force_update=False:\noffline"],
+     ["WARNING", "core.dataabc", "Provider Second fails on update - enabled=False, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -422,93 +459,102 @@
     "force": false
    },
    "result": [
-    ["Provider Second fails on update - enabled=True, force_enable=False, force_update=True:"],
     [
-     ["Second", true]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Second']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Second fails on update - enabled=True, force_enable=False, force_update=True:"],
+     [
+      ["Second", true]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Second\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Second']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Second\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Second fails on update - enabled=True, force_enable=False, force_update=True:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -523,95 +569,105 @@
     "force": true
    },
    "result": [
-    ["Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
-     ["Source", false],
-     ["Second", false],
-     ["Other", false]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Second']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
+     [
+      ["Source", false],
+      ["Second", false],
+      ["Other", false]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Second\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Second']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Second\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["WARNING", "core.dataabc", "Provider Source fails on update - enabled=False, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Provider Second fails on update - enabled=True, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -626,94 +682,104 @@
     "force": false
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:", "Provider Second fails on update - enabled=True, force_enable=False, force_update=True:"],
     [
-     ["Source", true],
-     ["Second", true]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Second']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:", "Provider Second fails on update - enabled=True, force_enable=False, force_update=True:"],
+     [
+      ["Source", true],
+      ["Second", true]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Second\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Second']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Second\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=False, force_update=True:\noffline"],
+     ["ERROR", "core.dataabc", "Provider Second fails on update - enabled=True, force_enable=False, force_update=True:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -728,95 +794,105 @@
     "force": true
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:", "Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
-     ["Source", false],
-     ["Second", false],
-     ["Other", false]
-    ],
-    ["date_time", "label", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Second']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:", "Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
+     [
+      ["Source", false],
+      ["Second", false],
+      ["Other", false]
+     ],
+     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Second\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Second']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Second\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Provider Second fails on update - enabled=True, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -831,94 +907,103 @@
     "force": false
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:"],
     [
-     ["Source", true],
-     ["Other", true]
-    ],
-    ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "other_w", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:"],
+     [
+      ["Source", true],
+      ["Other", true]
+     ],
+     ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "other_w", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=False, force_update=True:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   },
   {
@@ -933,95 +1018,105 @@
     "force": true
    },
    "result": [
-    ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
-     ["Source", false],
-     ["Second", false],
-     ["Other", false]
-    ],
-    ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
-    ["date_time", "label", "other_w", "power_w", "price_wh"],
-    "Second",
-    {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
-     "name": "power_w",
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "dtype": "float64",
-     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-    },
-    {
-     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
-    },
-    {
-     "error": ["ValueError", "keys must not be empty."]
-    },
-    [
+     ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
+     [
+      ["Source", false],
+      ["Second", false],
+      ["Other", false]
+     ],
+     ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
+     ["date_time", "label", "other_w", "power_w", "price_wh"],
+     "Second",
+     {
+      "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+     },
      {
       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
       "name": "power_w",
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
-     }
-    ],
-    {
-     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
-    },
-    null,
-    {
-     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     "name": "power_w",
-     "dtype": "object",
-     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
-    },
-    false,
-    false,
-    {
-     "dict": [
-      [
-       "Source",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Second",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
-      ],
-      [
-       "Other",
-       {
-        "dict": [
-         ["enabled", false]
-        ]
-       }
+     },
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
+     },
+     {
+      "error": ["ValueError", "keys must not be empty."]
+     },
+     [
+      {
+       "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+       "name": "power_w",
+       "dtype": "float64",
+       "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+      }
+     ],
+     {
+      "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
+     },
+     null,
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "object",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     false,
+     false,
+     {
+      "dict": [
+       [
+        "Source",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Second",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ],
+       [
+        "Other",
+        {
+         "dict": [
+          ["enabled", false]
+         ]
+        }
+       ]
       ]
-     ]
-    },
-    null,
-    null
+     },
+     null,
+     null
+    ],
+    [
+     ["ERROR", "core.dataabc", "Provider Source fails on update - enabled=True, force_enable=True, force_update=False:\noffline"],
+     ["WARNING", "core.dataabc", "Provider Second fails on update - enabled=False, force_enable=True, force_update=False:\noffline"],
+     ["ERROR", "core.dataabc", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Source' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Second' but keep limit is infinite."],
+     ["INFO", "core.databaseabc", "Vacuum requested for database 'Other' but keep limit is infinite."]
+    ]
    ]
   }
  ]

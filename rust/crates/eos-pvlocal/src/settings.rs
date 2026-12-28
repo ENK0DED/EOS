@@ -218,5 +218,8 @@ pub fn pvlib_plane(input: &Value) -> Result<pv::Plane> {
         albedo: num("albedo"),
         loss: num("loss"),
         inverter_paco: num("inverter_paco"),
+        userhorizon: !matches!(m.get("userhorizon"), None | Some(Value::None)),
+        optimalangles: matches!(m.get("optimalangles"), Some(Value::Bool(true))),
+        tracked: num("trackingtype").is_some_and(|kind| kind != 0.0),
     })
 }

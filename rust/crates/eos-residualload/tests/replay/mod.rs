@@ -304,13 +304,46 @@ fn provider() -> std::result::Result<(), Error> {
         let now = call.arg("now")?.as_i64()? * 1_000_000;
         let hours = call.arg("hours")?.as_i64()?;
         let model = call.arg("model")?.as_bool()?;
-        report.add(call.compare_result(with_context(clock(now), || {
-            run_update(now, hours, &fixtures, model, cache.clone())
-        })));
+        let (result, entries) = eos_log::capture(eos_log::Level::Info, || {
+            with_context(clock(now), || {
+                run_update(now, hours, &fixtures, model, cache.clone())
+            })
+        });
+        let mut result = result.as_list()?.to_vec();
+        let mut logged = messages(entries).as_list()?.to_vec();
+        // With prices for the whole horizon the port does not ask the model. The reference
+        // does, and reports its answer.
+        let text = |m: &G| Ok::<_, Error>(m.as_list()?[2].as_str()?.to_owned());
+        let texts = logged
+            .iter()
+            .map(text)
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        if texts
+            .iter()
+            .any(|t| t.starts_with("No electricity price prediction needed"))
+        {
+            let recorded = call.result().expect("a result").as_list()?;
+            let last = recorded.last().expect("the log").as_list()?.last();
+            let last = last.expect("a message").clone();
+            assert!(text(&last)?.contains("falling back to ETS ("));
+            logged.push(last);
+        }
+        result.push(G::List(logged));
+        report.add(call.compare_result(G::List(result)));
     }
     fs::remove_dir_all(cache.folder).unwrap();
     report.finish();
     Ok(())
+}
+
+fn messages(entries: Vec<eos_log::Entry>) -> G {
+    G::list(entries.into_iter().map(|e| {
+        G::list([
+            G::from(e.level.name()),
+            G::from(e.module),
+            G::Str(e.message),
+        ])
+    }))
 }
 
 fn history(cache: &DataCache, d: Day) -> Calibration {
@@ -854,9 +887,18 @@ fn models_refit_and_reset_are_local_and_scoped_to_the_current_month() {
         let mut engine = ResidualLoadEngine::new(cache.clone(), None).unwrap();
         assert_eq!(engine.model_status()["can_train"], true);
         assert!(engine.reset_model().is_err());
-        engine.retrain().unwrap();
-        assert_eq!(engine.status, "training");
-        engine.wait();
+        let ((), logged) = eos_log::capture(eos_log::Level::Info, || {
+            engine.retrain().unwrap();
+            assert_eq!(engine.status, "training");
+            engine.wait();
+        });
+        assert_eq!(
+            texts(logged),
+            [
+                "INFO ResidualLoad: training stage A models for 2026-03",
+                "INFO ResidualLoad: training for 2026-03 completed in 0 s",
+            ]
+        );
         let trained = engine.model_status();
         assert_eq!(trained["fitted"], 16, "{trained}");
         assert_eq!(trained["last_fit"], iso_utc(issue_time(today)));
@@ -878,5 +920,67 @@ fn models_refit_and_reset_are_local_and_scoped_to_the_current_month() {
         assert_eq!(cache.load_weather().unwrap().len(), WEATHER_LEADS.len());
         assert_eq!(fs::read(unrelated).unwrap(), b"other month");
     });
+    fs::remove_dir_all(cache.folder).unwrap();
+}
+
+fn texts(entries: Vec<eos_log::Entry>) -> Vec<String> {
+    let text = |e: eos_log::Entry| format!("{} {}", e.level.name(), e.message);
+    entries.into_iter().map(text).collect()
+}
+
+/// The reference has other files, so its messages about damaged ones cannot be recorded.
+#[test]
+fn damaged_files_failed_updates_and_repeated_fallbacks_are_logged() {
+    let cache = folder("damaged");
+    let path = |name: String| cache.folder.join(name);
+    let load = || {
+        let (engine, logged) = eos_log::capture(eos_log::Level::Info, || {
+            ResidualLoadEngine::new(cache.clone(), None).unwrap()
+        });
+        (engine, texts(logged))
+    };
+    assert_eq!(load().1, [""; 0]);
+    for name in ["records", "calibration"] {
+        fs::write(path(format!("{name}_{BASIS_VERSION}.rl")), "x").unwrap();
+    }
+    fs::write(
+        path(format!("calibration_policy_{BASIS_VERSION}.json")),
+        "{}",
+    )
+    .unwrap();
+    let (mut engine, logged) = load();
+    let calibration = "WARNING ResidualLoad: calibration unavailable (ValueError); raw U3 retained";
+    assert_eq!(
+        logged,
+        [
+            "WARNING ResidualLoad: could not read error history (error history basis differs); \
+             rebuilding",
+            calibration,
+        ]
+    );
+    fs::remove_file(path(format!("calibration_{BASIS_VERSION}.rl"))).unwrap();
+    assert_eq!(load().1[1], calibration);
+
+    let hour = 3_600_000_000;
+    let ((), logged) = eos_log::capture(eos_log::Level::Info, || {
+        for at in [0, 6, 7] {
+            with_context(clock(1_790_000_000_000_000 + at * hour), || {
+                engine.log_fallback("no known prices");
+            });
+        }
+        let fixtures = Fixtures::new(vec![]);
+        let day = Day::parse("2026-03-26").unwrap();
+        assert!(engine.run_once(day, &fixtures, &|_| {}).is_err());
+    });
+    let logged = texts(logged);
+    let fallback = "WARNING ElecPriceResidualLoad: falling back to ETS (no known prices)";
+    assert_eq!(logged[..2], [fallback; 2]);
+    let reason = engine.last_error.unwrap();
+    assert_eq!(
+        logged[2..],
+        [format!(
+            "WARNING ResidualLoad: background update failed ({reason}); using ETS"
+        )]
+    );
     fs::remove_dir_all(cache.folder).unwrap();
 }

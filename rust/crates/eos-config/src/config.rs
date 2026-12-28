@@ -639,15 +639,13 @@ impl ConfigEos {
         } else {
             "its migrated settings"
         };
-        eos_commonsettings::runtime::log(
-            "ERROR",
-            &format!(
-                "Error reading config file '{config_file}' (falling back to {fallback}): \
+        eos_log::error!(
+            "config.config",
+            "Error reading config file '{config_file}' (falling back to {fallback}): \
                  {error}. The configuration is not saved automatically until the file is \
                  loaded, so the file is kept. Fix the file and reload it (POST \
                  /v1/config/reset or restart EOS), or save the current configuration \
                  explicitly (PUT /v1/config/file), which keeps a copy of the file."
-            ),
         );
         Ok(settings)
     }
@@ -1015,12 +1013,10 @@ impl ConfigEos {
             );
             let unreadable = self.files.back_up(&path, &unreadable)?;
             self.scoped(|| {
-                eos_commonsettings::runtime::log(
-                    "WARNING",
-                    &format!(
-                        "Kept a copy of the configuration file that could not be loaded as \
+                eos_log::warning!(
+                    "config.config",
+                    "Kept a copy of the configuration file that could not be loaded as \
                          '{unreadable}'."
-                    ),
                 );
             });
         }
@@ -1087,15 +1083,13 @@ impl ConfigEos {
                     // Not at every interval.
                     self.not_saved = not_saved;
                     self.scoped(|| {
-                        eos_commonsettings::runtime::log(
-                            "WARNING",
-                            &format!(
-                                "The configuration file '{path}' was changed since EOS last \
+                        eos_log::warning!(
+                            "config.config",
+                            "The configuration file '{path}' was changed since EOS last \
                                  read or saved it. The current configuration is not saved \
                                  automatically, so the file is kept. Reload the file (POST \
                                  /v1/config/reset or restart EOS), or replace it by the \
                                  current configuration (PUT /v1/config/file)."
-                            ),
                         );
                     });
                 }
@@ -1438,9 +1432,9 @@ impl ConfigEos {
             eos_devsettings::formersettings::convert_former_source(&settings).map_err(from_former)
         };
         load().unwrap_or_else(|error| {
-            eos_commonsettings::runtime::log(
-                "DEBUG",
-                &format!("No settings of the configuration file '{config_file}': {error}"),
+            eos_log::debug!(
+                "config.config",
+                "No settings of the configuration file '{config_file}': {error}"
             );
             Dict::new()
         })
