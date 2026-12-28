@@ -27,8 +27,7 @@ pub trait MeasurementSource {
 /// `get_measured_value(key, target_datetime)`: the latest valid reading, `None` if there is no
 /// value or the measurement cannot be queried.
 ///
-/// Python logs a failed query with `logger.warning(f"Device measurement '{key}' not
-/// available: {exc}")`; the port appends that message to `warnings`.
+/// A failed query is logged as in Python; the message is also appended to `warnings`.
 pub fn get_measured_value(
     source: &dyn MeasurementSource,
     key: &str,
@@ -37,7 +36,9 @@ pub fn get_measured_value(
     match source.latest_reading(key) {
         Ok(value) => value,
         Err(error) => {
-            warnings.push(format!("Device measurement '{key}' not available: {error}"));
+            let message = format!("Device measurement '{key}' not available: {error}");
+            eos_log::warning!("devices.settings.devicemeasurement", "{message}");
+            warnings.push(message);
             None
         }
     }

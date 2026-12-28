@@ -62,7 +62,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200, 1733824800, 1733828400, 1733832000, 1733835600, 1733839200, 1733842800, 1733846400, 1733850000, 1733853600, 1733857200, 1733860800, 1733864400, 1733868000, 1733871600, 1733875200, 1733878800, 1733882400, 1733886000, 1733889600, 1733893200, 1733896800, 1733900400, 1733904000, 1733907600, 1733911200, 1733914800, 1733918400, 1733922000, 1733925600, 1733929200, 1733932800, 1733936400, 1733940000, 1733943600, 1733947200, 1733950800, 1733954400], \\\"price\\\": [92.85, 89.33, 86.5, 83.7, 87.21, 89.07, 112.06, 135.18, 169.76, 182.14, 184.75, 186.5, 180.62, 190.78, 189.41, 197.64, 200.18, 202.38, 181, 180.17, 166.6, 151.15, 137.94, 121.37, 115.94, 108.22, 107.31, 106.17, 108.69, 125.31, 163.42, 295.5, 368.97, 377.12, 348.64, 379.99, 385.87, 404.91, 371.96, 380.94, 437.87, 445.08, 359.92, 341.25, 206.82, 171.2, 150, 135.96], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -1245,7 +1246,11 @@
     "highest": 1733954400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-45, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-11 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -1319,7 +1324,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733786100, 1733784300, 1733783400, 1733786100], \\\"price\\\": [-71.41556032563206, 257.81653126718834, 113.04728916279089, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -1399,7 +1405,12 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -1424,7 +1435,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400], \\\"price\\\": [-110.0635677843841, -8.709183752710175, 183.99245170026313, 89.46909676410715, -34.546656830529855], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -1575,7 +1587,11 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 02:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -1600,7 +1616,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900], \\\"price\\\": [-58.206759429996794, 230.08146282640223, 13.20318902153744, 99.16842041302115, 283.40517994508696, 70.77619199013876], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -1726,7 +1743,11 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
    }
   },
   {
@@ -1800,7 +1821,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600], \\\"price\\\": [138.51819978617613, 283.0424617003736, -21.564416963554947, 165.8266944162932, -136.55114890010282, 296.56552990229955, 134.36459012651625], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -2009,7 +2031,11 @@
     "highest": 1733799600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 03:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -2034,7 +2060,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700], \\\"price\\\": [93.01706464387729, 85.55903450002373, 223.70092337368476, 32.38913887010938, -139.62574788609888, 123.89026150556145, -43.99861027871047], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -2108,7 +2135,12 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 01:15:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -2133,7 +2165,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1730008800, 1730005200, 1730001600, 1729998000, 1729994400, 1729990800, 1729987200, 1729983600, 1729980000], \\\"price\\\": [173.111063718367, 166.8784789991277, 90.58768950176383, 106.26046035056368, 279.6249558972546, 22.804017380060714, 231.677502136432, -7.413293581788423, 246.7573612695494], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -2380,7 +2413,11 @@
     "highest": 1730008800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 06:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -2454,7 +2491,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733783400], \\\"price\\\": [65.80726293708443, 30.37364616089755, 154.62583911353738, 247.69282569182633, -59.77088148708903, -111.72896380634111, 137.47239917191098, 39.452422327352934, 244.49533689909504, 175.92880854335056, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -2580,7 +2618,11 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
+    ]
    }
   },
   {
@@ -2605,7 +2647,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000], \\\"price\\\": [-119.53697411705713, 135.38054852412358, 85.17339475004616, 109.88986601628653, 256.93305290654195, -42.077968692953064, 58.63063289546491, 109.78069409903594, 287.6003750836415, 86.35069989043501, 49.031116631597826], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -2910,7 +2953,11 @@
     "highest": 1711872000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 08:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -2935,7 +2982,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500, 1729994400, 1729995300], \\\"price\\\": [170.30816864131202, 266.20362104756174, 210.44709429806, -6.552666486954422, 134.32744934299132, 183.26223351754481, 234.84297439046645, -138.63775077071915, -9.613991359990706, 295.7292851897001, -130.67367550598064], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -3033,7 +3081,12 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-5, hours=1, resolution_seconds=900, highest_orig_datetime=2024-10-27 02:15:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -3107,7 +3160,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200], \\\"price\\\": [9.908125643639806, 237.7008152117616, 138.8750287470537, 177.41031346323774, 195.16894580430812, -36.04110309881797, 161.7534274190184, -89.82279720834798, 284.33379390250195, -129.7268320564246, 188.1876088968251, -35.16822726050707, 169.98929166484487], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -3450,7 +3504,11 @@
     "highest": 1733821200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-8, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 09:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -3475,7 +3533,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711844100, 1711843200, 1711842300, 1711841400], \\\"price\\\": [-36.045887120701906, 237.61979503509593, -65.75997278851428, 30.07656297513941], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -3601,7 +3660,11 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
+    ]
    }
   },
   {
@@ -3626,7 +3689,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400], \\\"price\\\": [199.59331445189264, 255.20810056934545, -41.21865473313423, 269.7082081980924, 241.10367803869912], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -3835,7 +3899,11 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
    }
   },
   {
@@ -3909,7 +3977,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733783400], \\\"price\\\": [143.91326415305343, 114.88110904366391, -29.829062705374042, 130.57522578192527, 168.22392159402813, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -3977,7 +4046,12 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -4002,7 +4076,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600], \\\"price\\\": [-121.30800780253121, 215.53911538382454, 224.74765516635085, -1.5304694389559756, 44.88021953640097, 184.13003083831728, -109.94085458779352], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -4201,7 +4276,11 @@
     "highest": 1711857600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 04:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -4226,7 +4305,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700], \\\"price\\\": [247.58059609033984, 74.44127292381583, 128.50756924551968, 163.30106559924076, -3.0176698537351854, 125.37201576050103, 240.8539412350172, 241.18711872169547], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -4352,7 +4432,11 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
+    ]
    }
   },
   {
@@ -4426,7 +4510,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733806800, 1733803200, 1733799600, 1733796000, 1733792400, 1733788800, 1733785200, 1733781600, 1733778000], \\\"price\\\": [188.31782234172988, -1.8899346667135433, 42.78981241859617, 39.10469656925852, -107.16079850852194, 131.03257469831715, -31.906933666442228, 131.5642775574347, 229.67710954627756], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -4683,7 +4768,11 @@
     "highest": 1733806800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 05:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -4708,7 +4797,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500], \\\"price\\\": [241.44419004576804, 218.88048998361398, -130.46039838055094, 44.831357312819534, -105.31055734992026, -130.9358152994472, 155.02544638163016, -97.52378708489644, -141.93853286713636], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -4794,7 +4884,12 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-3, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 01:45:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -4819,7 +4914,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000], \\\"price\\\": [15.965481501725293, 165.53098576539145, 296.27542164224184, -39.539585548085284, 255.35824052230794, 128.84696014625047, 192.69894201362013, 58.92754129455025, 237.76536610531116, -125.47133547868496, 243.23162839785851], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -5114,7 +5210,11 @@
     "highest": 1730016000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 08:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -5188,7 +5288,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733792400, 1733793300, 1733783400], \\\"price\\\": [-74.55500594313243, -131.41885112405095, -65.26375172040065, 174.03892580321713, 273.9668002405424, 105.10885508130602, 154.98136371164662, 74.84812898668224, 30.661840442995384, -65.56653326012217, 21.49228538619795, -25.352852379198183, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -5314,7 +5415,11 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
+    ]
    }
   },
   {
@@ -5339,7 +5444,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000, 1711875600, 1711879200], \\\"price\\\": [131.71146025412804, 69.83691832339483, 246.48946586795392, 180.14158954029796, -90.25135663920763, 133.34377900078897, -10.428082061190338, -64.1352709592676, -47.328931875527275, -78.84895910172084, -42.52917732692906, -36.71655717947762, 213.7874387074329], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -5692,7 +5798,11 @@
     "highest": 1711879200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 10:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -5717,7 +5827,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729988100, 1729986300, 1729985400], \\\"price\\\": [163.87753236107176, -1.6481083666799634, 96.73662025281871], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -5797,7 +5908,12 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -5871,7 +5987,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400], \\\"price\\\": [-27.62096014564051, -135.0864822027435, 240.34007371716177, 289.0148429286854, -59.08911043846912], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6022,7 +6139,11 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -6047,7 +6168,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711843200, 1711844100, 1711845000, 1711845900], \\\"price\\\": [2.6651104267602364, -40.73824113813939, -25.48907953069333, 264.2950509666186, 76.33203300745325, 51.16496459948155], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6173,7 +6295,11 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
    }
   },
   {
@@ -6198,7 +6324,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600], \\\"price\\\": [118.46061509058194, 35.68481498360447, 47.1861086483697, -77.87762979742199, 9.63274155683689, -23.758641804134996, -73.24499359144588], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6407,7 +6534,11 @@
     "highest": 1730001600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-10-27 04:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -6481,7 +6612,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733783400], \\\"price\\\": [-106.63115894871734, 291.72286215985037, -74.32097811345135, -132.08096446790375, 205.59212266485258, 38.89711195771079, -134.88318271686867, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6555,7 +6687,12 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=1, resolution_seconds=900, highest_orig_datetime=2024-12-10 00:15:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -6580,7 +6717,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711864800, 1711861200, 1711857600, 1711854000, 1711850400, 1711846800, 1711843200, 1711839600, 1711836000], \\\"price\\\": [-122.18603569623495, 256.4348784946735, 177.5166969073552, 57.275844178907874, -32.28324150464837, 102.95798211312751, 182.90358269758013, -34.42571690802134, -91.11083795835594], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6827,7 +6965,11 @@
     "highest": 1711864800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 06:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -6852,7 +6994,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500], \\\"price\\\": [-62.61550629384696, 55.060773777873976, -86.39224824636527, 52.77769740946343, -123.59627329802889, 110.25203849905807, -129.79994882191033, 162.31559419967192, 239.7727058230691, 134.36264413499225], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -6978,7 +7121,11 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
+    ]
    }
   },
   {
@@ -7052,7 +7199,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000], \\\"price\\\": [-41.55670734081656, -70.84325410894095, 44.76196150864803, 104.31002096402358, 236.7282588728075, 83.68117811877914, 285.08401093167726, 282.96667051189297, 23.34414918948019, 23.134126953601537, 57.526938298417946], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -7357,7 +7505,11 @@
     "highest": 1733814000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 07:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -7382,7 +7534,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500, 1711850400, 1711851300], \\\"price\\\": [-66.02080429788269, 168.1485414943623, -33.95856625385069, 286.62361829193367, 289.03919446755447, 186.72969422860263, -52.55902222301786, 283.9218508829351, 156.33739561538022, 2.6700115550700616, 68.69547778309484], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -7480,7 +7633,12 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-5, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 02:15:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -7505,7 +7663,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200], \\\"price\\\": [-64.20041825898925, -88.21997539762361, 22.357319701072868, -17.230367488120038, 18.4444154432301, 4.1199296802995775, 171.2287718961379, 204.60105246672674, -38.69682781651048, -88.84999202842198, 60.4747695677315, 231.95891469398953, -64.77358660893304], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -7848,7 +8007,11 @@
     "highest": 1730023200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-8, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 10:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -7922,7 +8085,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733786100, 1733785200, 1733784300, 1733783400, 1733786100], \\\"price\\\": [168.7652864380213, -14.152666897636948, 179.55842162786672, -102.07773977943864, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -8048,7 +8212,11 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
+    ]
    }
   },
   {
@@ -8073,7 +8241,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400], \\\"price\\\": [-75.32756533393167, -45.90534466320523, 239.37013120621515, -73.35131483006643, -5.565639068475605], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -8282,7 +8451,11 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
    }
   },
   {
@@ -8307,7 +8480,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729988100, 1729989000, 1729989900], \\\"price\\\": [25.675299938435643, 98.43628163146246, 126.78228709641724, 83.17702224885781, -92.00261609903683], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -8375,7 +8549,12 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -8449,7 +8628,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600], \\\"price\\\": [-17.229334742137496, 267.18503536719965, 228.37623941460572, -30.877504665116476, 266.05593841528275, 258.25894481357517, -125.95745959782946], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -8648,7 +8828,11 @@
     "highest": 1733799600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 03:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -8673,7 +8857,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711843200, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700], \\\"price\\\": [41.72037571429047, -67.38342199543243, 194.43228044537045, -8.735669013882955, 125.31799418848192, 110.39503395149194, 291.8241100313134, -94.64254542053219], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -8799,7 +8984,11 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
+    ]
    }
   },
   {
@@ -8824,7 +9013,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1730008800, 1730005200, 1730001600, 1729998000, 1729994400, 1729990800, 1729987200, 1729983600, 1729980000], \\\"price\\\": [-88.1570353470888, 291.38025842506056, 29.743332854621798, -58.57442325128065, 120.64501744324093, -135.76621788024957, 132.38472437759458, -31.419555856570653, 95.44518396810884], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -9081,7 +9271,11 @@
     "highest": 1730008800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-10-27 06:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -9155,7 +9349,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733783400], \\\"price\\\": [164.00168723205013, 16.045699739914284, 61.46715406115405, 297.6222271823841, 246.5416141538388, 167.14056886125252, 204.2389007786636, -15.79153780716183, 20.152158112027365, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -9241,7 +9436,12 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-3, hours=1, resolution_seconds=900, highest_orig_datetime=2024-12-10 00:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -9266,7 +9466,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000], \\\"price\\\": [45.93081001109661, -51.122314097159844, 243.48761040853088, -42.25100054546138, 105.95225481676857, -115.69095317198644, 170.9889259849092, 197.94822417170923, 33.8785473772586, 288.6524146645686, 179.67403194522836], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -9561,7 +9762,11 @@
     "highest": 1711872000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 08:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -9586,7 +9791,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500, 1729994400, 1729995300], \\\"price\\\": [-103.98660396950541, 26.466732303020166, 96.21028064705186, 232.03632122951234, -120.25294285530339, 94.6936021523423, 203.940124880464, -119.57173287921391, 195.124860456894, 192.30948563645865, -83.52880513499346, 254.15284588594335], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -9712,7 +9918,11 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
+    ]
    }
   },
   {
@@ -9786,7 +9996,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200], \\\"price\\\": [-27.846120834228373, -78.23492052923346, 23.557327621482017, 49.09898010808507, 80.89602520350653, 186.63335692633206, 79.66193168128592, 241.6379171183176, -7.97108247197923, -87.45506356334886, 293.32588587526146, -124.12459441328504, 164.17267228515817], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10139,7 +10350,11 @@
     "highest": 1733821200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 09:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -10164,7 +10379,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711844100, 1711842300, 1711841400], \\\"price\\\": [-52.872906035339085, 52.80259993856859, -89.74461732769754], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10244,7 +10460,12 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -10269,7 +10490,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400], \\\"price\\\": [26.4624171708289, -35.678904518600376, 191.94913253072048, 90.2260211742811, 71.12821365669205], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10420,7 +10642,11 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 02:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -10494,7 +10720,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733783400], \\\"price\\\": [286.63713432156624, 100.35085481478018, -106.28639528695861, -140.18247904628896, -83.41342565160184, -122.14648431595216, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10620,7 +10847,11 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
    }
   },
   {
@@ -10645,7 +10876,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600], \\\"price\\\": [212.97461417503428, 209.7645295130626, 275.0473898427142, 160.07555125820693, -35.19369764266186, -3.053464198333728, 167.78295016220676], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10854,7 +11086,11 @@
     "highest": 1711857600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 04:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -10879,7 +11115,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700], \\\"price\\\": [-9.445962213289647, 79.06139033910736, 256.7600084991245, 296.3222333510823, -53.102711748103346, 9.197513944277915, 163.95989279373424], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -10953,7 +11190,12 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=1, resolution_seconds=900, highest_orig_datetime=2024-10-27 01:15:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -11027,7 +11269,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733806800, 1733803200, 1733799600, 1733796000, 1733792400, 1733788800, 1733785200, 1733781600, 1733778000], \\\"price\\\": [-40.62576604674088, 38.58033672774701, -17.220925296805717, 23.930741534895446, 185.9157573284869, 64.21528156618007, -7.593026846916899, 197.52033331041343, 88.26290903972568], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -11274,7 +11517,11 @@
     "highest": 1733806800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 05:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -11299,7 +11546,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711843200, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500], \\\"price\\\": [188.2507823973055, 205.57696135816963, -102.79900898637088, 112.53074782220159, 13.217089913419926, 57.54214782728141, 146.29735125676547, 263.80002119945624, 219.08251346303695, 199.91384415458964], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -11425,7 +11673,11 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
+    ]
    }
   },
   {
@@ -11450,7 +11702,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000], \\\"price\\\": [293.9927682816571, 130.6079285914966, -72.03096602860815, 183.26954100226192, 288.701664032373, 83.4848602282712, 124.30518647472513, -74.96662191891681, -124.1222313017893, 236.4881754942424, -45.96146605473693], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -11755,7 +12008,11 @@
     "highest": 1730016000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-10-27 08:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -11829,7 +12086,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733792400, 1733793300, 1733783400], \\\"price\\\": [282.8367456878142, 180.70449082596718, 122.04048000985591, 35.59707689572076, -100.63406209374392, 35.483995805286696, 261.09322193518227, 118.8585849324707, 13.899106580984096, -129.6802384576376, 204.18802465009583, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -11927,7 +12185,12 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-5, hours=1, resolution_seconds=900, highest_orig_datetime=2024-12-10 01:15:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -11952,7 +12215,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000, 1711875600, 1711879200], \\\"price\\\": [170.83036629524116, -93.27287400845358, 171.66238682532565, 80.81405021323499, 267.0663785958036, 144.77075910652263, 248.18696097822607, 262.71865423681675, 34.10437280469404, -148.90960705746383, 34.72147547948751, 145.68297723875213, -2.2871994786686116], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -12295,7 +12559,11 @@
     "highest": 1711879200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-8, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 10:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -12320,7 +12588,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729988100, 1729987200, 1729986300, 1729985400], \\\"price\\\": [2.7944146669861425, 155.81534044890435, 73.63437700426124, 286.33800982334293], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -12446,7 +12715,11 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
+    ]
    }
   },
   {
@@ -12520,7 +12793,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400], \\\"price\\\": [-62.087827073045005, 256.206698664947, 43.01492864439487, 259.2635137143371, 53.514097763993135], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -12729,7 +13003,11 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
    }
   },
   {
@@ -12754,7 +13032,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900], \\\"price\\\": [92.88626632512768, -60.30960649367833, 90.66767614246393, 173.6861474069064, 174.6495173875398], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -12822,7 +13101,12 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -12847,7 +13131,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600], \\\"price\\\": [56.78708473322888, 191.21052536208737, 272.35553429638827, 126.52286204057884, 27.87138613063496, 209.8334527629708, 169.91874301552156], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -13046,7 +13331,11 @@
     "highest": 1730001600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 04:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -13120,7 +13409,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733783400], \\\"price\\\": [20.910835215814274, 9.95694009775707, -2.525835237022733, 294.99040862762376, 120.7649500199571, 76.72035228627752, -5.656148027794899, -148.8552257851031, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -13246,7 +13536,11 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
+    ]
    }
   },
   {
@@ -13271,7 +13565,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711864800, 1711861200, 1711857600, 1711854000, 1711850400, 1711846800, 1711843200, 1711839600, 1711836000], \\\"price\\\": [285.25480703508106, 44.76073992530277, 132.43672778576945, 16.871783451299677, -43.68302266508066, -18.403096933477343, 115.02566025793249, 44.99219553280571, 226.53265771744805], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -13528,7 +13823,11 @@
     "highest": 1711864800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 06:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -13553,7 +13852,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500], \\\"price\\\": [17.88667520863865, 97.84456811325268, 43.066729325412894, 83.33355063645263, -57.23101677935013, -94.08445967112186, 121.60442429993373, -139.146694699782, 298.9372831955971], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -13639,7 +13939,12 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-3, hours=1, resolution_seconds=900, highest_orig_datetime=2024-10-27 01:45:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -13713,7 +14018,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000], \\\"price\\\": [257.90332486298195, -36.24837885041484, -135.42930761450043, 201.52602078452304, -102.0655658515254, 242.7789032200617, -57.292213545574086, 34.22163315186506, -60.273235634773954, 123.7906342041951, 103.33005746460003], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -14008,7 +14314,11 @@
     "highest": 1733814000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 07:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -14033,7 +14343,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711843200, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500, 1711850400, 1711851300], \\\"price\\\": [178.37541775831272, 193.056193605177, -140.50649653279228, -86.00787054020316, -87.10688529909157, 12.657711465223997, 143.7185139461352, -97.81213066604542, -147.9288834878325, 46.47247952596524, 229.215161005082, -27.22375171502425], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -14159,7 +14470,11 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
+    ]
    }
   },
   {
@@ -14184,7 +14499,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200], \\\"price\\\": [-49.03598430599713, -58.09624585870009, -96.70281325789533, 221.58835577458728, -140.62466557490382, 275.83604813421266, 248.5744669244881, 62.90559550025117, 133.40228740615765, 278.37728500969786, 196.5936192916745, -2.6523583703552163, 239.6552903838704], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -14537,7 +14853,11 @@
     "highest": 1730023200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-10-27 10:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -14611,7 +14931,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733786100, 1733784300, 1733783400, 1733786100], \\\"price\\\": [113.61822266298145, 239.54044465604807, 219.78094116265305, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -14691,7 +15012,12 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -14716,7 +15042,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400], \\\"price\\\": [297.27622870684394, 205.8836946542719, -148.711619947181, 18.556584256489913, 12.260440775431306], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -14867,7 +15194,11 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 02:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -14892,7 +15223,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900], \\\"price\\\": [-9.919441238135647, 62.12676542176786, 69.2179745802951, -101.34376421405352, 176.72465100256284, 234.08772398359173], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -15018,7 +15350,11 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
    }
   },
   {
@@ -15092,7 +15428,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600], \\\"price\\\": [-39.38121457126189, 283.3577675034086, 32.89222419745067, 6.042415689203949, 285.4648734462526, 282.8051451080233, 30.23360537354654], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -15301,7 +15638,11 @@
     "highest": 1733799600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 03:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -15326,7 +15667,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700], \\\"price\\\": [-7.35501514667223, -7.155932233332777, 288.92884249366347, -147.25188556738973, 88.62894256425136, 86.46507471010992, -53.41848991975428], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -15400,7 +15742,12 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 01:15:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -15425,7 +15772,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1730008800, 1730005200, 1730001600, 1729998000, 1729994400, 1729990800, 1729987200, 1729983600, 1729980000], \\\"price\\\": [-32.23050148809385, -86.96142775767797, -58.52860861716438, -79.92536889118625, 137.07901515730987, 106.15066503186836, 133.46195142019764, -39.38664991936534, -140.88579595687276], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -15672,7 +16020,11 @@
     "highest": 1730008800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 06:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -15746,7 +16098,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733783400], \\\"price\\\": [-84.48015143856657, 161.05563388683026, -9.268829646904777, -85.32292661622064, 289.5313211430626, -118.75043432210315, 259.25345579512907, -96.48038605030067, -61.178036889412425, -71.5186523520626, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -15872,7 +16225,11 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
+    ]
    }
   },
   {
@@ -15897,7 +16254,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000], \\\"price\\\": [136.33006342570712, 217.50626023050745, -84.11598262990123, -77.97287892116725, -104.49756250413908, 24.592686784174532, 145.174254652873, 18.50084945919849, 15.636670834828067, -56.85198454706699, 3.5069037322717236], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -16202,7 +16560,11 @@
     "highest": 1711872000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 08:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -16227,7 +16589,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500, 1729994400, 1729995300], \\\"price\\\": [254.3738876687383, 180.98679342145135, -15.319764759934259, -99.34648139496858, 236.20036567463438, 285.2595552578898, 110.68109589323245, 242.20741238783552, 274.0856664202014, 245.53467139723597, -57.91824545602192], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -16325,7 +16688,12 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-5, hours=1, resolution_seconds=900, highest_orig_datetime=2024-10-27 02:15:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -16399,7 +16767,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200], \\\"price\\\": [54.787241433391245, 262.54048228330447, -111.20706543193867, 54.631068631018934, 213.25965295388556, -17.62257454602323, -110.80238032945893, 170.97431596881518, -100.18411248707748, 56.78164406316276, 174.27531827612944, 298.7251521378692, -27.152088297569463], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -16742,7 +17111,11 @@
     "highest": 1733821200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-8, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 09:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -16767,7 +17140,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711844100, 1711843200, 1711842300, 1711841400], \\\"price\\\": [-23.354720434428373, 94.33858980745526, 41.57443153923049, 15.997932520812071], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -16893,7 +17267,11 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
+    ]
    }
   },
   {
@@ -16918,7 +17296,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400], \\\"price\\\": [47.353004884043315, 296.72256814614184, 259.61850559050896, 72.76352026688537, 157.9836751574761], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -17127,7 +17506,11 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
    }
   },
   {
@@ -17201,7 +17584,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733783400], \\\"price\\\": [295.0955227647303, -41.25740082893907, 3.7508324846075993, -40.75372525768118, 179.53446966838698, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -17269,7 +17653,12 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -17294,7 +17683,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600], \\\"price\\\": [28.62189406366656, -80.2122371327783, 235.7588304698176, 213.69716956729934, 215.55990953365506, 22.58567264428447, -92.228756244816], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -17493,7 +17883,11 @@
     "highest": 1711857600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 04:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -17518,7 +17912,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700], \\\"price\\\": [-98.20463630190036, 126.47928889438919, 207.3295240482244, -109.84644488869526, -82.76866940846865, -36.25803168997166, -136.66462048840722, 135.20687455106054], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -17644,7 +18039,11 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
+    ]
    }
   },
   {
@@ -17718,7 +18117,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733806800, 1733803200, 1733799600, 1733796000, 1733792400, 1733788800, 1733785200, 1733781600, 1733778000], \\\"price\\\": [247.87420681231617, 105.82498599091036, 215.29365354828775, 75.3411156383402, -90.53152706753525, 102.59795449414966, 215.22381294288306, -67.17692794621604, 13.711605177828261], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -17975,7 +18375,11 @@
     "highest": 1733806800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-2, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 05:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -18000,7 +18404,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500], \\\"price\\\": [3.7485772565033812, 157.43626345145498, 12.043509314366247, 232.99923712871544, -70.95934498050853, 245.939068449197, 90.94170722087503, 64.89948769199697, 298.318661879281], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -18086,7 +18491,12 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-3, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 01:45:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -18111,7 +18521,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000], \\\"price\\\": [-24.65348171529527, -3.508994025330338, 228.39386503879962, 106.16716297091455, -120.60158218333888, 115.72247553813872, -61.862580261060586, 86.5521565085744, 76.70035982844789, 45.208619974149485, -69.86221189542624], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -18406,7 +18817,11 @@
     "highest": 1730016000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 08:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -18480,7 +18895,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500, 1733792400, 1733793300, 1733783400], \\\"price\\\": [-33.814565141242184, 191.03018480507382, 197.09151068004843, -57.87458378330878, -146.77387212253979, 164.5441148573479, 186.35218602114486, -109.6480948133756, 283.3646595616848, 75.05277502106128, -93.31013610772311, 3.3650631183575683, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -18606,7 +19022,11 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 12 values."]
+    ]
    }
   },
   {
@@ -18631,7 +19051,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000, 1711875600, 1711879200], \\\"price\\\": [118.76309465063758, -47.93973082960572, -133.10681479706605, 273.568560122485, -59.2670063204921, 152.64958396983548, 9.21717527070146, 17.881103015774073, 38.78325765041595, 140.74642306765264, 94.42136727997595, 144.9710629187898, 13.0445831407267], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -18984,7 +19405,11 @@
     "highest": 1711879200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-03-31 10:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -19009,7 +19434,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729988100, 1729986300, 1729985400], \\\"price\\\": [156.0153721734498, 220.27503916691853, 71.75092518937106], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -19089,7 +19515,12 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -19163,7 +19594,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400], \\\"price\\\": [93.94447985995797, 17.654625515601793, 246.29508374895397, 17.14764193403761, -41.30769743166309], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -19314,7 +19746,11 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -19339,7 +19775,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711843200, 1711844100, 1711845000, 1711845900], \\\"price\\\": [-58.07006856295138, 193.92917413690571, 6.085940727237016, 211.4371173191019, 112.47628591216318, 247.49905977919843], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -19465,7 +19902,11 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
+    ]
    }
   },
   {
@@ -19490,7 +19931,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600], \\\"price\\\": [-17.57823140424091, 130.83983434839223, 19.37234498953046, 299.6716584069525, 217.6416407893601, 224.88175492945896, 84.35700953914522], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -19699,7 +20141,11 @@
     "highest": 1730001600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=0, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-10-27 04:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -19773,7 +20219,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733783400, 1733784300, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733783400], \\\"price\\\": [38.33046411018111, -129.56224632365777, 127.83314191258114, 279.6361433036158, 131.30773446924428, -139.57189413773673, 227.73744086703363, 91.25], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -19847,7 +20294,12 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=1, resolution_seconds=900, highest_orig_datetime=2024-12-10 00:15:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -19872,7 +20324,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711864800, 1711861200, 1711857600, 1711854000, 1711850400, 1711846800, 1711843200, 1711839600, 1711836000], \\\"price\\\": [238.183899670585, 142.92431933308194, 60.36849329829653, -65.40013290235524, 29.90659123355502, 255.80735306970786, 87.75821002737285, 261.42077097140447, -46.61155731507482], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -20119,7 +20572,11 @@
     "highest": 1711864800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-03-31 06:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
+    ]
    }
   },
   {
@@ -20144,7 +20601,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729985400, 1729986300, 1729987200, 1729988100, 1729989000, 1729989900, 1729990800, 1729991700, 1729992600, 1729993500], \\\"price\\\": [186.38556902676237, 293.50337425071564, -106.67145450646927, 129.60720126344802, 229.631212318751, 201.8177437471029, -136.64448372977677, 67.29823781889903, 221.3672667069381, -126.48265021973091], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -20270,7 +20728,11 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
+    ]
    }
   },
   {
@@ -20344,7 +20806,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733778000, 1733781600, 1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000], \\\"price\\\": [139.42586153837283, 225.1152965856338, 7.318780007911357, 283.5485286540233, -9.278710580052802, -4.67638702699449, 218.48869555574373, 222.6350468567166, 114.90853193138912, 249.64574384283583, 199.74744463232378], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -20649,7 +21112,11 @@
     "highest": 1733814000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-4, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 07:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -20674,7 +21141,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1711841400, 1711842300, 1711844100, 1711845000, 1711845900, 1711846800, 1711847700, 1711848600, 1711849500, 1711850400, 1711851300], \\\"price\\\": [-97.45665967888262, 237.91929700637473, -99.12665326956903, 112.94604872878045, 151.94546580599138, -4.490303200472198, 75.92375645492601, -49.310205146790835, 11.26558601089772, 210.5056218188563, -137.45387758846402], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -20772,7 +21240,12 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-02-25&end=2024-03-31"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-02-25 01:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-5, hours=1, resolution_seconds=900, highest_orig_datetime=2024-03-31 02:15:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -20797,7 +21270,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200], \\\"price\\\": [164.59159297143202, 200.71693382065735, 134.45091990837483, 234.5319732267905, -15.707235876984072, 66.71913449505135, 76.64681255874424, -17.918519687832315, 123.8190451066543, -126.07218494136325, 234.15844529494717, -71.72549415523383, 179.4125638692691], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -21140,7 +21614,11 @@
     "highest": 1730023200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-09-22&end=2024-10-27"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-09-22 02:00:00+02:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-8, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-10-27 10:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
+    ]
    }
   },
   {
@@ -21165,7 +21643,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733605200, 1733608800, 1733612400, 1733616000, 1733619600, 1733623200, 1733626800, 1733630400, 1733634000, 1733637600, 1733641200, 1733644800, 1733648400, 1733652000, 1733655600, 1733659200, 1733662800, 1733666400, 1733670000, 1733673600, 1733677200, 1733680800, 1733684400, 1733688000, 1733691600, 1733695200, 1733698800, 1733702400, 1733706000, 1733709600, 1733713200, 1733716800, 1733720400, 1733724000, 1733727600, 1733731200, 1733734800, 1733738400, 1733742000, 1733745600, 1733749200, 1733752800, 1733756400, 1733760000, 1733763600, 1733767200, 1733770800, 1733774400, 1733778000, 1733781600, 1733785200], \\\"price\\\": [69.14285714285714, 75.57142857142857, 0.0, 0.14285714285714285, 0.5714285714285714, 1.2857142857142858, 2.2857142857142856, 3.5714285714285716, 5.142857142857143, 7.0, 9.142857142857142, 11.571428571428571, 14.285714285714286, 17.285714285714285, 20.571428571428573, 24.142857142857142, 28.0, 32.142857142857146, 36.57142857142857, 41.285714285714285, 46.285714285714285, 51.57142857142857, 57.142857142857146, 63.0, 69.14285714285714, 75.57142857142857, 0.0, 0.14285714285714285, 0.5714285714285714, 1.2857142857142858, 2.2857142857142856, 3.5714285714285716, 5.142857142857143, 7.0, 9.142857142857142, 11.571428571428571, 14.285714285714286, 17.285714285714285, 20.571428571428573, 24.142857142857142, 28.0, 32.142857142857146, 36.57142857142857, 41.285714285714285, 46.285714285714285, 51.57142857142857, 57.142857142857146, 63.0, 69.14285714285714, 75.57142857142857, 0.0], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -22497,7 +22976,10 @@
     "highest": 1733785200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -22522,7 +23004,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200, 1733786100], \\\"price\\\": [1.0, 2.0], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -22550,7 +23033,10 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-09"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -22575,7 +23061,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [], \\\"price\\\": [], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -22590,7 +23077,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -22615,7 +23105,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200], \\\"price\\\": [49.0], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -22718,7 +23209,11 @@
     "highest": 1733785200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 1 values."]
+    ]
    }
   },
   {
@@ -22743,7 +23238,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -22758,7 +23254,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -22783,7 +23280,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -22798,7 +23296,11 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -22823,7 +23325,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"null\"}]"
    },
@@ -22838,7 +23341,11 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: \nError: Input should be an object\nType: model_type\n"]
+    ]
    }
   },
   {
@@ -22863,7 +23370,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"price\\\": \\\"x\\\", \\\"data\\\": 4}\"}]"
    },
@@ -22878,7 +23386,11 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Input should be a valid array\nType: list_type\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -22903,7 +23415,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\"}]"
    },
@@ -22918,7 +23431,11 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: \nError: Invalid JSON: EOF while parsing an object at line 1 column 1\nType: json_invalid\n"]
+    ]
    }
   },
   {
@@ -22943,7 +23460,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 503, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -22958,7 +23476,10 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -22983,7 +23504,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"error\": \"connection\"}]"
    },
@@ -22998,7 +23520,13 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": [2, 4]
+    "waits": [2, 4],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"]
+    ]
    }
   },
   {
@@ -23044,7 +23572,8 @@
       ]
      ],
      "highest": 1733783400,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -23194,7 +23723,221 @@
     "highest": 1733783400000000,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:30:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n); keeping existing history until 2024-12-09 23:30:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
+   }
+  },
+  {
+   "label": "two updates in an outage",
+   "args": {
+    "name": "energycharts",
+    "setup": {
+     "start": 1733785200,
+     "now": 1733785200,
+     "hours": 3,
+     "zone": "DE-LU",
+     "enabled": true,
+     "windows": [],
+     "fees": null,
+     "token": "fixture",
+     "home": null,
+     "direct": false,
+     "purchase": null,
+     "purchase_zone": "DE-LU",
+     "region": "DE",
+     "filter_id": 4169,
+     "mirror": [],
+     "prior": [
+      [
+       1733779800,
+       {"$f64": "bf0f75104d551d69", "repr": "-6e-05"}
+      ],
+      [
+       1733780700,
+       {"$f64": "bf0a36e2eb1c432d", "repr": "-5e-05"}
+      ],
+      [
+       1733781600,
+       {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+      ],
+      [
+       1733782500,
+       {"$f64": "beff75104d551d69", "repr": "-3e-05"}
+      ],
+      [
+       1733783400,
+       {"$f64": "bef4f8b588e368f1", "repr": "-2e-05"}
+      ]
+     ],
+     "highest": 1733783400,
+     "force": false,
+     "updates": 2
+    },
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"error\": \"connection\"}]"
+   },
+   "result": {
+    "provider": "FeedInTariffEnergyCharts",
+    "enabled": true,
+    "history": 840,
+    "error": null,
+    "keys": ["feed_in_tariff_raw_wh", "feed_in_tariff_wh", "feed_in_tariff_kwh"],
+    "rows": [
+     [
+      1733779800000000,
+      {"$f64": "bf0f75104d551d69", "repr": "-6e-05"},
+      null,
+      null
+     ],
+     [
+      1733780700000000,
+      {"$f64": "bf0a36e2eb1c432d", "repr": "-5e-05"},
+      null,
+      null
+     ],
+     [
+      1733781600000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      null,
+      null
+     ],
+     [
+      1733782500000000,
+      {"$f64": "beff75104d551d69", "repr": "-3e-05"},
+      null,
+      null
+     ],
+     [
+      1733783400000000,
+      {"$f64": "bef4f8b588e368f1", "repr": "-2e-05"},
+      null,
+      null
+     ],
+     [
+      1733784300000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      null,
+      null
+     ],
+     [
+      1733785200000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733786100000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733787000000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733787900000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733789700000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733790600000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733791500000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733793300000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733794200000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733795100000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ]
+    ],
+    "arrays": [
+     [
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+     ],
+     [
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+     ]
+    ],
+    "highest": 1733783400000000,
+    "updated": null,
+    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    "waits": [2, 4],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:30:00+01:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10); keeping existing history until 2024-12-09 23:30:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00+00:00"],
+     ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:30:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
+    ]
    }
   },
   {
@@ -23219,7 +23962,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -23234,7 +23978,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -23259,7 +24004,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200, 1733824800, 1733828400, 1733832000, 1733835600, 1733839200, 1733842800, 1733846400, 1733850000, 1733853600, 1733857200, 1733860800, 1733864400, 1733868000, 1733871600, 1733875200, 1733878800, 1733882400, 1733886000, 1733889600, 1733893200, 1733896800, 1733900400, 1733904000, 1733907600, 1733911200, 1733914800, 1733918400, 1733922000, 1733925600, 1733929200, 1733932800, 1733936400, 1733940000, 1733943600, 1733947200, 1733950800, 1733954400], \\\"price\\\": [1.0, 2.0], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -23362,7 +24108,11 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."]
+    ]
    }
   },
   {
@@ -23387,7 +24137,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200, 1733788800, 1733792400, 1733796000, 1733799600, 1733803200, 1733806800, 1733810400, 1733814000, 1733817600, 1733821200, 1733824800, 1733828400, 1733832000, 1733835600, 1733839200, 1733842800, 1733846400, 1733850000, 1733853600, 1733857200, 1733860800, 1733864400, 1733868000, 1733871600, 1733875200, 1733878800, 1733882400, 1733886000, 1733889600, 1733893200, 1733896800, 1733900400, 1733904000, 1733907600, 1733911200, 1733914800, 1733918400, 1733922000, 1733925600, 1733929200, 1733932800, 1733936400, 1733940000, 1733943600, 1733947200, 1733950800, 1733954400], \\\"price\\\": [null], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -23402,7 +24153,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -23427,7 +24181,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"license_info\\\": \\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\", \\\"unix_seconds\\\": [1733785200, 1733786100, 1733787000, 1733787900, 1733788800, 1733789700, 1733790600, 1733791500], \\\"price\\\": [0.0, null, 19.0, 28.5, 38.0, 47.5, null, 66.5], \\\"unit\\\": \\\"EUR / MWh\\\", \\\"deprecated\\\": false}\"}]"
    },
@@ -23512,7 +24267,12 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -23631,7 +24391,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -23728,7 +24489,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceAkkudoktor series (11 slots up to 2024-12-10 00:45:00+00:00)"]
+    ]
    }
   },
   {
@@ -23847,7 +24611,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -23944,7 +24709,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (11 slots up to 2024-12-10 00:45:00+00:00)"]
+    ]
    }
   },
   {
@@ -24063,7 +24831,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24160,7 +24929,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (11 slots up to 2024-12-10 00:45:00+00:00)"]
+    ]
    }
   },
   {
@@ -24190,7 +24962,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 2
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24204,8 +24977,14 @@
     "arrays": [],
     "highest": null,
     "updated": null,
-    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -24263,7 +25042,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 2
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24277,8 +25057,16 @@
     "arrays": [],
     "highest": null,
     "updated": null,
-    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price series ends at 2024-12-10 00:00:00+00:00 before the horizon end 2024-12-10 02:00:00+01:00; using the own market price series"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price series ends at 2024-12-10 00:00:00+00:00 before the horizon end 2024-12-10 02:00:00+01:00; using the own market price series"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -24348,7 +25136,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 2
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24362,8 +25151,15 @@
     "arrays": [],
     "highest": null,
     "updated": null,
-    "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price provider uses bidding zone DE-LU but the feed-in provider uses AT; the feed-in market price is not mirrored"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -24388,7 +25184,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 2
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24402,8 +25199,14 @@
     "arrays": [],
     "highest": null,
     "updated": null,
-    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -24473,7 +25276,8 @@
      ],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -24488,7 +25292,12 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price provider uses bidding zone SMARD 4170/DE but the feed-in provider uses DE-LU; the feed-in market price is not mirrored"],
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"]
+    ]
    }
   },
   {
@@ -25827,7 +26636,8 @@
       ]
      ],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -27730,7 +28540,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (50 slots up to 2024-12-10 00:00:00+00:00)"]
+    ]
    }
   },
   {
@@ -29061,7 +29874,8 @@
       ]
      ],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -31900,7 +32714,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (102 slots up to 2024-12-10 00:00:00+00:00)"]
+    ]
    }
   },
   {
@@ -33370,7 +34187,8 @@
       ]
      ],
      "highest": 1733868000,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -35999,7 +36817,11 @@
     "highest": 1733868000000000,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 23:00:00+01:00"],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-21, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 23:00:00+01:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -37469,7 +38291,8 @@
       ]
      ],
      "highest": 1733868000,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -40098,7 +40921,13 @@
     "highest": 1733868000000000,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 23:00:00+01:00, force_update=False, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n); keeping existing history until 2024-12-10 23:00:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-21, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 23:00:00+01:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   },
   {
@@ -41568,7 +42397,8 @@
       ]
      ],
      "highest": 1733868000,
-     "force": true
+     "force": true,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://api.energy-charts.info/price\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -44197,7 +45027,13 @@
     "highest": 1733868000000000,
     "updated": null,
     "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 23:00:00+01:00, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+     ["ERROR", "prediction.elecpriceenergycharts", "Energy-Charts schema change: Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n"],
+     ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (Field: license_info\nError: Field required\nType: missing\nField: unix_seconds\nError: Field required\nType: missing\nField: price\nError: Field required\nType: missing\nField: unit\nError: Field required\nType: missing\nField: deprecated\nError: Field required\nType: missing\n); keeping existing history until 2024-12-10 23:00:00+01:00 and extrapolating the remaining slots via ETS."],
+     ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-21, hours=2, resolution_seconds=3600, highest_orig_datetime=2024-12-10 23:00:00+01:00, start_datetime=2024-12-10 00:00:00+01:00"]
+    ]
    }
   }
  ]

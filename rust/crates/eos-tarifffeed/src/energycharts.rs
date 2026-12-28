@@ -10,7 +10,7 @@ use eos_data::{
 };
 use eos_pricefeed::RequestCache;
 pub use eos_pricefeed::elecpriceenergycharts::coverage_resolution_seconds;
-use eos_pricefeed::priceabc::resolution_seconds;
+use eos_pricefeed::priceabc::{optional_str, resolution_seconds};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::Input;
@@ -21,7 +21,10 @@ use crate::common::{
     duration_text, get_with_retries, now_in,
 };
 use crate::feedintariff::{KEYS, ProviderState, RAW_KEY, store_gross};
-use crate::forecast::{self, Market};
+use crate::forecast::{self, Market, Source};
+
+/// The Python module of the messages, also of `FeedInTariffSMARD`.
+const MODULE: &str = "prediction.feedintariffenergycharts";
 
 /// Provider id.
 pub const PROVIDER_ID: &str = "FeedInTariffEnergyCharts";
@@ -34,6 +37,7 @@ pub const SMARD_DAY_AHEAD_FILTER_ID: i64 = 4169;
 const MIRROR_HISTORY_HOURS: i64 = 48;
 
 /// Settings used by Energy-Charts, including the active purchase price provider.
+#[derive(Clone)]
 pub struct EnergyChartsInputs {
     /// Start, forecast hours and time zone.
     pub horizon: Horizon,
@@ -145,7 +149,13 @@ pub fn request_cached(
         PROVIDER_ID,
         Some(&date_text(Some(start))?),
         || {
-            get_with_retries(transport, &url, &arguments, sleep, |response| {
+            let failed = |attempt, error: &str| {
+                eos_log::warning!(
+                    MODULE,
+                    "Energy-Charts request attempt {attempt}/3 failed: {error}"
+                );
+            };
+            get_with_retries(transport, &url, &arguments, sleep, failed, |response| {
                 Ok(response.content.clone())
             })
         },
@@ -174,16 +184,47 @@ pub fn parse_data(values: &EnergyChartsElecPrice, horizon: &Horizon) -> Result<P
     Ok(series)
 }
 
-/// Mirror matching purchase prices only when their end is within two slots of the horizon.
+/// Drop the prices of a previous market, which asks for a forced update, and mirror
+/// matching purchase prices only when their end is within two slots of the horizon.
 pub fn mirror_prices(
-    inputs: &EnergyChartsInputs,
+    sequence: &mut DataSequence,
+    inputs: &mut EnergyChartsInputs,
+    state: &mut ProviderState,
     purchase: Option<&mut DataSequence>,
 ) -> Result<Option<Series>> {
+    inputs.force_update |= state.source.drop_other(
+        &inputs.zone(),
+        sequence,
+        &KEYS,
+        &mut state.highest_orig_datetime,
+    )?;
     let start = forecast::start(&inputs.horizon)?;
-    if !inputs.direct_marketing_enabled
-        || inputs.purchase_zone() != Some(inputs.zone())
-        || inputs.purchase_holds_other_market
-    {
+    let Some(purchase_zone) = inputs
+        .purchase_zone()
+        .filter(|_| inputs.direct_marketing_enabled)
+    else {
+        return Ok(None);
+    };
+    if purchase_zone != inputs.zone() {
+        if !state.source.zone_warned {
+            state.source.zone_warned = true;
+            eos_log::warning!(
+                MODULE,
+                "FeedInTariffEnergyCharts: the electricity price provider uses bidding zone \
+                 {purchase_zone} but the feed-in provider uses {}; the feed-in market price is \
+                 not mirrored",
+                inputs.zone()
+            );
+        }
+        return Ok(None);
+    }
+    if inputs.purchase_holds_other_market {
+        eos_log::warning!(
+            MODULE,
+            "FeedInTariffEnergyCharts: the {} prices are not updated for bidding zone \
+             {purchase_zone} yet; using the own market price series",
+            inputs.elecprice_provider.as_deref().unwrap_or("None")
+        );
         return Ok(None);
     }
     let from = start.minus_duration(&duration_seconds(HISTORIC_HOURS_MIN * 3600)?)?;
@@ -207,9 +248,17 @@ pub fn mirror_prices(
     let Some(&last) = raw.index.last() else {
         return Ok(None);
     };
-    if raw.len() < 2
-        || last < instant_us(&end)? - 2 * resolution_seconds(&raw.index) * US_PER_SECOND
-    {
+    if raw.len() < 2 {
+        return Ok(None);
+    }
+    if last < instant_us(&end)? - 2 * resolution_seconds(&raw.index) * US_PER_SECOND {
+        eos_log::warning!(
+            MODULE,
+            "FeedInTariffEnergyCharts: the electricity price series ends at {} before the \
+             horizon end {}; using the own market price series",
+            to_local(&datetime_utc(last)?)?.str()?,
+            end.str()?
+        );
         return Ok(None);
     }
     Ok(Some(raw))
@@ -259,15 +308,16 @@ pub fn update_energycharts(
     fees: Option<&mut DataSequence>,
     purchase: Option<&mut DataSequence>,
 ) -> Result<()> {
-    let mirror = mirror_prices(inputs, purchase)?;
+    let inputs = &mut inputs.clone();
+    let mirror = mirror_prices(sequence, inputs, state, purchase)?;
     update_from(sequence, inputs, state, fees, mirror, |from, _, state| {
         let values = request_forecast(inputs, from, state, transport, sleep)?;
         parse_data(&values, &inputs.horizon)
     })
 }
 
-/// Shared update for Energy-Charts and its SMARD subclass. Read any mirrored
-/// purchase series before borrowing fees from the same prediction registry.
+/// Shared update for Energy-Charts and its SMARD subclass. Call [`mirror_prices`] before,
+/// also because it reads the purchase series of the registry the fees come from.
 pub fn update_from(
     sequence: &mut DataSequence,
     inputs: &EnergyChartsInputs,
@@ -302,15 +352,20 @@ pub fn update_with_training(
     let now = now_in(&inputs.horizon.zone_input())?;
     let start = forecast::start(&inputs.horizon)?;
     let market = inputs.zone();
-    let force_update = inputs.force_update
-        | state
-            .source
-            .drop_other(&market, sequence, &KEYS, &mut state.highest_orig_datetime)?;
+    let force_update = inputs.force_update;
     if let Some(raw) = mirror {
         let raw = changed_prices(sequence, &raw, instant_us(start)?)?;
         if let (Some(&first), Some(&last)) = (raw.index.first(), raw.index.last()) {
             eos_pricefeed::priceabc::write_series(sequence, RAW_KEY, &raw)?;
             store_gross(sequence, fees, &datetime_utc(first)?, &datetime_utc(last)?)?;
+            eos_log::info!(
+                MODULE,
+                "FeedInTariffEnergyCharts: feed-in market price mirrored from the {} series ({} \
+                 slots up to {})",
+                inputs.elecprice_provider.as_deref().unwrap_or("None"),
+                raw.len(),
+                to_local(&datetime_utc(last)?)?.str()?
+            );
         }
         state.source.updated(&market, false);
         return Ok(());
@@ -322,35 +377,63 @@ pub fn update_with_training(
         .as_ref()
         .map(instant_us)
         .transpose()?;
-    if let Some(from) = eos_pricefeed::elecpriceenergycharts::fetch_start(
+    let mut from = eos_pricefeed::elecpriceenergycharts::fetch_start(
         sequence,
         RAW_KEY,
         start,
         &past,
         &now,
         highest.filter(|_| !force_update),
-    )?
-    // The source did not answer a short time ago.
-    .filter(|_| force_update || highest.is_none() || !state.source.paused())
+    )?;
+    if from.is_some()
+        && !force_update
+        && highest.is_some()
+        && let Some(until) = state.source.paused()
     {
+        eos_log::info!(
+            MODULE,
+            "FeedInTariffEnergyCharts: the source did not answer, next request not before {}",
+            to_local(&datetime_utc(until)?)?.str()?
+        );
+        from = None;
+    }
+    if let Some(from) = from {
         // An outage leaves days after the newest published price. Ask from there, so the
         // prices replace what was extrapolated for them.
         let from = match highest {
             Some(last) if last < instant_us(from)? => &datetime_utc(last)?,
             _ => from,
         };
+        eos_log::info!(
+            MODULE,
+            "Update FeedInTariffEnergyCharts is needed, last in history: {}, force_update={}, \
+             start_datetime={}",
+            optional_str(state.highest_orig_datetime.as_ref())?,
+            if force_update { "True" } else { "False" },
+            from.str()?
+        );
         state.source.paused_until_us = None;
         let fetched = fetch(from, force_update, state);
-        first = forecast::accept(sequence, state, start, fetched, Some(&market))?;
+        first = forecast::accept(
+            sequence,
+            state,
+            start,
+            fetched,
+            Source::EnergyCharts(&market),
+        )?;
+    } else {
+        eos_log::info!(
+            MODULE,
+            "No update FeedInTariffEnergyCharts is needed, last in history: {}",
+            optional_str(state.highest_orig_datetime.as_ref())?
+        );
     }
     let last = state
         .highest_orig_datetime
         .as_ref()
         .ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
-    let last = to_local(last)?;
     let source =
-        eos_pricefeed::elecpriceenergycharts::recent_prices(sequence, RAW_KEY, instant_us(&last)?)?;
-    state.highest_orig_datetime = Some(last);
+        eos_pricefeed::elecpriceenergycharts::recent_prices(sequence, RAW_KEY, instant_us(last)?)?;
     forecast::finish(
         sequence,
         fees,

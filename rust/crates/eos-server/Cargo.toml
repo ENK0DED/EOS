@@ -19,6 +19,7 @@ eos-emsrest.workspace = true
 eos-devsettings.workspace = true
 eos-diagnostics.workspace = true
 eos-loadfeed.workspace = true
+eos-log.workspace = true
 eos-logging.workspace = true
 eos-mdns.workspace = true
 eos-mqtt.workspace = true

@@ -6,6 +6,7 @@ use eos_time::{datetime::Units, timedelta::Num};
 use std::collections::{BTreeMap, BTreeSet};
 /// PVForecastForecastSolar.provider_id.
 pub const ID: &str = "PVForecastForecastSolar";
+const MODULE: &str = "prediction.pvforecastforecastsolar";
 /// Configuration paths used by predictionabc.cache_request.
 pub const CACHE_PATHS: &[&str] = &[
     "general/latitude",
@@ -93,8 +94,17 @@ pub fn interval_power(watts: &Value, timezone: &Value, zone: Option<&str>) -> Re
         return Err(limit());
     }
     for (k, v) in entries.iter() {
-        let Ok(dt) = wall_time(&k.str(), &tz).and_then(|d| Ok(d.in_timezone(&tz)?)) else {
-            continue;
+        let dt = match wall_time(k, &tz).and_then(|d| Ok(d.in_timezone(&tz)?)) {
+            Ok(dt) => dt,
+            Err(e) => {
+                eos_log::warning!(
+                    MODULE,
+                    "Forecast.Solar: skipping unparseable timestamp {}: {}",
+                    k.repr(),
+                    e.py_str()
+                );
+                continue;
+            }
         };
         let w = power(v)
             .ok()
@@ -198,6 +208,10 @@ fn get(url: &str, t: &dyn Transport) -> Result<Response> {
             } else {
                 return http_error(e);
             };
+            eos_log::error!(
+                MODULE,
+                "Failed to fetch pvforecast from Forecast.Solar: {failure}"
+            );
             DataError::runtime(format!(
                 "Failed to fetch pvforecast from Forecast.Solar API: {failure}"
             ))

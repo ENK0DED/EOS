@@ -139,6 +139,45 @@ pub fn request(
     json: Option<Value>,
     failure: Option<&str>,
 ) -> Result<Response> {
+    send(t, url, headers, seconds, json, |e| match failure {
+        Some(msg) if e.is_instance("RequestException") => DataError::runtime(msg),
+        _ => http_error(e),
+    })
+}
+/// What a provider logs and raises for a request that failed.
+pub struct Failure<'a> {
+    /// The module of the message below `akkudoktoreos`.
+    pub module: &'static str,
+    /// The start of the message, before the error of the request.
+    pub message: &'a str,
+    /// The text of the `RuntimeError`, without the URL.
+    pub error: &'a str,
+}
+/// [`request`] that logs its failure as an error.
+pub fn request_logged(
+    t: &dyn Transport,
+    url: &str,
+    headers: &[(&str, &str)],
+    seconds: i64,
+    json: Option<Value>,
+    failure: &Failure<'_>,
+) -> Result<Response> {
+    send(t, url, headers, seconds, json, |e| {
+        if !e.is_instance("RequestException") {
+            return http_error(e);
+        }
+        eos_log::error!(failure.module, "{}: {}", failure.message, e.message());
+        DataError::runtime(failure.error)
+    })
+}
+fn send(
+    t: &dyn Transport,
+    url: &str,
+    headers: &[(&str, &str)],
+    seconds: i64,
+    json: Option<Value>,
+    failed: impl FnOnce(eos_requests::Error) -> DataError,
+) -> Result<Response> {
     let method = if json.is_some() { "POST" } else { "GET" };
     let args = Arguments {
         headers: Some(
@@ -156,10 +195,7 @@ pub fn request(
             r.raise_for_status()?;
             Ok(r)
         })
-        .map_err(|e| match failure {
-            Some(msg) if e.is_instance("RequestException") => DataError::runtime(msg),
-            _ => http_error(e),
-        })?;
+        .map_err(failed)?;
     check_body(&response.content)?;
     Ok(response)
 }

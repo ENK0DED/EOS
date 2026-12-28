@@ -15,8 +15,6 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use eos_time::datetime::DateTime;
 use eos_time::error::{Kind, PyError, PyResult};
 
-use crate::log::{Level, LogRecord};
-
 /// An object the registry hands out: what the reference's global holds.
 pub type Handle = Arc<dyn Any + Send + Sync>;
 
@@ -228,7 +226,6 @@ pub struct Registry {
     /// `_singletons_init_running`.
     singletons_init_running: AtomicBool,
     ems_start: Mutex<Option<StartFn>>,
-    logs: Mutex<Vec<LogRecord>>,
 }
 
 impl std::fmt::Debug for Registry {
@@ -273,23 +270,7 @@ impl Registry {
             documentation_mode: AtomicBool::new(false),
             singletons_init_running: AtomicBool::new(false),
             ems_start: Mutex::new(None),
-            logs: Mutex::new(Vec::new()),
         }
-    }
-
-    // ------------------------------------------------------------ logging
-
-    /// `logger.<level>(message)`.
-    pub fn log(&self, level: Level, message: impl Into<String>) {
-        lock(&self.logs).push(LogRecord {
-            level,
-            message: message.into(),
-        });
-    }
-
-    /// The records logged since the last call, in their order.
-    pub fn take_logs(&self) -> Vec<LogRecord> {
-        std::mem::take(&mut *lock(&self.logs))
     }
 
     // ------------------------------------------------------------ SingletonMixin
@@ -328,9 +309,10 @@ impl Registry {
             lock(&self.instances).remove(&TypeId::of::<Instance<T>>())
         };
         if removed.is_some() {
-            self.log(
-                Level::Debug,
-                format!("{} singleton instance has been reset.", T::class_name()),
+            eos_log::debug!(
+                "core.coreabc",
+                "{} singleton instance has been reset.",
+                T::class_name()
             );
         }
     }

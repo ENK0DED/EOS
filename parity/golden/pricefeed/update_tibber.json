@@ -91,6 +91,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): {\"errors\":[{\"message\":\"one\"},{\"message\":\"two\"}]} - falling back to hourly today/tomorrow prices."],
+     ["ERROR", "prediction.elecpricetibber", "Tibber GraphQL error: one; two"]
     ]
    ]
   },
@@ -145,7 +149,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -199,7 +204,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -374,6 +380,12 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): {\"data\":{\"viewer\":{\"homes\":[{\"id\":\"empty\"},{\"id\":\"active\",\"currentSubscription\":{\"priceInfoRange\":{\"nodes\":[{\"startsAt\":\"2024-12-09T23:00:00+00:00\",\"total\":1.2,\"energy\":null}]},\"priceInfo\":{\"today\":[{\"startsAt\":\"2024-12-10T00:00:00+00:00\",\"total\":-4.5,\"energy\":null},{\"startsAt\":\"2024-12-10T01:00:00+ - falling back to hourly today/tomorrow prices."],
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=3, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -428,7 +440,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -482,7 +495,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -657,6 +671,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=3, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -711,7 +730,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -765,6 +785,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: \nError: Invalid JSON: EOF while parsing an object at line 1 column 1\nType: json_invalid\n"]
     ]
    ]
   },
@@ -819,7 +842,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -873,6 +897,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    ]
   },
@@ -927,6 +954,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    ]
   },
@@ -981,6 +1011,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"]
     ]
    ]
   },
@@ -999,6 +1032,7 @@
     [],
     null,
     1733785200000000,
+    [],
     [],
     []
    ]
@@ -1054,6 +1088,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber rejected the quarter-hourly priceInfo query (HTTP 503): {\"data\":{\"viewer\":{\"homes\":[{\"id\":\"empty\"},{\"id\":\"active\",\"currentSubscription\":{\"priceInfoRange\":{\"nodes\":[{\"startsAt\":\"2024-12-09T23:00:00+00:00\",\"total\":1.2,\"energy\":null}]},\"priceInfo\":{\"today\":[{\"startsAt\":\"2024-12-10T00:00:00+00:00\",\"total\":-4.5,\"energy\":null},{\"startsAt\":\"2024-12-10T01:00:00+ - falling back to hourly today/tomorrow prices."]
     ]
    ]
   },
@@ -1108,6 +1145,187 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "spring",
+   "args": {
+    "name": "tibber",
+    "config": "{\"provider\": \"ElecPriceTibber\", \"ems_start\": [\"2024-04-09T22:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1712700000, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"POST\",\"url\":\"https://api.tibber.com/v1-beta/gql\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"data\\\":{\\\"viewer\\\":{\\\"homes\\\":[{\\\"id\\\":\\\"empty\\\"},{\\\"id\\\":\\\"active\\\",\\\"currentSubscription\\\":{\\\"priceInfoRange\\\":{\\\"nodes\\\":[{\\\"startsAt\\\":\\\"2024-04-09T22:00:00+00:00\\\",\\\"total\\\":1.0,\\\"energy\\\":null}]},\\\"priceInfo\\\":{\\\"today\\\":[{\\\"startsAt\\\":\\\"2024-04-09T23:00:00+00:00\\\",\\\"total\\\":2.0,\\\"energy\\\":null},{\\\"startsAt\\\":\\\"2024-04-10T00:00:00+00:00\\\",\\\"total\\\":3.0,\\\"energy\\\":null}],\\\"tomorrow\\\":[]}}}]}}}\"}]"
+   },
+   "result": [
+    "ElecPriceTibber",
+    true,
+    null,
+    ["POST https://api.tibber.com/v1-beta/gql"],
+    [],
+    null,
+    1712700000000000,
+    [
+     [
+      1712700000000000,
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      1712700900000000,
+      null,
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      1712701800000000,
+      null,
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      1712702700000000,
+      null,
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      1712703600000000,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712704500000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712705400000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712706300000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712707200000000,
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ],
+     [
+      1712708100000000,
+      null,
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ],
+     [
+      1712709000000000,
+      null,
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ],
+     [
+      1712709900000000,
+      null,
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "4008000000000000", "repr": "3.0"}
+     ],
+     [
+      1712710800000000,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712711700000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712712600000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712713500000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712714400000000,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712715300000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712716200000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ],
+     [
+      1712717100000000,
+      null,
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=3, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -1162,6 +1380,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: data -> viewer -> homes -> 1 -> currentSubscription -> priceInfoRange -> nodes -> 0 -> total\nError: Input should be a valid number\nType: float_type\n"]
     ]
    ]
   },
@@ -1216,6 +1437,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: data -> viewer -> homes -> 1 -> currentSubscription -> priceInfoRange -> nodes -> 0 -> total\nError: Input should be a valid number, unable to parse string as a number\nType: float_parsing\n"]
     ]
    ]
   },
@@ -1391,6 +1615,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=0, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=1, needed_forecast_slots=4."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 1 historical values are available."]
     ]
    ]
   },
@@ -1518,6 +1747,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-2, hours=0, slots_per_hour=1, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -1591,6 +1824,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"]
     ]
    ]
   },
@@ -1766,6 +2002,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=3, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -1820,6 +2061,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"]
     ]
    ]
   },
@@ -1923,6 +2167,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=1800, combined_history_slots=2, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 2 historical values are available."]
     ]
    ]
   },
@@ -2062,6 +2311,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=1800, combined_history_slots=4, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -2261,6 +2514,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=2, resolution_seconds=3600, combined_history_slots=5, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
     ]
    ]
   },
@@ -2496,6 +2753,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=1200, combined_history_slots=6, needed_forecast_slots=9."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -2689,6 +2950,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=900, combined_history_slots=7, needed_forecast_slots=16."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -2906,6 +3172,10 @@
       {"$f64": "3fb757932278afc3", "repr": "0.09118003455722516"},
       {"$f64": "3fb757932278afc3", "repr": "0.09118003455722516"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=900, combined_history_slots=8, needed_forecast_slots=19."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -3165,6 +3435,10 @@
       {"$f64": "3fab1cab0ab74aee", "repr": "0.05295309549150838"},
       {"$f64": "3fab1cab0ab74aee", "repr": "0.05295309549150838"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=6, resolution_seconds=1800, combined_history_slots=9, needed_forecast_slots=8."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
     ]
    ]
   },
@@ -3484,6 +3758,10 @@
       {"$f64": "3f9a59cf0ec6202d", "repr": "0.02573321845696357"},
       {"$f64": "3f9a59cf0ec6202d", "repr": "0.02573321845696357"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=3600, combined_history_slots=10, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
     ]
    ]
   },
@@ -3665,6 +3943,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-5, hours=1, slots_per_hour=3, highest_orig_datetime=2024-10-27 02:40:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -3792,6 +4074,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=2, slots_per_hour=4, highest_orig_datetime=2024-12-10 01:15:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -3937,6 +4222,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=10, resolution_seconds=900, combined_history_slots=13, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
     ]
    ]
   },
@@ -4160,6 +4449,9 @@
       {"$f64": "3fb528296134e84a", "repr": "0.0826440679856272"},
       {"$f64": "3fb528296134e84a", "repr": "0.0826440679856272"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-3, hours=4, slots_per_hour=2, highest_orig_datetime=2024-10-27 05:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -4575,6 +4867,10 @@
       {"$f64": "3f9ac64688038088", "repr": "0.026146986056915483"},
       {"$f64": "3f9ac64688038088", "repr": "0.026146986056915483"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-7, hours=5, slots_per_hour=1, highest_orig_datetime=2024-12-10 11:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -4882,6 +5178,10 @@
       {"$f64": "3f9358e1bc1c396c", "repr": "0.01889374457010133"},
       {"$f64": "3f9358e1bc1c396c", "repr": "0.01889374457010133"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=13, resolution_seconds=1200, combined_history_slots=16, needed_forecast_slots=5."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 16 historical values are available."]
     ]
    ]
   },
@@ -5123,6 +5423,10 @@
       {"$f64": "3fa78b0669ac7861", "repr": "0.04598255195581725"},
       {"$f64": "3fa78b0669ac7861", "repr": "0.04598255195581725"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=900, combined_history_slots=3, needed_forecast_slots=28."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -5388,6 +5692,10 @@
       {"$f64": "bf8388a082ac78f8", "repr": "-0.009537939060063824"},
       {"$f64": "bf8388a082ac78f8", "repr": "-0.009537939060063824"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=900, combined_history_slots=4, needed_forecast_slots=31."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -5503,6 +5811,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=0, hours=1, slots_per_hour=1, highest_orig_datetime=2024-03-31 01:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -5702,6 +6014,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=2, slots_per_hour=1, highest_orig_datetime=2024-10-27 03:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -5901,6 +6216,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=4, resolution_seconds=1200, combined_history_slots=7, needed_forecast_slots=5."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
     ]
    ]
   },
@@ -6070,6 +6389,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=900, combined_history_slots=8, needed_forecast_slots=11."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -6263,6 +6586,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=900, combined_history_slots=9, needed_forecast_slots=14."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -6498,6 +6826,10 @@
       {"$f64": "3fa9d61edbb0aa5b", "repr": "0.05046173507465276"},
       {"$f64": "3fa9d61edbb0aa5b", "repr": "0.05046173507465276"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=1800, combined_history_slots=10, needed_forecast_slots=5."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
     ]
    ]
   },
@@ -6817,6 +7149,9 @@
       {"$f64": "3faefeabaae2208f", "repr": "0.06053673230150124"},
       {"$f64": "3faefeabaae2208f", "repr": "0.06053673230150124"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=7, slots_per_hour=1, highest_orig_datetime=2024-03-31 08:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -7196,6 +7531,10 @@
       {"$f64": "3fa45375f0e7128c", "repr": "0.03969925466256993"},
       {"$f64": "3fa45375f0e7128c", "repr": "0.03969925466256993"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=9, resolution_seconds=1200, combined_history_slots=12, needed_forecast_slots=15."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
     ]
    ]
   },
@@ -7329,6 +7668,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-6, hours=1, slots_per_hour=4, highest_orig_datetime=2024-12-10 01:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -7468,6 +7811,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-3, hours=2, slots_per_hour=4, highest_orig_datetime=2024-03-31 02:45:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -7703,6 +8049,9 @@
       {"$f64": "bf9466d264237dd0", "repr": "-0.019923484193780372"},
       {"$f64": "bf9466d264237dd0", "repr": "-0.019923484193780372"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-6, hours=3, slots_per_hour=2, highest_orig_datetime=2024-10-27 06:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -8142,6 +8491,9 @@
       {"$f64": "3fa839859bb8d76d", "repr": "0.04731385732558988"},
       {"$f64": "3fa839859bb8d76d", "repr": "0.04731385732558988"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-9, hours=4, slots_per_hour=1, highest_orig_datetime=2024-12-10 12:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -8395,6 +8747,12 @@
       {"$f64": "3f9bfccffb7e3d74", "repr": "0.02733159039013118"},
       {"$f64": "3f9bfccffb7e3d74", "repr": "0.02733159039013118"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=2, needed_forecast_slots=5."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 2 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -8612,6 +8970,10 @@
       {"$f64": "3f9dc5712885aece", "repr": "0.029073494051245423"},
       {"$f64": "3f9dc5712885aece", "repr": "0.029073494051245423"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=900, combined_history_slots=4, needed_forecast_slots=23."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -8853,6 +9215,10 @@
       {"$f64": "3fb2307f114642a1", "repr": "0.07105249568690876"},
       {"$f64": "3fb2307f114642a1", "repr": "0.07105249568690876"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=2, resolution_seconds=900, combined_history_slots=5, needed_forecast_slots=26."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
     ]
    ]
   },
@@ -9136,6 +9502,10 @@
       {"$f64": "3fb1adccbcba494c", "repr": "0.0690582237969341"},
       {"$f64": "3fb1adccbcba494c", "repr": "0.0690582237969341"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=1800, combined_history_slots=6, needed_forecast_slots=13."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -9359,6 +9729,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-3, hours=1, slots_per_hour=1, highest_orig_datetime=2024-10-27 04:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -9522,6 +9896,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=1200, combined_history_slots=8, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -9667,6 +10045,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=6, resolution_seconds=900, combined_history_slots=9, needed_forecast_slots=6."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
     ]
    ]
   },
@@ -9836,6 +10218,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=900, combined_history_slots=10, needed_forecast_slots=9."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
     ]
    ]
   },
@@ -10047,6 +10433,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=7, resolution_seconds=1800, combined_history_slots=11, needed_forecast_slots=2."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10390,6 +10781,9 @@
       {"$f64": "3fa3b59ff0b65e33", "repr": "0.03849506200202448"},
       {"$f64": "3fa3b59ff0b65e33", "repr": "0.03849506200202448"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-3, hours=6, slots_per_hour=1, highest_orig_datetime=2024-03-31 09:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -10733,6 +11127,10 @@
       {"$f64": "3fa63d9aa9b7daae", "repr": "0.04343875238185056"},
       {"$f64": "3fa63d9aa9b7daae", "repr": "0.04343875238185056"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=10, resolution_seconds=1200, combined_history_slots=13, needed_forecast_slots=11."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
     ]
    ]
   },
@@ -10998,6 +11396,10 @@
       {"$f64": "3faa1067c370e25c", "repr": "0.05090641270402749"},
       {"$f64": "3faa1067c370e25c", "repr": "0.05090641270402749"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=11, resolution_seconds=900, combined_history_slots=14, needed_forecast_slots=21."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 14 historical values are available."]
     ]
    ]
   },
@@ -11143,6 +11545,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-8, hours=1, slots_per_hour=4, highest_orig_datetime=2024-03-31 03:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -11390,6 +11796,9 @@
       {"$f64": "3fa1a8e86db5f943", "repr": "0.03449179019206607"},
       {"$f64": "3fa1a8e86db5f943", "repr": "0.03449179019206607"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-9, hours=2, slots_per_hour=2, highest_orig_datetime=2024-10-27 06:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -11589,6 +11998,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=3600, combined_history_slots=3, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -11824,6 +12237,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=1200, combined_history_slots=4, needed_forecast_slots=11."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -12023,6 +12440,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=1800, combined_history_slots=3, needed_forecast_slots=9."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -12240,6 +12662,10 @@
       {"$f64": "3fab24cf550bb9c3", "repr": "0.05301521218449381"},
       {"$f64": "3fab24cf550bb9c3", "repr": "0.05301521218449381"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=900, combined_history_slots=6, needed_forecast_slots=21."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -12499,6 +12925,10 @@
       {"$f64": "3fa27a2bb644021f", "repr": "0.03608833885119033"},
       {"$f64": "3fa27a2bb644021f", "repr": "0.03608833885119033"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=4, resolution_seconds=1800, combined_history_slots=7, needed_forecast_slots=10."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
     ]
    ]
   },
@@ -12818,6 +13248,10 @@
       {"$f64": "bf93daecb0c103f0", "repr": "-0.019389818466382935"},
       {"$f64": "bf93daecb0c103f0", "repr": "-0.019389818466382935"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=3600, combined_history_slots=8, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -12975,6 +13409,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-3, hours=1, slots_per_hour=3, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -13096,6 +13534,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=900, combined_history_slots=10, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
     ]
    ]
   },
@@ -13241,6 +13683,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=900, combined_history_slots=11, needed_forecast_slots=4."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
     ]
    ]
   },
@@ -13440,6 +13886,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=4, slots_per_hour=2, highest_orig_datetime=2024-12-10 03:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -13807,6 +14256,10 @@
       {"$f64": "3fb7ca865c752206", "repr": "0.09293403393997587"},
       {"$f64": "3fb7ca865c752206", "repr": "0.09293403393997587"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-5, hours=5, slots_per_hour=1, highest_orig_datetime=2024-03-31 10:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -14114,6 +14567,10 @@
       {"$f64": "3faa99f43c3d5dc4", "repr": "0.05195582614276931"},
       {"$f64": "3faa99f43c3d5dc4", "repr": "0.05195582614276931"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=11, resolution_seconds=1200, combined_history_slots=14, needed_forecast_slots=7."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 14 historical values are available."]
     ]
    ]
   },
@@ -14355,6 +14812,10 @@
       {"$f64": "3f9d84d201e82397", "repr": "0.028826981893903172"},
       {"$f64": "3f9d84d201e82397", "repr": "0.028826981893903172"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=12, resolution_seconds=900, combined_history_slots=15, needed_forecast_slots=16."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 15 historical values are available."]
     ]
    ]
   },
@@ -14620,6 +15081,10 @@
       {"$f64": "3fa23d3ab056a98c", "repr": "0.035623392129610826"},
       {"$f64": "3fa23d3ab056a98c", "repr": "0.035623392129610826"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=13, resolution_seconds=900, combined_history_slots=16, needed_forecast_slots=19."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 16 historical values are available."]
     ]
    ]
   },
@@ -14747,6 +15212,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=2, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 2 historical values are available."]
     ]
    ]
   },
@@ -14922,6 +15392,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=3600, combined_history_slots=4, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -15121,6 +15595,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=2, resolution_seconds=1200, combined_history_slots=5, needed_forecast_slots=7."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
     ]
    ]
   },
@@ -15290,6 +15768,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=900, combined_history_slots=6, needed_forecast_slots=13."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -15483,6 +15965,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=900, combined_history_slots=7, needed_forecast_slots=16."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15718,6 +16205,10 @@
       {"$f64": "3fa7d93f5b92983b", "repr": "0.04657934182004949"},
       {"$f64": "3fa7d93f5b92983b", "repr": "0.04657934182004949"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=1800, combined_history_slots=8, needed_forecast_slots=7."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -16013,6 +16504,10 @@
       {"$f64": "3faede49066ef205", "repr": "0.060289651904415854"},
       {"$f64": "3faede49066ef205", "repr": "0.060289651904415854"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=6, resolution_seconds=3600, combined_history_slots=9, needed_forecast_slots=1."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
     ]
    ]
   },
@@ -16392,6 +16887,10 @@
       {"$f64": "3faa864b933219e6", "repr": "0.05180584117720226"},
       {"$f64": "3faa864b933219e6", "repr": "0.05180584117720226"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=1200, combined_history_slots=10, needed_forecast_slots=17."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
     ]
    ]
   },
@@ -16513,6 +17012,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-4, hours=1, slots_per_hour=4, highest_orig_datetime=2024-03-31 02:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -16640,6 +17143,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=2, slots_per_hour=4, highest_orig_datetime=2024-10-27 02:15:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -16851,6 +17357,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-4, hours=3, slots_per_hour=2, highest_orig_datetime=2024-12-10 04:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -17242,6 +17751,9 @@
       {"$f64": "3fa04614e2c9b755", "repr": "0.03178468006522787"},
       {"$f64": "3fa04614e2c9b755", "repr": "0.03178468006522787"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-7, hours=4, slots_per_hour=1, highest_orig_datetime=2024-03-31 11:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -17507,6 +18019,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=11, resolution_seconds=1200, combined_history_slots=15, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 15 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -17724,6 +18241,10 @@
       {"$f64": "3fa31d35b0143655", "repr": "0.0373322274627809"},
       {"$f64": "3fa31d35b0143655", "repr": "0.0373322274627809"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=13, resolution_seconds=900, combined_history_slots=16, needed_forecast_slots=11."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 16 historical values are available."]
     ]
    ]
   },
@@ -17965,6 +18486,10 @@
       {"$f64": "3f907e539d8128d3", "repr": "0.016106897819818066"},
       {"$f64": "3f907e539d8128d3", "repr": "0.016106897819818066"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=900, combined_history_slots=3, needed_forecast_slots=28."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 3 historical values are available."]
     ]
    ]
   },
@@ -18248,6 +18773,10 @@
       {"$f64": "3f9da550ddb645cf", "repr": "0.028950942547060706"},
       {"$f64": "3f9da550ddb645cf", "repr": "0.028950942547060706"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=1800, combined_history_slots=4, needed_forecast_slots=15."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -18423,6 +18952,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=1, slots_per_hour=1, highest_orig_datetime=2024-12-10 01:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -18586,6 +19119,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=1200, combined_history_slots=6, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -18731,6 +19268,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=4, resolution_seconds=900, combined_history_slots=7, needed_forecast_slots=8."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
     ]
    ]
   },
@@ -18900,6 +19441,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=900, combined_history_slots=8, needed_forecast_slots=11."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   },
@@ -19111,6 +19656,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=1800, combined_history_slots=9, needed_forecast_slots=4."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19406,6 +19956,9 @@
       {"$f64": "3fba1ad0d5452072", "repr": "0.10197167593753578"},
       {"$f64": "3fba1ad0d5452072", "repr": "0.10197167593753578"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=6, slots_per_hour=1, highest_orig_datetime=2024-10-27 07:00:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -19749,6 +20302,10 @@
       {"$f64": "3fa524262675f196", "repr": "0.041291420168792545"},
       {"$f64": "3fa524262675f196", "repr": "0.041291420168792545"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=8, resolution_seconds=1200, combined_history_slots=11, needed_forecast_slots=13."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
     ]
    ]
   },
@@ -20014,6 +20571,10 @@
       {"$f64": "3fa1e8e2a8a1624c", "repr": "0.03497989948727262"},
       {"$f64": "3fa1e8e2a8a1624c", "repr": "0.03497989948727262"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=9, resolution_seconds=900, combined_history_slots=12, needed_forecast_slots=23."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
     ]
    ]
   },
@@ -20147,6 +20708,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-6, hours=1, slots_per_hour=4, highest_orig_datetime=2024-10-27 02:30:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20370,6 +20935,9 @@
       {"$f64": "3fad28a8c544532a", "repr": "0.05695083053630008"},
       {"$f64": "3fad28a8c544532a", "repr": "0.05695083053630008"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-7, hours=2, slots_per_hour=2, highest_orig_datetime=2024-12-10 04:30:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -20785,6 +21353,9 @@
       {"$f64": "3fbc222e5d85182d", "repr": "0.10989656241608321"},
       {"$f64": "3fbc222e5d85182d", "repr": "0.10989656241608321"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-9, hours=3, slots_per_hour=1, highest_orig_datetime=2024-03-31 12:00:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -21032,6 +21603,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=4, slots_per_hour=3, highest_orig_datetime=2024-10-27 04:20:00+00:00, start_datetime=2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -21231,6 +21805,11 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=0, resolution_seconds=1800, combined_history_slots=2, needed_forecast_slots=10."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 2 historical values are available."]
     ]
    ]
   },
@@ -21448,6 +22027,10 @@
       {"$f64": "3fb56752fd7a780a", "repr": "0.08360785187184674"},
       {"$f64": "3fb56752fd7a780a", "repr": "0.08360785187184674"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=1, resolution_seconds=900, combined_history_slots=4, needed_forecast_slots=23."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
     ]
    ]
   },
@@ -21707,6 +22290,10 @@
       {"$f64": "3f9e0068e13d5a8a", "repr": "0.029298437831438075"},
       {"$f64": "3f9e0068e13d5a8a", "repr": "0.029298437831438075"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=2, resolution_seconds=1800, combined_history_slots=5, needed_forecast_slots=12."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
     ]
    ]
   },
@@ -22026,6 +22613,10 @@
       {"$f64": "3fb5623b4873a083", "repr": "0.08353014487113523"},
       {"$f64": "3fb5623b4873a083", "repr": "0.08353014487113523"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=3, resolution_seconds=3600, combined_history_slots=6, needed_forecast_slots=5."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
     ]
    ]
   },
@@ -22159,6 +22750,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-1, hours=1, slots_per_hour=3, highest_orig_datetime=2024-03-31 01:20:00+00:00, start_datetime=2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -22280,6 +22875,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=1, api_today=2, api_tomorrow=5, resolution_seconds=900, combined_history_slots=8, needed_forecast_slots=3."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
     ]
    ]
   }

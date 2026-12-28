@@ -142,11 +142,10 @@ pub fn series(points: BTreeMap<i64, f64>) -> Series {
     Series::new(None, index, Column::Float(values))
 }
 
+/// `start - to_duration("35 days")`: elapsed days, so across a change of the clocks the
+/// time of day differs.
 pub(crate) fn past(start: &DateTime) -> Result<DateTime> {
-    Ok(start.add(&Units {
-        days: Num::Int(-35),
-        ..Units::default()
-    })?)
+    Ok(start.minus_duration(&priceabc::duration_of_seconds("3024000")?)?)
 }
 
 pub(crate) fn store(sequence: &mut DataSequence, prices: &Series, _: i64) -> Result<()> {
@@ -164,6 +163,17 @@ pub(crate) struct Published {
     pub resolution: i64,
     pub market: crate::training::Market,
     pub store: Store,
+    /// Logs that the published prices reach to the end of the forecast.
+    pub covered: fn(&Covered),
+}
+
+/// An update that needs no forecast, with the date-times as texts.
+pub(crate) struct Covered {
+    pub needed: i64,
+    pub hours: i64,
+    pub resolution: i64,
+    pub highest: String,
+    pub start: String,
 }
 
 pub(crate) fn finish(
@@ -178,6 +188,7 @@ pub(crate) fn finish(
         resolution,
         market,
         store,
+        covered: log_covered,
     } = *published;
     let start = instant_us(inputs.start_time()?)?;
     let rate = 3600 / resolution;
@@ -185,7 +196,7 @@ pub(crate) fn finish(
     let hours = inputs.hours.ok_or_else(|| {
         DataError::type_error(
             if resolution == 3600
-                && !matches!(market, crate::training::Market::Tibber)
+                && !matches!(market, crate::training::Market::Tibber(_))
                 && inputs.settings.class.name == "ElecPriceAkkudoktorCommonSettings"
             {
                 "unsupported operand type(s) for -: 'NoneType' and 'float'"
@@ -212,6 +223,17 @@ pub(crate) fn finish(
             &Series::new(None, index, Column::Float(prediction)),
             resolution,
         )?;
+    } else {
+        log_covered(&Covered {
+            needed,
+            hours,
+            resolution,
+            highest: match &inputs.state.highest_orig_datetime {
+                Some(last) => last.str()?,
+                None => to_local(&datetime_utc(highest)?)?.str()?,
+            },
+            start: inputs.start_time()?.str()?,
+        });
     }
     priceabc::store_gross_series(
         sequence,

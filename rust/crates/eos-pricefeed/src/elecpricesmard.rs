@@ -34,7 +34,7 @@ pub fn chunk_timestamps(stamps: &[i64], start: i64, end: i64) -> Vec<i64> {
 /// Validate a chunk index.
 pub fn validate_index(body: &[u8]) -> Result<Vec<i64>> {
     let class = required("SmardIndex", [("timestamps", Type::list(Type::Int))]);
-    let index = validate(body, &class, Some("index"))?;
+    let index = validate(body, &class, Service::Smard("index"))?;
     list(field(&index, "timestamps"))
         .iter()
         .map(integer)
@@ -65,7 +65,7 @@ pub fn validate_chunk(body: &[u8]) -> Result<Chunk> {
             ),
         ],
     );
-    let chunk = validate(body, &class, Some("price"))?;
+    let chunk = validate(body, &class, Service::Smard("price"))?;
     let mut series = Vec::new();
     for item in list(field(&chunk, "series")) {
         if let [t, p] = list(item) {
@@ -163,12 +163,13 @@ fn fetch(
         ..Arguments::default()
     };
     let fetch = |path: &str| {
-        get(
-            transport,
-            &format!("{base}/{path}.json"),
-            &args,
-            inputs.wait,
-        )
+        let url = format!("{base}/{path}.json");
+        get(transport, &url, &args, inputs.wait, |attempt, error| {
+            eos_log::warning!(
+                "prediction.elecpricesmard",
+                "SMARD request attempt {attempt}/3 failed for {url}: {error}"
+            );
+        })
     };
     let index = validate_index(&fetch("index_quarterhour")?)?;
     let stamps = chunk_timestamps(&index, from, until);

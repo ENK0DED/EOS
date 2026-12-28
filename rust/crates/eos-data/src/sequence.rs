@@ -14,6 +14,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use eos_coremodel::pyjson::{self, DumpsOptions, JsonDefault};
+use eos_log::Level;
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::from_datetime;
 use eos_time::datetime::DateTime;
@@ -32,6 +33,8 @@ use crate::timestamp::{
 };
 
 const US_PER_SECOND: i64 = 1_000_000;
+/// The module of the reference that logs the operations on a store.
+const MODULE: &str = "core.databaseabc";
 
 /// The configuration a sequence reads (`config.general.timezone`, `config.database.*`).
 #[derive(Clone, Debug, Default)]
@@ -139,18 +142,24 @@ pub const CACHE_ROWS: usize = 4096;
 /// Budget for the serialized and expanded values in each sequence's clean window.
 pub const CACHE_BYTES: usize = 8 << 20;
 const DEFAULT_INITIAL_HOURS: i64 = 48;
-/// Unreadable records remembered for the report.
+/// Unreadable records remembered, so that the log has each of them once.
 const UNREADABLE_NOTES: usize = 1000;
 
 /// The records one scan could not read: the key and the exception class. A damaged database
-/// can hold any number of them, so only the first [`UNREADABLE_NOTES`] are kept.
+/// can hold any number of them, so only the first [`UNREADABLE_NOTES`] are kept, the others
+/// are counted.
 #[derive(Default)]
-struct Unreadable(Vec<(DbTimestamp, String)>);
+struct Unreadable {
+    rows: Vec<(DbTimestamp, String)>,
+    more: usize,
+}
 
 impl Unreadable {
     fn push(&mut self, ts: DbTimestamp, class: String) {
-        if self.0.len() < UNREADABLE_NOTES {
-            self.0.push((ts, class));
+        if self.rows.len() < UNREADABLE_NOTES {
+            self.rows.push((ts, class));
+        } else {
+            self.more += 1;
         }
     }
 }
@@ -190,11 +199,11 @@ pub struct DataSequence {
     // Out-of-order writes append to an indexed tail. Merge it before ordered reads.
     pending: BTreeMap<DbTimestamp, usize>,
     metadata: Vec<(String, String)>,
-    // Stored records that cannot be read: the exception class, and whether reported.
-    unreadable: BTreeMap<DbTimestamp, (String, bool)>,
+    // Stored records that cannot be read and are in the log.
+    unreadable: BTreeSet<DbTimestamp>,
     /// Measurements: text in a series or an import is a number or no value.
     pub(crate) text_is_no_value: bool,
-    /// The topics of `Measurement._reported_warnings`.
+    /// The topics of `Measurement._reported_warnings`, see [`Self::warn_once`].
     pub(crate) warnings: BTreeSet<String>,
     /// The configuration the sequence reads.
     pub settings: SequenceSettings,
@@ -249,7 +258,7 @@ impl DataSequence {
             clean_bytes: 0,
             pending: BTreeMap::new(),
             metadata: Vec::new(),
-            unreadable: BTreeMap::new(),
+            unreadable: BTreeSet::new(),
             text_is_no_value: false,
             warnings: BTreeSet::new(),
             settings: SequenceSettings::default(),
@@ -381,33 +390,30 @@ impl DataSequence {
         Ok(record)
     }
 
-    fn note_unreadable(&mut self, rows: Unreadable) {
-        for (ts, class) in rows.0 {
-            if self.unreadable.len() < UNREADABLE_NOTES {
-                self.unreadable.entry(ts).or_insert((class, false));
-            }
-        }
-    }
-
-    /// The report of stored records that could not be read since the last call. They are
-    /// skipped and stay in the database.
-    pub fn take_unreadable_report(&mut self) -> Option<String> {
+    /// Log the stored records that could not be read, each once. They are skipped and stay in
+    /// the database.
+    fn note_unreadable(&mut self, found: Unreadable) {
+        let mut new = 0;
         let mut shown = Vec::new();
-        for (ts, (class, reported)) in &mut self.unreadable {
-            if !std::mem::replace(reported, true) {
-                shown.push(format!("b'{ts}' ({class})"));
+        for (ts, class) in found.rows {
+            if self.unreadable.len() < UNREADABLE_NOTES && self.unreadable.insert(ts) {
+                new += 1;
+                if shown.len() < 5 {
+                    shown.push(format!("b'{ts}' ({class})"));
+                }
             }
         }
-        if shown.is_empty() {
-            return None;
+        if new == 0 {
+            return;
         }
-        let more = if shown.len() > 5 { ", ..." } else { "" };
-        Some(format!(
-            "Skipped {} unreadable records of database '{}', they stay in the database: {}{more}",
-            shown.len(),
+        let count = new + found.more;
+        eos_log::error!(
+            MODULE,
+            "Skipped {count} unreadable records of database '{}', they stay in the database: {}{}",
             self.namespace,
-            shown.iter().take(5).cloned().collect::<Vec<_>>().join(", "),
-        ))
+            shown.join(", "),
+            if count > shown.len() { ", ..." } else { "" }
+        );
     }
 
     fn evict_clean(&mut self) {
@@ -589,7 +595,9 @@ impl DataSequence {
             let record = match dump.and_then(|dump| self.read_stored(ts, &dump)) {
                 Ok(record) => record,
                 Err(error) => {
-                    self.note_unreadable(Unreadable(vec![(ts, error.class)]));
+                    let mut unreadable = Unreadable::default();
+                    unreadable.push(ts, error.class);
+                    self.note_unreadable(unreadable);
                     return Ok(());
                 }
             };
@@ -1184,13 +1192,31 @@ impl DataSequence {
         }
         for (key, _) in lists.iter() {
             let topic = format!("text-value:{key}");
-            if ignored.get_str(key).is_some() {
-                self.warnings.insert(topic);
+            if let Some(text) = ignored.get_str(key) {
+                let message = format_args!("Measurement '{key}': ignored text {}.", text.repr());
+                self.warn_once(Level::Warning, vec![topic], message);
             } else {
                 self.warnings.remove(&topic);
             }
         }
         Ok(())
+    }
+
+    /// `Measurement._warn_once`: log a lasting condition once at `level`, then as debug until
+    /// its topic is removed from the warnings. Several topics log at `level` if any of them
+    /// is new. Returns whether it was new.
+    pub(crate) fn warn_once(
+        &mut self,
+        level: Level,
+        topics: Vec<String>,
+        message: std::fmt::Arguments<'_>,
+    ) -> bool {
+        let known = self.warnings.len();
+        self.warnings.extend(topics);
+        let new = self.warnings.len() > known;
+        let level = if new { level } else { Level::Debug };
+        eos_log::log(level, "measurement.measurement", message);
+        new
     }
 
     // ---------------------------------------------------------------- key access
@@ -2008,7 +2034,14 @@ impl DataSequence {
     ) -> Result<usize> {
         let keep_hours = match (keep_hours, keep_timestamp) {
             (None, None) => match self.db_keep_hours() {
-                None => return Ok(0),
+                None => {
+                    eos_log::info!(
+                        MODULE,
+                        "Vacuum requested for database '{}' but keep limit is infinite.",
+                        self.namespace
+                    );
+                    return Ok(0);
+                }
                 Some(h) => Some(h),
             },
             (h, _) => h,
@@ -2033,7 +2066,9 @@ impl DataSequence {
             });
         }
         if !self.db_enabled() {
-            return self.delete_range(Bound::Start, cutoff);
+            let deleted = self.delete_range(Bound::Start, cutoff)?;
+            self.log_vacuum(deleted, cutoff);
+            return Ok(deleted);
         }
         self.order_records();
         // Keep only timestamps from one page. Drop an expired dirty row or
@@ -2077,7 +2112,21 @@ impl DataSequence {
         }
         result?;
         self.db_save_records()?;
+        self.log_vacuum(deleted, cutoff);
         Ok(deleted)
+    }
+
+    fn log_vacuum(&self, deleted: usize, cutoff: Bound) {
+        let before = match cutoff {
+            Bound::Start => "UNBOUND_START".to_owned(),
+            Bound::At(ts) => ts.to_string(),
+            Bound::End => "UNBOUND_END".to_owned(),
+        };
+        eos_log::info!(
+            MODULE,
+            "Vacuumed {deleted} old records from database '{}' (before {before})",
+            self.namespace
+        );
     }
 
     /// `db_count_records()`.
@@ -2255,6 +2304,7 @@ impl DataSequence {
             })?;
             let mut deleted = 0;
             if misaligned {
+                let mut reinserted = 0;
                 let mut next = Bound::At(window_start);
                 let end = Bound::At(window_end);
                 let class = self.class.clone();
@@ -2282,9 +2332,19 @@ impl DataSequence {
                         }
                         Ok(())
                     })?;
+                    reinserted += buckets.len();
                     deleted += self.replace_buckets(next, hi, interval_sec, buckets)?;
                     next = hi;
                 }
+                eos_log::info!(
+                    MODULE,
+                    "Rewrote sparse window in namespace '{}' tier {}: deleted={deleted}, \
+                     reinserted={reinserted} buckets (window={}..{})",
+                    self.namespace,
+                    target_interval.str(),
+                    window_start.to_datetime()?.str()?,
+                    window_end.to_datetime()?.str()?
+                );
             }
             self.set_compact_state(interval_sec, new_cutoff)?;
             return Ok(deleted);
@@ -2308,7 +2368,10 @@ impl DataSequence {
             };
             let array = match self.resampled_series(&key, &query) {
                 Ok(series) => series.values,
-                Err(e) if e.is_key_error() || e.is_type_error() || e.is_value_error() => continue,
+                Err(e) if e.is_key_error() || e.is_type_error() || e.is_value_error() => {
+                    eos_log::error!(MODULE, "key_to_array failed for {key}: {}", e.py_str());
+                    continue;
+                }
                 Err(e) => return Err(e),
             };
             if array.is_empty() {
@@ -2356,6 +2419,16 @@ impl DataSequence {
             deleted += self.replace_buckets(start, end, interval_sec, buckets)?;
         }
         self.set_compact_state(interval_sec, new_cutoff)?;
+        eos_log::info!(
+            MODULE,
+            "Compacted tier {}: deleted {deleted} records in namespace '{}' (window={}..{}, \
+             reinserted={})",
+            target_interval.str(),
+            self.namespace,
+            start_dt.str()?,
+            end_dt.str()?,
+            stamps.len()
+        );
         Ok(deleted)
     }
 
@@ -2548,6 +2621,7 @@ mod tests {
         for i in 0..3 * UNREADABLE_NOTES as i64 {
             rows.push(DbTimestamp(i), "ValueError".into());
         }
-        assert_eq!(rows.0.len(), UNREADABLE_NOTES);
+        assert_eq!(rows.rows.len(), UNREADABLE_NOTES);
+        assert_eq!(rows.more, 2 * UNREADABLE_NOTES);
     }
 }

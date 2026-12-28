@@ -3,7 +3,6 @@
 
 use std::collections::HashMap;
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{DataError, Result};
 use eos_ems::EnergyManagement;
@@ -30,15 +29,12 @@ pub(super) fn extras(
             == Some(provider)
     };
     // A part that cannot be read is left out of the answer; the log says why.
-    fn shown<T>(config: &ConfigEos, what: &str, part: Result<Option<T>>) -> Option<T> {
+    fn shown<T>(what: &str, part: Result<Option<T>>) -> Option<T> {
         part.unwrap_or_else(|error| {
-            let log = config.scoped(|| runtime::current().log.clone());
-            log.log(
-                "WARNING",
-                &format!(
-                    "Prediction overview: {what} not readable ({})",
-                    error.py_str()
-                ),
+            eos_log::warning!(
+                "server.rest.predictionoverview",
+                "Prediction overview: {what} not readable ({})",
+                error.py_str()
             );
             None
         })
@@ -46,7 +42,7 @@ pub(super) fn extras(
     let mut extras = Extras {
         plan: ems
             .optimization_solution()
-            .and_then(|solution| shown(config, "the plan is", plan(ems, solution).map(Some))),
+            .and_then(|solution| shown("the plan is", plan(ems, solution).map(Some))),
         ..Extras::default()
     };
     if selected("pvforecast", ADAPTIVE_PV_PROVIDER) {
@@ -56,11 +52,11 @@ pub(super) fn extras(
                 .transpose()
                 .map_err(DataError::from_core)
         });
-        extras.learning = shown(config, "adaptive PV status is", status);
+        extras.learning = shown("adaptive PV status is", status);
     }
     if selected("presence", PRESENCE_PROVIDER) {
         let summary = eos_presencerest::absence_summary(config, &ems.presence, now);
-        extras.absences = shown(config, "stored absences are", summary.map(Some));
+        extras.absences = shown("stored absences are", summary.map(Some));
     }
     extras
 }

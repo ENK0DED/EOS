@@ -21,6 +21,7 @@ use eos_numeric::py;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_duration};
 use eos_time::duration::Duration;
+use std::collections::BTreeSet;
 
 /// Microseconds per second.
 pub const US_PER_SECOND: i64 = 1_000_000;
@@ -48,6 +49,8 @@ pub struct SourceState {
     pub requested_market: Option<String>,
     /// `_request_paused_until`, in microseconds since 1970-01-01 UTC.
     pub paused_until_us: Option<i64>,
+    /// `_zone_warning_logged` of the feed-in providers.
+    pub zone_warned: bool,
 }
 
 impl SourceState {
@@ -67,12 +70,13 @@ impl SourceState {
         }
     }
 
-    /// `_requests_paused()`: `compare_datetimes` compares whole seconds.
+    /// `_requests_paused()`: until when, in microseconds since 1970-01-01 UTC, or `None`
+    /// without a pause. `compare_datetimes` compares whole seconds.
     #[must_use]
-    pub fn paused(&self) -> bool {
+    pub fn paused(&self) -> Option<i64> {
         let second = |us: i64| py::floor_div_int(us, US_PER_SECOND).ok();
         self.paused_until_us
-            .is_some_and(|until| second(eos_time::context::now_us()) < second(until))
+            .filter(|until| second(eos_time::context::now_us()) < second(*until))
     }
 
     /// `_holds_other_market(market)`.
@@ -101,6 +105,12 @@ impl SourceState {
                 .as_deref()
                 .is_some_and(|m| m != market));
         }
+        eos_log::info!(
+            "prediction.priceabc",
+            "{}: market changed from {} to {market}, dropping the retained prices",
+            sequence.db_namespace(),
+            self.held_market.as_deref().unwrap_or("None")
+        );
         for key in [keys.raw, keys.gross] {
             sequence.key_delete_by_datetime(key, None, None)?;
         }
@@ -162,6 +172,15 @@ pub fn median(values: &[f64]) -> f64 {
         (Some(a), Some(b)) => (0.0 + a + b) / 2.0,
         _ => f64::NAN,
     }
+}
+
+/// `str()` of a date-time that may be `None`.
+///
+/// # Errors
+///
+/// What `str` raises for the date-time.
+pub fn optional_str(dt: Option<&DateTime>) -> Result<String> {
+    Ok(dt.map(DateTime::str).transpose()?.unwrap_or("None".into()))
 }
 
 /// The seconds between two instants as `Timedelta.total_seconds()` gives them.
@@ -366,6 +385,7 @@ pub fn apply_fees(
     for &us in &index {
         cadence.push(us);
     }
+    cadence.log(keys);
     let grid = cadence.grid(keys)?;
     let slots = (i128::from(grid.end) - i128::from(grid.first)) / i128::from(grid.step);
     if usize::try_from(slots).map_or(true, |s| s > MAX_SLOTS) {
@@ -439,6 +459,9 @@ struct Cadence {
     longest: i64,
     /// The last two spacings, the newest one first.
     recent: [Option<i64>; 2],
+    /// The different spacings in the order they appear.
+    spacings: Vec<i64>,
+    seen: BTreeSet<i64>,
 }
 
 /// The slots `first, first + step, ...` before `end` that get a gross price.
@@ -456,9 +479,28 @@ impl Cadence {
             let gap = us.saturating_sub(self.last);
             self.shortest = Some(self.shortest.map_or(gap, |s| s.min(gap)));
             self.longest = self.longest.max(gap);
+            if self.recent[0] != Some(gap) && self.seen.insert(gap) {
+                self.spacings.push(gap);
+            }
             self.recent = [Some(gap), self.recent[0]];
         }
         self.last = us;
+    }
+
+    /// Warns that the prices have several spacings (or none, for a single price).
+    fn log(&self, keys: &PriceKeys) {
+        if self.first.is_some() && self.spacings.len() != 1 {
+            eos_log::warning!(
+                "prediction.priceabc",
+                "raw_price_amt_wh has non uniform spacing {}; resampled to fixed 15-minutes grid {}",
+                timedelta_array(&self.spacings),
+                if keys.fills_gaps {
+                    "with forward filling gaps"
+                } else {
+                    "keeping gaps"
+                }
+            );
+        }
     }
 
     fn grid(&self, keys: &PriceKeys) -> Result<Grid> {
@@ -499,6 +541,73 @@ impl Cadence {
             step: FEE_INTERVAL_US,
         })
     }
+}
+
+/// `str()` of a pandas `TimedeltaArray` of whole seconds in `us` resolution, as
+/// `format_object_summary` prints it in 80 columns: at most 100 values, else the first and
+/// the last ten.
+fn timedelta_array(spacings: &[i64]) -> String {
+    const WIDTH: usize = 80;
+    const DAY: i64 = 86_400;
+    let seconds = |us: &i64| us / US_PER_SECOND;
+    let days_only = spacings.iter().all(|us| seconds(us) % DAY == 0);
+    let format = |us: &i64| {
+        let (days, rest) = (seconds(us) / DAY, seconds(us) % DAY);
+        if days_only {
+            format!("'{days} days'")
+        } else {
+            let (h, m, s) = (rest / 3600, rest / 60 % 60, rest % 60);
+            format!("'{days} days {h:02}:{m:02}:{s:02}'")
+        }
+    };
+    let (head, tail) = if spacings.len() > 100 {
+        spacings.split_at(spacings.len() - 10)
+    } else {
+        (&[][..], spacings)
+    };
+    let mut head: Vec<String> = head.iter().take(10).map(format).collect();
+    let mut tail: Vec<String> = tail.iter().map(format).collect();
+    let truncated = !head.is_empty();
+    let one_line = |values: &[String]| values.join(", ").len() < WIDTH;
+    if tail.len() > 1 && (truncated || !(one_line(&head) && one_line(&tail))) {
+        let width = head.iter().chain(&tail).map(String::len).max().unwrap_or(0);
+        for value in head.iter_mut().chain(&mut tail) {
+            *value = format!("{value:>width$}");
+        }
+    }
+    // Every line starts with a line feed and a space, which count for its width.
+    let mut lines = vec![String::from("\n ")];
+    let mut add = |value: &str, new_line: bool, width: usize| {
+        if let Some(line) = lines.last_mut()
+            && !new_line
+            && line.trim_end().len() + value.trim_end().len() < width
+        {
+            line.push_str(value);
+        } else {
+            lines.push(format!("\n {value}"));
+        }
+    };
+    for value in &head {
+        add(&format!("{value}, "), false, WIDTH);
+    }
+    if truncated {
+        add("...", true, WIDTH);
+    }
+    let count = tail.len();
+    for (i, value) in tail.iter().enumerate() {
+        let after_dots = truncated && i == 0;
+        if i + 1 < count {
+            add(&format!("{value}, "), after_dots, WIDTH);
+        } else {
+            add(value, after_dots, WIDTH - 2);
+        }
+    }
+    let text: String = lines.iter().map(|line| line.trim_end()).collect();
+    format!(
+        "<TimedeltaArray>\n[{}]\nLength: {}, dtype: timedelta64[us]",
+        text.get(2..).unwrap_or_default(),
+        spacings.len()
+    )
 }
 
 // A first pass determines the cadence of the whole range. Choosing it per
@@ -555,6 +664,7 @@ pub fn store_gross_series(
             "raw_price_amt_wh must have at least two entries to derive the interval.",
         ));
     }
+    cadence.log(keys);
     let Grid { first, end, step } = cadence.grid(keys)?;
     // A sparse provider response must not synthesize decades of rows.
     // This restricts an individual gap, never the number of retained slots.

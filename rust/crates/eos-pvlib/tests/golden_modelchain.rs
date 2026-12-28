@@ -259,6 +259,7 @@ fn plane(recorded: &Value) -> Result<Plane, Error> {
         albedo: plane_setting(recorded, "albedo", base.albedo, number)?,
         loss: plane_setting(recorded, "loss", base.loss, number)?,
         inverter_paco: plane_setting(recorded, "inverter_paco", base.inverter_paco, number)?,
+        ..Plane::default()
     })
 }
 
@@ -288,6 +289,7 @@ fn pvlib_power() -> Result<(), Error> {
             &planes,
             &MODULES,
             &INVERTERS,
+            &mut Default::default(),
         );
         match outcome {
             Ok(power) => report.add(call.compare_result(columns([

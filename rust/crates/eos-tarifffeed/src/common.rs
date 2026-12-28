@@ -275,7 +275,7 @@ pub fn request_error(error: &eos_requests::Error) -> DataError {
 /// raise last_exc
 /// ```
 ///
-/// `read` gets the response after `raise_for_status`; its errors pass at once, as every
+/// `failed` logs an attempt with its number and error. `read` gets the response after `raise_for_status`; its errors pass at once, as every
 /// error of the request that is neither a `Timeout` nor a `ConnectionError`.
 ///
 /// # Errors
@@ -286,6 +286,7 @@ pub fn get_with_retries<T>(
     url: &str,
     arguments: &Arguments,
     sleep: Sleep<'_>,
+    failed: impl Fn(i64, &str),
     mut read: impl FnMut(&Response) -> Result<T>,
 ) -> Result<T> {
     const MAX_ATTEMPTS: i64 = 3;
@@ -298,6 +299,7 @@ pub fn get_with_retries<T>(
             }
             Err(error) if error.is_instance("Timeout") || error.is_instance("ConnectionError") => {
                 last = request_error(&error);
+                failed(attempt, &last.message);
                 if attempt < MAX_ATTEMPTS {
                     sleep(2 * attempt);
                 }

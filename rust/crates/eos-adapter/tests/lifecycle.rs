@@ -235,7 +235,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
     m.sequence
         .update_value(&old, vec![("existing".into(), 1.0.into())])
         .unwrap();
-    m.report_conversion_failure("test");
+    m.report_conversion_failure("test", "failed");
     let stage = Stage::DataAcquisition {
         observation: &observation,
     };
@@ -275,7 +275,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         }
     }
     assert!(wire.fixtures.unanswered().is_empty());
-    assert!(!m.report_conversion_failure("test"));
+    assert!(!m.report_conversion_failure("test", "failed"));
     assert!(matches!(
         m.sequence
             .get_by_datetime(&old, None)
@@ -858,27 +858,30 @@ fn recorded_pv_forecasts_through_the_adapter_reader() {
             .ok()
             .and_then(|v| v.as_str().ok());
         let client = HomeAssistant::new(&wire, supervisor);
-        let answer = client
-            .pv_entity(
-                field(settings, "base_url").as_str_like(),
-                field(settings, "token").as_str_like(),
-                field(settings, "entity_id").as_str_like().unwrap(),
-            )
-            .and_then(|state| {
-                update(
-                    &mut seq,
-                    &HomeAssistantInputs {
-                        settings: &model,
-                        zone,
-                        hours: setup.get("hours").unwrap().as_i64().unwrap(),
-                        start: start.as_ref(),
-                        supervisor_token: None,
-                        entity_state: Some(&state),
-                    },
-                    &wire,
+        let answer = feed::logged(eos_log::Level::Info, || {
+            client
+                .pv_entity(
+                    field(settings, "base_url").as_str_like(),
+                    field(settings, "token").as_str_like(),
+                    field(settings, "entity_id").as_str_like().unwrap(),
                 )
-            });
-        feed::result(&mut seq, &wire, answer.err(), None)
+                .and_then(|state| {
+                    update(
+                        &mut seq,
+                        &HomeAssistantInputs {
+                            settings: &model,
+                            zone,
+                            hours: setup.get("hours").unwrap().as_i64().unwrap(),
+                            start: start.as_ref(),
+                            supervisor_token: None,
+                            entity_state: Some(&state),
+                        },
+                        &wire,
+                    )
+                })
+                .err()
+        });
+        feed::result(&mut seq, &wire, answer, None)
     });
 }
 

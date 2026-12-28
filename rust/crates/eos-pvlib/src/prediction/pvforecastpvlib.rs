@@ -1,5 +1,7 @@
 //! The pvlib computations of `prediction/pvforecastpvlib.py`.
 
+use std::collections::BTreeSet;
+
 use eos_numeric::py;
 
 use crate::Numeric;
@@ -14,6 +16,9 @@ use crate::temperature;
 use crate::times::DatetimeIndex;
 use crate::tools::OutOfRange;
 
+/// Module of the messages, below `akkudoktoreos`.
+const MODULE: &str = "prediction.pvforecastpvlib";
+
 /// The kind of device a database holds, `DeviceType` of the reference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeviceType {
@@ -21,6 +26,15 @@ pub enum DeviceType {
     Module,
     /// An inverter: its power is `Paco`.
     Inverter,
+}
+
+impl std::fmt::Display for DeviceType {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(match self {
+            Self::Module => "module",
+            Self::Inverter => "inverter",
+        })
+    }
 }
 
 /// Returns `prediction/pvforecastpvlib.py:_update_cec_database` for one kind of device:
@@ -70,6 +84,15 @@ impl PyNumber {
         match self {
             Self::Int(_) => "int",
             Self::Float(_) => "float",
+        }
+    }
+}
+
+impl std::fmt::Display for PyNumber {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Int(int) => int.fmt(formatter),
+            Self::Float(float) => formatter.write_str(&pystr::float_repr(*float)),
         }
     }
 }
@@ -378,6 +401,17 @@ pub fn find_closest_model(
             }
         }
     }
+    match &closest_model {
+        Some(model) => eos_log::info!(
+            MODULE,
+            "Closest {device_type} model to {target_power}W found: {}",
+            model.name()
+        ),
+        None => eos_log::warning!(
+            MODULE,
+            "No suitable {device_type} model found close to {target_power}W"
+        ),
+    }
     Ok(closest_model)
 }
 
@@ -432,7 +466,13 @@ pub fn get_model<'a>(
                     find_closest_model(PyNumber::Float(target_power), database, device_type)
                 }
                 // Not a number, fallback to original behavior (raises KeyError)
-                Err(_) => Err(ModelError::UnknownModel(UnknownModel(name.clone()))),
+                Err(_) => {
+                    eos_log::warning!(
+                        MODULE,
+                        "{device_type} model '{name}' not found in database."
+                    );
+                    Err(ModelError::UnknownModel(UnknownModel(name.clone())))
+                }
             }
         }
         // If it's a number (int or float), find closest by power
@@ -465,6 +505,12 @@ pub struct Plane {
     /// AC rating in W of the inverter the plane feeds. Planes with the same rating share
     /// one inverter.
     pub inverter_paco: Option<f64>,
+    /// A horizon is configured. The provider ignores it, with a warning.
+    pub userhorizon: bool,
+    /// The angles shall be optimized. The provider ignores it, with a warning.
+    pub optimalangles: bool,
+    /// The plane follows the sun. The provider ignores it, with a warning.
+    pub tracked: bool,
 }
 
 impl Default for Plane {
@@ -482,6 +528,9 @@ impl Default for Plane {
             albedo: Some(0.2),
             loss: Some(14.0),
             inverter_paco: None,
+            userhorizon: false,
+            optimalangles: false,
+            tracked: false,
         }
     }
 }
@@ -622,7 +671,8 @@ pub struct PvPower {
 }
 
 /// Returns the model chain of one plane, `run_single_config` of
-/// `PVForecastPVLib._calculate_pvlib_power`.
+/// `PVForecastPVLib._calculate_pvlib_power`. `warned` holds the features whose warning is
+/// logged only once (`_warned_features`).
 ///
 /// # Errors
 ///
@@ -634,7 +684,21 @@ pub fn run_single_config(
     location: &Location,
     modules: &SamDatabase,
     inverters: &SamDatabase,
+    warned: &mut BTreeSet<String>,
 ) -> Result<ModelChainResults, PvlibPowerError> {
+    // - warnings
+    for (feature, configured) in [
+        ("userhorizon", plane.userhorizon),
+        ("optimalangles", plane.optimalangles),
+        ("trackingtype", plane.tracked),
+    ] {
+        if configured && warned.insert(feature.to_owned()) {
+            eos_log::warning!(
+                MODULE,
+                "{feature} is currently not supported by the PVForecastPVLib provider."
+            );
+        }
+    }
     let missing = |setting| PvlibPowerError::NotConfigured {
         plane: plane_idx,
         setting,
@@ -676,6 +740,9 @@ pub fn run_single_config(
     };
     // Take a default
     let albedo = plane.albedo.unwrap_or(0.2);
+    if plane.albedo.is_none() && warned.insert(format!("Plane {plane_idx}: albedo")) {
+        eos_log::warning!(MODULE, "Plane {plane_idx}: albedo set to 0.2 (was None).");
+    }
 
     // ModelChain infers its models from the parameters; without any it raises.
     let module = module.ok_or(PvlibPowerError::NoDcModel)?;
@@ -712,8 +779,8 @@ pub fn run_single_config(
 /// limited to that rating. `altitude_raw` is the value of pvlib's `Altitude.h5` at
 /// [`location::grid_cell`] of the place.
 ///
-/// The warnings the reference logs once (settings it does not support, the default
-/// albedo) are not part of this function.
+/// `warned` holds what the provider warned about already: settings it does not support and
+/// the default albedo.
 ///
 /// # Errors
 ///
@@ -722,6 +789,10 @@ pub fn run_single_config(
 /// # Panics
 ///
 /// If the columns of the weather do not have the length of its times.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the location, both databases and the state of the provider"
+)]
 pub fn calculate_pvlib_power(
     weather: &PvWeather<'_>,
     latitude: f64,
@@ -730,6 +801,7 @@ pub fn calculate_pvlib_power(
     planes: &[Plane],
     modules: &SamDatabase,
     inverters: &SamDatabase,
+    warned: &mut BTreeSet<String>,
 ) -> Result<PvPower, PvlibPowerError> {
     // Validate weather data
     let required = [
@@ -764,7 +836,9 @@ pub fn calculate_pvlib_power(
     // are not clipped.
     let mut ac_by_inverter: Vec<(Option<f64>, Vec<f64>)> = Vec::new();
     for (plane_idx, plane) in planes.iter().enumerate() {
-        let result = run_single_config(plane_idx, plane, weather, &location, modules, inverters)?;
+        let result = run_single_config(
+            plane_idx, plane, weather, &location, modules, inverters, warned,
+        )?;
         let loss = plane.loss.unwrap_or(0.0);
         let loss_factor = py::max(0.0, 1.0 - loss / 100.0);
         let fillna = |value: f64| if value.is_nan() { 0.0 } else { value };

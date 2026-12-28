@@ -4,7 +4,6 @@
 use std::io::Read as _;
 use std::path::PathBuf;
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{Result as DataResult, measurement::Measurement, series::Series};
 use eos_http::{
@@ -181,8 +180,7 @@ impl Source for Stores<'_> {
     }
 
     fn warn(&mut self, message: &str) {
-        let log = self.config.scoped(|| runtime::current().log.clone());
-        log.log("WARNING", message);
+        eos_log::warning!("server.rest.predictionoverview", "{message}");
     }
 }
 

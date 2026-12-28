@@ -6,7 +6,7 @@ use eos_cache::coreabc::Registry;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
-    container::DataContainer,
+    container::{DataContainer, update_failure},
     import::Frame,
     measurement::Measurement,
     provider::{DataProvider, Provider, ProviderBase},
@@ -286,7 +286,15 @@ impl Prediction {
         force_update: bool,
     ) -> Result<()> {
         self.configure(inputs.config)?;
+        self.data.provider_by_id(id)?;
         self.run(id, inputs, force_enable, force_update)
+            .inspect_err(|e| {
+                eos_log::error!(
+                    "core.ems",
+                    "Prediction provider {id} update failed:\n{}",
+                    e.log_str()
+                );
+            })
     }
 
     fn run(
@@ -367,19 +375,15 @@ impl Prediction {
     ) -> Result<()> {
         self.configure(inputs.config)?;
         let mut errors = Vec::new();
-        let flag = |b| if b { "True" } else { "False" };
         for &(section, ids) in GROUPS {
             for &id in ids {
                 if let Err(e) = self.run(id, inputs, force_enable, force_update) {
                     let enabled = selected(inputs.config, section) == Some(id);
                     failure(id, enabled);
-                    if !enabled {
-                        continue;
+                    let text = update_failure(id, enabled, force_enable, force_update, &e);
+                    if enabled {
+                        errors.push(text);
                     }
-                    errors.push(format!(
-                        "Provider {id} fails on update - enabled=True, force_enable={}, force_update={}:\n{}",
-                        flag(force_enable), flag(force_update), e.py_str()
-                    ));
                 }
             }
         }
@@ -469,15 +473,6 @@ impl Prediction {
             .filter(|s| s.db_enabled())
             .map(DataSequence::pending_writes)
             .sum()
-    }
-    /// Whether a provider skipped stored records it could not read since the last call.
-    pub fn take_unreadable(&mut self) -> bool {
-        self.data
-            .providers
-            .iter_mut()
-            .filter_map(|p| p.sequence_mut().take_unreadable_report())
-            .count()
-            > 0
     }
     /// Save all providers.
     pub fn save(&mut self) -> Result<bool> {

@@ -12,7 +12,7 @@ use eos_data::{
 use eos_prediction::{Update, cache_request};
 use eos_pvlocal::{
     Settings,
-    calibration::{MeterSource, Period, Window},
+    calibration::{Common, MeterSource, Period, Reported, Window},
     local::{self, LocalInputs},
     local_plane, weather,
 };
@@ -73,12 +73,22 @@ impl<'a> Production<'a> {
             None => store.keys_common_period(&self.keys, consumer)?,
         };
         period
-            .map(|p| Ok((instant_us(&p.first)?, instant_us(&p.last)?)))
+            .map(|p| {
+                Ok(Common {
+                    first: instant_us(&p.first)?,
+                    last: instant_us(&p.last)?,
+                    last_key: p.last_key,
+                })
+            })
             .transpose()
     }
 }
 
 impl MeterSource for Production<'_> {
+    fn configured(&self) -> bool {
+        !self.keys.is_empty()
+    }
+
     fn period(&self) -> Result<Period> {
         self.coverage(None)
     }
@@ -117,8 +127,8 @@ impl MeterSource for Production<'_> {
 
     fn conversion(&self, consumer: &'static str, error: Option<String>) {
         let mut store = self.store.borrow_mut();
-        if error.is_some() {
-            store.report_conversion_failure(consumer);
+        if let Some(message) = error {
+            store.report_conversion_failure(consumer, &message);
         } else {
             store.clear_conversion_failure(consumer);
         }
@@ -138,10 +148,10 @@ fn function() -> Function {
 }
 
 /// The local branch of `PVForecastAkkudoktor._update_data`. The outer provider
-/// checks planes before dispatching.
-pub fn update_local(u: &mut Update<'_, '_>) -> Result<()> {
+/// checks planes before dispatching. `reported` is what earlier updates reported.
+pub fn update_local(u: &mut Update<'_, '_>, reported: &Reported) -> Result<()> {
     let c = u.inputs.config;
-    let planes = planes(c)?;
+    let planes = planes(c, "prediction.pvforecastakkudoktor")?;
     let settings = Settings::new(field(c, "pvforecast", "akkudoktor"))?;
     let planes = planes.iter().map(local_plane).collect::<Result<Vec<_>>>()?;
     let mut site = site(u)?;
@@ -162,6 +172,7 @@ pub fn update_local(u: &mut Update<'_, '_>) -> Result<()> {
             .unwrap_or_else(eos_time::context::now_us),
         measurements: Production::new(u.inputs.measurement, c)?,
         delay: u.inputs.wait,
+        reported,
     };
     let time = local::update_with_request(&mut u.base.sequence, &inputs, || {
         let cache = cache_request(c, PATHS, function(), None)?;

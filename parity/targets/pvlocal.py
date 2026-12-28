@@ -46,6 +46,15 @@ from akkudoktoreos.prediction import pvforecastpvlib as pvlibprovider
 from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity import reference
 from parity.case import Case
+from parity.logcapture import messages
+
+# Messages that the reference lowers to DEBUG when they repeat.
+REPEATED = (
+    "PVForecastAkkudoktorLocal calibration: PV production meter",
+    "PVForecastAkkudoktorLocal snow feedback: last PV production reading",
+    "Open-Meteo has no irradiance",
+    "PVForecastPVLib: the weather data",
+)
 
 US = 1_000_000
 HOUR_US = 3600 * US
@@ -398,7 +407,9 @@ class _Local:
         self.records = {t: row for t, row in self.records.items() if not start <= t < end}
 
     async def max_datetime(self) -> Any:
-        return _datetime(max(self.records)) if self.records else None
+        if not self.records:
+            return None
+        return _datetime(max(self.records)).in_timezone(self.config.general.timezone)
 
 
 # --------------------------------------------------------------------------------------
@@ -489,19 +500,26 @@ def request_local_forecast(
     """Record the response keys or error, outgoing requests and retry delays."""
     provider: Any = _Local(_config(settings, PLANES, place, None), 0, _Measurement({}, None))
     outcome: dict[str, Any]
-    with _pinned(fixtures, 0) as noted:
+    with _pinned(fixtures, 0) as noted, messages() as logged:
         try:
             data = provider._request_local_forecast()
             outcome = {"keys": [str(key) for key in data]}
         except Exception as error:  # noqa: BLE001 - every exception is a result here
             outcome = {"raised": [type(error).__name__, str(error)]}
-    return {**outcome, "outgoing": noted["outgoing"], "sleeps": noted["sleeps"]}
+    return {
+        **outcome,
+        "outgoing": noted["outgoing"],
+        "sleeps": noted["sleeps"],
+        "messages": logged,
+    }
 
 
 def weather_frame(settings: dict[str, Any], data: Any) -> dict[str, Any]:
     """``_weather_frame(data)``: the weather columns on the UTC index."""
     provider: Any = _Local(_config(settings, PLANES, {}, None), 0, _Measurement({}, None))
-    return _frame_columns(provider._weather_frame(data))
+    with messages() as logged:
+        frame = provider._weather_frame(data)
+    return {**_frame_columns(frame), "messages": logged}
 
 
 def plane_power(
@@ -556,8 +574,9 @@ def forecast_frame(
     """``_forecast_frame(data, calibrate)``: the frame and what the store was asked."""
     measurement = _Measurement(meters, fail, place["timezone"])
     provider: Any = _Local(_config(settings, planes, place, keys), ems_start_us, measurement)
-    frame = asyncio.run(provider._forecast_frame(json.loads(data), calibrate=calibrate))
-    return {"frame": _frame_columns(frame), "calls": _calls(measurement)}
+    with messages() as logged:
+        frame = asyncio.run(provider._forecast_frame(json.loads(data), calibrate=calibrate))
+    return {"frame": _frame_columns(frame), "calls": _calls(measurement), "messages": logged}
 
 
 def fit_azimuth_factors(
@@ -643,9 +662,10 @@ def fit_calibration(
         columns, index=pd.DatetimeIndex(np.asarray(frame["index"]) * 1000, tz="UTC").as_unit("us")
     )
     window = asyncio.run(provider._pv_measurement_window()) if keys else None
-    result = asyncio.run(provider._fit_calibration(model, window))
+    with messages() as logged:
+        result = asyncio.run(provider._fit_calibration(model, window))
     fitted = None if result is None else [float(result[0]), np.asarray(result[1], dtype=float)]
-    return {"result": fitted, "calls": _calls(measurement)}
+    return {"result": fitted, "calls": _calls(measurement), "messages": logged}
 
 
 def simulate_snow_coverage(inputs: dict[str, Any]) -> dict[str, Any]:
@@ -684,7 +704,7 @@ def update_local_data(
         _config(settings, planes, place, keys), ems_start_us, measurement, before
     )
     raised = None
-    with _pinned(fixtures, now_us) as noted:
+    with _pinned(fixtures, now_us) as noted, messages() as logged:
         try:
             asyncio.run(provider._update_local_data())
         except Exception as error:  # noqa: BLE001 - every exception is a result here
@@ -705,7 +725,34 @@ def update_local_data(
         "calls": _calls(measurement),
         "outgoing": noted["outgoing"],
         "sleeps": noted["sleeps"],
+        "messages": logged,
     }
+
+
+def repeated_updates(
+    settings: dict[str, Any],
+    planes: list[dict[str, Any]],
+    place: dict[str, Any],
+    keys: list[str],
+    steps: list[dict[str, Any]],
+) -> list[list[list[str]]]:
+    """What each ``_update_local_data()`` of one provider logs, with repeated warnings.
+
+    A step has the ``fixtures``, the run start ``ems_start_us`` and the ``meters``.
+    """
+    provider: Any = _Local(_config(settings, planes, place, keys), 0, _Measurement({}, None))
+    result = []
+    for step in steps:
+        provider.ems_start_datetime = _datetime(step["ems_start_us"])
+        provider.measurement = _Measurement(step["meters"], None, place["timezone"])
+        with (
+            _pinned(step["fixtures"], step["ems_start_us"]),
+            messages(REPEATED) as logged,
+            contextlib.suppress(RuntimeError),
+        ):
+            asyncio.run(provider._update_local_data())
+        result.append(logged)
+    return result
 
 
 class _PVLib:
@@ -832,6 +879,7 @@ def update_pvlib(
     raised = None
     modules, inverters = _tables("archive" in place)
     with (
+        messages() as logged,
         mock.patch.object(pvlibprovider, "_cec_modules", return_value=modules),
         mock.patch.object(pvlibprovider, "_cec_inverters", return_value=inverters),
     ):
@@ -846,7 +894,36 @@ def update_pvlib(
             [t, r["pvforecast_dc_power"], r["pvforecast_ac_power"]]
             for t, r in sorted(provider.records.items())
         ],
+        "messages": logged,
     }
+
+
+def repeated_pvlib(
+    planes: list[dict[str, Any]],
+    place: dict[str, Any],
+    weather: dict[str, Any],
+    start_us: int,
+    steps: list[dict[str, list[int]]],
+) -> list[list[list[str]]]:
+    """What each ``PVForecastPVLib._update_data`` of one provider logs, by stored instants."""
+    index = pd.DatetimeIndex(weather["index"] * 1000, tz="UTC").as_unit("us")
+    frame = pd.DataFrame({k: v for k, v in weather.items() if k != "index"}, index=index)
+    config = _config(None, planes, place, None)
+    config.weather = types.SimpleNamespace(provider="OpenMeteo")
+    start = _datetime(start_us).in_timezone(place["timezone"])
+    provider: Any = _PVLib(config, start, frame, {}, {})
+    modules, inverters = _tables("archive" in place)
+    result = []
+    with (
+        mock.patch.object(pvlibprovider, "_cec_modules", return_value=modules),
+        mock.patch.object(pvlibprovider, "_cec_inverters", return_value=inverters),
+    ):
+        for stamps in steps:
+            provider.stamps = stamps
+            with messages(REPEATED) as logged:
+                asyncio.run(provider._update_data())
+            result.append(logged)
+    return result
 
 
 def solar_features(index_us: np.ndarray, zone: str) -> dict[str, Any]:
@@ -966,9 +1043,29 @@ def _pvlib_cases() -> list[Case]:
         stored,
         [],
     )
+    repeat = Case(
+        "pvlocal/repeated_pvlib",
+        repeated_pvlib,
+        "The messages of successive updates: a warning once, then DEBUG, and again after recovery.",
+    )
+    ends = {**stored, "weather_dni": times[:30]}
+    repeat.call(
+        "end of the weather and ignored settings",
+        [
+            dict(plane, userhorizon=[0.0, 10.0], optimalangles=True, albedo=None),
+            dict(plane, trackingtype=1, albedo=None),
+        ],
+        place,
+        weather,
+        times[0],
+        [
+            copy.deepcopy(step)
+            for step in (ends, ends, {**stored, "weather_dni": times[:31]}, stored, ends)
+        ],
+    )
     weather["weather_ghi"][0] = np.nan
     update.call("missing weather", [plane], place, weather, times[0], stored, [])
-    return [feature, update]
+    return [feature, update, repeat]
 
 
 def record() -> list[Case]:
@@ -1217,7 +1314,59 @@ def record() -> list[Case]:
         [],
     )
     _gap_cases(place, small, weather, forecast, update)
-    return [horizon, request, weather, power, forecast, update, *_fit_cases(place), *_pvlib_cases()]
+    return [
+        horizon,
+        request,
+        weather,
+        power,
+        forecast,
+        update,
+        _repeat_case(place, feb),
+        *_fit_cases(place),
+        *_pvlib_cases(),
+    ]
+
+
+def _repeat_case(place: dict[str, Any], feb: dict[str, Any]) -> Case:
+    """Gap, repetition, outage and recovery with one provider."""
+    case = Case(
+        "pvlocal/repeated_updates",
+        repeated_updates,
+        "The messages of successive updates: a warning once, then DEBUG.",
+    )
+    start = _us("2026-02-21T08:00:00+01:00")
+    hours = feb["openmeteo"]["hourly"]["time"]
+    position = next(i for i, t in enumerate(hours) if _us(t + "Z") >= start)
+    whole = _answer(feb["openmeteo"])
+    noon = _answer(_gapped(feb["openmeteo"], (position + 2, position + 6)))
+
+    def step(fixtures: list[dict[str, Any]], hour: int, metered_until: int) -> dict[str, Any]:
+        moment = start + hour * HOUR_US
+        readings = _meters(feb, start + metered_until * HOUR_US)
+        return dict(fixtures=copy.deepcopy(fixtures), ems_start_us=moment, meters=readings)
+
+    fit = dict(calibration_enabled=True, calibration_days=3, calibration_reference_days=9)
+    case.call(
+        "gap, outage, silent meter",
+        dict(resolution_minutes=60, snow_enabled=True, **fit),
+        PLANES,
+        place,
+        ["pv_meter"],
+        [
+            step(noon, 0, 0),
+            step(noon, 1, 0),
+            step(_answer({}, 503), 2, 0),
+            step(_answer({}, 400), 3, 0),
+            step(whole, 4, 0),
+            step(noon, 5, 0),
+            step(whole, 25, 0),
+            step(whole, 26, 0),
+            step(whole, 26, 26),
+            step(whole, 51, 26),
+            step(_answer({}, 500), 24 * 30, 26),
+        ],
+    )
+    return case
 
 
 def _gapped(answer: dict[str, Any], *gaps: tuple[Any, ...]) -> dict[str, Any]:

@@ -988,7 +988,14 @@
       ]
      ]
     ],
-    "warnings": []
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."],
+     ["WARNING", "prediction.elecpricefixed", "No time windows configured for `elecprice_marketprice_raw_wh`, defaulting to 0."],
+     ["WARNING", "prediction.feedintarifffixed", "No time windows configured for `feed_in_tariff_raw_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -1448,7 +1455,14 @@
       ]
      ]
     ],
-    "warnings": []
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."],
+     ["WARNING", "prediction.elecpricefixed", "No time windows configured for `elecprice_marketprice_raw_wh`, defaulting to 0."],
+     ["WARNING", "prediction.feedintarifffixed", "No time windows configured for `feed_in_tariff_raw_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -3567,7 +3581,7 @@
       ]
      ]
     ],
-    "warnings": []
+    "messages": []
    }
   },
   {
@@ -5686,7 +5700,7 @@
       ]
      ]
     ],
-    "warnings": []
+    "messages": []
    }
   },
   {
@@ -6125,7 +6139,9 @@
       ]
      ]
     ],
-    "warnings": ["ElecPriceFixed: no time window for 8 slots from 2024-12-10 02:00:00+01:00 on, their price is 0. Windows defined by `duration` leave a gap on the day the clocks go back, use `end_time` instead."]
+    "messages": [
+     ["WARNING", "prediction.elecpricefixed", "ElecPriceFixed: no time window for 8 slots from 2024-12-10 02:00:00+01:00 on, their price is 0. Windows defined by `duration` leave a gap on the day the clocks go back, use `end_time` instead."]
+    ]
    }
   }
  ]

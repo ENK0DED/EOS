@@ -125,10 +125,6 @@ fn key(name: &str) -> Value {
     Value::Str(name.to_owned())
 }
 
-fn log(level: &str, message: &str) {
-    eos_commonsettings::runtime::log(level, message);
-}
-
 /// `bool(value)`.
 #[must_use]
 pub fn truthy(value: &Value) -> bool {
@@ -272,15 +268,13 @@ fn migrate_battery_item(item: &mut Dict) {
         if let Some(value) = pop(item, name)
             && !matches!(value, Value::None)
         {
-            log(
-                "ERROR",
-                &format!(
-                    "Battery '{}': '{name}' {} is no longer a setting; the efficiency of the \
+            eos_log::error!(
+                "config.configmigrate",
+                "Battery '{}': '{name}' {} is no longer a setting; the efficiency of the \
                      battery profile applies. Adapt the battery profile if needed.",
-                    item.get_str("device_id")
-                        .map_or_else(|| "None".to_owned(), Value::str),
-                    value.str()
-                ),
+                item.get_str("device_id")
+                    .map_or_else(|| "None".to_owned(), Value::str),
+                value.str()
             );
         }
     }
@@ -319,28 +313,24 @@ fn migrate_inverter_item(item: &mut Dict) {
         item.get_str("ac_charge_limits_total_charge"),
         Some(Value::Bool(true))
     ) {
-        log(
-            "WARNING",
-            &format!(
-                "Inverter '{device_id}': 'ac_charge_limits_total_charge' is a property of the \
+        eos_log::warning!(
+            "config.configmigrate",
+            "Inverter '{device_id}': 'ac_charge_limits_total_charge' is a property of the \
                  inverter profile now. The default profile does not limit PV charging by the \
                  AC charge power; select an inverter profile that does."
-            ),
         );
     }
     for name in &dropped {
         pop(item, name);
     }
     if !dropped.is_empty() {
-        log(
-            "ERROR",
-            &format!(
-                "Inverter '{device_id}': dropped {}; the values of inverter profile '{}' \
+        eos_log::error!(
+            "config.configmigrate",
+            "Inverter '{device_id}': dropped {}; the values of inverter profile '{}' \
                  apply. Adapt the inverter profile if needed.",
-                dropped.join(", "),
-                item.get_str("inverter_profile")
-                    .map_or_else(|| "generic-hybrid".to_owned(), Value::str),
-            ),
+            dropped.join(", "),
+            item.get_str("inverter_profile")
+                .map_or_else(|| "generic-hybrid".to_owned(), Value::str)
         );
     }
     if !adjustment.is_empty() {
@@ -404,14 +394,12 @@ fn migrate_config_entity_ids(value: &Value) -> Value {
                     parts[0], parts[1], parts[2]
                 ));
             } else if BATTERY_FIELDS_NOW_IN_PROFILE.contains(&parts[3].as_str()) {
-                log(
-                    "WARNING",
-                    &format!(
-                        "Dropping Home Assistant config entity '{}' for '{}': the value comes \
+                eos_log::warning!(
+                    "config.configmigrate",
+                    "Dropping Home Assistant config entity '{}' for '{}': the value comes \
                          from the battery profile now.",
-                        entity_id.str(),
-                        path.str()
-                    ),
+                    entity_id.str(),
+                    path.str()
                 );
                 continue;
             }
@@ -487,15 +475,13 @@ fn migrate_config_entity_device_positions(config_data: Dict) -> Dict {
             _ => None,
         };
         let Some(Value::Str(device_id)) = device_id else {
-            log(
-                "WARNING",
-                &format!(
-                    "Home Assistant config entity '{}' for '{}': there is no device at list \
+            eos_log::warning!(
+                "config.configmigrate",
+                "Home Assistant config entity '{}' for '{}': there is no device at list \
                      position {}. Address the device by its device_id.",
-                    entity_id.str(),
-                    path.str(),
-                    parts[2]
-                ),
+                entity_id.str(),
+                path.str(),
+                parts[2]
             );
             result.insert(path.clone(), entity_id.clone());
             continue;
@@ -508,15 +494,13 @@ fn migrate_config_entity_device_positions(config_data: Dict) -> Dict {
         if let Some(replaced) = result.get(&path)
             && !py_eq(replaced, &entity_id)
         {
-            log(
-                "WARNING",
-                &format!(
-                    "Home Assistant config entity '{}' for '{}' is replaced by '{}', which \
+            eos_log::warning!(
+                "config.configmigrate",
+                "Home Assistant config entity '{}' for '{}' is replaced by '{}', which \
                      addressed the device by its list position.",
-                    replaced.str(),
-                    path.str(),
-                    entity_id.str()
-                ),
+                replaced.str(),
+                path.str(),
+                entity_id.str()
             );
         }
         result.insert(path, entity_id);
@@ -678,14 +662,12 @@ fn key_maps_by_id(mut config_data: Dict) -> Result<Dict, Error> {
             keyed.insert(new.clone(), entry.clone());
             old_key_of.insert(new.clone(), old.clone());
             if !py_eq(&new, old) {
-                log(
-                    "WARNING",
-                    &format!(
-                        "{section}/{map}: the entry {} has the {id_field} {new}. It is stored \
+                eos_log::warning!(
+                    "config.configmigrate",
+                    "{section}/{map}: the entry {} has the {id_field} {new}. It is stored \
                          under {new}, as other settings refer to the {id_field}.",
-                        old.repr(),
-                        new = new.repr()
-                    ),
+                    old.repr(),
+                    new = new.repr()
                 );
                 renamed.push(Renamed {
                     section,
@@ -751,16 +733,14 @@ fn follow_renamed_keys(config_data: &mut Dict, renamed: &[Renamed]) {
                 .map(|(id, _)| id.clone())
                 .collect();
             if !stale.is_empty() {
-                log(
-                    "WARNING",
-                    &format!(
-                        "adapter/homeassistant/device_measurement_entity_ids: {} start with the \
+                eos_log::warning!(
+                    "config.configmigrate",
+                    "adapter/homeassistant/device_measurement_entity_ids: {} start with the \
                          old key {} of a device, its measurement keys start with {}. Change \
                          them by hand.",
-                        Value::List(stale).repr(),
-                        entry.old.repr(),
-                        entry.new.repr()
-                    ),
+                    Value::List(stale).repr(),
+                    entry.old.repr(),
+                    entry.new.repr()
                 );
             }
         }
@@ -1486,12 +1466,10 @@ fn site_settings(
                     .into_iter()
                     .map(|(_, message)| message)
                     .collect();
-                log(
-                    "WARNING",
-                    &format!(
-                        "Invalid value of 'general/{name}' ignored: {}",
-                        messages.join("; ")
-                    ),
+                eos_log::warning!(
+                    "config.configmigrate",
+                    "Invalid value of 'general/{name}' ignored: {}",
+                    messages.join("; ")
                 );
             }
             Err(error) => return Err(error),
@@ -1567,12 +1545,12 @@ fn migrate_at_site(
             .is_some_and(|a| py_eq(a, &Value::from("GENETIC0")))
             && matches!(genetic0, Some(Value::Dict(g)) if g.get_str("horizon_hours").is_some())
         {
-            log(
-                "WARNING",
+            eos_log::warning!(
+                "config.configmigrate",
                 "optimization.genetic0.horizon_hours is not used as planning horizon: GENETIC0 \
                  planned up to the end of the forecasts, and the value only limited the \
                  charging of the vehicle. Set optimization.horizon_hours to change the planning \
-                 horizon.",
+                 horizon."
             );
         }
         let planning = model::model_validate(
@@ -1664,9 +1642,9 @@ fn migrate_at_site(
                         old_path.replace('/', ".")
                     )));
                 }
-                log(
-                    "WARNING",
-                    &format!("Failed mapped migration '{old_path}' -> '{new_path}': {reason}"),
+                eos_log::warning!(
+                    "config.configmigrate",
+                    "Failed mapped migration '{old_path}' -> '{new_path}': {reason}"
                 );
             }
         }
@@ -1688,28 +1666,25 @@ fn migrate_at_site(
     }
     model::model_validate(&classes.settings_eos_defaults, &target.instance, None)?;
     if let Err(error) = target.set("general/version", &Value::from(version)) {
-        log(
-            "WARNING",
-            &format!(
-                "Could not set version on new configuration model: {}",
-                text_without_values(&error)
-            ),
+        eos_log::warning!(
+            "config.configmigrate",
+            "Could not set version on new configuration model: {}",
+            text_without_values(&error)
         );
     }
     if !stats.skipped_paths.is_empty() {
-        log(
-            "DEBUG",
-            &format!("Skipped paths: {}", stats.skipped_paths.join(", ")),
+        eos_log::debug!(
+            "config.configmigrate",
+            "Skipped paths: {}",
+            stats.skipped_paths.join(", ")
         );
     }
     for path in rejected {
         // Without the value: it may be a credential.
-        log(
-            "WARNING",
-            &format!(
-                "The value of '{path}' in the configuration file is not valid any more and was \
+        eos_log::warning!(
+            "config.configmigrate",
+            "The value of '{path}' in the configuration file is not valid any more and was \
                  left out. Set it again."
-            ),
         );
     }
     Ok((target.instance, stats))
@@ -1975,7 +1950,7 @@ impl Files {
             && provider.as_str_like() == Some("LMDB")
         {
             *provider = Value::from("SQLite");
-            log("WARNING", STORAGE_UPGRADE);
+            eos_log::warning!("config.configmigrate", "{}", STORAGE_UPGRADE);
         }
         Ok(data)
     }
@@ -2082,9 +2057,9 @@ impl Files {
             let Some(backup) = backup_file else {
                 return Err(reason);
             };
-            log(
-                "DEBUG",
-                &format!("Could not replace '{config_file}' ({reason}), writing it in place."),
+            eos_log::debug!(
+                "config.configmigrate",
+                "Could not replace '{config_file}' ({reason}), writing it in place."
             );
             let mut file = open_regular(OpenOptions::new().write(true), &on_disk, config_file)?;
             if let Err(error) = file
@@ -2180,9 +2155,9 @@ impl Files {
             match copy_content(&self.on_disk(config_file), config_file, &copy, &shown) {
                 Ok(()) => Some(copy),
                 Err(error) => {
-                    log(
-                        "DEBUG",
-                        &format!("No temporary copy of '{config_file}': {error}"),
+                    eos_log::debug!(
+                        "config.configmigrate",
+                        "No temporary copy of '{config_file}': {error}"
                     );
                     None
                 }
@@ -2313,12 +2288,10 @@ pub fn migrate_config_file(
         Err(Error::Raised(error))
             if error.class == "FileNotFoundError" || error.class == "JSONDecodeError" =>
         {
-            log(
-                "ERROR",
-                &format!(
-                    "Failed to read configuration file '{config_file}': {}",
-                    error.message
-                ),
+            eos_log::error!(
+                "config.configmigrate",
+                "Failed to read configuration file '{config_file}': {}",
+                error.message
             );
             return Ok(false);
         }
@@ -2334,9 +2307,9 @@ pub fn migrate_config_file(
     let migrated = match migrate_file_data(classes, &config_data, version, overrides) {
         Ok(migrated) => migrated,
         Err(error) => {
-            log(
-                "ERROR",
-                &format!("Unexpected error during migration: {error}"),
+            eos_log::error!(
+                "config.configmigrate",
+                "Unexpected error during migration: {error}"
             );
             return Ok(false);
         }
@@ -2349,9 +2322,10 @@ pub fn migrate_config_file(
     let json_str = match eos_coremodel::pyjson::dumps(&migrated, &options) {
         Ok(text) => text,
         Err(error) => {
-            log(
-                "ERROR",
-                &format!("Unexpected error during migration: {}", error.message),
+            eos_log::error!(
+                "config.configmigrate",
+                "Unexpected error during migration: {}",
+                error.message
             );
             return Ok(false);
         }
@@ -2359,17 +2333,17 @@ pub fn migrate_config_file(
     let backed_up = match files.back_up(config_file, backup_file) {
         Ok(name) => Some(files.on_disk(&name)),
         Err(error) => {
-            log(
-                "WARNING",
-                &format!("Failed to backup existing config ({error}). Continuing without backup."),
+            eos_log::warning!(
+                "config.configmigrate",
+                "Failed to backup existing config ({error}). Continuing without backup."
             );
             None
         }
     };
     if let Err(error) = files.replace_config_file(config_file, &json_str, backed_up.as_deref()) {
-        log(
-            "ERROR",
-            &format!("Failed to write migrated configuration to '{config_file}': {error}"),
+        eos_log::error!(
+            "config.configmigrate",
+            "Failed to write migrated configuration to '{config_file}': {error}"
         );
         return Ok(false);
     }

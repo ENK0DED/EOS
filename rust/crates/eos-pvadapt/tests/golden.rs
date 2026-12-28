@@ -513,7 +513,9 @@ fn provider() {
                 cached: None,
                 force_update: true,
             };
-            assert_eq!(update(&mut seq, &inputs, &fixture)?, Some(NOW));
+            let (updated, first) =
+                eos_log::capture(eos_log::Level::Info, || update(&mut seq, &inputs, &fixture));
+            assert_eq!(updated?, Some(NOW));
             let class = seq.record_class().clone();
             let mut records = Vec::new();
             for record in seq.records()? {
@@ -531,7 +533,14 @@ fn provider() {
             }
             // Failed refresh preserves records and the update time.
             let failed=Fixtures::from_json(r#"[{"method":"GET","url":"https://api.open-meteo.com/v1/forecast","error":"connection"}]"#).unwrap();
-            assert_eq!(update(&mut seq, &inputs, &failed)?, None);
+            let (updated, second) =
+                eos_log::capture(eos_log::Level::Info, || update(&mut seq, &inputs, &failed));
+            assert_eq!(updated?, None);
+            let messages: Vec<_> = [first, second]
+                .concat()
+                .into_iter()
+                .map(|e| json!([e.level.name(), e.module, e.message]))
+                .collect();
             assert_eq!(seq.len(), records.len());
             let mut s = store.borrow_mut();
             let mut long = Vec::new();
@@ -545,7 +554,8 @@ fn provider() {
                 s.latest(milliseconds(NOW))?,
                 long,
                 s.counts()?,
-                s.metadata("daily_models", None)?["fit_parameters"]
+                s.metadata("daily_models", None)?["fit_parameters"],
+                messages
             ]))
         })
     })

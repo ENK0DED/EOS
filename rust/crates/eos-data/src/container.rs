@@ -12,6 +12,43 @@ use crate::series::{Column, Series};
 use crate::timestamp::{instant_us, to_local};
 use crate::{DataError, Result};
 
+/// The module of the reference that logs here.
+const MODULE: &str = "core.dataabc";
+
+/// Log a failed `update_data` of a provider: an error if the provider is enabled, else a
+/// warning. Returns the text for the exception of the container. The reference adds the
+/// traceback to both.
+pub fn update_failure(
+    id: &str,
+    enabled: bool,
+    force_enable: bool,
+    force_update: bool,
+    error: &DataError,
+) -> String {
+    let flag = |b| if b { "True" } else { "False" };
+    let text = |reason: String| {
+        format!(
+            "Provider {id} fails on update - enabled={}, force_enable={}, force_update={}:\n{reason}",
+            flag(enabled),
+            flag(force_enable),
+            flag(force_update)
+        )
+    };
+    if enabled {
+        eos_log::error!(MODULE, "{}", text(error.log_str()));
+    } else {
+        eos_log::warning!(MODULE, "{}", text(error.log_str()));
+    }
+    text(error.py_str())
+}
+
+/// `logger.error(error)` and `raise RuntimeError(error)` for an operation on one provider.
+fn operation_failure(id: &str, op: &str, error: &DataError) -> DataError {
+    let text = format!("Provider {id} fails on {op}: {}", error.py_str());
+    eos_log::error!(MODULE, "{text}");
+    DataError::runtime(text)
+}
+
 /// DataContainer. Mutable access serializes bulk operations like the Python lock.
 pub struct DataContainer<C: ?Sized> {
     /// Providers in dispatch order, including disabled ones.
@@ -72,10 +109,12 @@ impl<C: ?Sized> DataContainer<C> {
             .find(|p| p.provider_id() == id)
             .map(Box::as_mut)
             .ok_or_else(|| {
-                DataError::value(format!(
+                let text = format!(
                     "Unknown provider id: '{id}' of 'dict_keys({})'.",
                     py_list(&ids)
-                ))
+                );
+                eos_log::error!(MODULE, "{text}");
+                DataError::value(text)
             })
     }
 
@@ -90,12 +129,14 @@ impl<C: ?Sized> DataContainer<C> {
         force_update: bool,
     ) -> Result<()> {
         let mut errors = Vec::new();
-        let flag = |b| if b { "True" } else { "False" };
         for provider in &mut self.providers {
-            if let Err(e) = provider.update_data(inputs, force_enable, force_update)
-                && provider.enabled(inputs)
-            {
-                errors.push(format!("Provider {} fails on update - enabled=True, force_enable={}, force_update={}:\n{}",provider.provider_id(),flag(force_enable),flag(force_update),e.py_str()));
+            if let Err(e) = provider.update_data(inputs, force_enable, force_update) {
+                let enabled = provider.enabled(inputs);
+                let id = provider.provider_id();
+                let text = update_failure(id, enabled, force_enable, force_update, &e);
+                if enabled {
+                    errors.push(text);
+                }
             }
         }
         if errors.is_empty() {
@@ -248,6 +289,11 @@ impl<C: ?Sized> DataContainer<C> {
             crate::resample::check_text_bytes(text)?;
             if let Some(reference) = &index {
                 if reference != &series.index {
+                    // The reference adds the text of both pandas indexes.
+                    eos_log::error!(
+                        MODULE,
+                        "keys_to_dataframe: Time index mismatch for key '{key}'."
+                    );
                     return Err(DataError::value(format!(
                         "Time index mismatch for key '{key}'."
                     )));
@@ -306,13 +352,7 @@ impl<C: ?Sized> DataContainer<C> {
     ) -> Result<bool> {
         let mut all = true;
         for p in &mut self.providers {
-            all &= run(p.sequence_mut()).map_err(|e| {
-                DataError::runtime(format!(
-                    "Provider {} fails on {op}: {}",
-                    p.provider_id(),
-                    e.py_str()
-                ))
-            })?;
+            all &= run(p.sequence_mut()).map_err(|e| operation_failure(p.provider_id(), op, &e))?;
         }
         Ok(all)
     }
@@ -354,13 +394,10 @@ impl<C: ?Sized> DataContainer<C> {
     pub fn db_get_stats(&mut self) -> Result<Value> {
         let mut stats = Dict::new();
         for p in &mut self.providers {
-            let result = p.sequence_mut().db_get_stats().map_err(|e| {
-                DataError::runtime(format!(
-                    "Provider {} fails on db vacuum: {}",
-                    p.provider_id(),
-                    e.py_str()
-                ))
-            })?;
+            let result = p
+                .sequence_mut()
+                .db_get_stats()
+                .map_err(|e| operation_failure(p.provider_id(), "db vacuum", &e))?;
             stats.insert(Value::from(p.db_namespace()), result);
         }
         Ok(Value::Dict(stats))

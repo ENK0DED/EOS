@@ -3,9 +3,9 @@
 Every call runs a script: a fresh ``ParitySequence`` (``parity/datastandin.py``) gets the
 operations of ``ops`` in order, and the call returns one outcome per operation (its
 result in the plain form of ``datastandin.encode``, or the exception) and at the end the
-records of the sequence (``to_dict``). The configuration, the energy management and the
-database are the stand-ins of ``datastandin.stand_ins`` for ``setup``; ``ctx`` is the
-process of ``parity/targets/datetimeutil.py`` (local zone and frozen clock).
+records of the sequence (``to_dict``) and the log messages (``parity/logcapture.py``). The
+configuration, the energy management and the database are the stand-ins of
+``datastandin.stand_ins`` for ``setup``; ``ctx`` is the process of ``parity/targets/datetimeutil.py`` (local zone and frozen clock).
 
 Operations (lists, the name first; dates are ``{"dt": [iso, zone]}`` or ``None``,
 durations ``{"duration": value}``):
@@ -41,6 +41,7 @@ from parity.datastandin import ParityRecord, ParitySequence, decode, encode, err
 import numpy as np
 from loguru import logger
 
+from parity.logcapture import messages
 from parity.targets.datetimeutil import _bundled_zone_data, _context, _frozen_clock
 
 BERLIN = "Europe/Berlin"
@@ -137,10 +138,10 @@ async def _run(ops: list[list[Any]]) -> list[Any]:
 
 
 def run(ctx: dict[str, Any], setup: dict[str, Any], ops: list[list[Any]]) -> list[Any]:
-    """Run the operations on a fresh sequence; the outcomes and the final records."""
+    """Run the operations on a fresh sequence; the outcomes, the final records and the log."""
     ops = copy.deepcopy(ops)
-    with _context(ctx), stand_ins(setup):
-        return asyncio.run(_run(ops))
+    with _context(ctx), stand_ins(setup), messages() as logged:
+        return [*asyncio.run(_run(ops)), logged]
 
 
 # --------------------------------------------------------------------------------------
