@@ -495,6 +495,18 @@ def openapi(source: bytes) -> bytes:
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode()
 
 
+def recorded() -> bytes:
+    """Return the document the reference answered, with the version it runs as.
+
+    ``openapi.json`` of the repository has the version of its last build.
+    """
+    for exchange in fmt.load("a/docs")["exchanges"]:
+        request = exchange["request"]
+        if (request["method"], request["target"]) == ("GET", "/openapi.json"):
+            return fmt.decode_bytes(exchange["response"]["body"], fmt.ROOT_TOKEN)
+    raise ValueError("a/docs has no GET /openapi.json")
+
+
 def load_case(name: str, *, native: bool) -> dict[str, Any]:
     """Apply only the expected native differences to a fresh copy of the recording."""
     case = fmt.load(name)
@@ -527,7 +539,7 @@ def load_case(name: str, *, native: bool) -> dict[str, Any]:
             if exchange["request"]["method"] == "HEAD":
                 for pair in response["headers"]:
                     if pair[0].lower() == "content-length":
-                        pair[1] = str(len(openapi((ROOT / "openapi.json").read_bytes())))
+                        pair[1] = str(len(openapi(recorded())))
                 continue
             updated = openapi(original)
         else:
@@ -543,4 +555,4 @@ def load_case(name: str, *, native: bool) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    DOCUMENT.write_bytes(openapi((ROOT / "openapi.json").read_bytes()))
+    DOCUMENT.write_bytes(openapi(recorded()))
