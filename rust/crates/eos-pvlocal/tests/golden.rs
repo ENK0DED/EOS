@@ -7,7 +7,7 @@ use eos_data::{
     sequence::DataSequence,
     timestamp::{datetime_in, datetime_utc, instant_us},
 };
-use eos_parity::{Array, Call, Case, Exception, Exempt, Map, Report, Tolerance, Value as G};
+use eos_parity::{Array, Call, Case, Exception, Map, Report, Value as G};
 use eos_pvlib::{
     prediction::pvforecastpvlib::PvWeather,
     times::{DatetimeIndex, Unit},
@@ -93,18 +93,7 @@ fn replay(name: &str, run: impl Fn(&Call) -> Result<G>) {
             };
             Exception::new(class, e.py_str())
         });
-        // Bin sums change fitted ratios and calibrated W by at most 6.1e-16 relative
-        // in these replays. At 10 kW the bound is 1e-8 W. Uncalibrated frames stay exact.
-        let calibrated = name == "pvlocal/fit_azimuth_factors"
-            || (name == "pvlocal/forecast_frame" && arg(c, "calibrate").as_bool().unwrap());
-        report.add(if calibrated {
-            c.compare_outcome_close(
-                result,
-                &Tolerance::tighter(Exempt::LocalPvCalibration, 1e-12),
-            )
-        } else {
-            c.compare_outcome(result)
-        });
+        report.add(c.compare_outcome(result));
     }
     report.finish();
 }

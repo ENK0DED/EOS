@@ -574,5 +574,16 @@ fn adaptive_learning_merges_samples_and_survives_restart() -> Result<()> {
     );
     merge(&mut c, json!({"database":{"provider":"SQLite"}}));
     assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
+    // The cached weather depends on the adaptive settings, not on those of the local backend.
+    for (backend, requests) in [("akkudoktor", 0), ("adaptive", 1), ("adaptive", 0)] {
+        merge(&mut c, json!({"pvforecast":{backend:{"forecast_days":5}}}));
+        let (mut p, _) = providers_with_sky(&c, |_, _| Ok([72; 12]))?;
+        let t = Fixtures::from_json(&format!("[{}]", arg("fixture"))).unwrap();
+        let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
+        clock(next, || {
+            p.update_provider(PROVIDER_ID, &mut inputs, false, false)
+        })?;
+        assert_eq!(t.outgoing().len(), requests, "{backend}");
+    }
     Ok(())
 }

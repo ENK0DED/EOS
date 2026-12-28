@@ -31563,6 +31563,69 @@
    }
   },
   {
+   "label": "snow in the unknown sun",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60,
+     "snow_enabled": true,
+     "snow_feedback_enabled": false
+    },
+    "planes": [
+     {
+      "surface_tilt": {"$f64": "403c000000000000", "repr": "28.0"},
+      "surface_azimuth": {"$f64": "4031000000000000", "repr": "17.0"},
+      "peakpower": {"$f64": "4016cccccccccccd", "repr": "5.7"},
+      "inverter_paco": 10000
+     },
+     {
+      "surface_tilt": {"$f64": "403c000000000000", "repr": "28.0"},
+      "surface_azimuth": {"$f64": "4068a00000000000", "repr": "197.0"},
+      "peakpower": {"$f64": "4016cccccccccccd", "repr": "5.7"},
+      "inverter_paco": 10000
+     },
+     {
+      "surface_tilt": {"$f64": "4035000000000000", "repr": "21.0"},
+      "surface_azimuth": {"$f64": "403c000000000000", "repr": "28.0"},
+      "peakpower": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "inverter_paco": 1600
+     },
+     {
+      "surface_tilt": {"$f64": "4035000000000000", "repr": "21.0"},
+      "surface_azimuth": {"$f64": "406a000000000000", "repr": "208.0"},
+      "peakpower": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "inverter_paco": 1600
+     }
+    ],
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "data": "{\"elevation\": null, \"hourly\": {\"time\": [\"2026-02-13T00:00\", \"2026-02-13T01:00\", \"2026-02-13T02:00\", \"2026-02-13T03:00\", \"2026-02-13T04:00\", \"2026-02-13T05:00\", \"2026-02-13T06:00\", \"2026-02-13T07:00\", \"2026-02-13T08:00\", \"2026-02-13T09:00\", \"2026-02-13T10:00\", \"2026-02-13T11:00\", \"2026-02-13T12:00\", \"2026-02-13T13:00\", \"2026-02-13T14:00\", \"2026-02-13T15:00\", \"2026-02-13T16:00\", \"2026-02-13T17:00\", \"2026-02-13T18:00\", \"2026-02-13T19:00\", \"2026-02-13T20:00\", \"2026-02-13T21:00\", \"2026-02-13T22:00\", \"2026-02-13T23:00\", \"2026-02-14T00:00\", \"2026-02-14T01:00\", \"2026-02-14T02:00\", \"2026-02-14T03:00\", \"2026-02-14T04:00\", \"2026-02-14T05:00\", \"2026-02-14T06:00\", \"2026-02-14T07:00\", \"2026-02-14T08:00\", \"2026-02-14T09:00\", \"2026-02-14T10:00\", \"2026-02-14T11:00\", \"2026-02-14T12:00\", \"2026-02-14T13:00\", \"2026-02-14T14:00\", \"2026-02-14T15:00\", \"2026-02-14T16:00\", \"2026-02-14T17:00\", \"2026-02-14T18:00\", \"2026-02-14T19:00\", \"2026-02-14T20:00\", \"2026-02-14T21:00\", \"2026-02-14T22:00\", \"2026-02-14T23:00\", \"2026-02-15T00:00\", \"2026-02-15T01:00\", \"2026-02-15T02:00\", \"2026-02-15T03:00\", \"2026-02-15T04:00\", \"2026-02-15T05:00\", \"2026-02-15T06:00\", \"2026-02-15T07:00\", \"2026-02-15T08:00\", \"2026-02-15T09:00\", \"2026-02-15T10:00\", \"2026-02-15T11:00\", \"2026-02-15T12:00\", \"2026-02-15T13:00\", \"2026-02-15T14:00\", \"2026-02-15T15:00\", \"2026-02-15T16:00\", \"2026-02-15T17:00\", \"2026-02-15T18:00\", \"2026-02-15T19:00\", \"2026-02-15T20:00\", \"2026-02-15T21:00\", \"2026-02-15T22:00\", \"2026-02-15T23:00\", \"2026-02-16T00:00\", \"2026-02-16T01:00\", \"2026-02-16T02:00\", \"2026-02-16T03:00\", \"2026-02-16T04:00\", \"2026-02-16T05:00\", \"2026-02-16T06:00\", \"2026-02-16T07:00\", \"2026-02-16T08:00\", \"2026-02-16T09:00\", \"2026-02-16T10:00\", \"2026-02-16T11:00\", \"2026-02-16T12:00\", \"2026-02-16T13:00\", \"2026-02-16T14:00\", \"2026-02-16T15:00\", \"2026-02-16T16:00\", \"2026-02-16T17:00\", \"2026-02-16T18:00\", \"2026-02-16T19:00\", \"2026-02-16T20:00\", \"2026-02-16T21:00\", \"2026-02-16T22:00\", \"2026-02-16T23:00\"], \"temperature_2m\": [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0], \"relative_humidity_2m\": [82, 80, 80, 80, 79, 77, 74, 75, 70, 66, 62, 58, 55, 55, 56, 57, 69, 76, 73, 84, 89, 91, 94, 95, 93, 93, 93, 93, 93, 93, 94, 95, 94, 87, 84, 82, 83, 85, 86, 86, 90, 93, 95, 96, 97, 98, 99, 96, 97, 98, 97, 96, 96, 95, 97, 93, 89, 90, 88, 82, 93, 90, 87, 85, 86, 91, 92, 94, 95, 97, 96, 96, 95, 82, 82, 79, 87, 86, 81, 84, 84, 77, 74, 66, 67, 62, 74, 72, 90, 93, 88, 93, 88, 87, 85, 84], \"wind_speed_10m\": [6.48, 6.96, 6.48, 6.65, 6.72, 6.16, 5.79, 5.49, 4.79, 3.37, 3.88, 3.13, 3.08, 2.86, 0.85, 1.43, 1.7, 0.94, 0.9, 1.2, 0.81, 1.04, 0.51, 0.71, 1.0, 0.7, 0.54, 0.85, 0.42, 0.2, 0.92, 0.41, 0.85, 1.21, 1.39, 1.48, 1.12, 0.76, 2.02, 1.24, 2.33, 2.47, 1.94, 1.44, 1.08, 0.64, 0.73, 1.8, 1.53, 1.7, 2.28, 1.2, 2.13, 1.92, 0.85, 1.08, 0.89, 1.14, 1.14, 0.82, 1.56, 1.72, 0.89, 1.5, 1.6, 1.22, 1.22, 0.71, 0.76, 0.5, 1.04, 1.44, 0.81, 5.02, 7.02, 6.2, 6.31, 5.19, 8.13, 7.29, 6.59, 6.22, 5.85, 5.85, 5.76, 6.32, 5.6, 4.05, 3.85, 3.71, 5.73, 5.51, 6.65, 5.12, 4.74, 3.64], \"shortwave_radiation\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 9.0, 110.0, 247.0, 341.0, 372.0, 371.0, 435.0, 322.0, 188.0, 88.0, 8.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 37.0, 72.0, 155.0, 191.0, 148.0, 135.0, 96.0, 60.0, 20.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0, 59.0, 115.0, 205.0, 298.0, 315.0, 210.0, 151.0, 143.0, 61.0, 7.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.0, 71.0, null, null, null, null, null, null, null, 66.0, 7.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], \"diffuse_radiation\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.0, 47.0, 77.0, 118.0, 173.0, 203.0, 118.0, 134.0, 126.0, 64.0, 7.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 37.0, 72.0, 128.0, 161.0, 143.0, 125.0, 89.0, 57.0, 19.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0, 55.0, 103.0, 150.0, 202.0, 207.0, 159.0, 132.0, 112.0, 50.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.0, 52.0, null, null, null, null, null, null, null, 60.0, 7.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], \"direct_normal_irradiance\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 35.5, 405.2, 584.8, 565.3, 432.8, 348.4, 689.0, 475.9, 212.7, 153.2, 17.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 67.6, 64.5, 10.3, 21.5, 17.5, 10.1, 6.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 24.2, 39.9, 135.9, 204.2, 219.3, 108.4, 46.9, 102.9, 66.3, 16.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 111.7, null, null, null, null, null, null, null, 35.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], \"snowfall\": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], \"snow_depth\": [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]}}",
+    "ems_start_us": 1770940800000000,
+    "meters": {},
+    "keys": null,
+    "fail": null,
+    "calibrate": true
+   },
+   "result": {
+    "frame": {
+     "index": {"$nd": {"dtype": "<i8", "shape": [96], "zlib": "eNod0VtLEwAABtAFU/YwaZGQYmCkZJQsibQEo4wClUkSq4QshSItIrQkyiyMRhlIGglpBpVZmM7lZcvNpm65dOms1ZZaW85bU5d5mZcsHNT3PZ0fcAR63YXqJH+BICM58SUUDofWwOrcJSoT9dbC2YpnSli6La8O7upIUUHnkYhXsMDjo+HX7fXQvKa2AZ57fqMRSmJTm6DaIlXD1Aw/DVyZd9Antxtfw/0hd5rhhCpdC4v2xehgVJ+4BdrPjNLLPt0buP5eiR4awjNb4Snt7jYokgW2Q6XLQ1MuGg1wwb/MCMsenn8L46QHOuCQMcQEFYe9dPOk+R205D/uhNmSS10wsEpmhtqdYe9hWs8fKki3dsMq74semHDrmgVOBct7YUndlg9wR/yqj3DA3k/zs1RWuGFF8Qmaio99hllh221Q3Cyyw/okF5UPar7A5ZyiPvjI72Q/3FseOwDHIiVfYaHBTSPlrd+gdfy+A+ZePeuEQavjv0N95bpB/sdMU2G3ycX/4xVD/J/LGea/ImGE/0Gho/xXLlLnHssY/22VP/ifecXN/78Hx/l/d9ME/zf6qFpjm+R/Yo2H/86Cn/zPPjrFf6H0F/8fCKf5v9VBo9obZvh/qHCW/+4Tc/zPi/byP0A8z/+nI1QUrVvgv7l4kf9pp5f4PxP3m/831y7/9x/dtfr2"}},
+     "dc_power": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYCAPbAjtYRZdF+QwqW3Z0oi7Ex0sT25vebF/sUOTjqX+xIerHc7tu/bszvV1Dn+mi31fo7neQXbezwzJtxsdGG8IqhRPXuPgerfEyqJgkYP5+z9Vb12nOGxeU27EuiHOgYFOQDAvRCr1vo+DnF/ogfOrqhzChWdEVV7vdNhnvtj2hclshxVKUV7mBxc4nAs0m1VmOcvh+YqTq2ZbzHAwkvmq+Ll6okOmu5qm2p5Wh5bZi8ufc+c56Okumr6c15xu7j+o7SjmGxLoYMvDLv1KoNUhZYdduEvSFIdCZqmyE5cXOth01KUdjVjpUHKDv7lw/yoH0ZUBD1csWOSQ/DVLh91xtsNe5TchqkmzHTY9C+c3Afq78uDuZdbvo+jm/kWhPr/NFcPR7PtRTyp9K/7lEdbnDQ52S95s3CzqTrL7ASn2jd0="}},
+     "ac_power": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYKAMmPw32P5xTp+D+yzf6Gc2ixyOZKR1r9Fd5fBuuYSApdBah+y5ESa/ktY69IrPqFf6tsHhlmFSTffNVQ7774YpvPq6wMGny3XDoVUTHWKNnmwwf6LhwEBnIHl4uleTb6HDofZ9jj1vWhwCnA/8Fyqf4XD9Q6ygxuJ5DgKhqcmMjdMdpp//8C2ha6rDSodbG8/e73VgZW89Yfi0weH2jWKVyLpwursbBtTf6TDq2zY41F9181x0fKIDa1JSAGfcAgfTt/L/f29f7rBvkRr/FdGVDmHpRyRc1RY6RG3efu9h0wwHEfclrtMXzXCI2DCX5+LrFoeZ7GckU2NYB8wfEPCjnlT6N+e6s1rZ1WS7GwANBnrz"}},
+     "solar_elevation": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "kCORJNS3S8B3jCk0h6BKwDpD5xPLtEfAamN8gXGgQ8CSBk2juts9wNjlXxb06zPA4JsqAlTRI8ATvCIZe/bRPykc5eVa5CFAzaMn6q7ZMEDNBFwUcSo3QJ8cD87gTDtAv4C7IXzCPEB2omO7h1c7QMCzsEmMPjdAU47mxIL1MEBGQIa1CigiQFbCwsuxb9o/8JRvwdp4I8C831vlq7ozwC6I2dSMpD3AZDn1GymBQ8AFd8w68pBHwJ09HUH3d0rA7ObOl6CMS8DXSWKH5nZKwFc0ZmvAjkfAkcUsoqF9Q8BFM4urGJo9wLnSctLOqzPA0PmSQLNPI8AVBVk0Uz3gP6i/D2ijcSJAbkxMRcQlMUBpFPho0Xs3QFWT7hlOojtA2EgzkkEZPUC1CBPiRqw7QCogEIOmjjdAnnV2Ud0/MUCHJnU1SLEiQGo27WZwSuQ/YP0AJtr7IsCi/S+Uy3wzwEalsRsEZT3As+gc9jpfQ8ALVS2mgGtHwFzduM99TkrAhzkdFPhgS8AmkRj1s0xKwKMC6qoQaEfARoQIoSdaQ8CYhtU2KFc9wPFy8yhmajPAiHwQiaLLIsB5HQvYEbvnP6KZ8zVEASNA1TLdP/pyMUCn9m39SM43QAa71n/B+DtAqSNzTu1wPUAbQylpvgE8QMOPZXVH3zdAQJDDUpWKMUBn00GzEjsjQMA36UQ3e+s/LO4B/np+IsDj+Lxmsj4zwN1u1IkuJT3AJbxs0Bc9Q8DnVXNxyEVHwHmwZMGqJErAatQegd40S8DLhWQM9CFKwHuc6kPAQEfA8003hQc2Q8Cpqsi18BI9wDsenkfBJzPAqa0qOjBFIsDwuV9hy3TvP0gEI9YtkyNAAkxFGUnBMUCZBvL0zyE4QKgWHhMzUDxAJJ6QUnfJPUBXLt5A5lc8QNnTok5nMDhAQyOhkqPVMUCOQ1zVXMUjQDYTuaVqZPE/vK0tLcYAIsD2VAYgZAAzwMVRDYAP5TzA3FHVZcEaQ8BxQLm6yx9HwLJf/fyA+knA"}},
+     "solar_azimuth": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "JvF5u+d+dkAApQ35xNA4QNBpzis/8EZAsLf4kMxKT0CUjPFg4AtTQJwr+2mE/1VAAFlEb7O/WECs16CBKnxbQDwX8wb7W15AmE3xjinAYEBUnBViYYBiQBBLXzrbb2RAwE87p65+ZkB0qZ9iyo1oQKnzHNL9fWpAOkz+iyI/bEAnQaNNQdJtQODHV8QQQ29AzhJcvRNRcEDVah4xiAFxQFSr5uHPvnFAcGrsPqmYckB+uPinxKNzQORt5JqA83RA55XiQBZ/dkAAWP2D8qk4QKCaaO/t0UZAIDNd4a0pT0DUXu4an/tSQEj3l1sN8FVAWCPc5xuxWEDITpgOgW5bQBRSEhZ6T15AGgQwtsO6YECiGNnBUHxiQOD/Voy7bWRAWFveTPV+ZkBWBCDYc5BoQIo9S2CPgmpAr3wqxv5EbEBKk/MW79htQMhhjRFNSm9AKQDJrexUcEBgrkfQmgVxQLoMPvwZw3FAqEoy3w+dckCz3ZTM36dzQK+vw29R9nRASGjxFFl/dkDANwjKeYQ4QHitgKgbtEZAYFHavNgIT0CIKSc/cOtSQJAgC/id4FVAkDBWRoaiWED4/qsn12BbQHC8sXz5Ql5A2D8cfWC1YED0y/M5SHhiQNALwwmta2RAKNLoNVh/ZkA+4c2yQpNoQPa185lKh2pAQFNHpQRLbECrGohixN9tQLxTHFWuUW9AFL1XAddYcEB1fqv4vQlxQM+kneBzx3FAJsw4ZYWhckAAL7vmCKxzQFQNJyQx+XRAblgrhq9/dkBg4jpzVmA4QKCdEKbJlkZAkGcR6E/oTkBgYChCVdtSQMjt+ok30VVA8A91m/OTWEDses2fLVNbQFCqn855Nl5ANCCnDwCwYEBMS53gR3RiQCya2cKvaWRAUNBZdNd/ZkDok93zNpZoQMMOJlMvjGpAEvg5xjNRbEBj0WWdwOZtQIYwetYzWW9AD0mjS9JccEB9Oggt8Q1xQFEGKv3cy3FAZFDJJQmmckD6OZsyP7BzQFnAkuse/HRA"}},
+     "irradiance_unknown": {"$nd": {"dtype": "|b1", "shape": [96], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAA"}},
+     "snow_possible": {"$nd": {"dtype": "|b1", "shape": [96], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}},
+     "snow_coverage": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFo2CgwQf7QxM5FjKmvLVvURZ0Yj7xyt5jq+RjFp0X9lzuSi1sE57an7mhpcrx5ZH9hCzjY5wRD+wfpeXriorcs3/4cvoK6Zpr9kt+lJ8Tq7hNMg0AoiQ8zQ=="}}
+    },
+    "calls": []
+   }
+  },
+  {
    "label": "feb fit with gaps",
    "args": {
     "settings": {

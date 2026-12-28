@@ -1027,6 +1027,14 @@ def record() -> list[Case]:
             )
         ):
             horizon.call(f"window {i} settings {j}", s, {**place, **overrides})
+    # The reserve is an hour and a slot.
+    for hours in (46, 47):
+        for minutes in (15, 60):
+            horizon.call(
+                f"{hours} hours of {minutes} minutes",
+                dict(resolution_minutes=minutes),
+                dict(place, hours=hours),
+            )
     for status in (200, 400, 429, 500, 501, 502, 503, 504):
         request.call(str(status), hourly, place, _answer({"hourly": {}}, status))
     request.call("missing latitude", None, {}, [])
@@ -1239,6 +1247,25 @@ def _gap_cases(
         update.call(
             label, options, PLANES, place, _answer(answer), start, start, {}, None, records
         )
+    # Snow that only slides off in the sun, which is missing on the last day.
+    frost = _testdata("pvforecast_snow_feb2026.json")["openmeteo"]
+    count = 4 * 24
+    frost["hourly"] = {name: values[:count] for name, values in frost["hourly"].items()}
+    frost["hourly"]["temperature_2m"] = [-1.0] * count
+    frost["hourly"]["snowfall"] = [2.0 if i == 80 else 0.0 for i in range(count)]
+    frost["hourly"]["snow_depth"] = [0.05] * count
+    forecast.call(
+        "snow in the unknown sun",
+        dict(hourly, snow_enabled=True, snow_feedback_enabled=False),
+        PLANES,
+        place,
+        json.dumps(_gapped(frost, (81, 88))),
+        _us(frost["hourly"]["time"][0] + "Z"),
+        {},
+        None,
+        None,
+        True,
+    )
     fit = dict(calibration_enabled=True, calibration_days=3, calibration_reference_days=9)
     for season, name, days, stamp in (
         ("feb", "pvforecast_snow_feb2026.json", 0, "2026-02-21T08:00:00+01:00"),

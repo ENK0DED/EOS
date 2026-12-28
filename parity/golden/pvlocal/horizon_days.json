@@ -489,6 +489,74 @@
     }
    },
    "result": [2, 0]
+  },
+  {
+   "label": "46 hours of 15 minutes",
+   "args": {
+    "settings": {
+     "resolution_minutes": 15
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 46,
+     "historic_hours": 48
+    }
+   },
+   "result": [3, 2]
+  },
+  {
+   "label": "46 hours of 60 minutes",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 46,
+     "historic_hours": 48
+    }
+   },
+   "result": [3, 2]
+  },
+  {
+   "label": "47 hours of 15 minutes",
+   "args": {
+    "settings": {
+     "resolution_minutes": 15
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 47,
+     "historic_hours": 48
+    }
+   },
+   "result": [4, 2]
+  },
+  {
+   "label": "47 hours of 60 minutes",
+   "args": {
+    "settings": {
+     "resolution_minutes": 60
+    },
+    "place": {
+     "latitude": {"$f64": "4048000000000000", "repr": "48.0"},
+     "longitude": {"$f64": "4026000000000000", "repr": "11.0"},
+     "altitude_raw": 38,
+     "timezone": "Europe/Berlin",
+     "hours": 47,
+     "historic_hours": 48
+    }
+   },
+   "result": [4, 2]
   }
  ]
 }
