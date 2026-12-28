@@ -68,7 +68,9 @@ fn management() {
         assert_eq!(actual, wanted, "{}", row.2);
     }
     stores.compact().unwrap();
-    stores.save().unwrap();
+    stores.save_measurements().unwrap();
+    stores.save_predictions().unwrap();
+    stores.save_cache().unwrap();
     assert!(world.root.join("measurement.json").is_file());
 }
 

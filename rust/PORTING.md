@@ -2365,7 +2365,7 @@ nothing is written to disk unless the line says so.
 | Area | Operations | Reads | Writes |
 |---|---|---|---|
 | Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save job writes it too (`c/first_step`, run by the step of the control); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
-| Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
+| Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown answer, then save the state (`save_eos_state`) and end the process; restart starts a new one (in a container the reference replaces the process, Wattwerk always does) |
 | Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load |
 | Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
 | Logging | `GET /v1/logging/log` | `output/eos.log` (JSON lines) | nothing |
@@ -11433,8 +11433,8 @@ See `paired_accuracy_survives_prune_reset_and_restart` and
 
 ## The HTTP layer (`eos-http`)
 
-The layer below the handlers of the REST interface: uvicorn 0.54.0 with httptools 0.8.0
-(llhttp) and uvloop 0.22.1, Starlette 1.7.0 and FastAPI 0.162.0 as
+The layer below the handlers of the REST interface: uvicorn 0.58.0 with httptools 0.8.0
+(llhttp) and uvloop 0.22.1, Starlette 1.7.0 and FastAPI 0.168.4 as
 `akkudoktoreos.server.eos` runs them (`run_eos`: proxy headers with
 `forwarded_allow_ips="*"`, keep-alive 5 s, no limits), `server/rest/error.py`, the
 retention manager, the command line and the container health check. A handler crate
@@ -11495,13 +11495,13 @@ reply and answers what is raised.
 | `connection: close` is added unless the request keeps the connection alive: HTTP/1.1 without `connection: close`, HTTP/1.0 never (also with `keep-alive`), HTTP/0.9 and 2.0 only with `connection: keep-alive`; the connection closes after the answer. | probes `connection close`, `http 1.0 keep-alive`, `http 2.0`, `http 0.9` |
 | `transfer-encoding: chunked` is added to an answer without `content-length` (not for `HEAD`, 204, 304); the body of `HEAD` is not sent, its headers are those of `GET`. | probes `head`, `head of a 404 page` |
 | A request llhttp refuses is answered `400 Bad Request` with `content-type: text/plain; charset=utf-8`, `content-length: 30`, `connection: close` and `Invalid HTTP request received.`, then closed, with that warning in the log. Refused: an unknown or lower-case method, `PRI`, the RTSP methods, `CONNECT` with an authority target, a version other than 0.9, 1.0, 1.1, 2.0 (also `1.10`, `http/1.1`), a space in or before the colon of a header name, a header without a colon, bare LF or CR, obs-fold, a control character in a value, non-ASCII, tab or DEL in the target, a target that is not `/`, `*` or an absolute URL with a path, a target over 65 535 bytes, an invalid, negative, signed, huge or repeated `content-length`, `transfer-encoding` with `content-length`, a last coding other than `chunked`, a chunk size that is not hex or has a space, chunk data without CR LF. | probes of each |
-| Accepted: `PROPFIND`, `QUERY`, `SOURCE`, `M-SEARCH`, `TRACE` (405 or the catch-all), two spaces after the method, `content-length` with spaces around it, `transfer-encoding: CHUNKED` and `gzip, chunked`, chunk extensions and trailers, latin-1 header values, 100 KB headers, 300 headers, brackets, quotes and `^` in the target, leading CR LF before a request. | probes of each |
+| Accepted: `PROPFIND`, `QUERY`, `SOURCE`, `M-SEARCH`, `TRACE` (405 or the catch-all), two spaces after the method, `content-length` with spaces around it, `transfer-encoding: CHUNKED` and `gzip, chunked`, chunk extensions and trailers, latin-1 header values, blanks and tabs after a value (removed, with those before it), 100 KB headers, 300 headers, brackets, quotes and `^` in the target, leading CR LF before a request. | probes of each |
 | Every chunk read is parsed to its end before the application runs: an invalid request later in the same data answers 400 before the answers of the requests before it, which are still run (their answers go nowhere). | probe `pipelined after garbage` |
 | Pipelined requests are answered in order; reading pauses while one is pending. After a request without keep-alive, every further byte is ignored (also garbage). | probes `pipelined`, `pipelined two gets`, `request after connection close`, `garbage after connection close` |
 | `100 Continue` is sent only when the route reads the body (an operation with a body parameter) and the request has `expect: 100-continue`, before the body is read; a route without body parameter answers without it and its body is discarded. | probes `expect continue with a body route`, `expect continue on a 405`, `expect continue, no body read` |
 | A WebSocket upgrade (the last `connection` names `upgrade`, `upgrade: websocket`) goes to `websockets` 17.1: without `Sec-WebSocket-Key` 400 `Failed to open a WebSocket connection: missing Sec-WebSocket-Key header.`, with a valid handshake 403 with an empty body (the application has no WebSocket route); `Date`, `Connection: close`, `Content-Length`, `Content-Type` in this spelling, no `server`. Another upgrade (`h2c`) is served as HTTP, then the connection takes no more bytes. | probes `upgrade websocket`, `websocket with key`, `upgrade h2c`; `websocket::tests` for the base64 check |
 | The URL of a request: the scheme from the last `x-forwarded-proto` (stripped, if `http`, `https`, `ws`, `wss`), the client from the first entry of the `x-forwarded-for` values joined, with its port (`0` without one); the first `host` header if it is a valid host (a port of digits, `0` too, as Starlette's pattern accepts it; IPv6 in brackets), else the address the server listens on; `x-forwarded-host` is ignored. The path is decoded (UTF-8 with replacement) only if it holds `%`. | probes `forwarded proto`, `forwarded host`, `two hosts`, `invalid host`, `tab and spaces around value`, `http 1.0 without host`, `percent forms` |
-| Access log (`ServerConfig::access_log`, on by default as `eos.py` runs uvicorn, off in `eos-http-parity` as `parity/rest/serve.py`): an INFO line of `uvicorn.access` when an answer starts, `<client> - "<method> <quote(path)>[?<raw query>] HTTP/<version>" <status>`, the client after the proxy headers (`203.0.113.7:0`); none for a request the parser refuses; a pending answer that the server's close keeps from going out is logged too, not after the client closed. | `access::access_lines` (golden `http/access/access`, `parity/targets/httpaccess.py`: real uvicorn with `access_log=True`) |
+| Access log (`ServerConfig::access_log`, on by default as `eos.py` runs uvicorn, off in `eos-http-parity` as `parity/rest/serve.py`): an INFO line of `uvicorn.access` when an answer starts, `<client> - "<method> <raw path>[?<raw query>] HTTP/<version>" <status>` with each `"` of the target as `%22` (uvicorn 0.58 logs the path as it was sent), the client after the proxy headers (`203.0.113.7:0`); none for a request the parser refuses; a pending answer that the server's close keeps from going out is logged too, not after the client closed. | `access::access_lines` (golden `http/access/access`, `parity/targets/httpaccess.py`: real uvicorn with `access_log=True`) |
 | Keep-alive: an idle connection closes 5 s after its last answer; the separate head timer covers a new connection. | `wire::Connection` (no probe: the probes end after 0.6 s of silence) |
 | SIGTERM or SIGINT: the server stops accepting, idle connections close, a pending answer gets `connection: close`, the server drains connections until the shutdown deadline. | `robust::shutdown_drops_a_connection_blocked_on_a_write` |
 
@@ -11694,18 +11694,18 @@ calls the hook, sets `is_running` false and the next due tick runs the job again
 (`retention::panicking_jobs_and_hooks_run_the_finally_of_run_job`); the getter's panic
 is the `ValueError` of `register` or the warning of `interval()`, the condition's the
 logged exception of `run` (`retention::a_panicking_getter_or_condition_is_an_exception`).
-Proof: the golden case `http/retention/scenario` (`parity/targets/retention.py`, 10
+Proof: the golden case `http/retention/scenario` (`parity/targets/retention.py`, 12
 scenarios) replayed by `tests/retention.rs`; every call matches.
 
 | Rule | Proof (call of `http/retention/scenario`) |
 |---|---|
 | `register` logs `registered job '<name>' (config: <attr>)` at INFO; a name registered twice raises `ValueError: RetentionManager: job '<name>' is already registered`; a getter that raises `KeyError` or `IndexError` for the key logs a warning and registers, any other exception raises `ValueError: ... is not accessible via config_getter: <exc>`. | `registration` |
 | `interval()`: the getter's exception logs the warning `config key '<attr>' failed with <repr(exc)>, using fallback <fallback>s`; `None` disables the job; a falsy value (`0`, `0.0`, `""`, `False`) is the fallback as given (an `int` stays an `int` in the text); else `float(value)`. | `registration`, `ticks` |
-| `tick()` starts each job that is not running and is due (`monotonic() - last_run_at >= interval`, `last_run_at` 0.0 before the first run; a disabled job never) as a task, after the debug line `<n> job(s) due this tick`; nothing is logged when none is due. | `ticks`, `running job skipped and shutdown timeout` |
+| `tick()` starts each job that is not running and is due as a task: `monotonic() - last_run_at >= interval`; a job that never ran is due at once, whatever the uptime of the host, or `startup_delay_attr` seconds after the loop started; a disabled job never, after the debug line `<n> job(s) due this tick`; nothing is logged when none is due. | `ticks`, `running job skipped and shutdown timeout`, `run with a startup delay` |
 | `_run_job`: debug `starting job`, then `completed in {:.3f}s` or the exception logged at ERROR with its class, `last_error = str(exc)`, then the `on_exception` hook (sync in the thread pool, async awaited); an exception of the hook propagates out of the job. `last_duration`, `last_run_at`, `run_count` are set in any case. | `failures`, `slow job` |
 | The summary of a job: `name`, `interval_attr`, `interval_s` (`interval()` again), `last_run_at`, `last_duration_s` (`round(.., 4)`), `last_error`, `run_count`, `is_running`. | `ticks`, `failures` |
 | `shutdown()`: returns at once without running tasks; else logs how many it waits for, waits up to `shutdown_timeout`, then logs the error with the names of the jobs still running (not cancelled) or `all tasks finished, shutdown complete`, and forgets the tasks. | `running job skipped and shutdown timeout` |
-| `run(tick_interval, activation_condition, check_interval)`: without a condition the loop starts at once; with one it sleeps `check_interval` until the condition is true, logging the wait. A condition that raises on its first call ends the run with `UnboundLocalError: cannot access local variable 'ready' where it is not associated with a value` (a bug of the reference, kept); one that raises later logs the error and keeps waiting. Cancelled while waiting: no shutdown; cancelled in the tick loop: `tick loop cancelled, shutting down...`, `shutdown()`, cancelled again. | `run without condition`, `run with condition`, `run condition raises first`, `run condition raises later`, `run cancelled while waiting` |
+| `run(tick_interval, activation_condition, check_interval)`: without a condition the loop starts at once; with one it sleeps `check_interval` until the condition is true, logging the wait. A condition that raises logs the error and counts as not ready, on the first call too. A tick that raises (a startup delay that is no number) is logged and the loop goes on. Cancelled while waiting: no shutdown; cancelled in the tick loop: `tick loop cancelled, shutting down...`, `shutdown()`, cancelled again. | `run without condition`, `run with condition`, `run condition raises first`, `run condition raises later`, `startup delay that is no number`, `run cancelled while waiting` |
 
 ### Rules of the set-up contract and the control routes
 
@@ -11736,11 +11736,11 @@ requests of the REST cases `e/sequence` and `c/first_step` in `tests/rest.rs`.
 `eos_http::cli::cli_parse_args(argv0, argv, terminal)`: `cli_argument_parser()` and
 `parse_known_args` of Python 3.13's argparse for this parser (seven optionals, no
 positionals). Proof: the golden case `http/cli/cli_parse_args`
-(`parity/targets/restcli.py`, 94 calls) replayed by `tests/cli.rs`; every call matches.
+(`parity/targets/restcli.py`, 99 calls) replayed by `tests/cli.rs`; every call matches.
 
 | Rule | Proof (calls of `http/cli/cli_parse_args`) |
 |---|---|
-| Options and defaults: `--host` (`str`, `None`), `--port` (`int`, `None`), `--log_level` (`str`, `"none"`), `--reload` (`str2bool`, `False`), `--startup_eosdash` (`str2bool`, `None`), `--run_as_user` (`str`, `None`), `-h/--help`; the last of a repeated option wins. | `no arguments`, `all options`, `repeated port` |
+| Options and defaults: `--host` (`str`, `None`), `--port` (`int`, `None`), `--log_level` or `--log-level` (`str`, `"none"`), `--reload` (`str2bool`, `None`: only a given one replaces `server.reload`), `--startup_eosdash` (`str2bool`, `None`), `--run_as_user` (`str`, `None`), `-h/--help`; the last of a repeated option wins. | `no arguments`, `all options`, `repeated port`, `log level with a dash*` |
 | `--opt value` and `--opt=value` (also empty, also with `=` in the value); a long option abbreviated to any unique prefix; an ambiguous one is the error `ambiguous option: <arg> could match <options>` in the order of the parser (`--help, --host`). | `port with equals`, `empty host with equals`, `host with equals in value`, `abbreviated *`, `ambiguous *` |
 | An argument starting with `-` is an option unless it is a negative number (`-5`, `-.5`, `-1.5`) or holds a space; an option without its argument is `argument --port: expected one argument`; `--` makes the rest arguments. | `host like *`, `host with a space`, `port without value`, `port before an option`, `host before double dash`, `double dash *` |
 | Unknown arguments (positionals, unknown options with or without `=`, `-`, `---port`, `-p`, everything after `--` with the `--`) are returned in their order. | `unknown *`, `positionals around`, `two double dashes`, `single dash`, `triple dash`, `short p`, `negative number alone` |
@@ -11778,8 +11778,8 @@ the condition on tokio's paused clock.
 
 | Rule | Proof |
 |---|---|
-| Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the six jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_eos_database`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
-| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`. A failing step ends the startup or the shutdown there with its exception. A loop whose task has not run when the shutdown begins never starts: no condition, no job, no line (`asyncio` cancels a task before its first step). | every call, `* fails`; `lifespan::an_immediate_shutdown_starts_no_job` |
+| Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the seven jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_measurements`, `save_predictions`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`, startup delay `ems/startup_delay`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
+| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`, also after a failed save, whose exception is raised after it. Any other failing step ends the startup or the shutdown there with its exception. The reference also restarts EOS here when the process is PID 1; Wattwerk always replaces itself, see "Server startup and maintenance". A loop whose task has not run when the shutdown begins never starts: no condition, no job, no line (`asyncio` cancels a task before its first step). | every call, `* fails`; `lifespan::an_immediate_shutdown_starts_no_job` |
 | uvicorn around it (`serve_with_lifespan`): `Waiting for application startup.`, `Application startup complete.` or the exception and `Application startup failed. Exiting.` with exit status 3 (`STARTUP_FAILURE`) before the server starts; after the server `Waiting for application shutdown.` and `Application shutdown complete.` or `Application shutdown failed. Exiting.`. With `Pins` the manager goes to the control routes and its loop does not run. | `lifespan::serve_with_lifespan` (from `uvicorn/lifespan/on.py` and `server.py`, not recorded) |
 
 ### Deliberate changes and the case that catches them
@@ -11820,7 +11820,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | A falsy `int` interval not replaced by the fallback | `retention::retention_manager_scenarios` (`registration`) |
 | The warning `failed: <exc>` instead of `failed with <exc>` | `retention::retention_manager_scenarios` (`registration`) |
 | `completed in {:.2f}s` | `control::step_route` (`jobs`), `retention::retention_manager_scenarios` |
-| A condition raising on its first call ends with `RuntimeError` instead of `UnboundLocalError` | `retention::retention_manager_scenarios` (`run condition raises first`) |
+| A condition raising on its first call ends the run | `retention::retention_manager_scenarios` (`run condition raises first`) |
 | The step runs `supervise_eosdash` | `control::step_route` (`jobs`) |
 | The step runs jobs whose interval is `None` | `control::step_route` (`jobs`) |
 | A failed job named `"<name>: error"` | `control::step_route` (`jobs`) |
@@ -11835,7 +11835,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | 204 counted healthy | `healthcheck::probe` (`another success`) |
 | The tick loop started although the shutdown began before its task ran | `lifespan::an_immediate_shutdown_starts_no_job` |
 | `save_eos_state` before the tick loop is cancelled | `lifespan::order_of_the_lifespan` |
-| The six functions registered in reverse order | `lifespan::order_of_the_lifespan` |
+| The seven functions registered in reverse order | `lifespan::order_of_the_lifespan` |
 | A tick interval of 55 s passed to `run` | `lifespan::order_of_the_lifespan` |
 | Fallback of `supervise_eosdash` 300.0 | `lifespan::order_of_the_lifespan` |
 | `setup_eos_config` also when the configuration exists | `lifespan::order_of_the_lifespan` (`configuration made by run_eos`) |
@@ -12018,7 +12018,9 @@ tests include the provider list in REST case `a/prediction`.
 ## Server startup and maintenance (`eos-server`)
 
 The Linux CLI source (`eos_server::startup`) passes the known server options
-to the config layer, including the default `reload=false`. The user directory
+to the config layer, `reload` only if it was given. Arguments it does not know log
+one warning without their text (the reference logs them; they can hold a secret).
+The user directory
 fallbacks follow XDG. `WATTWERK_PACKAGE_ROOT` selects the directory containing
 the installed EOS data, and `WATTWERK_WEB_ROOT` selects the production build.
 An empty web root disables the dashboard. The development defaults use the
@@ -12465,13 +12467,19 @@ IPv6 wildcard listener. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
-shutdown has fenced the queue. An administrator restart first saves state
-on the owner. A failed save keeps the process serving requests. Restart and
+shutdown has fenced the queue. A restart and a stop answer at once, also while an
+optimization runs, and refuse new operations. The server then ends its open answers
+(at most 30 s), waits for the running job (10 s) and saves configuration, measurements,
+predictions and cache in this order (15 s together, a failed part does not keep the
+others from being saved). That stays below the 60 s that the Home Assistant app gives a
+stop. A stop replaces a pending restart; a restart after a stop answers 503. SIGTERM
+does the same as the shutdown, at any time of the process. An accepted operation that
+did not start before the stop answers 503. Restart and
 shutdown flush pending automatic edits without rewriting an untouched
 configuration or persisting manual changes. As in the Python recording
 harness, the parity executable disables automatic jobs, including the exit
 flush of settings. The restart test exercises the ordinary process mode. See
-`restart_saves_pending_automatic_settings_only` and
+`restart_saves_automatic_settings_only` and
 `probe_readiness_matches_dual_stack_listeners`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
@@ -12494,7 +12502,8 @@ The range DELETE handlers prepare the response before mutation, or accept
 `Prefer: return=minimal` for a small receipt. A native numeric frame can
 require a writable key with `X-Wattwerk-Column`. See
 `numeric_transfer_checks_destination_before_importing`,
-`restart_waits_for_active_work_and_a_successful_save` and
+`restart_answers_at_once_and_saves_after_the_accepted_work`,
+`a_stop_replaces_a_restart_but_not_the_other_way_round` and
 `broken_backup_does_not_hide_restorable_settings`.
 
 ## Observational heating evaluation (`eos-thermal`, `eos-server`)

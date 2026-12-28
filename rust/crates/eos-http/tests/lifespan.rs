@@ -16,11 +16,12 @@ use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::value::Value;
 
 /// The Python functions the lifespan registers, in the order of `LIFESPAN_JOBS`.
-const FUNCTIONS: [&str; 6] = [
+const FUNCTIONS: [&str; 7] = [
     "supervise_eosdash",
     "autosave_config",
     "cache_clear",
-    "save_eos_database",
+    "save_measurements",
+    "save_predictions",
     "compact_eos_database",
     "ems_manage_energy",
 ];
@@ -186,10 +187,13 @@ fn run_case(initialized: bool, cache_path: Option<String>, failing: Option<&str>
                 .unwrap_or_else(PoisonError::into_inner)
                 .join(" ");
             let hook = if job.has_hook() { "hook" } else { "None" };
+            let delay = job
+                .startup_delay_attr()
+                .unwrap_or_else(|| "None".to_owned());
             push(
                 &events,
                 format!(
-                    "register {} {function} {} {} {hook}",
+                    "register {} {function} {} {} {hook} {delay}",
                     job.name(),
                     job.interval_attr(),
                     job.fallback_interval()

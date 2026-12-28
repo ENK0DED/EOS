@@ -70,24 +70,33 @@ impl Stores<'_> {
         Ok(())
     }
 
-    /// The periodic `save_eos_database` job. Predictions precede measurements.
+    /// The periodic `save_measurements` job. Every SQLite batch is durable when its
+    /// transaction ends, so there is nothing to flush.
     ///
     /// # Errors
     ///
     /// Propagates the first failed write.
-    pub fn save_database(&mut self) -> Result<()> {
-        self.prediction.save()?;
+    pub fn save_measurements(&mut self) -> Result<()> {
         self.measurement.save(self.fs, self.folder)?;
         Ok(())
     }
 
-    /// `save_eos_state` saves the cache last.
+    /// The periodic `save_predictions` job.
     ///
     /// # Errors
     ///
-    /// Propagates a failure of a store or the cache index.
-    pub fn save(&mut self) -> Result<()> {
-        self.save_database()?;
+    /// Propagates the first failed write.
+    pub fn save_predictions(&mut self) -> Result<()> {
+        self.prediction.save()?;
+        Ok(())
+    }
+
+    /// The index of the cache files, the last part of `save_eos_state`.
+    ///
+    /// # Errors
+    ///
+    /// Propagates a failure of the cache index.
+    pub fn save_cache(&mut self) -> Result<()> {
         cache_save(self.cache).map_err(DataError::from_core)?;
         Ok(())
     }

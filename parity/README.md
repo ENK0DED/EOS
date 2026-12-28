@@ -764,7 +764,7 @@ The control is test-only; a server must not offer it without the variable.
   the next. It is a deterministic stand-in for the periodic jobs, not the real first
   tick (above): every job runs, however little time has passed. The jobs, with the
   setting of their interval: `autosave_config` (`general.config_save_interval_sec`),
-  `cache_clear` (`cache.cleanup_interval`), `save_eos_database`
+  `cache_clear` (`cache.cleanup_interval`), `save_measurements` and `save_predictions`
   (`database.autosave_interval_sec`), `compact_eos_database`
   (`database.compaction_interval_sec`), `manage_energy` (`ems.interval`). A job whose
   interval setting is `null` is skipped, and so is the supervision of EOSdash
