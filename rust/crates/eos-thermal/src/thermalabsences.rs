@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_core::pathlib::{Fs, PyPath, os_error};
 use eos_core::pytext;
+use eos_pydantic::errors::LocItem;
 use eos_pydantic::model::{model_copy, model_validate};
 use eos_pydantic::schema::{Config, Extra, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::serialize::{DumpOptions, model_dump_json};
@@ -344,6 +345,44 @@ fn validate_rows(value: &Value) -> Result<Vec<Value>> {
     }
 }
 
+/// What is wrong with the file, without its content: who is away when is private. The text
+/// of a `ValidationError` quotes the rejected values and unknown keys. Here it is the fields
+/// and the types of the errors, at most five. The other errors name positions and types.
+fn damage(error: &Error) -> String {
+    const SHOWN: usize = 5;
+    let Error::Validation(error) = error else {
+        return error.to_string();
+    };
+    let known = |name: &str| absence_record().fields.iter().any(|f| f.name == name);
+    let errors: Vec<_> = error
+        .errors
+        .iter()
+        .take(SHOWN)
+        .map(|line| {
+            let field: Vec<_> = line
+                .loc
+                .iter()
+                .map(|item| match item {
+                    LocItem::Str(name) if !known(name) => "unknown field".to_owned(),
+                    item => item.to_string(),
+                })
+                .collect();
+            let kind = &line.kind.type_name;
+            if field.is_empty() {
+                kind.clone()
+            } else {
+                format!("{}: {kind}", field.join("."))
+            }
+        })
+        .collect();
+    let more = if error.errors.len() > SHOWN {
+        ", ..."
+    } else {
+        ""
+    };
+    format!("invalid absence, {}{more}", errors.join(", "))
+}
+
 /// `json.loads(record.model_dump_json())`.
 fn record_json(record: &Value) -> Result<Value> {
     let text =
@@ -428,7 +467,8 @@ impl AbsenceStore {
                 let backup = with_name(&self.path, &name)?;
                 os_replace(&self.fs, &self.path, &backup)?;
                 (io.log_error)(&format!(
-                    "Absence store unreadable ({error}); moved to {}, starting empty",
+                    "Absence store unreadable ({}); moved to {}, starting empty",
+                    damage(&error),
                     pytext::fs_text(backup.name())
                 ));
                 Ok(Vec::new())
