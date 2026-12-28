@@ -782,6 +782,12 @@ TARGETS = {
             "how long a stored forecast value is valid",
         ),
         Target(
+            "config_readiness",
+            "config/readiness",
+            "parity.targets.configreadiness",
+            "what the configuration still needs before EOS can predict and optimize",
+        ),
+        Target(
             "optimization_comfort",
             "optimization/comfort",
             "parity.targets.optimizationcomfort",

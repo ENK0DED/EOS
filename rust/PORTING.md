@@ -10995,6 +10995,7 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
 | `config/migrate/migrate_file_data` | 40 | Nine configuration fixtures from `tests/testdata` and 31 edge cases. |
 | `config/migrate/remove_empty` | 9 | Nested empty values, and the paths of the settings that keep them. |
+| `config/readiness/config_readiness` | 128 | `config/readiness.py` (`parity/targets/configreadiness.py`): every provider without its settings, every check and its texts, inside and outside of an add-on. |
 
 `deep_values.rs` runs JSON as deep as `json.loads` reads (990 levels) through the file, the
 runtime settings and the migration, and 100 000 levels through the helpers that do not
@@ -11039,6 +11040,9 @@ The REST handlers call:
 - `PUT /v1/config/revert`: `config.revert_settings(id)`, 404 for an unknown backup and 400
   for one that cannot be used.
 - `GET /v1/config/backup`: `config.list_backups()`.
+- `GET /v1/config/readiness`: `config.readiness()`. The dump leaves the entity ids of Home
+  Assistant out, as they would be fetched. The weather fallback changes nothing: it is only
+  used after a selected provider.
 - For on-disk migration, `configmigrate::migrate_config_file` returns success and
   `migrate_file_data` returns cleaned JSON data. `migrate_config_data` returns the model
   and a `Migration` with `mapped_count`, `auto_count` and `skipped_paths`. Python logs
