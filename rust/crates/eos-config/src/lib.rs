@@ -15,6 +15,7 @@
 //! - [`waiting`][]: compatibility constructors for the cache, database and thermal sections.
 //! - [`configmigrate`][]: the migration of old configuration files.
 //! - [`config`][]: `ConfigEOS`.
+//! - [`groups`][]: the groups of settings that are replaced as a whole at runtime.
 //! - [`base`][]: helpers.
 
 pub mod base;
@@ -24,6 +25,7 @@ pub mod configmigrate;
 pub mod devices;
 pub mod error;
 pub mod general;
+pub mod groups;
 mod live;
 pub mod measurement;
 pub mod waiting;

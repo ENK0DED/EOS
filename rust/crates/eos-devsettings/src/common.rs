@@ -368,20 +368,21 @@ impl<S: ?Sized> ClassRegistry<S> {
     }
 }
 
-/// The battery and appliance before validators accept the normal EOS date inputs.
+/// The battery and appliance before validators accept the normal EOS date inputs. A time
+/// without zone is local time at the site (`to_site_datetime` of `config/configabc.py`).
 pub(crate) fn transform_to_datetime(value: &Value) -> Result<Value, FnError> {
     use eos_pydantic_time::value::{fn_error, to_input};
-    use eos_time::datetimeutil::{Formatted, Input, to_datetime};
+    use eos_time::datetimeutil::{Input, to_wall_datetime};
 
     if matches!(value, Value::None) {
         return Ok(Value::None);
     }
     let input = to_input(value)
         .ok_or_else(|| value_error(format!("Unsupported date input type: {}", value.repr())))?;
-    match to_datetime(&input, &Input::None, &Input::None, false, false)
-        .map_err(|error| fn_error(&error))?
-    {
-        Formatted::Value(dt) => Ok(eos_pydantic_time::objects::from_datetime(dt)),
-        Formatted::Text(text) => Ok(Value::Str(text)),
-    }
+    let zone = eos_commonsettings::runtime::site_timezone()
+        .map_err(FnError::Other)?
+        .map_or(Input::None, Input::Str);
+    to_wall_datetime(&input, &zone)
+        .map(eos_pydantic_time::objects::from_datetime)
+        .map_err(|error| fn_error(&error))
 }

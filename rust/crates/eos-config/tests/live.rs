@@ -98,11 +98,9 @@ fn live_settings_survive_a_restart_without_saving_environment_overrides() {
         &sections.thermal,
         eos_thermal::thermalsettings::thermal_common_settings()
     ));
-    assert!(
-        config
-            .scoped(|| sections.battery_profiles.get("generic-lfp"))
-            .is_ok()
-    );
+    config
+        .scoped(|| sections.battery_profiles.get("generic-lfp"))
+        .unwrap();
     assert_eq!(
         config
             .get_nested_value("cache/cleanup_interval")
@@ -247,19 +245,15 @@ fn invalid_current_file_is_rejected_without_overwriting_it() {
     let path = world.root.join("EOS.config.json");
     let input = r#"{"general":{"version":"VERSION"},"devices":{"batteries":{"b":{"capacity_estimate":{"end":"2026-03-20"}}}}}"#.replace("VERSION", support::VERSION);
     std::fs::write(&path, &input).unwrap();
-    let Err(Error::Validation(validation)) = ConfigEos::live(inputs(&world), &Dict::new()) else {
-        panic!("Expected invalid capacity estimate to stop startup")
-    };
+    // The server starts with its defaults, reports the setting and keeps the file.
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
     assert!(
-        validation
-            .errors
-            .iter()
-            .any(|error| error.kind.type_name == "timezone_aware"
-                && error.loc.ends_with(&[
-                    LocItem::Str("capacity_estimate".into()),
-                    LocItem::Str("end".into())
-                ]))
+        config
+            .load_error()
+            .unwrap()
+            .contains("devices.batteries.b.capacity_estimate.end: ")
     );
+    config.autosave().unwrap();
     assert_eq!(std::fs::read_to_string(path).unwrap(), input);
 }
 

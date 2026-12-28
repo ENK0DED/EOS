@@ -217,7 +217,8 @@ fn deep_migration() {
         data.insert(Value::from("utils"), dicts(NESTED));
         data.insert(Value::from("nothing"), dicts(NESTED));
         let data = Value::Dict(data);
-        let migrated = configmigrate::migrate_file_data(config.classes(), &data, support::VERSION);
+        let migrated =
+            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION, &[]);
         if let Ok(migrated) = migrated {
             drop_deep(migrated);
         }

@@ -135,6 +135,13 @@ fn write(world: &World, name: &str, text: &str) {
     .expect("its times");
 }
 
+/// Sets the mode of a file or folder, given in octal.
+fn chmod(path: &Path, mode: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let mode = u32::from_str_radix(mode, 8).expect("a mode");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("its mode");
+}
+
 fn json_text(world: &World, value: &Value) -> Golden {
     Golden::Str(world.rooted_out(&dumps(value)))
 }
@@ -177,6 +184,18 @@ fn step(
         write(world, str_arg(1), str_arg(2));
         return Ok(Golden::Null);
     }
+    if op == "chmod" {
+        chmod(&world.root.join(str_arg(1)), str_arg(2));
+        return Ok(Golden::Null);
+    }
+    if op == "remove" {
+        std::fs::remove_file(world.root.join(str_arg(1))).expect("a file");
+        return Ok(Golden::Null);
+    }
+    if op == "link" {
+        std::os::unix::fs::symlink(str_arg(2), world.root.join(str_arg(1))).expect("a link");
+        return Ok(Golden::Null);
+    }
     if op == "listdir" {
         return Ok(listdir(&world.root));
     }
@@ -214,7 +233,7 @@ fn step(
         "config_json" => Golden::Str(world.rooted_out(&config.to_config_json()?)),
         "settings_data" => json_text(
             world,
-            &configmigrate::settings_json_data(config.instance())?,
+            &configmigrate::settings_file_data(config.instance())?,
         ),
         "dump" => json_text(world, &config.to_json_data()?),
         "state" => Golden::map([
@@ -224,6 +243,17 @@ fn step(
                 config
                     .planning_block()
                     .map_or(Golden::Null, |b| Golden::Str(b.to_owned())),
+            ),
+            ("file_in_use", Golden::Bool(config.file_in_use())),
+            (
+                "groups",
+                Golden::List(
+                    config
+                        .runtime_groups()
+                        .iter()
+                        .map(|group| Golden::Str(group.join("/")))
+                        .collect(),
+                ),
             ),
             (
                 "generation",
@@ -401,7 +431,7 @@ fn migrate_file_data() -> Result<(), Error> {
     for call in &Case::load("config/migrate/migrate_file_data")?.calls {
         let data = decode(call.arg("config_data")?);
         let result = recorded_time(|| {
-            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION)
+            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION, &[])
         });
         report.add(call.compare_outcome(result.map(|v| Golden::Str(dumps(&v))).map_err(Exc)));
     }
@@ -523,10 +553,6 @@ fn rest_config_answers() {
     let mut config = world
         .config(environ, cli, &Dict::new())
         .expect("a configuration");
-    // The server's logging setup (`core/logging.py`): no console level is INFO.
-    config
-        .assign("logging", "console_level", Value::from("INFO"))
-        .expect("a console level");
     let Some(Value::List(exchanges)) = attr_path(&case, &["exchanges"]) else {
         panic!("no exchanges");
     };

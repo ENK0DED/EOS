@@ -7,17 +7,20 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use eos_commonsettings::runtime::{self, SettingsConfig as InUse};
 use eos_devsettings::heatsourcesettings::WarningSink;
 use eos_devsettings::profile::{BatteryProfileStore, InverterProfileStore};
-use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, ModelValidatorFn, Type};
+use eos_pydantic::schema::{
+    Field, FieldValidatorFn, ModelBuilder, ModelClass, ModelValidatorFn, Type,
+};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{ModelInstance, Value, py_eq};
+use eos_pydantic::value::{ModelInstance, PyErrorValue, Value, py_eq};
 use eos_settings::config::{SettingsConfig, base_settings_model_config};
 use eos_settings::settings::SettingsClass;
 
 use crate::base::{attr, extra};
 use crate::devices::{DeviceClasses, devices_common_settings};
-use crate::general::{Context, general_settings};
+use crate::general::{Context, GeneralOf, Reference, ZONE_FIELDS, general_settings};
 
 /// The section classes this crate does not declare itself, and the services the device
 /// and provider classes read.
@@ -130,8 +133,121 @@ fn sorted_list(items: &BTreeSet<String>) -> String {
     format!("[{}]", texts.join(", "))
 }
 
-/// `SettingsEOSDefaults.validate_thermal_references` (model, after).
-fn validate_thermal_references(model: &ModelInstance) -> Result<(), FnError> {
+/// The members of a dict of models (`collection.values()`).
+fn members(value: Option<&Value>) -> Vec<&Value> {
+    match value {
+        Some(Value::Dict(items)) => items.iter().map(|(_, member)| member).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Whether a presence zone names a presence channel of the measurements.
+fn has_presence_channel(channels: Option<&Value>, binding: &Value) -> bool {
+    let channel = match (channels, attr(binding, "measurement_key")) {
+        (Some(Value::Dict(channels)), Some(key)) => channels.get(key),
+        _ => None,
+    };
+    channel
+        .and_then(|channel| attr(channel, "quantity"))
+        .is_some_and(|quantity| quantity.as_str_like() == Some("presence"))
+}
+
+/// `SettingsEOSDefaults._missing_thermal_references()`: all references of the thermal
+/// settings to members that do not exist.
+fn missing_thermal_references(model: &ModelInstance) -> BTreeSet<Reference> {
+    let none = Value::None;
+    let section = |name: &str| model.get(name).unwrap_or(&none);
+    let repr = |value: Option<&Value>| value.unwrap_or(&none).repr();
+    let holds = |ids: &[Value], id: &Value| ids.iter().any(|known| py_eq(known, id));
+    let thermal = section("thermal");
+    let presence = section("presence");
+    let zones = ids_of(attr(thermal, "zones"));
+    let areas = ids_of(attr(presence, "zones"));
+    let mut missing = BTreeSet::new();
+    for device in members(attr(section("devices"), "heat_sources")) {
+        if let Some(Value::List(ids) | Value::Tuple(ids)) = attr(device, "zone_ids") {
+            for zone in ids.iter().filter(|id| !holds(&zones, id)) {
+                missing.insert((
+                    format!("heat source {}", repr(attr(device, "device_id"))),
+                    format!("thermal zone {}", zone.repr()),
+                ));
+            }
+        }
+    }
+    for zone in members(attr(thermal, "zones")) {
+        if let Some(area) = attr(zone, "presence_area_id")
+            && !matches!(area, Value::None)
+            && !holds(&areas, area)
+        {
+            missing.insert((
+                format!("thermal zone {}", repr(attr(zone, "zone_id"))),
+                format!("presence area {}", area.repr()),
+            ));
+        }
+    }
+    if !matches!(attr(presence, "provider"), None | Some(Value::None))
+        && let Some(Value::Dict(bindings)) = attr(presence, "zones")
+    {
+        let channels = attr(section("measurement"), "channels");
+        for (key, binding) in bindings.iter() {
+            if !has_presence_channel(channels, binding) {
+                missing.insert((
+                    format!("presence zone {}", key.repr()),
+                    format!("channel {}", repr(attr(binding, "measurement_key"))),
+                ));
+            }
+        }
+    }
+    missing
+}
+
+/// `SettingsEOS.validate_devices_at_site` (devices, wrap): device times without a zone are
+/// read in the zone of the general settings given with them. A `partial` update may hold
+/// only some of these or none: the ones it does not set are those of the configuration in
+/// use.
+fn validate_devices_at_site(partial: bool) -> FieldValidatorFn {
+    FieldValidatorFn::Wrap(Arc::new(move |value, handler, info| {
+        let mut general = info.data.as_ref().and_then(|data| {
+            data.iter()
+                .find(|(name, _)| name == "general")
+                .map(|(_, general)| general.clone())
+        });
+        if partial
+            && let Some(in_use) = runtime::current().config.as_ref().and_then(|c| c.general())
+        {
+            let given = match &general {
+                Some(Value::Model(given)) => ZONE_FIELDS
+                    .into_iter()
+                    .filter(|name| given.fields_set.iter().any(|set| set == name))
+                    .filter_map(|name| Some((name.to_owned(), given.get(name)?.clone())))
+                    .collect(),
+                _ => Vec::new(),
+            };
+            general = Some(eos_pydantic::model::model_copy(&in_use, Some(given), false));
+        }
+        let general = general
+            .filter(|general| !matches!(general, Value::None))
+            .map(|general| Arc::new(GeneralOf(general)) as Arc<dyn InUse>);
+        runtime::validating_with(general, || handler.call(value))
+    }))
+}
+
+/// `SettingsEOSDefaults.validate_thermal_references` (model, after). Its
+/// `ThermalReferenceError` leaves the references in the context.
+fn validate_thermal_references(context: &Context, model: &ModelInstance) -> Result<(), FnError> {
+    check_thermal_references(model).map_err(|error| match error {
+        FnError::Value(message) => {
+            context.set_missing_references(missing_thermal_references(model));
+            crate::base::raised(PyErrorValue {
+                class: "ThermalReferenceError".to_owned(),
+                message,
+            })
+        }
+        other => other,
+    })
+}
+
+fn check_thermal_references(model: &ModelInstance) -> Result<(), FnError> {
     let none = Value::None;
     let section = |name: &str| model.get(name).unwrap_or(&none);
     let devices = section("devices");
@@ -227,17 +343,7 @@ fn validate_thermal_references(model: &ModelInstance) -> Result<(), FnError> {
         let channels = attr(section("measurement"), "channels");
         if let Some(Value::Dict(bindings)) = attr(presence, "zones") {
             for (_, binding) in bindings.iter() {
-                let key = attr(binding, "measurement_key")
-                    .cloned()
-                    .unwrap_or(Value::None);
-                let channel = match channels {
-                    Some(Value::Dict(channels)) => channels.get(&key),
-                    _ => None,
-                };
-                let typed = channel
-                    .and_then(|channel| attr(channel, "quantity"))
-                    .is_some_and(|quantity| quantity.as_str_like() == Some("presence"));
-                if !typed {
+                if !has_presence_channel(channels, binding) {
                     return Err(FnError::Value(
                         "Presence providers require a typed EOS presence measurement channel"
                             .into(),
@@ -337,7 +443,13 @@ pub fn classes(context: &Arc<Context>, sections: &Sections) -> Classes {
             Field::default(Value::None).json_schema_extra(extra(description, None)),
         );
     }
-    let settings_eos = settings_eos.build();
+    let settings_eos = settings_eos
+        .field_validator(
+            &["devices"],
+            "validate_devices_at_site",
+            validate_devices_at_site(true),
+        )
+        .build();
     let defaults_of = |name: &str, doc: &str, base: &Arc<ModelClass>| -> Arc<ModelClass> {
         let mut builder = ModelBuilder::new(name)
             .module("akkudoktoreos.config.config")
@@ -355,12 +467,18 @@ pub fn classes(context: &Arc<Context>, sections: &Sections) -> Classes {
                 eos_providersettings::base::factory_model(class),
             );
         }
+        let context = Arc::clone(context);
         builder
+            .field_validator(
+                &["devices"],
+                "validate_devices_at_site",
+                validate_devices_at_site(false),
+            )
             .model_validator(
                 "validate_thermal_references",
-                ModelValidatorFn::After(Arc::new(|model, _| match model {
+                ModelValidatorFn::After(Arc::new(move |model, _| match model {
                     Value::Model(instance) => {
-                        validate_thermal_references(instance).map(|()| model.clone())
+                        validate_thermal_references(&context, instance).map(|()| model.clone())
                     }
                     _ => Ok(model.clone()),
                 })),

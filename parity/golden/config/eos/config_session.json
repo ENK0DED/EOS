@@ -70,6 +70,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -106,6 +108,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -136,6 +140,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/userconfig/EOS.config.json"
@@ -173,6 +179,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/conf/EOS.config.json"
@@ -221,6 +229,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -264,6 +274,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -406,6 +418,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -430,6 +444,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 5,
      "runtime": "{\"general\": {\"latitude\": 50.5}, \"server\": {\"port\": 8520}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -444,6 +460,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 6,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -518,6 +536,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 2,
      "runtime": "{\"general\": {\"latitude\": 20.0}, \"prediction\": {\"hours\": 60}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -537,6 +557,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 6,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -611,6 +633,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -656,6 +680,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -701,6 +727,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -746,6 +774,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -791,6 +821,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -836,6 +868,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -881,6 +915,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -926,6 +962,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -971,6 +1009,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1019,6 +1059,8 @@
     {
      "load_error": true,
      "planning_block": null,
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1034,6 +1076,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1076,6 +1120,8 @@
     {
      "load_error": true,
      "planning_block": null,
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1091,6 +1137,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1133,6 +1181,8 @@
     {
      "load_error": true,
      "planning_block": null,
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1148,6 +1198,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1190,6 +1242,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1205,6 +1259,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1247,6 +1303,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1262,6 +1320,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1304,6 +1364,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1319,6 +1381,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1413,6 +1477,8 @@
     {
      "load_error": true,
      "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
      "generation": 1,
      "runtime": "{}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1470,6 +1536,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 2,
      "runtime": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\", \"latitude\": 7.5}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"grid_connection\": {}}, \"thermal\": {}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {}, \"presence\": {}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1537,6 +1605,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 2,
      "runtime": "{\"optimization\": {\"horizon_hours\": 30}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1610,6 +1680,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
      "generation": 3,
      "runtime": "{\"devices\": {\"batteries\": {\"bat1\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"bat1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 15, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}}}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1622,6 +1694,8 @@
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
      "generation": 5,
      "runtime": "{\"devices\": {\"batteries\": {\"bat1\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"bat1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"legacy-flat\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 15, \"max_soc_percentage\": 90, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}, \"bat2\": {\"min_soc_percentage\": 15}}}}",
      "config_file_path": "<root>/EOS.config.json"
@@ -1687,34 +1761,1507 @@
      "generation": 1
     },
     "2",
-    ["raised", "KeyError", "\"Key 'bat' not found in model.\""],
+    "{\"battery_id\": \"bat\", \"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\", \"soc_reference\": \"bms\", \"start_soc_percentage\": 20.0, \"end_soc_percentage\": 80.0, \"estimated_capacity_wh\": 9000.0, \"configured_capacity_wh\": 10000.0, \"capacity_change_percentage\": -10.0, \"model_end_soc_percentage_unclipped\": 74.0, \"model_soc_error_percentage_points\": -6.0, \"charge_energy_wh\": 6000.0, \"discharge_energy_wh\": 0.0, \"stored_energy_change_wh\": 5400.0, \"charging_efficiency\": 0.9, \"discharging_efficiency\": 0.94, \"power_key\": \"bat.dc\", \"positive_power\": \"charging\", \"integration_method\": \"step\", \"coverage_seconds\": 25200.0, \"samples_used\": 28, \"warnings\": [\"Conditional estimate.\"]}",
     "\"2026-07-16T03:00:00+02:00\"",
-    ["raised", "KeyError", "\"Key 'bat' not found in model.\""],
-    ["raised", "KeyError", "\"Key 'bat' not found in model.\""],
-    "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"electric_vehicles\": {\"ev\": {\"device_id\": \"ev\", \"battery_profile\": \"generic-ev\", \"profile_adjustment\": {}, \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\", \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\"}}, \"home_appliances\": {\"pump\": {\"device_id\": \"pump\", \"cycle_time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"2 hours\", \"value\": 0.0}, {\"start_time\": \"23:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}, \"time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"6 hours\"}]}, \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\", \"deadline_datetime\": \"2026-07-16T03:00:00+02:00\"}}, \"grid_connection\": {}}, \"thermal\": {\"zones\": {\"desk\": {\"zone_id\": \"desk\", \"presence_area_id\": \"office\", \"distribution_measurements\": {}}}}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {}, \"presence\": {\"zones\": {\"office\": {\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00\", \"03:00\"]]}}, \"absences\": [{\"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\"}, {\"start\": \"2026-08-01T10:00:00\"}]}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.01}]}, \"consumption_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 19.0}]}, \"feedin_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.003}]}, \"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 2.0}]}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.3}]}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.08}]}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
+    "7200.0",
+    "\"12:00:00\"",
+    "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"batteries\": {\"bat\": {\"device_id\": \"bat\", \"capacity_estimate\": {\"battery_id\": \"bat\", \"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\", \"soc_reference\": \"bms\", \"start_soc_percentage\": 20.0, \"end_soc_percentage\": 80.0, \"estimated_capacity_wh\": 9000.0, \"configured_capacity_wh\": 10000.0, \"capacity_change_percentage\": -10.0, \"model_end_soc_percentage_unclipped\": 74.0, \"model_soc_error_percentage_points\": -6.0, \"charge_energy_wh\": 6000.0, \"discharge_energy_wh\": 0.0, \"stored_energy_change_wh\": 5400.0, \"charging_efficiency\": 0.9, \"discharging_efficiency\": 0.94, \"power_key\": \"bat.dc\", \"positive_power\": \"charging\", \"integration_method\": \"step\", \"coverage_seconds\": 25200.0, \"samples_used\": 28, \"warnings\": [\"Conditional estimate.\"]}, \"profile_adjustment\": {}, \"reserve_soc_time_windows\": {\"windows\": [{\"start_time\": \"12:00:00.000000\", \"duration\": \"2 hours\", \"value\": 40.0}]}}}, \"electric_vehicles\": {\"ev\": {\"device_id\": \"ev\", \"battery_profile\": \"generic-ev\", \"profile_adjustment\": {}, \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\", \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\"}}, \"home_appliances\": {\"pump\": {\"device_id\": \"pump\", \"cycle_time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"2 hours\", \"value\": 0.0}, {\"start_time\": \"23:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}, \"time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"6 hours\"}]}, \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\", \"deadline_datetime\": \"2026-07-16T03:00:00+02:00\"}}, \"grid_connection\": {}}, \"thermal\": {\"zones\": {\"desk\": {\"zone_id\": \"desk\", \"presence_area_id\": \"office\", \"distribution_measurements\": {}}}}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {}, \"presence\": {\"zones\": {\"office\": {\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00\", \"03:00\"]]}}, \"absences\": [{\"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\"}, {\"start\": \"2026-08-01T10:00:00\"}]}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.01}]}, \"consumption_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 19.0}]}, \"feedin_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.003}]}, \"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 2.0}]}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.3}]}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.08}]}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
     null,
     null,
     null,
-    ["raised", "ValidationError", "1 validation error for ConfigEOS\ndevices.batteries.bat.reserve_soc_time_windows.windows.0.start_time\n  Field required [type=missing, input_value={'value': 57.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"],
+    null,
     {
      "load_error": false,
      "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
      "generation": 5,
-     "runtime": "{\"elecfee\": {\"elecfeefixed\": {\"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"end_time\": \"10:00:00.000000\", \"value\": 3.0}]}}}, \"devices\": {\"batteries\": {\"bat\": {\"reserve_soc_time_windows\": {\"windows\": [{\"value\": 57.0}]}}}, \"home_appliances\": {\"pump\": {\"deadline_datetime\": \"2026-07-16T04:00:00+02:00\"}}}}",
+     "runtime": "{\"elecfee\": {\"elecfeefixed\": {\"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"end_time\": \"10:00:00.000000\", \"value\": 3.0}]}}}, \"devices\": {\"batteries\": {\"bat\": {\"reserve_soc_time_windows\": {\"windows\": [{\"start_time\": \"12:00:00.000000\", \"duration\": \"2 hours\", \"value\": 57.0}]}}}, \"home_appliances\": {\"pump\": {\"deadline_datetime\": \"2026-07-16T04:00:00+02:00\"}}}}",
      "config_file_path": "<root>/EOS.config.json"
     },
     null,
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"bat\": {\n                \"device_id\": \"F7DXn8wcf1\",\n                \"reserve_soc_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"PT0S\",\n                            \"value\": 57.0\n                        }\n                    ]\n                }\n            }\n        },\n        \"electric_vehicles\": {\n            \"ev\": {\n                \"battery_profile\": \"generic-ev\",\n                \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"device_id\": \"ev\",\n                \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\"\n            }\n        },\n        \"home_appliances\": {\n            \"pump\": {\n                \"cycle_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"20:00:00.000000\",\n                            \"value\": 0.0\n                        },\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"23:00:00.000000\",\n                            \"value\": 1.0\n                        }\n                    ]\n                },\n                \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\",\n                \"device_id\": \"pump\",\n                \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"6 hours\",\n                            \"start_time\": \"20:00:00.000000\"\n                        }\n                    ]\n                }\n            }\n        }\n    },\n    \"elecfee\": {\n        \"elecfeefixed\": {\n            \"consumption_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.01\n                    }\n                ]\n            },\n            \"consumption_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 19.0\n                    }\n                ]\n            },\n            \"feedin_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.003\n                    }\n                ]\n            },\n            \"feedin_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 3.0\n                    }\n                ]\n            }\n        }\n    },\n    \"elecprice\": {\n        \"elecpricefixed\": {\n            \"elecprice_marketprice_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.3\n                    }\n                ]\n            }\n        }\n    },\n    \"feedintariff\": {\n        \"feedintarifffixed\": {\n            \"feed_in_tariff_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.08\n                    }\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"absences\": [\n            {\n                \"end\": \"2026-07-16T03:00:00+02:00\",\n                \"start\": \"2026-07-15T20:00:00+02:00\"\n            },\n            {\n                \"start\": \"2026-08-01T10:00:00\"\n            }\n        ],\n        \"zones\": {\n            \"office\": {\n                \"ignore_windows\": [\n                    [\n                        \"01:00\",\n                        \"03:00\"\n                    ]\n                ],\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"desk\": {\n                \"presence_area_id\": \"office\",\n                \"zone_id\": \"desk\"\n            }\n        }\n    }\n}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"bat\": {\n                \"capacity_estimate\": {\n                    \"battery_id\": \"bat\",\n                    \"capacity_change_percentage\": -10.0,\n                    \"charge_energy_wh\": 6000.0,\n                    \"charging_efficiency\": 0.9,\n                    \"configured_capacity_wh\": 10000.0,\n                    \"coverage_seconds\": 25200.0,\n                    \"discharge_energy_wh\": 0.0,\n                    \"discharging_efficiency\": 0.94,\n                    \"end\": \"2026-07-16T03:00:00+02:00\",\n                    \"end_soc_percentage\": 80.0,\n                    \"estimated_capacity_wh\": 9000.0,\n                    \"integration_method\": \"step\",\n                    \"model_end_soc_percentage_unclipped\": 74.0,\n                    \"model_soc_error_percentage_points\": -6.0,\n                    \"positive_power\": \"charging\",\n                    \"power_key\": \"bat.dc\",\n                    \"samples_used\": 28,\n                    \"soc_reference\": \"bms\",\n                    \"start\": \"2026-07-15T20:00:00+02:00\",\n                    \"start_soc_percentage\": 20.0,\n                    \"stored_energy_change_wh\": 5400.0,\n                    \"warnings\": [\n                        \"Conditional estimate.\"\n                    ]\n                },\n                \"device_id\": \"bat\",\n                \"reserve_soc_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"12:00:00.000000\",\n                            \"value\": 57.0\n                        }\n                    ]\n                }\n            }\n        },\n        \"electric_vehicles\": {\n            \"ev\": {\n                \"battery_profile\": \"generic-ev\",\n                \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"device_id\": \"ev\",\n                \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\"\n            }\n        },\n        \"home_appliances\": {\n            \"pump\": {\n                \"cycle_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"20:00:00.000000\",\n                            \"value\": 0.0\n                        },\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"23:00:00.000000\",\n                            \"value\": 1.0\n                        }\n                    ]\n                },\n                \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\",\n                \"device_id\": \"pump\",\n                \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"6 hours\",\n                            \"start_time\": \"20:00:00.000000\"\n                        }\n                    ]\n                }\n            }\n        }\n    },\n    \"elecfee\": {\n        \"elecfeefixed\": {\n            \"consumption_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.01\n                    }\n                ]\n            },\n            \"consumption_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 19.0\n                    }\n                ]\n            },\n            \"feedin_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.003\n                    }\n                ]\n            },\n            \"feedin_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 3.0\n                    }\n                ]\n            }\n        }\n    },\n    \"elecprice\": {\n        \"elecpricefixed\": {\n            \"elecprice_marketprice_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.3\n                    }\n                ]\n            }\n        }\n    },\n    \"feedintariff\": {\n        \"feedintarifffixed\": {\n            \"feed_in_tariff_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.08\n                    }\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"absences\": [\n            {\n                \"end\": \"2026-07-16T03:00:00+02:00\",\n                \"start\": \"2026-07-15T20:00:00+02:00\"\n            },\n            {\n                \"start\": \"2026-08-01T10:00:00\"\n            }\n        ],\n        \"zones\": {\n            \"office\": {\n                \"ignore_windows\": [\n                    [\n                        \"01:00\",\n                        \"03:00\"\n                    ]\n                ],\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"desk\": {\n                \"presence_area_id\": \"office\",\n                \"zone_id\": \"desk\"\n            }\n        }\n    }\n}",
     {
      "cli": "{}",
      "generation": 1
     },
-    "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"electric_vehicles\": {\"ev\": {\"device_id\": \"ev\", \"battery_profile\": \"generic-ev\", \"profile_adjustment\": {}, \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\", \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\"}}, \"home_appliances\": {\"pump\": {\"device_id\": \"pump\", \"cycle_time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"2 hours\", \"value\": 0.0}, {\"start_time\": \"23:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}, \"time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"6 hours\"}]}, \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\", \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\"}}, \"grid_connection\": {}}, \"thermal\": {\"zones\": {\"desk\": {\"zone_id\": \"desk\", \"presence_area_id\": \"office\", \"distribution_measurements\": {}}}}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {}, \"presence\": {\"zones\": {\"office\": {\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00\", \"03:00\"]]}}, \"absences\": [{\"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\"}, {\"start\": \"2026-08-01T10:00:00\"}]}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.01}]}, \"consumption_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 19.0}]}, \"feedin_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.003}]}, \"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 3.0}]}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.3}]}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.08}]}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
+    "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"batteries\": {\"bat\": {\"device_id\": \"bat\", \"capacity_estimate\": {\"battery_id\": \"bat\", \"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\", \"soc_reference\": \"bms\", \"start_soc_percentage\": 20.0, \"end_soc_percentage\": 80.0, \"estimated_capacity_wh\": 9000.0, \"configured_capacity_wh\": 10000.0, \"capacity_change_percentage\": -10.0, \"model_end_soc_percentage_unclipped\": 74.0, \"model_soc_error_percentage_points\": -6.0, \"charge_energy_wh\": 6000.0, \"discharge_energy_wh\": 0.0, \"stored_energy_change_wh\": 5400.0, \"charging_efficiency\": 0.9, \"discharging_efficiency\": 0.94, \"power_key\": \"bat.dc\", \"positive_power\": \"charging\", \"integration_method\": \"step\", \"coverage_seconds\": 25200.0, \"samples_used\": 28, \"warnings\": [\"Conditional estimate.\"]}, \"profile_adjustment\": {}, \"reserve_soc_time_windows\": {\"windows\": [{\"start_time\": \"12:00:00.000000\", \"duration\": \"2 hours\", \"value\": 57.0}]}}}, \"electric_vehicles\": {\"ev\": {\"device_id\": \"ev\", \"battery_profile\": \"generic-ev\", \"profile_adjustment\": {}, \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\", \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\"}}, \"home_appliances\": {\"pump\": {\"device_id\": \"pump\", \"cycle_time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"2 hours\", \"value\": 0.0}, {\"start_time\": \"23:00:00.000000\", \"duration\": \"2 hours\", \"value\": 1.0}]}, \"time_windows\": {\"windows\": [{\"start_time\": \"20:00:00.000000\", \"duration\": \"6 hours\"}]}, \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\", \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\"}}, \"grid_connection\": {}}, \"thermal\": {\"zones\": {\"desk\": {\"zone_id\": \"desk\", \"presence_area_id\": \"office\", \"distribution_measurements\": {}}}}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {}, \"presence\": {\"zones\": {\"office\": {\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00\", \"03:00\"]]}}, \"absences\": [{\"start\": \"2026-07-15T20:00:00+02:00\", \"end\": \"2026-07-16T03:00:00+02:00\"}, {\"start\": \"2026-08-01T10:00:00\"}]}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.01}]}, \"consumption_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 19.0}]}, \"feedin_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.003}]}, \"feedin_percent_amt\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 3.0}]}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.3}]}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {\"windows\": [{\"start_time\": \"00:00:00.000000\", \"duration\": \"PT0S\", \"end_time\": \"10:00:00.000000\", \"value\": 0.08}]}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
     ["raised", "ValueError", "Error updating model: 1 validation error for HomeApplianceCommonSettings\n  Value error, deadline_datetime 2026-01-01 01:00:00+01:00 must be after earliest_start_datetime 2026-07-15 20:00:00+02:00. [type=value_error, input_value=HomeApplianceCommonSettin... 'pump.run_started_at']), input_type=HomeApplianceCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     ["raised", "ValueError", "Error updating model: 1 validation error for PresenceCommonSettings\nabsences.0\n  Value error, Absence end must be after its start [type=value_error, input_value={'start': '2026-01-01', 'end': '2025-01-01'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    ["raised", "ValueError", "Error updating model: 1 validation error for BatteriesCommonSettings\n  Value error, reserve_soc_time_windows values must be between min_soc_percentage and max_soc_percentage [type=value_error, input_value=BatteriesCommonSettings(d...t-power-3-phase-sym-w']), input_type=BatteriesCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"bat\": {\n                \"capacity_estimate\": {\n                    \"battery_id\": \"bat\",\n                    \"capacity_change_percentage\": -10.0,\n                    \"charge_energy_wh\": 6000.0,\n                    \"charging_efficiency\": 0.9,\n                    \"configured_capacity_wh\": 10000.0,\n                    \"coverage_seconds\": 25200.0,\n                    \"discharge_energy_wh\": 0.0,\n                    \"discharging_efficiency\": 0.94,\n                    \"end\": \"2026-07-16T03:00:00+02:00\",\n                    \"end_soc_percentage\": 80.0,\n                    \"estimated_capacity_wh\": 9000.0,\n                    \"integration_method\": \"step\",\n                    \"model_end_soc_percentage_unclipped\": 74.0,\n                    \"model_soc_error_percentage_points\": -6.0,\n                    \"positive_power\": \"charging\",\n                    \"power_key\": \"bat.dc\",\n                    \"samples_used\": 28,\n                    \"soc_reference\": \"bms\",\n                    \"start\": \"2026-07-15T20:00:00+02:00\",\n                    \"start_soc_percentage\": 20.0,\n                    \"stored_energy_change_wh\": 5400.0,\n                    \"warnings\": [\n                        \"Conditional estimate.\"\n                    ]\n                },\n                \"device_id\": \"bat\",\n                \"reserve_soc_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"12:00:00.000000\",\n                            \"value\": 57.0\n                        }\n                    ]\n                }\n            }\n        },\n        \"electric_vehicles\": {\n            \"ev\": {\n                \"battery_profile\": \"generic-ev\",\n                \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"device_id\": \"ev\",\n                \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\"\n            }\n        },\n        \"home_appliances\": {\n            \"pump\": {\n                \"cycle_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"20:00:00.000000\",\n                            \"value\": 0.0\n                        },\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"23:00:00.000000\",\n                            \"value\": 1.0\n                        }\n                    ]\n                },\n                \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\",\n                \"device_id\": \"pump\",\n                \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"6 hours\",\n                            \"start_time\": \"20:00:00.000000\"\n                        }\n                    ]\n                }\n            }\n        }\n    },\n    \"elecfee\": {\n        \"elecfeefixed\": {\n            \"consumption_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.01\n                    }\n                ]\n            },\n            \"consumption_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 19.0\n                    }\n                ]\n            },\n            \"feedin_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.003\n                    }\n                ]\n            },\n            \"feedin_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 3.0\n                    }\n                ]\n            }\n        }\n    },\n    \"elecprice\": {\n        \"elecpricefixed\": {\n            \"elecprice_marketprice_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.3\n                    }\n                ]\n            }\n        }\n    },\n    \"feedintariff\": {\n        \"feedintarifffixed\": {\n            \"feed_in_tariff_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.08\n                    }\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"absences\": [\n            {\n                \"end\": \"2026-07-16T03:00:00+02:00\",\n                \"start\": \"2026-07-15T20:00:00+02:00\"\n            },\n            {\n                \"start\": \"2026-08-01T10:00:00\"\n            }\n        ],\n        \"zones\": {\n            \"office\": {\n                \"ignore_windows\": [\n                    [\n                        \"01:00\",\n                        \"03:00\"\n                    ]\n                ],\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"desk\": {\n                \"presence_area_id\": \"office\",\n                \"zone_id\": \"desk\"\n            }\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "invalid value at the start, corrected later",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": \"north\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"server\": {\n        \"port\": 8555\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["state"],
+     ["get", "server/port"],
+     ["set", "server/port", 8556],
+     [
+      "merge",
+      {
+       "prediction": {
+        "hours": 60
+       }
+      }
+     ],
+     ["autosave"],
+     ["save"],
+     ["file", "EOS.config.json"],
+     ["reset"],
+     ["state"],
+     ["write", "EOS.config.json", "{\n    \"server\": {\n        \"port\": 8557\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["reset"],
+     ["state"],
+     ["get", "server/port"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"latitude\": \"north\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"server\": {\n        \"port\": 8555\n    }\n}"],
+     ["reset"],
+     ["update"],
+     ["get", "server/port"],
+     ["state"],
+     ["listdir"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    {
+     "load_error": true,
+     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
+     "generation": 1,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "8503",
     null,
     null,
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"bat\": {\n                \"device_id\": \"kgRrjENgGP\",\n                \"min_soc_percentage\": 60\n            }\n        },\n        \"electric_vehicles\": {\n            \"ev\": {\n                \"battery_profile\": \"generic-ev\",\n                \"charge_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"device_id\": \"ev\",\n                \"min_soc_deadline_datetime\": \"2026-07-16T03:00:00+02:00\"\n            }\n        },\n        \"home_appliances\": {\n            \"pump\": {\n                \"cycle_time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"20:00:00.000000\",\n                            \"value\": 0.0\n                        },\n                        {\n                            \"duration\": \"2 hours\",\n                            \"start_time\": \"23:00:00.000000\",\n                            \"value\": 1.0\n                        }\n                    ]\n                },\n                \"deadline_datetime\": \"2026-07-16T04:00:00+02:00\",\n                \"device_id\": \"pump\",\n                \"earliest_start_datetime\": \"2026-07-15T20:00:00+02:00\",\n                \"time_windows\": {\n                    \"windows\": [\n                        {\n                            \"duration\": \"6 hours\",\n                            \"start_time\": \"20:00:00.000000\"\n                        }\n                    ]\n                }\n            }\n        }\n    },\n    \"elecfee\": {\n        \"elecfeefixed\": {\n            \"consumption_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.01\n                    }\n                ]\n            },\n            \"consumption_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 19.0\n                    }\n                ]\n            },\n            \"feedin_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.003\n                    }\n                ]\n            },\n            \"feedin_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 3.0\n                    }\n                ]\n            }\n        }\n    },\n    \"elecprice\": {\n        \"elecpricefixed\": {\n            \"elecprice_marketprice_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.3\n                    }\n                ]\n            }\n        }\n    },\n    \"feedintariff\": {\n        \"feedintarifffixed\": {\n            \"feed_in_tariff_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"PT0S\",\n                        \"end_time\": \"10:00:00.000000\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.08\n                    }\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"presence\": {\n        \"absences\": [\n            {\n                \"end\": \"2026-07-16T03:00:00+02:00\",\n                \"start\": \"2026-07-15T20:00:00+02:00\"\n            },\n            {\n                \"start\": \"2026-08-01T10:00:00\"\n            }\n        ],\n        \"zones\": {\n            \"office\": {\n                \"ignore_windows\": [\n                    [\n                        \"01:00\",\n                        \"03:00\"\n                    ]\n                ],\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"zones\": {\n            \"desk\": {\n                \"presence_area_id\": \"office\",\n                \"zone_id\": \"desk\"\n            }\n        }\n    }\n}"
+    null,
+    ["raised", "ValueError", "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS."],
+    "{\n    \"general\": {\n        \"latitude\": \"north\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"server\": {\n        \"port\": 8555\n    }\n}",
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\ngeneral.latitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='north', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
+    {
+     "load_error": true,
+     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
+     "generation": 4,
+     "runtime": "{\"server\": {\"port\": 8556}, \"prediction\": {\"hours\": 60}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 5,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "8557",
+    null,
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\ngeneral.latitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='north', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\ngeneral.latitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='north', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
+    "8557",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 7,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    ["EOS.config.json"]
+   ]
+  },
+  {
+   "label": "invalid value at the start of the environment",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"],
+     ["EOS_PREDICTION__HOURS", "x"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": \"north\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"server\": {\n        \"port\": 8555\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    ["raised", "ValidationError", "2 validation errors for ConfigEOS\ngeneral.latitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='north', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\nprediction.hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
+    "{\n    \"general\": {\n        \"latitude\": \"north\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"server\": {\n        \"port\": 8555\n    }\n}"
+   ]
+  },
+  {
+   "label": "settings of the file and the environment only fail together",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"],
+     ["EOS_THERMAL__ZONES", "{\"living\": {\"presence_area_id\": \"home\"}}"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["state"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["update"],
+     ["state"],
+     [
+      "new",
+      {}
+     ]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 1,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Thermal zone 'living' references an unknown presence area [type=value_error, input_value={'general': {'data_folder...nce_area_id': 'home'}}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 2,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\n  Value error, Thermal zone 'living' references an unknown presence area [type=value_error, input_value={'general': {'data_folder...nce_area_id': 'home'}}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"]
+   ]
+  },
+  {
+   "label": "syntax error while running",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["write", "EOS.config.json", "{ not json"],
+     ["update"],
+     ["reset"],
+     [
+      "merge",
+      {
+       "prediction": {
+        "hours": 60
+       }
+      }
+     ],
+     ["get", "general/latitude"],
+     ["get", "prediction/hours"],
+     ["set", "prediction/hours", 61],
+     [
+      "set",
+      "devices/batteries",
+      {
+       "a": {}
+      }
+     ],
+     ["get", "prediction/hours"],
+     ["state"],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["save"],
+     ["listdir"],
+     ["file", "EOS.config.json"],
+     ["state"],
+     ["reset"],
+     ["get", "general/latitude"],
+     ["state"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    ["raised", "ValueError", "Configuration file '<root>/EOS.config.json' could not be loaded: Expecting property name enclosed in double quotes: line 1 column 3 (char 2). The running configuration is kept. Correct the file and reload it (POST /v1/config/reset or restart EOS)."],
+    ["raised", "ValueError", "Configuration file '<root>/EOS.config.json' could not be loaded: Expecting property name enclosed in double quotes: line 1 column 3 (char 2). The running configuration is kept. Correct the file and reload it (POST /v1/config/reset or restart EOS)."],
+    ["raised", "ValueError", "Configuration file '<root>/EOS.config.json' could not be loaded: Expecting property name enclosed in double quotes: line 1 column 3 (char 2). The running configuration is kept. Correct the file and reload it (POST /v1/config/reset or restart EOS)."],
+    "10.0",
+    "48",
+    null,
+    null,
+    "61",
+    {
+     "load_error": true,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 6,
+     "runtime": "{\"prediction\": {\"hours\": 61}, \"devices\": {\"batteries\": {\"a\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"a\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    "{ not json",
+    null,
+    ["EOS.config.json", "EOS.config.unreadable.20260916082030"],
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\"\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"prediction\": {\n        \"hours\": 61\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 6,
+     "runtime": "{\"prediction\": {\"hours\": 61}, \"devices\": {\"batteries\": {\"a\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"a\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    "10.0",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 7,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    }
+   ]
+  },
+  {
+   "label": "syntax error that was not loaded yet, saved over",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["write", "EOS.config.json", "[1"],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["save"],
+     ["listdir"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"latitude\": 12.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["save"],
+     ["listdir"],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    "[1",
+    null,
+    ["EOS.config.json", "EOS.config.unreadable.20260916082030"],
+    null,
+    null,
+    ["EOS.config.json", "EOS.config.unreadable.20260916082030"],
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "syntax error while running, undone",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4026000000000000", "repr": "11.0"}
+     ],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["write", "EOS.config.json", "{"],
+     ["update"],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4028000000000000", "repr": "12.0"}
+     ],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["autosave"],
+     ["state"],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    ["raised", "ValueError", "Configuration file '<root>/EOS.config.json' could not be loaded: Expecting property name enclosed in double quotes: line 1 column 2 (char 1). The running configuration is kept. Correct the file and reload it (POST /v1/config/reset or restart EOS)."],
+    null,
+    null,
+    "{",
+    null,
+    null,
+    {
+     "load_error": true,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 4,
+     "runtime": "{\"general\": {\"latitude\": 12.0}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "{\n    \"general\": {\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+   ]
+  },
+  {
+   "label": "edited since read",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"latitude\": 30.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["autosave"],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4034000000000000", "repr": "20.0"}
+     ],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["reset"],
+     ["get", "general/latitude"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"latitude\": 30.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}\n\n"],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4035000000000000", "repr": "21.0"}
+     ],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["write", "EOS.config.json", "{\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"],
+     ["save"],
+     ["file", "EOS.config.json"],
+     ["listdir"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    "{\n    \"general\": {\n        \"latitude\": 30.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}",
+    null,
+    "30.0",
+    null,
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 21.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 21.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    ["EOS.config.json"]
+   ]
+  },
+  {
+   "label": "file removed while running",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["set", "prediction/hours", 61],
+     ["remove", "EOS.config.json"],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["remove", "EOS.config.json"],
+     ["autosave"],
+     ["file", "EOS.config.json"],
+     ["update"],
+     ["file", "EOS.config.json"],
+     ["get", "general/latitude"],
+     ["autosave"],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"prediction\": {\n        \"hours\": 61\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    null,
+    null,
+    "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }",
+    "52.52",
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"prediction\": {\n        \"hours\": 61\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "minimum file created by another process",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["autosave"],
+     ["write", "EOS.config.json", "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"],
+     ["autosave"],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "read-only folder, file written in place",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>/conf"]
+    ],
+    "files": {
+     "conf/EOS.config.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     ["chmod", "conf", "500"],
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4026000000000000", "repr": "11.0"}
+     ],
+     ["save"],
+     ["file", "conf/EOS.config.json"],
+     ["state"],
+     ["chmod", "conf/EOS.config.json", "400"],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4028000000000000", "repr": "12.0"}
+     ],
+     ["save"],
+     ["autosave"],
+     ["file", "conf/EOS.config.json"],
+     ["chmod", "conf", "700"],
+     ["save"],
+     ["file", "conf/EOS.config.json"],
+     ["listdir"]
+    ]
+   },
+   "result": [
+    null,
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 2,
+     "runtime": "{\"general\": {\"latitude\": 11.0}}",
+     "config_file_path": "<root>/conf/EOS.config.json"
+    },
+    null,
+    null,
+    ["raised", "PermissionError", "[Errno 13] Permission denied: '<root>/conf/EOS.config.json'"],
+    ["raised", "PermissionError", "[Errno 13] Permission denied: '<root>/conf/EOS.config.json'"],
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 12.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    ["conf", "conf/EOS.config.json"]
+   ]
+  },
+  {
+   "label": "symbolic link kept",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "real/EOS.json": "{\n    \"general\": {\n        \"latitude\": 10.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     ["link", "EOS.config.json", "real/EOS.json"],
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4026000000000000", "repr": "11.0"}
+     ],
+     ["save"],
+     ["file", "real/EOS.json"],
+     ["listdir"]
+    ]
+   },
+   "result": [
+    null,
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 11.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    ["EOS.config.json", "real", "real/EOS.json"]
+   ]
+  },
+  {
+   "label": "missing EOS_CONFIG_DIR is created",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>/new/conf"]
+    ],
+    "files": {},
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["state"],
+     ["listdir"],
+     [
+      "set",
+      "general/latitude",
+      {"$f64": "4026000000000000", "repr": "11.0"}
+     ],
+     ["save"],
+     ["listdir"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 1,
+     "runtime": "{}",
+     "config_file_path": "<root>/new/conf/EOS.config.json"
+    },
+    ["new", "new/conf", "new/conf/EOS.config.json"],
+    null,
+    null,
+    ["new", "new/conf", "new/conf/EOS.config.json"]
+   ]
+  },
+  {
+   "label": "groups replaced at runtime",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 11\n            },\n            \"b\": {\n                \"device_id\": \"b\",\n                \"min_soc_percentage\": 12\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "devices/batteries",
+      {
+       "a": {
+        "min_soc_percentage": 20
+       }
+      }
+     ],
+     ["state"],
+     ["update"],
+     ["get", "devices/batteries"],
+     ["config_json"],
+     [
+      "merge",
+      {
+       "devices": {
+        "batteries": {
+         "c": {
+          "min_soc_percentage": 30
+         }
+        }
+       }
+      }
+     ],
+     ["set", "devices/batteries/a/min_soc_percentage", 21],
+     ["update"],
+     ["state"],
+     ["config_json"],
+     ["set", "devices/batteries", null],
+     ["update"],
+     ["get", "devices/batteries"],
+     ["save"],
+     ["file", "EOS.config.json"],
+     ["reset"],
+     ["get", "devices/batteries"],
+     ["state"],
+     [
+      "set",
+      "devices",
+      {
+       "max_batteries": 2,
+       "batteries": {
+        "d": {}
+       }
+      }
+     ],
+     ["update"],
+     ["state"],
+     [
+      "set",
+      "devices/batteries",
+      {
+       "x": {
+        "device_id": "y"
+       }
+      }
+     ],
+     ["state"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 2,
+     "runtime": "{\"devices\": {\"batteries\": {\"a\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"a\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 20, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    "{\"a\": {\"device_id\": \"a\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 20, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\", \"effective_nominal_capacity_wh\": null, \"effective_max_charge_power_w\": null, \"effective_max_discharge_power_w\": null, \"effective_charging_efficiency\": null, \"effective_discharging_efficiency\": null, \"effective_min_soc_percentage\": null, \"effective_max_soc_percentage\": null, \"effective_full_charge_interval_days\": null, \"effective_full_charge_detect_percentage\": 99, \"measurement_key_soc_factor\": \"a-soc-factor\", \"measurement_key_temperature_degc\": \"a-temperature-degc\", \"measurement_key_charge_power_w\": \"a-charge-power-w\", \"measurement_key_discharge_power_w\": \"a-discharge-power-w\", \"measurement_key_power_l1_w\": \"a-power-l1-w\", \"measurement_key_power_l2_w\": \"a-power-l2-w\", \"measurement_key_power_l3_w\": \"a-power-l3-w\", \"measurement_key_power_3_phase_sym_w\": \"a-power-3-phase-sym-w\", \"measurement_key_full_charge_completed\": \"a-full-charge-completed\", \"measurement_keys\": [\"a-soc-factor\", \"a-temperature-degc\", \"a-charge-power-w\", \"a-discharge-power-w\", \"a-power-l1-w\", \"a-power-l2-w\", \"a-power-l3-w\", \"a-power-3-phase-sym-w\"]}}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 20\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 6,
+     "runtime": "{\"devices\": {\"batteries\": {\"a\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"a\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 21, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}, \"c\": {\"min_soc_percentage\": 30}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 21\n            },\n            \"c\": {\n                \"device_id\": \"c\",\n                \"min_soc_percentage\": 30\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    "null",
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    "null",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": [],
+     "generation": 9,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 11,
+     "runtime": "{\"devices\": {\"batteries\": {\"d\": {\"device_id\": \"d\"}}, \"max_batteries\": 2}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nbatteries\n  Value error, device_id 'y' must match map key 'x' [type=value_error, input_value={'x': {'device_id': 'y'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 12,
+     "runtime": "{\"devices\": {\"batteries\": {\"d\": {\"device_id\": \"d\"}}, \"max_batteries\": 2}}",
+     "config_file_path": "<root>/EOS.config.json"
+    }
+   ]
+  },
+  {
+   "label": "group of the environment replaced at runtime",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"],
+     ["EOS_DEVICES__BATTERIES", "{\"e\": {\"min_soc_percentage\": 5}}"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 11\n            },\n            \"b\": {\n                \"device_id\": \"b\",\n                \"min_soc_percentage\": 12\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "devices/batteries",
+      {
+       "a": {
+        "min_soc_percentage": 20
+       }
+      }
+     ],
+     ["update"],
+     ["config_json"],
+     [
+      "merge",
+      {
+       "devices": {
+        "batteries": {
+         "a": {
+          "min_soc_percentage": 101
+         }
+        }
+       }
+      }
+     ],
+     ["config_json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 20\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    ["raised", "ValidationError", "1 validation error for BatteriesCommonSettings\nmin_soc_percentage\n  Input should be less than or equal to 100 [type=less_than_equal, input_value=101, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 20\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "group with members other settings need",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "thermal/zones",
+      {}
+     ],
+     [
+      "set",
+      "thermal/zones",
+      {
+       "bath": {
+        "zone_id": "bath"
+       }
+      }
+     ],
+     ["state"],
+     ["get", "thermal/zones/living/zone_id"],
+     [
+      "set",
+      "devices/heat_sources",
+      {}
+     ],
+     [
+      "set",
+      "presence/zones",
+      {}
+     ],
+     [
+      "set",
+      "thermal/zones",
+      {}
+     ],
+     [
+      "set",
+      "presence/zones",
+      {}
+     ],
+     ["update"],
+     ["state"],
+     [
+      "set",
+      "devices/heat_sources",
+      {
+       "hp": {
+        "zone_ids": ["none"]
+       }
+      }
+     ],
+     ["update"],
+     ["config_json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    {
+     "load_error": true,
+     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": ["thermal/zones"],
+     "generation": 3,
+     "runtime": "{\"thermal\": {\"zones\": {\"bath\": {\"__model__\": \"ThermalZoneSettings\", \"zone_id\": \"bath\", \"enabled\": false, \"room_temperature_measurement_key\": null, \"presence_measurement_key\": null, \"presence_area_id\": null, \"model_reference\": null, \"model_parameters\": null, \"outdoor_temperature_measurement_key\": null, \"state_history_hours\": 48, \"minimum_state_history_hours\": 12, \"state_room_observation_window_seconds\": null, \"recovery_max_heating_rate_kelvin_per_hour\": null, \"comfort\": null, \"target_measurement_key\": null, \"target_max_age_seconds\": 14400, \"unoccupied_comfort\": null, \"absence_minimum_temperature_c\": null, \"allow_warm_coasting\": false, \"distribution_measurements\": {\"air_temperature_measurement_key\": null, \"water_temperature_measurement_key\": null, \"emitter_temperature_measurement_key\": null, \"buffer_temperature_measurement_key\": null}, \"distribution_observer\": null, \"distribution\": null}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    ["raised", "KeyError", "\"Invalid dict key at 'thermal/zones/living/zone_id': living; 'living'\""],
+    null,
+    null,
+    null,
+    null,
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/heat_sources", "presence/zones", "thermal/zones"],
+     "generation": 8,
+     "runtime": "{\"devices\": {\"heat_sources\": {}}, \"thermal\": {\"zones\": {}}, \"presence\": {\"zones\": {}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nheat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'zone_ids': ['none'], 'device_id': 'hp'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"],
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   ]
+  },
+  {
+   "label": "import limit of replaced inverters",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"devices\": {\n        \"inverters\": {\n            \"i\": {\n                \"device_id\": \"i\",\n                \"max_grid_import_power_w\": 7000.0\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["get", "devices/grid_connection/import_limit_w"],
+     [
+      "set",
+      "devices/inverters",
+      {
+       "j": {
+        "device_id": "j"
+       }
+      }
+     ],
+     ["state"],
+     ["update"],
+     ["get", "devices/grid_connection/import_limit_w"],
+     ["config_json"],
+     [
+      "merge",
+      {
+       "devices": {
+        "grid_connection": {
+         "import_limit_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       }
+      }
+     ],
+     ["state"],
+     ["get", "devices/grid_connection/import_limit_w"],
+     [
+      "set",
+      "devices/inverters/j/max_grid_import_power_w",
+      {"$f64": "40b7700000000000", "repr": "6000.0"}
+     ],
+     ["update"],
+     ["get", "devices/grid_connection/import_limit_w"],
+     ["state"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "7000.0",
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/inverters"],
+     "generation": 2,
+     "runtime": "{\"devices\": {\"inverters\": {\"j\": {\"__model__\": \"InverterCommonSettings\", \"device_id\": \"j\", \"inverter_profile\": \"generic-hybrid\", \"profile_adjustment\": {\"nominal_power_w\": null, \"max_power_w\": null, \"max_ac_charge_power_w\": null, \"ac_to_dc_efficiency\": null, \"dc_to_ac_efficiency\": null, \"dc_to_ac_efficiency_curve\": null, \"ac_charge_limits_total_charge\": null}, \"dc_to_ac_efficiency_reference_load_fraction\": 0.06, \"battery_id\": null}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    "7000.0",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"grid_connection\": {\n            \"import_limit_w\": 7000.0\n        },\n        \"inverters\": {\n            \"j\": {\n                \"device_id\": \"j\"\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/grid_connection/import_limit_w", "devices/inverters"],
+     "generation": 4,
+     "runtime": "{\"devices\": {\"inverters\": {\"j\": {\"__model__\": \"InverterCommonSettings\", \"device_id\": \"j\", \"inverter_profile\": \"generic-hybrid\", \"profile_adjustment\": {\"nominal_power_w\": null, \"max_power_w\": null, \"max_ac_charge_power_w\": null, \"ac_to_dc_efficiency\": null, \"dc_to_ac_efficiency\": null, \"dc_to_ac_efficiency_curve\": null, \"ac_charge_limits_total_charge\": null}, \"dc_to_ac_efficiency_reference_load_fraction\": 0.06, \"battery_id\": null}}, \"grid_connection\": {\"import_limit_w\": 8000.0}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "8000.0",
+    null,
+    null,
+    "6000.0",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/grid_connection/import_limit_w", "devices/inverters"],
+     "generation": 6,
+     "runtime": "{\"devices\": {\"inverters\": {\"j\": {\"__model__\": \"InverterCommonSettings\", \"device_id\": \"j\", \"inverter_profile\": \"generic-hybrid\", \"profile_adjustment\": {\"nominal_power_w\": null, \"max_power_w\": null, \"max_ac_charge_power_w\": null, \"ac_to_dc_efficiency\": null, \"dc_to_ac_efficiency\": null, \"dc_to_ac_efficiency_curve\": null, \"ac_charge_limits_total_charge\": null}, \"dc_to_ac_efficiency_reference_load_fraction\": 0.06, \"battery_id\": null}}, \"grid_connection\": {\"import_limit_w\": 6000.0}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    }
+   ]
+  },
+  {
+   "label": "refused updates change nothing",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"thermal\": {\n        \"zones\": {\n            \"living\": {\n                \"zone_id\": \"living\",\n                \"presence_area_id\": \"home\"\n            }\n        }\n    },\n    \"presence\": {\n        \"zones\": {\n            \"home\": {\n                \"measurement_key\": \"pir\"\n            }\n        }\n    },\n    \"devices\": {\n        \"heat_sources\": {\n            \"hp\": {\n                \"device_id\": \"hp\",\n                \"zone_ids\": [\n                    \"living\"\n                ]\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "merge",
+      {
+       "thermal": {
+        "zones": {
+         "living": {
+          "presence_area_id": "none"
+         }
+        }
+       }
+      }
+     ],
+     [
+      "merge",
+      {
+       "server": {
+        "port": 9000
+       },
+       "prediction": {
+        "hours": "x"
+       }
+      }
+     ],
+     [
+      "merge",
+      {
+       "devices": {
+        "batteries": {
+         "hp": {}
+        }
+       }
+      }
+     ],
+     ["get", "server/port"],
+     ["config_json"],
+     ["state"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\ndevices.heat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'hp', 'zone_ids': ['living']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"],
+    ["raised", "ValidationError", "2 validation errors for ConfigEOS\ndevices.heat_sources.hp.max_electric_power_w\n  Field required [type=missing, input_value={'device_id': 'hp', 'zone_ids': ['living']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nprediction.hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
+    null,
+    "8503",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"hp\": {\n                \"device_id\": \"hp\"\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    {
+     "load_error": true,
+     "planning_block": "The configuration file holds an invalid value, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
+     "generation": 4,
+     "runtime": "{\"devices\": {\"batteries\": {\"hp\": {}}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    }
+   ]
+  },
+  {
+   "label": "empty and null values survive the file",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {},
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     [
+      "set",
+      "devices/home_appliances",
+      {
+       "dw": {
+        "consumption_wh": 1000
+       }
+      }
+     ],
+     [
+      "set",
+      "devices/home_appliances/dw/time_windows",
+      {
+       "windows": []
+      }
+     ],
+     ["set", "measurement/historic_hours", null],
+     ["set", "measurement/emr_max_gap_seconds", null],
+     ["set", "database/autosave_interval_sec", null],
+     ["set", "database/compaction_interval_sec", null],
+     ["set", "thermal/electric_power_block_seconds", null],
+     ["set", "prediction/hours", null],
+     ["config_json"],
+     ["save"],
+     [
+      "new",
+      {}
+     ],
+     ["get", "measurement/historic_hours"],
+     ["get", "devices/home_appliances/dw/time_windows"],
+     ["get", "database/autosave_interval_sec"],
+     ["config_json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"database\": {\n        \"autosave_interval_sec\": null,\n        \"compaction_interval_sec\": null\n    },\n    \"devices\": {\n        \"home_appliances\": {\n            \"dw\": {\n                \"consumption_wh\": 1000,\n                \"device_id\": \"dw\",\n                \"time_windows\": {}\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"measurement\": {\n        \"emr_max_gap_seconds\": null,\n        \"historic_hours\": null\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"electric_power_block_seconds\": null\n    }\n}",
+    null,
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "null",
+    "{\"windows\": []}",
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"database\": {\n        \"autosave_interval_sec\": null,\n        \"compaction_interval_sec\": null\n    },\n    \"devices\": {\n        \"home_appliances\": {\n            \"dw\": {\n                \"consumption_wh\": 1000,\n                \"device_id\": \"dw\",\n                \"time_windows\": {}\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"measurement\": {\n        \"emr_max_gap_seconds\": null,\n        \"historic_hours\": null\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    },\n    \"thermal\": {\n        \"electric_power_block_seconds\": null\n    }\n}"
+   ]
+  },
+  {
+   "label": "device times in the zone of the site",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"],
+     ["EOS_GENERAL__TIMEZONE_OVERRIDE", "Asia/Tokyo"]
+    ],
+    "files": {
+     "EOS.config.json": "{\"general\": {\"version\": \"0.4.0\", \"timezone_override\": \"Europe/Berlin\"}, \"devices\": {\"home_appliances\": {\"dw\": {\"consumption_wh\": 1000, \"deadline_datetime\": \"2026-07-01 08:00:00\"}}}}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["get", "devices/home_appliances/dw/deadline_datetime"],
+     ["file", "EOS.config.json"],
+     [
+      "merge",
+      {
+       "general": {
+        "timezone_override": "America/New_York"
+       },
+       "devices": {
+        "home_appliances": {
+         "dw": {
+          "deadline_datetime": "2026-07-01 09:00:00"
+         }
+        }
+       }
+      }
+     ],
+     ["get", "devices/home_appliances/dw/deadline_datetime"],
+     ["set", "devices/home_appliances/dw/deadline_datetime", "2026-07-01 10:00:00"],
+     ["get", "devices/home_appliances/dw/deadline_datetime"],
+     [
+      "set",
+      "general",
+      {
+       "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+       "longitude": {"$f64": "0000000000000000", "repr": "0.0"}
+      }
+     ],
+     ["get", "general/timezone"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "\"2026-07-01T08:00:00+09:00\"",
+    "{\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\",\n        \"data_output_subpath\": \"output\",\n        \"timezone_override\": \"Europe/Berlin\"\n    },\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"home_appliances\": {\n            \"dw\": {\n                \"device_id\": \"dw\",\n                \"consumption_wh\": 1000,\n                \"deadline_datetime\": \"2026-07-01T08:00:00+09:00\"\n            }\n        }\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    "\"2026-07-01T09:00:00-04:00\"",
+    null,
+    "\"2026-07-01T10:00:00-04:00\"",
+    null,
+    "\"UTC\""
+   ]
+  },
+  {
+   "label": "keys that differ from the ids, in an old file",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\"general\": {\"version\": \"0.4.0\"}, \"thermal\": {\"zones\": {\"old\": {\"zone_id\": \"living\"}}}, \"presence\": {\"zones\": {\"home\": {\"measurement_key\": \"pir\"}}}, \"devices\": {\"heat_sources\": {\"hp\": {\"device_id\": \"hp\", \"zone_ids\": [\"living\"]}}}}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["config_json"],
+     ["state"],
+     ["backups"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    {
+     "load_error": true,
+     "planning_block": "The configuration file could not be migrated, see the log. EOS does not plan and keeps the file. Correct the file and restart EOS.",
+     "file_in_use": false,
+     "groups": [],
+     "generation": 1,
+     "runtime": "{}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "{}"
+   ]
+  },
+  {
+   "label": "revert replaces what the file and the environment hold",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"],
+     ["EOS_SERVER__PORT", "8600"],
+     ["EOS_PREDICTION__HOURS", "72"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 11\n            },\n            \"b\": {\n                \"device_id\": \"b\",\n                \"min_soc_percentage\": 12\n            }\n        }\n    },\n    \"general\": {\n        \"latitude\": 5.0,\n        \"longitude\": 6.0,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"optimization\": {\n        \"horizon_hours\": 30\n    },\n    \"logging\": {\n        \"console_level\": \"DEBUG\"\n    }\n}",
+     "EOS.config.20250101000000": "{\"general\": {\"version\": \"0.4.0\", \"latitude\": 7.5}, \"devices\": {\"batteries\": {\"a\": {\"min_soc_percentage\": 40}}}, \"prediction\": {\"hours\": 48}}",
+     "EOS.config.20250102000000": "{\"general\": {\"version\": \"0.4.0\"}, \"prediction\": {\"hours\": \"x\"}}",
+     "EOS.config.20250103000000": "{\"general\": {\"version\": \"0.4.0\"}, \"devices\": {\"batteries\": {\"a\": 1}}}",
+     "EOS.config.20250104000000": "{\"general\": {\"version\": \"0.1.0\"}, \"optimization\": {\"algorithm\": \"GENETIC0\", \"genetic0\": {\"interval_sec\": 3600}}}",
+     "EOS.config.20250105000000": "[]"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["revert", "20250101000000"],
+     ["state"],
+     ["config_json"],
+     ["get", "server/port"],
+     ["get", "prediction/hours"],
+     ["get", "general/longitude"],
+     ["revert", "20250102000000"],
+     ["revert", "20250103000000"],
+     ["revert", "20250105000000"],
+     ["get", "prediction/hours"],
+     ["revert", "20250104000000"],
+     ["get", "optimization"],
+     ["config_json"],
+     ["write", "EOS.config.json", "{"],
+     ["revert", "20250101000000"],
+     ["get", "general/latitude"],
+     ["state"],
+     ["autosave"],
+     ["file", "EOS.config.json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    null,
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/batteries"],
+     "generation": 2,
+     "runtime": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\", \"latitude\": 7.5, \"longitude\": 13.405}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {\"console_level\": null}, \"devices\": {\"batteries\": {\"a\": {\"device_id\": \"a\", \"profile_adjustment\": {}, \"min_soc_percentage\": 40}}, \"grid_connection\": {}}, \"thermal\": {}, \"measurement\": {}, \"optimization\": {\"search\": {}, \"horizon_hours\": 24}, \"prediction\": {\"hours\": 48}, \"presence\": {}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"batteries\": {\n            \"a\": {\n                \"device_id\": \"a\",\n                \"min_soc_percentage\": 40\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"latitude\": 7.5,\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    "8600",
+    "48",
+    "13.405",
+    ["raised", "ValidationError", "1 validation error for SettingsEOSDefaults\nprediction.hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
+    ["raised", "ValueError", "Device settings must be an object"],
+    ["raised", "AttributeError", "'list' object has no attribute 'get'"],
+    "48",
+    null,
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"optimization\": {\n        \"measurement_max_age_seconds\": 86400\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}",
+    null,
+    null,
+    "7.5",
+    {
+     "load_error": true,
+     "planning_block": null,
+     "file_in_use": false,
+     "groups": [],
+     "generation": 4,
+     "runtime": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\", \"latitude\": 7.5}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"batteries\": {\"a\": {\"device_id\": \"a\", \"profile_adjustment\": {}, \"min_soc_percentage\": 40}}, \"grid_connection\": {}}, \"thermal\": {}, \"measurement\": {}, \"optimization\": {\"search\": {}}, \"prediction\": {\"hours\": 48}, \"presence\": {}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    null,
+    "{"
+   ]
+  },
+  {
+   "label": "revert over the former planning settings of the file",
+   "args": {
+    "environ": [
+     ["EOS_DIR", "<root>"],
+     ["EOS_CONFIG_DIR", "<root>"]
+    ],
+    "files": {
+     "EOS.config.json": "{\n    \"optimization\": {\n        \"algorithm\": \"GENETIC0\",\n        \"genetic0\": {\n            \"penalties\": {\n                \"ev_soc_miss\": 5\n            }\n        }\n    },\n    \"devices\": {\n        \"inverters\": {\n            \"i\": {\n                \"device_id\": \"i\",\n                \"max_grid_import_power_w\": 7000.0\n            }\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}",
+     "EOS.config.20250101000000": "{\n    \"devices\": {\n        \"inverters\": {\n            \"j\": {\n                \"device_id\": \"j\"\n            }\n        },\n        \"grid_connection\": {\n            \"import_limit_w\": 9000.0\n        }\n    },\n    \"general\": {\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
+    },
+    "argv": [],
+    "steps": [
+     [
+      "new",
+      {}
+     ],
+     ["get", "optimization"],
+     ["revert", "20250101000000"],
+     ["get", "optimization"],
+     ["get", "devices/grid_connection/import_limit_w"],
+     ["state"],
+     ["config_json"]
+    ]
+   },
+   "result": [
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 86400, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 5}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    null,
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    "9000.0",
+    {
+     "load_error": false,
+     "planning_block": null,
+     "file_in_use": true,
+     "groups": ["devices/grid_connection/import_limit_w", "devices/inverters", "optimization/penalties"],
+     "generation": 2,
+     "runtime": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {}, \"ems\": {}, \"logging\": {}, \"devices\": {\"inverters\": {\"j\": {\"device_id\": \"j\", \"profile_adjustment\": {}}}, \"grid_connection\": {\"import_limit_w\": 9000.0}}, \"thermal\": {}, \"measurement\": {}, \"optimization\": {\"search\": {}, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"interval_sec\": 3600, \"measurement_max_age_seconds\": 900}, \"prediction\": {}, \"presence\": {}, \"elecfee\": {\"elecfeefixed\": {\"consumption_amt_kwh\": {}, \"consumption_percent_amt\": {}, \"feedin_amt_kwh\": {}, \"feedin_percent_amt\": {}}, \"elecfeeimport\": {}}, \"elecprice\": {\"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {}}, \"elecpriceimport\": {}, \"energycharts\": {}, \"smard\": {}, \"tibber\": {}}, \"feedintariff\": {\"feedintarifffixed\": {\"feed_in_tariff_amt_kwh\": {}}, \"feedintariffimport\": {}, \"dvhubonline\": {}, \"energycharts\": {}, \"smard\": {}}, \"load\": {\"loadakkudoktor\": {}, \"loadimport\": {}, \"vrm\": {}}, \"pvforecast\": {\"akkudoktor\": {}, \"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}, \"pvforecastimport\": {}, \"vrm\": {}, \"homeassistant\": {}, \"pvlib\": {}, \"pvnode\": {}, \"forecastsolar\": {}, \"solcast\": {}}, \"weather\": {\"weatherimport\": {}}, \"server\": {}, \"utils\": {}, \"adapter\": {\"homeassistant\": {}, \"nodered\": {}, \"mqtt\": {}}, \"eosdash\": {\"plan\": {}}}",
+     "config_file_path": "<root>/EOS.config.json"
+    },
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"devices\": {\n        \"grid_connection\": {\n            \"import_limit_w\": 9000.0\n        },\n        \"inverters\": {\n            \"j\": {\n                \"device_id\": \"j\"\n            }\n        }\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   }
  ]

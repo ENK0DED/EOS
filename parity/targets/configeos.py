@@ -74,8 +74,19 @@ def _reset() -> None:
     cls._built_settings_data = None
     cls._force_documentation_mode = False
     cls._device_profile_problems = ((), ())
+    cls._config_file_in_use = False
+    cls._file_settings_loaded = False
+    cls._config_file_content = None
+    cls._config_not_saved = None
+    cls._runtime_groups = set()
     config.GeneralSettings._config_file_path = None
     config.GeneralSettings._config_folder_path = None
+
+
+def _mkdtemp(root: str) -> str:
+    """``tempfile.mkdtemp()`` of the session: a folder with a fixed name."""
+    os.makedirs(f"{root}/temporary", exist_ok=True)
+    return f"{root}/temporary"
 
 
 @contextlib.contextmanager
@@ -101,11 +112,12 @@ def world(environ: list[list[str]], files: dict[str, str], argv: list[str]) -> I
                 mock.patch.object(config, "user_data_dir", lambda *_: f"{root}/userdata"),
                 mock.patch.object(config, "user_config_dir", lambda *_: f"{root}/userconfig"),
                 mock.patch.object(config, "to_datetime", _to_datetime),
-                mock.patch.object(tempfile, "mkdtemp", lambda *a, **k: f"{root}/temporary"),
+                mock.patch.object(tempfile, "mkdtemp", lambda *a, **k: _mkdtemp(root)),
             ):
                 yield root
         finally:
             _reset()
+            os.chmod(root, 0o700)
             sys.argv = saved_argv
             os.chdir(saved_cwd)
             os.environ.clear()
@@ -165,6 +177,15 @@ def _step(session: dict[str, Any], root: str, step: list[Any]) -> Any:
     if op == "write":
         _write(root, args[0], args[1])
         return None
+    if op == "chmod":
+        Path(root, args[0]).chmod(int(args[1], 8))
+        return None
+    if op == "remove":
+        Path(root, args[0]).unlink()
+        return None
+    if op == "link":
+        Path(root, args[0]).symlink_to(args[1])
+        return None
     if op == "config_json":
         return _rooted(cfg.to_config_json(), root)
     if op == "settings_data":
@@ -180,6 +201,8 @@ def _step(session: dict[str, Any], root: str, step: list[Any]) -> Any:
         return {
             "load_error": cls._config_file_load_error is not None,
             "planning_block": cls._planning_block,
+            "file_in_use": cls._config_file_in_use,
+            "groups": sorted("/".join(group) for group in cls._runtime_groups),
             "generation": cls.settings_generation(),
             "runtime": _rooted(json.dumps(_plain(cls._runtime_settings)), root),
             "config_file_path": _rooted(str(cfg.general.config_file_path), root),
@@ -596,6 +619,542 @@ def _scheduled_settings() -> dict[str, Any]:
     }
 
 
+# A thermal zone with the heat source and the presence area it needs.
+HEATED: dict[str, Any] = {
+    "thermal": {"zones": {"living": {"zone_id": "living", "presence_area_id": "home"}}},
+    "presence": {"zones": {"home": {"measurement_key": "pir"}}},
+    "devices": {"heat_sources": {"hp": {"device_id": "hp", "zone_ids": ["living"]}}},
+}
+TWO_BATTERIES: dict[str, Any] = {
+    "devices": {
+        "batteries": {
+            "a": {"device_id": "a", "min_soc_percentage": 11},
+            "b": {"device_id": "b", "min_soc_percentage": 12},
+        }
+    }
+}
+
+
+def _life_cycle_sessions() -> list[Any]:
+    """Sessions of a file that is invalid, edited, read-only or gone, and of groups."""
+    batteries, min_soc = "devices/batteries", "devices/batteries/a/min_soc_percentage"
+    latitude = "general/latitude"
+    located = _current({"general": {"latitude": 10.0}})
+    invalid = _current({"general": {"latitude": "north"}, "server": {"port": 8555}})
+    current_file = {FILE: located}
+    return [
+        (
+            "invalid value at the start, corrected later",
+            HERE,
+            {FILE: invalid},
+            [],
+            [
+                ["new", {}],
+                ["state"],
+                ["get", "server/port"],
+                ["set", "server/port", 8556],
+                ["merge", {"prediction": {"hours": 60}}],
+                ["autosave"],
+                ["save"],
+                ["file", FILE],
+                ["reset"],
+                ["state"],
+                ["write", FILE, _current({"server": {"port": 8557}})],
+                ["reset"],
+                ["state"],
+                ["get", "server/port"],
+                ["write", FILE, invalid],
+                ["reset"],
+                ["update"],
+                ["get", "server/port"],
+                ["state"],
+                ["listdir"],
+            ],
+        ),
+        (
+            "invalid value at the start of the environment",
+            [*HERE, ["EOS_PREDICTION__HOURS", "x"]],
+            {FILE: invalid},
+            [],
+            [["new", {}], ["file", FILE]],
+        ),
+        (
+            "settings of the file and the environment only fail together",
+            [*HERE, ["EOS_THERMAL__ZONES", '{"living": {"presence_area_id": "home"}}']],
+            {FILE: _current({"presence": {"zones": {"home": {"measurement_key": "pir"}}}})},
+            [],
+            [
+                ["new", {}],
+                ["state"],
+                ["write", FILE, _current({})],
+                ["update"],
+                ["state"],
+                ["new", {}],
+            ],
+        ),
+        (
+            "syntax error while running",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["write", FILE, "{ not json"],
+                ["update"],
+                ["reset"],
+                ["merge", {"prediction": {"hours": 60}}],
+                ["get", latitude],
+                ["get", "prediction/hours"],
+                ["set", "prediction/hours", 61],
+                ["set", batteries, {"a": {}}],
+                ["get", "prediction/hours"],
+                ["state"],
+                ["autosave"],
+                ["file", FILE],
+                ["save"],
+                ["listdir"],
+                ["file", FILE],
+                ["state"],
+                ["reset"],
+                ["get", latitude],
+                ["state"],
+            ],
+        ),
+        (
+            "syntax error that was not loaded yet, saved over",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["write", FILE, "[1"],
+                ["autosave"],
+                ["file", FILE],
+                ["save"],
+                ["listdir"],
+                ["write", FILE, _current({"general": {"latitude": 12.0}})],
+                ["save"],
+                ["listdir"],
+                ["file", FILE],
+            ],
+        ),
+        (
+            "syntax error while running, undone",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["set", latitude, 11.0],
+                ["autosave"],
+                ["file", FILE],
+                ["write", FILE, "{"],
+                ["update"],
+                ["set", latitude, 12.0],
+                ["autosave"],
+                ["file", FILE],
+                ["write", FILE, _current({"general": {"latitude": 11.0}})],
+                ["autosave"],
+                ["state"],
+                ["file", FILE],
+            ],
+        ),
+        (
+            "edited since read",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["write", FILE, _current({"general": {"latitude": 30.0}})],
+                ["autosave"],
+                ["set", latitude, 20.0],
+                ["autosave"],
+                ["file", FILE],
+                ["reset"],
+                ["get", latitude],
+                ["write", FILE, _current({"general": {"latitude": 30.0}}) + "\n\n"],
+                ["set", latitude, 21.0],
+                ["autosave"],
+                ["file", FILE],
+                ["write", FILE, _current({})],
+                ["save"],
+                ["file", FILE],
+                ["listdir"],
+            ],
+        ),
+        (
+            "file removed while running",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["set", "prediction/hours", 61],
+                ["remove", FILE],
+                ["autosave"],
+                ["file", FILE],
+                ["remove", FILE],
+                ["autosave"],
+                ["file", FILE],
+                ["update"],
+                ["file", FILE],
+                ["get", latitude],
+                ["autosave"],
+                ["file", FILE],
+            ],
+        ),
+        (
+            "minimum file created by another process",
+            HERE,
+            current_file,
+            [],
+            [
+                ["new", {}],
+                ["autosave"],
+                ["write", FILE, config.MINIMUM_CONFIG_CONTENT],
+                ["autosave"],
+                ["file", FILE],
+            ],
+        ),
+        (
+            "read-only folder, file written in place",
+            [["EOS_DIR", ROOT], ["EOS_CONFIG_DIR", f"{ROOT}/conf"]],
+            {f"conf/{FILE}": located},
+            [],
+            [
+                ["chmod", "conf", "500"],
+                ["new", {}],
+                ["set", latitude, 11.0],
+                ["save"],
+                ["file", f"conf/{FILE}"],
+                ["state"],
+                ["chmod", f"conf/{FILE}", "400"],
+                ["set", latitude, 12.0],
+                ["save"],
+                ["autosave"],
+                ["file", f"conf/{FILE}"],
+                ["chmod", "conf", "700"],
+                ["save"],
+                ["file", f"conf/{FILE}"],
+                ["listdir"],
+            ],
+        ),
+        (
+            "symbolic link kept",
+            HERE,
+            {"real/EOS.json": located},
+            [],
+            [
+                ["link", FILE, "real/EOS.json"],
+                ["new", {}],
+                ["set", latitude, 11.0],
+                ["save"],
+                ["file", "real/EOS.json"],
+                ["listdir"],
+            ],
+        ),
+        (
+            "missing EOS_CONFIG_DIR is created",
+            [["EOS_DIR", ROOT], ["EOS_CONFIG_DIR", f"{ROOT}/new/conf"]],
+            {},
+            [],
+            [["new", {}], ["state"], ["listdir"], ["set", latitude, 11.0], ["save"], ["listdir"]],
+        ),
+        (
+            "groups replaced at runtime",
+            HERE,
+            {FILE: _current(TWO_BATTERIES)},
+            [],
+            [
+                ["new", {}],
+                ["set", batteries, {"a": {"min_soc_percentage": 20}}],
+                ["state"],
+                ["update"],
+                ["get", batteries],
+                ["config_json"],
+                ["merge", {"devices": {"batteries": {"c": {"min_soc_percentage": 30}}}}],
+                ["set", min_soc, 21],
+                ["update"],
+                ["state"],
+                ["config_json"],
+                ["set", batteries, None],
+                ["update"],
+                ["get", batteries],
+                ["save"],
+                ["file", FILE],
+                ["reset"],
+                ["get", batteries],
+                ["state"],
+                ["set", "devices", {"max_batteries": 2, "batteries": {"d": {}}}],
+                ["update"],
+                ["state"],
+                ["set", batteries, {"x": {"device_id": "y"}}],
+                ["state"],
+            ],
+        ),
+        (
+            "group of the environment replaced at runtime",
+            [*HERE, ["EOS_DEVICES__BATTERIES", '{"e": {"min_soc_percentage": 5}}']],
+            {FILE: _current(TWO_BATTERIES)},
+            [],
+            [
+                ["new", {}],
+                ["set", batteries, {"a": {"min_soc_percentage": 20}}],
+                ["update"],
+                ["config_json"],
+                ["merge", {"devices": {"batteries": {"a": {"min_soc_percentage": 101}}}}],
+                ["config_json"],
+            ],
+        ),
+        (
+            "group with members other settings need",
+            HERE,
+            {FILE: _current(HEATED)},
+            [],
+            [
+                ["new", {}],
+                ["set", "thermal/zones", {}],
+                ["set", "thermal/zones", {"bath": {"zone_id": "bath"}}],
+                ["state"],
+                ["get", "thermal/zones/living/zone_id"],
+                ["set", "devices/heat_sources", {}],
+                ["set", "presence/zones", {}],
+                ["set", "thermal/zones", {}],
+                ["set", "presence/zones", {}],
+                ["update"],
+                ["state"],
+                ["set", "devices/heat_sources", {"hp": {"zone_ids": ["none"]}}],
+                ["update"],
+                ["config_json"],
+            ],
+        ),
+        (
+            "import limit of replaced inverters",
+            HERE,
+            {
+                FILE: _current(
+                    {
+                        "devices": {
+                            "inverters": {
+                                "i": {"device_id": "i", "max_grid_import_power_w": 7000.0}
+                            }
+                        }
+                    }
+                )
+            },
+            [],
+            [
+                ["new", {}],
+                ["get", "devices/grid_connection/import_limit_w"],
+                ["set", "devices/inverters", {"j": {"device_id": "j"}}],
+                ["state"],
+                ["update"],
+                ["get", "devices/grid_connection/import_limit_w"],
+                ["config_json"],
+                ["merge", {"devices": {"grid_connection": {"import_limit_w": 8000.0}}}],
+                ["state"],
+                ["get", "devices/grid_connection/import_limit_w"],
+                ["set", "devices/inverters/j/max_grid_import_power_w", 6000.0],
+                ["update"],
+                ["get", "devices/grid_connection/import_limit_w"],
+                ["state"],
+            ],
+        ),
+        (
+            "refused updates change nothing",
+            HERE,
+            {FILE: _current(HEATED)},
+            [],
+            [
+                ["new", {}],
+                ["merge", {"thermal": {"zones": {"living": {"presence_area_id": "none"}}}}],
+                ["merge", {"server": {"port": 9000}, "prediction": {"hours": "x"}}],
+                ["merge", {"devices": {"batteries": {"hp": {}}}}],
+                ["get", "server/port"],
+                ["config_json"],
+                ["state"],
+            ],
+        ),
+        (
+            "empty and null values survive the file",
+            HERE,
+            {},
+            [],
+            [
+                ["new", {}],
+                ["set", "devices/home_appliances", {"dw": {"consumption_wh": 1000}}],
+                ["set", "devices/home_appliances/dw/time_windows", {"windows": []}],
+                ["set", "measurement/historic_hours", None],
+                ["set", "measurement/emr_max_gap_seconds", None],
+                ["set", "database/autosave_interval_sec", None],
+                ["set", "database/compaction_interval_sec", None],
+                ["set", "thermal/electric_power_block_seconds", None],
+                ["set", "prediction/hours", None],
+                ["config_json"],
+                ["save"],
+                ["new", {}],
+                ["get", "measurement/historic_hours"],
+                ["get", "devices/home_appliances/dw/time_windows"],
+                ["get", "database/autosave_interval_sec"],
+                ["config_json"],
+            ],
+        ),
+        (
+            "device times in the zone of the site",
+            [*HERE, ["EOS_GENERAL__TIMEZONE_OVERRIDE", "Asia/Tokyo"]],
+            {
+                FILE: json.dumps(
+                    {
+                        "general": {"version": "0.4.0", "timezone_override": "Europe/Berlin"},
+                        "devices": {
+                            "home_appliances": {
+                                "dw": {
+                                    "consumption_wh": 1000,
+                                    "deadline_datetime": "2026-07-01 08:00:00",
+                                }
+                            }
+                        },
+                    }
+                )
+            },
+            [],
+            [
+                ["new", {}],
+                ["get", "devices/home_appliances/dw/deadline_datetime"],
+                ["file", FILE],
+                [
+                    "merge",
+                    {
+                        "general": {"timezone_override": "America/New_York"},
+                        "devices": {
+                            "home_appliances": {"dw": {"deadline_datetime": "2026-07-01 09:00:00"}}
+                        },
+                    },
+                ],
+                ["get", "devices/home_appliances/dw/deadline_datetime"],
+                [
+                    "set",
+                    "devices/home_appliances/dw/deadline_datetime",
+                    "2026-07-01 10:00:00",
+                ],
+                ["get", "devices/home_appliances/dw/deadline_datetime"],
+                ["set", "general", {"latitude": 0.0, "longitude": 0.0}],
+                ["get", "general/timezone"],
+            ],
+        ),
+        (
+            "keys that differ from the ids, in an old file",
+            HERE,
+            {
+                FILE: json.dumps(
+                    {
+                        "general": {"version": "0.4.0"},
+                        **HEATED,
+                        "thermal": {"zones": {"old": {"zone_id": "living"}}},
+                    }
+                )
+            },
+            [],
+            [["new", {}], ["config_json"], ["state"], ["backups"]],
+        ),
+        (
+            "revert replaces what the file and the environment hold",
+            [*HERE, ["EOS_SERVER__PORT", "8600"], ["EOS_PREDICTION__HOURS", "72"]],
+            {
+                FILE: _current(
+                    {
+                        **TWO_BATTERIES,
+                        "general": {"latitude": 5.0, "longitude": 6.0},
+                        "optimization": {"horizon_hours": 30},
+                        "logging": {"console_level": "DEBUG"},
+                    }
+                ),
+                "EOS.config.20250101000000": json.dumps(
+                    {
+                        "general": {"version": "0.4.0", "latitude": 7.5},
+                        "devices": {"batteries": {"a": {"min_soc_percentage": 40}}},
+                        "prediction": {"hours": 48},
+                    }
+                ),
+                "EOS.config.20250102000000": json.dumps(
+                    {"general": {"version": "0.4.0"}, "prediction": {"hours": "x"}}
+                ),
+                "EOS.config.20250103000000": json.dumps(
+                    {"general": {"version": "0.4.0"}, "devices": {"batteries": {"a": 1}}}
+                ),
+                "EOS.config.20250104000000": json.dumps(
+                    {
+                        "general": {"version": "0.1.0"},
+                        "optimization": {"algorithm": "GENETIC0", "genetic0": {"interval_sec": 3600}},
+                    }
+                ),
+                "EOS.config.20250105000000": "[]",
+            },
+            [],
+            [
+                ["new", {}],
+                ["revert", "20250101000000"],
+                ["state"],
+                ["config_json"],
+                ["get", "server/port"],
+                ["get", "prediction/hours"],
+                ["get", "general/longitude"],
+                ["revert", "20250102000000"],
+                ["revert", "20250103000000"],
+                ["revert", "20250105000000"],
+                ["get", "prediction/hours"],
+                ["revert", "20250104000000"],
+                ["get", "optimization"],
+                ["config_json"],
+                ["write", FILE, "{"],
+                ["revert", "20250101000000"],
+                ["get", latitude],
+                ["state"],
+                ["autosave"],
+                ["file", FILE],
+            ],
+        ),
+        (
+            "revert over the former planning settings of the file",
+            HERE,
+            {
+                FILE: _current(
+                    {
+                        "optimization": {
+                            "algorithm": "GENETIC0",
+                            "genetic0": {"penalties": {"ev_soc_miss": 5}},
+                        },
+                        "devices": {
+                            "inverters": {
+                                "i": {"device_id": "i", "max_grid_import_power_w": 7000.0}
+                            }
+                        },
+                    }
+                ),
+                "EOS.config.20250101000000": _current(
+                    {
+                        "devices": {
+                            "inverters": {"j": {"device_id": "j"}},
+                            "grid_connection": {"import_limit_w": 9000.0},
+                        }
+                    }
+                ),
+            },
+            [],
+            [
+                ["new", {}],
+                ["get", "optimization"],
+                ["revert", "20250101000000"],
+                ["get", "optimization"],
+                ["get", "devices/grid_connection/import_limit_w"],
+                ["state"],
+                ["config_json"],
+            ],
+        ),
+    ]
+
+
 def _sessions() -> list[tuple[str, list[list[str]], dict[str, str], list[str], list[list[Any]]]]:
     """The sessions: label, environment, files, command line, steps."""
     sessions: list[tuple[str, list[list[str]], dict[str, str], list[str], list[list[Any]]]] = []
@@ -934,7 +1493,7 @@ def _sessions() -> list[tuple[str, list[list[str]], dict[str, str], list[str], l
             ],
         )
     )
-    return sessions
+    return [*sessions, *_life_cycle_sessions()]
 
 
 def record() -> list[Case]:
@@ -1020,6 +1579,78 @@ def record() -> list[Case]:
         ("data folder none", {"general": {"data_folder_path": None}}),
         ("computed fields", {"general": {"timezone": "x", "data_output_path": "/x"}}),
         ("invalid optimization", {"optimization": {"horizon_hours": "x"}}),
+        (
+            "invalid devices",
+            {"devices": {"batteries": {"a": {"min_soc_percentage": 101}, "b": {"device_id": 1}}}},
+        ),
+        ("invalid zone", {"thermal": {"zones": {"a": {"zone_id": "a", "nothing": 1}}}}),
+        ("invalid values left out", {"prediction": {"hours": "x"}, "server": {"port": -1}}),
+        (
+            "entries keyed by another id",
+            {
+                "devices": {
+                    "batteries": {"0": {"device_id": "bat"}, "ev": {}},
+                    "home_appliances": {"x": {"device_id": "dw", "consumption_wh": 1000}},
+                },
+                "thermal": {"zones": {"z": {"zone_id": "living"}}},
+                "adapter": {
+                    "homeassistant": {
+                        "config_entity_ids": {
+                            "devices/batteries/bat/min_soc_percentage": "number.old",
+                            "devices/batteries/0/min_soc_percentage": "number.a",
+                            "devices/batteries/ev/min_soc_percentage": "number.b",
+                            "thermal/zones/z/zone_id": "number.c",
+                        },
+                        "device_measurement_entity_ids": {"0-soc-factor": "sensor.a"},
+                    }
+                },
+            },
+        ),
+        (
+            "two entries with one id",
+            {"devices": {"batteries": {"a": {"device_id": "b"}, "b": {"device_id": "b"}}}},
+        ),
+        (
+            "two zones with one id",
+            {"thermal": {"zones": {"a": {"zone_id": "b"}, "b": {}}}},
+        ),
+        (
+            "ev charge rates, fractions",
+            {"optimization": {"ev_available_charge_rates_percent": [0, 0.5, 1.0]}},
+        ),
+        ("ev charge rates, empty", {"optimization": {"ev_available_charge_rates_percent": []}}),
+        (
+            "nulls that switch something off",
+            {
+                "database": {"autosave_interval_sec": None, "compaction_interval_sec": None},
+                "measurement": {"historic_hours": None, "emr_max_gap_seconds": None},
+                "thermal": {"electric_power_block_seconds": None},
+                "prediction": {"hours": None},
+            },
+        ),
+        (
+            "windows that never allow a run",
+            {
+                "devices": {
+                    "home_appliances": {
+                        "dw": {"consumption_wh": 1000, "time_windows": {"windows": []}},
+                        "wm": {"consumption_wh": 1000, "time_windows": {}},
+                        "td": {"consumption_wh": 1000, "time_windows": None},
+                    }
+                }
+            },
+        ),
+        (
+            "device time at the site of the data",
+            {
+                "general": {"timezone_override": "Asia/Tokyo", "latitude": "north"},
+                "devices": {
+                    "home_appliances": {
+                        "dw": {"consumption_wh": 1000, "deadline_datetime": "2026-07-01 08:00:00"}
+                    }
+                },
+            },
+        ),
     ]:
         migrate.call(label, data)
 
@@ -1035,6 +1666,16 @@ def record() -> list[Case]:
         ("rates", {"discharge_rates": [], "grid_export_rates": [], "charge_rates": []}),
         ("list of lists", [[[]], [{}], [1]]),
         ("deep", {"a": [{"b": [{"c": {}}]}]}),
+        ("windows", {"dw": {"time_windows": {}, "windows": [], "x": {"cycle_time_windows": {}}}}),
+        ("windows of a list", [{"reserve_soc_time_windows": {}}, {"time_windows": []}]),
+        (
+            "nulls",
+            {
+                "database": {"autosave_interval_sec": None, "path": None},
+                "measurement": {"historic_hours": None, "x": {"historic_hours": None}},
+                "x": {"measurement": {"historic_hours": None}},
+            },
+        ),
     ]
     for label, value in empty_values:
         empty.call(label, value)
