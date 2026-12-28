@@ -95,6 +95,7 @@ fn failure(class: &str, stage: Stage, events: Vec<Event>) -> Failure {
         "PlanningRejection",
         "LegacyRepresentationError",
         "BatteryResolutionError",
+        "BatterySocRangeError",
         "PredictionUpdateError",
         "ForecastCoverageError",
     ]
@@ -411,6 +412,32 @@ fn links_large_and_unreadable_files_are_refused() {
     let reports = list_reports(Some(&output), &mut |_| warnings += 1).unwrap();
     assert!(reports.is_empty());
     assert_eq!(warnings, 1);
+}
+
+#[test]
+fn damaged_files_hide_no_valid_report_from_the_list() {
+    let world = World::new("damaged");
+    let output = world.root.join("output");
+    let folder = output.join("ems-reports");
+    fs::create_dir_all(&folder).unwrap();
+    // The newest first: 150 damaged files, then 120 valid reports.
+    let start = SystemTime::now();
+    for n in 0..270_u16 {
+        let [high, low] = n.to_be_bytes();
+        let id = Uuid([7, 7, 7, 7, 7, 7, 0x47, 7, 0x87, 7, 7, 7, 7, 7, high, low]).hyphenated();
+        let content = format!(r#"{{"report_id":"{id}","timestamp":"2026-12-24T12:00:00Z"}}"#);
+        let path = folder.join(format!("{id}.json"));
+        fs::write(&path, if n < 150 { "{" } else { &content }).unwrap();
+        let file = fs::File::open(&path).unwrap();
+        file.set_modified(start - Duration::from_secs(n.into()))
+            .unwrap();
+    }
+    let reports = list_reports(Some(&output), &mut |warning| panic!("{warning}")).unwrap();
+    let shown: Vec<_> = reports
+        .iter()
+        .map(|report| u16::from_be_bytes([report.report_id.0[14], report.report_id.0[15]]))
+        .collect();
+    assert_eq!(shown, (150..250).collect::<Vec<_>>());
 }
 
 #[test]
