@@ -99,6 +99,13 @@ class TestWattwerkPackage(TestCase):
         self.assertIn("COPY solar/ solar/", self.dockerfile)
         self.assertIn("WATTWERK_PACKAGE_ROOT=/opt/wattwerk/package", self.dockerfile)
         self.assertIn("COPY src/akkudoktoreos/data/profile/ package/data/profile/", self.dockerfile)
+        self.assertIn("COPY src/akkudoktoreos/heatpump*presets.json package/", self.dockerfile)
+        package = Path(__file__).resolve().parents[2] / "src/akkudoktoreos"
+        presets = sorted(path.name for path in package.glob("heatpump*presets.json"))
+        self.assertEqual(
+            sorted(path.name for path in (self.root / "src/akkudoktoreos").glob("*.json")), presets
+        )
+        self.assertEqual(len(presets), 3)
         data = self.root / "src/akkudoktoreos/data"
         for kind in ("battery", "inverter"):
             self.assertTrue(list((data / "profile" / kind).glob("*.json")))

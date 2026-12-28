@@ -17,6 +17,7 @@ COPY run.sh /usr/local/bin/wattwerk-run
 COPY web/ web/
 COPY solar/ solar/
 COPY src/akkudoktoreos/data/profile/ package/data/profile/
+COPY src/akkudoktoreos/heatpump*presets.json package/
 COPY licenses/ licenses/
 COPY DOCS.md ./
 ENV HOME=/data \

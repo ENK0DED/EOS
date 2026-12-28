@@ -15,7 +15,7 @@ export UV_OFFLINE=1 DO_NOT_TRACK=1
 # Supervisor only sends the app folder. Exclude other apps, secrets, build trees
 # and untracked files. Preserve the paths used by include_bytes! in eos-loadfeed.
 git ls-files -z -- rust/Cargo.toml rust/Cargo.lock rust/crates \
-    src/akkudoktoreos/data | tar --null -T - -cf - | tar -xf - -C "$out"
+    src/akkudoktoreos/data ':(glob)src/akkudoktoreos/heatpump*presets.json' | tar --null -T - -cf - | tar -xf - -C "$out"
 cat rust/packaging/Dockerfile.{source,runtime} > "$out/Dockerfile"
 cp rust/packaging/{run.sh,DOCS.md} "$out/"
 cp rust/packaging/config.yaml.in "$out/config.yaml"
