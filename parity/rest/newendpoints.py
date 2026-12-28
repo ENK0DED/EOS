@@ -12,6 +12,8 @@ import math
 from datetime import datetime, timedelta
 from typing import Any
 
+from parity.rest.format import ROOT_TOKEN
+from parity.rest.harness import Fixture
 from parity.rest.scenario import Scenario, Step
 
 
@@ -145,6 +147,70 @@ def no_reports() -> Scenario:
         (
             _get("list", path),
             _get("report", f"{path}/00000000-0000-4000-8000-000000000001"),
+        ),
+    )
+
+
+def _location(name: str, text: str, **more: Any) -> Scenario:
+    """Two reads of the location, with the configuration between them."""
+    path = "/v1/homeassistant/location"
+    return Scenario(
+        name,
+        text,
+        (
+            _get("location", path),
+            _get("latitude of EOS afterwards", "/v1/config/general/latitude"),
+            _get("location with a query", path + "?latitude=1"),
+        ),
+        **more,
+    )
+
+
+def _home(status: int = 200, **more: Any) -> dict[str, Any]:
+    """An add-on whose Supervisor gives this answer about the home.
+
+    An add-on without its folder ``/data`` keeps its configuration in a new temporary folder,
+    here below the root.
+    """
+    url = "http://supervisor/core/api/config"
+    return {
+        "environment": (("SUPERVISOR_TOKEN", "test-supervisor"), ("TMPDIR", ROOT_TOKEN)),
+        "fixtures": (Fixture("GET", url, status, **more),),
+    }
+
+
+def location() -> tuple[Scenario, ...]:
+    """The home coordinates of Home Assistant, and every way to get none."""
+    home = {"latitude": 48.137, "longitude": "11.575", "location_name": "Home", "components": []}
+    access = {"base_url": "http://ha.test:8123/"}
+    moved = (("content-type", "application/json"), ("location", "http://other.test/config"))
+    body = json.dumps(home).encode()
+    invalid = json.dumps({**home, "latitude": 91}).encode()
+    missing = json.dumps({"latitude": 48.137}).encode()
+    return (
+        _location("a/location", "The home of the add-on's Home Assistant.", **_home(body=body)),
+        _location("a/location_no_access", "Neither an address nor an add-on."),
+        _location("a/location_invalid", "A latitude above 90.", **_home(body=invalid)),
+        _location("a/location_missing", "No longitude.", **_home(body=missing)),
+        _location("a/location_list", "A list instead of an object.", **_home(body=b"[]")),
+        _location("a/location_text", "An answer that is not JSON.", **_home(body=b"<html>")),
+        _location("a/location_denied", "The token is refused.", **_home(401, body=body)),
+        _location(
+            "a/location_moved",
+            "A redirect, which is not followed.",
+            **_home(302, headers=moved, body=body),
+        ),
+        _location("a/location_down", "No connection.", **_home(error="connection")),
+        _location(
+            "a/location_url",
+            "The address and the token of the settings, outside of an add-on.",
+            files=_config_file({"adapter": {"homeassistant": {**access, "token": "test-token"}}}),
+            fixtures=(Fixture("GET", "http://ha.test:8123/api/config", body=body),),
+        ),
+        _location(
+            "a/location_url_no_token",
+            "An address without its token.",
+            files=_config_file({"adapter": {"homeassistant": access}}),
         ),
     )
 

@@ -27,6 +27,14 @@ pub type RouteRow = (&'static str, &'static str, &'static str, Kind, bool, bool)
 /// The operations of the reference after the documentation routes and before `/site-map`.
 pub const ROUTES: &[RouteRow] = &[
     (
+        "GET",
+        "/v1/homeassistant/location",
+        "get_homeassistant_location",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
         "POST",
         "/v1/measurement/battery-capacity/{battery_id}",
         "post_battery_capacity",

@@ -2871,6 +2871,7 @@ def scenarios() -> tuple[Scenario, ...]:
         newendpoints.readiness(),
         newendpoints.reports(),
         newendpoints.no_reports(),
+        *newendpoints.location(),
         *newendpoints.overview(),
         *_group_d(),
         *_naive_time_cases(),

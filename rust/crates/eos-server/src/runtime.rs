@@ -149,6 +149,7 @@ pub(crate) struct Application {
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
     started: String,
+    supervisor_token: Option<String>,
     profiles: Arc<Profiles>,
     archive: eos_livepv::Archive,
     price_models: eos_liveprices::PriceModels,
@@ -214,6 +215,7 @@ impl Application {
         } else {
             Arc::new(Network::new())
         };
+        let supervisor_token = token.clone();
         let adapter = Adapter::new(token.clone());
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
@@ -351,6 +353,7 @@ impl Application {
         let mut app = Self {
             monitor,
             started,
+            supervisor_token,
             config,
             data,
             ems,
@@ -436,6 +439,13 @@ impl Application {
         }
         if path.starts_with("/v1/energy-management/reports") {
             return self.reports(row, &request);
+        }
+        if path == "/v1/homeassistant/location" {
+            return crate::location::handle(
+                &self.config,
+                self.connections.transport.as_ref(),
+                self.supervisor_token.as_deref(),
+            );
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
