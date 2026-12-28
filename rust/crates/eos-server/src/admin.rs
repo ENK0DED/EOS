@@ -197,7 +197,8 @@ pub fn timestamp(date: Option<&DateTime>) -> Result<String> {
     }
 }
 
-/// `fastapi_health_get` with the startup timestamp retained across requests.
+/// `fastapi_health_get` with the startup timestamp retained across requests. The last run is
+/// `null` before the first one.
 ///
 /// # Errors
 ///
@@ -216,7 +217,10 @@ pub fn health(
     };
     let ems = Dict::from_str_pairs(vec![
         ("start_datetime".into(), date(start)?),
-        ("last_run_datetime".into(), date(last)?),
+        (
+            "last_run_datetime".into(),
+            last.map_or(Ok(Value::None), |last| date(Some(last)))?,
+        ),
     ]);
     Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
         ("status".into(), Value::from("alive")),
@@ -227,8 +231,7 @@ pub fn health(
     ]))))
 }
 
-/// Keep the process identity and start time fixed. Resolve an absent last-run
-/// timestamp at request time, just like the reference health handler.
+/// Keep the process identity and start time fixed.
 pub fn probe(
     times: eos_ems::RunTimes,
     started: String,

@@ -115,7 +115,7 @@ fn measurements_that_are_not_saved_are_reported() {
 }
 
 #[test]
-fn health_uses_the_process_start_and_the_last_run_or_now() {
+fn health_uses_the_process_start_and_no_run() {
     let case = recorded("health");
     let now = case["setup"]["now"].as_str().unwrap();
     let pins = Pins::new(instant_us(now).unwrap());
@@ -155,9 +155,9 @@ fn health_uses_the_probe_clock_and_the_current_run_start() {
         next["energy-management"]["start_datetime"]
     );
     assert_eq!(initial["started_at"], next["started_at"]);
-    assert_ne!(
+    assert_eq!(
         initial["energy-management"]["last_run_datetime"],
-        next["energy-management"]["last_run_datetime"]
+        Value::Null
     );
     let start = ems
         .set_start_datetime(parse_datetime("2026-03-29T02:05:00Z").unwrap(), 900)
