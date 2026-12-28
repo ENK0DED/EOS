@@ -220,7 +220,6 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "private".into(),
     ]);
     log.ems_error("private");
-    app.log.provider_failure("ElecPriceFixed", true);
     app.log.log(LogRecord::loguru(
         Level::Error,
         "Selected prediction provider failed",

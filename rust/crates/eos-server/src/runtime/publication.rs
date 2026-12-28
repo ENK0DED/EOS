@@ -2,7 +2,7 @@
 //! handlers as ordinary requests, including masking configuration secrets.
 //! Leave Raised values intact for the router to attach the request's instance.
 
-use super::{Application, HandlerResult, Probe, Raised, Request, RouteRow, RunChanges};
+use super::{Application, HandlerResult, Probe, Raised, Request, RouteRow, RunChanges, Scope};
 use eos_http::{
     app::{Reply, ResponseModel},
     encode::render_reply,
@@ -91,6 +91,8 @@ impl Application {
                 && (config_write(row) || matches!(row.2, "put_profile" | "delete_profile"))
         });
         if settings_changed || changes.adapter_settings || changes.published || edited {
+            // Computed settings can ask Home Assistant.
+            let _offer = self.offer(Scope::Everything);
             self.publish_snapshot(changes.published, response, changes.delivery_errors);
         }
         self.monitor.set("storage", self.data.status(&self.config));

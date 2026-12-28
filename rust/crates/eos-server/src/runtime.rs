@@ -1,10 +1,12 @@
 //! The shared owner of the EOS endpoints and periodic operations.
 use crate::lifecycle::{Exit, Settings};
 use crate::{
-    admin, configrest,
+    admin,
+    checkpoint::{Open, Scope},
+    configrest,
     installation::{Installation, integer, text},
-    services::{Connections, Notifications, RunChanges},
-    worker::{Probe, Service},
+    services::{Connections, Notifications, RunChanges, Stoppable},
+    worker::{Outside, Probe, Service},
 };
 use eos_adapter::{Adapter, HomeAssistant};
 use eos_commonsettings::runtime::{FixedEnvironment, HostLookup, Runtime};
@@ -224,13 +226,20 @@ impl Application {
         } else {
             Arc::new(Network::new())
         };
+        let monitor = crate::monitor::Monitor::default();
+        let transport: Arc<dyn Transport + Send + Sync> = Arc::new(Stoppable {
+            transport,
+            monitor: monitor.clone(),
+        });
         let supervisor_token = token.clone();
         let broker: Arc<dyn eos_mqtt::Connect> = if offline {
             Arc::new(eos_mqtt::Unreachable::default())
         } else {
             Arc::new(eos_mqtt::Network::default())
         };
-        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log));
+        let running = monitor.clone();
+        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log))
+            .stopped_by(Arc::new(move || running.cancelled()));
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
         sections.providers.homeassistant = adapter.runtime(transport.clone());
@@ -301,7 +310,13 @@ impl Application {
         if offline {
             eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
         }
-        let monitor = crate::monitor::Monitor::default();
+        let (cache, frozen) = (data.cache.clone(), pins.clone());
+        data.saves_without_owner(&monitor.checkpoint, move || {
+            let context = frozen.as_ref().map(Pins::context).unwrap_or_default();
+            eos_time::context::with_context(context, || {
+                eos_cache::filestore::cache_save(&cache).is_ok()
+            })
+        });
         let connections = Connections {
             monitor: monitor.clone(),
             adapter,
@@ -394,7 +409,8 @@ impl Application {
     }
 
     /// The restart or shutdown endpoint. It answers without the owner, which can be busy with
-    /// a run. The state is saved when the server has stopped, see [`crate::lifecycle`]: a new
+    /// a run. A restart saves the state before the answer and stops the server after a pause,
+    /// see [`crate::lifecycle`]. Every stop saves the state once more at its end: a new
     /// process starts only after this one.
     fn control(&self, name: &'static str) -> (&'static str, Probe) {
         let restart = name == "fastapi_admin_server_restart_post";
@@ -416,6 +432,9 @@ impl Application {
             }) {
                 return Err(HttpException::new(503, "Server stopping").into());
             }
+            if !restart {
+                monitor.restart_now();
+            }
             monitor.drain();
             log.event(Level::Info, name);
             Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
@@ -431,6 +450,14 @@ impl Application {
             ]))))
         });
         (name, probe)
+    }
+
+    /// Offers the unsaved state to the jobs that save it, for the time of an operation that
+    /// can take long.
+    pub(crate) fn offer(&mut self, scope: Scope) -> Open {
+        self.monitor
+            .checkpoint
+            .open(scope, &mut self.config, &mut self.data.measurement)
     }
 
     fn dispatch(
@@ -454,13 +481,6 @@ impl Application {
         }
         if path.starts_with("/v1/energy-management/reports") {
             return self.reports(row, &request);
-        }
-        if path == "/v1/homeassistant/location" {
-            return crate::location::handle(
-                &self.config,
-                self.connections.transport.as_ref(),
-                self.supervisor_token.as_deref(),
-            );
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
@@ -543,6 +563,7 @@ impl Application {
             },
         );
         if result.is_err()
+            && !self.monitor.cancelled()
             && row.0 == "POST"
             && matches!(
                 path,
@@ -568,7 +589,7 @@ impl Application {
             .map(drop);
         // The services hold parts of the application until here.
         drop(services);
-        if result.is_err() {
+        if result.is_err() && !self.monitor.cancelled() {
             self.log.ems_error(failed_stage(&self.ems));
         }
         self.report_run(true);
@@ -644,11 +665,24 @@ impl Service for Application {
         probes.push(self.control("fastapi_admin_server_shutdown_post"));
         probes
     }
+    fn outside(&mut self, row: &'static RouteRow) -> Option<Outside> {
+        if row.1 != "/v1/homeassistant/location" {
+            return None;
+        }
+        let access =
+            eos_adapter::adapter_access(&self.config, self.supervisor_token.as_deref()).ok();
+        let transport = self.connections.transport.clone();
+        Some(Box::new(move || {
+            crate::location::handle(access, transport.as_ref())
+        }))
+    }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
+            let offer = self.offer(scope(row));
             let reply = self.dispatch(row, request, &mut changes);
+            drop(offer);
             let reply = self.diagnose(reply);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.
@@ -670,6 +704,29 @@ impl Service for Application {
             self.finish(changes, Some((row, &reply)));
             reply
         })
+    }
+}
+
+/// What another thread can save during a request. Requests that do not wait for the network
+/// and compute little are named here, every other one offers everything.
+fn scope(row: &RouteRow) -> Scope {
+    let (method, path) = (row.0, row.1);
+    let below = |prefixes: &[&str]| prefixes.iter().any(|prefix| path.starts_with(prefix));
+    let local = [
+        "/v1/measurement/",
+        "/v1/logging/",
+        "/v1/admin/",
+        "/v1/profile",
+    ];
+    let local_reads = ["/v1/prediction/", "/v1/energy-management/"];
+    if below(&local) || method == "GET" && below(&local_reads) {
+        return Scope::Nothing;
+    }
+    match path {
+        "/v1/config/file" | "/v1/config/reset" | "/v1/config/revert" | "/v1/config/backup" => {
+            Scope::Measurements
+        }
+        _ => Scope::Everything,
     }
 }
 

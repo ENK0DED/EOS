@@ -157,6 +157,15 @@ impl Installation {
         }
     }
 
+    /// Lets other threads save the measurement file and the cache index.
+    pub(crate) fn saves_without_owner(
+        &self,
+        checkpoint: &crate::checkpoint::Checkpoint,
+        cache: impl Fn() -> bool + Send + Sync + 'static,
+    ) {
+        checkpoint.install(self.fs.clone(), self.folder.clone(), Box::new(cache));
+    }
+
     /// Refresh live settings. A new database location or enablement applies
     /// at startup, keeping every pending write on its original connection.
     ///

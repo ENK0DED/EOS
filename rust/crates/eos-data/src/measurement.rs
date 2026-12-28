@@ -62,6 +62,25 @@ pub struct MeterPeriod {
     pub last_key: String,
 }
 
+/// The complete text of a measurement file, see [`Measurement::snapshot`].
+pub struct Snapshot {
+    path: PathBuf,
+    json: String,
+}
+
+impl Snapshot {
+    /// Replaces the file.
+    ///
+    /// # Errors
+    ///
+    /// The kind of the first failed step. The former file stays complete.
+    pub fn write(&self) -> Result<()> {
+        eos_coremodel::persistence::replace(&self.path, self.json.as_bytes())
+            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))
+            .map_err(|e| DataError::runtime(format!("Measurement snapshot failed: {}", e.kind())))
+    }
+}
+
 /// Measurement, owned by the caller. Imports and ordinary lookups use the sequence.
 #[derive(Debug)]
 pub struct Measurement {
@@ -725,15 +744,34 @@ impl Measurement {
             self.sequence.save()?;
             return Ok(true);
         }
-        let Some(path) = measurement_file(folder) else {
+        let Some(snapshot) = self.snapshot(fs, folder)? else {
             return Ok(false);
         };
-        self.save_file(fs, &path)
-            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))?;
+        snapshot.write()?;
+        self.sequence.snapshot_saved();
         Ok(true)
     }
 
-    fn save_file(&mut self, fs: &Fs, path: &PyPath) -> Result<()> {
+    /// The measurement file as [`Measurement::save`] writes it without a database, for a save
+    /// on another thread while the measurements are in use. `None` without a data folder.
+    ///
+    /// # Errors
+    ///
+    /// Invalid records, and more data than the file may hold.
+    pub fn snapshot(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Snapshot>> {
+        let Some(path) = measurement_file(folder) else {
+            return Ok(None);
+        };
+        let json = self
+            .file_text()
+            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))?;
+        Ok(Some(Snapshot {
+            path: fs.os_path(&path),
+            json,
+        }))
+    }
+
+    fn file_text(&mut self) -> Result<String> {
         use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
         let options = DumpsOptions {
             indent: Some(Indent::Width(4)),
@@ -758,11 +796,7 @@ impl Measurement {
                 "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
             ));
         }
-        eos_coremodel::persistence::replace(&fs.os_path(path), json.as_bytes()).map_err(|e| {
-            DataError::runtime(format!("Measurement snapshot failed: {}", e.kind()))
-        })?;
-        self.sequence.snapshot_saved();
-        Ok(())
+        Ok(json)
     }
 
     /// Warm the recent database window. Without a database, validate
