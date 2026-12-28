@@ -523,6 +523,17 @@ fn to_datetime() -> Result<(), Error> {
 }
 
 #[test]
+fn to_wall_datetime() -> Result<(), Error> {
+    replay("datetimeutil/to_wall_datetime", |call| {
+        let (value, zone) = (
+            decode_args(call, "value")?,
+            decode_args(call, "in_timezone")?,
+        );
+        Ok(dtu::to_wall_datetime(&value, &zone).and_then(|d| encode_datetime(&d)))
+    })
+}
+
+#[test]
 fn to_datetime_process() -> Result<(), Error> {
     replay("datetimeutil/to_datetime_process", to_datetime_call)
 }

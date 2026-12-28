@@ -1533,7 +1533,7 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
 
 `crates/eos-time` ports `utils/datetimeutil.py` with the parts of pendulum 3.3.0,
 python-dateutil 2.9.0, CPython 3.13 `datetime`/`zoneinfo`/`time`/`re`/`str.format` and
-tzfpy 2.1.2 that it calls, and the date, time and duration operations EOS callers use.
+tzfpy 2.2.0 that it calls, and the date, time and duration operations EOS callers use.
 No date library is used (`chrono`, `jiff` and `time` normalize gaps and folds, parse and
 format differently, and carry their own zone data). The golden cases in
 `parity/golden/datetimeutil/` name the rules below in brackets; where a rule has no case,
@@ -1683,7 +1683,7 @@ the bullet says how it was checked.
   `int()`/`float()` of strings follow Python's Unicode tables in `pystr`
   (`reference_table` compares every code point, also the IGNORECASE matches of every
   cased character).
-- Locations: tzfpy 2.1.2 is `tzf_rs::DefaultFinder` (tzf-rs 2.1.4, tzf-dist 0.0.2026-f,
+- Locations: tzfpy 2.2.0 is `tzf_rs::DefaultFinder` (tzf-rs 2.3.1, tzf-dist 0.0.2026-f-fix1,
   geometry-rs 0.5.1, pinned with `=`); the same code on the same data
   (`location_sweep`).
 - Exception causes: `PyError::cause` is `__cause__` (`raise ... from e`), recorded by the

@@ -680,6 +680,13 @@ def to_datetime(
     )
 
 
+def to_wall_datetime(ctx: dict[str, Any], value: Any, in_timezone: Any = None) -> Any:
+    """``datetimeutil.to_wall_datetime`` on decoded arguments."""
+    return _call(
+        ctx, lambda: dtu.to_wall_datetime(decode(value), in_timezone=decode(in_timezone))
+    )
+
+
 def to_time(
     ctx: dict[str, Any],
     value: Any,
@@ -1358,6 +1365,15 @@ def _to_datetime_case(tests: types.ModuleType) -> Case:
     ):
         case.call(f"in_timezone {tz!r}", _ctx(), "2024-10-13T15:30:00", None, tz)
     case.call("in_timezone object", _ctx(), "2024-10-13T15:30:00", None, _zone("Asia/Tokyo"))
+    # Offsets with seconds, as Berlin had before 1893.
+    for value in (
+        "1880-01-01T00:53:28+00:53:28",
+        "1880-01-01T00:53:28.5-00:53:28",
+        "1880-01-01T00:53:28+23:59:59",
+        "1880-01-01T00:53:28+00:53:60",
+        "1880-01-01T00:53:28+24:00:00",
+    ):
+        case.call(f"offset with seconds {value}", _ctx("America/New_York"), value, None, "UTC")
     # as_string.
     for as_string in (True, False, "UTC", "utc", "Utc", "YYYY-MM-DD HH:mm:ss", "", "iso"):
         for value in ("2024-10-13T15:30:00.5", "2024-01-01"):
@@ -1688,6 +1704,48 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
         "P1M/2024-01-01",
         "2024-01-01T00:00Z/P1M",
         "2024-01-01T00:00/2024-01-01T00:00Z",
+        # Every unit, separators and what is left over.
+        "1 week 1 day",
+        "2 weeks, 3 days and 4 hrs",
+        "1 hr 5 mins 7 secs",
+        "3h20m10s",
+        "1.5h",
+        "0.1 h 0.2 h 0.3 h 1.7 s",
+        "1 min 1 sec",
+        "2 Weeks",
+        "and",
+        "",
+        "   ",
+        "+90",
+        "-90",
+        "-90.5",
+        "+ 90",
+        "90.",
+        ".5 hours",
+        "5. hours",
+        "1..5 hours",
+        "5 hours.",
+        "1 hour; 5 minutes",
+        "1 hour 5",
+        "hours 5",
+        "5 fortnights",
+        "5 h\u00bd",
+        "1_0 hours",
+        "\u0663 hours",
+        "inf hours",
+        "nan hours",
+        "T02:30",
+        "2:30",
+        "123:30",
+        "02:60",
+        "02:30:15,25",
+        "02:30:60",
+        "\u0660\u0662:30",
+        "P1D/2024-01-01",
+        "Pfoo",
+        "p1d",
+        "P",
+        "PT",
     ):
         values[repr(text)] = text
     values.update(
@@ -2108,6 +2166,37 @@ def _to_timezone_case(tests: types.ModuleType) -> Case:
     for local in ("UTC", "Etc/GMT", "GMT", "Europe/Berlin", "Etc/Zulu"):
         for as_string in (True, False):
             case.call(f"local {local} {as_string}", _ctx(local), None, None, as_string)
+    return case
+
+
+def _wall_case() -> Case:
+    case = _case(
+        "datetimeutil/to_wall_datetime",
+        to_wall_datetime,
+        "akkudoktoreos.utils.datetimeutil:to_wall_datetime: datetime objects of every class "
+        "with and without zone, dates, strings and numbers.",
+    )
+    fixed = {"type": "FixedTimezone", "offset": 3600}
+    values: dict[str, Any] = {
+        "text": "2026-01-15T07:00",
+        "text with offset": "2026-01-15T07:00:00+05:00",
+        "timestamp": 1768460400,
+        "bad text": "soon",
+        "list": [1],
+    }
+    for cls in ("stdlib", "pendulum", "pydantic"):
+        values[f"{cls} naive"] = _dt((2026, 1, 15, 7), None, cls)
+        values[f"{cls} naive in a gap"] = _dt((2026, 3, 29, 2, 30, 0, 5), None, cls)
+        values[f"{cls} naive repeated"] = _dt((2026, 10, 25, 2, 30), None, cls, 1)
+        values[f"{cls} aware"] = _dt(
+            (2026, 1, 15, 7), {"type": "ZoneInfo", "key": "Asia/Tokyo"} if cls == "stdlib" else fixed, cls
+        )
+        values[f"{cls} date"] = {"kind": "date", "class": cls, "fields": [2026, 7, 1]}
+    for label, value in values.items():
+        for zone in (None, "Europe/Berlin", "UTC"):
+            case.call(f"{label} in {zone}", _ctx("America/New_York"), value, zone)
+    case.call("zone object", _ctx(), values["stdlib naive"], _zone("Asia/Tokyo"))
+    case.call("bad zone", _ctx(), values["stdlib naive"], "Mars/Base")
     return case
 
 
@@ -3777,6 +3866,7 @@ def record() -> list[Case]:
         tests = _test_module()
         return [
             _to_datetime_case(tests),
+            _wall_case(),
             _to_time_case(tests),
             _to_duration_case(tests),
             _to_duration_format_case(),
