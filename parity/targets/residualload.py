@@ -417,9 +417,7 @@ def record() -> list[Case]:
                     ("other unit", {"unit": "EUR / kWh"}),
                     ("fewer prices", {"price": [75.0] * 9}),
                 ):
-                    table[2] = _answer(
-                        "https://api.energy-charts.info/price", {**charts, **change}
-                    )
+                    table[2] = _answer("https://api.energy-charts.info/price", {**charts, **change})
                     provider_case.call(name, now, 4, json.dumps(table), False)
                 table[2] = _answer("https://api.energy-charts.info/price", None, fail=True)
                 provider_case.call("no fallback", now, 4, json.dumps(table), False)

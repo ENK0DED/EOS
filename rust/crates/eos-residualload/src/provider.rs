@@ -572,15 +572,13 @@ pub fn update_with_training(
     if read(&path, 1 << 20)
         .and_then(|b| serde_json::from_slice::<Json>(&b).ok())
         .is_none_or(|v| v["model_basis"] != BASIS_VERSION)
+        && let Err(e) = std::fs::remove_file(path)
+        && e.kind() != std::io::ErrorKind::NotFound
     {
-        if let Err(e) = std::fs::remove_file(path)
-            && e.kind() != std::io::ErrorKind::NotFound
-        {
-            eos_log::warning!(
-                MODULE,
-                "ElecPriceResidualLoad: could not retire obsolete uncertainty ({e})"
-            );
-        }
+        eos_log::warning!(
+            MODULE,
+            "ElecPriceResidualLoad: could not retire obsolete uncertainty ({e})"
+        );
     }
     base_update(
         sequence,

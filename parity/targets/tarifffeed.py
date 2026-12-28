@@ -402,7 +402,9 @@ def _remote(case: Case, name: str, rng: np.random.Generator) -> None:
             ("zone", mirror, "AT"),
             ("no series", [], "DE-LU"),
         ):
-            call(label, {}, direct=True, purchase="ElecPriceSMARD", mirror=rows, zone=zone, updates=2)
+            call(
+                label, {}, direct=True, purchase="ElecPriceSMARD", mirror=rows, zone=zone, updates=2
+            )
         call(
             "other filter",
             {},
