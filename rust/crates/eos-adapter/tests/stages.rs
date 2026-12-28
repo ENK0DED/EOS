@@ -81,14 +81,15 @@ struct Wire {
     requests: Shared<Vec<Golden>>,
 }
 
-/// What `requests` raises, with the causes of urllib3 as texts.
+/// What `requests` raises, with the causes of urllib3 as texts, and without the URL as
+/// `eos_requests::Error::told` has it.
 fn failure(kind: &str) -> Error {
     let caused = |class, reason: &str| {
         Error::new(
             class,
             format!(
-                "HTTPConnectionPool(host='ha.test', port=8123): Max retries exceeded with url: \
-                 /api/states (Caused by {reason})"
+                "HTTPConnectionPool(host='ha.test', port=8123): Max retries exceeded \
+                 (Caused by {reason})"
             ),
         )
     };
@@ -147,7 +148,11 @@ impl Transport for Wire {
         match self.fixtures.lock().unwrap().get(&name) {
             None => Err(Error::new(
                 Class::ConnectionError,
-                format!("no fixture for {name}"),
+                format!(
+                    "no fixture for {} {}",
+                    request.method,
+                    eos_log::address(&request.url)
+                ),
             )),
             Some(Golden::Str(kind)) => Err(failure(kind)),
             Some(answer) => {
@@ -516,7 +521,12 @@ fn run(name: &str, scenario: &Golden) -> Golden {
 #[test]
 fn recorded_scenarios() -> Result<(), eos_parity::Error> {
     let mut report = Report::new();
-    for call in &Case::load("adapterstages/run")?.calls {
+    // The port does not quote the state of an entity.
+    let own = [(
+        "State 'playing' of entity 'sensor.playing' is not a number.",
+        Some("State of entity 'sensor.playing' is not a number (str of size 7)."),
+    )];
+    for call in &Case::load("adapterstages/run")?.own_messages(&own)?.calls {
         report.add(call.compare_result(run(&call.label, call.arg("scenario")?)));
     }
     report.finish();

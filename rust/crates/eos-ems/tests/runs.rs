@@ -767,7 +767,8 @@ fn acquisition_publication_and_dispatch() {
         hooks.fail_notify = false;
         ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
             .unwrap();
-        assert!(ems.log.iter().any(|s| s.contains("works again")));
+        let recovered = "Optimization notification to https://example.invalid works again.";
+        assert!(ems.log.iter().any(|s| s == recovered));
         for mode in [Mode::Disabled, Mode::Prediction] {
             hooks.events.clear();
             opts.mode = Some(mode);
