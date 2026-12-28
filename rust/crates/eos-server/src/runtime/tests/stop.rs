@@ -49,10 +49,26 @@ async fn eventually(what: &str, mut done: impl FnMut() -> bool) {
 
 /// The status and the body of an answer, `None` if the server ended the connection.
 async fn send(port: u16, method: &str, target: &str, body: &str) -> Option<(u16, Json)> {
+    send_as(port, "", method, target, body).await
+}
+
+/// [`send`] with the operation ID `id`, none if it is empty.
+async fn send_as(
+    port: u16,
+    id: &str,
+    method: &str,
+    target: &str,
+    body: &str,
+) -> Option<(u16, Json)> {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).await.ok()?;
     let head = format!(
         "{method} {target} HTTP/1.1\r\nhost: eos\r\nconnection: close\r\n\
-         content-type: application/json\r\ncontent-length: {}\r\n\r\n{body}",
+         content-type: application/json\r\n{}content-length: {}\r\n\r\n{body}",
+        if id.is_empty() {
+            String::new()
+        } else {
+            format!("idempotency-key: {id}\r\n")
+        },
         body.len()
     );
     stream.write_all(head.as_bytes()).await.ok()?;
@@ -66,6 +82,17 @@ async fn send(port: u16, method: &str, target: &str, body: &str) -> Option<(u16,
 impl Running {
     /// `predictions` is the limit of a save that has to wait for the hanging provider.
     async fn start(name: &str, predictions: Duration, database: bool) -> Self {
+        let limits = Limits {
+            configuration: LONG,
+            measurements: LONG,
+            predictions,
+            cache: LONG,
+            restart: 2 * SHORT,
+        };
+        Self::start_with(name, limits, database).await
+    }
+
+    async fn start_with(name: &str, limits: Limits, database: bool) -> Self {
         let world = support::World::new(name);
         let provider = if database { r#""SQLite""# } else { "null" };
         let settings = format!(
@@ -85,13 +112,6 @@ impl Running {
         let node_red = r#"{"adapter":{"provider":["NodeRED"]}}"#;
         let put = app.handle(request("PUT", CONFIG, node_red)).await;
         assert_eq!(put.status, 200);
-        let limits = Limits {
-            configuration: LONG,
-            measurements: LONG,
-            predictions,
-            cache: LONG,
-            restart: 2 * SHORT,
-        };
         let (log, exit) = owner
             .call(|state| (state.log.clone(), state.stop.subscribe()))
             .await
@@ -178,9 +198,13 @@ impl Running {
         self.world.root.join(name)
     }
 
-    fn interval_on_disk(&self) -> Json {
+    fn on_disk(&self) -> Json {
         let text = std::fs::read(self.file("EOS.config.json")).unwrap();
-        serde_json::from_slice::<Json>(&text).unwrap()["ems"]["interval"].clone()
+        serde_json::from_slice(&text).unwrap()
+    }
+
+    fn interval_on_disk(&self) -> Json {
+        self.on_disk()["ems"]["interval"].clone()
     }
 
     /// The last state of charge in the measurement file.
@@ -196,6 +220,35 @@ impl Running {
             .expect("the stop waited for the owner")
             .unwrap()
             .unwrap();
+    }
+
+    /// The last value of a measurement for the next process, while this one still runs.
+    async fn stored(&self, key: &str) -> Json {
+        let (next, app, _) = start(&self.world, Pins::new(0)).await;
+        next.call(|state| state.data.stores().load().unwrap())
+            .await
+            .unwrap();
+        let series = format!("/v1/measurement/series?key={key}");
+        let values = json(&app.handle(request("GET", &series, "")).await);
+        let values = values["data"].as_object();
+        let last = values.and_then(|values| values.values().next_back());
+        last.cloned().unwrap_or_default()
+    }
+
+    /// Whether the saves of the background jobs failed when they ran next.
+    async fn save_fails(&self) -> [bool; 2] {
+        let before = self.runs(SAVES);
+        self.tick();
+        eventually("the jobs waited for the operation", || {
+            let runs = self.runs(SAVES);
+            runs[0] > before[0] && runs[1] > before[1]
+        })
+        .await;
+        let rows = self.owner.monitor.manager().diagnostics();
+        SAVES.map(|name| {
+            let mut rows = rows.as_array().unwrap().iter();
+            rows.find(|row| row["name"] == name).unwrap()["failed"] == true
+        })
     }
 
     fn logged(&self, text: &str) -> bool {
@@ -226,19 +279,7 @@ async fn a_stop_saves_what_was_answered_while_a_provider_hangs() {
         assert!(eos.file("cache/cachefilestore.json").is_file());
         assert_eq!(eos.interval_on_disk(), 607.0);
         // The next process has the measurement. The provider of the former one still hangs.
-        let (next, app, _) = start(&eos.world, Pins::new(0)).await;
-        next.call(|state| state.data.stores().load().unwrap())
-            .await
-            .unwrap();
-        let read = app
-            .handle(request(
-                "GET",
-                &format!("/v1/measurement/series?key={KEY}"),
-                "",
-            ))
-            .await;
-        let values = json(&read)["data"].as_object().unwrap().clone();
-        assert_eq!(values.values().next_back().unwrap(), 0.61, "{database}");
+        assert_eq!(eos.stored(KEY).await, 0.61, "{database}");
     }
 }
 
@@ -282,12 +323,12 @@ async fn periodic_saves_do_not_wait_for_a_prediction_update() {
 
 #[tokio::test]
 async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
-    for scheduled in [false, true] {
+    for operation in ["", RUN, UPDATE, "/v1/prediction/update/ElecPriceImport"] {
         let mut eos = Running::start("stop-run", SHORT, false).await;
-        let release = if scheduled {
+        let release = if operation.is_empty() {
             eos.hang(|| eos.tick()).await
         } else {
-            eos.hang_in(RUN).await.0
+            eos.hang_in(operation).await.0
         };
         assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
         eos.ended().await;
@@ -310,6 +351,7 @@ async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
         assert!(runtime["dispatch_errors"].is_null(), "{runtime}");
         // A cancelled run is no failed one, nor is the provider it was waiting for.
         assert!(!eos.logged("request refused"));
+        assert!(!eos.logged("Prediction update failed"), "{operation}");
         assert!(!eos.logged("Energy management failed"));
         assert!(!eos.file("output/ems-reports").exists());
     }
@@ -392,7 +434,7 @@ impl Transport for Sensors {
             let _ = entered.send(());
             let _ = wait.blocking_recv();
         }
-        let body = br#"{"state": "55", "attributes": {"unit_of_measurement": "%"}}"#;
+        let body = br#"{"state": "55", "attributes": {"unit_of_measurement": "%"}, "data": {"host": "127.0.0.1"}}"#;
         Ok(eos_requests::Reply {
             status: 200,
             reason: "OK".into(),
@@ -431,14 +473,21 @@ impl Running {
         self.owner
             .call(move |state| {
                 let monitor = state.monitor.clone();
+                let checkpoint = monitor.checkpoint.clone();
                 state.connections.transport = Arc::new(crate::services::Stoppable {
                     transport,
                     monitor: monitor.clone(),
                 });
                 let log = crate::services::broker_log(&state.log);
-                state.connections.adapter =
-                    eos_adapter::Adapter::new(None, Arc::new(Broker(count)), log)
-                        .stopped_by(Arc::new(move || monitor.cancelled()));
+                state.connections.adapter = eos_adapter::Adapter::new(
+                    Some("test-only".into()),
+                    Arc::new(Broker(count)),
+                    log,
+                )
+                .stopped_by(Arc::new(move || monitor.cancelled()))
+                .reporting(Arc::new(move |config, measurement| {
+                    checkpoint.refresh(config, measurement);
+                }));
                 state.supervisor_token = Some("test-only".into());
             })
             .await
@@ -459,16 +508,19 @@ async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
     let read = r#"{"adapter": {"provider": ["HomeAssistant", "NodeRED"], "homeassistant": {
         "base_url": "http://127.0.0.1:1", "token": "test-only", "device_measurement_entity_ids":
         {"bat1-soc-factor": "sensor.first", "bat2-soc-factor": "sensor.second",
-        "bat3-soc-factor": "sensor.third"}}}}"#;
+        "bat3-soc-factor": "sensor.third"}, "load_emr_entity_ids": ["sensor.meter"]}}}"#;
     let deliver = r#"{"adapter": {"provider": ["NodeRED", "MQTT"],
         "mqtt": {"host": "127.0.0.1"}}}"#;
-    for (adapters, part, soc, requests) in [
-        (read, "sensor.second", 0.55, 2),
-        (deliver, "control_dispatch", 0.61, 2),
+    let ask = r#"{"adapter": {"provider": ["NodeRED", "MQTT"], "mqtt": {"host": null}}}"#;
+    for (adapters, part, soc, requests, database) in [
+        (read, "sensor.second", 0.55, 2, false),
+        (read, "sensor.second", 0.55, 2, true),
+        (deliver, "control_dispatch", 0.61, 2, false),
+        (ask, "supervisor/services/mqtt", 0.61, 3, false),
     ] {
         let reads = adapters == read;
         let limit = if reads { LONG } else { SHORT };
-        let mut eos = Running::start("stop-adapters", limit, false).await;
+        let mut eos = Running::start("stop-adapters", limit, database).await;
         let (sensors, asked, release) = Sensors::new(part);
         let connections = eos.connect(&sensors, adapters).await;
         eos.put_values().await;
@@ -477,14 +529,18 @@ async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
         assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
         assert!(client.await.unwrap().is_none());
         if reads {
-            // Saved while the second sensor hangs. What the first one sent follows.
+            // Saved while the second sensor hangs, also what the first one sent and the key of
+            // the meter. The late answer of the second one is not used.
             eventually("the save waited for the adapter", || {
-                eos.file("measurement.json").is_file()
+                eos.on_disk()["measurement"]["load_emr_keys"][0] == "sensor.meter"
             })
             .await;
-            assert_eq!(eos.soc_on_disk(), 0.61);
+            tokio::time::timeout(LONG, async { while eos.stored(KEY).await != soc {} })
+                .await
+                .expect("the first reading was not saved");
             release.send(()).unwrap();
             eos.ended().await;
+            assert_eq!(eos.stored("bat2-soc-factor").await, Json::Null);
         } else {
             eos.ended().await;
             release.send(()).unwrap();
@@ -499,7 +555,7 @@ async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
             .await
             .unwrap();
         let runtime = json(&render_reply(runtime.unwrap(), &ResponseModel::None, "").unwrap());
-        assert_eq!(eos.soc_on_disk(), soc);
+        assert_eq!(eos.stored(KEY).await, soc);
         assert_eq!(plan, !reads);
         assert_eq!(runtime["stage"], "IDLE");
         assert!(runtime["dispatch_errors"].is_null(), "{runtime}");
@@ -525,4 +581,236 @@ async fn requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant() {
     assert_eq!(eos.soc_on_disk(), 0.61);
     assert!(!eos.logged("did not end in time"));
     release.send(()).unwrap();
+}
+
+/// Refuses new records in the database, like a full disk.
+fn refuse_records(eos: &Running, refuse: bool) {
+    use std::os::unix::ffi::OsStrExt;
+    let path = eos.file("db/sqlitedatabase/data.db");
+    let sql = if refuse {
+        "CREATE TRIGGER refuse BEFORE INSERT ON records BEGIN SELECT RAISE(ABORT, 'full'); END"
+    } else {
+        "DROP TRIGGER refuse"
+    };
+    let mut db = eos_database::sqlite3::Connection::connect(path.as_os_str().as_bytes()).unwrap();
+    db.execute(sql, &[]).unwrap();
+    db.commit().unwrap();
+}
+
+#[tokio::test]
+async fn a_failed_save_is_repeated_while_the_provider_still_hangs() {
+    let eos = Running::start("save-again", LONG, true).await;
+    eos.put_values().await;
+    let (config, aside) = (eos.file("EOS.config.json"), eos.file("aside"));
+    refuse_records(&eos, true);
+    std::fs::rename(&config, &aside).unwrap();
+    std::fs::create_dir(&config).unwrap();
+    let (release, client) = eos.hang_in(UPDATE).await;
+    for _ in 0..2 {
+        assert_eq!(eos.save_fails().await, [true; 2]);
+    }
+    refuse_records(&eos, false);
+    std::fs::remove_dir(&config).unwrap();
+    std::fs::rename(&aside, &config).unwrap();
+    // A panic during the write loses nothing either.
+    let checkpoint = eos.owner.monitor.checkpoint.clone();
+    checkpoint.during_next_write(|| panic!("a panic of the test"));
+    let failed = eos.save_fails().await;
+    assert_ne!(failed[0], failed[1]);
+    assert_eq!(eos.save_fails().await, [false; 2]);
+    assert_eq!(eos.interval_on_disk(), 607.0);
+    assert_eq!(eos.stored(KEY).await, 0.61);
+    // The owner knows that they are saved, and does not write them again.
+    refuse_records(&eos, true);
+    release.send(()).unwrap();
+    assert_eq!(client.await.unwrap().unwrap().0, 200);
+    let pending = eos
+        .owner
+        .call(|state| state.data.measurement.sequence.pending_writes())
+        .await
+        .unwrap();
+    assert_eq!(pending, 0);
+}
+
+/// Never answers.
+struct Silent(AtomicU32, std::sync::Mutex<std::sync::mpsc::Receiver<()>>);
+
+impl Transport for Silent {
+    fn send(
+        &self,
+        _: &mut eos_requests::Pools,
+        _: &eos_requests::PreparedRequest,
+        _: &eos_requests::Timeout,
+    ) -> eos_requests::Result<eos_requests::Reply> {
+        self.0.fetch_add(1, Ordering::Relaxed);
+        let _ = self.1.lock().unwrap().recv();
+        Err(eos_requests::Error::new(
+            eos_requests::Class::ConnectionError,
+            "offline",
+        ))
+    }
+}
+
+/// The threads of the server for blocking work, see `launch::main`.
+const THREADS: usize = 40;
+
+fn on_the_threads_of_the_server(test: impl Future<Output = ()>) {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .max_blocking_threads(THREADS)
+        .build()
+        .unwrap();
+    runtime.block_on(test);
+    runtime.shutdown_background();
+}
+
+#[test]
+fn a_stop_saves_while_all_threads_for_blocking_work_wait() {
+    on_the_threads_of_the_server(async {
+        let mut eos = Running::start("no-thread", SHORT, false).await;
+        eos.put_values().await;
+        let (_release, _client) = eos.hang_in(UPDATE).await;
+        let (end, wait) = std::sync::mpsc::channel::<()>();
+        let wait = Arc::new(std::sync::Mutex::new(wait));
+        let busy = Arc::new(AtomicU32::new(0));
+        for _ in 0..THREADS {
+            let (wait, busy) = (wait.clone(), busy.clone());
+            tokio::task::spawn_blocking(move || {
+                busy.fetch_add(1, Ordering::Relaxed);
+                let _ = wait.lock().unwrap().recv();
+            });
+        }
+        eventually("the threads did not start", || {
+            busy.load(Ordering::Relaxed) as usize == THREADS
+        })
+        .await;
+        assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
+        eos.ended().await;
+        assert_eq!(eos.interval_on_disk(), 607.0);
+        assert_eq!(eos.soc_on_disk(), 0.61);
+        assert!(eos.file("cache/cachefilestore.json").is_file());
+        drop(end);
+    });
+}
+
+#[test]
+fn few_requests_wait_for_home_assistant_at_the_same_time() {
+    on_the_threads_of_the_server(async {
+        let eos = Running::start("many-locations", SHORT, false).await;
+        let (end, wait) = std::sync::mpsc::channel::<()>();
+        let silent = Arc::new(Silent(AtomicU32::new(0), std::sync::Mutex::new(wait)));
+        let transport = silent.clone();
+        eos.owner
+            .call(move |state| {
+                state.connections.transport = transport;
+                state.supervisor_token = Some("test-only".into());
+            })
+            .await
+            .unwrap();
+        let clients: Vec<_> = (0..THREADS + 10)
+            .map(|_| {
+                let location = "/v1/homeassistant/location";
+                tokio::spawn(send(eos.port, "GET", location, ""))
+            })
+            .collect();
+        eventually("no request was sent", || {
+            silent.0.load(Ordering::Relaxed) == 4
+        })
+        .await;
+        tokio::time::sleep(SHORT).await;
+        assert_eq!(silent.0.load(Ordering::Relaxed), 4);
+        // The others follow.
+        drop(end);
+        for client in clients {
+            assert!(client.await.unwrap().is_some());
+        }
+    });
+}
+
+#[tokio::test]
+async fn the_receipt_of_a_restart_waits_for_the_save_and_the_worker_ends() {
+    const ID: &str = "restart-1";
+    let mut eos = Running::start("restart-receipt", SHORT, false).await;
+    eos.put_values().await;
+    let (release, client) = eos.hang_in(UPDATE).await;
+    let (entered, started) = oneshot::channel();
+    let (go_on, wait) = oneshot::channel::<()>();
+    let checkpoint = eos.owner.monitor.checkpoint.clone();
+    checkpoint.during_next_write(move || {
+        let _ = entered.send(());
+        let _ = wait.blocking_recv();
+    });
+    drop(checkpoint);
+    // The restart goes on without its client.
+    let restart = tokio::spawn(send_as(eos.port, ID, "POST", RESTART, ""));
+    tokio::time::timeout(LONG, started).await.unwrap().unwrap();
+    restart.abort();
+    let receipt = format!("/v1/operations/{ID}");
+    assert_eq!(eos.send("GET", &receipt, "").await.1["state"], "running");
+    go_on.send(()).unwrap();
+    let port = eos.port;
+    tokio::time::timeout(LONG, async {
+        while send(port, "GET", &receipt, "").await.unwrap().1["state"] != "completed" {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the receipt did not end");
+    assert_eq!(eos.interval_on_disk(), 607.0);
+    release.send(()).unwrap();
+    assert_eq!(client.await.unwrap().unwrap().0, 200);
+    eos.ended().await;
+    // No handle keeps the thread of the owner.
+    let alive = Arc::new(());
+    let ended = Arc::downgrade(&alive);
+    eos.owner
+        .call(move |state| {
+            // The frozen clock of the tests keeps the jobs, which keep their owner.
+            let clock = Arc::new(|| 0.0);
+            let log = Arc::new(MemoryLog::default());
+            let empty = eos_http::retention::RetentionManager::new(
+                Arc::new(|_| Ok(eos_pydantic::value::Value::None)),
+                eos_http::lifespan::SHUTDOWN_TIMEOUT,
+                clock,
+                log,
+            );
+            state.pins.as_ref().unwrap().set_retention_manager(empty);
+            let keep = move |_: &mut eos_prediction::Update<'_, '_>| {
+                let _ = &alive;
+                Ok(())
+            };
+            state.data.prediction.set_updater("ElecPriceImport", keep)
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    let Running { owner, exit, .. } = eos;
+    drop((owner, exit));
+    eventually("the worker did not end", || ended.strong_count() == 0).await;
+}
+
+#[tokio::test]
+async fn the_last_operation_saves_what_came_after_a_save_in_vain() {
+    let limits = Limits {
+        configuration: SHORT,
+        measurements: SHORT,
+        predictions: LONG,
+        cache: LONG,
+        restart: SHORT,
+    };
+    let mut eos = Running::start_with("late-owner", limits, false).await;
+    eos.put_values().await;
+    let (release, wait) = oneshot::channel::<()>();
+    let owner = eos.owner.clone();
+    let busy = tokio::spawn(async move { owner.call(move |_| wait.blocking_recv()).await });
+    assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
+    eventually("the save waited longer", || {
+        eos.logged("The save of the measurements did not end in time")
+    })
+    .await;
+    release.send(()).unwrap();
+    busy.await.unwrap().unwrap().unwrap();
+    eos.ended().await;
+    assert_eq!(eos.interval_on_disk(), 607.0);
+    assert_eq!(eos.soc_on_disk(), 0.61);
 }

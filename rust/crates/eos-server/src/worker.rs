@@ -4,7 +4,7 @@
 //! state, including SQLite connections. Keep them on one blocking thread.
 //! The HTTP event loop holds a bounded queue and probes for published GETs.
 
-use crate::monitor::Monitor;
+use crate::monitor::{Monitor, Operation};
 use std::io;
 use std::path::Path;
 use std::pin::Pin;
@@ -19,7 +19,7 @@ use eos_http::problem::{HttpException, Raised};
 use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
 use eos_pydantic::value::Value;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{Semaphore, mpsc, oneshot};
 
 /// Answer without queuing a worker job.
 pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
@@ -60,9 +60,9 @@ pub trait Service {
 
 type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
-/// Work after an accepted request and before its answer.
+/// Work after an accepted request and before its answer. It ends the operation.
 pub(crate) type Completion =
-    Arc<dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+    Arc<dyn Fn(Operation) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
 
 /// The operation that is answered only when its [`Completion`] has ended.
 const RESTART: &str = "fastapi_admin_server_restart_post";
@@ -85,6 +85,10 @@ impl<S> Clone for Worker<S> {
         }
     }
 }
+
+/// The requests that wait for another system at the same time. The others wait for their turn
+/// and leave the threads for blocking work to the server.
+const OUTSIDE_REQUESTS: usize = 4;
 
 /// Limit retained request bodies while a slow operation is in progress.
 const QUEUE_SIZE: usize = 8;
@@ -204,6 +208,7 @@ impl<S: Service + 'static> Worker<S> {
         web: Option<&Path>,
     ) -> io::Result<App> {
         let mut app = App::new(log);
+        let outside_requests = Arc::new(Semaphore::new(OUTSIDE_REQUESTS));
         for route in docs::routes().map_err(io::Error::other)? {
             app.push(route);
         }
@@ -217,8 +222,10 @@ impl<S: Service + 'static> Worker<S> {
                 .iter()
                 .find(|(name, _)| *name == row.2)
                 .map(|(_, probe)| probe.clone());
+            let outside_requests = outside_requests.clone();
             let handler = Handler::asynchronous(move |request| {
                 let worker = worker.clone();
+                let outside_requests = outside_requests.clone();
                 let probe = probe.clone();
                 async move {
                     if let Some(probe) = probe {
@@ -226,12 +233,13 @@ impl<S: Service + 'static> Worker<S> {
                             return Err(HttpException::new(503, "EOS service stopped").into());
                         }
                         if row.0 != "GET" {
-                            let reply = worker.monitor.begin(row, &request)?.run(|| probe());
+                            let mut operation = worker.monitor.begin(row, &request)?;
+                            let reply = operation.perform(|| probe());
                             if reply.is_ok()
                                 && row.2 == RESTART
                                 && let Some(completion) = worker.restart.get()
                             {
-                                completion().await;
+                                completion(operation).await;
                             }
                             return reply;
                         }
@@ -275,9 +283,19 @@ impl<S: Service + 'static> Worker<S> {
                         .await
                         .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
                     match outside {
-                        Some(work) => tokio::task::spawn_blocking(work)
+                        Some(work) => {
+                            let permit = outside_requests
+                                .acquire_owned()
+                                .await
+                                .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
+                            // The work goes on without the client, so it keeps the permit.
+                            tokio::task::spawn_blocking(move || {
+                                let _permit = permit;
+                                work()
+                            })
                             .await
-                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?,
+                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?
+                        }
                         None => result,
                     }
                 }

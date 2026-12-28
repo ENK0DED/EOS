@@ -14,6 +14,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use eos_coremodel::pyjson::{self, DumpsOptions, JsonDefault};
+use eos_database::database::DatabaseEnv;
 use eos_log::Level;
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::from_datetime;
@@ -182,6 +183,13 @@ fn charge(remaining: &mut usize, bytes: usize) -> Result<()> {
     Ok(())
 }
 
+/// The records of a sequence that were changed since the last save.
+pub(crate) struct Changes {
+    revision: u64,
+    pub(crate) records: Vec<(DbTimestamp, Value)>,
+    pub(crate) deleted: Vec<DbTimestamp>,
+}
+
 /// A sequence of records of one record class.
 pub struct DataSequence {
     class: RecordClass,
@@ -191,6 +199,10 @@ pub struct DataSequence {
     deleted: BTreeSet<DbTimestamp>,
     dirty: BTreeSet<DbTimestamp>,
     new: BTreeSet<DbTimestamp>,
+    // Counts the changes, so that a save on another thread knows whether more followed.
+    revision: u64,
+    // The revision of the last save.
+    saved: u64,
     store: Option<Box<dyn RecordStore>>,
     // Most recent complete database window, including confirmed empty space.
     loaded: Option<(Bound, Bound)>,
@@ -253,6 +265,8 @@ impl DataSequence {
             deleted: BTreeSet::new(),
             dirty: BTreeSet::new(),
             new: BTreeSet::new(),
+            revision: 0,
+            saved: 0,
             store: None,
             loaded: None,
             clean_bytes: 0,
@@ -802,6 +816,7 @@ impl DataSequence {
         let restored = self.deleted.remove(&ts);
         self.append(ts, record);
         if mark_dirty {
+            self.revision += 1;
             self.dirty.insert(ts);
             if !restored {
                 self.new.insert(ts);
@@ -817,14 +832,67 @@ impl DataSequence {
 
     pub(crate) fn snapshot_saved(&mut self) {
         if self.store.is_none() {
+            self.saved = self.revision;
             self.dirty.clear();
             self.new.clear();
             self.deleted.clear();
         }
     }
 
+    pub(crate) fn is_saved(&self) -> bool {
+        self.revision == self.saved
+    }
+
+    /// The changes since the last save, see [`crate::measurement::Unsaved`].
+    pub(crate) fn changes(&mut self) -> Result<Changes> {
+        self.order_records();
+        let records = self
+            .dirty
+            .iter()
+            .map(|&ts| {
+                let record = self
+                    .position(ts)
+                    .and_then(|pos| self.records.get(pos))
+                    .ok_or_else(|| DataError::runtime("Missing dirty record"))?;
+                Ok((ts, self.class.dump(record)?))
+            })
+            .collect::<Result<_>>()?;
+        Ok(Changes {
+            revision: self.revision,
+            records,
+            deleted: self.deleted.iter().copied().collect(),
+        })
+    }
+
+    /// The timestamps of the records in memory, in order: all of them without a store.
+    pub(crate) fn timestamps(&mut self) -> &[DbTimestamp] {
+        self.order_records();
+        &self.timestamps
+    }
+
+    pub(crate) fn database(&self) -> Option<DatabaseEnv> {
+        self.store.as_ref().and_then(|store| store.database())
+    }
+
+    /// Notes that another thread has written `changes`, unless more followed: a later save
+    /// then writes them once more.
+    pub(crate) fn changes_saved(&mut self, changes: &Changes) {
+        if self.revision != changes.revision {
+            return;
+        }
+        for (ts, record) in &changes.records {
+            self.clean_bytes = self.clean_bytes.saturating_add(value_bytes(record));
+            self.unreadable.remove(ts);
+        }
+        self.saved = self.revision;
+        self.dirty.clear();
+        self.new.clear();
+        self.deleted.clear();
+    }
+
     fn mark_dirty(&mut self, pos: usize) {
         if let Some(ts) = self.timestamps.get(pos) {
+            self.revision += 1;
             self.dirty.insert(*ts);
         }
     }
@@ -1685,6 +1753,7 @@ impl DataSequence {
             let (keys, _) = result?;
             removed.extend(keys.into_iter().filter(|ts| !self.deleted.contains(ts)));
         }
+        self.revision += 1;
         self.order_records();
         let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
         let hi = self
@@ -1823,6 +1892,7 @@ impl DataSequence {
             Ok(true)
         })?;
         Ok(move || {
+            self.revision += 1;
             for (ts, row) in changed {
                 if let Some(pos) = self.position(ts) {
                     self.records[pos] = row;
@@ -1965,6 +2035,7 @@ impl DataSequence {
                 self.new.remove(&ts);
             }
         }
+        self.saved = self.revision;
         Ok(saved)
     }
 

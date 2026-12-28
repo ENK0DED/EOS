@@ -162,8 +162,8 @@ impl Installation {
         &self,
         checkpoint: &crate::checkpoint::Checkpoint,
         cache: impl Fn() -> bool + Send + Sync + 'static,
-    ) {
-        checkpoint.install(self.fs.clone(), self.folder.clone(), Box::new(cache));
+    ) -> std::io::Result<()> {
+        checkpoint.install(self.fs.clone(), self.folder.clone(), Box::new(cache))
     }
 
     /// Refresh live settings. A new database location or enablement applies

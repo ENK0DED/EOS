@@ -1192,6 +1192,77 @@ fn disabled_warming_does_not_hide_history_or_trigger_file_fallback() -> TestResu
     Ok(())
 }
 
+/// A save on another thread adds only the changes, and leaves the same file or rows as the
+/// owner's own save.
+#[test]
+fn unsaved_changes_are_added_to_what_is_saved() -> TestResult {
+    let dir = Folder::new();
+    let fs = Fs::new(dir.0.clone());
+    let folder = fs.cwd();
+    let path = dir.0.join("measurement.json");
+    let at = |hour: u8| datetime(&format!("2025-03-01T{hour:02}:30Z"), "UTC");
+    let set = |m: &mut Measurement, hour, value: f64| {
+        let values = vec![("meter".into(), value.into())];
+        m.sequence.update_value(&at(hour).unwrap(), values)
+    };
+    for database in [false, true] {
+        let db = DatabaseStore::new(dir.env("SQLite"))?;
+        let mut m = if database {
+            measurement(&db)?
+        } else {
+            Measurement::new(&meter(), &[])?
+        };
+        for hour in 1..=4 {
+            set(&mut m, hour, hour.into())?;
+        }
+        assert!(m.save(&fs, Some(&folder))?);
+        assert!(m.unsaved(&fs, Some(&folder))?.is_none());
+        set(&mut m, 2, 20.0)?;
+        set(&mut m, 0, 10.0)?;
+        assert_eq!(
+            m.sequence
+                .delete_by_datetime(Some(&at(3)?), Some(&at(4)?))?,
+            1
+        );
+        let write = |m: &mut Measurement| {
+            let unsaved = m.unsaved(&fs, Some(&folder)).unwrap().unwrap();
+            let result = std::thread::scope(|s| s.spawn(|| unsaved.write()).join().unwrap());
+            (unsaved, result)
+        };
+        let (first, result) = write(&mut m);
+        result?;
+        // A change after it is not saved yet.
+        set(&mut m, 5, 50.0)?;
+        m.saved(&first);
+        assert!(!m.is_saved());
+        let (second, result) = write(&mut m);
+        result?;
+        m.saved(&second);
+        assert!(m.is_saved());
+        assert_eq!(m.sequence.pending_writes(), 0);
+        let mut cold = if database {
+            measurement(&db)?
+        } else {
+            let file = std::fs::read(&path)?;
+            assert!(m.save(&fs, Some(&folder))?);
+            assert_eq!(std::fs::read(&path)?, file);
+            let mut cold = Measurement::new(&meter(), &[])?;
+            assert!(cold.load(&fs, Some(&folder))?);
+            // Without the saved records there is nothing to add to.
+            set(&mut m, 6, 60.0)?;
+            std::fs::remove_file(&path)?;
+            assert!(write(&mut m).1.is_err());
+            assert!(!path.exists());
+            cold
+        };
+        let values = cold.sequence.key_to_lists("meter", None, None, true)?.1;
+        let expected = [10.0, 1.0, 20.0, 4.0, 50.0].map(Value::from);
+        assert_eq!(values.len(), expected.len());
+        assert!(values.iter().zip(&expected).all(|(a, b)| py_eq(a, b)));
+    }
+    Ok(())
+}
+
 /// The conversion in batches gives the same energy as the one of the whole window, also
 /// where source intervals overlap at the end of a batch.
 #[test]

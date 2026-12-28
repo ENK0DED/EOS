@@ -15,7 +15,7 @@ use eos_pydantic::value::{PyErrorValue, Value};
 use eos_requests::Transport;
 use eos_time::datetime::DateTime;
 
-use crate::adapterabc::{Stop, check_stop};
+use crate::adapterabc::{Progress, Stop, check_stop};
 use crate::diagnostics::{Diagnostic, Diagnostics, Kind};
 use crate::homeassistant::{EntityIds, UNREACHABLE};
 use crate::mqtt::Log;
@@ -113,6 +113,7 @@ pub struct Adapter {
     connector: Arc<dyn Connect>,
     log: Log,
     stop: Stop,
+    progress: Progress,
     notes: Diagnostics,
 }
 
@@ -129,6 +130,7 @@ impl Adapter {
             connector,
             log,
             stop: Arc::new(|| false),
+            progress: Arc::new(|_, _| {}),
             notes: Diagnostics::default(),
         }
     }
@@ -138,6 +140,13 @@ impl Adapter {
     #[must_use]
     pub fn stopped_by(mut self, stop: Stop) -> Self {
         self.stop = stop;
+        self
+    }
+
+    /// Call `progress` after each change of the acquisition.
+    #[must_use]
+    pub fn reporting(mut self, progress: Progress) -> Self {
+        self.progress = progress;
         self
     }
 
@@ -246,6 +255,7 @@ impl Adapter {
                 config,
                 measurement,
                 observation,
+                &self.progress,
                 &mut self.notes,
             );
             match reached(outcome, "DATA_AQUISITION", &mut self.notes) {

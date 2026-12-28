@@ -1,18 +1,27 @@
 //! Saves that do not wait for a long operation of the owner.
 //!
 //! The owner of the state can wait minutes for a provider or plan that long. Before such an
-//! operation it offers what is not saved: the configuration and the measurements of one
-//! moment. Until the operation ends, a job can write them from another thread. The owner
-//! takes the offer back before it touches a file again, and waits for a write in progress,
-//! so an older state never replaces a newer one.
+//! operation it saves the measurements and offers the rest: the configuration, and what the
+//! operation itself reads. Until the operation ends, a job can write the offer from another
+//! thread. The offer holds the data, not the result of an attempt, so every save can try
+//! again. The owner takes it back before it touches a file again, and waits for a write in
+//! progress, so an older state never replaces a newer one.
+//!
+//! The configuration and the measurements are saved independently and can be of different
+//! moments.
 //!
 //! The lock of the offer is held while a part is built or written, and never together with
 //! another one.
-use eos_config::config::{ConfigEos, Pending, PendingSave};
+use eos_config::config::{Autosaved, ConfigEos, PendingSave};
 use eos_core::pathlib::{Fs, PyPath};
-use eos_data::measurement::{Measurement, Snapshot};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
-use tokio::sync::watch;
+use eos_data::measurement::{Measurement, Unsaved};
+use std::{
+    io,
+    panic::{AssertUnwindSafe, catch_unwind},
+    sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, mpsc},
+    thread,
+};
+use tokio::sync::{oneshot, watch};
 
 /// What the owner offers to save.
 #[derive(Clone, Copy, PartialEq)]
@@ -36,7 +45,7 @@ pub(crate) enum Part {
 pub(crate) enum Saved {
     /// The file holds the offered state, or there was nothing to save.
     Done,
-    /// The file was edited since the offer and is kept.
+    /// The file was edited and is kept.
     Edited,
     Failed,
 }
@@ -46,17 +55,29 @@ enum Offered<T> {
     /// Only the owner can save it.
     #[default]
     Not,
+    /// Everything is saved.
+    Nothing,
+    /// To save. It stays until a write has succeeded.
     Unsaved(T),
-    /// There is nothing to save any more, with the result to tell.
-    Settled(Saved),
 }
 
 impl<T> Offered<T> {
-    fn of<E>(pending: Result<Option<T>, E>) -> Self {
-        match pending {
+    /// Takes what was just written.
+    fn written(&mut self) -> Option<T> {
+        match std::mem::replace(self, Self::Nothing) {
+            Self::Unsaved(save) => Some(save),
+            _ => None,
+        }
+    }
+}
+
+/// Without a text for the file only the owner can tell the error.
+impl<T, E> From<Result<Option<T>, E>> for Offered<T> {
+    fn from(unsaved: Result<Option<T>, E>) -> Self {
+        match unsaved {
             Ok(Some(save)) => Self::Unsaved(save),
-            Ok(None) => Self::Settled(Saved::Done),
-            Err(_) => Self::Settled(Saved::Failed),
+            Ok(None) => Self::Nothing,
+            Err(_) => Self::Not,
         }
     }
 }
@@ -65,10 +86,11 @@ impl<T> Offered<T> {
 struct Offer {
     scope: Option<Scope>,
     configuration: Offered<PendingSave>,
-    measurements: Offered<Snapshot>,
-    /// The owner has to note this save, or it takes the file for an edit of the user. It does
-    /// when it offers the next time, which every operation begins with.
+    measurements: Offered<Unsaved>,
+    /// What the owner still has to note, see [`Checkpoint::note`]. A configuration file that
+    /// it does not know counts as an edit of the user.
     written: Option<PendingSave>,
+    stored: Option<Unsaved>,
 }
 
 /// The parts that are offered now.
@@ -78,16 +100,56 @@ struct Available {
     measurements: bool,
 }
 
+type Job = Box<dyn FnOnce() + Send>;
+
+/// A thread for the saves alone. Work that waits for the network can not keep it busy.
+struct Writer(mpsc::Sender<Job>);
+
+impl Writer {
+    fn start(name: &str) -> io::Result<Self> {
+        let (jobs, queue) = mpsc::channel::<Job>();
+        thread::Builder::new().name(name.into()).spawn(move || {
+            for job in queue {
+                let _ = catch_unwind(AssertUnwindSafe(job));
+            }
+        })?;
+        Ok(Self(jobs))
+    }
+
+    /// `None` after a panic. The work is left out if nobody waits for it any more.
+    async fn run<R: Send + 'static>(&self, work: impl FnOnce() -> R + Send + 'static) -> Option<R> {
+        let (answer, result) = oneshot::channel();
+        let job = Box::new(move || {
+            if !answer.is_closed() {
+                let _ = answer.send(work());
+            }
+        });
+        self.0.send(job).ok()?;
+        result.await.ok()
+    }
+}
+
 type SaveCache = Box<dyn Fn() -> bool + Send + Sync>;
+
+/// What the saves need besides the offer. It stays the same until a restart.
+struct Installed {
+    /// The folder of the measurement file.
+    fs: Fs,
+    folder: PyPath,
+    /// The cache has its own lock and never needs the owner.
+    cache: SaveCache,
+    state: Writer,
+    /// A thread of its own: a cache that hangs does not keep the state from being saved.
+    index: Writer,
+}
 
 #[derive(Default)]
 struct Shared {
     offer: Mutex<Offer>,
     available: watch::Sender<Available>,
-    /// The folder of the measurement file. It stays the same until a restart.
-    folder: OnceLock<(Fs, PyPath)>,
-    /// The cache has its own lock and never needs the owner.
-    cache: OnceLock<SaveCache>,
+    installed: OnceLock<Installed>,
+    #[cfg(test)]
+    during_write: Mutex<Option<Job>>,
 }
 
 /// Shared by the owner, which offers, and the jobs, which save.
@@ -101,32 +163,49 @@ pub(crate) struct Open(Checkpoint);
 impl Drop for Open {
     fn drop(&mut self) {
         let mut offer = self.0.lock();
-        let written = offer.written.take();
-        *offer = Offer {
-            written,
-            ..Offer::default()
-        };
+        offer.scope = None;
+        offer.configuration = Offered::Not;
+        offer.measurements = Offered::Not;
         self.0.0.available.send_replace(Available::default());
     }
 }
 
 impl Checkpoint {
-    pub(crate) fn install(&self, fs: Fs, folder: PyPath, cache: SaveCache) {
-        let _ = self.0.folder.set((fs, folder));
-        let _ = self.0.cache.set(cache);
+    pub(crate) fn install(&self, fs: Fs, folder: PyPath, cache: SaveCache) -> io::Result<()> {
+        let _ = self.0.installed.set(Installed {
+            fs,
+            folder,
+            cache,
+            state: Writer::start("eos-save")?,
+            index: Writer::start("eos-save-cache")?,
+        });
+        Ok(())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn during_next_write(&self, work: impl FnOnce() + Send + 'static) {
+        *self.0.during_write.lock().unwrap() = Some(Box::new(work));
     }
 
     fn lock(&self) -> MutexGuard<'_, Offer> {
         self.0.offer.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Offers the unsaved state until the result is dropped.
+    /// Saves the measurements and offers what is unsaved until the result is dropped.
     pub(crate) fn open(
         &self,
         scope: Scope,
         config: &mut ConfigEos,
         measurement: &mut Measurement,
     ) -> Open {
+        self.note(config, measurement);
+        if scope != Scope::Nothing
+            && !measurement.is_saved()
+            && let Some(installed) = self.0.installed.get()
+        {
+            // Then only the changes of the operation are left to offer. A failure offers all.
+            let _ = measurement.save(&installed.fs, Some(&installed.folder));
+        }
         self.lock().scope = Some(scope);
         self.refresh(config, measurement);
         Open(self.clone())
@@ -136,30 +215,18 @@ impl Checkpoint {
     /// outside of one.
     pub(crate) fn refresh(&self, config: &mut ConfigEos, measurement: &mut Measurement) {
         let mut offer = self.lock();
-        note(&mut offer, config);
+        offer.note(config, measurement);
         let Some(scope) = offer.scope.filter(|scope| *scope != Scope::Nothing) else {
             return;
         };
-        offer.measurements = if measurement.sequence.pending_writes() == 0 {
-            Offered::Settled(Saved::Done)
-        } else if let Some((fs, folder)) = self.0.folder.get() {
-            if measurement.sequence.db_enabled() {
-                // A transaction of the changed records. A copy for another connection would
-                // cost as much.
-                Offered::of(measurement.save(fs, Some(folder)).map(|_| None))
-            } else {
-                Offered::of(measurement.snapshot(fs, Some(folder)))
-            }
-        } else {
-            Offered::Not
+        offer.measurements = match self.0.installed.get() {
+            Some(installed) => measurement
+                .unsaved(&installed.fs, Some(&installed.folder))
+                .into(),
+            None => Offered::Not,
         };
         offer.configuration = if scope == Scope::Everything {
-            match config.pending_autosave() {
-                Ok(Pending::Save(save)) => Offered::Unsaved(save),
-                Ok(Pending::Nothing) => Offered::Settled(Saved::Done),
-                Ok(Pending::Edited) => Offered::Settled(Saved::Edited),
-                Err(_) => Offered::Settled(Saved::Failed),
-            }
+            config.pending_autosave().into()
         } else {
             Offered::Not
         };
@@ -167,6 +234,11 @@ impl Checkpoint {
             configuration: !matches!(offer.configuration, Offered::Not),
             measurements: !matches!(offer.measurements, Offered::Not),
         });
+    }
+
+    /// Tells the owner what was written from its offer.
+    pub(crate) fn note(&self, config: &mut ConfigEos, measurement: &mut Measurement) {
+        self.lock().note(config, measurement);
     }
 
     /// Waits until the owner offers the part, and saves it.
@@ -180,64 +252,85 @@ impl Checkpoint {
                     Part::Measurements => now.measurements,
                 })
                 .await;
+            let Some(installed) = self.0.installed.get() else {
+                return Saved::Failed;
+            };
             let checkpoint = self.clone();
-            match tokio::task::spawn_blocking(move || checkpoint.write(part)).await {
-                Ok(Some(saved)) => return saved,
+            match installed.state.run(move || checkpoint.write(part)).await {
+                Some(Some(saved)) => return saved,
                 // Taken back meanwhile.
-                Ok(None) => {}
-                Err(_) => return Saved::Failed,
+                Some(None) => {}
+                None => return Saved::Failed,
             }
         }
     }
 
     fn write(&self, part: Part) -> Option<Saved> {
         let mut offer = self.lock();
-        match part {
-            Part::Configuration => match std::mem::take(&mut offer.configuration) {
-                Offered::Not => None,
+        let offer = &mut *offer;
+        #[cfg(test)]
+        let during_write = || {
+            let work = self.0.during_write.lock().unwrap().take();
+            if let Some(work) = work {
+                work();
+            }
+        };
+        #[cfg(not(test))]
+        let during_write = || {};
+        Some(match part {
+            Part::Configuration => match &offer.configuration {
+                Offered::Not => return None,
+                Offered::Nothing => Saved::Done,
                 Offered::Unsaved(save) => {
-                    let (saved, next) = match save.write() {
-                        Ok(true) => {
-                            offer.written = Some(save);
-                            (Saved::Done, Offered::Settled(Saved::Done))
+                    during_write();
+                    match save.write() {
+                        Ok(Autosaved::Written) => {
+                            offer.written = offer.configuration.written();
+                            Saved::Done
                         }
-                        Ok(false) => (Saved::Edited, Offered::Settled(Saved::Edited)),
-                        Err(_) => (Saved::Failed, Offered::Unsaved(save)),
-                    };
-                    offer.configuration = next;
-                    Some(saved)
-                }
-                Offered::Settled(saved) => {
-                    offer.configuration = Offered::Settled(saved);
-                    Some(saved)
+                        Ok(Autosaved::Nothing) => Saved::Done,
+                        Ok(Autosaved::Edited) => Saved::Edited,
+                        Err(_) => Saved::Failed,
+                    }
                 }
             },
-            Part::Measurements => match std::mem::take(&mut offer.measurements) {
-                Offered::Not => None,
+            Part::Measurements => match &offer.measurements {
+                Offered::Not => return None,
+                Offered::Nothing => Saved::Done,
                 Offered::Unsaved(save) => {
-                    let (saved, next) = match save.write() {
-                        Ok(()) => (Saved::Done, Offered::Settled(Saved::Done)),
-                        Err(_) => (Saved::Failed, Offered::Unsaved(save)),
-                    };
-                    offer.measurements = next;
-                    Some(saved)
-                }
-                Offered::Settled(saved) => {
-                    offer.measurements = Offered::Settled(saved);
-                    Some(saved)
+                    during_write();
+                    if save.write().is_ok() {
+                        offer.stored = offer.measurements.written();
+                        Saved::Done
+                    } else {
+                        Saved::Failed
+                    }
                 }
             },
-        }
+        })
     }
 
     /// Writes the index of the cache files.
-    pub(crate) fn save_cache(&self) -> bool {
-        self.0.cache.get().is_none_or(|save| save())
+    pub(crate) async fn save_cache(&self) -> bool {
+        let Some(installed) = self.0.installed.get() else {
+            return true;
+        };
+        let shared = self.0.clone();
+        let save = move || {
+            let installed = shared.installed.get();
+            installed.is_some_and(|installed| (installed.cache)())
+        };
+        installed.index.run(save).await == Some(true)
     }
 }
 
-fn note(offer: &mut Offer, config: &mut ConfigEos) {
-    if let Some(written) = offer.written.take() {
-        config.autosaved(written);
+impl Offer {
+    fn note(&mut self, config: &mut ConfigEos, measurement: &mut Measurement) {
+        if let Some(written) = self.written.take() {
+            config.autosaved(written);
+        }
+        if let Some(stored) = self.stored.take() {
+            measurement.saved(&stored);
+        }
     }
 }

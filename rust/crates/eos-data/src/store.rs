@@ -145,6 +145,11 @@ pub trait RecordStore {
         None
     }
 
+    /// The database, for a writer with a connection of its own.
+    fn database(&self) -> Option<eos_database::database::DatabaseEnv> {
+        None
+    }
+
     /// Additional fields of the backend's statistics, in insertion order.
     ///
     /// # Errors

@@ -2,7 +2,7 @@
 use crate::lifecycle::{Exit, Settings};
 use crate::{
     admin,
-    checkpoint::{Open, Scope},
+    checkpoint::Scope,
     configrest,
     installation::{Installation, integer, text},
     services::{Connections, Notifications, RunChanges, Stoppable},
@@ -237,9 +237,12 @@ impl Application {
         } else {
             Arc::new(eos_mqtt::Network::default())
         };
-        let running = monitor.clone();
+        let (running, checkpoint) = (monitor.clone(), monitor.checkpoint.clone());
         let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log))
-            .stopped_by(Arc::new(move || running.cancelled()));
+            .stopped_by(Arc::new(move || running.cancelled()))
+            .reporting(Arc::new(move |config, measurement| {
+                checkpoint.refresh(config, measurement);
+            }));
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
         sections.providers.homeassistant = adapter.runtime(transport.clone());
@@ -316,7 +319,7 @@ impl Application {
             eos_time::context::with_context(context, || {
                 eos_cache::filestore::cache_save(&cache).is_ok()
             })
-        });
+        })?;
         let connections = Connections {
             monitor: monitor.clone(),
             adapter,
@@ -454,10 +457,17 @@ impl Application {
 
     /// Offers the unsaved state to the jobs that save it, for the time of an operation that
     /// can take long.
-    pub(crate) fn offer(&mut self, scope: Scope) -> Open {
-        self.monitor
-            .checkpoint
-            .open(scope, &mut self.config, &mut self.data.measurement)
+    pub(crate) fn while_offered<R>(
+        &mut self,
+        scope: Scope,
+        operation: impl FnOnce(&mut Self) -> R,
+    ) -> R {
+        let checkpoint = self.monitor.checkpoint.clone();
+        let offer = checkpoint.open(scope, &mut self.config, &mut self.data.measurement);
+        let result = operation(self);
+        drop(offer);
+        checkpoint.note(&mut self.config, &mut self.data.measurement);
+        result
     }
 
     fn dispatch(
@@ -680,9 +690,8 @@ impl Service for Application {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
-            let offer = self.offer(scope(row));
-            let reply = self.dispatch(row, request, &mut changes);
-            drop(offer);
+            let reply =
+                self.while_offered(scope(row), |app| app.dispatch(row, request, &mut changes));
             let reply = self.diagnose(reply);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.

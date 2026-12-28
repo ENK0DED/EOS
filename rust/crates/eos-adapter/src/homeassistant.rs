@@ -15,6 +15,7 @@ use eos_requests::{Arguments, Class, Response, Seconds, Timeout, Transport};
 use eos_time::{datetime::DateTime, pystr};
 
 use crate::access::homeassistant_api;
+use crate::adapterabc::Progress;
 use crate::diagnostics::{Diagnostics, Kind};
 use crate::dispatch::{active_instruction_states, active_solution_values};
 use crate::{Error, Result};
@@ -557,21 +558,24 @@ impl State {
         config: &mut ConfigEos,
         measurement: &mut Measurement,
         observation: &DateTime,
+        progress: &Progress,
         notes: &mut Diagnostics,
     ) -> Result<()> {
         self.register_meters(config, notes)?;
         // The live measurements get the new keys also if the rest of the stage is skipped.
         refresh_channels(config, measurement)?;
+        progress(config, measurement);
 
         let sync = mapping(settings(config)?, "config_entity_ids");
         for (key, id) in &sync {
             record(notes, sync_setting(client, config, key, id))?;
+            progress(config, measurement);
         }
 
         // A mapping may itself have changed subsequent settings.
-        let settings = settings(config)?;
-        let devices = mapping(settings, "device_measurement_entity_ids");
-        let meters = meter_groups(settings);
+        let current = settings(config)?;
+        let devices = mapping(current, "device_measurement_entity_ids");
+        let meters = meter_groups(current);
         if !sync.is_empty() {
             refresh_channels(config, measurement)?;
         }
@@ -590,6 +594,7 @@ impl State {
                         notes,
                         measure(client, measurement, observation, resolved, id, unit),
                     )?;
+                    progress(config, measurement);
                 }
             }
         }
@@ -598,6 +603,7 @@ impl State {
                 notes,
                 measure(client, measurement, observation, id, id, Some("kWh")),
             )?;
+            progress(config, measurement);
         }
         Ok(())
     }
