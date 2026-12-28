@@ -7,6 +7,8 @@ import SettingsBlock from "@/settings/SettingsBlock.vue";
 import SettingsField from "@/settings/SettingsField.vue";
 import SettingsNavigation from "@/settings/SettingsNavigation.vue";
 import SettingsSaveBar from "@/settings/SettingsSaveBar.vue";
+import LocationFinder from "@/settings/LocationFinder.vue";
+import SetupTodo from "@/settings/SetupTodo.vue";
 import WeatherFallbacks from "@/settings/WeatherFallbacks.vue";
 import SetupWizard from "@/settings/SetupWizard.vue";
 import { createJsonDrafts, jsonDraftKey } from "@/settings/editor";
@@ -16,8 +18,8 @@ import { sections, type SectionId } from "@/settings/sections";
 import type { HomeStore } from "@/state";
 import HomeState from "./HomeState.vue";
 import Specimen from "./Specimen.vue";
-import { clickAll } from "./act";
-import { config } from "./sample";
+import { clickAll, fill } from "./act";
+import { config, readiness } from "./sample";
 
 const windows = ["devices", "home_appliances", "dishwasher", "time_windows"];
 const jsonDrafts = createJsonDrafts();
@@ -88,7 +90,14 @@ const bars = {
 const fresh = { ...config, pvforecast: {}, load: {}, elecprice: {} };
 const accept = async () => true;
 const lastStep = useTemplateRef("lastStep");
-onMounted(() => clickAll(lastStep.value, ".steps li:last-child button"));
+const peakPower = ["pvforecast", "planes", "0", "peakpower"];
+const finder = useTemplateRef("finder");
+const modules = useTemplateRef("modules");
+onMounted(() => {
+  void clickAll(lastStep.value, ".steps li:last-child button");
+  void clickAll(modules.value, "button[aria-expanded]");
+  void fill(finder.value, "input", "Muster").then(() => clickAll(finder.value, '[type="submit"]'));
+});
 
 const backups: Record<string, Partial<HomeStore>> = {
   "no backups": { read: async () => ({}) as never },
@@ -202,6 +211,35 @@ const backups: Record<string, Partial<HomeStore>> = {
       :finish="accept"
     />
   </Specimen>
+  <Specimen component="SetupWizard" title="with the readiness of the server" panel>
+    <SetupWizard
+      :config="fresh"
+      :draft="fresh"
+      :base="fresh"
+      :errors="{}"
+      :readiness="readiness"
+      :apply="accept"
+      :finish="accept"
+    />
+  </Specimen>
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <Specimen component="LocationFinder" source="finder" panel>
+      <div ref="finder"><LocationFinder home-assistant /></div>
+    </Specimen>
+    <Specimen component="LocationFinder" title="without Home Assistant, disabled" panel>
+      <LocationFinder disabled />
+    </Specimen>
+    <Specimen component="SetupTodo" title="every area, with links" source="todo" panel>
+      <div class="grid gap-3">
+        <SetupTodo :readiness="readiness" :areas="Object.keys(readiness.areas)" linked />
+      </div>
+    </Specimen>
+    <Specimen component="PeakPower" title="below its field" source="modules" panel>
+      <div ref="modules">
+        <SettingsField :path="peakPower" :node="nodeAt(peakPower)!" :value="5" :base="5" />
+      </div>
+    </Specimen>
+  </div>
   <Specimen component="SetupWizard" title="last step, nothing missing" panel>
     <div ref="lastStep">
       <SetupWizard

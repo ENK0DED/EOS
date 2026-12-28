@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { acceptServer, applyEdits, createJsonDrafts, jsonDraftKey, saveEdits } from "./editor";
+import {
+  acceptServer,
+  applyEdits,
+  createJsonDrafts,
+  guardedWrite,
+  jsonDraftKey,
+  refusal,
+  saveEdits,
+} from "./editor";
 import { computed, provide, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
@@ -9,7 +17,7 @@ import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, type Config } from "@/api";
+import { api, type Config, type Readiness } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -20,8 +28,18 @@ import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import AppearancePanel from "./AppearancePanel.vue";
+import LocationFinder from "./LocationFinder.vue";
 import SetupWizard from "./SetupWizard.vue";
-import { changes, getAt, pathText, setAt, touches, type Change } from "./draft";
+import {
+  changes,
+  deepEqual,
+  getAt,
+  pathText,
+  setAt,
+  takeOver,
+  touches,
+  type Change,
+} from "./draft";
 import { nodeAt, problemsOf, rootNode, titleOf, type Path } from "./schema";
 import {
   changesIn,
@@ -37,13 +55,31 @@ const { t, te } = useI18n();
 const route = useRoute();
 const router = useRouter();
 provide("initialField", typeof route.query.path === "string" ? route.query.path : "");
-const { config, busy, unsaved, loading, loadError, execute, applyConfig, refresh } = useHome();
+const { config, busy, unsaved, loading, loadError, execute, read, applyConfig, refresh } =
+  useHome();
+
+/** Null while it is read and on a server that cannot tell. */
+const readiness = shallowRef<Readiness | null>(null);
+watch(
+  config,
+  async (next, _, onCleanup) => {
+    let current = true;
+    onCleanup(() => (current = false));
+    const answer = next && (await read(api.readiness()).catch(() => null));
+    if (current) readiness.value = answer;
+  },
+  { immediate: true },
+);
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
 provide(
   "weatherProvider",
   computed(() => draft.value?.weather?.provider),
+);
+provide(
+  "solarProvider",
+  computed(() => draft.value?.pvforecast?.provider),
 );
 const errors = shallowRef<Record<string, string>>({});
 const root = rootNode();
@@ -59,22 +95,35 @@ const pending = computed(() => [
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
 ]);
 
-const conflicts = shallowRef<Path[]>([]);
-function removalPending(path: Path) {
-  return getAt(base.value, path) !== undefined && getAt(draft.value, path) === undefined;
+/** An edit that waits for a decision, because the server's value changed as well. */
+type Conflict = { path: Path; removal: boolean };
+const conflicts = shallowRef<Conflict[]>([]);
+function stillOpen({ path, removal }: Conflict) {
+  const [server, own] = [getAt(base.value, path), getAt(draft.value, path)];
+  return removal ? server !== undefined && own === undefined : !deepEqual(server, own);
 }
 
-function resolveRemoval(path: Path, keep: boolean) {
-  if (keep) update(path, getAt(base.value, path));
-  conflicts.value = conflicts.value.filter((item) => item !== path);
+function settle(conflict: Conflict, useServer: boolean) {
+  if (useServer && draft.value) {
+    draft.value = takeOver(draft.value, base.value, conflict.path);
+    clearErrors(conflict.path);
+  }
+  conflicts.value = conflicts.value.filter((item) => item !== conflict);
 }
 
 function loadDraft(next: Config, pending: readonly Change[]) {
-  const accepted = acceptServer(next, pending);
+  const shown = base.value && draft.value ? { base: base.value, draft: draft.value } : undefined;
+  const accepted = acceptServer(next, pending, shown);
   base.value = accepted.base;
   draft.value = accepted.draft;
-  const unresolved = [...conflicts.value, ...accepted.conflicts].filter(removalPending);
-  conflicts.value = [...new Map(unresolved.map((path) => [JSON.stringify(path), path])).values()];
+  const unresolved = [
+    ...conflicts.value,
+    ...accepted.conflicts.map((path) => ({ path, removal: true })),
+    ...accepted.changed.map((path) => ({ path, removal: false })),
+  ].filter(stillOpen);
+  conflicts.value = [
+    ...new Map(unresolved.map((item) => [JSON.stringify(item.path), item])).values(),
+  ];
 }
 
 watch(
@@ -114,7 +163,11 @@ const disabled = computed(() => busy.value !== null);
 function update(path: Path, value: unknown) {
   if (!draft.value) return;
   draft.value = setAt(draft.value, path, value);
-  conflicts.value = conflicts.value.filter(removalPending);
+  conflicts.value = conflicts.value.filter(stillOpen);
+  clearErrors(path);
+}
+
+function clearErrors(path: Path) {
   const prefix = pathText(path);
   errors.value = Object.fromEntries(
     Object.entries(errors.value).filter(([key]) => key !== prefix && !key.startsWith(`${prefix}/`)),
@@ -129,8 +182,8 @@ function stageWeatherPreset() {
 
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
-  if (conflicts.value.some((path) => paths.some((scope) => touches({ path }, scope)))) return false;
-  const program = applyEdits(open.value, paths, api.setConfig, invalid.value);
+  if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
+  const program = applyEdits(open.value, paths, guardedWrite(api, base.value), invalid.value);
   if (!program) return false;
   const outcome = await execute(program, "settings");
   if (!outcome) return false;
@@ -138,7 +191,13 @@ async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
     loadDraft(outcome.last, outcome.remaining);
     applyConfig(outcome.last, outcome.persistence === "pending");
   }
-  errors.value = outcome.failed ? { [outcome.failed.path]: outcome.failed.message } : {};
+  const { failed } = outcome;
+  const reason = failed && refusal(failed.error);
+  // Show what the server has now, before the edit is tried again.
+  if (reason) await refresh();
+  errors.value = failed
+    ? { [failed.path]: reason ? t(`settings.refusal.${reason}`) : failed.error.message }
+    : {};
   return outcome.failed === null && changesIn(outcome.remaining, paths).length === 0;
 }
 
@@ -249,15 +308,27 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
-        <div v-for="path in conflicts" :key="pathText(path)" class="line flex-wrap gap-3">
+        <div
+          v-for="item in conflicts"
+          :key="JSON.stringify(item.path)"
+          class="line flex-wrap gap-3"
+        >
           <p role="alert" class="problem">
-            {{ t("settings.removalConflict", { path: pathText(path) }) }}
+            {{
+              t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
+                path: pathText(item.path),
+              })
+            }}
           </p>
-          <Button variant="outline" :disabled="disabled" @click="resolveRemoval(path, true)">{{
-            t("settings.keepEntry", { name: path.at(-1) })
+          <Button variant="outline" :disabled="disabled" @click="settle(item, true)">{{
+            item.removal
+              ? t("settings.keepEntry", { name: item.path.at(-1) })
+              : t("settings.useServer")
           }}</Button>
-          <Button variant="outline" :disabled="disabled" @click="resolveRemoval(path, false)">{{
-            t("settings.confirmRemoval", { name: path.at(-1) })
+          <Button variant="outline" :disabled="disabled" @click="settle(item, false)">{{
+            item.removal
+              ? t("settings.confirmRemoval", { name: item.path.at(-1) })
+              : t("settings.keepEdit")
           }}</Button>
         </div>
         <div class="content-head">
@@ -279,6 +350,13 @@ const status = computed(() => {
           </Button>
         </div>
 
+        <LocationFinder
+          v-if="section === 'location'"
+          :home-assistant="!!readiness"
+          :disabled="disabled"
+          @update="update"
+        />
+
         <SetupWizard
           v-if="section === 'setup'"
           :config="config"
@@ -286,6 +364,7 @@ const status = computed(() => {
           :base="base"
           :errors="errors"
           :disabled="disabled"
+          :readiness="readiness"
           :apply="apply"
           :finish="save"
           @update="update"

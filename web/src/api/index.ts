@@ -25,18 +25,23 @@ export {
   layer,
   makeEosApi,
   makeTransport,
+  type Tagged,
   type TransportShape,
 } from "./client";
-export { type ApiError, isApiError, isNotFound, isUnreachable } from "./errors";
+export { type ApiError, isApiError, isNotFound, isStale, isUnreachable } from "./errors";
 export {
   Config,
   ConfigBackups,
+  FailureReports,
   Health,
+  HomeLocation,
   Model,
   ModelAction,
   Models,
   Ohmrakel42Solution,
+  Overview,
   Plan,
+  Readiness,
   Series,
   Solution,
   Status,

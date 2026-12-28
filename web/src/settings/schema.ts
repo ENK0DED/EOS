@@ -270,6 +270,21 @@ function submittedNode(node: SchemaNode, value: unknown, from: CompactSchema) {
 
 type FieldProblem = { path: Path; problem: Problem };
 
+/** Whether the value is an entry of a list or map of texts that was left empty. */
+export function isBlankEntry(
+  parent: SchemaNode,
+  value: unknown,
+  from: CompactSchema = schema,
+): boolean {
+  const entry = resolve(parent, from).items ?? resolve(parent, from).map;
+  return (
+    typeof value === "string" &&
+    value.trim() === "" &&
+    entry !== undefined &&
+    kindOf(entry, from) === "string"
+  );
+}
+
 /** Check every submitted value and missing required member, leaving omitted defaults alone. */
 export function problemsOf(
   node: SchemaNode | undefined,
@@ -283,6 +298,9 @@ export function problemsOf(
   const problem = check(resolved, value, from, path.at(-1));
   const found: FieldProblem[] = problem ? [{ path, problem }] : [];
   if (value === null || typeof value !== "object") return found;
+  for (const [key, item] of Object.entries(value))
+    if (isBlankEntry(resolved, item, from))
+      found.push({ path: [...path, key], problem: { code: "required" } });
   if (Array.isArray(value)) {
     value.forEach((item, index) => {
       found.push(

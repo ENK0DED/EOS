@@ -38,8 +38,18 @@ const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { cha
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
 const { num } = useFormat();
-const { config, model, measurements, timezone, run, busy, error, pendingRun, recoveryMessage } =
-  useHome();
+const {
+  config,
+  model,
+  measurements,
+  timezone,
+  run,
+  busy,
+  error,
+  errorReport,
+  pendingRun,
+  recoveryMessage,
+} = useHome();
 const failure = shallowRef<string | null>(null);
 
 const targets = computed(() => runTargets(config.value));
@@ -327,6 +337,18 @@ async function submit() {
         </fieldset>
       </form>
       <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
+      <Button
+        v-if="errorReport && tracking && !running"
+        as-child
+        variant="link"
+        size="inline"
+        class="justify-self-start"
+        ><RouterLink
+          :to="{ name: 'system', query: { report: errorReport } }"
+          @click="open = false"
+          >{{ t("ui.openReport") }}</RouterLink
+        ></Button
+      >
       <DialogFooter class="sm:items-center">
         <p class="hint summary" role="status" aria-live="polite">
           <template v-if="running"

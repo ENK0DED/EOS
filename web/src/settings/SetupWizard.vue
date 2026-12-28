@@ -8,10 +8,12 @@ import {
   Tick02Icon,
   AlertCircleIcon,
 } from "@hugeicons/core-free-icons";
-import type { Config } from "@/api";
+import type { Config, Readiness } from "@/api";
 import { Button } from "@/components/ui/button";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
+import LocationFinder from "./LocationFinder.vue";
+import SetupTodo from "./SetupTodo.vue";
 import { getAt } from "./draft";
 import { nodeAt, type Path } from "./schema";
 import { blockPaths } from "./sections";
@@ -23,6 +25,8 @@ const props = defineProps<{
   base: unknown;
   errors: Readonly<Record<string, string>>;
   disabled?: boolean;
+  /** What the server still needs, null when it cannot tell. */
+  readiness?: Readiness | null;
   /** Writes the open changes below the paths; false when one was refused. */
   apply: (paths: readonly Path[]) => Promise<boolean>;
   /** Writes everything and saves the file; false when that failed. */
@@ -32,13 +36,30 @@ const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
 const { t } = useI18n();
 
 const gaps = computed(() => setupGaps(props.config));
-const missing = (step: SetupStep) => gaps.value.some((gap) => gap.step === step);
+const missing = (step: SetupStep) => {
+  const area = steps.find(({ id }) => id === step)!.area;
+  return props.readiness
+    ? (props.readiness.areas[area]?.length ?? 0) > 0
+    : gaps.value.some((gap) => gap.step === step);
+};
 const firstGap = steps.findIndex((step) => missing(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
 const blocks = computed(() => setupBlocks(current.value, props.draft));
 const paths = computed(() => blockPaths(blocks.value, props.draft));
 const last = computed(() => index.value === steps.length - 1);
+/** Areas that have settings pages but no step here. */
+const elsewhere = computed(() => {
+  const own = new Set(steps.map(({ area }) => area));
+  return Object.keys(props.readiness?.areas ?? {}).filter(
+    (area) => !own.has(area) && props.readiness!.areas[area]!.length > 0,
+  );
+});
+const open = computed(() =>
+  Object.entries(props.readiness?.areas ?? {}).flatMap(([area, texts]) =>
+    texts.length > 0 ? [area] : [],
+  ),
+);
 const done = shallowRef(false);
 
 async function next() {
@@ -80,19 +101,25 @@ async function complete() {
       <div>
         <h2>{{ t("settings.setup.doneTitle") }}</h2>
         <p class="muted">
-          {{ gaps.length > 0 ? t("settings.setup.stillMissing") : t("settings.setup.doneText") }}
+          {{
+            gaps.length + open.length > 0
+              ? t("settings.setup.stillMissing")
+              : t("settings.setup.doneText")
+          }}
         </p>
       </div>
       <RouterLink :to="{ name: 'overview' }" class="link">{{
         t("settings.setup.toOverview")
       }}</RouterLink>
+      <SetupTodo v-if="readiness && open.length" :readiness="readiness" :areas="open" linked />
     </div>
 
     <template v-else>
       <div class="intro">
         <h2>{{ t(`settings.setup.${current.id}`) }}</h2>
         <p class="muted">{{ t(`settings.setup.${current.id}Hint`) }}</p>
-        <ul v-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
+        <SetupTodo v-if="readiness" :readiness="readiness" :areas="[current.area]" />
+        <ul v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
           <li
             v-for="gap in gaps.filter((item) => item.step === current.id)"
             :key="gap.section + gap.reason"
@@ -102,10 +129,19 @@ async function complete() {
             }}
           </li>
         </ul>
-        <p v-if="current.id === 'planning' && !plansAutomatically(config)" class="muted">
+        <p
+          v-if="!readiness && current.id === 'planning' && !plansAutomatically(config)"
+          class="muted"
+        >
           {{ t("settings.setup.manual") }}
         </p>
       </div>
+      <LocationFinder
+        v-if="current.id === 'location'"
+        :home-assistant="!!readiness"
+        :disabled="disabled"
+        @update="(path, value) => emit('update', path, value)"
+      />
       <template v-for="block in blocks" :key="JSON.stringify(block)">
         <div v-if="block.kind === 'fields'" class="grid gap-4.5">
           <SettingsField
@@ -130,6 +166,10 @@ async function complete() {
           @update="(path, value) => emit('update', path, value)"
         />
       </template>
+      <section v-if="last && readiness && elsewhere.length" class="grid gap-3">
+        <h3 class="text-base font-semibold">{{ t("settings.setup.elsewhere") }}</h3>
+        <SetupTodo :readiness="readiness" :areas="elsewhere" linked />
+      </section>
       <p v-if="last" class="muted">{{ t("settings.setup.finishHint") }}</p>
       <div class="actions">
         <Button v-if="index > 0" variant="ghost" size="lg" :disabled="disabled" @click="index -= 1"

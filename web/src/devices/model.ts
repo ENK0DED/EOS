@@ -8,6 +8,7 @@
 
 import { epoch } from "@/domain/wire";
 import { catalog, deviceSections, explicitStorageKeys } from "@/domain/devices";
+import { measurementAgeSeconds } from "@/domain/measured";
 import type { DeviceKind } from "@/domain/types";
 export type { DeviceKind };
 
@@ -475,7 +476,7 @@ export function runTargets(config: unknown): RunTargets {
   const interval = numberOf(optimization.interval_sec) ?? 3600;
   const horizon = numberOf(optimization.horizon_hours) ?? 24;
   const targets: RunTargets = {
-    measurementMaxAgeSeconds: numberOf(optimization.measurement_max_age_seconds) ?? 300,
+    measurementMaxAgeSeconds: measurementAgeSeconds(config),
     intervalSeconds: interval,
     controlSlots: Math.max(0, Math.round((horizon * 3600) / interval)),
     batteries: [],

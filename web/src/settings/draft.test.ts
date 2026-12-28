@@ -1,11 +1,11 @@
-import { Effect, Schema } from "effect";
-import { Config } from "@/api";
-import { NetworkError } from "@/api/errors";
-import { acceptServer, applyEdits, saveEdits } from "./editor";
+import { Effect, Result, Schema } from "effect";
+import { Config, type ApiError, type Tagged } from "@/api";
+import { HttpError, NetworkError } from "@/api/errors";
+import { acceptServer, applyEdits, guardedWrite, refusal, saveEdits } from "./editor";
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
-import { changes, getAt, pathText, rebase, setAt, writable } from "./draft";
+import { changes, getAt, pathText, rebase, setAt, takeOver, writable } from "./draft";
 import { nodeAt, rootNode } from "./schema";
 import { MASK } from "./secrets";
 
@@ -131,7 +131,10 @@ it("keeps all edits when the first selected write fails", async () => {
     last: null,
     accepted: new Set(),
     remaining: changes,
-    failed: { path: "general/longitude", message: "lost reply" },
+    failed: {
+      path: "general/longitude",
+      error: expect.objectContaining({ message: "lost reply" }),
+    },
     persistence: "unchanged",
   });
 });
@@ -327,5 +330,93 @@ describe("pending map removals", () => {
     const result = await Effect.runPromise(applyEdits(edits, [[]], () => Effect.succeed(server))!);
     expect([...result.accepted]).toEqual(["general/latitude"]);
     expect(acceptServer(server, result.remaining).conflicts).toEqual([[...path, "bat2"]]);
+  });
+});
+
+describe("values that changed on the server", () => {
+  const shown = { base: configured as unknown as Config, draft: configured as unknown as Config };
+  const state = (path: string, value: unknown) => {
+    const draft = edit(configured, path, value) as Config;
+    return { shown: { ...shown, draft }, open: changes(root, configured, draft) };
+  };
+
+  it("names an edit whose value changed and keeps the edit until a decision", () => {
+    const { shown: old, open } = state("general/latitude", 48);
+    const moved = edit(configured, "general/latitude", 47) as Config;
+    const next = acceptServer(moved, open, old);
+    expect(next.changed).toEqual([["general", "latitude"]]);
+    expect(getAt(next.draft, ["general", "latitude"])).toBe(48);
+    expect(writes(next.base, takeOver(next.draft, next.base, next.changed[0]!))).toEqual([]);
+    const same = edit(configured, "general/latitude", 48) as Config;
+    expect(acceptServer(same, open, old).changed).toEqual([]);
+  });
+
+  it("keeps an edited entry whole when somebody removed it", () => {
+    const { shown: old, open } = state("devices/batteries/bat2/max_soc_percentage", 77);
+    const path = ["devices", "batteries", "bat2"];
+    const { bat2: _gone, ...rest } = configured.devices.batteries;
+    const next = acceptServer(edit(configured, "devices/batteries", rest) as Config, open, old);
+    expect(next.changed).toEqual([path]);
+    expect(getAt(next.draft, path)).toEqual({
+      ...configured.devices.batteries.bat2,
+      max_soc_percentage: 77,
+    });
+    expect(writes(next.base, takeOver(next.draft, next.base, path))).toEqual([]);
+  });
+
+  it("writes the whole map for a name that has no path", () => {
+    const map = "adapter/homeassistant/config_entity_ids";
+    const base = edit(configured, map, { a: "sensor.a" });
+    const draft = setAt(base, [...map.split("/"), "devices/b"], "sensor.b");
+    expect(writes(base, draft)).toEqual([[map, { a: "sensor.a", "devices/b": "sensor.b" }]]);
+  });
+
+  it("writes only over the value it shows", async () => {
+    const config = configured as unknown as Config;
+    const missing = new HttpError({
+      status: 404,
+      message: "",
+      body: "",
+      method: "GET",
+      url: "",
+    });
+    const attempt = async (
+      path: string,
+      now: Effect.Effect<Tagged<unknown>, ApiError>,
+      server = config,
+    ) => {
+      const sent: unknown[] = [];
+      const write = guardedWrite(
+        {
+          configValue: () => now,
+          setConfig: (...put) => {
+            sent.push(put);
+            return Effect.succeed(config);
+          },
+        },
+        server,
+      );
+      const result = await Effect.runPromise(Effect.result(write(path, 1)));
+      return Result.isFailure(result) ? refusal(result.failure) : sent;
+    };
+    const latitude = config.general!.latitude;
+    const value = (value: unknown, etag: string | null = null) => Effect.succeed({ value, etag });
+    expect(await attempt("general/latitude", value(latitude, '"t"'))).toEqual([
+      ["general/latitude", 1, '"t"'],
+    ]);
+    expect(await attempt("general/latitude", value(latitude))).toEqual([
+      ["general/latitude", 1, null],
+    ]);
+    expect(await attempt("general/latitude", value(1.5))).toBe("stale");
+    expect(await attempt("devices/batteries/bat1", Effect.fail(missing))).toBe("stale");
+    expect(await attempt("devices/batteries/new", Effect.fail(missing))).toHaveLength(1);
+    expect(await attempt("devices/batteries/new", value({ device_id: "new" }))).toBe("stale");
+    // The server leaves out settings that have their default.
+    const { base } = acceptServer(config, []);
+    expect(
+      await attempt("prediction/price_lookback_days", Effect.fail(missing), base),
+    ).toHaveLength(1);
+    const offline = new NetworkError({ method: "GET", url: "", status: 0, message: "" });
+    expect(await attempt("general/latitude", Effect.fail(offline))).toBe("unsent");
   });
 });

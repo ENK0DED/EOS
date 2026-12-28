@@ -79,6 +79,8 @@ export function createHome(t: (key: string) => string) {
   const busy = shallowRef<string | null>(null);
   const unsaved = shallowRef(false);
   const error = shallowRef<string | null>(null);
+  /** Diagnostic report of the failure above, on servers that keep one. */
+  const errorReport = shallowRef<string | null>(null);
   const loadError = shallowRef<string | null>(null);
   const incomplete = shallowRef(false);
   const lastCharts = shallowRef<number | null>(null);
@@ -158,11 +160,13 @@ export function createHome(t: (key: string) => string) {
     if (busy.value || lifetime.signal.aborted) return;
     busy.value = action;
     error.value = null;
+    errorReport.value = null;
     request?.abort();
     try {
       const result = await Effect.runPromise(Effect.result(effect), { signal: lifetime.signal });
       if (Result.isSuccess(result)) return result.success;
       error.value = describe(result.failure);
+      if (result.failure._tag === "ProblemError") errorReport.value = result.failure.reportId;
     } catch {
       if (!lifetime.signal.aborted) error.value = t("ui.failed");
     } finally {
@@ -295,6 +299,7 @@ export function createHome(t: (key: string) => string) {
     busy,
     unsaved,
     error,
+    errorReport,
     loading,
     offline,
     loadError,

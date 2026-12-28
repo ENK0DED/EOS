@@ -64,6 +64,8 @@ const en = {
     modePlanned: "Mode planned for this interval",
     powerMeasured: "Measured power",
     powerPlanned: "Planned power",
+    solarLimit:
+      "The plan lets the battery take at most {power} from solar surplus. The rest is exported.",
   },
   schedule: {
     title: "Schedule",
@@ -346,6 +348,8 @@ const de: Shape<typeof en> = {
     modePlanned: "Geplanter Modus für dieses Intervall",
     powerMeasured: "Gemessene Leistung",
     powerPlanned: "Geplante Leistung",
+    solarLimit:
+      "Laut Plan nimmt der Speicher höchstens {power} vom Solarüberschuss auf. Der Rest wird eingespeist.",
   },
   schedule: {
     title: "Ablauf",

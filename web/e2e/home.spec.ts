@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
-import { base, ingress, fits, recording } from "./ingress";
+import { base, ingress, fits, newerServer, recording } from "./ingress";
+import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
 
 test("the built app loads through HA ingress and shares a home-zone cursor with the schedule", async ({
@@ -47,6 +48,9 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await page.getByRole("button", { name: "Refresh forecasts" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   expect(app.calls).toContain("POST prediction/update?force_update=true");
+  // An older server leaves out the comparison without an error.
+  expect(app.calls).toContain("GET prediction/overview");
+  await expect(page.getByRole("heading", { name: "Forecast and reality" })).toHaveCount(0);
   app.check();
 });
 
@@ -253,6 +257,7 @@ test("a closed preview cannot block a later run when the new check times out", a
   app.check();
 });
 
+const failedRun = "00000000-0000-4000-8000-000000000002";
 test("a failed run retains the plan, blocks duplicates and can be retried", async ({ page }) => {
   const app = await ingress(page);
   await page.goto(base);
@@ -269,7 +274,7 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
     return route.fulfill({
       status: 422,
       contentType: "application/problem+json",
-      body: answers.runFailed.body,
+      json: { ...JSON.parse(answers.runFailed.body), report_id: failedRun },
     });
   };
   const start = page.getByRole("button", { name: "Start planning" });
@@ -279,6 +284,10 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   await expect(page.getByRole("dialog")).toContainText("Planning…");
   hold.resolve();
   await expect(page.getByRole("dialog")).toContainText("Missing or invalid PV");
+  const report = new RegExp(`#/system\\?report=${failedRun}$`);
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Open the report" }),
+  ).toHaveAttribute("href", report);
   expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
   app.state.run = async (route) =>
     route.fulfill({ contentType: "application/json", body: answers.plan.body });
@@ -307,7 +316,15 @@ test("a fresh server, an outage and a recovery have distinct states", async ({ p
 test("system status, provider refresh and confirmed restart", async ({ page }) => {
   await page.clock.install();
   const app = await ingress(page);
-  await page.goto(base + "#/system");
+  await newerServer(page);
+  await page.goto(base + "#/system?report=" + failedRun);
+  const report = page.getByRole("dialog", { name: /^Report · Sep 16/ });
+  await expect(report).toContainText('"error": "KeyError"');
+  const file = page.waitForEvent("download");
+  await report.getByRole("button", { name: "Download" }).click();
+  expect((await file).suggestedFilename()).toBe(failedRun + ".json");
+  await report.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^View the report of/ })).toHaveCount(3);
   await expect(page.getByText("plan 1 ready")).toBeVisible();
   await expect(page.getByText("Active storage")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
@@ -354,6 +371,7 @@ for (const [width, language] of [
 ] as const) {
   test("all pages fit at " + width + " in " + language, async ({ page }) => {
     const app = await ingress(page);
+    await newerServer(page);
     await page.setViewportSize({ width, height: 820 });
     await page.goto(base);
     await expect(page.locator(".flow")).toBeVisible();
@@ -390,6 +408,11 @@ for (const [width, language] of [
       await page.goto(base + "#/" + path);
       await expect(page.locator("main")).toHaveAttribute("data-page", "/" + path);
       await expect(page.locator("main h1").first()).toBeAttached();
+      if (path === "forecast") {
+        const review = page.locator("section", { has: page.locator("table") });
+        await expect(review).toHaveCount(2);
+        await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
+      }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
         useInnerText: true,
@@ -661,6 +684,7 @@ test("price defaults survive edits, explicit resets and omitted response keys", 
   const writes: string[] = [];
   await page.route("**/v1/config/prediction/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const key = request.url().split("/").at(-1)!;
     const value = request.postDataJSON();
     writes.push(`${request.method()} ${key} ${value}`);
@@ -770,6 +794,7 @@ test("the weather preset stages the online order and age until Apply", async ({ 
   await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
   await page.route(base + "v1/config/*/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const [section, key] = request.url().split("/").slice(-2) as [string, string];
     expect(request.method()).toBe("PUT");
     const value = request.postDataJSON();
@@ -814,6 +839,7 @@ test("weather fallbacks keep their order and reset without changing the primary 
   await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
   await page.route(base + "v1/config/prediction/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const key = request.url().split("/").at(-1)!;
     const value = request.postDataJSON();
     writes.push(`${request.method()} ${key} ${request.postData()}`);
@@ -1525,6 +1551,7 @@ test("a pending battery removal survives refresh and a concurrent addition", asy
   await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
   const writes: string[][] = [];
   await page.route("**/v1/config/devices/batteries", (route) => {
+    if (route.request().method() === "GET") return route.fallback();
     config.devices.batteries = route.request().postDataJSON();
     writes.push(Object.keys(config.devices.batteries));
     return route.fulfill({ json: config });
@@ -1573,6 +1600,31 @@ test("conflicting removals need a decision and discard restores the server entry
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
   await expect(remove).toBeVisible();
+  // An edited value that changes on the server needs a decision as well.
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  const edit = async (value: string, meanwhile: number) => {
+    await latitude.fill(value);
+    await latitude.press("Tab");
+    config.general.latitude = meanwhile;
+  };
+  await edit("51.5", 50);
+  await refreshSettings(page);
+  await expect(latitude).toHaveValue("51.5");
+  await expect(apply).toBeDisabled();
+  await page.getByRole("button", { name: "Use the new value" }).click();
+  await expect(latitude).toHaveValue("50");
+  await expect(apply).toHaveCount(0);
+  // A change the page has not seen yet stops the write.
+  await page.route("**/v1/config/general/latitude", (route) =>
+    route.fulfill({ json: config.general.latitude }),
+  );
+  await edit("51.5", 49);
+  await apply.click();
+  await expect(page.getByText(/changed on the server meanwhile/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Keep my change" }).click();
+  await expect(latitude).toHaveValue("51.5");
+  await expect(apply).toBeEnabled();
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
   app.check();
 });
@@ -1582,6 +1634,21 @@ test("wizard steps leave separate changes pending until an explicit save of all 
 }) => {
   const app = await ingress(page);
   const config = JSON.parse(recording("config"));
+  Object.assign(config.pvforecast, {
+    provider: "PVForecastAkkudoktor",
+    planes: [{ peakpower: 5, surface_azimuth: 180, surface_tilt: 30 }],
+  });
+  await page.route("**/v1/config/readiness", (route) =>
+    route.fulfill({ body: golden("c/readiness").get("first start")!.body }),
+  );
+  const home = golden("a/location_no_access").get("location")!;
+  await page.route("**/v1/homeassistant/location", (route) =>
+    route.fulfill({
+      status: home.status,
+      contentType: "application/problem+json",
+      body: home.body,
+    }),
+  );
   const writes: string[] = [];
   await page.route("**/v1/config/**", (route) => {
     const req = route.request();
@@ -1600,23 +1667,60 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await latitude.press("Tab");
   await page.goto(base + "#/settings/setup");
   await expect(interval).toHaveCount(0);
-  const place = page.locator(".wizard div:has(> .setting)");
-  await expect(place.first()).toHaveCSS("row-gap", "18px");
+  const fields = page.locator(".wizard div:has(> .setting)");
+  await expect(fields.first()).toHaveCSS("row-gap", "18px");
+  // The wizard says what the server still needs and fills in the coordinates of a place.
+  await expect(page.getByText(/^The location is still the preset one \(52\.52, /)).toBeVisible();
+  const places: string[] = [];
+  await page.route("https://geocoding-api.open-meteo.com/**", (route) => {
+    places.push(new URL(route.request().url()).searchParams.get("name")!);
+    return route.fulfill({
+      json: {
+        results: [
+          { name: "Musterstadt", country: "Germany", latitude: 51.25, longitude: 9.5 },
+          { name: "Musterdorf", latitude: 50, longitude: 8 },
+        ],
+      },
+    });
+  });
+  const finder = page.getByRole("region", { name: "Find your location" });
+  const search = finder.getByRole("searchbox", { name: "Place or postal code" });
+  await expect(search).toHaveAccessibleDescription(/sends this text to Open-Meteo/);
+  await search.fill("Musterstadt");
+  expect(places).toEqual([]);
+  await search.press("Enter");
+  await finder.getByRole("button", { name: "Use Musterstadt, Germany" }).click();
+  expect(places).toEqual(["Musterstadt"]);
+  await expect(latitude).toHaveValue("51.25");
+  await finder.getByRole("button", { name: "Ask Home Assistant" }).click();
+  await expect(finder.getByRole("alert")).toContainText("no access to Home Assistant");
   const next = page.getByRole("button", { name: "Apply and continue" });
   await next.click();
   const step = page.locator(".steps [aria-current=step] button");
   await expect(step).toContainText("Solar");
   await expect(step).toHaveAttribute("type", "button");
   await expect(step).toHaveAttribute("data-slot", "button");
-  expect(writes).toEqual(["general/latitude"]);
-  for (const name of ["Consumption", "Prices", "Planning"]) {
+  const location = ["general/latitude", "general/longitude"];
+  expect(writes).toEqual(location);
+  await page.getByRole("button", { name: "Calculate from the modules" }).first().click();
+  await page.getByLabel("Number of modules").fill("12");
+  await page.getByLabel("Power of one module (Wp)").fill("440");
+  await page.getByLabel("Power of one module (Wp)").press("Tab");
+  await expect(page.getByRole("button", { name: "Use 5.28 kWp" })).toBeEnabled();
+  for (const name of ["Weather", "Consumption", "Prices", "Planning"]) {
     await next.click();
     await expect(page.locator(".steps [aria-current=step]")).toContainText(name);
   }
-  expect(writes).toEqual(["general/latitude"]);
+  expect(writes).toEqual(location);
+  const open = page.locator(".wizard section:has(> h3)");
+  await expect(open.getByRole("link", { name: "Connections" })).toHaveAttribute(
+    "href",
+    /#\/settings\/adapters$/,
+  );
+  await expect(open).toContainText("No source is known for charge levels.");
   await page.getByRole("button", { name: "Apply and save all changes", exact: true }).click();
   await expect
     .poll(() => writes)
-    .toEqual(["general/latitude", "general/config_save_interval_sec", "file"]);
+    .toEqual([...location, "general/config_save_interval_sec", "file"]);
   app.check();
 });

@@ -199,6 +199,11 @@ export const sections: readonly Section[] = [
     blocks: [
       { kind: "provider", section: "adapter" },
       { kind: "fields", path: ["adapter", "nodered"], fields: ["host", "port"] },
+      {
+        kind: "fields",
+        path: ["adapter", "mqtt"],
+        fields: ["host", "port", "username", "password", "homeassistant_discovery"],
+      },
     ],
   },
   { id: "advanced", icon: BracesIcon, blocks: [] },
@@ -224,6 +229,8 @@ export const isSectionId = (value: unknown): value is SectionId =>
 
 /** Use the same provider paths for rendering, step writes and navigation counts. */
 export function activeSettings(draft: unknown, section: string): Path[] {
+  // Several adapters can be chosen at once. Home Assistant reads its access settings without one.
+  if (section === "adapter") return [["adapter", "homeassistant"]];
   const selected = getAt(draft, [section, "provider"]);
   return providerSettings(typeof selected === "string" ? selected : null, providerSections);
 }
