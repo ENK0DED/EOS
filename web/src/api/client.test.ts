@@ -679,7 +679,7 @@ describe("answers of the newer server", () => {
       read("d/overview", "nothing stored"),
       read("d/overview", "measured"),
       read("a/reports", "list"),
-      read("a/reports", "report"),
+      json('{\n  "report_id": "r",  "at": 9007199254740993\n}'),
       read("a/location", "location"),
       read("a/location_no_access", "location"),
       json('{"title":"Failed","status":500,"report_id":"r-1"}', 500),
@@ -691,8 +691,9 @@ describe("answers of the newer server", () => {
     const overview = await Effect.runPromise(api.predictionOverview());
     expect(overview.days.some(({ pv }) => pv && pv.samples > 0)).toBe(true);
     const [newest] = await Effect.runPromise(api.failureReports());
-    const report = await Effect.runPromise(api.failureReport(newest!.report_id));
-    expect(report).toMatchObject({ report_id: newest!.report_id, error: "KeyError" });
+    // As sent, so that a download has every digit.
+    const text = '{\n  "report_id": "r",  "at": 9007199254740993\n}';
+    expect(await Effect.runPromise(api.failureReport(newest!.report_id))).toBe(text);
     expect(sent.at(-1)?.url).toBe(`${BASE}v1/energy-management/reports/${newest!.report_id}`);
     expect(await Effect.runPromise(api.homeLocation())).toEqual({
       latitude: 48.137,

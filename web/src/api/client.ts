@@ -290,6 +290,11 @@ export interface Tagged<A> {
   readonly etag: string | null;
 }
 
+/** An answer with its text as sent. */
+interface Answer<A> extends Tagged<A> {
+  readonly text: string;
+}
+
 function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   transport: TransportShape,
   spec: RequestSpec<S>,
@@ -300,7 +305,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
 function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
   transport: TransportShape,
   spec: RequestSpec<S>,
-): Effect.Effect<Tagged<S["Type"]>, ApiError> {
+): Effect.Effect<Answer<S["Type"]>, ApiError> {
   const url = `${transport.baseUrl}${spec.path}${queryString(spec.query)}`;
   const method = spec.method;
   // Accepted writes run to completion, even if a scheduled run is ahead of them.
@@ -363,7 +368,7 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
   });
 
   return exchange.pipe(
-    Effect.flatMap((answer): Effect.Effect<Tagged<S["Type"]>, ApiError> => {
+    Effect.flatMap((answer): Effect.Effect<Answer<S["Type"]>, ApiError> => {
       if (!answer.ok) {
         return Effect.fail(
           errorFromAnswer(answer.status, answer.statusText, answer.text, method, url),
@@ -386,7 +391,7 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
         }
       }
       return Schema.decodeUnknownEffect(spec.schema)(json, { errors: "all" }).pipe(
-        Effect.map((value) => ({ value, etag: answer.etag })),
+        Effect.map((value) => ({ value, etag: answer.etag, text: answer.text })),
         Effect.mapError(
           (cause) =>
             new DecodeError({
@@ -492,8 +497,8 @@ export interface EosApiShape {
   ) => Effect.Effect<Plan, ApiError>;
   /** `GET /v1/energy-management/reports`: failed runs, newest first; 404 on older servers. */
   readonly failureReports: () => Effect.Effect<FailureReports, ApiError>;
-  /** `GET /v1/energy-management/reports/{id}`. */
-  readonly failureReport: (id: string) => Effect.Effect<FailureReport, ApiError>;
+  /** `GET /v1/energy-management/reports/{id}`: the text as sent, whose numbers may be long. */
+  readonly failureReport: (id: string) => Effect.Effect<string, ApiError>;
   /** `GET /v1/resource/status`; 404 when the resource reported nothing. */
   readonly status: (id: string, actuatorId?: string) => Effect.Effect<Status, ApiError>;
   /** `GET /v1/measurement/keys`. */
@@ -652,6 +657,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             cache: "no-store",
           }),
         ),
+        Effect.map(({ value, etag }) => ({ value, etag })),
       ),
     readiness: () => get("v1/config/readiness", Readiness),
     homeLocation: () => get("v1/homeassistant/location", HomeLocation),
@@ -681,7 +687,14 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
     failureReports: () => get("v1/energy-management/reports", FailureReports),
     failureReport: (id) =>
       pathSegment("id", id).pipe(
-        Effect.flatMap((segment) => get(`v1/energy-management/reports/${segment}`, FailureReport)),
+        Effect.flatMap((segment) =>
+          sendTagged(transport, {
+            method: "GET",
+            path: `v1/energy-management/reports/${segment}`,
+            schema: FailureReport,
+          }),
+        ),
+        Effect.map(({ text }) => text),
       ),
     status: (id, actuatorId) =>
       nonEmpty("id", id).pipe(
