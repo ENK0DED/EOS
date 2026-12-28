@@ -215,6 +215,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "Prediction update failed - phase test:\nprivate".into(),
         "Adapter update failed: private".into(),
         "Tail forecast shortened: private".into(),
+        "The thermal plan is valid for private".into(),
         "private".into(),
     ]);
     log.ems_error("private");
@@ -237,6 +238,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         assert!(text.contains("GET request - HTTP 200"));
         assert!(text.contains("Request validation failed"));
         assert!(text.contains("Prediction update failed"));
+        assert!(text.contains("Set thermal.plan_ttl_seconds higher"));
         assert!(text.contains("Provider ElecPriceFixed fails on update"));
         assert!(text.contains("Selected prediction provider failed"));
         assert!(text.contains("Forced update of disabled prediction provider failed"));
@@ -248,7 +250,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(records.len(), 14);
+    assert_eq!(records.len(), 15);
     assert_eq!(
         serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
         records
