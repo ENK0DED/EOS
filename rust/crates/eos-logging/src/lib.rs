@@ -4,9 +4,12 @@
 //! Call [`Logger::update`] at startup and whenever the configuration changed. Writes are
 //! synchronous, so a subsequent log request can see them without waiting for a background
 //! task.
+//!
+//! Every message passes the filter of the module `privacy` in front of the outputs.
 
 mod endpoint;
 mod files;
+mod privacy;
 mod record;
 
 use std::io::{self, IsTerminal, Write};
@@ -86,10 +89,14 @@ struct Outputs {
     color: bool,
     console_level: i64,
     file: Option<(PyPath, i64)>,
+    /// What no output may show. Kept with the outputs, so none is written without it.
+    known: privacy::Known,
 }
 
 impl Outputs {
-    fn write(&mut self, record: &Record) -> Result<(), Error> {
+    /// The one way to the console and the file, and with it to the log endpoint.
+    fn write(&mut self, record: Record) -> Result<(), Error> {
+        let record = &record::for_outputs(record, &self.known);
         let console = loguru::console_line(record, self.console_level, self.color)
             .map_err(|_| Error::Write)?
             .map(|line| self.console.write_all(line.as_bytes()))
@@ -135,6 +142,7 @@ impl Logger {
                 color,
                 console_level: 20,
                 file: None,
+                known: privacy::Known::environment(),
             }),
         }
     }
@@ -146,6 +154,13 @@ impl Logger {
     ///
     /// Returns a safe setup error. A failed file switch leaves file logging disabled.
     pub fn update(&self, config: &ConfigEos) -> Result<(), Error> {
+        // Also when the settings of the log are invalid or the same as before: any other
+        // setting can hold a new secret.
+        self.outputs
+            .lock()
+            .map_err(|_| Error::Write)?
+            .known
+            .refresh(config);
         let (settings, actions) = settings(config, self.fallback.as_deref())?;
         self.configure(settings, actions)
     }
@@ -182,9 +197,9 @@ impl Logger {
                 }
                 TrackAction::Info(message) => {
                     for error in errors.drain(..) {
-                        output.write(&record::build(self.started, "ERROR", "logging", error)?)?;
+                        output.write(record::build(self.started, "ERROR", "logging", error)?)?;
                     }
-                    output.write(&record::build(self.started, "INFO", "logging", &message)?)?;
+                    output.write(record::build(self.started, "INFO", "logging", &message)?)?;
                 }
                 // Python logs an unknown console level again once the sinks are there
                 // (`effective_console_level` in `run_eos`). The text names the level,
@@ -210,12 +225,8 @@ impl Logger {
     }
 
     fn write_record(&self, record: Result<Record, Error>) {
-        let result = record.and_then(|record| {
-            self.outputs
-                .lock()
-                .map_err(|_| Error::Write)?
-                .write(&record)
-        });
+        let result =
+            record.and_then(|record| self.outputs.lock().map_err(|_| Error::Write)?.write(record));
         if let Err(error) = result {
             let _ = writeln!(io::stderr(), "{error}");
         }
@@ -288,8 +299,7 @@ impl eos_log::Sink for Logger {
 
     fn write(&self, message: &eos_log::Record<'_>) {
         // The records of the configuration below WARNING are for developers and can hold any
-        // value. The others name settings, devices and entities. The messages of pydantic
-        // leave out the rejected value, which may be a credential.
+        // value. The others name settings, devices and entities.
         if message.module.starts_with("config.") && message.level < eos_log::Level::Warning {
             return;
         }

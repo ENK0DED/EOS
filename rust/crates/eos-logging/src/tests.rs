@@ -299,6 +299,70 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     assert_eq!(newest[0]["message"], "café 🦀");
 }
 
+/// The messages of the library crates, on the way through the process sink.
+#[test]
+fn no_output_shows_what_the_configuration_holds() {
+    let world = support::World::new("log-private");
+    let mut config = config(&world);
+    let console = Console::default();
+    let logger = Arc::new(console.logger(Some("debug")));
+    logger.update(&config).unwrap();
+    let write = |text: &str| {
+        eos_log::with_sink(Some(logger.clone()), || {
+            eos_log::error!("prediction.elecprice", "{text}");
+        });
+    };
+    set(
+        &mut config,
+        "adapter/homeassistant/token",
+        "first-line\nsecond-line",
+    );
+    for (key, value) in [("latitude", 48.137_154), ("longitude", 11.576_124)] {
+        config
+            .set_nested_value(&format!("general/{key}"), &Value::from(value))
+            .unwrap();
+    }
+    // The settings of the log are the same: the new values count all the same.
+    logger.update(&config).unwrap();
+    write("one: first-line\nsecond-line, 'first-line\\nsecond-line', first-line%0Asecond-line");
+    write("two: https://eos:pw@ha.local:8123/api?key=1 at 48.1372, 11.5761");
+    write(&format!("three: {}/measurement.json", world.text));
+    set(&mut config, "adapter/homeassistant/token", "another-token");
+    logger.update(&config).unwrap();
+    write("four: first-line\nsecond-line another-token");
+    // The end of a long message is cut after the filter, not before.
+    write(&format!(
+        "five: {}another-token",
+        "x ".repeat(16 * 1024 - 8)
+    ));
+
+    let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+    let returned = String::from_utf8(get(&config, "/v1/logging/log").body).unwrap();
+    for text in [console.text(), file, returned] {
+        for private in [
+            "first-line",
+            "second-line",
+            "pw@",
+            "/api",
+            "48.13",
+            "11.57",
+            "another-",
+            &world.text,
+        ] {
+            assert!(!text.contains(private), "{private}");
+        }
+        for kept in [
+            "one: ***, '***', ***",
+            "two: https://ha.local:8123 at ***, ***",
+            "three: <data>/measurement.json",
+            "four: *** ***",
+            "five: x x",
+        ] {
+            assert!(text.contains(kept), "{kept}");
+        }
+    }
+}
+
 #[test]
 fn environment_validation_and_unsafe_files() {
     let world = support::World::new("log-files");

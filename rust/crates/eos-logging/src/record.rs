@@ -16,6 +16,7 @@ use eos_time::timedelta::TimeDelta;
 use eos_time::tz::TzArg;
 
 use crate::Error;
+use crate::privacy::Known;
 
 pub(crate) fn exception_summary(class: &str) -> &'static str {
     match class {
@@ -94,23 +95,33 @@ pub(crate) fn level_name(level: Level) -> &'static str {
     }
 }
 
-/// The longest message of a library crate that is written, in bytes. A line of the log file
-/// holds a message three times, and a byte takes at most six in JSON: the log endpoint reads
-/// lines up to `logread::MAX_LINE` (1 MiB).
+/// The longest message that is written, in bytes. A line of the log file holds a message
+/// three times, and a byte takes at most six in JSON: the log endpoint reads lines up to
+/// `logread::MAX_LINE` (1 MiB).
 pub(crate) const MAX_MESSAGE: usize = 32 * 1024;
+
+/// The record as the outputs get it: without what is private, and of a bounded length.
+///
+/// Cut last, or a cut could leave a part of a secret that no rule knows.
+pub(crate) fn for_outputs(mut record: Record, known: &Known) -> Record {
+    let mut text = known.clean(&record.message).into_owned();
+    if text.len() > MAX_MESSAGE {
+        let length = text.len();
+        text.truncate(text.floor_char_boundary(MAX_MESSAGE));
+        text.push_str(&format!("... ({length} bytes)"));
+    }
+    record.template.clone_from(&text);
+    record.message = text;
+    record
+}
 
 /// The record of a message of a library crate, with the module names of the reference.
 pub(crate) fn library(started: Instant, message: &eos_log::Record<'_>) -> Result<Record, Error> {
-    let mut text = Cow::Borrowed(message.message);
-    if text.len() > MAX_MESSAGE {
-        let end = text.floor_char_boundary(MAX_MESSAGE);
-        text = format!("{}... ({} bytes)", &text[..end], text.len()).into();
-    }
     let mut record = build_at(
         started,
         message.level.name(),
         message.module,
-        &text,
+        message.message,
         message.location,
     )?;
     let module = message.module.rsplit('.').next().unwrap_or(message.module);
