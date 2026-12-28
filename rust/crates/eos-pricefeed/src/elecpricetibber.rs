@@ -429,3 +429,18 @@ pub fn update_with_training(
         training,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rejection_is_quoted_up_to_its_longest_length() {
+        let body = |text: &str| format!(r#"{{"errors":[{{"message":"{text}"}}]}}"#);
+        let text = "ä".repeat(MESSAGE);
+        assert_eq!(rejection(body(&text).as_bytes()), text);
+        let long = body(&format!("{text}street"));
+        assert_eq!(rejection(long.as_bytes()), format!("{text}..."));
+        assert_eq!(MESSAGE, 200);
+    }
+}

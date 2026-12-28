@@ -321,6 +321,8 @@ fn no_output_shows_what_the_configuration_holds() {
             .set_nested_value(&format!("general/{key}"), &Value::from(value))
             .unwrap();
     }
+    let base_url = "http://house.example.org:8123";
+    set(&mut config, "pvforecast/homeassistant/base_url", base_url);
     // The settings of the log are the same: the new values count all the same.
     logger.update(&config).unwrap();
     write("one: first-line\nsecond-line, 'first-line\\nsecond-line', first-line%0Asecond-line");
@@ -329,6 +331,12 @@ fn no_output_shows_what_the_configuration_holds() {
     set(&mut config, "adapter/homeassistant/token", "another-token");
     logger.update(&config).unwrap();
     write("four: first-line\nsecond-line another-token");
+    // What the request for the PV entity logs without a connection.
+    write(
+        "six: HTTPConnectionPool(host='house.example.org', port=8123): Max retries exceeded \
+         with url: /api/states/sensor.pv (Caused by NameResolutionError(\"Failed to resolve \
+         'house.example.org'\"))",
+    );
     // The end of a long message is cut after the filter, not before.
     write(&format!(
         "five: {}another-token",
@@ -346,6 +354,7 @@ fn no_output_shows_what_the_configuration_holds() {
             "48.13",
             "11.57",
             "another-",
+            "house",
             &world.text,
         ] {
             assert!(!text.contains(private), "{private}");
@@ -356,6 +365,7 @@ fn no_output_shows_what_the_configuration_holds() {
             "three: <data>/measurement.json",
             "four: *** ***",
             "five: x x",
+            "six: HTTPConnectionPool(host='<host>', port=8123)",
         ] {
             assert!(text.contains(kept), "{kept}");
         }
