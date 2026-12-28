@@ -10,10 +10,10 @@ use eos_numeric::np;
 
 use crate::actions::{
     ac_charge_possible, export_possible, held_action, held_slots, normalize_discharge,
-    planned_levels, row, row_mut,
+    planned_levels, pv_limit_possible, row, row_mut,
 };
 use crate::error::{Error, tuple_item};
-use crate::settings::{SearchSettings, SearchSpace, keeps_gap_after, signed};
+use crate::settings::{SearchSettings, SearchSpace, signed};
 
 /// Tolerance of a control value against its level.
 pub const TOLERANCE: f64 = 1e-9;
@@ -238,13 +238,16 @@ pub fn check_plan(
         let pv = row(&plan.battery_pv_charge, battery);
         let export = row(&plan.battery_export, battery);
         let switchable = settings.pv_switchable_of(battery);
-        let pv_ok: Vec<bool> = pv
-            .iter()
-            .zip(export)
-            .map(|(&pv, &export)| {
+        let limitable = pv_limit_possible(problem, settings, battery)?;
+        let pv_ok: Vec<bool> = (0..pv.len())
+            .map(|slot| {
+                let pv = pv[slot];
                 (pv - 1.0).abs() <= TOLERANCE
                     || (switchable && pv.abs() <= TOLERANCE)
-                    || (export > 0.0 && pv.abs() <= TOLERANCE)
+                    || (export[slot] > 0.0 && pv.abs() <= TOLERANCE)
+                    || (limitable
+                        && (0.0..1.0).contains(&pv)
+                        && (pv > 0.0 || discharge[slot] > 0.0))
             })
             .collect();
         let export_on = on_levels(export, &export_levels)?;
@@ -273,15 +276,20 @@ pub fn check_plan(
             ),
             (
                 "grid charging without PV charging",
-                each(&|s| grid[s] > 0.0 && pv[s] <= 0.5),
+                each(&|s| grid[s] > 0.0 && pv[s] < 1.0 - TOLERANCE),
             ),
             (
                 "PV charging off together with discharging",
-                each(&|s| pv[s] <= 0.5 && discharge[s] > 0.0 && not_positive(export[s])),
+                each(&|s| {
+                    pv[s] <= TOLERANCE
+                        && discharge[s] > 0.0
+                        && not_positive(export[s])
+                        && !limitable
+                }),
             ),
             (
                 "export with PV charging on",
-                each(&|s| export[s] > 0.0 && pv[s] > 0.5),
+                each(&|s| export[s] > 0.0 && pv[s] > TOLERANCE),
             ),
             (
                 "export with a discharge ceiling below 1",
@@ -405,8 +413,7 @@ pub fn check_plan(
                 continue;
             }
             let allowed = window.iter().any(|&slot| {
-                previous
-                    .is_none_or(|previous| keeps_gap_after(slot, previous, schedule.min_gap_slots))
+                previous.is_none_or(|previous| schedule.starts_after(slot, previous))
                     && slot == start
             });
             if !allowed {
@@ -503,15 +510,32 @@ pub fn repair_plan(
             .iter()
             .map(|&pv| if pv > 0.5 { 1.0 } else { 0.0 })
             .collect();
+        let limitable = pv_limit_possible(problem, settings, battery)?;
+        if limitable {
+            // A missing value leaves the battery free where it discharges, as without a
+            // limit.
+            let ceiling = row(&repaired.battery_pv_charge, battery);
+            for slot in 0..pv.len() {
+                pv[slot] = if ceiling[slot].is_nan() {
+                    if discharge[slot] > 0.0 { 1.0 } else { pv[slot] }
+                } else {
+                    np::clip(ceiling[slot], 0.0, 1.0)
+                };
+            }
+        }
         if !settings.pv_switchable_of(battery) {
-            pv.fill(1.0);
+            for slot in 0..pv.len() {
+                if !(pv[slot] > 0.0 || (limitable && discharge[slot] > 0.0)) {
+                    pv[slot] = 1.0;
+                }
+            }
         }
         let charging: Vec<bool> = grid.iter().map(|&grid| grid > 0.0).collect();
         for slot in 0..grid.len() {
             if export[slot] > 0.0 {
                 discharge[slot] = 1.0;
             }
-            if discharge[slot] > 0.0 {
+            if !limitable && discharge[slot] > 0.0 {
                 pv[slot] = 1.0;
             }
             if export[slot] > 0.0 {
@@ -593,9 +617,7 @@ pub fn repair_plan(
                 .iter()
                 .copied()
                 .filter(|&slot| {
-                    previous.is_none_or(|previous| {
-                        keeps_gap_after(slot, previous, schedule.min_gap_slots)
-                    })
+                    previous.is_none_or(|previous| schedule.starts_after(slot, previous))
                 })
                 .collect();
             let mut wanted = repaired.appliance_starts[[index, cycle]];

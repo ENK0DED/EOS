@@ -10,7 +10,7 @@ use std::rc::Rc;
 use eos_linprog::{OptimizeResult, Sensitivity};
 use eos_parity::{Call, Error, Value};
 use eos_search::heatplan::{
-    HeatOutcome, HeatPrices, Solver, heat_levels, hull_segments, lower_hull,
+    HeatOutcome, HeatPrices, Solver, first_heat_w, heat_levels, hull_segments, lower_hull,
     observe_solver_options, solve_heat, solve_heat_with,
 };
 use support::{Search, compare_error, compare_outcome, float_lists, number, replay};
@@ -72,6 +72,17 @@ fn heat_levels_match_python() -> Result<(), Error> {
         let actual = heat_levels(unit)
             .map(|(levels, counts)| Value::List(vec![Value::from(&levels), Value::from(counts)]));
         report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
+fn first_heat_w_matches_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/heatplan/first_heat_w", |call, report| {
+        let problem = search.problem(call.arg("problem")?.as_str()?)?;
+        let unit = &problem.thermal[call.arg("device")?.as_usize()?];
+        report.add(call.compare_result(Value::from(first_heat_w(unit))));
         Ok(())
     })
 }

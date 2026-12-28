@@ -401,6 +401,11 @@ fn searches_from_a_given_plan_match_python() -> Result<(), Error> {
 }
 
 #[test]
+fn searches_with_pv_charge_ceilings_match_python() -> Result<(), Error> {
+    replay_searches("search/search/solve_limit")
+}
+
+#[test]
 fn searches_of_events_match_python() -> Result<(), Error> {
     replay_searches("search/search/solve_events")
 }

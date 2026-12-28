@@ -7,7 +7,7 @@
 use eos_time::pyint::BigInt;
 
 use crate::error::Error;
-use crate::settings::{ApplianceSchedule, keeps_gap_after, keeps_gap_before};
+use crate::settings::ApplianceSchedule;
 
 /// Returns an upper bound of the number of start combinations of all cycles.
 ///
@@ -89,9 +89,7 @@ pub fn joint_rows(schedule: &ApplianceSchedule, cycles: usize) -> Result<Vec<Vec
         let window = &windows[cycle];
         let previous = cycle.checked_sub(1).map(|before| prefix[before]);
         let option = (position..window.len()).find(|&option| {
-            previous.is_none_or(|previous| {
-                keeps_gap_after(window[option], previous, schedule.min_gap_slots)
-            })
+            previous.is_none_or(|previous| schedule.starts_after(window[option], previous))
         });
         if let Some(option) = option {
             next[cycle] = option + 1;
@@ -124,11 +122,11 @@ pub fn cycle_rows(
     let mut options = windows[cycle].clone();
     if cycle > 0 {
         let before = current[cycle - 1];
-        options.retain(|&slot| keeps_gap_after(slot, before, schedule.min_gap_slots));
+        options.retain(|&slot| schedule.starts_after(slot, before));
     }
     if cycle + 1 < count {
         let after = current[cycle + 1];
-        options.retain(|&slot| keeps_gap_before(slot, after, schedule.min_gap_slots));
+        options = schedule.starts_before(&options, after);
     }
     let own = current[cycle];
     Ok(options

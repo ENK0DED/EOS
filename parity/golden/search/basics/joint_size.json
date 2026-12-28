@@ -54,7 +54,8 @@
      {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAA="}}
     ],
     "gap": 3,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": 10
   },
@@ -66,7 +67,8 @@
      {"$shared": "s0"}
     ],
     "gap": 4,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 96,
    "aliases": {
@@ -90,7 +92,8 @@
      {"$shared": "s1"}
     ],
     "gap": 4,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": 32,
    "aliases": {
@@ -115,7 +118,8 @@
      {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CAAAAAAAAAAMAAAAAAAAAA=="}}
     ],
     "gap": 2,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": 24
   },
@@ -127,7 +131,8 @@
      {"$shared": "s2"}
     ],
     "gap": 0,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 9
   },
@@ -139,7 +144,8 @@
      {"$shared": "s2"}
     ],
     "gap": -3,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 6
   },
@@ -151,7 +157,8 @@
      {"$shared": "s4"}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 1
   },
@@ -162,7 +169,8 @@
      {"$shared": "s4"}
     ],
     "gap": 1,
-    "cycles": 0
+    "cycles": 0,
+    "first": null
    },
    "result": 1
   },
@@ -174,7 +182,8 @@
      {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}}
     ],
     "gap": 6,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 2
   },
@@ -186,7 +195,8 @@
      {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 9
   },
@@ -197,7 +207,8 @@
      {"$shared": "s4"}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "raises": {
     "type": "IndexError",
@@ -212,7 +223,8 @@
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
     ],
     "gap": 9223372036854775807,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 1
   },
@@ -224,7 +236,8 @@
      {"$shared": "s2"}
     ],
     "gap": -9223372036854775808,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": 6
   },
@@ -235,7 +248,8 @@
      {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}}
     ],
     "gap": 1,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": 9
   },
@@ -246,7 +260,8 @@
      {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}}
     ],
     "gap": 1,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": 5
   },
@@ -259,7 +274,8 @@
      {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}}
     ],
     "gap": 4,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": 150
   },
@@ -272,9 +288,140 @@
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": 1
+  },
+  {
+   "label": "first gap longer",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 2,
+    "cycles": 3,
+    "first": 3
+   },
+   "result": 192,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "first gap shorter",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 3,
+    "cycles": 3,
+    "first": 1
+   },
+   "result": 80,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "first gap, no start in slot 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAADAAAAAAAAAAYAAAAAAAAA"}}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": 4
+   },
+   "result": 6
+  },
+  {
+   "label": "first gap of 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": 0
+   },
+   "result": 3
+  },
+  {
+   "label": "first gap, a window of slot 0 only",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 3
+   },
+   "result": 4
+  },
+  {
+   "label": "first gap beyond the next window",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAEAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 9
+   },
+   "result": 2
+  },
+  {
+   "label": "first gap of 2**63 - 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BQAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 9223372036854775807
+   },
+   "result": 1
+  },
+  {
+   "label": "negative first gap",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAADAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAQAAAAAAAAA"}}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": -1
+   },
+   "result": 3
   }
  ]
 }

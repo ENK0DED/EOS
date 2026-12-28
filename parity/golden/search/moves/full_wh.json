@@ -1,0 +1,824 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/moves/full_wh",
+ "function": "parity.targets.searchmoves:full_wh",
+ "description": "MoveContext.full_wh of every storage and one behind.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "small: fixed, default, storage 0",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small: fixed, default, storage 1",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~hold: fixed, default, storage 0",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small~hold: fixed, default, storage 1",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~limit: fixed, default, storage 0",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small~limit: fixed, default, storage 1",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: none, default, storage 0",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "storage": 0
+   },
+   "result": {"$f64": "40c3333333333333", "repr": "9830.4"}
+  },
+  {
+   "label": "house: none, default, storage 1",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, default, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40bdb00000000000", "repr": "7600.0"}
+  },
+  {
+   "label": "many: targets, default, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40c7827ae147ae15", "repr": "12036.960000000001"}
+  },
+  {
+   "label": "many: targets, default, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40b4000000000000", "repr": "5120.0"}
+  },
+  {
+   "label": "many: targets, default, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": {"$f64": "40e7700000000000", "repr": "48000.0"}
+  },
+  {
+   "label": "many: targets, default, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": {"$f64": "40e5f90000000000", "repr": "45000.0"}
+  },
+  {
+   "label": "many: targets, default, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, fewer, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40bdb00000000000", "repr": "7600.0"}
+  },
+  {
+   "label": "many: targets, fewer, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40c7827ae147ae15", "repr": "12036.960000000001"}
+  },
+  {
+   "label": "many: targets, fewer, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40b4000000000000", "repr": "5120.0"}
+  },
+  {
+   "label": "many: targets, fewer, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": {"$f64": "40e7700000000000", "repr": "48000.0"}
+  },
+  {
+   "label": "many: targets, fewer, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": {"$f64": "40e5f90000000000", "repr": "45000.0"}
+  },
+  {
+   "label": "many: targets, fewer, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many~hold: targets, own, storage 0",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40bdb00000000000", "repr": "7600.0"}
+  },
+  {
+   "label": "many~hold: targets, own, storage 1",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40c7827ae147ae15", "repr": "12036.960000000001"}
+  },
+  {
+   "label": "many~hold: targets, own, storage 2",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40b4000000000000", "repr": "5120.0"}
+  },
+  {
+   "label": "many~hold: targets, own, storage 3",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": {"$f64": "40e7700000000000", "repr": "48000.0"}
+  },
+  {
+   "label": "many~hold: targets, own, storage 4",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": {"$f64": "40e5f90000000000", "repr": "45000.0"}
+  },
+  {
+   "label": "many~hold: targets, own, storage 5",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 0",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 0
+   },
+   "result": {"$f64": "40c3880000000000", "repr": "10000.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 1",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 1
+   },
+   "result": {"$f64": "40bacc0000000000", "repr": "6860.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 2",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 2
+   },
+   "result": {"$f64": "40e97d0000000000", "repr": "52200.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 3",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 0",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40c3880000000000", "repr": "10000.0"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 1",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40bacc0000000000", "repr": "6860.0"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 2",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40e97d0000000000", "repr": "52200.0"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 3",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: thermal, default, storage 0",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "storage": 0
+   },
+   "result": {"$f64": "40c1940000000000", "repr": "9000.0"}
+  },
+  {
+   "label": "heated: thermal, default, storage 1",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "rough: targets, fewer, storage 0",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40c985c879f5930d", "repr": "13067.566221901705"}
+  },
+  {
+   "label": "rough: targets, fewer, storage 1",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40d527acf9acf758", "repr": "21662.70273899226"}
+  },
+  {
+   "label": "rough: targets, fewer, storage 2",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40d1dc7149d089d7", "repr": "18289.770130285844"}
+  },
+  {
+   "label": "rough: targets, fewer, storage 3",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": {"$f64": "40abfe01f56ef307", "repr": "3583.0038256332077"}
+  },
+  {
+   "label": "rough: targets, fewer, storage 4",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": {"$f64": "40d549b5fcb2c420", "repr": "21798.843548480538"}
+  },
+  {
+   "label": "rough: targets, fewer, storage 5",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "uneven: auto, default, storage 0",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 0
+   },
+   "result": {"$f64": "40cb3f0000000000", "repr": "13950.0"}
+  },
+  {
+   "label": "uneven: auto, default, storage 1",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 1
+   },
+   "result": {"$f64": "40c57c0000000000", "repr": "11000.0"}
+  },
+  {
+   "label": "uneven: auto, default, storage 2",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 2
+   },
+   "result": {"$f64": "40dd4c0000000000", "repr": "30000.0"}
+  },
+  {
+   "label": "uneven: auto, default, storage 3",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "hollow: targets, fewer, storage 0",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40c1940000000000", "repr": "9000.0"}
+  },
+  {
+   "label": "hollow: targets, fewer, storage 1",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40b7700000000000", "repr": "6000.0"}
+  },
+  {
+   "label": "hollow: targets, fewer, storage 2",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40d86a0000000000", "repr": "25000.0"}
+  },
+  {
+   "label": "hollow: targets, fewer, storage 3",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "moment: targets, default, storage 0",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40b6440000000000", "repr": "5700.0"}
+  },
+  {
+   "label": "moment: targets, default, storage 1",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "flat: default, default, storage 0",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 0
+   },
+   "result": {"$f64": "40ed4c0000000000", "repr": "60000.0"}
+  },
+  {
+   "label": "flat: default, default, storage 1",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 1
+   },
+   "result": {"$f64": "40ed4c0000000000", "repr": "60000.0"}
+  },
+  {
+   "label": "flat: default, default, storage 2",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "pvonly: targets, default, storage 0",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40e3880000000000", "repr": "40000.0"}
+  },
+  {
+   "label": "pvonly: targets, default, storage 1",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~curtail: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small~curtail: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40b9000000000000", "repr": "6400.0"}
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": {"$f64": "40bf400000000000", "repr": "8000.0"}
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house~curtail: none, limit, storage 0",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 0
+   },
+   "result": {"$f64": "40c3333333333333", "repr": "9830.4"}
+  },
+  {
+   "label": "house~curtail: none, limit, storage 1",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 0",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": {"$f64": "40bdb00000000000", "repr": "7600.0"}
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 1",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": {"$f64": "40c7827ae147ae15", "repr": "12036.960000000001"}
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 2",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": {"$f64": "40b4000000000000", "repr": "5120.0"}
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 3",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": {"$f64": "40e7700000000000", "repr": "48000.0"}
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 4",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": {"$f64": "40e5f90000000000", "repr": "45000.0"}
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 5",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: deadline, default, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 0
+   },
+   "result": {"$f64": "40bdb00000000000", "repr": "7600.0"}
+  },
+  {
+   "label": "many: deadline, default, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 1
+   },
+   "result": {"$f64": "40c7827ae147ae15", "repr": "12036.960000000001"}
+  },
+  {
+   "label": "many: deadline, default, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 2
+   },
+   "result": {"$f64": "40b4000000000000", "repr": "5120.0"}
+  },
+  {
+   "label": "many: deadline, default, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 3
+   },
+   "result": {"$f64": "40e7700000000000", "repr": "48000.0"}
+  },
+  {
+   "label": "many: deadline, default, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 4
+   },
+   "result": {"$f64": "40e5f90000000000", "repr": "45000.0"}
+  },
+  {
+   "label": "many: deadline, default, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  }
+ ]
+}

@@ -766,6 +766,208 @@
    }
   },
   {
+   "label": "small~curtail: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtail: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "house~curtail: none, limit, storage 0",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "house~curtail: none, limit, storage 1",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 0",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40bbbe34e1c4f97a", "repr": "7102.206569968135"},
+    {"$f64": "3fb64f3944f63409", "repr": "0.08714635785709403"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 1",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 2",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    19,
+    {"$f64": "40b0499a83257888", "repr": "4169.603563634802"},
+    {"$f64": "3fc16de4bde058a7", "repr": "0.13616618415170942"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 3",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    24,
+    {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 4",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 5",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
    "label": "many: deadline, default, storage 0",
    "args": {
     "problem": "many",

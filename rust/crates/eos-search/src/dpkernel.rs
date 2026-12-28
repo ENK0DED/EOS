@@ -167,6 +167,21 @@ fn is_valid(valid: &Leading<'_, u8, 2>, slot: usize, action: usize) -> Result<bo
     Ok(truth_element(valid.part((slot, action))?)? != 0)
 }
 
+/// Entry of the validity table of an action the device must take, e.g. the held full
+/// charge: it is never skipped as useless, also where it changes nothing (grid charging of
+/// a full battery). `dpkernel.py:MANDATORY`.
+pub const MANDATORY: u8 = 2;
+
+/// Returns `valid[slot, action] != MANDATORY` as a condition of compiled code, after
+/// [`is_valid`] held for the same part.
+///
+/// # Errors
+///
+/// As [`is_valid`].
+fn is_optional(valid: &Leading<'_, u8, 2>, slot: usize, action: usize) -> Result<bool, Error> {
+    Ok(truth_element(valid.part((slot, action))?)? != MANDATORY)
+}
+
 /// The arrays of the one-slot problem (appliances are folded into the load), the tuple
 /// `O_*` of the reference in its order.
 ///
@@ -424,7 +439,9 @@ pub fn usable(
         return Ok(false);
     }
     if state <= low_wh + 1e-6 && (action.get(1_usize)? > 0.0 || action.get(3_usize)? > 0.0) {
-        return Ok(false);
+        // An empty battery cannot discharge, but the PV charge ceiling of the action still
+        // counts.
+        return Ok(action.get(2_usize)? < 1.0 && action.get(3_usize)? <= 0.0);
     }
     Ok(true)
 }
@@ -453,13 +470,14 @@ pub struct Single<'a> {
     pub value_end: &'a [f64],
     /// Action table `(slots, actions, 4)`.
     pub values: &'a NdArray<f64>,
-    /// Validity of the actions `(slots, actions)`.
+    /// Validity of the actions `(slots, actions)`: 0 not allowed, 1 tried where it can
+    /// change something, [`MANDATORY`] always tried.
     pub valid: &'a NdArray<u8>,
     /// Cost of the actions not in the simulation `(slots, actions)`.
     pub extra: &'a NdArray<f64>,
     /// Lowest usable state of charge \[Wh\].
     pub low_wh: f64,
-    /// Highest state of charge \[Wh\].
+    /// State of charge from which on the storage is not charged \[Wh\].
     pub high_wh: f64,
     /// Slot at whose start a vehicle must have reached its target; -1 for none.
     pub deadline: i64,
@@ -506,7 +524,7 @@ fn zeros(length: usize) -> Result<Vec<f64>, Error> {
 }
 
 /// Plans one storage; writes the chosen action per slot into `chosen` and returns its
-/// value.
+/// value; `inf` if a slot has no admissible action (`chosen` is then incomplete).
 ///
 /// Port of `dpkernel.py:solve_single`: a backward dynamic programme over the nodes, with
 /// the extra layer "full charge not yet reached" up to `flag_last`, then a forward pass from
@@ -608,13 +626,15 @@ pub fn solve_single(
                     continue;
                 }
                 let controls = values.sub(slot).sub(action);
-                if !usable(
-                    controls,
-                    nodes[i],
-                    single.low_wh,
-                    single.high_wh,
-                    is_vehicle,
-                )? {
+                if is_optional(&valid, slot, action)?
+                    && !usable(
+                        controls,
+                        nodes[i],
+                        single.low_wh,
+                        single.high_wh,
+                        is_vehicle,
+                    )?
+                {
                     continue;
                 }
                 for (s, state) in soc.iter_mut().enumerate() {
@@ -686,7 +706,7 @@ pub fn solve_single(
     for slot in 0..slots {
         one.load_slot(slot, &arrays)?;
         let mut best = f64::INFINITY;
-        let mut best_action = 0;
+        let mut best_action: Option<usize> = None;
         let mut best_state = state;
         let mut best_cost = 0.0;
         let past_flag = !before_flag(slot);
@@ -695,7 +715,9 @@ pub fn solve_single(
                 continue;
             }
             let controls = values.sub(slot).sub(action);
-            if !usable(controls, state, single.low_wh, single.high_wh, is_vehicle)? {
+            if is_optional(&valid, slot, action)?
+                && !usable(controls, state, single.low_wh, single.high_wh, is_vehicle)?
+            {
                 continue;
             }
             for (s, state) in soc.iter_mut().enumerate() {
@@ -726,11 +748,14 @@ pub fn solve_single(
                 )?;
             if total < best {
                 best = total;
-                best_action = action;
+                best_action = Some(action);
                 best_state = get_soc(&soc, storage)?;
                 best_cost = cost;
             }
         }
+        let Some(best_action) = best_action else {
+            return Ok(f64::INFINITY);
+        };
         for column in 0..4_usize {
             chosen.fill((slot, column), values.get((slot, best_action, column))?)?;
         }
@@ -765,7 +790,7 @@ pub struct Pair<'a> {
     pub valid_b: &'a NdArray<u8>,
     /// Cost of its actions not in the simulation.
     pub extra_b: &'a NdArray<f64>,
-    /// `(2, 6)` per storage: low \[Wh\], cell width \[Wh\], high \[Wh\], target \[Wh\],
+    /// `(2, 6)` per storage: low \[Wh\], cell width \[Wh\], full \[Wh\], target \[Wh\],
     /// penalty per missing Wh \[EUR\], is-vehicle flag.
     pub geometry: &'a NdArray<f64>,
     /// Half width of the corridor in cells.
@@ -938,14 +963,16 @@ pub fn solve_pair(
             for action_a in 0..values_a.shape()[1] {
                 let controls_a = values_a.sub(slot).sub(action_a);
                 if !is_valid(&valid_a, slot, action_a)?
-                    || !usable(controls_a, state_a, g(0, 0)?, g(0, 2)?, vehicle_a)?
+                    || (is_optional(&valid_a, slot, action_a)?
+                        && !usable(controls_a, state_a, g(0, 0)?, g(0, 2)?, vehicle_a)?)
                 {
                     continue;
                 }
                 for action_b in 0..values_b.shape()[1] {
                     let controls_b = values_b.sub(slot).sub(action_b);
                     if !is_valid(&valid_b, slot, action_b)?
-                        || !usable(controls_b, state_b, g(1, 0)?, g(1, 2)?, vehicle_b)?
+                        || (is_optional(&valid_b, slot, action_b)?
+                            && !usable(controls_b, state_b, g(1, 0)?, g(1, 2)?, vehicle_b)?)
                     {
                         continue;
                     }

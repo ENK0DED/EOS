@@ -8,11 +8,13 @@ use eos_parity::{Array, Call, Error, Value};
 use eos_search::actions::{self, ActionTable};
 use eos_search::appliances;
 use eos_search::checks::{self, Violation};
+use eos_search::search::Clock;
 use eos_search::settings::{ApplianceSchedule, SearchSettings, SearchSpace};
 use support::{
-    Search, common, compare_outcome, float_tuple, int, number, objective, optional_plan_value,
-    plan, plan_value, replay, schedule_of, schedule_value, search_settings, settings_value,
-    slot_lists, slots_value, space, space_value, table_value, thermal_value, violation_value,
+    Search, common, compare_outcome, first_gap, float_tuple, int, number, objective,
+    optional_plan_value, plan, plan_value, replay, schedule_of, schedule_value, search_settings,
+    settings_value, slot_lists, slots_value, space, space_value, table_value, thermal_value,
+    violation_value,
 };
 
 /// Returns a recorded index.
@@ -150,6 +152,7 @@ fn level_lists_of_the_settings_match_python() -> Result<(), Error> {
         "search/basics/discharge_levels_of",
         "search/basics/export_levels_of",
         "search/basics/pv_switchable_of",
+        "search/basics/pv_limitable_of",
     ] {
         replay(name, |call, report| {
             let settings = search.settings(call.arg("settings")?.as_str()?)?;
@@ -161,7 +164,8 @@ fn level_lists_of_the_settings_match_python() -> Result<(), Error> {
                 "search/basics/export_levels_of" => {
                     float_tuple(&settings.export_levels_of(battery))
                 }
-                _ => Value::from(settings.pv_switchable_of(battery)),
+                "search/basics/pv_switchable_of" => Value::from(settings.pv_switchable_of(battery)),
+                _ => Value::from(settings.pv_limitable_of(battery)),
             };
             report.add(call.compare_result(actual));
             Ok(())
@@ -186,6 +190,30 @@ fn runnable_matches_python() -> Result<(), Error> {
             .runnable(index(call, "cycles")?)
             .map(|(count, windows)| runnable_value(count, &windows));
         report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+/// Returns a schedule without windows with the recorded gaps `gap` and `first`.
+fn gaps_of(call: &Call) -> Result<ApplianceSchedule, Error> {
+    Ok(ApplianceSchedule {
+        allowed_starts: Vec::new(),
+        min_gap_slots: call.arg("gap")?.as_i64()?,
+        first_gap_slots: first_gap(call.arg("first")?)?,
+    })
+}
+
+#[test]
+fn gaps_after_a_cycle_match_python() -> Result<(), Error> {
+    replay("search/basics/next_start", |call, report| {
+        let next = gaps_of(call)?.next_start(call.arg("start")?.as_i64()?);
+        report.add(call.compare_result(Value::from(next.to_string())));
+        Ok(())
+    })?;
+    replay("search/basics/starts_before", |call, report| {
+        let allowed = call.arg("allowed")?.to_i64s()?;
+        let before = gaps_of(call)?.starts_before(&allowed, call.arg("following")?.as_i64()?);
+        report.add(call.compare_result(slots_value(&before)));
         Ok(())
     })
 }
@@ -283,6 +311,14 @@ fn thin_and_positive_levels_match_python() -> Result<(), Error> {
 #[test]
 fn device_questions_match_python() -> Result<(), Error> {
     let mut search = Search::load()?;
+    replay("search/basics/pv_limit_possible", |call, report| {
+        let problem = search.problem_of(call)?;
+        let settings = search.settings(call.arg("settings")?.as_str()?)?;
+        let actual = actions::pv_limit_possible(problem, &settings, index(call, "battery")?)
+            .map(Value::from);
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })?;
     for name in [
         "search/basics/ac_charge_possible",
         "search/basics/export_possible",
@@ -424,6 +460,94 @@ fn plan_rewrites_match_python() -> Result<(), Error> {
         })?;
     }
     Ok(())
+}
+
+/// A clock that reads 0.0, 1.0, 2.0, ... and counts its readings, as the clock of the
+/// target.
+struct Counter(u64);
+
+impl Clock for Counter {
+    fn perf_counter(&mut self) -> f64 {
+        self.0 += 1;
+        #[allow(clippy::cast_precision_loss, reason = "a count of readings")]
+        let reading = (self.0 - 1) as f64;
+        reading
+    }
+}
+
+#[test]
+fn pv_charge_ceilings_match_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/basics/export_limit_ceiling", |call, report| {
+        let problem = search.problem_of(call)?;
+        let chosen = plan(call.arg("plan")?)?;
+        // One float stands for every slot.
+        let limit = match call.arg("discharge_limit")? {
+            value @ (Value::Float(_) | Value::Int(_)) => vec![number(value)?; problem.slots()],
+            other => other.to_f64s()?,
+        };
+        let soc = if call.arg("given_soc")?.as_bool()? {
+            Some(
+                simulate(problem, &chosen, 0, None, None, None)
+                    .expect("a simulation")
+                    .soc_wh,
+            )
+        } else {
+            None
+        };
+        let actual = actions::export_limit_ceiling(
+            problem,
+            &chosen,
+            index(call, "battery")?,
+            &limit,
+            soc.as_ref(),
+        )
+        .map(array);
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })?;
+    for name in ["search/basics/end_waiting", "search/basics/feed_in_first"] {
+        replay(name, |call, report| {
+            let problem = search.problem_of(call)?;
+            let chosen = plan(call.arg("plan")?)?;
+            let settings = search.settings(call.arg("settings")?.as_str()?)?;
+            let actual = if name == "search/basics/end_waiting" {
+                actions::end_waiting(problem, &chosen, &settings)
+            } else {
+                actions::feed_in_first(problem, &chosen, &settings)
+            };
+            let actual = actual.map(|result| optional_plan_value(result.as_ref()));
+            report.add(compare_outcome(call, actual));
+            Ok(())
+        })?;
+    }
+    replay("search/basics/release_pv_limit", |call, report| {
+        let name = call.arg("problem")?.as_str()?;
+        let problem = search.problem(name)?;
+        let objective = search.objective(name, call.arg("objective")?.as_str()?)?;
+        let settings = search.settings(call.arg("settings")?.as_str()?)?;
+        let chosen = plan(call.arg("plan")?)?;
+        let deadline = call.arg("deadline")?;
+        let deadline = if deadline.is_null() {
+            None
+        } else {
+            Some(number(deadline)?)
+        };
+        let mut clock = Counter(0);
+        let actual =
+            actions::release_pv_limit(problem, objective, &chosen, &settings, deadline, &mut clock)
+                .map(|result| {
+                    Value::map([
+                        ("plan", optional_plan_value(result.as_ref())),
+                        (
+                            "readings",
+                            Value::from(i64::try_from(clock.0).expect("few")),
+                        ),
+                    ])
+                });
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
 }
 
 #[test]

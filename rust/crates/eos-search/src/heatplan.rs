@@ -97,6 +97,27 @@ pub fn heat_levels(unit: &ThermalParams) -> Result<(NdArray<f64>, Vec<i64>), Err
     Ok((levels, counts))
 }
 
+/// Returns the heat of the first operating point with heat of every slot \[W\].
+///
+/// Port of `heatplan.py:first_heat_w`. Without a minimum modulation map the table of a slot
+/// starts at 0 W. The scale of the run time in the program is then the next point. A slot
+/// without any heat gets the tolerance [`RUN_TOLERANCE_W`].
+#[must_use]
+pub fn first_heat_w(unit: &ThermalParams) -> Vec<f64> {
+    let heat = unit.operating_heat_w();
+    let width = heat.shape()[1];
+    (0..unit.slots())
+        .map(|slot| {
+            let count = usize::try_from(unit.operating_count()[slot]).unwrap_or(0);
+            heat.as_slice()[slot * width..slot * width + count]
+                .iter()
+                .copied()
+                .find(|&point| point > RUN_TOLERANCE_W)
+                .unwrap_or(RUN_TOLERANCE_W)
+        })
+        .collect()
+}
+
 /// Returns the vertices (ascending in x) of the lower convex hull of the points `(x, y)`.
 ///
 /// Points are taken in the order of a stable argsort of `x` (NaN last). A point within
@@ -485,9 +506,7 @@ pub fn solve_heat_with(
     if points == 0 {
         return Err(Error::numpy_index(0, 1, 0));
     }
-    let first: Vec<f64> = (0..slots)
-        .map(|slot| np::maximum(heat.as_slice()[slot * points], RUN_TOLERANCE_W))
-        .collect();
+    let first = first_heat_w(unit);
     let (a, b, e) = (unit.dynamics_a(), unit.dynamics_b(), unit.dynamics_e());
     let weight = unit.under_weight();
     let level_shape = levels.shape();

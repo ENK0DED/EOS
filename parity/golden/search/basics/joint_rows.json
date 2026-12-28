@@ -41,19 +41,32 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAA"}},
-  "s1": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAIAAAAAAAAAA=="}},
-  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAJAAAAAAAAAA=="}},
-  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAAJAAAAAAAAAA=="}},
-  "s4": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
-  "s5": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
-  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
-  "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
-  "s8": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAABAAAAAAAAAA=="}},
-  "s9": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAACAAAAAAAAAA=="}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAADAAAAAAAAAA=="}},
-  "s11": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAACAAAAAAAAAA=="}},
-  "s12": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}},
-  "s13": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD//////////w=="}}
+  "s1": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAEAAAAAAAAAA=="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAGAAAAAAAAAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAGAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAIAAAAAAAAAA=="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAJAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAAJAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAADAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAABAAAAAAAAAA=="}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAACAAAAAAAAAA=="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAADAAAAAAAAAA=="}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAACAAAAAAAAAA=="}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD//////////w=="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAYAAAAAAAAA"}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAcAAAAAAAAA"}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAEAAAAAAAAAAcAAAAAAAAA"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAEAAAAAAAAAAcAAAAAAAAA"}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAQAAAAAAAAA"}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
+  "s24": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s25": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAADAAAAAAAAAA=="}},
+  "s26": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAD//////////w=="}}
  },
  "calls": [
   {
@@ -63,7 +76,8 @@
      {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAA="}}
     ],
     "gap": 3,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
@@ -86,10 +100,11 @@
      {"$shared": "s0"}
     ],
     "gap": 4,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
-    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAEAAAAAAAAAA=="}},
+    {"$shared": "s1"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAGAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAHAAAAAAAAAA=="}},
@@ -98,16 +113,16 @@
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAKAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAALAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAFAAAAAAAAAA=="}},
-    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAGAAAAAAAAAA=="}},
+    {"$shared": "s2"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAHAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAIAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAJAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAKAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAALAAAAAAAAAA=="}},
-    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAGAAAAAAAAAA=="}},
+    {"$shared": "s3"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAHAAAAAAAAAA=="}},
-    {"$shared": "s1"},
-    {"$shared": "s2"},
+    {"$shared": "s4"},
+    {"$shared": "s5"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAKAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAALAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAAHAAAAAAAAAA=="}},
@@ -119,7 +134,7 @@
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAJAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAKAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAALAAAAAAAAAA=="}},
-    {"$shared": "s3"},
+    {"$shared": "s6"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAAKAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAALAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BgAAAAAAAAAKAAAAAAAAAA=="}},
@@ -142,12 +157,13 @@
    "label": "three cycles, the last cannot run",
    "args": {
     "allowed": [
-     {"$shared": "s4"},
-     {"$shared": "s4"},
-     {"$shared": "s4"}
+     {"$shared": "s7"},
+     {"$shared": "s7"},
+     {"$shared": "s7"}
     ],
     "gap": 4,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAEAAAAAAAAAP//////////"}},
@@ -183,7 +199,8 @@
      {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CAAAAAAAAAAMAAAAAAAAAA=="}}
     ],
     "gap": 2,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAgAAAAAAAAA"}},
@@ -202,16 +219,17 @@
    "label": "no gap",
    "args": {
     "allowed": [
-     {"$shared": "s5"},
-     {"$shared": "s5"}
+     {"$shared": "s8"},
+     {"$shared": "s8"}
     ],
     "gap": 0,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}},
-    {"$shared": "s6"},
-    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAADAAAAAAAAAA=="}},
+    {"$shared": "s9"},
+    {"$shared": "s10"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAADAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAADAAAAAAAAAA=="}}
@@ -221,18 +239,19 @@
    "label": "negative gap",
    "args": {
     "allowed": [
-     {"$shared": "s7"},
-     {"$shared": "s5"}
+     {"$shared": "s11"},
+     {"$shared": "s8"}
     ],
     "gap": -3,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
-    {"$shared": "s8"},
-    {"$shared": "s9"},
-    {"$shared": "s10"},
-    {"$shared": "s11"},
-    {"$shared": "s12"}
+    {"$shared": "s12"},
+    {"$shared": "s13"},
+    {"$shared": "s14"},
+    {"$shared": "s15"},
+    {"$shared": "s16"}
    ]
   },
   {
@@ -240,10 +259,11 @@
    "args": {
     "allowed": [
      {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
-     {"$shared": "s6"}
+     {"$shared": "s9"}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}}
@@ -253,10 +273,11 @@
    "label": "no cycles",
    "args": {
     "allowed": [
-     {"$shared": "s6"}
+     {"$shared": "s9"}
     ],
     "gap": 1,
-    "cycles": 0
+    "cycles": 0,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
@@ -267,14 +288,15 @@
    "args": {
     "allowed": [
      {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
-     {"$shared": "s12"}
+     {"$shared": "s16"}
     ],
     "gap": 6,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAD//////////w=="}},
-    {"$shared": "s13"}
+    {"$shared": "s17"}
    ]
   },
   {
@@ -285,15 +307,16 @@
      {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAJAAAAAAAAAA=="}},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAIAAAAAAAAAA=="}},
-    {"$shared": "s2"},
+    {"$shared": "s5"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAEAAAAAAAAAA=="}},
-    {"$shared": "s1"},
-    {"$shared": "s3"},
+    {"$shared": "s4"},
+    {"$shared": "s6"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAAIAAAAAAAAAA=="}}
    ]
   },
@@ -301,10 +324,11 @@
    "label": "more cycles than windows",
    "args": {
     "allowed": [
-     {"$shared": "s6"}
+     {"$shared": "s9"}
     ],
     "gap": 1,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "raises": {
     "type": "IndexError",
@@ -319,29 +343,31 @@
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
     ],
     "gap": 9223372036854775807,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
-    {"$shared": "s13"}
+    {"$shared": "s17"}
    ]
   },
   {
    "label": "gap of -2**63",
    "args": {
     "allowed": [
-     {"$shared": "s7"},
-     {"$shared": "s5"}
+     {"$shared": "s11"},
+     {"$shared": "s8"}
     ],
     "gap": -9223372036854775808,
-    "cycles": 2
+    "cycles": 2,
+    "first": null
    },
    "result": [
-    {"$shared": "s8"},
-    {"$shared": "s9"},
-    {"$shared": "s10"},
+    {"$shared": "s12"},
+    {"$shared": "s13"},
+    {"$shared": "s14"},
     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAABAAAAAAAAAA=="}},
-    {"$shared": "s11"},
-    {"$shared": "s12"}
+    {"$shared": "s15"},
+    {"$shared": "s16"}
    ]
   },
   {
@@ -351,7 +377,8 @@
      {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}}
     ],
     "gap": 1,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
@@ -372,7 +399,8 @@
      {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}}
     ],
     "gap": 1,
-    "cycles": 1
+    "cycles": 1,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
@@ -391,7 +419,8 @@
      {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}}
     ],
     "gap": 4,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAGAAAAAAAAAAwAAAAAAAAA"}},
@@ -428,10 +457,189 @@
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
     ],
     "gap": 5,
-    "cycles": 3
+    "cycles": 3,
+    "first": null
    },
    "result": [
     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAKAAAAAAAAABcAAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "first gap longer",
+   "args": {
+    "allowed": [
+     {"$shared": "s7"},
+     {"$shared": "s7"},
+     {"$shared": "s7"}
+    ],
+    "gap": 2,
+    "cycles": 3,
+    "first": 3
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+    {"$shared": "s18"},
+    {"$shared": "s19"},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAEAAAAAAAAAAYAAAAAAAAA"}},
+    {"$shared": "s20"},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAFAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAYAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAEAAAAAAAAAAYAAAAAAAAA"}},
+    {"$shared": "s21"},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAFAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAEAAAAAAAAAAYAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAEAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAFAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAFAAAAAAAAAAcAAAAAAAAA"}}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "first gap shorter",
+   "args": {
+    "allowed": [
+     {"$shared": "s7"},
+     {"$shared": "s7"},
+     {"$shared": "s7"}
+    ],
+    "gap": 3,
+    "cycles": 3,
+    "first": 1
+   },
+   "result": [
+    {"$shared": "s22"},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAUAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAYAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAACAAAAAAAAAAYAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAACAAAAAAAAAAcAAAAAAAAA"}},
+    {"$shared": "s18"},
+    {"$shared": "s19"},
+    {"$shared": "s20"},
+    {"$shared": "s21"}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "first gap, no start in slot 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAADAAAAAAAAAAYAAAAAAAAA"}}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": 4
+   },
+   "result": [
+    {"$shared": "s10"},
+    {"$shared": "s2"},
+    {"$shared": "s3"}
+   ]
+  },
+  {
+   "label": "first gap of 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s23"},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": 0
+   },
+   "result": [
+    {"$shared": "s24"},
+    {"$shared": "s23"},
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAACAAAAAAAAAA=="}}
+   ]
+  },
+  {
+   "label": "first gap, a window of slot 0 only",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 3
+   },
+   "result": [
+    {"$shared": "s25"}
+   ]
+  },
+  {
+   "label": "first gap beyond the next window",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 9
+   },
+   "result": [
+    {"$shared": "s26"},
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAD//////////w=="}}
+   ]
+  },
+  {
+   "label": "first gap of 2**63 - 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BQAAAAAAAAA="}}
+    ],
+    "gap": 1,
+    "cycles": 2,
+    "first": 9223372036854775807
+   },
+   "result": [
+    {"$shared": "s26"}
+   ]
+  },
+  {
+   "label": "negative first gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s25"},
+     {"$shared": "s22"}
+    ],
+    "gap": 2,
+    "cycles": 2,
+    "first": -1
+   },
+   "result": [
+    {"$shared": "s24"},
+    {"$shared": "s23"},
+    {"$shared": "s1"}
    ]
   },
   {
@@ -1940,7 +2148,8 @@
      {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
     ],
     "gap": 0,
-    "cycles": 1500
+    "cycles": 1500,
+    "first": null
    },
    "raises": {
     "type": "RecursionError",
@@ -4962,7 +5171,8 @@
      {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}}
     ],
     "gap": 0,
-    "cycles": 1500
+    "cycles": 1500,
+    "first": null
    },
    "raises": {
     "type": "RecursionError",

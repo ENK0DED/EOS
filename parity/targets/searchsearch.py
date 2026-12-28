@@ -55,6 +55,7 @@ from akkudoktoreos.optimization.objective import (
     Objective,
     ObjectiveSettings,
 )
+from akkudoktoreos.optimization.search import actions as actions_module
 from akkudoktoreos.optimization.search import search as search_module
 from akkudoktoreos.optimization.search.moves import MoveContext
 from akkudoktoreos.optimization.search.search import (
@@ -129,6 +130,7 @@ class _Sequential:
 def _scripted(clock: Optional[_StepClock], limits: list[Optional[float]]) -> Iterator[None]:
     """Give the search the clock and a synchronous executor; collect the heat time limits."""
     saved = (search_module.time, search_module.ThreadPoolExecutor, MoveContext.plan_thermal)
+    saved_actions_time = actions_module.time
     original = MoveContext.plan_thermal
 
     def plan_thermal(
@@ -139,12 +141,15 @@ def _scripted(clock: Optional[_StepClock], limits: list[Optional[float]]) -> Ite
 
     if clock is not None:
         search_module.time = SimpleNamespace(perf_counter=clock.perf_counter)  # type: ignore[assignment]
+        # release_pv_limit reads the same clock for its deadline.
+        actions_module.time = search_module.time
         search_module.ThreadPoolExecutor = _Sequential  # type: ignore[assignment,misc]
     MoveContext.plan_thermal = plan_thermal  # type: ignore[method-assign]
     try:
         yield
     finally:
         search_module.time, search_module.ThreadPoolExecutor, MoveContext.plan_thermal = saved  # type: ignore[misc,method-assign]
+        actions_module.time = saved_actions_time
 
 
 def _tally(table: dict[str, Any], values: bool = True) -> list[list[Any]]:
@@ -879,6 +884,97 @@ def _budget_cases() -> list[Case]:
     return [case]
 
 
+def _limit_budgets(problem: str, objective: str, settings: str) -> list[float]:
+    """Return time budgets at points of the run with PV charge ceilings (clock step 1 s)."""
+    _, calls, _ = _run(problem, objective, settings, LIGHT, None, [], [0.0, 1.0])
+    if calls is None:
+        raise RuntimeError("a scripted clock counts its readings")
+    budgets: list[float] = []
+    for point in (0, 3, calls // 2, calls - 12, calls - 6, calls - 3, calls - 2, calls - 1, calls):
+        budget = float(max(point, 0))
+        while True:
+            changes = {**LIGHT, "time_budget_s": budget}
+            _, _, limits = _run(problem, objective, settings, changes, None, [], [0.0, 1.0])
+            if all(limit is None or limit >= 1.0 for limit in limits):
+                break
+            budget += 1.0
+        if budget not in budgets:
+            budgets.append(budget)
+    return budgets
+
+
+def _limit_cases() -> list[Case]:
+    """Record the search with PV charge ceilings on the setups with a feed-in limit."""
+    case = _case(
+        "solve_limit",
+        "DeviceSearch.solve with batteries that limit their PV charge power, on the setups "
+        "with a feed-in limit: from scratch, from a plan (also with warm_start_compare off), "
+        "with time budgets that end while the ceilings are released (clock step 1 s).",
+    )
+    chosen = (
+        ("small~curtail", "fixed", "limit", {}),
+        ("small~curtail", "fixed", "limitrest", {}),
+        ("small~curtailhold", "fixed", "limit", {}),
+        ("small~curtailfull", "fixed", "limit", {}),
+        ("house~curtail", "none", "limit", {}),
+        ("house~curtail", "none", "limitsome", LIGHT),
+        ("house~curtail", "none", "limitfewer", {}),
+        ("many~curtail", "targets", "limit", LIGHT),
+        ("many~curtail", "targets", "limitsome", LIGHT),
+        ("many~curtail", "targets", "default", LIGHT),
+    )
+    for problem, objective, name, changes in chosen:
+        tag = "light" if changes else "all starts"
+        case.call(
+            f"{problem}: {objective}, {name}, {tag}",
+            problem,
+            objective,
+            name,
+            changes,
+            None,
+            [],
+            list(CLOCK),
+        )
+    for problem, objective in (
+        ("small~curtail", "fixed"),
+        ("house~curtail", "none"),
+        ("many~curtail", "targets"),
+    ):
+        task = ss.problem(problem)
+        previous, _, _ = _run(problem, objective, "limit", LIGHT, None, [], list(CLOCK))
+        starts = (
+            ("random plan", ss.plan(problem, 0)),
+            ("plan with ceilings", ss.move_plan(problem, "limit")),
+            ("shifted result", shift_plan(task, previous.plan, 1)),
+        )
+        for tag, start in starts:
+            for changes in ({}, {"warm_start_compare": False}):
+                label = ", ".join(f"{key}={value}" for key, value in changes.items()) or "light"
+                case.call(
+                    f"{problem}: {objective}, limit, warm from the {tag}, {label}",
+                    problem,
+                    objective,
+                    "limit",
+                    {**LIGHT, **changes},
+                    start,
+                    [],
+                    list(CLOCK),
+                )
+    for problem, objective in (("small~curtail", "fixed"), ("house~curtail", "none")):
+        for budget in _limit_budgets(problem, objective, "limit"):
+            case.call(
+                f"{problem}: {objective}, limit, budget {budget:g} s",
+                problem,
+                objective,
+                "limit",
+                {**LIGHT, "time_budget_s": budget},
+                None,
+                [],
+                [0.0, 1.0],
+            )
+    return [case]
+
+
 def record() -> list[Case]:
     """Return the cases of the search."""
     return [
@@ -888,4 +984,5 @@ def record() -> list[Case]:
         *_warm_cases(),
         *_event_cases(),
         *_budget_cases(),
+        *_limit_cases(),
     ]

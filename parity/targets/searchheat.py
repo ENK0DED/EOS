@@ -57,12 +57,18 @@ SETUPS = (
     ("heated~fixed", "thermal", "default"),
     ("heated~blocked", "thermal", "default"),
     ("rough", "targets", "fewer"),
+    ("heated~zero", "thermal", "default"),
 )
 
 
 def heat_levels(problem: str, device: int) -> tuple[np.ndarray, np.ndarray]:
     """Call ``heatplan.heat_levels`` with a thermal device of a problem."""
     return heatplan.heat_levels(ss.problem(problem).thermal[device])
+
+
+def first_heat_w(problem: str, device: int) -> np.ndarray:
+    """Call ``heatplan.first_heat_w`` with a thermal device of a problem."""
+    return heatplan.first_heat_w(ss.problem(problem).thermal[device])
 
 
 def lower_hull(x: np.ndarray, y: np.ndarray) -> list[tuple[float, float]]:
@@ -518,12 +524,27 @@ def _levels_case() -> Case:
     return case
 
 
+def _first_heat_case() -> Case:
+    case = Case(
+        "search/heatplan/first_heat_w",
+        first_heat_w,
+        "heatplan.first_heat_w for every thermal device of the setups: tables that start with "
+        "heat and tables that start at 0 W, and a device that may never run.",
+    )
+    for problem, _, _ in SETUPS:
+        for device in range(len(ss.problem(problem).thermal)):
+            case.call(f"{problem}, device {device}", problem, device)
+    case.call("heated~huge, device 0", "heated~huge", 0)
+    return case
+
+
 def record() -> list[Case]:
     """Return the cases of the heat plan."""
     calls: dict[str, tuple[Any, ...]] = {}
     plan_heat_case = _plan_heat_case(calls)
     return [
         _levels_case(),
+        _first_heat_case(),
         *_hull_cases(),
         plan_heat_case,
         _timed_out_case(calls),
