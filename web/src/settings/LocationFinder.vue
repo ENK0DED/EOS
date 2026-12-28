@@ -85,25 +85,27 @@ const position = (place: Place) =>
 
 <template>
   <section class="grid min-w-0 gap-3" :aria-label="t('settings.place.title')">
-    <form class="flex flex-wrap items-end gap-2" @submit.prevent="canSearch && search()">
-      <Field class="grid min-w-0 grow basis-52 gap-1.5" :disabled="disabled">
+    <form @submit.prevent="canSearch && search()">
+      <Field class="grid min-w-0 gap-1.5" :disabled="disabled">
         <FieldLabel class="text-sm font-semibold">{{ t("settings.place.label") }}</FieldLabel>
-        <Input
-          class="control"
-          :value="text"
-          type="search"
-          autocomplete="off"
-          spellcheck="false"
-          :placeholder="t('settings.place.example')"
-          @value-change="(next: string) => (text = next)"
-        />
-        <FieldDescription class="order-last">{{ t("settings.place.hint") }}</FieldDescription>
+        <div class="flex flex-wrap items-center gap-2">
+          <Input
+            class="control min-w-0 grow basis-52"
+            :value="text"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            :placeholder="t('settings.place.example')"
+            @value-change="(next: string) => (text = next)"
+          />
+          <Button type="submit" variant="outline" size="lg" :disabled="!canSearch">
+            <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t(pending === "search" ? "settings.place.searching" : "settings.place.search")
+            }}
+          </Button>
+        </div>
+        <FieldDescription>{{ t("settings.place.hint") }}</FieldDescription>
       </Field>
-      <Button type="submit" variant="outline" :disabled="!canSearch">
-        <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t(pending === "search" ? "settings.place.searching" : "settings.place.search")
-        }}
-      </Button>
     </form>
     <Button
       v-if="homeAssistant && supported"
