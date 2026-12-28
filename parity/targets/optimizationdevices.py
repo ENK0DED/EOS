@@ -644,6 +644,7 @@ def record() -> list[Case]:
         for label, cycles, gap, history in (
             ("washer", 1, 0, {}),
             ("running", 1, 0, {"washer.run_started_at": [[-60, -1800]]}),
+            ("start in the future", 1, 0, {"washer.run_started_at": [[-60, 1800]]}),
             ("finished", 1, 0, {"washer.cycles_completed": [[-1, 1.0]]}),
             ("invalid count", 1, 0, {"washer.cycles_completed": [[0, -1.0]]}),
             ("reduced", 3, 14, {}),

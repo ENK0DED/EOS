@@ -7,6 +7,7 @@ use eos_appliance::appliancehistory::{
 };
 use eos_appliance::appliancescheduling::{ApplianceTimes, daily_run_has_no_room, plan_appliance};
 use eos_appliance::pynum::Int;
+use eos_numeric::pyfmt::float_repr;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::from_timestamp;
 use eos_time::timedelta::Num;
@@ -21,7 +22,7 @@ struct Reports {
 }
 
 impl DeviceResolver<'_> {
-    fn reports(&self, key: &str) -> Result<Reports> {
+    fn reports(&self, key: &str, name: &str) -> Result<Reports> {
         let now = &self.grid.observation;
         let stamp = now.timestamp()?;
         let zone = TzArg::Tz(now.timezone().cloned().unwrap_or_else(eos_time::tz::utc));
@@ -68,6 +69,13 @@ impl DeviceResolver<'_> {
                 .max_by(f64::total_cmp)
                 .map(convert)
                 .transpose()?;
+        } else if let Some((_, value)) = latest.filter(|(_, s)| *s != 0.0) {
+            eos_log::error!(
+                super::MODULE,
+                "Invalid run start {} in '{key}' for home appliance '{name}'; planned as not \
+                 running.",
+                float_repr(*value)
+            );
         }
         Ok(result)
     }
@@ -91,7 +99,7 @@ impl DeviceResolver<'_> {
             .map_err(|e| Error::of(&e))?;
         let slots = grid.control_slots;
         crate::workload::check_cycles(name, cycles.to_i64(), grid, || cycles.to_string())?;
-        let reports = self.reports(&channel(&a.run_started_key, "run_started_at"))?;
+        let reports = self.reports(&channel(&a.run_started_key, "run_started_at"), name)?;
         let now = &grid.observation;
         let stamp = now.timestamp()?;
         let mut counts = vec![];

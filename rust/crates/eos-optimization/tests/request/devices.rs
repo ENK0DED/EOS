@@ -268,7 +268,24 @@ fn replay(call: &Call, profiles: &Arc<EosProfileStore>) -> Result<OptResult<Valu
         prices: Some(&[0.0003; 24]),
         log: &mut vec![],
     };
-    Ok(resolver.resolve(&devices, &[]).map(|d| device_value(&d)))
+    let (resolved, messages) = eos_log::capture(eos_log::Level::Error, || {
+        resolver.resolve(&devices, &[]).map(|d| device_value(&d))
+    });
+    let future = store.0.get("washer.run_started_at").is_some_and(|rows| {
+        rows.iter()
+            .any(|(_, start)| start.unwrap() > grid.observation.timestamp().unwrap())
+    });
+    let invalid = messages
+        .iter()
+        .filter(|entry| {
+            entry.message.starts_with("Invalid run start ")
+                && entry.message.ends_with(
+                    " in 'washer.run_started_at' for home appliance 'washer'; planned as not running.",
+                )
+        })
+        .count();
+    assert_eq!(invalid, usize::from(future));
+    Ok(resolved)
 }
 fn thermal(call: &Call) -> Result<OptResult<Value>, Error> {
     let g = grid(call)?;
