@@ -112,6 +112,11 @@ tokio = { version = "=1.48.0", default-features = false, features = ["rt", "net"
 getrandom = "=0.4.3"
 nix = { version = "=0.31.4", default-features = false, features = ["net", "hostname"] }
 
+# Host names beyond ASCII of eos-providersettings, as the codec idna of Python encodes them
+# (MIT/Apache-2.0; unicode-normalization also Unicode-3.0 for its tables).
+stringprep = "=0.1.5"
+unicode-normalization = "=0.1.26"
+
 # Warnings are errors: a crate inherits these with `[lints] workspace = true`.
 [workspace.lints.rust]
 unsafe_code = "forbid"

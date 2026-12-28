@@ -420,6 +420,22 @@ def record_attribute(key: str) -> bool:
     return hasattr(DataRecord, key) or key in DataRecord.model_fields
 
 
+def idna(name: str) -> str:
+    """Return ``name.encode("idna")`` as text, which the MQTT adapter connects to."""
+    return name.encode("idna").decode("ascii")
+
+
+def _idna_case() -> Case:
+    case = Case(
+        "providersettings/adapter/idna",
+        idna,
+        "The ASCII form of a host name by the codec idna of CPython (IDNA 2003).",
+    )
+    for name in _IDNA_NAMES:
+        case.call(ascii(name), name)
+    return case
+
+
 def adapter_provider_ids() -> list[str]:
     """Return the ids of ``adapter_providers()``, which ``AdapterCommonSettings`` checks."""
     return [provider.provider_id() for provider in adapter_providers()]
@@ -1645,6 +1661,92 @@ _BROKER_HOSTS: list[str] = [
     "a#b",
 ]
 
+# Names for the codec idna. Every character is one Unicode 3.2 has.
+_IDNA_NAMES: list[str] = [
+    "",
+    "mqtt.local",
+    "MQTT.local.",
+    "a..b",
+    "a" * 64 + ".b",
+    # Case folding and compatibility forms: other names than those lower-cased.
+    "stra\u00dfe.example",
+    "STRASSE.example",
+    "\u1e9b\u0323.example",
+    "\u0130.example",
+    "\u0131.example",
+    "\u03c3\u03c2.example",
+    "\u0390.example",
+    "\ufb01.example",
+    "\u2460\u00bd.example",
+    "localho\u017ft",
+    "\uff2d\uff31\uff34\uff34\uff0eexample",
+    "\uff11\uff12\uff17.\uff10.\uff10.\uff11",
+    "\u33c6.example",
+    # Combining characters: composed, reordered, or left.
+    "u\u0308ber.example",
+    "b\u00fccher.example",
+    "a\u0323\u0307.example",
+    "a\u0307\u0323.example",
+    "\u1100\u1161\u11a8.example",
+    "\uac01.example",
+    "\u0958.example",
+    "\u0308.example",
+    "\u00fc\u0340.example",
+    # Characters that are removed.
+    "a\u00adb\u200b.example",
+    "\u00ad\u00fc.example",
+    "\u00ad.example",
+    "\u00fc\ufe0f.\ufeffb",
+    # Dots and empty labels.
+    "m\u00fcnchen\u3002local.",
+    "\u00fc\uff61b",
+    "\u00fc.",
+    "\u00fc..",
+    "\u00fc..a",
+    ".\u00fc",
+    "a.b.\u00fc..c",
+    # Prohibited characters.
+    "\u00fc\u3000x.example",
+    "a.\u00fc\u1680",
+    "\u00fc\u0085",
+    "\u00fc\u200e.example",
+    "a.\ue000",
+    "\ufdd0",
+    "\ufffd.example",
+    "\u2ff0",
+    "\U000e0001",
+    "\u00a0.example",
+    "\u00fc \x01_/.example",
+    # Right to left.
+    "\u05d0\u05d1.example",
+    "\u05d0a.example",
+    "b.a\u0627",
+    "\u0627\u0660",
+    "\u0660\u0627",
+    "\u06271\u0628",
+    "\ufdfa\u0660",
+    # Classes that changed after Unicode 3.2.
+    "\u05d0\u302e\u05d1.example",
+    "\u05d0\u2801\u05d1.example",
+    "\u05d0\u17b4\u05d1.example",
+    # Punycode and lengths.
+    "xn--\u00fc.example",
+    "a.XN--\u00fc",
+    "xn--bcher-kva.example",
+    "\u043f\u0440\u0438\u043c\u0435\u0440.\u0438\u0441\u043f\u044b\u0442\u0430\u043d\u0438\u0435",
+    "\u4ed6\u4eec\u4e3a\u4ec0\u4e48\u4e0d\u8bf4\u4e2d\u6587",
+    "\U00020000\u00fc-1.example",
+    "\U0001d400.example",
+    "\u00fc_a b.example",
+    "\u00fc" * 57,
+    "\u00fc" * 58,
+    "b." + "\u00fc" * 200,
+    "a" * 64 + ".\u00fc",
+    "\u00fc." + "a" * 64,
+    "\u00df" * 32 + ".example",
+    "\u00df" * 31 + ".example",
+]
+
 _TOPICS: list[str] = ["a", "a/b", "a/", "/", "", "a#", "a+b", "eos 2", "\u00fc", "a\n", "a/b/"]
 
 ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
@@ -2241,6 +2343,7 @@ def record() -> list[Case]:
         *_initialized_cases(),
         _adapter_provider_ids_case(),
         *adapter_cases,
+        _idna_case(),
         computed_case,
     ]
 
