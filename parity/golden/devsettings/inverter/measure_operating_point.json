@@ -52,9 +52,7 @@
     "result": {
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -69,49 +67,26 @@
    },
    "result": {
     "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+     "temperature_degC": {"$f64": "403f800000000000", "repr": "31.5"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
-   "label": "int",
+   "label": "negative",
    "args": {
     "document": {
      "device_id": "inverter1"
     },
     "values": {
-     "inverter1-temperature-degc": -4
+     "inverter1-temperature-degc": {"$f64": "c010000000000000", "repr": "-4.0"}
     }
    },
    "result": {
     "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+     "temperature_degC": {"$f64": "c010000000000000", "repr": "-4.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "text",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": "12.25"
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -128,9 +103,7 @@
     "result": {
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -147,9 +120,7 @@
     "result": {
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -166,9 +137,7 @@
     "result": {
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -185,9 +154,7 @@
     "result": {
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
+    "logs": []
    }
   },
   {
@@ -205,7 +172,7 @@
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
     "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: no data"]
     ]
    }
   },
@@ -224,199 +191,7 @@
      "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
     },
     "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "sentinel short",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": ["raise"]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "sentinel bad class",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": ["raise", "BadClass", "msg"]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "sentinel no message",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": ["raise", "ValueError"]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "sentinel long",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": ["raise", "ValueError", "msg", "x"]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "sentinel int message",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": ["raise", "ValueError", 5]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "true",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": true
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "false",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": false
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "empty list",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": []
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "list",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": [
-      {"$f64": "3ff8000000000000", "repr": "1.5"}
-     ]
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
-    ]
-   }
-  },
-  {
-   "label": "dict",
-   "args": {
-    "document": {
-     "device_id": "inverter1"
-    },
-    "values": {
-     "inverter1-temperature-degc": {}
-    }
-   },
-   "result": {
-    "result": {
-     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
-    },
-    "logs": [
-     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: 'StubMeasurement' object has no attribute 'latest_reading'"]
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: disk"]
     ]
    }
   }

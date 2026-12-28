@@ -126,6 +126,8 @@ pub struct InverterOperatingParameters {
     pub dc_to_ac_efficiency: f64,
     /// `ac_to_dc_efficiency`.
     pub ac_to_dc_efficiency: f64,
+    /// `standby_power_w`: 0 without profile.
+    pub standby_power_w: f64,
 }
 
 /// `InverterProfileAdjustment` as the resolution reads it.
@@ -261,29 +263,80 @@ pub fn curve_over_max_power(
     Ok(points)
 }
 
+/// `x or y` of an `Optional[float]` for the truth test only: the value unless it is zero.
+fn truthy(value: Option<f64>) -> Option<f64> {
+    value.filter(|value| *value != 0.0)
+}
+
 /// `_adjusted_profile_values` applied with `dataclasses.replace`: the profile with the
 /// curves and the flag of the profile adjustment.
+///
+/// A single efficiency replaces the curve of the profile by a constant one, unless the
+/// profile scales its curves: then the losses are fitted at the installed limits before
+/// temperature derating. Without profile the reference passes none and 0 W; the profile the
+/// port passes there has `scale_efficiency_curves` unset.
 fn adjusted_profile(
     settings: &InverterSettings,
     profile: &InverterProfile,
+    nominal_power_w: f64,
     curves: &dyn CurveFactory,
 ) -> Result<InverterProfile, InverterError> {
     let mut profile = profile.clone();
     let adjustment = &settings.adjustment;
+    let (mut dc_curve, mut ac_curve) = (None, None);
+    if profile.scale_efficiency_curves && nominal_power_w > 0.0 {
+        let output_w = eos_numeric::py::min(
+            nominal_power_w,
+            truthy(adjustment.max_power_w).unwrap_or(nominal_power_w),
+        );
+        let input_w = [
+            profile.max_ac_charge_power_w,
+            adjustment.max_ac_charge_power_w,
+        ]
+        .into_iter()
+        .flatten()
+        .fold(output_w, eos_numeric::py::min);
+        if let Some(efficiency) = truthy(adjustment.dc_to_ac_efficiency)
+            && adjustment.dc_to_ac_efficiency_curve.is_none()
+        {
+            dc_curve = Some(
+                profile
+                    .dc_to_ac_efficiency
+                    .with_efficiency_at(output_w / nominal_power_w, efficiency)
+                    .map_err(lookup_error)?,
+            );
+        }
+        if let Some(efficiency) = truthy(adjustment.ac_to_dc_efficiency)
+            && input_w > 0.0
+        {
+            ac_curve = Some(
+                profile
+                    .ac_to_dc_efficiency
+                    .with_efficiency_at(input_w / nominal_power_w, efficiency)
+                    .map_err(lookup_error)?,
+            );
+        }
+    }
     if let Some(curve) = &adjustment.dc_to_ac_efficiency_curve {
         let (fractions, efficiencies): (Vec<f64>, Vec<f64>) = curve.iter().copied().unzip();
         profile.dc_to_ac_efficiency = curves
             .curve_from_points(&fractions, &efficiencies)
             .map_err(lookup_error)?;
-    } else if let Some(constant) = adjustment.dc_to_ac_efficiency.filter(|v| *v != 0.0) {
-        profile.dc_to_ac_efficiency = curves
-            .curve_from_points(&[0.0, 1.0], &[constant, constant])
-            .map_err(lookup_error)?;
+    } else if let Some(constant) = truthy(adjustment.dc_to_ac_efficiency) {
+        profile.dc_to_ac_efficiency = match dc_curve {
+            Some(curve) => curve,
+            None => curves
+                .curve_from_points(&[0.0, 1.0], &[constant, constant])
+                .map_err(lookup_error)?,
+        };
     }
-    if let Some(constant) = adjustment.ac_to_dc_efficiency.filter(|v| *v != 0.0) {
-        profile.ac_to_dc_efficiency = curves
-            .curve_from_points(&[0.0, 1.0], &[constant, constant])
-            .map_err(lookup_error)?;
+    if let Some(constant) = truthy(adjustment.ac_to_dc_efficiency) {
+        profile.ac_to_dc_efficiency = match ac_curve {
+            Some(curve) => curve,
+            None => curves
+                .curve_from_points(&[0.0, 1.0], &[constant, constant])
+                .map_err(lookup_error)?,
+        };
     }
     if let Some(flag) = adjustment.ac_charge_limits_total_charge {
         profile.ac_charge_limits_total_charge = flag;
@@ -331,8 +384,8 @@ pub fn resolve_inverter_parameters(
     curves: &dyn CurveFactory,
 ) -> Result<InverterOperatingParameters, InverterError> {
     let adjustment = &settings.adjustment;
-    let profile = adjusted_profile(settings, profile, curves)?;
-    let nominal_power_w = resolve_nominal_power_w(settings, &profile)?;
+    let nominal_power_w = resolve_nominal_power_w(settings, profile)?;
+    let profile = adjusted_profile(settings, profile, nominal_power_w, curves)?;
     let power_fraction = profile
         .power_fraction_at(operating_point.temperature_degc)
         .map_err(lookup_error)?;
@@ -393,6 +446,7 @@ pub fn resolve_inverter_parameters(
         ac_to_dc_efficiency_curve: ac_to_dc_curve,
         dc_to_ac_efficiency,
         ac_to_dc_efficiency,
+        standby_power_w: profile.standby_power_w,
     })
 }
 
@@ -446,8 +500,10 @@ pub fn resolve_inverter_parameters_without_profile(
         dc_to_ac_efficiency: Arc::clone(&flat),
         ac_to_dc_efficiency: flat,
         power_derating: None,
+        standby_power_w: 0.0,
+        scale_efficiency_curves: false,
     };
-    let values = adjusted_profile(settings, &base, curves)?;
+    let values = adjusted_profile(settings, &base, 0.0, curves)?;
     let scale = true_div(nominal_power_w, max_power_w)?;
     let reference = true_div(settings.dc_to_ac_efficiency_reference_load_fraction, scale)?;
     let parameters = InverterOperatingParameters {
@@ -476,6 +532,7 @@ pub fn resolve_inverter_parameters_without_profile(
             .first()
             .copied()
             .unwrap_or(f64::NAN),
+        standby_power_w: 0.0,
     };
     Ok((parameters, defaults))
 }

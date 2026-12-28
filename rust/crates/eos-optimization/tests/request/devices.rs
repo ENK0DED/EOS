@@ -30,7 +30,7 @@ use std::sync::Arc;
 #[derive(Default)]
 struct Store(BTreeMap<String, Vec<Reading>>);
 impl MeasurementSource for Store {
-    fn key_to_value(&self, _: &str) -> Result<Option<f64>, String> {
+    fn latest_reading(&self, _: &str) -> Result<Option<f64>, String> {
         Ok(None)
     }
 }

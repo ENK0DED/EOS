@@ -41,6 +41,7 @@ from akkudoktoreos.devices.settings.invertersettings import (
     InverterCommonSettings,
     InverterProfileAdjustment,
 )
+from akkudoktoreos.utils.datetimeutil import to_duration
 from parity import devsettingscodec as codec
 from parity.case import Case
 from parity.pydanticcodec import encode
@@ -72,6 +73,8 @@ def _profile(model: str, **changes: Any) -> dict[str, Any]:
         "dc_to_ac_efficiency": DC_TO_AC,
         "ac_to_dc_efficiency": AC_TO_DC,
         "power_derating": None,
+        "standby_power_w": 0.0,
+        "scale_efficiency_curves": False,
     }
     profile.update(changes)
     return profile
@@ -120,6 +123,20 @@ PROFILES: dict[str, Any] = {
         max_ac_charge_power_w=2500.0,
         ac_charge_limits_total_charge=True,
     ),
+    # Profiles that scale their curves to a single efficiency, with standby power; only the
+    # calls over SCALED_NAMES use them.
+    "scaled": _profile(
+        "Scaled",
+        standby_power_w=12.5,
+        scale_efficiency_curves=True,
+        max_ac_charge_power_w=6000.0,
+        power_derating=_curve([45.0, 70.0], [1.0, 0.2]),
+    ),
+    "scaled-generic": _profile(
+        "Scaled generic", nominal_power_w=None, standby_power_w=8.0, scale_efficiency_curves=True
+    ),
+    "scaled-zero": _profile("Scaled zero", nominal_power_w=0.0, scale_efficiency_curves=True),
+    "standby": _profile("Standby", standby_power_w=25.0),
     "broken": ["ValueError", "Inverter profile 'broken' fails validation."],
     "unreadable": ["OSError", "Inverter profile 'unreadable' cannot be read."],
     "timeout": ["TimeoutError", "timeout"],
@@ -199,6 +216,8 @@ def _inverter_profile(spec: dict[str, Any]) -> InverterProfile:
         dc_to_ac_efficiency=dc_to_ac,
         ac_to_dc_efficiency=ac_to_dc,
         power_derating=_precomputed(spec["power_derating"]),
+        standby_power_w=spec["standby_power_w"],
+        scale_efficiency_curves=spec["scale_efficiency_curves"],
     )
 
 
@@ -451,14 +470,18 @@ def to_inverter_params(
 
 
 class StubMeasurement:
-    """``key_to_value`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
+    """``latest_reading`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
 
     def __init__(self, values: dict[str, Any]) -> None:
         """Keep the values."""
         self.values = values
 
-    async def key_to_value(self, key: str, target_datetime: Any, time_window: Any) -> Any:
-        """Return the value of the key, None if there is none."""
+    async def latest_reading(
+        self, key: str, target_datetime: Any, max_age: Any
+    ) -> Optional[float]:
+        """Return the reading of the key, None if there is none."""
+        if max_age != to_duration("1 hour"):
+            raise ValueError(f"Unexpected maximum age {max_age}.")
         value = self.values.get(key)
         error = codec.raised_measurement(value)
         if error is not None:
@@ -561,8 +584,48 @@ LOOKUP_POINTS: list[dict[str, Any]] = [
     {"temperature_degC": math.inf},
     {"temperature_degC": -math.inf},
 ]
-PROFILE_NAMES = [name for name, spec in PROFILES.items() if not isinstance(spec, list)]
-ALL_NAMES = [*PROFILES, "missing"]
+#: The profiles left out of the calls over all profiles.
+SCALED_NAMES = ("scaled", "scaled-generic", "scaled-zero", "standby")
+PROFILE_NAMES = [
+    name
+    for name, spec in PROFILES.items()
+    if not isinstance(spec, list) and name not in SCALED_NAMES
+]
+ALL_NAMES = [*(name for name in PROFILES if name not in SCALED_NAMES), "missing"]
+#: Single efficiencies a scaling profile fits its curves to, at each installed limit.
+SCALING: list[tuple[str, dict[str, Any]]] = [
+    ("none", {}),
+    ("both", {"dc_to_ac_efficiency": 0.94, "ac_to_dc_efficiency": 0.9}),
+    (
+        "limited",
+        {
+            "nominal_power_w": 8000.0,
+            "max_power_w": 5000.0,
+            "max_ac_charge_power_w": 2000.0,
+            "dc_to_ac_efficiency": 0.93,
+            "ac_to_dc_efficiency": 0.91,
+        },
+    ),
+    ("limit above", {"max_power_w": 12000.0, "dc_to_ac_efficiency": 0.97}),
+    ("no ac charging", {"dc_to_ac_efficiency": 0.95, "ac_to_dc_efficiency": 0}),
+    ("zero ac power", {"max_ac_charge_power_w": 0, "ac_to_dc_efficiency": 0.92}),
+    (
+        "curve",
+        {
+            "dc_to_ac_efficiency": 0.95,
+            "dc_to_ac_efficiency_curve": [[0.0, 0.8], [1.0, 0.99]],
+            "ac_to_dc_efficiency": 1,
+        },
+    ),
+]
+
+
+def _scaling_calls() -> Iterator[tuple[str, dict[str, Any], str]]:
+    """Label, document and profile of each adjustment with each profile of SCALED_NAMES."""
+    for name in SCALED_NAMES:
+        for label, adjustment in SCALING:
+            document = {"device_id": "inverter1", "profile_adjustment": adjustment}
+            yield f"{name} {label}", _with_profile(document, name), name
 
 
 def _with_profile(document: dict[str, Any], name: str) -> dict[str, Any]:
@@ -859,6 +922,9 @@ def _resolution_cases() -> list[Case]:
                     point,
                     allow,
                 )
+    for label, document, name in _scaling_calls():
+        for point in (POINTS[1], POINTS[2]):
+            parameters.call(f"{label} {point}", document, name, point, False)
     without = Case(
         "devsettings/inverter/resolve_inverter_parameters_without_profile",
         resolve_inverter_parameters_without_profile,
@@ -990,6 +1056,8 @@ def _method_cases() -> list[Case]:
                     snapshot,
                     battery_index,
                 )
+    for label, document, _ in _scaling_calls():
+        params.call(label, document, POINTS[2], 0)
     params.call(
         "negative battery index",
         _with_profile(DOCUMENTS[0], "hybrid-10k"),
@@ -1009,24 +1077,13 @@ def _measurement_cases() -> list[Case]:
     for label, values in (
         ("none", {}),
         ("value", {"inverter1-temperature-degc": 31.5}),
-        ("int", {"inverter1-temperature-degc": -4}),
-        ("text", {"inverter1-temperature-degc": "12.25"}),
+        ("negative", {"inverter1-temperature-degc": -4.0}),
         ("nan", {"inverter1-temperature-degc": math.nan}),
         ("inf", {"inverter1-temperature-degc": -math.inf}),
         ("null", {"inverter1-temperature-degc": None}),
         ("other key", {"inverter2-temperature-degc": 10.0}),
         ("raises", {"inverter1-temperature-degc": ["raise", "ValueError", "no data"]}),
         ("raises os", {"inverter1-temperature-degc": ["raise", "OSError", "disk"]}),
-        ("sentinel short", {"inverter1-temperature-degc": ["raise"]}),
-        ("sentinel bad class", {"inverter1-temperature-degc": ["raise", "BadClass", "msg"]}),
-        ("sentinel no message", {"inverter1-temperature-degc": ["raise", "ValueError"]}),
-        ("sentinel long", {"inverter1-temperature-degc": ["raise", "ValueError", "msg", "x"]}),
-        ("sentinel int message", {"inverter1-temperature-degc": ["raise", "ValueError", 5]}),
-        ("true", {"inverter1-temperature-degc": True}),
-        ("false", {"inverter1-temperature-degc": False}),
-        ("empty list", {"inverter1-temperature-degc": []}),
-        ("list", {"inverter1-temperature-degc": [1.5]}),
-        ("dict", {"inverter1-temperature-degc": {}}),
     ):
         point.call(label, INVERTER, values)
     current = Case(

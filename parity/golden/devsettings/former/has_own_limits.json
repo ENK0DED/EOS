@@ -62,6 +62,31 @@
    "result": true
   },
   {
+   "label": "inverter legacy",
+   "args": {
+    "group": "inverters",
+    "document": {
+     "device_id": "i",
+     "inverter_profile": "legacy-flat"
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "inverter legacy max power",
+   "args": {
+    "group": "inverters",
+    "document": {
+     "device_id": "i",
+     "inverter_profile": "legacy-flat",
+     "profile_adjustment": {
+      "max_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+     }
+    }
+   },
+   "result": true
+  },
+  {
    "label": "inverter max power",
    "args": {
     "group": "inverters",

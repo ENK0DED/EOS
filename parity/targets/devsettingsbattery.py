@@ -20,16 +20,19 @@ recorded with the result; debug messages are not.
 import asyncio
 import contextlib
 import dataclasses
+import datetime
 import itertools
 import json
 import math
 import random
 import sys
+from types import SimpleNamespace
 from typing import Any, Iterator, Optional
 
 import numpy as np
 from loguru import logger
 
+from akkudoktoreos.config.configabc import validating_with
 from akkudoktoreos.core import coreabc
 from akkudoktoreos.devices.profile.batteryprofileruntime import (
     BatteryProfile,
@@ -46,6 +49,7 @@ from akkudoktoreos.devices.settings.batterysettings import (
     BatteryProfileAdjustment,
 )
 from akkudoktoreos.measurement.batterycapacity import BatteryCapacityEstimationSettings
+from akkudoktoreos.utils.datetimeutil import to_duration
 from parity import devsettingscodec as codec
 from parity.case import Case
 from parity.pydanticcodec import decode, encode
@@ -121,6 +125,8 @@ def _profile(model: str, **changes: Any) -> dict[str, Any]:
         "discharge_map": _map(-10.0, 50.0, lambda soc: None if soc < 3 else 1.0),
         "charge_efficiency": CURVE,
         "discharge_efficiency": DISCHARGE_CURVE,
+        "efficiency_reference_capacity_wh": None,
+        "scale_efficiency_curves": False,
     }
     profile.update(changes)
     return profile
@@ -233,6 +239,32 @@ PROFILES: dict[str, Any] = {
     # A technical maximum SoC of NaN: math.floor of it fails the full-charge policy of the
     # reference resolution; only the case full_charge_failure uses it.
     "nan-max-soc": _profile("NaN max SoC", technical_max_soc_percent=math.nan),
+    # Profiles that scale their curves to a single efficiency or refer them to a fixed
+    # capacity; only the calls over SCALED_PROFILES use them. "generic-ev" is also the
+    # fallback of a vehicle (case as_vehicle).
+    "generic-ev": _profile(
+        "Generic EV",
+        nominal_capacity_wh=None,
+        max_charge_power_w=11000.0,
+        max_discharge_power_w=11000.0,
+        charge_efficiency=_curve([0.0, 0.02, 0.05, 0.2], [0.3, 0.8, 0.88, 0.92]),
+        efficiency_reference_capacity_wh=60000,
+        scale_efficiency_curves=True,
+    ),
+    "scaled": _profile("Scaled", scale_efficiency_curves=True),
+    "scaled-cold": _profile(
+        "Scaled cold",
+        charge_map=_map(30.0, 45.0, lambda soc: 0.5),
+        discharge_map=_map(-10.0, 50.0, lambda soc: None),
+        scale_efficiency_curves=True,
+    ),
+    "scaled-novolt": _profile(
+        "Scaled without voltage",
+        limit_unit="A",
+        discharge_map=_map(-10.0, 10.0, lambda soc: 0.5),
+        scale_efficiency_curves=True,
+    ),
+    "reference": _profile("Reference", efficiency_reference_capacity_wh=20000),
 }
 #: The profiles of the case big_capacity, left out of the other cases.
 BIG_CAPACITY_PROFILES = ("capacity-1e19", "capacity-1e300", "capacity-max")
@@ -240,11 +272,14 @@ BIG_CAPACITY_PROFILES = ("capacity-1e19", "capacity-1e300", "capacity-max")
 LOOKUP_FAILURE_PROFILES = ("decode-failure",)
 #: The profiles of the case full_charge_failure, left out of the other cases.
 FULL_CHARGE_FAILURE_PROFILES = ("nan-max-soc",)
+#: The profiles that scale their curves or refer them to a fixed capacity.
+SCALED_PROFILES = ("generic-ev", "scaled", "scaled-cold", "scaled-novolt", "reference")
 #: The profiles left out of the cases over all profiles.
 SEPARATE_PROFILES = (
     *BIG_CAPACITY_PROFILES,
     *LOOKUP_FAILURE_PROFILES,
     *FULL_CHARGE_FAILURE_PROFILES,
+    *SCALED_PROFILES,
 )
 
 
@@ -280,6 +315,8 @@ def _battery_profile(spec: dict[str, Any]) -> BatteryProfile:
         nominal_capacity_wh=spec["nominal_capacity_wh"],
         full_charge_interval_days=spec["full_charge_interval_days"],
         full_charge_detect_percentage=spec["full_charge_detect_percentage"],
+        efficiency_reference_capacity_wh=spec["efficiency_reference_capacity_wh"],
+        scale_efficiency_curves=spec["scale_efficiency_curves"],
     )
 
 
@@ -631,20 +668,64 @@ def full_charge_failure(document: dict[str, Any], call: str) -> dict[str, Any]:
     return _method(document, LOOKUP_FAILURE_CALLS[call])
 
 
+def _vehicle_fields(vehicle: BatteriesCommonSettings, settings: BatteriesCommonSettings) -> Any:
+    return {
+        "battery_profile": vehicle.battery_profile,
+        "fields_set": sorted(vehicle.model_fields_set),
+        "original": [settings.battery_profile, sorted(settings.model_fields_set)],
+        "unset": encode(vehicle.model_dump(exclude_unset=True)),
+    }
+
+
+#: The calls of the case as_vehicle, of the copy for a vehicle and its settings.
+AS_VEHICLE_CALLS: dict[str, Any] = {
+    "fields": _vehicle_fields,
+    "parameters_or_defaults": lambda vehicle, settings: (
+        vehicle.resolve_operating_parameters_or_defaults(None, True, True)
+    ),
+    "effective": lambda vehicle, settings: vehicle.effective_charging_efficiency,
+}
+
+
+def as_vehicle(document: dict[str, Any], call: str) -> dict[str, Any]:
+    """A call of ``AS_VEHICLE_CALLS`` with ``BatteriesCommonSettings.as_vehicle``."""
+    return _method(
+        document, lambda settings: AS_VEHICLE_CALLS[call](settings.as_vehicle(), settings)
+    )
+
+
+def to_site_datetime(
+    document: dict[str, Any], field: str, timezone: Optional[str], naive_object: bool
+) -> Any:
+    """``to_site_datetime`` in the validator of ``field``, with ``general.timezone``.
+
+    With ``naive_object`` the text of the field is passed as a ``datetime`` without timezone.
+    """
+    if naive_object:
+        document = {**document, field: datetime.datetime.fromisoformat(document[field])}
+    with codec.profile_store(STORE), validating_with(SimpleNamespace(timezone=timezone)):
+        moment = getattr(_settings(document), field)
+    return None if moment is None else [moment.isoformat(), moment.timezone_name]
+
+
 # --------------------------------------------------------------------------------------
 # Measurements
 # --------------------------------------------------------------------------------------
 
 
 class StubMeasurement:
-    """``key_to_value`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
+    """``latest_reading`` of fixed values; a sentinel raises (``codec.raised_measurement``)."""
 
     def __init__(self, values: dict[str, Any]) -> None:
         """Keep the values."""
         self.values = values
 
-    async def key_to_value(self, key: str, target_datetime: Any, time_window: Any) -> Any:
-        """Return the value of the key, None if there is none."""
+    async def latest_reading(
+        self, key: str, target_datetime: Any, max_age: Any
+    ) -> Optional[float]:
+        """Return the reading of the key, None if there is none."""
+        if max_age != to_duration("1 hour"):
+            raise ValueError(f"Unexpected maximum age {max_age}.")
         value = self.values.get(key)
         error = codec.raised_measurement(value)
         if error is not None:
@@ -727,6 +808,36 @@ POWER_CAPS: dict[str, Any] = {
     "device_id": "battery1",
     "profile_adjustment": {"max_charge_power_w": 9999.5, "max_discharge_power_w": 1500.0},
 }
+
+#: Single efficiencies a scaling profile fits its curves to, at each installed limit.
+SCALING: list[tuple[str, dict[str, Any]]] = [
+    ("none", {}),
+    ("both", {"charge_efficiency": 0.9, "discharge_efficiency": 0.93}),
+    (
+        "limited",
+        {
+            "nominal_capacity_wh": 40000,
+            "max_charge_power_w": 1800.0,
+            "max_discharge_power_w": 2500.0,
+            "charge_efficiency": 0.87,
+            "discharge_efficiency": 1,
+        },
+    ),
+    ("charge only", {"charge_efficiency": 0.85}),
+]
+
+
+def _scaling_calls() -> Iterator[tuple[str, dict[str, Any], str]]:
+    """Label, document and profile of each adjustment with each profile of SCALED_PROFILES."""
+    for name in SCALED_PROFILES:
+        for label, adjustment in SCALING:
+            document = {
+                "device_id": "battery1",
+                "battery_profile": name,
+                "profile_adjustment": {"nominal_capacity_wh": 9000, **adjustment},
+            }
+            yield f"{name} {label}", document, name
+
 
 POINTS: list[dict[str, Any]] = [
     {},
@@ -956,12 +1067,19 @@ def _validate_case() -> Case:
         ("steps rising", {"soc_value_steps": [[60, 0.2], [80, 0.3]]}),
         ("steps triple", {"soc_value_steps": [[60, 0.2, 1]]}),
         ("extra ignored", {**BATTERY, "capacity_wh": 8000}),
+        ("lcos negative", {"levelized_cost_of_storage_amt_kwh": -0.01}),
+        ("reserve mode margin", {"reserve_mode": "load_margin"}),
+        ("reserve mode unknown", {"reserve_mode": "margin"}),
+        ("pv charge limit", {"adapter_supports_pv_charge_limit": True}),
     ]
     _calls(case, "BatteriesCommonSettings", without_rates)
     _calls(
         case,
         "BatteriesCommonSettings",
         [
+            ("lcos inf", {"levelized_cost_of_storage_amt_kwh": math.inf}),
+            ("min charge inf", {"min_charge_power_w": math.inf}),
+            ("rates inf", {"charge_rates": [0.5, math.inf]}),
             ("export nan", {"grid_export_rates": [math.nan]}),
             ("export inf text", {"grid_export_rates": "inf"}),
             ("export huge int", {"grid_export_rates": [10**400]}),
@@ -1277,6 +1395,9 @@ def _resolution_cases() -> list[Case]:
     for name in PROFILE_NAMES:
         for label, point in LOOKUP_POINTS:
             parameters.call(f"{label} {name}", BATTERY, None, name, 8000, point)
+    for label, document, name in _scaling_calls():
+        for index in (0, 1, 2, 4):
+            parameters.call(f"{label} point #{index}", document, None, name, 9000, POINTS[index])
     without = Case(
         "devsettings/battery/resolve_battery_parameters_without_profile",
         resolve_battery_parameters_without_profile,
@@ -1307,6 +1428,9 @@ def _resolution_cases() -> list[Case]:
         for label, document in (("battery", BATTERY), ("caps", POWER_CAPS)):
             for temperature in (25.0, 48.0):
                 curves.call(f"{label} {name} {temperature}", document, name, 8000, temperature)
+    for label, document, name in _scaling_calls():
+        for temperature in (25.0, 5.0):
+            curves.call(f"{label} {temperature}", document, name, 9000, temperature)
     curves.call("capacity zero", BATTERY, "lfp-10k", 0, 25.0)
     curves.call("sloped capacity 8995", BATTERY, "sloped", 8995, 25.0)
     curves.call("sloped capacity 7313", POWER_CAPS, "sloped", 7313, 25.0)
@@ -1387,6 +1511,20 @@ def _method_cases() -> list[Case]:
                 },
             },
         )
+    # Charge levels below the minimum charge power, over the 4000 W of lfp-10k.
+    for minimum, rates in (
+        (4000.0, None),
+        (4000.5, None),
+        (4000.5, []),
+        (2500.25, [0.0, 0.5]),
+        (2000.0, [0.0, 0.5]),
+        (100.0, [0.0]),
+        (None, [0.01]),
+    ):
+        settings = {**_with_profile(BATTERY, "lfp-10k"), "min_charge_power_w": minimum}
+        if rates != []:
+            settings["charge_rates"] = rates
+        check.call(f"lfp-10k minimum {minimum} rates {rates}", settings)
     uses = Case(
         "devsettings/battery/uses_profile",
         uses_profile,
@@ -1465,13 +1603,92 @@ def _method_cases() -> list[Case]:
             42.5,
             vehicle,
         )
+    for label, document, _ in _scaling_calls():
+        storage.call(label, document, "defaults", POINTS[0], True, 42.5, True)
+    # Levels below the minimum charge power are no choice of the plan.
+    for minimum, rates in (
+        (1000.0, [0.0, 0.1, 0.25, 0.250001, 1.0]),
+        (1000.0, [0.1, 0.2]),
+        (4000.5, None),
+        (None, [0.0, 0.001]),
+    ):
+        for snapshot, point in (("resolved", POINTS[0]), ("resolved", POINTS[5])):
+            storage.call(
+                f"minimum {minimum} rates {rates} {point}",
+                {
+                    **_with_profile(BATTERY, "lfp-10k"),
+                    "min_charge_power_w": minimum,
+                    "charge_rates": rates,
+                },
+                snapshot,
+                point,
+                True,
+                42.5,
+                False,
+            )
     return [nominal, check, full, strict, defaults, curves, uses, storage]
+
+
+def _as_vehicle_case() -> Case:
+    case = Case(
+        "devsettings/battery/as_vehicle",
+        as_vehicle,
+        "as_vehicle: the vehicle profile where none is given, which stays unset, an explicit "
+        "profile, and the vehicle profile as the fallback of an unusable one.",
+    )
+    for label, document in (
+        ("default", CAPACITY),
+        ("explicit", _with_profile(CAPACITY, "lfp-10k")),
+        ("explicit default", _with_profile(CAPACITY, "generic-lfp")),
+        ("missing", _with_profile(CAPACITY, "missing")),
+        ("no capacity", BATTERY),
+    ):
+        for call in AS_VEHICLE_CALLS:
+            case.call(f"{label} {call}", document, call)
+    return case
+
+
+def _to_site_datetime_case() -> Case:
+    case = Case(
+        "devsettings/battery/to_site_datetime",
+        to_site_datetime,
+        "Date times of the battery settings without timezone, read in general.timezone (UTC "
+        "for a location without one), and with an offset, which keeps its instant.",
+    )
+    for field in ("min_soc_deadline_datetime", "charge_start_datetime"):
+        for timezone in ("America/New_York", "Asia/Kolkata", None, ""):
+            for value in ("2026-07-16T07:00:00", "2026-01-15 07:00", "2026-07-16T07:00:00+02:00"):
+                case.call(
+                    f"{field} {timezone!r} {value}",
+                    {**BATTERY, field: value},
+                    field,
+                    timezone,
+                    False,
+                )
+            case.call(
+                f"{field} {timezone!r} object",
+                {**BATTERY, field: "2026-07-16T07:00:00"},
+                field,
+                timezone,
+                True,
+            )
+    # The hour that the change to summer time skips, and the one the change back repeats.
+    for value in ("2026-03-29T02:30:00", "2026-10-25T02:30:00"):
+        case.call(
+            f"Europe/Berlin {value}",
+            {**BATTERY, "charge_start_datetime": value},
+            "charge_start_datetime",
+            "Europe/Berlin",
+            False,
+        )
+    case.call("none", BATTERY, "charge_start_datetime", "Europe/Berlin", False)
+    return case
 
 
 MEASURED: dict[str, Any] = {
     "battery1-temperature-degc": 12.5,
     "battery1-soc-factor": 0.42,
-    "battery1-charge-power-w": -1200,
+    "battery1-charge-power-w": -1200.0,
     "battery1-discharge-power-w": 0.0,
 }
 
@@ -1546,44 +1763,14 @@ def _measurement_cases() -> list[Case]:
                 "battery1-discharge-power-w": -2500.5,
             },
         ),
-        ("negative soc", {"battery1-soc-factor": -0.25, "battery1-charge-power-w": 1}),
+        ("negative soc", {"battery1-soc-factor": -0.25, "battery1-charge-power-w": 1.0}),
         (
             "failing",
             {
                 "battery1-soc-factor": ["raise", "RuntimeError", "Measurement not ready."],
-                "battery1-temperature-degc": "warm",
-                "battery1-charge-power-w": "1500.5",
+                "battery1-temperature-degc": 31.0,
+                "battery1-charge-power-w": ["raise", "OSError", "disk"],
                 "battery1-discharge-power-w": ["raise", "ValueError", "bad key"],
-            },
-        ),
-        (
-            "malformed sentinels",
-            {
-                "battery1-soc-factor": ["raise"],
-                "battery1-temperature-degc": ["raise", "BadClass", "msg"],
-                "battery1-charge-power-w": ["raise", "ValueError"],
-                "battery1-discharge-power-w": ["raise", "ValueError", "msg", "extra"],
-            },
-        ),
-        (
-            "malformed sentinel message",
-            {"battery1-temperature-degc": ["raise", "ValueError", 5]},
-        ),
-        (
-            "raw values",
-            {
-                "battery1-soc-factor": True,
-                "battery1-temperature-degc": False,
-                "battery1-charge-power-w": [],
-                "battery1-discharge-power-w": {"value": 1.0},
-            },
-        ),
-        (
-            "lists",
-            {
-                "battery1-soc-factor": ["ValueError", "not a sentinel"],
-                "battery1-temperature-degc": [12.5],
-                "battery1-charge-power-w": "  2000 ",
             },
         ),
     ):
@@ -1737,6 +1924,8 @@ def record() -> list[Case]:
         _describe_case(),
         *_resolution_cases(),
         *_method_cases(),
+        _as_vehicle_case(),
+        _to_site_datetime_case(),
         *_measurement_cases(),
         _big_capacity_case(),
         _lookup_failure_case(),

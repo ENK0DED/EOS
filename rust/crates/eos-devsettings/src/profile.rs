@@ -12,6 +12,8 @@
 
 use std::sync::Arc;
 
+use eos_pydantic::value::Int;
+
 /// `profilecurve.py:PrecomputedCurve` as the settings read it: breakpoints, values, lookup.
 pub trait Curve: Send + Sync {
     /// `curve.x`: the strictly increasing breakpoints.
@@ -25,6 +27,17 @@ pub trait Curve: Send + Sync {
     /// The exception of the lookup: `IndexError("tuple index out of range")` where the
     /// reference reads past its segments (a NaN query of a linear curve).
     fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError>;
+    /// `curve.with_efficiency_at(reference, efficiency)`: the curve with its losses scaled so
+    /// that it has the efficiency at the reference point.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of the scaling.
+    fn with_efficiency_at(
+        &self,
+        reference: f64,
+        efficiency: f64,
+    ) -> Result<Arc<dyn Curve>, ProfileError>;
 }
 
 /// `PrecomputedCurve.from_points(x, y)` with the default interpolation (linear) and
@@ -62,6 +75,12 @@ pub trait BatteryProfile: Send + Sync {
     fn full_charge_interval_days(&self) -> Option<f64>;
     /// `full_charge_detect_percentage`.
     fn full_charge_detect_percentage(&self) -> i64;
+    /// `efficiency_reference_capacity_wh`: the fixed capacity the C-rates of the efficiency
+    /// curves refer to, `None` for the installed one.
+    fn efficiency_reference_capacity_wh(&self) -> Option<Int>;
+    /// `scale_efficiency_curves`: a single efficiency of the adjustment scales the curve
+    /// instead of replacing it.
+    fn scale_efficiency_curves(&self) -> bool;
     /// `max_charge_crate(temperature_degC, soc_percent)`: the charge limit in the limit
     /// unit, `None` where charging is inhibited.
     ///
@@ -90,22 +109,6 @@ pub trait BatteryProfile: Send + Sync {
     fn charge_efficiency(&self) -> &dyn Curve;
     /// `discharge_efficiency`.
     fn discharge_efficiency(&self) -> &dyn Curve;
-    /// `charge_efficiency_at(c_rate)`: `charge_efficiency.lookup(abs(c_rate))`.
-    ///
-    /// # Errors
-    ///
-    /// The exception of [`Curve::lookup`].
-    fn charge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
-        self.charge_efficiency().lookup(c_rate.abs())
-    }
-    /// `discharge_efficiency_at(c_rate)`.
-    ///
-    /// # Errors
-    ///
-    /// The exception of [`Curve::lookup`].
-    fn discharge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
-        self.discharge_efficiency().lookup(c_rate.abs())
-    }
 }
 
 /// `inverterprofile.py:InverterProfile` with the curves the adjustment may replace
@@ -127,6 +130,11 @@ pub struct InverterProfile {
     /// `power_derating`: the allowed fraction of the nominal power over the ambient
     /// temperature, `None` without derating.
     pub power_derating: Option<Arc<dyn Curve>>,
+    /// `standby_power_w`: the AC input while idle without PV generation \[W\].
+    pub standby_power_w: f64,
+    /// `scale_efficiency_curves`: a single efficiency of the adjustment scales the curve
+    /// instead of replacing it.
+    pub scale_efficiency_curves: bool,
 }
 
 /// `inverterprofile.py:_curve_value`: the value of a curve, a `ValueError` where it has none.
