@@ -3,7 +3,7 @@ use crate::{
     lifecycle::{self, Exit, Settings},
     mdns,
     runtime::Application,
-    startup,
+    startup, watchdog,
     worker::Worker,
 };
 use eos_http::{
@@ -22,17 +22,13 @@ use std::{
     env, io,
     os::unix::process::CommandExt,
     process::Command,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    time::Instant,
+    sync::Arc,
+    time::{Duration, Instant},
 };
-use tokio::{
-    net::TcpListener,
-    signal::unix::{SignalKind, signal},
-    sync::watch,
-};
+use tokio::{net::TcpListener, sync::watch};
+
+/// The seconds that a stop of the fixture process may take, for tests of the limit.
+const ENV_STOP_SECONDS: &str = "EOS_PARITY_STOP_SECONDS";
 
 fn fail(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
@@ -107,6 +103,14 @@ pub fn main(offline: bool) -> i32 {
 }
 
 async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result<Exit> {
+    let limit = env::var(ENV_STOP_SECONDS)
+        .ok()
+        .filter(|_| offline)
+        .and_then(|seconds| seconds.parse().ok())
+        .map_or(watchdog::LIMIT, Duration::from_secs);
+    let (stop, stopping) = watch::channel(None);
+    let ending = watch::Sender::new(false);
+    let mut forced = watchdog::start(stop.clone(), ending.clone(), limit)?;
     let setup = if offline {
         Some(
             SetUp::from_vars(|key| env::var(key).ok())
@@ -135,9 +139,6 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
         startup::inputs(args)?
     };
     let (publish, settings) = watch::channel(Settings::initial());
-    let (stop, stopping) = watch::channel(None);
-    let ending = Arc::new(AtomicBool::new(false));
-    let mut forced = watch_signals(stop.clone(), ending.clone())?;
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
     eos_log::install(log.clone());
     let init_log = log.clone();
@@ -253,7 +254,7 @@ pub(crate) struct Server {
     pub(crate) pins: Option<Pins>,
     pub(crate) stopping: watch::Receiver<Option<Exit>>,
     /// Set when the server begins to end.
-    pub(crate) ending: Arc<AtomicBool>,
+    pub(crate) ending: watch::Sender<bool>,
     /// The announcement on the local network, if this process makes one.
     pub(crate) announce: Option<eos_mdns::Settings>,
 }
@@ -287,7 +288,7 @@ impl Server {
                     _ = self.stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
                     () = monitor.restart_due() => {}
                 }
-                self.ending.store(true, Ordering::Relaxed);
+                self.ending.send_replace(true);
             })
             .await
         }
@@ -304,33 +305,6 @@ impl Server {
         ended.map_err(|e| fail(e.str()))?;
         result
     }
-}
-
-/// uvicorn's `handle_exit` for the whole life of the process: SIGTERM and SIGINT stop the
-/// server, also instead of a requested restart (`cancel_restart_on_stop`). SIGINT while it
-/// stops ends it without waiting. As the first process of a container (PID 1) Linux would
-/// ignore a signal without a handler, also during the start.
-fn watch_signals(
-    stop: watch::Sender<Option<Exit>>,
-    ending: Arc<AtomicBool>,
-) -> io::Result<watch::Receiver<bool>> {
-    let mut terminate = signal(SignalKind::terminate())?;
-    let mut interrupt = signal(SignalKind::interrupt())?;
-    let (force, forced) = watch::channel(false);
-    tokio::spawn(async move {
-        loop {
-            let interrupted = tokio::select! {
-                _ = terminate.recv() => false,
-                _ = interrupt.recv() => true,
-            };
-            let stopping = ending.load(Ordering::Relaxed) || *stop.borrow() == Some(Exit::Stop);
-            if interrupted && stopping {
-                force.send_replace(true);
-            }
-            stop.send_replace(Some(Exit::Stop));
-        }
-    });
-    Ok(forced)
 }
 
 // The packaged probe always uses 127.0.0.1. A wildcard IPv6 listener

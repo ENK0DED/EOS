@@ -10,7 +10,7 @@ use eos_http::{lifespan::Lifespan, wire::ServerConfig};
 use eos_requests::Transport;
 use std::{
     path::PathBuf,
-    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+    sync::atomic::{AtomicU32, Ordering},
 };
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -106,7 +106,7 @@ impl Running {
             log,
             pins: Some(pins),
             stopping: exit.clone(),
-            ending: Arc::new(AtomicBool::new(false)),
+            ending: watch::Sender::new(false),
             announce: None,
         };
         let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();

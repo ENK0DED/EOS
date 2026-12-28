@@ -3,7 +3,8 @@
 //! The longest waits of a stop follow one after the other: 30 s for the running requests
 //! (`eos_http::wire::ServerConfig::shutdown_timeout`), 10 s for the background jobs
 //! (`eos_http::lifespan::SHUTDOWN_TIMEOUT`) and [`Limits`]. Together they stay below
-//! the 60 s that the container settings grant.
+//! the 60 s that the container settings grant. [`crate::watchdog`] ends a stop that takes
+//! longer nevertheless.
 use crate::{
     checkpoint::{Part, Saved, Scope},
     installation::{integer, text},
