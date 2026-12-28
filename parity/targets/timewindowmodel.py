@@ -1276,6 +1276,11 @@ def _value_case() -> Case:
                                           [start, end, interval, dropna, "context", align]))  # fmt: skip
             calls.append(("to_array boundary", "to_array", [*grids[0][1:], True, "x", True]))
             calls.append(("num_cycles", "num_cycles", []))
+            calls.append(("cycle_indices", "cycle_indices", []))
+            calls.extend(
+                (f"cycle_windows {position}", "cycle_windows", [position])
+                for position in (0, 1, 2, -1)
+            )
             for number in (0, 1, 2, -2, 3):
                 for name, start, end, interval in [*grids[:3], grids[5]]:
                     calls.append((f"cycle {number} {name}", "cycle_to_array",

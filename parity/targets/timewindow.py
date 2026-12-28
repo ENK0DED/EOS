@@ -341,7 +341,7 @@ def sequence_method(
                 return [node(item) for item in value]
             if isinstance(value, np.ndarray):
                 return value
-            if method == "cycles_to_matrix" and type(value) is int:
+            if method in ("cycles_to_matrix", "cycle_indices") and type(value) is int:
                 return _int(value)
             return encode(value)
 
@@ -1255,6 +1255,15 @@ def _sequence_cases() -> list[Case]:
         )
     for seq_name, windows in CYCLE_WINDOWS.items():
         call("num_cycles", seq_name, "CycleTimeWindowSequence", windows, [])
+        call("cycle_indices", seq_name, "CycleTimeWindowSequence", windows, [])
+        for position in (0, 1, 2, 3, -1):
+            call(
+                "cycle_windows",
+                f"{seq_name}/{position}",
+                "CycleTimeWindowSequence",
+                windows,
+                [position],
+            )
         for g, (start, end, interval) in enumerate(GRIDS):
             if g in (1, 4, 9) and seq_name not in ("cycles", "big"):
                 continue

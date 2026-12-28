@@ -1987,7 +1987,7 @@ impl Cycle {
     }
 
     /// The order of Python ints.
-    fn cmp(self, other: Cycle) -> Ordering {
+    pub fn cmp(self, other: Cycle) -> Ordering {
         match (self, other) {
             (Cycle::Int(a), Cycle::Int(b)) => a.cmp(&b),
             (Cycle::Big(a), Cycle::Big(b)) => a.partial_cmp(&b).unwrap_or(Ordering::Equal),
@@ -2054,14 +2054,48 @@ impl CycleTimeWindowSequence {
         Ok(cycles)
     }
 
+    /// `cycle_indices()`: the distinct `int(value)`, sorted. They need not be consecutive:
+    /// the cycle with the lowest index runs first.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `int()` (an infinite value).
+    pub fn cycle_indices(&self) -> Result<Vec<Cycle>> {
+        self.check_windows()?;
+        let mut cycles = self.cycle_set()?;
+        cycles.sort_by(|a, b| a.cmp(*b));
+        Ok(cycles)
+    }
+
     /// `num_cycles()`: the number of distinct `int(value)`.
     ///
     /// # Errors
     ///
     /// The errors of `int()` (an infinite value).
     pub fn num_cycles(&self) -> Result<usize> {
-        self.check_windows()?;
-        Ok(self.cycle_set()?.len())
+        Ok(self.cycle_indices()?.len())
+    }
+
+    /// `cycle_windows(position)`: the places in `windows` of the windows of the cycle at
+    /// `position` of [`Self::cycle_indices`], none if there is no such cycle.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `int()` (an infinite value).
+    pub fn cycle_windows(&self, position: i64) -> Result<Vec<usize>> {
+        let indices = self.cycle_indices()?;
+        let Some(cycle) = usize::try_from(position).ok().and_then(|p| indices.get(p)) else {
+            return Ok(Vec::new());
+        };
+        let mut places = Vec::new();
+        for (place, window) in self.windows.iter().enumerate() {
+            if let Some(value) = window.value
+                && Cycle::of(value)? == *cycle
+            {
+                places.push(place);
+            }
+        }
+        Ok(places)
     }
 
     /// `cycle_to_array(cycle, start_datetime, end_datetime, interval, dropna, boundary,
@@ -2135,8 +2169,7 @@ impl CycleTimeWindowSequence {
         } else {
             start_datetime.clone()
         };
-        let mut cycles = self.cycle_set()?;
-        cycles.sort_by(|a, b| a.cmp(*b));
+        let cycles = self.cycle_indices()?;
         let steps = if interval_s > 0.0 {
             ceil(difference(end_datetime, &start)?.total_seconds() / interval_s)?
         } else {

@@ -988,6 +988,12 @@ fn cycle_sequence(call: &Call, method: &str, a: &[Value]) -> Result<Outcome, Err
         "num_cycles" => seq
             .num_cycles()
             .map(|n| int(i64::try_from(n).unwrap_or(i64::MAX))),
+        "cycle_indices" => seq
+            .cycle_indices()
+            .map(|cycles| Value::List(cycles.into_iter().map(cycle_value).collect())),
+        "cycle_windows" => seq
+            .cycle_windows(arg(a, 0)?.as_i64()?)
+            .map(|places| indices(&places, |i| *i)),
         "cycle_to_array" => {
             let cycle = Cycle::Int(arg(a, 0)?.as_i64()?);
             let (start, end, interval) = grid(&a[1..])?;
@@ -1026,6 +1032,16 @@ fn sequence_method(call: &Call) -> Result<Outcome, Error> {
         "CycleTimeWindowSequence" => cycle_sequence(call, method, a),
         other => Err(err(format!("unknown sequence {other}"))),
     }
+}
+
+#[test]
+fn sequence_method_cycle_indices() -> Result<(), Error> {
+    replay("timewindow/sequence_method_cycle_indices", sequence_method)
+}
+
+#[test]
+fn sequence_method_cycle_windows() -> Result<(), Error> {
+    replay("timewindow/sequence_method_cycle_windows", sequence_method)
 }
 
 #[test]
