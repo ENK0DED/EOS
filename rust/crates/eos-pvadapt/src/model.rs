@@ -104,7 +104,7 @@ impl AdaptivePVModel {
     /// An outage of the plant or its sensor is no property of the plant. The upper quartile
     /// of the days stands for healthy.
     fn drop_outages(&self, days: &mut Vec<(Us, DaySums)>) {
-        let most = days.iter().map(|(_, sums)| sums.raw).fold(0.0, f64::max);
+        let most = days.iter().map(|(_, sums)| sums.raw).fold(0.0, py::max);
         // A day with little energy is no evidence of an outage.
         let telling = |sums: &DaySums| sums.raw >= 0.2 * most;
         let ratios: Vec<f64> = days

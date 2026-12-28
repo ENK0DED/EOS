@@ -923,9 +923,7 @@ def _pvlib_cases() -> list[Case]:
                 grid, times, np.nan_to_num(np.asarray(values, dtype=float))
             )
         feature.call(label, grid, TIMEZONE)
-        stored = {
-            "weather_" + key: list(times) for key in ("temp_air", "ghi", "dni", "dhi")
-        }
+        stored = {"weather_" + key: list(times) for key in ("temp_air", "ghi", "dni", "dhi")}
         update.call(label, [plane], archived, weather, times[0], stored, [])
         update.call(label + " current", [plane], place, weather, times[0], stored, [])
         update.call(
@@ -1230,8 +1228,8 @@ def _gap_cases(
         ("sunset and night", [(60, 93)]),
         ("overlap", [(40, 43, "diffuse_radiation"), (42, 47, "shortwave_radiation")]),
     ):
-        answer = json.dumps(_gapped(quarter, *gaps))
-        forecast.call("gap " + label, None, PLANES[1:2], place, answer, start, {}, None, None, True)
+        body = json.dumps(_gapped(quarter, *gaps))
+        forecast.call("gap " + label, None, PLANES[1:2], place, body, start, {}, None, None, True)
     held = [[start + i * HOUR_US, 1000.0 + i, None if i == 11 else 900.0 + i] for i in range(24)]
     one_hour = _gapped(small, (11, 12, "shortwave_radiation"))
     three_hours = _gapped(small, (10, 13))
@@ -1244,9 +1242,7 @@ def _gap_cases(
         ("hourly after quarter hours", hourly, small, finer),
         ("quarter hours after hourly", None, quarter, held),
     ):
-        update.call(
-            label, options, PLANES, place, _answer(answer), start, start, {}, None, records
-        )
+        update.call(label, options, PLANES, place, _answer(answer), start, start, {}, None, records)
     # Snow that only slides off in the sun, which is missing on the last day.
     frost = _testdata("pvforecast_snow_feb2026.json")["openmeteo"]
     count = 4 * 24
@@ -1276,7 +1272,7 @@ def _gap_cases(
         now = _us(stamp)
         position = next(i for i, t in enumerate(hours) if _us(t + "Z") >= now)
         gaps = [(position - 24 * back + 2, position - 24 * back + 5) for back in (1, 2, 3, 5)]
-        answer = json.dumps(_gapped(fixture["openmeteo"], *gaps, (position + 26, None)))
+        body = json.dumps(_gapped(fixture["openmeteo"], *gaps, (position + 26, None)))
         for label, options in (
             ("fit", dict(hourly, **fit)),
             ("combined", dict(hourly, snow_enabled=True, **fit)),
@@ -1287,7 +1283,7 @@ def _gap_cases(
                 options,
                 PLANES,
                 place,
-                answer,
+                body,
                 now,
                 _meters(fixture, now),
                 ["pv_meter"],

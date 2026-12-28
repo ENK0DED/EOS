@@ -93,13 +93,15 @@ def calibration(variant: int, step: int) -> dict[str, Any]:
 
 def request_days(hours: int, days: Optional[int]) -> list[int]:
     """Days of weather that the adaptive provider asks for."""
-    provider = SimpleNamespace(
+    provider: Any = SimpleNamespace(
         _settings=pv.PVForecastAdaptiveAkkudoktorCommonSettings(forecast_days=days),
         config=SimpleNamespace(prediction=SimpleNamespace(hours=hours, historic_hours=48)),
         _calibration_lookback_days=lambda: 30,
     )
     base = pv.PVForecastAkkudoktorLocal._horizon_days
-    with patch.object(pv, "super", lambda: SimpleNamespace(_horizon_days=lambda: base(provider)), create=True):
+    with patch.object(
+        pv, "super", lambda: SimpleNamespace(_horizon_days=lambda: base(provider)), create=True
+    ):
         return list(pv.PVForecastAdaptiveAkkudoktor._horizon_days(provider))
 
 
@@ -360,9 +362,7 @@ class _Provider:
         )
 
 
-def _history(
-    store: archive.PVLearningStore, signature: str, outage: bool, failed: bool
-) -> None:
+def _history(store: archive.PVLearningStore, signature: str, outage: bool, failed: bool) -> None:
     """Five days of prior issues and measurements across the 23-hour local day."""
     from akkudoktoreos.prediction.pvakkuadapttrend import FEATURES
 
