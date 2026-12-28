@@ -219,6 +219,15 @@ impl Logger {
         self.emit("CRITICAL", "server", message);
     }
 
+    /// A record of the configuration, if it is a report for the user
+    /// ([`eos_config::configmigrate::is_report`]).
+    pub fn configuration(&self, level: &str, message: &str) {
+        if eos_config::configmigrate::is_report(message) {
+            let level = if level == "ERROR" { "ERROR" } else { "WARNING" };
+            self.emit(level, "config", message);
+        }
+    }
+
     /// Record the most recent `EnergyManagement.log`. Diagnostic details can
     /// include provider replies, identifiers, configuration values and URLs.
     pub fn ems_diagnostics(&self, messages: &[String]) {

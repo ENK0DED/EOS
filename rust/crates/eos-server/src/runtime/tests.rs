@@ -1030,6 +1030,51 @@ async fn restart_saves_automatic_settings_only() {
 }
 
 #[tokio::test(flavor = "current_thread")]
+async fn an_edited_file_is_kept_and_reported() {
+    let world = support::World::new("edited");
+    let file = world.root.join("EOS.config.json");
+    let settings = |latitude: &str| {
+        format!(
+            r#"{{"general": {{"version": "{}", "latitude": {latitude}}}, "logging": {{"file_level": "INFO"}}}}"#,
+            crate::startup::EOS_VERSION
+        )
+    };
+    std::fs::write(&file, settings("50.0")).unwrap();
+    let (_owner, app, _) = start_with_clock(&world, None).await;
+    let reports = |text: &str| {
+        std::fs::read_to_string(world.root.join("output/eos.log"))
+            .unwrap()
+            .lines()
+            .filter(|line| line.contains(text))
+            .count()
+    };
+    // Files that cannot be loaded: the settings in use and the file stay. The log names the
+    // mistake, but not a rejected value.
+    for edited in ["{".to_owned(), settings(r#""north-private""#)] {
+        std::fs::write(&file, &edited).unwrap();
+        let reset = app.handle(request("POST", "/v1/config/reset", "")).await;
+        assert_eq!(reset.status, 400);
+        assert_eq!(reports("Failed to read configuration file"), 1);
+        assert_eq!(reports("line 1 column 2"), 1);
+        let latitude = app
+            .handle(request("GET", "/v1/config/general/latitude", ""))
+            .await;
+        assert_eq!(json(&latitude), 50.0);
+    }
+    let restart = app
+        .handle(request("POST", "/v1/admin/server/restart", ""))
+        .await;
+    assert_eq!(restart.status, 200);
+    assert_eq!(reports("was changed since EOS last read or saved it."), 1);
+    assert_eq!(reports("north-private"), 0);
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("north-private")
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
 async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
     let trace: Json = serde_json::from_str(include_str!(
         "../../../../../parity/rest/golden/e/configured.json"

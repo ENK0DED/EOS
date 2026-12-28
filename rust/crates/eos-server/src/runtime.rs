@@ -101,16 +101,20 @@ fn planning_workload(config: &ConfigEos) -> HandlerResult {
     )))
 }
 
-// Only forward an allowlisted configuration diagnostic. Other messages
-// can contain paths, source values or device identifiers.
-#[derive(Default)]
-struct StartupWarning(std::sync::atomic::AtomicBool);
+/// Forwards what the configuration reports to the user. Its other messages can hold
+/// source values or entity ids.
+struct ConfigurationLog {
+    log: Arc<Logger>,
+    storage_imported: std::sync::atomic::AtomicBool,
+}
 
-impl eos_commonsettings::runtime::LogSink for StartupWarning {
-    fn log(&self, _: &str, message: &str) {
+impl eos_commonsettings::runtime::LogSink for ConfigurationLog {
+    fn log(&self, level: &str, message: &str) {
         if message == eos_config::configmigrate::STORAGE_UPGRADE {
-            self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+            self.storage_imported
+                .store(true, std::sync::atomic::Ordering::Relaxed);
         }
+        self.log.configuration(level, message);
     }
 }
 
@@ -208,8 +212,11 @@ impl Application {
         sections.providers.adapter_provider_ids = Arc::new(eos_adapter::ProviderIds);
         sections.providers.prediction_provider_ids = Arc::new(eos_prediction::ProviderIds);
         let mut runtime = Runtime::system();
-        let warning = Arc::new(StartupWarning::default());
-        runtime.log = warning.clone();
+        let reports = Arc::new(ConfigurationLog {
+            log: log.clone(),
+            storage_imported: false.into(),
+        });
+        runtime.log = reports.clone();
         runtime.ems = Some(adapter.ems_runtime());
         runtime.environment = Arc::new(FixedEnvironment(
             inputs
@@ -233,9 +240,6 @@ impl Application {
             crate::launch::check_account(&user)?;
         }
         log.update(&config).map_err(io_error)?;
-        if warning.0.load(std::sync::atomic::Ordering::Relaxed) {
-            log.event(Level::Warning, eos_config::configmigrate::STORAGE_UPGRADE);
-        }
         server_defaults(&mut config)?;
         let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
         if !data.measurement.sequence.db_enabled()
@@ -299,7 +303,11 @@ impl Application {
         );
         monitor.set(
             "storage_imported",
-            serde_json::json!(warning.0.load(std::sync::atomic::Ordering::Relaxed)),
+            serde_json::json!(
+                reports
+                    .storage_imported
+                    .load(std::sync::atomic::Ordering::Relaxed)
+            ),
         );
         let unsupported = !offline && connections.transport.check_environment().is_err();
         monitor.set("network_unsupported", serde_json::json!(unsupported));

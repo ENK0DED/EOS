@@ -126,6 +126,25 @@ fn log(level: &str, message: &str) {
     eos_commonsettings::runtime::log(level, message);
 }
 
+/// Whether a log record tells the user why settings are not in use or not saved. These
+/// records name settings and the configuration file. They leave out the rejected input, which
+/// may be a credential; other records can hold values and entity ids.
+#[must_use]
+pub fn is_report(message: &str) -> bool {
+    const REPORTS: [&str; 9] = [
+        STORAGE_UPGRADE,
+        "Error reading config file '",
+        "The configuration file '",
+        "Kept a copy of the configuration file ",
+        "The value of '",
+        "Failed to read configuration file '",
+        "Unexpected error during migration: ",
+        "Failed to write migrated configuration to '",
+        "optimization.genetic0.horizon_hours is not used",
+    ];
+    REPORTS.iter().any(|report| message.starts_with(report))
+}
+
 /// `bool(value)`.
 #[must_use]
 pub fn truthy(value: &Value) -> bool {
