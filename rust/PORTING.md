@@ -11223,8 +11223,12 @@ requests, errors and every record key, including missing values and timestamps.
   supplied by the adapter or fetched over HTTP and replaces AC in the active window.
 - `records` replaces a former forecast. Records between the slots of a new time grid
   go, except measured values (`pvfeed/homeassistant/update_data`, hourly after quarters).
-  A record that only holds a measured value is no forecast slot. Read raw PV power for
-  the slot length through `Prediction::key_to_raw_series` or `records::forecast_slots`.
+  A record that only holds a measured value is no forecast slot: `RecordClass::measured`
+  names the two sides, and `DataSequence` leaves such records out of the raw and the
+  resampled series without `dropna` (not out of lists and dicts, as upstream).
+- A cached answer is taken for a checked one. Raise the version in the cache key
+  (`request_version` in `eos-livepv`, `code_hash` in `eos-solar` and `eos-weather`)
+  whenever a request, its validation or its parsing changes.
 - An answer without any usable value is an error, so the former forecast and the time
   of the last update stay and the answer is not cached.
 - VRM validates both series before use. PV rounds DC before multiplying by 0.96.

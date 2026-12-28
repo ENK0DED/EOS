@@ -1073,6 +1073,34 @@ impl DataSequence {
         })
     }
 
+    /// `visit_key` for `key_to_raw_series`, which `PVForecastProvider` overrides: without
+    /// `dropna`, a record that holds a measured value but no forecast is no forecast slot.
+    fn visit_slots(
+        &mut self,
+        key: &str,
+        start: Option<&DateTime>,
+        end: Option<&DateTime>,
+        dropna: bool,
+        mut visit: impl FnMut(&DateTime, Value) -> Result<()>,
+    ) -> Result<()> {
+        let mut measured = BTreeSet::new();
+        if let Some((beside, forecast)) = self.class.measured
+            && !dropna
+            && forecast.contains(&key)
+        {
+            self.visit_key(beside, start, end, true, |dt, _| {
+                measured.insert(instant_us(dt)?);
+                Ok(())
+            })?;
+        }
+        self.visit_key(key, start, end, dropna, |dt, value| {
+            if is_na(&value) && measured.contains(&instant_us(dt)?) {
+                return Ok(());
+            }
+            visit(dt, value)
+        })
+    }
+
     /// `key_to_dict(key, start, end, dropna)`: ISO texts (`to_datetime(dt, as_string=True)`)
     /// to values.
     ///
@@ -1165,7 +1193,7 @@ impl DataSequence {
         let mut index = Vec::new();
         let mut values = Vec::new();
         let mut remaining = MAX_RANGE_BYTES;
-        self.visit_key(key, start.as_ref(), end.as_ref(), dropna, |dt, value| {
+        self.visit_slots(key, start.as_ref(), end.as_ref(), dropna, |dt, value| {
             charge(&mut remaining, size_of::<DateTime>() + value_bytes(&value))?;
             index.push(instant_us(dt)?);
             values.push(value);
@@ -1298,7 +1326,7 @@ impl DataSequence {
             Ok(())
         };
         let mut empty = true;
-        self.visit_key(
+        self.visit_slots(
             key,
             query_start.as_ref(),
             query_end.as_ref(),

@@ -14,7 +14,6 @@ use eos_data::{
     series::{Column, Series},
     store::RecordStore,
 };
-use eos_pvfeed::{akkudoktor, records::forecast_slots};
 use eos_pydantic::value::Value;
 use eos_requests::Transport;
 use eos_time::datetime::DateTime;
@@ -408,17 +407,6 @@ impl Prediction {
         end: Option<&DateTime>,
         dropna: bool,
     ) -> Result<Series> {
-        // PVForecastProvider.key_to_raw_series: records that only hold a measured value are
-        // no forecast slots.
-        if !dropna
-            && matches!(key, eos_pvfeed::AC | eos_pvfeed::DC)
-            && let Some(p) =
-                self.data.providers.iter_mut().find(|p| {
-                    p.enabled(c) && p.sequence().record_class().has_key(akkudoktor::MEASURED)
-                })
-        {
-            return forecast_slots(p.sequence_mut(), key, start, end);
-        }
         self.data.key_to_raw_series(c, key, start, end, dropna)
     }
     /// Resample a key from the first matching enabled provider.

@@ -1,11 +1,10 @@
 //! Replacing a stored forecast (`prediction/pvforecastabc.py` and
 //! `PVForecastAkkudoktorLocal._replace_forecast`).
 
-use crate::{AC, DC, akkudoktor::MEASURED};
+use crate::AC;
 use eos_data::{
     Result,
     sequence::DataSequence,
-    series::Series,
     timestamp::{datetime_utc, instant_us},
 };
 use eos_pydantic::value::Value;
@@ -13,46 +12,6 @@ use eos_time::datetime::DateTime;
 use std::collections::BTreeSet;
 
 const SECOND: i64 = 1_000_000;
-
-/// `_measured_key`: the key of measurements stored along with the forecast, if any.
-fn measured_key(seq: &DataSequence) -> Option<&'static str> {
-    seq.record_class().has_key(MEASURED).then_some(MEASURED)
-}
-
-/// `PVForecastProvider.key_to_raw_series(key, dropna=False)`. Records that hold a
-/// measured value but no forecast are no forecast slots.
-///
-/// # Errors
-/// As [`DataSequence::key_to_raw_series`].
-pub fn forecast_slots(
-    seq: &mut DataSequence,
-    key: &str,
-    start: Option<&DateTime>,
-    end: Option<&DateTime>,
-) -> Result<Series> {
-    let series = seq.key_to_raw_series(key, start, end, false)?;
-    let Some(measured) = measured_key(seq).filter(|_| matches!(key, AC | DC)) else {
-        return Ok(series);
-    };
-    let measured: BTreeSet<_> = seq
-        .key_to_raw_series(measured, start, end, true)?
-        .index
-        .into_iter()
-        .collect();
-    let keep: Vec<_> = series
-        .index
-        .iter()
-        .zip(series.values.as_floats())
-        .enumerate()
-        .filter(|(_, (time, value))| !value.is_nan() || !measured.contains(time))
-        .map(|(row, _)| row)
-        .collect();
-    Ok(Series::new(
-        series.name,
-        keep.iter().map(|&row| series.index[row]).collect(),
-        series.values.take(&keep),
-    ))
-}
 
 /// `_drop_off_grid_records`: remove stored forecast values between the slots of a new
 /// forecast with another time grid. Measured values stay.
@@ -64,7 +23,8 @@ pub fn drop_off_grid_records(seq: &mut DataSequence, times: &[i64]) -> Result<()
     let Some(&first) = new.first().filter(|_| new.len() >= 2) else {
         return Ok(());
     };
-    let old: BTreeSet<_> = forecast_slots(seq, AC, None, None)?
+    let old: BTreeSet<_> = seq
+        .key_to_raw_series(AC, None, None, false)?
         .index
         .into_iter()
         .map(|us| us / SECOND)
@@ -80,7 +40,7 @@ pub fn drop_off_grid_records(seq: &mut DataSequence, times: &[i64]) -> Result<()
     if gap(&old.union(&new).copied().collect()).is_none_or(|gap| gap >= slot) {
         return Ok(());
     }
-    let measured_key = measured_key(seq);
+    let measured_key = seq.record_class().measured.map(|(key, _)| key);
     let measured: BTreeSet<_> = match measured_key {
         Some(key) => seq
             .key_to_raw_series(key, None, None, true)?
