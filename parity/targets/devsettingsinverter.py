@@ -476,9 +476,7 @@ class StubMeasurement:
         """Keep the values."""
         self.values = values
 
-    async def latest_reading(
-        self, key: str, target_datetime: Any, max_age: Any
-    ) -> Optional[float]:
+    async def latest_reading(self, key: str, target_datetime: Any, max_age: Any) -> Optional[float]:
         """Return the reading of the key, None if there is none."""
         if max_age != to_duration("1 hour"):
             raise ValueError(f"Unexpected maximum age {max_age}.")
