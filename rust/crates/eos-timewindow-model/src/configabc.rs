@@ -1916,7 +1916,7 @@ impl SequenceFields {
             return plain.cycle_indices().map_err(|e| exception(&e));
         }
         let mut cycles = self.cycle_set()?;
-        cycles.sort_by(|a, b| a.cmp(*b));
+        cycles.sort_by(|a, b| a.order(*b));
         Ok(cycles)
     }
 

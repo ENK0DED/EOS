@@ -1987,7 +1987,7 @@ impl Cycle {
     }
 
     /// The order of Python ints.
-    pub fn cmp(self, other: Cycle) -> Ordering {
+    pub fn order(self, other: Cycle) -> Ordering {
         match (self, other) {
             (Cycle::Int(a), Cycle::Int(b)) => a.cmp(&b),
             (Cycle::Big(a), Cycle::Big(b)) => a.partial_cmp(&b).unwrap_or(Ordering::Equal),
@@ -2063,7 +2063,7 @@ impl CycleTimeWindowSequence {
     pub fn cycle_indices(&self) -> Result<Vec<Cycle>> {
         self.check_windows()?;
         let mut cycles = self.cycle_set()?;
-        cycles.sort_by(|a, b| a.cmp(*b));
+        cycles.sort_by(|a, b| a.order(*b));
         Ok(cycles)
     }
 
@@ -2633,8 +2633,8 @@ mod tests {
         let small = Cycle::of(-1e19).expect("an int");
         assert_eq!(big, Cycle::Big(1e19));
         assert_eq!(Cycle::of(2.9).expect("an int"), Cycle::Int(2));
-        assert!(big.cmp(Cycle::Int(i64::MAX)).is_gt());
-        assert!(small.cmp(Cycle::Int(i64::MIN)).is_lt());
-        assert!(small.cmp(big).is_lt());
+        assert!(big.order(Cycle::Int(i64::MAX)).is_gt());
+        assert!(small.order(Cycle::Int(i64::MIN)).is_lt());
+        assert!(small.order(big).is_lt());
     }
 }
