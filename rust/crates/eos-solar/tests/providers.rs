@@ -115,13 +115,14 @@ fn shared_id_dispatch_uses_live_settings_and_checks_planes() -> Result<()> {
             false,
         )
     };
-    assert_eq!(request(&mut p, &c).unwrap_err().message, "remote");
-    c.set_nested_value("pvforecast/akkudoktor/backend", &Value::from("local"))
-        .unwrap();
+    // The local backend is the default.
     assert_eq!(
         request(&mut p, &c).unwrap_err().message,
         "Requested PV forecast, but no planes configured."
     );
+    c.set_nested_value("pvforecast/akkudoktor/backend", &Value::from("remote"))
+        .unwrap();
+    assert_eq!(request(&mut p, &c).unwrap_err().message, "remote");
     Ok(())
 }
 
