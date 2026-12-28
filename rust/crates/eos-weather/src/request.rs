@@ -77,7 +77,9 @@ fn cached(inputs: &WeatherInputs<'_>, source: Source) -> Result<CacheInFile> {
             name: "_request_forecast".into(),
             qualname: format!("{class}._request_forecast"),
             signature: Signature(vec![]),
-            // v1 could contain HTTP successes that failed during row parsing.
+            // Raise the version whenever the request, its validation or its parsing changes.
+            // v1 could contain HTTP successes that failed during row parsing. The entries of
+            // releases before the horizon reserve have a digest of the records behind v2.
             code_hash: format!("{class}-v2"),
         },
         Options {

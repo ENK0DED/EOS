@@ -131,6 +131,8 @@ fn function() -> Function {
         name: "_request_local_forecast".into(),
         qualname: "PVForecastAkkudoktorLocal._request_local_forecast".into(),
         signature: Signature(vec![]),
+        // Raise the version whenever the request, its validation or its parsing changes. The
+        // entries of releases before the horizon reserve have a digest of the records behind v1.
         code_hash: "PVForecastAkkudoktorLocal-v1".into(),
     }
 }

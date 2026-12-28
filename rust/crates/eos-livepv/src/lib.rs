@@ -15,7 +15,7 @@ use eos_data::{DataError, Result};
 use eos_loadfeed::{loadakkudoktor, loadvrm};
 use eos_prediction::{Prediction, Update, cache_request};
 use eos_pvadapt::provider;
-use eos_pvfeed::{forecastsolar, homeassistant, pvnode, solcast, vrm};
+use eos_pvfeed::{akkudoktor, forecastsolar, homeassistant, pvnode, solcast, vrm};
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_requests::Transport;
 use eos_time::datetime::DateTime;
@@ -68,8 +68,20 @@ fn hours(u: &Update<'_, '_>) -> Result<i64> {
         .ok_or_else(|| DataError::value("Missing or excessive prediction horizon"))
 }
 
+/// Version of the cached answers of a provider, in place of the hash that upstream takes
+/// of the request's code. Raise it whenever the request, its validation or its parsing
+/// changes: an answer that the former code cached is then requested again, instead of
+/// being taken for a checked one after an update.
+fn request_version(id: &str) -> u32 {
+    match id {
+        // Same request and validation since the first version.
+        akkudoktor::ID => 1,
+        // 2: answers without values are refused, adaptive PV asks for more forecast days.
+        _ => 2,
+    }
+}
+
 /// predictionabc.py:cache_request. All requests are parameterless methods.
-/// A provider name and format version keep their cached payloads distinct.
 fn request_cache(u: &Update<'_, '_>, paths: &[&str]) -> Result<CacheInFile> {
     let name = if u.id == provider::PROVIDER_ID {
         "_request_local_forecast"
@@ -82,7 +94,7 @@ fn request_cache(u: &Update<'_, '_>, paths: &[&str]) -> Result<CacheInFile> {
         paths,
         Function {
             name: name.into(),
-            code_hash: format!("{qualname}:1"),
+            code_hash: format!("{qualname}:{}", request_version(u.id)),
             qualname,
             signature: Signature(vec![]),
         },
