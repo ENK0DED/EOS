@@ -332,6 +332,14 @@ pub const ROUTES: &[RouteRow] = &[
     ),
     (
         "GET",
+        "/v1/config/readiness",
+        "fastapi_config_readiness_get",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
+        "GET",
         "/v1/config/{path:path}",
         "fastapi_config_get_key",
         Kind::Sync,
