@@ -962,6 +962,20 @@ mod settings_tests {
     }
 
     #[test]
+    fn loading_the_cache_does_not_write_its_index() {
+        let world = support::World::new("cache-load");
+        let mut app = application(&world);
+        app.data.stores().save().unwrap();
+        let index = world.root.join("cache/cachefilestore.json");
+        fs::write(&index, "{ }").unwrap();
+        app.data
+            .stores()
+            .handle("fastapi_admin_cache_load_post")
+            .unwrap();
+        assert_eq!(fs::read_to_string(&index).unwrap(), "{ }");
+    }
+
+    #[test]
     fn storage_edits_are_staged_while_channel_changes_apply_immediately() {
         let world = support::World::new("db-retry");
         let mut app = application(&world);

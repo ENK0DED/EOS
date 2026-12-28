@@ -960,6 +960,37 @@
    "ends_server": false
   },
   {
+   "label": "raw after the data frames",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "287"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":20.5,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":22.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "data with text",
    "request": {
     "method": "PUT",

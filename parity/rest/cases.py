@@ -1253,6 +1253,7 @@ def _naive_time_cases() -> list[Scenario]:
                 put_frame("data frame of text", ["unknown", "nan"]),
                 put_frame("data frame of numbers as bool", [20.5], dtypes={"load0_emr": "bool"}),
                 put_frame("data frame in another zone", [None, 21.5], tz="Asia/Tokyo"),
+                _get("raw after the data frames", series),
                 put(
                     "data with text",
                     "data",
