@@ -82,7 +82,7 @@ pub fn http_get(
                 if resp.status_code == 429 {
                     return Err(Error::new(
                         "RateLimited",
-                        format!("HTTP 429 from {}", url.split('?').next().unwrap_or(url)),
+                        format!("HTTP 429 from {}", eos_log::address(url)),
                     ));
                 }
                 resp.raise_for_status()?;
@@ -244,7 +244,7 @@ fn weather_time(v: &Value) -> Result<Ns> {
         return Err(Error::value("invalid weather timestamp"));
     }
     let s = s.strip_suffix('Z').unwrap_or(s);
-    let date = Day::parse(&s[..10])?;
+    let date = Day::parse(&s[..10]).map_err(|_| Error::value("invalid weather timestamp"))?;
     if !matches!(&s[10..11], "T" | " ") || !matches!(&s[13..], ":00" | ":00:00") {
         return Err(Error::value("expected hourly UTC weather"));
     }

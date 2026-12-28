@@ -14,8 +14,8 @@
 
 use std::sync::{Arc, OnceLock};
 
-use eos_data::DataError;
-use eos_pydantic::errors::{LocItem, ValidationError};
+use eos_data::{DataError, foreign};
+use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model::{Error as ModelError, model_validate_json};
 use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Int, ModelInstance, Value};
@@ -142,23 +142,7 @@ fn tibber_class() -> &'static Arc<ModelClass> {
 
 /// The text `_validate_data` builds from a `ValidationError`.
 fn schema_error(error: &ValidationError, service: &str, module: &'static str) -> DataError {
-    let mut text = String::new();
-    for line in &error.errors {
-        let field = line
-            .loc
-            .iter()
-            .map(|item| match item {
-                LocItem::Str(s) => s.clone(),
-                LocItem::Int(i) => i.to_string(),
-            })
-            .collect::<Vec<_>>()
-            .join(" -> ");
-        text.push_str(&format!(
-            "Field: {field}\nError: {}\nType: {}\n",
-            line.kind.message(error.input_type),
-            line.kind.type_name
-        ));
-    }
+    let text = foreign::places(error);
     eos_log::error!(module, "{service} schema change: {text}");
     DataError::value(text)
 }
@@ -372,8 +356,8 @@ const TIBBER: &str = "prediction.elecpricetibber";
 /// # Errors
 ///
 /// `ValueError` with the text of the validation errors, or `Tibber GraphQL error: <the
-/// messages joined by "; ">` for an answer with errors.
-pub fn validate_tibber(content: &[u8]) -> Result<TibberResponse> {
+/// plain words of its messages, without the access `token`>` for an answer with errors.
+pub fn validate_tibber(content: &[u8], token: &str) -> Result<TibberResponse> {
     let instance = validate(tibber_class(), content, "Tibber", TIBBER)?;
     let errors = list(field(&instance, "errors"));
     if !errors.is_empty() {
@@ -382,7 +366,10 @@ pub fn validate_tibber(content: &[u8]) -> Result<TibberResponse> {
             .filter_map(sub_model)
             .map(|error| text(field(error, "message")))
             .collect();
-        let text = format!("Tibber GraphQL error: {}", messages.join("; "));
+        let text = format!(
+            "Tibber GraphQL error: {}",
+            foreign::plain(&messages.join("; "), &[token])
+        );
         eos_log::error!(TIBBER, "{text}");
         return Err(DataError::value(text));
     }

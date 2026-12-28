@@ -123,17 +123,6 @@ impl DataError {
         }
     }
 
-    /// `str(exception)` for the log: a rejected header only by its class, because the message
-    /// repeats the value, which can be an access token.
-    #[must_use]
-    pub fn log_str(&self) -> String {
-        if self.class == "InvalidHeader" {
-            self.class.clone()
-        } else {
-            self.py_str()
-        }
-    }
-
     /// A `ValidationError` of pydantic.
     #[must_use]
     pub fn validation(error: &ValidationError) -> Self {

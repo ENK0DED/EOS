@@ -1474,19 +1474,51 @@ impl Case {
     /// Each row is one message `[level, module, text]` of the recording, by its text, and
     /// the text of the port, or `None` if the port does not log it. The rows are in the
     /// order of the recording. A row stands for one message, the last row of a text also
-    /// for the later messages of the same text. Everything else stays as it is recorded.
+    /// for the later messages of the same text. The first row of a text also stands for
+    /// every error `[class, text]`. A row that ends with `…` is the start of a text.
+    ///
+    /// The text of a failed request is replaced by rule, in messages and in errors: the
+    /// port names the server and the status, not the URL and the phrase of the server.
+    /// Everything else stays as it is recorded. A row is compared after that rule.
     ///
     /// # Errors
     ///
     /// If a row stands for no message.
     pub fn own_messages(mut self, rows: &[(&str, Option<&str>)]) -> Result<Self, Error> {
+        fn stands_for(row: &str, text: &str) -> bool {
+            match row.strip_suffix('…') {
+                Some(start) => text.starts_with(start),
+                None => row == text,
+            }
+        }
         fn walk(value: &mut Value, rows: &[(&str, Option<&str>)], used: &mut [bool]) {
             match value {
+                Value::Str(text) => *text = told(text),
+                // An error: its class and its text.
+                Value::List(items) if matches!(items[..], [Value::Str(_), Value::Str(_)]) => {
+                    let Some(Value::Str(text)) = items.last_mut() else {
+                        return;
+                    };
+                    *text = told(text);
+                    let row = rows
+                        .iter()
+                        .position(|row| row.1.is_some() && stands_for(row.0, text));
+                    if let Some(n) = row
+                        && let Some(own) = rows[n].1
+                    {
+                        used[n] = true;
+                        *text = own.to_owned();
+                    }
+                }
                 Value::List(items) => items.retain_mut(|item| {
                     if let Value::List(message) = item
                         && let [Value::Str(_), Value::Str(_), Value::Str(text)] = &mut message[..]
                     {
-                        let mut same = rows.iter().enumerate().filter(|(_, row)| row.0 == text);
+                        *text = told(text);
+                        let mut same = rows
+                            .iter()
+                            .enumerate()
+                            .filter(|(_, row)| stands_for(row.0, text));
                         let next = same.clone().find(|(n, _)| !used[*n]);
                         if let Some((n, (_, own))) = next.or_else(|| same.next_back()) {
                             used[n] = true;
@@ -1516,6 +1548,15 @@ impl Case {
         for call in &mut self.calls {
             if let Some(result) = &mut call.result {
                 walk(result, rows, &mut used);
+            }
+            if let Some(raised) = &mut call.raised
+                && let Some(n) = rows
+                    .iter()
+                    .position(|row| stands_for(row.0, &raised.message))
+                && let Some(own) = rows[n].1
+            {
+                used[n] = true;
+                raised.message = own.to_owned();
             }
         }
         match used.iter().position(|used| !used) {
@@ -1962,6 +2003,39 @@ impl Call {
         });
         self.settle(Part::After(name.to_owned()), outcome)
     }
+}
+
+/// The text of a failed request as `eos_requests::Error::told` has it.
+fn told(text: &str) -> String {
+    // The path of a URL, which ends at a space or a closing parenthesis of the sentence.
+    let without_path = |url: &str| -> String {
+        let end = url.find([' ', ')', '\n']).unwrap_or(url.len());
+        let host = url.find("://").map_or(0, |at| at + 3);
+        let path = url[host..end].find(['/', '?']).map_or(end, |at| host + at);
+        format!("{}{}", &url[..path], &url[end..])
+    };
+    if let Some((start, url)) = text.split_once(" for url: ")
+        && let Some((status, _)) = start.rsplit_once(" Error: ")
+    {
+        return format!("{status} Error for url: {}", without_path(url));
+    }
+    if let Some((start, rest)) = text.split_once(" with url: ")
+        && let Some((_, cause)) = rest.split_once(' ')
+    {
+        return format!("{start} {cause}");
+    }
+    for before in [
+        " fixture fails GET ",
+        " fixture fails POST ",
+        " fixture for GET ",
+        " fixture for POST ",
+        " response shape from ",
+    ] {
+        if let Some((start, url)) = text.split_once(before) {
+            return format!("{start}{before}{}", without_path(url));
+        }
+    }
+    text.to_owned()
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ use eos_pydantic_time::objects::from_datetime;
 use eos_requests::Transport;
 use eos_time::pystr::float_repr;
 
-use crate::request::{Source, forecast, object, scaled};
+use crate::request::{Source, forecast, object, scaled, set};
 use crate::weatherabc::{
     MAX_ROWS, WeatherInputs, datetime, estimate_irradiance_from_cloud_cover, water, write_column,
 };
@@ -104,7 +104,7 @@ pub fn update(
             for row in rows {
                 let mut record = class.create(vec![])?;
                 for (key, value) in parse_row(row, inputs.timezone)? {
-                    class.set(&mut record, key, value)?;
+                    set(&class, &mut record, key, value)?;
                 }
                 if class.has_key("weather_condition") {
                     let data = object(row)?;
@@ -115,7 +115,7 @@ pub fn update(
                             .filter(|s| !s.is_empty() && s.len() <= 64)
                     };
                     if let Some(condition) = label("condition").or_else(|| label("icon")) {
-                        class.set(&mut record, "weather_condition", Value::from(condition))?;
+                        set(&class, &mut record, "weather_condition", condition.into())?;
                     }
                 }
                 records.push(record);

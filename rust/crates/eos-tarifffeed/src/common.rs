@@ -13,6 +13,7 @@
 use std::collections::HashMap;
 
 use eos_data::DataError;
+use eos_data::foreign::unread;
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::{datetime_in, datetime_utc, instant_us, to_local};
 use eos_requests::{Arguments, Response, Transport};
@@ -123,6 +124,16 @@ pub fn datetime_of(input: &Input, zone: &Input) -> Result<DateTime> {
         Formatted::Value(dt) => Ok(dt),
         Formatted::Text(_) => Err(DataError::runtime("to_datetime returned text")),
     }
+}
+
+/// `to_datetime(text, in_timezone=zone)` of the time stamp `key` in an answer.
+///
+/// # Errors
+///
+/// What `to_datetime` raises, without the text.
+pub fn stamp(text: &str, key: &str, zone: &Input) -> Result<DateTime> {
+    datetime_of(&Input::Str(text.to_owned()), zone)
+        .map_err(|e| unread(format_args!("`{key}`"), &text.into(), e))
 }
 
 /// `to_datetime(dt, as_string="YYYY-MM-DD")`; `None` is now.
@@ -254,10 +265,10 @@ pub fn datetime_at(us: i64, zone: Option<&str>) -> Result<DateTime> {
     }
 }
 
-/// The class and the text of an exception of `requests`.
+/// The class of an exception of `requests` and what may be told of it.
 #[must_use]
 pub fn request_error(error: &eos_requests::Error) -> DataError {
-    DataError::new(error.class().name(), error.message())
+    DataError::new(error.class().name(), error.told())
 }
 
 /// The three attempts of `_request_forecast`:

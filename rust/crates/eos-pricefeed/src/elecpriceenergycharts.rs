@@ -327,7 +327,7 @@ pub fn update_with_training(
                 MODULE,
                 "Energy-Charts electricity price update failed ({}); keeping existing history \
                  until {} and extrapolating the remaining slots via ETS.",
-                error.log_str(),
+                error.py_str(),
                 optional_str(inputs.state.highest_orig_datetime.as_ref())?
             );
         }

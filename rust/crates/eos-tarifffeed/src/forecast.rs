@@ -74,7 +74,7 @@ pub(crate) fn accept(
     };
     match store() {
         Err(e) if e.class != "NotSupported" && state.highest_orig_datetime.is_some() => {
-            let error = e.log_str();
+            let error = e.py_str();
             match source {
                 Source::Akkudoktor => eos_log::warning!(
                     "prediction.feedintariffakkudoktor",

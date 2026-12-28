@@ -6,6 +6,7 @@ use crate::{
     service::*,
 };
 use eos_data::{
+    foreign,
     sequence::DataSequence,
     series::Series,
     timestamp::{datetime_utc, floor_div, instant_us},
@@ -15,14 +16,11 @@ use eos_pydantic::{
     value::{Dict, Value},
 };
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
-use eos_time::datetimeutil::Input;
 use std::collections::BTreeMap;
 
 /// Provider id in the prediction registry.
 pub const PROVIDER_ID: &str = "ElecPriceTibber";
 const MODULE: &str = "prediction.elecpricetibber";
-/// The longest error message of the service in the log, in characters.
-const MESSAGE: usize = 200;
 /// Minimum history retained for weekly extrapolation.
 pub const HISTORIC_HOURS_MIN: i64 = 840;
 /// Endpoint for both requests.
@@ -73,8 +71,9 @@ fn points(name: &str, keys: &[&str], ty: &Type) -> Type {
     )
 }
 
-/// Validate all homes before checking for GraphQL errors.
-pub fn validate_data(body: &[u8]) -> Result<Value> {
+/// Validate all homes before checking for GraphQL errors. An error passes on the plain words
+/// of the service, without the access `token` of the request.
+pub fn validate_data(body: &[u8], token: &str) -> Result<Value> {
     let point = Type::Model(
         ModelBuilder::new("TibberPricePoint")
             .field("startsAt", Type::Str, Field::required())
@@ -131,7 +130,10 @@ pub fn validate_data(body: &[u8]) -> Result<Value> {
             .map(|e| field(e, "message").str())
             .collect::<Vec<_>>()
             .join("; ");
-        let text = format!("Tibber GraphQL error: {messages}");
+        let text = format!(
+            "Tibber GraphQL error: {}",
+            foreign::plain(&messages, &[token])
+        );
         eos_log::error!(MODULE, "{text}");
         return Err(DataError::value(text));
     }
@@ -188,8 +190,8 @@ pub fn parse_data(response: &Value, home_id: Option<&str>, zone: &str) -> Result
         eos_log::warning!(MODULE, "Tibber tomorrow prices not available yet");
     }
     let mut prices = BTreeMap::new();
-    for row in groups.into_iter().flatten() {
-        let dt = date(Input::Str(field(row, "startsAt").str()), zone)?;
+    for (index, row) in groups.into_iter().flatten().enumerate() {
+        let dt = stamp(row, "startsAt", index, zone)?;
         prices.insert(instant_us(&dt)?, number(field(row, "total"))? / 1000.0);
         if prices.len() > MAX_SLOTS {
             return Err(DataError::not_supported("too many Tibber prices"));
@@ -222,7 +224,8 @@ pub fn published_resolution_seconds(
     let index = today
         .iter()
         .chain(tomorrow)
-        .map(|row| instant_us(&date(Input::Str(field(row, "startsAt").str()), "UTC")?))
+        .enumerate()
+        .map(|(index, row)| instant_us(&stamp(row, "startsAt", index, "UTC")?))
         .collect::<Result<Vec<_>>>()?;
     Ok(resolution_seconds(&index))
 }
@@ -287,20 +290,24 @@ pub fn request_forecast(inputs: &mut PriceInputs<'_>, transport: &dyn Transport)
         .settings
         .get("access_token")
         .map_or(String::new(), Value::repr);
+    let token = access_token(inputs).unwrap_or_default().to_owned();
     cached(
         inputs,
         PROVIDER_ID,
         None,
         context,
         |inputs| fetch(inputs, transport),
-        validate_data,
+        |body| validate_data(body, &token),
     )
 }
 
-/// What Tibber says of a rejected query: its own error messages, at most
-/// [`MESSAGE`] characters. The reference quotes the answer, which can hold prices, the id
-/// and the address of the home.
-fn rejection(body: &[u8]) -> String {
+fn access_token<'a>(inputs: &PriceInputs<'a>) -> Option<&'a str> {
+    inputs.settings.get("access_token")?.as_str_like()
+}
+
+/// What Tibber says of a rejected query: the plain words of its own error messages. The
+/// reference quotes the answer, which can hold prices, the id and the address of the home.
+fn rejection(body: &[u8], token: &str) -> String {
     let answer = bounded(body)
         .ok()
         .and_then(|text| eos_coremodel::pyjson::loads(text).ok());
@@ -318,18 +325,11 @@ fn rejection(body: &[u8]) -> String {
     if messages.is_empty() {
         return format!("an answer of {} bytes without an error message", body.len());
     }
-    let text = messages.join("; ");
-    match text.char_indices().nth(MESSAGE) {
-        Some((end, _)) => format!("{}...", &text[..end]),
-        None => text,
-    }
+    foreign::plain(&messages.join("; "), &[token])
 }
 
 fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>> {
-    let token = inputs
-        .settings
-        .get("access_token")
-        .and_then(Value::as_str_like)
+    let token = access_token(inputs)
         .filter(|s| !s.is_empty())
         .ok_or_else(|| DataError::value("Tibber access_token is required"))?;
     if token.len() > 8192 {
@@ -356,7 +356,7 @@ fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>>
                 "Tibber rejected the quarter-hourly priceInfo query (HTTP {}): {} - falling back \
                  to hourly today/tomorrow prices.",
                 response.status_code,
-                rejection(&response.content)
+                rejection(&response.content, token)
             );
             continue;
         }
@@ -435,12 +435,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_rejection_is_quoted_up_to_its_longest_length() {
-        let body = |text: &str| format!(r#"{{"errors":[{{"message":"{text}"}}]}}"#);
-        let text = "ä".repeat(MESSAGE);
-        assert_eq!(rejection(body(&text).as_bytes()), text);
-        let long = body(&format!("{text}street"));
-        assert_eq!(rejection(long.as_bytes()), format!("{text}..."));
-        assert_eq!(MESSAGE, 200);
+    fn a_rejection_passes_on_plain_words_only() {
+        let token = "geheimnis";
+        for (body, said) in [
+            (
+                r#"{"errors":[{"message":"No access for \u0067eheimnis"},{"message":"at 4.8137154e1"}]}"#,
+                "No access for … at …",
+            ),
+            (
+                r#"{"errors":[]}"#,
+                "an answer of 13 bytes without an error message",
+            ),
+        ] {
+            assert_eq!(rejection(body.as_bytes(), token), said);
+        }
+        let body = br#"{"errors":[{"message":"No access for example%2BPriva, ToKeN A1B2C3D4"}]}"#;
+        let (error, logged) =
+            eos_log::capture(eos_log::Level::Debug, || validate_data(body, token).err());
+        let said = "Tibber GraphQL error: No access for … ToKeN …";
+        assert_eq!(error, Some(DataError::value(said)));
+        assert_eq!(logged[0].message, said);
     }
 }

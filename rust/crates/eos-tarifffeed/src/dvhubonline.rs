@@ -90,7 +90,8 @@ pub fn request_forecast(
         };
         if !shaped {
             return Err(DataError::value(format!(
-                "Unexpected dvhub.online price API response shape from {url}"
+                "Unexpected dvhub.online price API response shape from {}",
+                eos_log::address(&url)
             )));
         }
         Ok(data)

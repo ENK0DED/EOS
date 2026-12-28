@@ -1,5 +1,5 @@
 //! Common operations for the load and PV feeds, including their identical VRM schema.
-use eos_data::{DataError, Result};
+use eos_data::{DataError, Result, foreign};
 use eos_pydantic::{
     model,
     schema::ModelClass,
@@ -166,14 +166,7 @@ pub fn request_logged(
         if !e.is_instance("RequestException") {
             return http_error(e);
         }
-        // The error of a refused header quotes it, and with it the token.
-        let text = match e.message().split_once(" in header value: ") {
-            Some((reason, _)) if e.is_instance("InvalidHeader") => {
-                format!("{reason} in the value of a header")
-            }
-            _ => e.message().to_owned(),
-        };
-        eos_log::error!(failure.module, "{}: {text}", failure.message);
+        eos_log::error!(failure.module, "{}: {}", failure.message, e.told());
         DataError::runtime(failure.error)
     })
 }
@@ -206,9 +199,9 @@ fn send(
     check_body(&response.content)?;
     Ok(response)
 }
-/// Preserve errors propagated by requests, including JSONDecodeError.
+/// The error of a request, including JSONDecodeError, without what the server said.
 pub fn http_error(e: eos_requests::Error) -> DataError {
-    DataError::new(e.class().name(), e.message())
+    DataError::new(e.class().name(), e.told())
 }
 /// The schema error format of _validate_data, with a final newline only for Akkudoktor.
 pub fn validate(class: &Arc<ModelClass>, body: &[u8], trailing: bool) -> Result<Value> {
@@ -219,22 +212,9 @@ pub fn validate(class: &Arc<ModelClass>, body: &[u8], trailing: bool) -> Result<
         let model::Error::Validation(v) = e else {
             return DataError::from_model(e);
         };
-        let mut message = String::new();
-        for err in v.errors {
-            let path = err
-                .loc
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(" -> ");
-            let msg = err.kind.message(v.input_type);
-            message.push_str(&format!(
-                "Field: {path}\nError: {msg}\nType: {}\n",
-                err.kind.type_name
-            ));
-            if message.len() > 1_048_576 {
-                return limit();
-            }
+        let mut message = foreign::places(&v);
+        if message.len() > 1_048_576 {
+            return limit();
         }
         if !trailing {
             message.pop();

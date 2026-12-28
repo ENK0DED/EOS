@@ -193,8 +193,8 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     }
     let header = header.ok_or_else(|| {
         schema(format!(
-            "Could not get '<h2>Generated:', got None from {}.",
-            eos_requests::bytes_repr(&body[..body.len().min(256)])
+            "Could not get '<h2>Generated:', got None from {} bytes.",
+            body.len()
         ))
     })?;
     let mut days = BTreeMap::new();

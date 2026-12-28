@@ -26,20 +26,19 @@ pub fn update_failure(
     error: &DataError,
 ) -> String {
     let flag = |b| if b { "True" } else { "False" };
-    let text = |reason: String| {
-        format!(
-            "Provider {id} fails on update - enabled={}, force_enable={}, force_update={}:\n{reason}",
-            flag(enabled),
-            flag(force_enable),
-            flag(force_update)
-        )
-    };
+    let text = format!(
+        "Provider {id} fails on update - enabled={}, force_enable={}, force_update={}:\n{}",
+        flag(enabled),
+        flag(force_enable),
+        flag(force_update),
+        error.py_str()
+    );
     if enabled {
-        eos_log::error!(MODULE, "{}", text(error.log_str()));
+        eos_log::error!(MODULE, "{text}");
     } else {
-        eos_log::warning!(MODULE, "{}", text(error.log_str()));
+        eos_log::warning!(MODULE, "{text}");
     }
-    text(error.py_str())
+    text
 }
 
 /// `logger.error(error)` and `raise RuntimeError(error)` for an operation on one provider.
