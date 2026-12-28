@@ -156,3 +156,12 @@ pub fn validation_text(error: &eos_pydantic::errors::ValidationError, separator:
         .collect::<Vec<_>>()
         .join(separator)
 }
+
+/// The text of an error for the log: a validation error without the values.
+#[must_use]
+pub fn text_without_values(error: &Error) -> String {
+    match error {
+        Error::Validation(validation) => validation_text(validation, "; "),
+        Error::Raised(raised) => raised.message.clone(),
+    }
+}

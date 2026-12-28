@@ -171,6 +171,35 @@ pub fn repr(name: &OsStr) -> String {
     out
 }
 
+/// Opens a regular file; another one gives `IsADirectoryError` or an error without an errno.
+/// The path is checked first, so that a device is not even opened. The opened file is checked
+/// again, as the path can name another one by then, and opening does not wait for the other
+/// end of a pipe (`O_NONBLOCK` on Linux, without effect on a regular file).
+///
+/// `options` must not truncate: the file is only known after it was opened.
+///
+/// # Errors
+///
+/// The error of the system, `EISDIR` for a folder.
+pub fn open_regular(
+    options: &mut std::fs::OpenOptions,
+    path: &Path,
+) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let check = |metadata: &std::fs::Metadata| match metadata {
+        found if found.is_file() => Ok(()),
+        found if found.is_dir() => Err(std::io::Error::from_raw_os_error(21)),
+        _ => Err(std::io::Error::other("expected a regular file")),
+    };
+    // Opening gives the error of a path that cannot be looked up.
+    if let Ok(metadata) = std::fs::metadata(path) {
+        check(&metadata)?;
+    }
+    let file = options.custom_flags(0o4_000).open(path)?;
+    check(&file.metadata()?)?;
+    Ok(file)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

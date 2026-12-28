@@ -11061,26 +11061,49 @@ the model serializers. Private attribute inheritance keeps subclass defaults dis
 
 - Most log records of the configuration (`logger.*`, `_log_device_profile_problems`,
   `_settings_for_log`, `validate_optimization_horizons`, which only logs and is called by
-  the optimization request). The records that tell why a file is not in use or not saved
-  are made and reach the log (`configmigrate::is_report`): they name settings, but no
-  rejected value.
-- Configuration and backup reads accept regular files up to 16 MiB. Larger files and
-  special files such as pipes raise a typed error to bound memory and avoid blocking.
-  At startup this sets `load_error` and prevents autosave (`oversize_configuration_and_backup`).
-  Save and migration also refuse to write a configuration too large to reload.
+  the optimization request). Every warning and error of the migration, the load and the
+  save is made and reaches the server log (`Logger::configuration`; `tests/live.rs`
+  `warnings_of_the_migration_reach_the_log_without_values`). The messages of pydantic leave
+  the rejected value out. A few checks of EOS repeat it, as upstream (`server.host`,
+  `optimization.penalties`).
 - A configuration file that is no UTF-8 (Python keeps lone surrogates): the typed error.
 - The CLI parser: its result is `Inputs::cli`.
 - `ConfigEOS.__eq__` and the singleton itself (see above), `package_root_path` and
   `documentation_mode` (inputs).
+
+### Protection upstream does not have
+
+Kept from the former Wattwerk, on purpose different from upstream (`tests/live.rs`):
+
+- New files are readable for their owner only (0600), as they can hold tokens: the
+  configuration file, `.<timestamp>` backups, `.unreadable.` copies, temporary files.
+  Upstream uses the umask and gives a copy the mode of the original. An existing
+  configuration file keeps its mode
+  (`new_configuration_files_are_private_and_copies_never_replace_each_other`).
+- A backup or copy never replaces a file: a second one within the same second is
+  `<name>-2`, also as backup id. Upstream overwrites the first one (the same test).
+- Only regular files are opened (`eos_settings::fs::open_regular`), so a pipe does not block
+  the server and a device is not read or replaced. A pipe or a device gives a `ValueError`, a
+  folder `IsADirectoryError` (`only_a_regular_file_is_opened_as_configuration`).
+- Configuration and backup reads stop at 16 MiB. A larger file sets `load_error` at the start
+  and prevents the automatic save (`oversize_configuration_and_backup`). Save and migration
+  refuse to write a configuration too large to reload.
+- `revert_settings` also restores the defaults of the settings only Wattwerk has: price
+  lookback, price history, weather fallback, maximum weather age and home appearance. Dumps
+  leave these out while they have their default
+  (`revert_restores_the_defaults_of_the_settings_wattwerk_adds`).
 
 ### Reference behaviour worth knowing
 
 - An old file with an invalid value starts EOS: the migration skips the field. A file of
   the current version with an invalid value, and one that is invalid JSON, empty or starts
   with a BOM, start EOS with the defaults (`load_error`). Such a file is never overwritten
-  by the automatic save; an explicit save keeps a copy. A number does the same and also
-  blocks planning (its migration fails). A list, also of pairs, is migrated as
+  by the automatic save. An invalid value, also a file that is only a number (its migration
+  fails), blocks planning and saving (409) until the file is corrected; for the others an
+  explicit save keeps a copy. A list, also of pairs, is migrated as
   `dict(list)`.
+- Reset after such a start discards the settings made at runtime. A refused update keeps the
+  configuration in use, but each setup migrates an old file on disk first.
 - The automatic save also keeps a file that was edited since EOS read or saved it. The save
   at the end of the server comes before the stores, so a full disk cannot lose settings.
 - `PUT devices/heat_sources` with a thermal zone nobody defines is accepted (the setting
@@ -12281,7 +12304,8 @@ are read-only runtime assets. No EOSdash process or Python runtime is needed.
 `Logger::update` applies `core/logging.py:logging_track_config` to the live
 configuration at startup and after every change of it. A level of the environment
 is used but not written to the settings. An unknown one is `INFO` with an error that
-does not repeat it. `Logger::configuration` logs the records about the configuration file. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
+does not repeat it. `Logger::configuration` logs the warnings and errors of the
+configuration. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
 events use safe summaries. The sinks write synchronously to stderr and UTF-8
 Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
 request targets and raw exception text are omitted.
@@ -12292,6 +12316,11 @@ three days old. The reader opens the configured regular, single-link file
 through Linux `/proc/self/fd` even with the sink disabled. Existing log contents
 are trusted. Keep secrets out of files placed there. The
 reader refuses files over 100 MB plus 1 MiB.
+
+Unlike upstream, a request that reads a line over 1 MiB or more than 500,000 lines is a 500
+(`logread::MAX_LINE`, `MAX_LINES`), and what is written after the log was opened is not read.
+Lines beyond the last one needed do not count. See `memory_of_a_request_is_bounded` and
+`a_log_in_use_is_read_up_to_its_size_at_the_start`.
 
 `handle` replays `a/logging`, `a/logging_file` and the two log requests of
 `b/config`. The optional `view=flat` returns the inner record with an ISO timestamp,

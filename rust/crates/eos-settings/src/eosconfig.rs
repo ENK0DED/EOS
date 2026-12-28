@@ -14,6 +14,7 @@
 //! below), `configmigrate.py`.
 
 use std::ffi::{OsStr, OsString};
+use std::io::Write;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
@@ -404,10 +405,21 @@ fn is_writable(path: &Path) -> bool {
     let mut options = std::fs::OpenOptions::new();
     options.write(true);
     if !path.is_dir() {
-        return options.open(path).is_ok();
+        return crate::fs::open_regular(&mut options, path).is_ok();
     }
     let probe = path.join(format!(".eos-{}", std::process::id()));
     options.create_new(true).open(&probe).is_ok() && std::fs::remove_file(&probe).is_ok()
+}
+
+/// `open(path, "w")` of a new configuration file. Only its owner may read it, as it holds
+/// credentials later.
+fn new_config(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).mode(0o600);
+    let file = crate::fs::open_regular(&mut options, path)?;
+    file.set_len(0)?;
+    Ok(file)
 }
 
 /// The content of a new configuration file (`config.py:833`, `1557`).
@@ -461,16 +473,18 @@ pub fn setup_config_file(
     let written = on_disk_file
         .parent()
         .is_none_or(|folder| std::fs::create_dir_all(folder).is_ok())
-        && std::fs::write(&on_disk_file, &content).is_ok();
+        && new_config(&on_disk_file)
+            .and_then(|mut file| file.write_all(content.as_bytes()))
+            .is_ok();
     if written {
         return crate::fs::path_object(&file);
     }
     let temp = PathObject::new(&mkdtemp()?, true);
     let file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
     // `Path.write_text`: `open` names the file in its error, `write` and `close` do not.
-    let mut handle = std::fs::File::create(on_disk(&file, cwd))
-        .map_err(|e| crate::json::os_error(&e, &file.text))?;
-    std::io::Write::write_all(&mut handle, content.as_bytes())
+    new_config(&on_disk(&file, cwd))
+        .map_err(|e| crate::json::os_error(&e, &file.text))?
+        .write_all(content.as_bytes())
         .map_err(|e| crate::fs::os_error_unnamed(&e))?;
     Ok(file)
 }
