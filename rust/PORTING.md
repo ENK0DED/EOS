@@ -10945,7 +10945,9 @@ Python files is outside scope.
 write of `measurement.json` is an error here, the reference logs it and returns false; both
 keep the former file. `load` renames a file that cannot be read to
 `measurement.json.invalid-<UTC time>` and the server logs that and starts; it refuses to
-start only if the file cannot be renamed, as the next save would replace it.
+start only if the file cannot be renamed, as the next save would replace it. The name gets
+`-1`, `-2` and so on if it exists, the reference replaces a file set aside within the same
+second.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
@@ -12493,7 +12495,8 @@ writes even though EOS can return success. See
 Native settings and measurement files use a synchronized temporary file
 and rename in the same directory. A failed directory sync leaves durability
 uncertain even if the new file is visible. An unreadable measurement file
-prevents fallback startup. Broken settings backups are flagged individually.
+is set aside, see `eos-data`; fallback startup fails only if that fails. Broken
+settings backups are flagged individually.
 The range DELETE handlers prepare the response before mutation, or accept
 `Prefer: return=minimal` for a small receipt. A native numeric frame can
 require a writable key with `X-Wattwerk-Column`. See

@@ -1610,3 +1610,30 @@ fn compaction_and_vacuum_keep_unreadable_records() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn a_broken_file_never_replaces_one_set_aside_before() -> TestResult {
+    use eos_time::context::{Clock, Context, Environ, with_context};
+    use eos_time::tzdb::TzSource;
+    let clock = Clock::Frozen(1_735_740_000_000_000); // 2025-01-01T14:00:00Z
+    with_context(
+        Context::new(TzSource::Bundled, Environ::tz("UTC"), clock),
+        || {
+            let dir = Folder::new();
+            let folder = eos_core::pathlib::PyPath::new(dir.0.to_str().unwrap());
+            for text in ["{first", "{second", "{third"] {
+                std::fs::write(dir.0.join("measurement.json"), text)?;
+                let settings = SequenceSettings::default();
+                let mut m = Measurement::with_settings(&meter(), &[], settings)?;
+                assert!(!m.load(&Fs::new(&dir.0), Some(&folder))?);
+                assert!(m.take_file_set_aside());
+                assert!(!dir.0.join("measurement.json").exists());
+            }
+            for (suffix, text) in [("", "{first"), ("-1", "{second"), ("-2", "{third")] {
+                let name = format!("measurement.json.invalid-20250101T140000{suffix}");
+                assert_eq!(std::fs::read_to_string(dir.0.join(name))?, text);
+            }
+            Ok(())
+        },
+    )
+}

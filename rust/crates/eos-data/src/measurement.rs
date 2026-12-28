@@ -24,6 +24,7 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+use std::path::Path;
 use std::sync::Arc;
 
 /// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
@@ -162,6 +163,20 @@ fn meter_readings(
         }
         Ok(())
     })
+}
+
+/// Renames a file to `name`, or to `<name>-1`, `<name>-2`, ... if that exists: two files can
+/// be set aside within a second.
+fn set_aside(path: &Path, name: &Path) -> std::io::Result<()> {
+    let mut free = name.to_path_buf();
+    let mut n = 0u32;
+    while free.symlink_metadata().is_ok() {
+        n += 1;
+        let mut next = name.as_os_str().to_owned();
+        next.push(format!("-{n}"));
+        free = next.into();
+    }
+    std::fs::rename(path, free)
 }
 
 impl Measurement {
@@ -733,7 +748,7 @@ impl Measurement {
                     .parent()
                     .join(format!("measurement.json.invalid-{stamp}"));
                 // The next save fails or replaces the file, as in the reference.
-                self.file_set_aside = std::fs::rename(fs.os_path(&path), fs.os_path(&kept)).is_ok();
+                self.file_set_aside = set_aside(&fs.os_path(&path), &fs.os_path(&kept)).is_ok();
             }
             return Ok(false);
         }

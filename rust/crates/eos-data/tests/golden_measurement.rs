@@ -221,6 +221,9 @@ fn apply(
                 .map_err(setup)?
                 .map(|entry| Ok(entry.map_err(setup)?.file_name().display().to_string()))
                 .collect::<Result<Vec<_>, Error>>()?;
+            // The reference replaces a file it set aside within the same second. Here the
+            // later ones get a counter: `measurement.json.invalid-<time>-<n>`.
+            names.retain(|name| name.matches('-').count() < 2);
             names.sort();
             Ok(G::list(names))
         }
