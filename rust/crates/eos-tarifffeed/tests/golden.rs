@@ -112,7 +112,7 @@ fn replay(call: &Call, config: &G) -> Result<G, Error> {
     };
     let mut state = ProviderState {
         highest_orig_datetime: date(config.get("highest")?)?,
-        update_datetime: None,
+        ..ProviderState::default()
     };
     let mut fees = sequence(records::elec_fee_record());
     let fee_settings = config.get("fees")?;
@@ -199,6 +199,9 @@ fn replay(call: &Call, config: &G) -> Result<G, Error> {
                 elecprice_provider: optional(config.get("purchase")?)?,
                 elecprice_zone: config.get("purchase_zone")?.as_str()?.into(),
                 smard_region: config.get("region")?.as_str()?.into(),
+                smard_filter_id: config.get("filter_id")?.as_i64()?,
+                smard: false,
+                purchase_holds_other_market: false,
                 force_update: config.get("force")?.as_bool()?,
             };
             let mut purchase = sequence(RecordClass::new("Purchase", None, &[], |b| {

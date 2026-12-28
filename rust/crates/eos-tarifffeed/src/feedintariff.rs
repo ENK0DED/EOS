@@ -6,8 +6,7 @@
 
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
-use eos_pricefeed::priceabc::{PriceKeys, store_gross_series};
-use eos_pydantic::value::Value;
+use eos_pricefeed::priceabc::{PriceKeys, SourceState, store_gross_series};
 use eos_time::datetime::DateTime;
 use eos_timewindow::configabc::ValueTimeWindowSequence;
 
@@ -34,6 +33,7 @@ pub fn enabled(provider_id: &str, configured: Option<&str>) -> bool {
 
 /// Price hooks of `FeedInTariffProvider`. Deduct the percentage before the fixed fee.
 pub const KEYS: PriceKeys = PriceKeys {
+    fills_gaps: true,
     raw: RAW_KEY,
     gross: GROSS_KEY,
     fees: &FEE_KEYS,
@@ -50,8 +50,19 @@ pub(crate) fn store_gross(
     first: &DateTime,
     last: &DateTime,
 ) -> Result<()> {
+    store_gross_with(sequence, &KEYS, fees, first, last)
+}
+
+/// [`store_gross`] with the hooks of the provider.
+pub(crate) fn store_gross_with(
+    sequence: &mut DataSequence,
+    keys: &PriceKeys,
+    fees: Option<&mut DataSequence>,
+    first: &DateTime,
+    last: &DateTime,
+) -> Result<()> {
     let end = last.plus_duration(&duration_seconds(1)?)?;
-    store_gross_series(sequence, &KEYS, fees, Some(first), Some(&end))
+    store_gross_series(sequence, keys, fees, Some(first), Some(&end))
 }
 
 /// The state a provider keeps on its singleton between two updates.
@@ -61,6 +72,8 @@ pub struct ProviderState {
     pub highest_orig_datetime: Option<DateTime>,
     /// `self.update_datetime`: when the last request succeeded.
     pub update_datetime: Option<DateTime>,
+    /// Market of the stored prices and the pause after a source outage.
+    pub source: SourceState,
 }
 
 /// What `FeedInTariffFixed._update_data` reads from outside itself.
@@ -72,7 +85,7 @@ pub struct FeedInTariffFixedInputs {
     pub horizon: Horizon,
 }
 
-/// Store the fixed tariff on the quarter-hour grid, or two zeros without windows.
+/// Store the fixed tariff on the quarter-hour grid, zeros without windows.
 ///
 /// # Errors
 ///
@@ -85,18 +98,7 @@ pub fn update_feedintarifffixed(
     fees: Option<&mut DataSequence>,
 ) -> Result<()> {
     let start = ems_start(&inputs.horizon)?;
-    let end = add_hours(
-        start,
-        inputs.horizon.hours,
-        !inputs.windows.windows.is_empty(),
-    )?;
-    if inputs.windows.windows.is_empty() {
-        let end = start.plus_duration(&duration_seconds(900)?)?;
-        sequence.update_value(start, vec![(RAW_KEY.to_owned(), Value::Float(0.0))])?;
-        sequence.update_value(&end, vec![(RAW_KEY.to_owned(), Value::Float(0.0))])?;
-        state.highest_orig_datetime = Some(end.clone());
-        return store_gross(sequence, fees, start, &end);
-    }
+    let end = add_hours(start, inputs.horizon.hours)?;
     let (index, mut values) = window_series(&inputs.windows, start, &end, false)?;
     for value in &mut values {
         *value /= 1000.0;

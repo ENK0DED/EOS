@@ -40,20 +40,15 @@ fn update(u: &mut Update<'_, '_>, section: &str, field: &str) -> Result<()> {
         };
     };
     let options = ImportOptions {
-        key_prefix: section.into(),
+        key_prefix: match section {
+            "feedintariff" => "feed_in_tariff".into(),
+            _ => section.into(),
+        },
         ems_start: u.inputs.start.cloned(),
         replace_covered: true,
         ..Default::default()
     };
     if let Some(path) = attr(settings, "import_file_path").filter(|v| !matches!(v, Value::None)) {
-        // The reference checks the nested field, then mistakenly accesses the
-        // import settings on ConfigEOS itself. It fails before processing inline JSON.
-        if section == "feedintariff" {
-            return Err(DataError::new(
-                "AttributeError",
-                "'ConfigEOS' object has no attribute 'feedintariffimport'",
-            ));
-        }
         let path = config
             .value_json_data(path)
             .map_err(DataError::from_model)?;

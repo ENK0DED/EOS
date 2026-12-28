@@ -11131,11 +11131,25 @@ HTTP, legacy hourly conversion, PDFs and schema descriptions belong elsewhere.
 `priceabc` shares cadence detection, median or Holt-Winters extrapolation and fee
 alignment with feed-in tariffs. `elecpriceabc` adds consumption charges before VAT.
 `pricefeed/base` shows why a new coverage interval can differ from the forecast
-interval, and why mixed spacing needs a forward-filled 15-minute grid.
+interval. Gross prices have at most 15-minute slots, because fees can change within an
+hour. A fee is valid until the next one, and the last price for its own slot, at most an
+hour. `PriceKeys::fills_gaps` is false for a provider that shows missing slots.
 `pricefeed/update_*` replays Akkudoktor, Energy-Charts, SMARD and Tibber through
 fixture transports, including stored values and bounded hourly and quarter-hourly
 optimizer reads. `pricefeed/{hours,features,correct}` covers the Berlin market days,
 D+2 through D+5 revision fits, immutable daily issues and shifted price bands.
+
+`priceabc::SourceState` is what a provider knows about its source between updates: the
+market of its stored prices, the last market it requested and the pause of 15 minutes
+after a source did not answer. Prices of another market are deleted and the next request
+bypasses the cache. After an outage the request starts at the last published price. The
+caller keeps the state (`State.source`, `ProviderState.source`) in memory only, as the
+reference does: after a restart the market of the stored prices is unknown, and those the
+first request does not replace stay.
+Energy-Charts is asked for 35 days again while the stored history holds at most 336 hours,
+also if the published prices cover the horizon. The one-hour cache and the pause limit
+these requests. `pricesequence` replays such updates in order through the registry of
+`eos-liveprices`.
 
 The synchronous updates take `PriceInputs`. The optional one-hour cache revalidates
 response bytes in its own namespace. `RevisionInputs` takes Stage A and the price
@@ -11185,10 +11199,12 @@ frames allow 120,000 rows and rolling features a span of 120,000 hours.
 
 `ElecFeeFixed` and `FeedInTariffFixed` use the quarter-hour time-window grid.
 Akkudoktor, Tibber and Energy-Charts keep source prices separate from predictions.
-Energy-Charts can mirror raw purchase prices in the same bidding zone. Its signed
-gap includes the horizon endpoint after an outage (`tarifffeed/energycharts/update_data`,
-“retain history on outage”). Tibber requires native quarter-hours and uses the energy
-component. Dvhub stores published prices only. The shared `eos-pricefeed` base applies
+Energy-Charts can mirror raw purchase prices in the same bidding zone, unless those are
+still of another market. Mirrored slots older than 48 hours are only written from the
+first one that differs on. The signed gap includes the horizon endpoint after an outage
+(`tarifffeed/energycharts/update_data`, “retain history on outage”). Tibber requires
+native quarter-hours and uses the energy component. Dvhub stores published prices only,
+and each response replaces the stored slots from its first requested day on. The shared `eos-pricefeed` base applies
 percentage deductions before fixed deductions, including to negative prices.
 
 Provider functions take settings, state, sequences and a transport explicitly.
@@ -11201,7 +11217,7 @@ To bound work before JSON decoding, responses are limited to 2 MiB, 24 levels,
 128 fields per object, 8,192 entries per array, 80,000 commas outside strings,
 8,192 bytes per encoded string and runs of 4,300 digits outside strings.
 Oversized inputs get `NotSupported` and follow each provider's usual outage policy.
-Nonempty fixed schedules are limited to 8,192 hours. Service rows are written in stable
+Fixed schedules, also empty ones, are limited to 8,192 hours. Service rows are written in stable
 whole-second order to avoid repeated front insertions.
 
 ## Weather forecasts (`eos-weather`)
@@ -11983,14 +11999,15 @@ The elapsed lookback includes provider-specific minima. The forecast end follows
 the DST correction in `predictionabc.py`. Fixed schedules use elapsed hours instead.
 
 The six imports and three fixed schedules run in the registry. File imports precede
-inline data. The feed-in file branch reproduces Python's erroneous top-level
-`feedintariffimport` lookup. Neither fixed nor configured imports change the refresh
+inline data. Neither fixed nor configured imports change the refresh
 timestamp. Fixed prices use 15-minute raw values in amount/Wh and the shared gross
-price calculation. Nonempty schedules are bounded at 8,192 hours, 4,096 windows per schedule and
+price calculation. Schedules are bounded at 8,192 hours, 4,096 windows per schedule and
 four million slot/window comparisons. The settings models supply the schedules.
-Empty schedules write only their zero defaults without expanding the horizon.
+An empty schedule writes zeros over the whole horizon, so nothing of an earlier one
+stays. A warning names the slots that no window of the price schedule contains.
 The `prediction/fixed_forecasts` recording checks records and missing slots for
-the three providers together across Berlin clock changes and off-grid starts.
+the three providers together across Berlin clock changes and off-grid starts,
+`prediction/fixed_schedule_changes` a second update and the warnings.
 Startup checks all 34 registrations. Bulk update failures of selected providers
 log errors. Forced failures of disabled providers log warnings and let the pass
 continue. Neither message includes the provider response.
@@ -12147,11 +12164,13 @@ current settings, EMS window, cache, transport and selected fee records.
 tariff can mirror raw purchase prices. Otherwise SMARD feed-in calls the
 purchase provider's request and updates its source timestamp on a miss.
 With no location zone, purchase prices use UTC for timestamp conversion.
-Akkudoktor still receives `tz=None` as in Python.
+Akkudoktor still receives `tz=None` as in Python. `PriceModels` keeps the source state
+of each provider as long as the registry, also after a failed update.
 
 The one-hour request cache distinguishes providers, arguments and the settings
 listed by each Python decorator. Hits retain the fetch time. Force bypasses
-lookup but reusing a cache file retains its original expiry until cleanup.
+lookup but reusing a cache file retains its original expiry until cleanup. A change of
+the market forces the request, other changed settings can wait for one hour.
 `eos-liveprices/tests/providers.rs` exercises both sides of that boundary and
 a 48-hour DE-LU forecast with a retained leap year of quarter-hours.
 
@@ -12437,7 +12456,7 @@ They do not set global limits on how much history SQLite can keep.
 | --- | --- | --- | --- |
 | 8.1 Price history | Fits the retained series, subject to available resources. | Keeps the fit separate from storage. Uses up to 35 days by default and supports 1–365 days. | Storing years in SQLite no longer requires a fit over years. A single grid or forecast still has a 40,000-slot budget. |
 | 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
-| 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
+| 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, also for empty schedules, 4,096 windows per schedule and four million slot/window checks. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both write zeros over the horizon for empty schedules. |
 | 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed hours can shift forecasts and solar radiation. Extra labels are allowed, invalid readings are rejected and a partial response cannot overwrite a good forecast. Unusable coverage triggers fallback or explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models and 250,000 readings per sync. Long snapshots stream in pages. | A fresh installation learns from new observations. Forecast errors can outlive training snapshots. Remote Akkudoktor offsets are reproducible by site and hour. |

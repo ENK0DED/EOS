@@ -5,6 +5,7 @@ import contextlib
 import inspect
 import json
 import socket
+from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
@@ -12,7 +13,6 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 import requests
-
 from akkudoktoreos.core import coreabc
 from akkudoktoreos.prediction.elecfeefixed import ElecFeeFixed, ElecFeeFixedCommonSettings
 from akkudoktoreos.prediction.elecpriceakkudoktor import ElecPriceAkkudoktor
@@ -28,6 +28,7 @@ from akkudoktoreos.prediction.feedintarifffixed import (
 from akkudoktoreos.prediction.feedintarifftibber import FeedInTariffTibber
 from akkudoktoreos.prediction.predictionabc import PredictionContainer
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
+
 from parity import reference
 from parity.case import Case
 from parity.datastandin import stand_ins
@@ -86,14 +87,14 @@ async def _update(name: str, setup: dict[str, Any], config: Any) -> dict[str, An
         provider=setup["purchase"],
         tibber=SimpleNamespace(access_token=setup["token"], home_id=setup["home"]),
         energycharts=SimpleNamespace(bidding_zone=setup["purchase_zone"]),
-        smard=SimpleNamespace(region=setup["region"]),
+        smard=SimpleNamespace(filter_id=setup["filter_id"], region=setup["region"]),
     )
     provider = cls()
     fee = ElecFeeFixed()
     prediction: Any = PredictionContainer(providers=[fee])
     if name != "fee" and setup["fees"] is not None:
         await fee._update_data()
-    if setup["mirror"]:
+    if setup["mirror"] or setup["purchase"]:
         purchase = {
             "ElecPriceSMARD": ElecPriceSMARD,
             "ElecPriceEnergyCharts": ElecPriceEnergyCharts,
@@ -188,6 +189,7 @@ def _setup(**kwargs: Any) -> dict[str, Any]:
         "purchase": None,
         "purchase_zone": "DE-LU",
         "region": "DE",
+        "filter_id": 4169,
         "mirror": [],
         "prior": [],
         "highest": None,
@@ -208,7 +210,9 @@ def _fixtures(name: str, data: Any, status: int = 200, error: str | None = None)
     return json.dumps([fixture.to_json()])
 
 
-def _answer(name: str, template: dict[str, Any], points: list[tuple[int, float]]) -> dict[str, Any]:
+def _answer(
+    name: str, template: dict[str, Any], points: Sequence[tuple[int, Any]]
+) -> dict[str, Any]:
     def iso(t: int) -> str:
         return to_datetime(t, in_timezone="UTC").isoformat()
 
@@ -369,6 +373,14 @@ def _remote(case: Case, name: str, rng: np.random.Generator) -> None:
         call("mirror null hours", {}, hours=None, direct=True, purchase="ElecPriceSMARD")
         call("unequal lengths", {**template, "price": [1.0, 2.0]})
         call("null price", {**template, "price": [None]})
+        call(
+            "some null prices",
+            _answer(
+                name,
+                template,
+                [(START + i * 900, None if i in (1, 6) else 9.5 * i) for i in range(8)],
+            ),
+        )
         mirror = [[START + i * 900, i / 1e5] for i in range(-3, 8)]
         for purchase in ("ElecPriceAkkudoktor", "ElecPriceSMARD", "ElecPriceEnergyCharts"):
             call(purchase, {}, direct=True, purchase=purchase, mirror=mirror, fees=_schedules(rng))
@@ -379,6 +391,19 @@ def _remote(case: Case, name: str, rng: np.random.Generator) -> None:
             ("no series", [], "DE-LU"),
         ):
             call(label, {}, direct=True, purchase="ElecPriceSMARD", mirror=rows, zone=zone)
+        call(
+            "other filter",
+            {},
+            direct=True,
+            purchase="ElecPriceSMARD",
+            mirror=mirror,
+            filter_id=4170,
+        )
+        # The whole mirror is compared: the first slot that differs is written with all after it.
+        week = [[START + i * 3600, i % 7 / 1e5] for i in range(-160, 8)]
+        held = [list(row) for row in week if row[0] < START]
+        for label, prior in (("held week", held), ("changed week", [*held[:60], *held[62:]])):
+            call(label, {}, direct=True, purchase="ElecPriceSMARD", mirror=week, prior=prior)
         prior = [[START + i * 3600, i / 1e6] for i in range(-337, 24)]
         for label, hour, force in (
             ("complete", 13, False),

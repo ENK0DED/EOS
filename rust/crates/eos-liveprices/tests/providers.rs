@@ -14,7 +14,7 @@ use eos_numeric::py::modulo_int;
 use eos_prediction::{Inputs, Prediction};
 use eos_pricefeed::elecpriceabc::KEYS;
 use eos_pydantic::value::{Dict, Value};
-use eos_requests::{Fixture, Fixtures};
+use eos_requests::{Fixture, FixtureAnswer, Fixtures};
 use eos_residualload::engine::Background;
 use eos_tarifffeed::feedintariff::{GROSS_KEY, RAW_KEY};
 use eos_time::{
@@ -200,10 +200,9 @@ fn retained_leap_year_and_48_hour_quarter_hour_forecast_with_shared_fees() {
         assert_eq!(raw.len(), 193);
         assert_eq!(gross.len(), 193);
         assert_eq!(raw[0], price(0) / 1e6);
-        // The history ends *before* the final published slot (95). ETS
-        // forecasts that position first, written one slot after publication.
+        // The history ends with the last published slot (95), the forecast continues it.
         for (i, &v) in raw[96..].iter().enumerate() {
-            assert!((v - price(95 + i as i64) / 1e6).abs() < 1e-12);
+            assert!((v - price(96 + i as i64) / 1e6).abs() < 1e-12);
         }
         assert!(raw.iter().all(|v| v.is_finite()));
         for (price, total) in raw.iter().zip(gross) {
@@ -220,7 +219,7 @@ fn retained_leap_year_and_48_hour_quarter_hour_forecast_with_shared_fees() {
         for id in ["ElecPriceEnergyCharts", "FeedInTariffEnergyCharts"] {
             let window = run.models.training(id, &run.config).unwrap();
             assert_eq!(window.end_us, START + 95 * QUARTER);
-            assert_eq!(window.start_us, window.end_us - 35 * 96 * QUARTER);
+            assert_eq!(window.start_us, START - (35 - 1) * 96 * QUARTER);
             assert_eq!(window.samples, 35 * 96);
             assert_eq!(window.seasonal_period, Some(672));
             assert_eq!(window.forecast_slots, 97);
@@ -314,6 +313,32 @@ fn borrowed_model_refresh_observes_backoff_and_keeps_ets_prices() {
     });
 }
 
+#[test]
+fn a_silent_fallback_source_pauses_the_residual_load_requests() {
+    at(0, || {
+        let mut fixtures = smard();
+        fixtures.push(Fixture::reply("GET", MODEL, 429, b""));
+        fixtures.push(Fixture {
+            answer: FixtureAnswer::Error("connection".into()),
+            ..Fixture::reply("GET", ENERGY, 200, b"")
+        });
+        let mut run = Run::new(fixtures, None);
+        run.set("elecprice/provider", "ElecPriceResidualLoad");
+        // From 14:00 on the prices of tomorrow are missing, so Energy-Charts is asked too:
+        // three attempts, and none for 15 minutes.
+        let afternoon = 15 * 3600;
+        for (elapsed, attempts) in [(0, 3), (899, 3), (901, 6)] {
+            at(afternoon + elapsed, || {
+                run.update("ElecPriceResidualLoad", false)
+            })
+            .unwrap();
+            let urls = run.transport.outgoing();
+            let asked = urls.iter().filter(|url| url.contains(ENERGY)).count();
+            assert_eq!(asked, attempts, "{elapsed}");
+        }
+    });
+}
+
 fn market_fixtures() -> Vec<Fixture> {
     let today: Vec<_> = (0..96).map(|i| json!({
         "startsAt": datetime_in(START+i*QUARTER, "Europe/Berlin").unwrap().to_iso8601_string().unwrap(),
@@ -357,14 +382,13 @@ fn tariff_cache_preserves_fetch_time_until_force_or_expiry() {
         ] {
             run.set("feedintariff/provider", id);
             let before = run.transport.outgoing().len();
-            // The cache file's original TTL is inclusive. Rewriting it on
-            // force does not change expiration until the store clears it.
+            // The hour of the cache file is inclusive.
             for (elapsed, force, requests, fetched) in [
                 (0, false, 1, 0),
                 (300, false, 1, 0),
                 (600, true, 2, 600),
                 (3600, false, 2, 600),
-                (3601, false, 3, 3601),
+                (4201, false, 3, 4201),
             ] {
                 at(elapsed, || run.update(id, force)).unwrap();
                 assert_eq!(
@@ -387,22 +411,62 @@ fn tariff_cache_preserves_fetch_time_until_force_or_expiry() {
 }
 
 #[test]
-fn changes_to_request_settings_are_held_for_one_ttl_unless_forced() {
+fn another_market_is_requested_at_once_past_the_cache() {
     at(0, || {
         let mut run = Run::new(vec![energy()], None);
         let id = "FeedInTariffEnergyCharts";
         run.set("feedintariff/provider", id);
-        run.update(id, false).unwrap();
+        // The cached answer of a market does not serve the next one, nor its own return.
+        for (i, zone) in ["DE-LU", "FR", "AT", "DE-LU"].into_iter().enumerate() {
+            run.set("feedintariff/energycharts/bidding_zone", zone);
+            for _ in 0..2 {
+                run.update(id, false).unwrap();
+                let calls = run.transport.outgoing();
+                assert_eq!(calls.len(), i + 1);
+                assert!(calls[i].contains(&format!("bzn={zone}&")));
+            }
+        }
+    });
+}
+
+#[test]
+fn a_tariff_updated_alone_does_not_mirror_the_market_before() {
+    at(0, || {
+        let mut run = energy_with_fees();
+        run.set("feedintariff/direct_marketing_enabled", true);
+        run.update("ElecPriceEnergyCharts", false).unwrap();
+        run.set("elecprice/energycharts/bidding_zone", "FR");
         run.set("feedintariff/energycharts/bidding_zone", "FR");
-        run.update(id, false).unwrap();
-        run.set("feedintariff/energycharts/bidding_zone", "AT");
-        run.update(id, false).unwrap();
+        run.update("FeedInTariffEnergyCharts", false).unwrap();
+        // The purchase prices are of DE-LU until their next update.
         let calls = run.transport.outgoing();
         assert_eq!(calls.len(), 2);
-        assert!(calls[0].contains("bzn=DE-LU"));
-        assert!(calls[1].contains("bzn=FR"));
-        run.update(id, true).unwrap();
-        assert!(run.transport.outgoing()[2].contains("bzn=AT"));
+        assert!(calls[1].contains("bzn=FR&"));
+    });
+}
+
+#[test]
+fn a_mirrored_market_is_requested_when_the_tariff_fetches_again() {
+    at(0, || {
+        let mut run = Run::new(vec![energy()], None);
+        run.set("elecprice/provider", "ElecPriceEnergyCharts");
+        run.set("elecprice/energycharts/bidding_zone", "AT");
+        run.update("ElecPriceEnergyCharts", false).unwrap();
+        let id = "FeedInTariffEnergyCharts";
+        run.set("feedintariff/provider", id);
+        for (zone, direct, requests) in [
+            ("DE-LU", false, 2),
+            ("FR", false, 3),
+            // The prices of AT are mirrored, the last answer in the cache is of FR.
+            ("AT", true, 3),
+            ("AT", false, 4),
+        ] {
+            run.set("feedintariff/energycharts/bidding_zone", zone);
+            run.set("feedintariff/direct_marketing_enabled", direct);
+            run.update(id, false).unwrap();
+            assert_eq!(run.transport.outgoing().len(), requests, "{zone} {direct}");
+        }
+        assert!(run.transport.outgoing()[3].contains("bzn=AT&"));
     });
 }
 
@@ -505,7 +569,7 @@ fn akkudoktor_distinguishes_an_unset_location_zone_from_explicit_utc() {
 }
 
 #[test]
-fn covered_horizons_clear_training_and_skip_model_refresh() {
+fn covered_horizons_clear_training_and_repeat_a_short_history_hourly() {
     at(0, || {
         let mut run = Run::new(smard(), None);
         let id = "ElecPriceResidualLoad";
@@ -522,14 +586,19 @@ fn covered_horizons_clear_training_and_skip_model_refresh() {
             run.set("prediction/hours", 48);
             run.update(id, false).unwrap();
             let fit = run.models.training(id, &run.config).unwrap();
-            assert_eq!(fit.samples, 95);
+            assert_eq!(fit.samples, 96);
             assert!(fit.training_rmse_wh.is_some_and(|x| x > 0.0));
             run.set("prediction/hours", 12);
             // Until the next fetch, never label the old fit with new settings.
             assert!(run.models.training(id, &run.config).is_none());
             let before = run.transport.outgoing().len();
-            at(3601, || run.update(id, false)).unwrap();
-            assert_eq!(run.transport.outgoing().len(), before);
+            // One day of history: 35 days again, once for the new horizon, then once per hour
+            // of the request cache.
+            for (elapsed, requests) in [(60, 1), (3601, 1), (3660, 1), (3661, 2)] {
+                at(elapsed, || run.update(id, false)).unwrap();
+                let sent = run.transport.outgoing().len() - before;
+                assert_eq!(sent, requests, "{id} at {elapsed}");
+            }
             assert!(run.models.training(id, &run.config).is_none());
         }
     });

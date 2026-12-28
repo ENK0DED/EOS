@@ -133,16 +133,18 @@ pub fn update_with_training(
     let (prices, highest) = parse_data(&data, inputs.timezone)?;
     let end = instant_us(&highest)?;
     let gross_start = start_us.min(prices.index.first().copied().unwrap_or(start_us));
-    store(sequence, &prices)?;
+    store(sequence, &prices, 3600)?;
     inputs.state.highest_orig_datetime = Some(highest);
-    let next = prices.index.iter().copied().find(|t| *t > end);
     finish(
         sequence,
         inputs,
-        gross_start,
-        end,
-        3600,
-        crate::training::Market::Akkudoktor(next),
+        &Published {
+            gross_start,
+            highest: end,
+            resolution: 3600,
+            market: crate::training::Market::Exchange,
+            store,
+        },
         training,
     )
 }

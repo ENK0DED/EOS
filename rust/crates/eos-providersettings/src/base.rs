@@ -36,7 +36,8 @@ pub fn str_dict(pairs: Vec<(&str, Value)>) -> Value {
     ))
 }
 
-/// Schema and default factory shared by fixed prices, tariffs and fees.
+/// Schema and default factory shared by fixed prices, tariffs and fees. The examples are
+/// `(start_time, end_time, value)`.
 pub(crate) fn fixed_schedule(
     builder: ModelBuilder,
     name: &str,
@@ -46,10 +47,10 @@ pub(crate) fn fixed_schedule(
     let sequence = &eos_timewindow_model::configabc::models().value_time_window_sequence;
     let windows = examples
         .iter()
-        .map(|&(start, duration, value)| {
+        .map(|&(start, end, value)| {
             str_dict(vec![
                 ("start_time", Value::from(start)),
-                ("duration", Value::from(duration)),
+                ("end_time", Value::from(end)),
                 ("value", Value::Float(value)),
             ])
         })

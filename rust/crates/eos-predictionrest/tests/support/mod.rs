@@ -39,6 +39,7 @@ fn prices(u: &mut Update<'_, '_>) -> Result<()> {
     let mut state = State {
         highest_orig_datetime: u.highest_orig_datetime.clone(),
         update_datetime: u.base.update_datetime.clone(),
+        ..State::default()
     };
     let mut inputs = PriceInputs {
         cache: Some(u.inputs.cache),

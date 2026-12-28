@@ -24,8 +24,10 @@ eos-time.workspace = true
 
 [dev-dependencies]
 eos-commonsettings.workspace = true
+eos-coremodel.workspace = true
 eos-devsettings.workspace = true
 eos-numeric.workspace = true
+eos-parity.workspace = true
 eos-profile.workspace = true
 eos-providersettings.workspace = true
 eos-requests.workspace = true

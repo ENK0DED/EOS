@@ -129,7 +129,7 @@ pub fn update_with_training(
     training.reset();
     let start = forecast::start(inputs)?;
     let fetched = fetch(state).and_then(|values| parse_data(&values, inputs));
-    let first = forecast::accept(sequence, state, start, fetched, false)?;
+    let first = forecast::accept(sequence, state, start, fetched, None)?;
     forecast::finish(
         sequence,
         fees,

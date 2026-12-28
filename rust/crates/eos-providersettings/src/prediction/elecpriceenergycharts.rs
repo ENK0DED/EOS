@@ -24,6 +24,7 @@ pub fn energy_charts_bidding_zones() -> Arc<EnumClass> {
             ("DK1", Value::from("DK1")),
             ("DK2", Value::from("DK2")),
             ("FR", Value::from("FR")),
+            ("HR", Value::from("HR")),
             ("HU", Value::from("HU")),
             ("IT_North", Value::from("IT-NORTH")),
             ("NL", Value::from("NL")),
@@ -37,7 +38,7 @@ pub fn energy_charts_bidding_zones() -> Arc<EnumClass> {
 
 /// The description of the `bidding_zone` fields of the price and the feed-in settings.
 pub const BIDDING_ZONE_DESCRIPTION: &str = "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', \
-    'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'";
+    'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'";
 
 /// `elecpriceenergycharts.py:ElecPriceEnergyChartsCommonSettings`.
 ///
