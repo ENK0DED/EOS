@@ -233,3 +233,25 @@ pub fn timezone(call: &Call) -> Option<&str> {
 pub fn values(call: &Call) -> &eos_parity::Map {
     call.arg("values").and_then(Golden::as_map).expect("values")
 }
+
+/// Runs a call and checks that the `logs` of its result are what it wrote into the log.
+pub fn with_logs<E>(run: impl FnOnce() -> Result<Golden, E>) -> Result<Golden, E> {
+    let (result, messages) = eos_log::capture(eos_log::Level::Warning, run);
+    let logs = result
+        .as_ref()
+        .ok()
+        .and_then(|value| value.get("logs").ok());
+    if let Some(logs) = logs {
+        let messages = messages
+            .into_iter()
+            .map(|entry| {
+                Golden::List(vec![
+                    Golden::Str(entry.level.name().into()),
+                    Golden::Str(entry.message),
+                ])
+            })
+            .collect();
+        assert_eq!(logs, &Golden::List(messages));
+    }
+    result
+}

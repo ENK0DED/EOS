@@ -382,7 +382,7 @@ fn replay(
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        report.add(call.compare_outcome(each(call)));
+        report.add(call.compare_outcome(with_logs(|| each(call))));
     }
     report.finish();
     Ok(())

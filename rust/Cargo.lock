@@ -394,6 +394,7 @@ name = "eos-devsettings"
 version = "0.0.0"
 dependencies = [
  "eos-commonsettings",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-parity",
