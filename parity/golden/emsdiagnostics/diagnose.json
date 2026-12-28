@@ -497,6 +497,82 @@
    ]
   },
   {
+   "label": "BatterySocRangeError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "BatterySocRangeError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatterySocRangeError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "BatterySocRangeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatterySocRangeError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "BatterySocRangeError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatterySocRangeError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "BatterySocRangeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
    "label": "PredictionUpdateError, not resolved, asked for",
    "args": {
     "runs": [

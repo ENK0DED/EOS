@@ -20,12 +20,15 @@ import SelectOptions from "@/components/SelectOptions.vue";
 import { conditions, weatherCodes } from "@/domain/weather";
 import Flow from "@/components/Flow.vue";
 import Forecast from "@/components/Forecast.vue";
+import ForecastReview from "@/components/ForecastReview.vue";
+import PriceOutlook from "@/components/PriceOutlook.vue";
 import HomeInspector from "@/components/HomeInspector.vue";
 import SolarHome from "@/components/SolarHome.vue";
 import type { Home, Slot } from "@/domain/types";
 import { useHome } from "@/state";
 import HomeState from "./HomeState.vue";
 import Specimen from "./Specimen.vue";
+import { overview } from "./sample";
 
 const { model } = useHome();
 const now = (change: Partial<Slot> | null, rest: Partial<Home> = {}) => ({
@@ -254,4 +257,18 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
   >
     <Forecast class="panel" large />
   </Specimen>
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <Specimen component="PriceOutlook" title="with estimated prices" source="outlook">
+      <PriceOutlook :price="overview.price!" />
+    </Specimen>
+    <Specimen component="PriceOutlook" title="only known prices">
+      <PriceOutlook :price="{ ...overview.price!, band: null, estimated_from: null }" />
+    </Specimen>
+    <Specimen component="ForecastReview" source="review">
+      <ForecastReview :overview="overview" />
+    </Specimen>
+    <Specimen component="ForecastReview" title="solar only">
+      <ForecastReview :overview="{ ...overview, days: overview.days.slice(2) }" />
+    </Specimen>
+  </div>
 </template>

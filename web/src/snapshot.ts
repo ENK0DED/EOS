@@ -13,6 +13,7 @@ import type {
 import type { Runtime } from "@/api/runtime";
 import { requests } from "@/domain";
 import { surfaceKeys, surfaceHours } from "@/domain/weather";
+import { measurementAgeSeconds } from "@/domain/measured";
 import { chartHistorySeconds } from "@/domain/requests";
 
 /** Missing means a confirmed 404. Unavailable means the read failed. */
@@ -186,7 +187,7 @@ function readDetails(
     }
     const selected = requests(cfg, mk ?? [], pk ?? []);
     const chartSeconds = chartHistorySeconds(cfg.prediction?.historic_hours);
-    const age = cfg.optimization?.measurement_max_age_seconds ?? 300;
+    const age = measurementAgeSeconds(cfg);
     const since = (seconds: number) =>
       new Date(
         Math.max(Date.parse("0001-01-01T00:00:00Z"), previous.now - seconds * 1000),

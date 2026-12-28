@@ -612,6 +612,34 @@ fn adaptive_learning_merges_samples_and_survives_restart() -> Result<()> {
     merge(&mut c, json!({"database":{"provider":"NoDB"}}));
     assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
     assert_eq!(rest(&c, &delayed, "status", Json::Null), status);
+    // Reading the status alone leaves the archive as it is, also an empty one.
+    let folder = w.root.join("output/adaptive-pv");
+    let archive = folder.join("rust-sqlite.sqlite3");
+    let files = || {
+        let read = |entry: std::io::Result<std::fs::DirEntry>| {
+            let path = entry.unwrap().path();
+            (path.clone(), std::fs::read(path).unwrap())
+        };
+        let files = std::fs::read_dir(&folder).unwrap().map(read);
+        files.collect::<std::collections::BTreeMap<_, _>>()
+    };
+    merge(&mut c, json!({"database":{"provider":"SQLite"}}));
+    drop((reopened, delayed));
+    let before = files();
+    assert_eq!(before.len(), 1);
+    let read = Archive::default();
+    assert!(read.stored_status()?.is_none(), "no storage chosen");
+    read.bind_storage(&c)?;
+    assert_eq!(read.stored_status()?.unwrap()["state"], status["state"]);
+    assert_eq!(files(), before);
+    let content = std::fs::read(&archive).unwrap();
+    std::fs::write(&archive, "").unwrap();
+    assert!(read.stored_status()?.is_none());
+    assert_eq!(files(), [(archive.clone(), vec![])].into());
+    std::fs::write(&archive, content).unwrap();
+    let reopened = Archive::default();
+    reopened.bind_storage(&c)?;
+    merge(&mut c, json!({"database":{"provider":"NoDB"}}));
     let memory = Archive::default();
     assert_eq!(
         rest(&c, &memory, "status", Json::Null)["state"],

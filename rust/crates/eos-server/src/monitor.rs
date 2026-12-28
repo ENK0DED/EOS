@@ -10,8 +10,15 @@ use eos_http::{
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeSet, VecDeque},
-    sync::{Arc, Mutex, MutexGuard, Weak},
+    sync::{
+        Arc, Mutex, MutexGuard, Weak,
+        atomic::{AtomicBool, Ordering},
+    },
 };
+use tokio::sync::watch;
+
+/// The one operation that is accepted while the server stops: it replaces a restart.
+const SHUTDOWN: &str = "fastapi_admin_server_shutdown_post";
 
 #[derive(Default)]
 struct State {
@@ -45,9 +52,26 @@ impl State {
     }
 }
 
+/// Which operations of the owner have to end. An operation sees it at its next step.
+#[derive(Default)]
+struct Cancelled {
+    /// The server waits no longer for the operations of clients.
+    requests: AtomicBool,
+    /// It waits no longer for the scheduled ones either.
+    all: AtomicBool,
+    /// The running operation is a scheduled one.
+    scheduled: AtomicBool,
+}
+
 /// Small shared state for probes, bounded independently of queued requests.
 #[derive(Clone, Default)]
-pub struct Monitor(Arc<Mutex<State>>);
+pub struct Monitor {
+    state: Arc<Mutex<State>>,
+    cancelled: Arc<Cancelled>,
+    /// A restart has answered and waited long enough. The server stops now.
+    restart_due: watch::Sender<bool>,
+    pub(crate) checkpoint: crate::checkpoint::Checkpoint,
+}
 
 pub(crate) fn reply(value: &Value) -> HandlerResult {
     Ok(Reply::Response(Response::json_bytes(
@@ -64,7 +88,7 @@ fn timestamp() -> Option<String> {
 
 impl Monitor {
     fn lock(&self) -> MutexGuard<'_, State> {
-        self.0
+        self.state
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -86,15 +110,41 @@ impl Monitor {
     pub(crate) fn scheduler(&self, s: &Arc<RetentionManager>) {
         self.lock().scheduler = Arc::downgrade(s);
     }
+    #[cfg(test)]
+    pub(crate) fn manager(&self) -> Arc<RetentionManager> {
+        self.lock().scheduler.upgrade().unwrap()
+    }
     /// Refuse new operations. The accepted ones still run while the server stops.
     pub(crate) fn drain(&self) {
         self.lock().draining = true;
     }
-    /// Refuse the accepted operations that did not start, so the state can be saved.
+    /// The server has ended its connections. Refuse the accepted operations that did not
+    /// start and cancel the one that runs for a client.
     pub(crate) fn stop(&self) {
         let mut state = self.lock();
         state.draining = true;
         state.stopped = true;
+        self.cancelled.requests.store(true, Ordering::Relaxed);
+    }
+    /// The time of the background jobs is over: cancel a scheduled run, too.
+    pub(crate) fn cancel(&self) {
+        self.cancelled.all.store(true, Ordering::Relaxed);
+    }
+    /// Whether the running operation has to end. It must not publish a plan, call an adapter
+    /// or send a request any more.
+    pub(crate) fn cancelled(&self) -> bool {
+        let state = &self.cancelled;
+        state.all.load(Ordering::Relaxed)
+            || state.requests.load(Ordering::Relaxed) && !state.scheduled.load(Ordering::Relaxed)
+    }
+    pub(crate) fn restart_now(&self) {
+        self.restart_due.send_replace(true);
+    }
+    /// Waits for the end of the pause of a restart.
+    pub(crate) async fn restart_due(&self) {
+        let mut due = self.restart_due.subscribe();
+        // The sender lives as long as `self`.
+        let _ = due.wait_for(|due| *due).await;
     }
     pub(crate) fn draining(&self) -> bool {
         self.lock().draining
@@ -164,7 +214,7 @@ impl Monitor {
             .then(|| request.header("idempotency-key"))
             .flatten();
         let mut state = self.lock();
-        if state.draining {
+        if state.draining && row.2 != SHUTDOWN {
             return Err(HttpException::new(503, "Server stopping").into());
         }
         if let Some(key) = &id {
@@ -199,6 +249,7 @@ impl Monitor {
             active: false,
             succeeded: false,
         };
+        self.cancelled.scheduled.store(true, Ordering::Relaxed);
         operation.start();
         operation
     }
@@ -298,6 +349,11 @@ impl Drop for Operation {
         let mut state = self.monitor.lock();
         if self.active {
             state.status["running"] = Value::Null;
+            // Only the owner has an active operation, and only one.
+            self.monitor
+                .cancelled
+                .scheduled
+                .store(false, Ordering::Relaxed);
         }
         if let Some(row) = self.id.as_deref().and_then(|id| state.receipt(id)) {
             row["state"] = json!(if self.succeeded {
@@ -388,10 +444,19 @@ mod tests {
         assert!(accepted.run(|| reply(&Value::Null)).is_ok());
         assert_eq!(json_body(m.lookup("queued-0"))["state"], "completed");
         let scheduled = m.scheduled();
+        assert!(!m.cancelled());
         m.stop();
+        // The scheduled run has its own time, longer than the one of the clients.
+        assert!(!m.cancelled());
         assert!(queued.run(|| reply(&Value::Null)).is_err());
         assert_eq!(json_body(m.lookup("queued-1"))["state"], "failed");
         assert_eq!(json_body(m.status(0))["running"], "scheduled");
+        drop(scheduled);
+        assert!(m.cancelled());
+        let scheduled = m.scheduled();
+        assert!(!m.cancelled());
+        m.cancel();
+        assert!(m.cancelled());
         drop(scheduled);
         assert!(json_body(m.status(0))["running"].is_null());
         assert!(accept(&m, "queued-2").is_err());

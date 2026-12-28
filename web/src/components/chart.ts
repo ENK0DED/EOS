@@ -36,6 +36,17 @@ export function origin(s: Slot, k: Channel) {
   if (k === "cost" || k === "revenue") return "planned";
   return s.sources[k] ?? "planned";
 }
+/** Four round steps that hold both values. */
+export function niceScale(bottom: number, top: number) {
+  const rough = (top - bottom || 1) / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const step =
+    ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((n) => n * magnitude >= rough) ?? 10) *
+    magnitude;
+  const low = Math.floor(bottom / step) * step;
+  const high = Math.max(low + 4 * step, Math.ceil(top / step) * step);
+  return { low, high, ticks: Arr.range(0, 4).map((n) => low + (n * (high - low)) / 4) };
+}
 /** Map slots to percentage coordinates, breaking the steps at gaps and changes of source. */
 export function chart(slots: readonly Slot[], metric: Metric) {
   const keys: readonly Channel[] = metrics[metric];
@@ -47,15 +58,8 @@ export function chart(slots: readonly Slot[], metric: Metric) {
   );
   const top = metric === "soc" ? 100 : values.reduce((max, n) => Math.max(max, n), 0);
   const bottom = values.reduce((min, n) => Math.min(min, n), 0);
-  const rough = (top - bottom || 1) / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(rough));
-  const step =
-    ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((n) => n * magnitude >= rough) ?? 10) *
-    magnitude;
-  const low = Math.floor(bottom / step) * step;
-  const high = Math.max(low + 4 * step, Math.ceil(top / step) * step);
+  const { low, high, ticks } = niceScale(bottom, top);
   const y = (n: number) => (100 * (high - n)) / (high - low);
-  const ticks = Arr.range(0, 4).map((n) => low + (n * (high - low)) / 4);
   const series = keys.map((key) => {
     const segments: { line: string; area: string; source: string }[] = [];
     let previous: number | undefined;

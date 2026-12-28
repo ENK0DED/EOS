@@ -40,6 +40,8 @@ const {
   offline,
   loadError,
   error,
+  errorReport,
+  health,
   refresh,
   busy,
   unsaved,
@@ -181,6 +183,10 @@ watchEffect(() => {
       <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" /><span>{{
         error
       }}</span
+      ><Button v-if="errorReport" as-child variant="outline"
+        ><RouterLink :to="{ name: 'system', query: { report: errorReport } }">{{
+          t("ui.openReport")
+        }}</RouterLink></Button
       ><Button variant="ghost" size="icon" :aria-label="t('ui.close')" @click="error = null"
         ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
       /></Button>
@@ -219,7 +225,9 @@ watchEffect(() => {
       ><DialogHeader
         ><DialogTitle>{{ t("ui.about") }}</DialogTitle
         ><DialogDescription>{{ t("ui.credit") }}</DialogDescription></DialogHeader
-      ><Button as-child variant="link" size="inline" class="justify-self-start"
+      >
+      <p v-if="health?.version" class="muted">{{ t("ui.version") }} {{ health.version }}</p>
+      <Button as-child variant="link" size="inline" class="justify-self-start"
         ><RouterLink to="/gallery">{{ t("ui.gallery") }}</RouterLink></Button
       ></DialogContent
     >

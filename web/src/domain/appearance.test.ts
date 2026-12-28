@@ -164,7 +164,10 @@ describe("household appearance", () => {
       ).fan,
     ).toBe(false);
     expect(
-      houseEquipment(settings, home, false, appearance(), { ...readings, now: RECORDED + 600000 }),
+      houseEquipment(settings, home, false, appearance(), {
+        ...readings,
+        now: RECORDED + 1_200_000,
+      }),
     ).toMatchObject({ fan: false, producing: false, cars: [{ state: "parked" }] });
     const pvforecast = { planes: [{ measurement_key: "watts" }] };
     const pv = houseEquipment({ ...settings, pvforecast }, home, false, appearance(), {
@@ -244,7 +247,7 @@ describe("household appearance", () => {
     expect(producing(pair)).toBe(true);
     expect(producing(pair, 300)).toBe(true);
     expect(producing(pair, 299)).toBe(false);
-    expect(producing(pair, undefined, RECORDED + 300_000)).toBe(false);
+    expect(producing(pair, undefined, RECORDED + 900_000)).toBe(false);
     expect(producing({ ...pair, "2026-09-16T08:18:00Z": 0 })).toBe(false);
     expect(producing({ ...pair, "2026-09-16T08:19:00Z": 3, "2026-09-16T08:21:00Z": 4 })).toBe(
       false,
@@ -256,7 +259,7 @@ describe("household appearance", () => {
     const settings = { devices: { batteries: { bat: {} } } };
     const measurements = {
       "bat-charge-power-w": { data: { "2026-09-16T08:18:00Z": 0 } },
-      "bat-discharge-power-w": { data: { "2026-09-16T08:12:00Z": 2500 } },
+      "bat-discharge-power-w": { data: { "2026-09-16T08:02:00Z": 2500 } },
     };
     expect(
       houseEquipment(settings, home, false, appearance(), { ...meters, measurements }),
@@ -345,7 +348,7 @@ describe("household appearance", () => {
     for (const offline of [false, true]) {
       const idle = houseEquipment(settings, example(), offline, appearance(), {
         ...readings,
-        now: offline ? RECORDED : RECORDED + 600000,
+        now: offline ? RECORDED : RECORDED + 1_200_000,
       });
       expect(idle.vehiclePower).toEqual({ ev1: null, ev2: null });
       expect(idle.batteryState).toBe("unknown");

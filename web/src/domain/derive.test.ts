@@ -557,6 +557,19 @@ describe("deriveHome from the plan alone", () => {
     expect(home.slots).toEqual([]);
   });
 
+  it("keeps the limit for charging a battery from solar surplus", () => {
+    const recorded = fixture("configured/plan.json") as { instructions: object[] };
+    const instructions = recorded.instructions.map((item) => ({
+      ...item,
+      pv_charge_limit_w: 2500,
+    }));
+    const plan = { ...recorded, instructions };
+    const home = configured({ plan, solution: null, report: null });
+    expect(device(home, "bat1").entries[0]).toMatchObject({ solarLimit: 2.5 });
+    const unlimited = configured({ solution: null, report: null });
+    expect(device(unlimited, "bat1").entries[0]).not.toHaveProperty("solarLimit");
+  });
+
   it("keeps the configured kind and lists plan-only devices once", () => {
     const home = configured({
       config: { devices: { electric_vehicles: { ev1: {} } } },

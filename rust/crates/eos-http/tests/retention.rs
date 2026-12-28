@@ -95,6 +95,8 @@ impl World {
         let note = format!("run {name}");
         match kind {
             "ok" => JobFn::Sync(Arc::new(move || {
+                // In the recording the coroutines started in the same tick end first.
+                std::thread::sleep(std::time::Duration::from_millis(20));
                 update(&events, |list| list.push(note.clone()));
                 Ok(())
             })),

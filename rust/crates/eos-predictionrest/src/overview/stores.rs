@@ -21,7 +21,7 @@ use eos_pydantic::{
 use eos_time::{context::now_us, datetime::DateTime};
 
 use super::{Battery, Settings, Source, Zone, build};
-use crate::{State, data_problem, internal, parameter, query, response};
+use crate::{Runtime, State, data_problem, internal, parameter, query, response};
 
 const TITLE: &str = "Prediction overview failed";
 /// Meter readings behind one answer: 22 days of a few meters that report every second.
@@ -106,6 +106,8 @@ struct Stores<'a> {
     config: &'a ConfigEos,
     measurement: &'a mut Measurement,
     prediction: &'a mut Prediction,
+    runtime: &'a mut dyn Runtime,
+    now: DateTime,
 }
 
 impl Source for Stores<'_> {
@@ -179,6 +181,14 @@ impl Source for Stores<'_> {
         Ok(Some(text))
     }
 
+    fn learning(&mut self) -> Option<Value> {
+        self.runtime.pv_learning()
+    }
+
+    fn absences(&mut self) -> Option<Value> {
+        self.runtime.absences(self.config, &self.now)
+    }
+
     fn warn(&mut self, message: &str) {
         eos_log::warning!("server.rest.predictionoverview", "{message}");
     }
@@ -218,11 +228,13 @@ pub(crate) fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> 
         .solve(request)?;
     let settings = Settings::read(state.config, crate::location_timezone(state.config)?);
     let now = eos_data::timestamp::datetime_utc(now_us()).map_err(internal)?;
-    let extras = state.runtime.overview(state.config, &now);
+    let plan = state.runtime.plan();
     let mut stores = Stores {
         config: state.config,
         measurement: state.measurement,
         prediction: state.prediction,
+        runtime: state.runtime,
+        now: now.clone(),
     };
     let overview = build(
         &settings,
@@ -230,7 +242,7 @@ pub(crate) fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> 
         days(&args, "past_days")?,
         days(&args, "future_days")?,
         &mut stores,
-        &extras,
+        plan.as_ref(),
     )
     .map_err(|error| data_problem(TITLE, error))?;
     response(row, Type::Any, overview)

@@ -109,6 +109,19 @@ describe("SettingsField", () => {
   });
 });
 
+it("marks settings the server ignores and hides adapters an older server does not know", async () => {
+  expect(await field(["thermal", "planning_time_limit_seconds"], 60)).toContain("Not used");
+  expect(await field(["general", "latitude"], 52)).not.toContain("Not used");
+  const mqtt: Block = { kind: "fields", path: ["adapter", "mqtt"], fields: ["host", "password"] };
+  const props = (draft: unknown) => ({ block: mqtt, draft, base: draft, errors: {} });
+  expect(await render(SettingsBlock, props(fresh))).not.toContain("MQTT");
+  const current = setAt(fresh, ["adapter", "mqtt"], { host: null, password: "***" });
+  const html = await render(SettingsBlock, props(current), "de");
+  expect(html).toContain("Ohne mqtt://".toLowerCase());
+  expect(html).toContain('type="password"');
+  expect(html).not.toContain("***");
+});
+
 describe("SettingsBlock", () => {
   const block = (value: Block, draft: unknown = fresh) =>
     render(SettingsBlock, { block: value, draft, base: draft, errors: {} });

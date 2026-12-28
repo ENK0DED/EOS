@@ -7,15 +7,27 @@ use crate::{
     worker::Worker,
 };
 use eos_http::{
+    app::App,
     cli::{self, CliArgs, Terminal},
     eosredirect::SettingsSource,
-    healthcheck, lifespan,
+    healthcheck,
+    lifespan::{self, Lifespan},
     log::Level,
     parity::{self, Pins, SetUp},
+    retention::MonotonicClock,
     wire::{self, ServerConfig},
 };
 use eos_logging::Logger;
-use std::{env, io, os::unix::process::CommandExt, process::Command, sync::Arc, time::Instant};
+use std::{
+    env, io,
+    os::unix::process::CommandExt,
+    process::Command,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Instant,
+};
 use tokio::{
     net::TcpListener,
     signal::unix::{SignalKind, signal},
@@ -123,8 +135,9 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
         startup::inputs(args)?
     };
     let (publish, settings) = watch::channel(Settings::initial());
-    let (stop, mut stopping) = watch::channel(None);
-    let mut forced = watch_signals(stop.clone())?;
+    let (stop, stopping) = watch::channel(None);
+    let ending = Arc::new(AtomicBool::new(false));
+    let mut forced = watch_signals(stop.clone(), ending.clone())?;
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
     eos_log::install(log.clone());
     let init_log = log.clone();
@@ -194,23 +207,23 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
             initial_seconds(&uptime),
         )
     });
-    let started = lifespan::startup(&life, clock, log.clone(), pins.as_ref())
-        .await
-        .map_err(|e| fail(e.str()))?;
-    // Announce the server in the background. A failure is only logged.
-    let announcement = initial.mdns.and_then(|mut settings| {
+    let announce = initial.mdns.map(|mut settings| {
         // The dashboard has no port of its own.
         settings.eosdash_port = dashboard.then_some(settings.port);
-        mdns::start::<eos_mdns::Sockets>(settings, log)
+        settings
     });
-    let scheduler = Arc::new(started.manager.clone());
-    owner.monitor.scheduler(&scheduler);
-    let result = async {
+    let server = Server {
+        owner,
+        life,
+        clock,
+        log,
+        pins,
+        stopping: stopping.clone(),
+        ending,
+        announce,
+    };
+    let running = server.run(app, async {
         let (listeners, bound_port) = bind_host(&host, port).await?;
-        let loopback = listeners.iter().any(accepts_probe);
-        owner
-            .monitor
-            .set("probe_bound", serde_json::json!(loopback));
         if !offline {
             healthcheck::publish_port(
                 &bound_port.into(),
@@ -221,14 +234,65 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
             access_log: !offline,
             ..Default::default()
         };
-        wire::serve_listeners(Arc::new(app), listeners, config, async {
-            let _ = stopping.wait_for(Option::is_some).await;
-        })
-        .await
-    };
-    let shutdown = async {
-        let result = result.await;
-        owner.monitor.stop();
+        Ok((listeners, config))
+    });
+    tokio::select! {
+        result = running => result?,
+        _ = forced.wait_for(|forced| *forced) => return Err(fail("Shutdown interrupted")),
+    }
+    // Read last: a stop signal during the shutdown cancels a restart.
+    Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
+}
+
+/// The server from its startup to the last save.
+pub(crate) struct Server {
+    pub(crate) owner: Worker<Application>,
+    pub(crate) life: Lifespan,
+    pub(crate) clock: MonotonicClock,
+    pub(crate) log: Arc<Logger>,
+    pub(crate) pins: Option<Pins>,
+    pub(crate) stopping: watch::Receiver<Option<Exit>>,
+    /// Set when the server begins to end.
+    pub(crate) ending: Arc<AtomicBool>,
+    /// The announcement on the local network, if this process makes one.
+    pub(crate) announce: Option<eos_mdns::Settings>,
+}
+
+impl Server {
+    /// Answers requests until a stop is requested or the pause of a restart is over, then
+    /// ends the connections, the background jobs and saves the state. The limits of these
+    /// steps are in [`crate::lifecycle`].
+    pub(crate) async fn run(
+        mut self,
+        app: App,
+        listen: impl Future<Output = io::Result<(Vec<TcpListener>, ServerConfig)>>,
+    ) -> io::Result<()> {
+        let log = self.log.clone();
+        let started = lifespan::startup(&self.life, self.clock, self.log, self.pins.as_ref())
+            .await
+            .map_err(|e| fail(e.str()))?;
+        // Announce the server in the background. A failure is only logged.
+        let announcement = self
+            .announce
+            .and_then(|settings| mdns::start::<eos_mdns::Sockets>(settings, log));
+        let scheduler = Arc::new(started.manager.clone());
+        let monitor = &self.owner.monitor;
+        monitor.scheduler(&scheduler);
+        let result = async {
+            let (listeners, config) = listen.await?;
+            let loopback = listeners.iter().any(accepts_probe);
+            monitor.set("probe_bound", serde_json::json!(loopback));
+            wire::serve_listeners(Arc::new(app), listeners, config, async {
+                tokio::select! {
+                    _ = self.stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
+                    () = monitor.restart_due() => {}
+                }
+                self.ending.store(true, Ordering::Relaxed);
+            })
+            .await
+        }
+        .await;
+        monitor.stop();
         // Withdraw it while the background jobs end, so that no client finds a server that
         // stops. It takes a second at most.
         let withdrawal = async {
@@ -236,23 +300,20 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
                 announcement.stop().await;
             }
         };
-        let (ended, ()) = tokio::join!(lifespan::shutdown(started, &life), withdrawal);
+        let (ended, ()) = tokio::join!(lifespan::shutdown(started, &self.life), withdrawal);
         ended.map_err(|e| fail(e.str()))?;
         result
-    };
-    tokio::select! {
-        result = shutdown => result?,
-        _ = forced.wait_for(|forced| *forced) => return Err(fail("Shutdown interrupted")),
     }
-    // Read last: a stop signal during the shutdown cancels a restart.
-    Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
 }
 
 /// uvicorn's `handle_exit` for the whole life of the process: SIGTERM and SIGINT stop the
 /// server, also instead of a requested restart (`cancel_restart_on_stop`). SIGINT while it
 /// stops ends it without waiting. As the first process of a container (PID 1) Linux would
 /// ignore a signal without a handler, also during the start.
-fn watch_signals(stop: watch::Sender<Option<Exit>>) -> io::Result<watch::Receiver<bool>> {
+fn watch_signals(
+    stop: watch::Sender<Option<Exit>>,
+    ending: Arc<AtomicBool>,
+) -> io::Result<watch::Receiver<bool>> {
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     let (force, forced) = watch::channel(false);
@@ -262,7 +323,8 @@ fn watch_signals(stop: watch::Sender<Option<Exit>>) -> io::Result<watch::Receive
                 _ = terminate.recv() => false,
                 _ = interrupt.recv() => true,
             };
-            if interrupted && stop.borrow().is_some() {
+            let stopping = ending.load(Ordering::Relaxed) || *stop.borrow() == Some(Exit::Stop);
+            if interrupted && stopping {
                 force.send_replace(true);
             }
             stop.send_replace(Some(Exit::Stop));

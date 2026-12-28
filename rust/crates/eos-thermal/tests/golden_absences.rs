@@ -202,6 +202,50 @@ fn run(store: &AbsenceStore, op: &Golden, root: &Path) -> Result<Golden, Error> 
     })
 }
 
+/// The log line of the port for a recorded one. Pydantic quotes the rejected value of a
+/// damaged file, which may be the label of an absence; the port names the field alone.
+fn without_content(recorded: &str) -> Option<String> {
+    let (_, text) = recorded.split_once("1 validation error for AbsenceRecord\n")?;
+    let (text, end) = text.split_once("); moved to ")?;
+    let mut lines = text.lines();
+    let field = match lines.next()? {
+        message if message.starts_with("  ") => String::new(),
+        field @ ("id" | "start" | "end" | "zone_ids" | "label") => format!("{field}: "),
+        _ => "unknown field: ".to_owned(),
+    };
+    let kind = text.split_once("[type=")?.1.split_once(',')?.0;
+    Some(format!(
+        "Absence store unreadable (invalid absence, {field}{kind}); moved to {end}"
+    ))
+}
+
+/// `actual` with the recorded log lines in the place of those that say the same without the
+/// content.
+fn accept_without_content(actual: Golden, recorded: &Golden) -> Golden {
+    match (actual, recorded) {
+        (Golden::Str(line), Golden::Str(recorded)) => match without_content(recorded) {
+            Some(expected) if line == expected => Golden::Str(recorded.clone()),
+            Some(expected) => Golden::Str(format!("not {expected}: {line}")),
+            None => Golden::Str(line),
+        },
+        (Golden::List(items), Golden::List(recorded)) if items.len() == recorded.len() => {
+            let pairs = items.into_iter().zip(recorded);
+            Golden::list(pairs.map(|(item, recorded)| accept_without_content(item, recorded)))
+        }
+        (Golden::Map(items), Golden::Map(recorded)) => {
+            Golden::map(items.iter().map(|(key, item)| {
+                let item = item.clone();
+                let item = match recorded.get(key) {
+                    Some(recorded) => accept_without_content(item, recorded),
+                    None => item,
+                };
+                (key.to_owned(), item)
+            }))
+        }
+        (actual, _) => actual,
+    }
+}
+
 /// The steps of one call; the class of the first step error, for the pinned call.
 fn store_call(call: &Call) -> Result<(Golden, Option<&'static str>), Error> {
     let root = new_root()?;
@@ -292,6 +336,10 @@ fn absence_store() -> Result<(), Error> {
             LONE.skip(call)?;
             continue;
         }
+        let result = match call.result() {
+            Some(recorded) => accept_without_content(result, recorded),
+            None => result,
+        };
         report.add(call.compare_result(result));
     }
     report.finish();
@@ -407,7 +455,7 @@ fn huge_string_under_a_memory_limit() -> Result<(), Error> {
     let log = log.first().map_or("", |entry| entry.message.as_str());
     let moved = !path.exists() && root.join("absences.json.damaged-0").exists();
     let _ = fs::remove_dir_all(&root);
-    if !entries.is_empty() || !moved || !log.contains("input_value='a', input_type=str") {
+    if !entries.is_empty() || !moved || !log.contains("(invalid absence, model_type)") {
         return Err(setup(format!(
             "entries {entries:?}, moved {moved}, log {log}"
         )));

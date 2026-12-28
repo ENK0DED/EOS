@@ -12,10 +12,11 @@ use eos_data::timestamp::datetime_utc;
 use eos_loadfeed::support::{check_body, field, http_error, list};
 use eos_mqtt::{Connect, Connection, Delivery, Event, Message, Options};
 use eos_optimization::solution::OptimizationSolution;
-use eos_providersettings::adapter::mqtt::{DEFAULT_BASE_TOPIC, idna_host};
+use eos_providersettings::{adapter::mqtt::DEFAULT_BASE_TOPIC, idna};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 
+use crate::adapterabc::{Stop, check_stop};
 use crate::diagnostics::{Diagnostics, Kind};
 use crate::dispatch::{active_instruction_states, active_solution_values};
 use crate::{Error, Result};
@@ -333,8 +334,8 @@ impl Publisher {
         let broker = self
             .settings
             .resolve_broker(network.transport, network.supervisor_token)?;
-        let host = idna_host(&broker.host)
-            .ok_or_else(|| Error::new("UnicodeError", "Invalid host name of the MQTT broker"))?;
+        let host = idna::encode(&broker.host)
+            .map_err(|error| Error::new("UnicodeEncodeError", error.message))?;
         let status = |payload: &str| Message {
             topic: format!("{}/status", self.settings.base_topic),
             payload: payload.to_owned(),
@@ -497,6 +498,7 @@ pub(crate) struct Network<'a> {
     pub transport: &'a dyn Transport,
     pub supervisor_token: Option<&'a str>,
     pub log: &'a Log,
+    pub stop: &'a Stop,
 }
 
 /// A solution key, whether the solution contained it, and its message without confirmation.
@@ -611,6 +613,7 @@ impl State {
             if !filters.selected(&key, false) {
                 continue;
             }
+            check_stop(network.stop)?;
             published = true;
             let entity = Entity {
                 object_id: format!("eos_{key}"),
@@ -629,6 +632,7 @@ impl State {
             if !filters.selected(&device_id, true) {
                 continue;
             }
+            check_stop(network.stop)?;
             published = true;
             let entity = Entity {
                 object_id: format!("eos_{device_id}"),

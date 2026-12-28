@@ -31,6 +31,9 @@ pub const MAX_REPORT_BYTES: u64 = 4 * 1024 * 1024;
 /// Reports in one list. Only files copied into the folder can exceed [`REPORT_LIMIT`].
 const LISTED: usize = 100;
 
+/// Files read for one list, the newest first, damaged ones included.
+const READ: usize = 1000;
+
 /// `config.general.data_output_path`.
 #[must_use]
 pub fn output_folder(config: &ConfigEos) -> Option<PathBuf> {
@@ -72,10 +75,14 @@ pub fn load_report(output: Option<&Path>, id: &Uuid) -> io::Result<Vec<u8>> {
     if (opened.dev(), opened.ino()) != (named.dev(), named.ino()) {
         return Err(missing());
     }
+    let too_large = || failed("The EMS report is too large");
+    if opened.len() > MAX_REPORT_BYTES {
+        return Err(too_large());
+    }
     let mut content = Vec::new();
     file.take(MAX_REPORT_BYTES + 1).read_to_end(&mut content)?;
     if content.len() as u64 > MAX_REPORT_BYTES {
-        return Err(failed("The EMS report is too large"));
+        return Err(too_large());
     }
     Ok(content)
 }
@@ -134,7 +141,10 @@ pub fn list_reports(
     }
     found.sort_by_key(|(time, _)| std::cmp::Reverse(*time));
     let mut reports = Vec::new();
-    for (_, id) in found.iter().take(LISTED) {
+    for (_, id) in found.iter().take(READ) {
+        if reports.len() == LISTED {
+            break;
+        }
         match load_report(output, id) {
             Ok(content) => reports.extend(
                 summary(&content)

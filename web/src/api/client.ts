@@ -28,7 +28,10 @@ import {
   AdminReport,
   Config,
   ConfigBackups,
+  FailureReport,
+  FailureReports,
   Health,
+  HomeLocation,
   Keys,
   Logs,
   type Model,
@@ -36,7 +39,9 @@ import {
   ModelId,
   Models,
   Ohmrakel42Solution,
+  Overview,
   Plan,
+  Readiness,
   RestartReport,
   Series,
   Solution,
@@ -232,6 +237,7 @@ function problemError(request: ErrorRequest, fields: ErrorFields, reason: string
     title: title ?? (reason || message),
     detail,
     instance: textOf(fields.instance),
+    reportId: textOf(fields.report_id),
     message,
   });
 }
@@ -270,16 +276,31 @@ interface RequestSpec<S extends Schema.Top> {
   readonly body?: unknown;
   readonly operationId?: string;
   readonly column?: string;
+  /** Entity tag the server must still have for a write to happen, else it answers 412. */
+  readonly ifMatch?: string;
   readonly schema: S;
   readonly cache?: RequestCache;
   /** Optional override of the deadline for the request method. Zero waits without limit. */
   readonly timeoutMs?: number;
 }
 
+/** A decoded answer with its entity tag, null when the server sent none. */
+export interface Tagged<A> {
+  readonly value: A;
+  readonly etag: string | null;
+}
+
 function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   transport: TransportShape,
   spec: RequestSpec<S>,
 ): Effect.Effect<S["Type"], ApiError> {
+  return sendTagged(transport, spec).pipe(Effect.map((answer) => answer.value));
+}
+
+function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
+  transport: TransportShape,
+  spec: RequestSpec<S>,
+): Effect.Effect<Tagged<S["Type"]>, ApiError> {
   const url = `${transport.baseUrl}${spec.path}${queryString(spec.query)}`;
   const method = spec.method;
   // Accepted writes run to completion, even if a scheduled run is ahead of them.
@@ -288,6 +309,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   const headers: Record<string, string> = { Accept: "application/json" };
   if (spec.column) headers["X-Wattwerk-Column"] = spec.column;
   if (spec.operationId) headers["Idempotency-Key"] = spec.operationId;
+  if (spec.ifMatch) headers["If-Match"] = spec.ifMatch;
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -310,7 +332,8 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
           cache: spec.cache,
         });
         const text = await response.text();
-        return { status: response.status, statusText: response.statusText, ok: response.ok, text };
+        const { status, statusText, ok } = response;
+        return { status, statusText, ok, text, etag: response.headers.get("etag") };
       } catch (cause) {
         if (controller.signal.aborted && !signal.aborted) {
           throw new NetworkError({
@@ -340,7 +363,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
   });
 
   return exchange.pipe(
-    Effect.flatMap((answer): Effect.Effect<S["Type"], ApiError> => {
+    Effect.flatMap((answer): Effect.Effect<Tagged<S["Type"]>, ApiError> => {
       if (!answer.ok) {
         return Effect.fail(
           errorFromAnswer(answer.status, answer.statusText, answer.text, method, url),
@@ -363,6 +386,7 @@ function send<S extends Schema.Codec<unknown, unknown, never, never>>(
         }
       }
       return Schema.decodeUnknownEffect(spec.schema)(json, { errors: "all" }).pipe(
+        Effect.map((value) => ({ value, etag: answer.etag })),
         Effect.mapError(
           (cause) =>
             new DecodeError({
@@ -442,8 +466,12 @@ export interface EosApiShape {
   readonly modelAction: (id: Model["id"], action: ModelAction) => Effect.Effect<Models, ApiError>;
   /** `GET /v1/config`, secrets masked. */
   readonly config: () => Effect.Effect<Config, ApiError>;
-  /** `GET /v1/config/{path}`: one value, raw. */
-  readonly configValue: (path: string) => Effect.Effect<unknown, ApiError>;
+  /** `GET /v1/config/{path}`: one value, raw, with the tag for {@link EosApiShape.setConfig}. */
+  readonly configValue: (path: string) => Effect.Effect<Tagged<unknown>, ApiError>;
+  /** `GET /v1/config/readiness`; 404 on older servers. */
+  readonly readiness: () => Effect.Effect<Readiness, ApiError>;
+  /** `GET /v1/homeassistant/location`; 503 without access, 502 when Home Assistant fails. */
+  readonly homeLocation: () => Effect.Effect<HomeLocation, ApiError>;
   /** `GET /v1/energy-management/plan`; 404 problem before the first run. */
   readonly plan: () => Effect.Effect<Plan, ApiError>;
   /** GET /v1/energy-management/workload before a manual run. */
@@ -462,6 +490,10 @@ export interface EosApiShape {
     body: Readonly<Record<string, unknown>>,
     operationId?: string,
   ) => Effect.Effect<Plan, ApiError>;
+  /** `GET /v1/energy-management/reports`: failed runs, newest first; 404 on older servers. */
+  readonly failureReports: () => Effect.Effect<FailureReports, ApiError>;
+  /** `GET /v1/energy-management/reports/{id}`. */
+  readonly failureReport: (id: string) => Effect.Effect<FailureReport, ApiError>;
   /** `GET /v1/resource/status`; 404 when the resource reported nothing. */
   readonly status: (id: string, actuatorId?: string) => Effect.Effect<Status, ApiError>;
   /** `GET /v1/measurement/keys`. */
@@ -487,12 +519,21 @@ export interface EosApiShape {
     end?: string,
     options?: SeriesOptions,
   ) => Effect.Effect<Series, ApiError>;
+  /** `GET /v1/prediction/overview`: forecasts against measurements; 404 on older servers. */
+  readonly predictionOverview: () => Effect.Effect<Overview, ApiError>;
   /** `GET /v1/prediction/providers`. */
   readonly providers: (enabled?: boolean) => Effect.Effect<Keys, ApiError>;
   /** `POST /v1/prediction/update[/{provider}]`; uses the write deadline. */
   readonly update: (provider?: string, options?: UpdateOptions) => Effect.Effect<void, ApiError>;
-  /** `PUT /v1/config/{path}`: in effect at once, saved only by {@link EosApiShape.saveConfig}. */
-  readonly setConfig: (path: string, value: unknown) => Effect.Effect<Config, ApiError>;
+  /**
+   * `PUT /v1/config/{path}`: in effect at once, saved only by {@link EosApiShape.saveConfig}.
+   * With a tag of `configValue`, 412 when the value changed since.
+   */
+  readonly setConfig: (
+    path: string,
+    value: unknown,
+    etag?: string | null,
+  ) => Effect.Effect<Config, ApiError>;
   /** `PUT /v1/config/file`. */
   readonly saveConfig: () => Effect.Effect<Config, ApiError>;
   /** `POST /v1/config/reset`. */
@@ -602,7 +643,18 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
     },
     config: () => get("v1/config", Config),
     configValue: (path) =>
-      configPath(path).pipe(Effect.flatMap((encoded) => get(`v1/config/${encoded}`, AnyJson))),
+      configPath(path).pipe(
+        Effect.flatMap((encoded) =>
+          sendTagged(transport, {
+            method: "GET",
+            path: `v1/config/${encoded}`,
+            schema: AnyJson,
+            cache: "no-store",
+          }),
+        ),
+      ),
+    readiness: () => get("v1/config/readiness", Readiness),
+    homeLocation: () => get("v1/homeassistant/location", HomeLocation),
     plan: () => get("v1/energy-management/plan", Plan),
     workload: () =>
       send(transport, {
@@ -626,6 +678,11 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             schema: Plan,
             ...(operationId ? { operationId } : {}),
           }),
+    failureReports: () => get("v1/energy-management/reports", FailureReports),
+    failureReport: (id) =>
+      pathSegment("id", id).pipe(
+        Effect.flatMap((segment) => get(`v1/energy-management/reports/${segment}`, FailureReport)),
+      ),
     status: (id, actuatorId) =>
       nonEmpty("id", id).pipe(
         Effect.flatMap((resourceId) =>
@@ -656,6 +713,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
       seriesQuery(key, start, end, options).pipe(
         Effect.flatMap((query) => get("v1/prediction/series", Series, query)),
       ),
+    predictionOverview: () => get("v1/prediction/overview", Overview),
     providers: (enabled) => get("v1/prediction/providers", Keys, { enabled }),
     update: (provider, options) => {
       const query: Query = {
@@ -681,7 +739,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
         Effect.asVoid,
       );
     },
-    setConfig: (path, value) =>
+    setConfig: (path, value, etag) =>
       value === undefined
         ? Effect.fail(refuse("value", "value must not be undefined; send null to clear"))
         : configPath(path).pipe(
@@ -691,6 +749,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
                 path: `v1/config/${encoded}`,
                 body: value,
                 schema: Config,
+                ...(etag ? { ifMatch: etag } : {}),
               }),
             ),
           ),

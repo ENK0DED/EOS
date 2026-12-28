@@ -7,7 +7,7 @@ use eos_parity::{Case, Map, Report, Value};
 
 use crate::announcement::{Settings, service};
 use crate::network::{probe, withdrawn};
-use crate::packet::{Incoming, Outgoing, Question};
+use crate::packet::{CLASS_IN, Incoming, Outgoing, Question};
 use crate::record::{A, AAAA, Answer, Data, NSEC, PTR, Record, SRV, Service, TXT};
 use crate::responder::{Responder, To};
 
@@ -173,6 +173,23 @@ fn answers() {
     report.finish();
 }
 
+/// The bytes of the answer to a plain DNS client, with the question as it was asked.
+#[test]
+fn replies_to_dns_clients() {
+    let case = Case::load("mdns/unicast_reply").unwrap();
+    let mut report = Report::new();
+    let client = (SocketAddr::from(([192, 0, 2, 9], 40000)), 0);
+    for call in &case.calls {
+        let mut responder = responder(described(&call.args()["service"]));
+        let sent = responder.receive(&unhex(text(&call.args()["query"])), client, 1000);
+        let (answer, to) = &sent[0];
+        assert_eq!(*to, To::One(client.0, 0));
+        let packets = answer.packets();
+        report.add(call.compare_result(Value::list(packets.iter().map(|bytes| hex(bytes)))));
+    }
+    report.finish();
+}
+
 fn example() -> Service {
     Service {
         kind: "_eos._tcp.local.".to_owned(),
@@ -188,6 +205,7 @@ fn query(questions: &[(&str, u16, bool)]) -> Outgoing {
     let questions = questions.iter().map(|(name, kind, unicast)| Question {
         name: (*name).to_owned(),
         kind: *kind,
+        class: CLASS_IN,
         unicast: *unicast,
     });
     Outgoing {

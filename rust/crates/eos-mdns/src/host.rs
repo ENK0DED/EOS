@@ -146,19 +146,26 @@ fn interface_addresses(host: &dyn Host, v6: bool) -> Vec<IpAddr> {
 
 /// `_detect`: the addresses to announce for a server that listens on `bind`, or the configured
 /// `mdns_host`, and the interfaces to announce them on. It can wait for a name server.
+///
+/// The addresses are texts, as `mdns_host` can be one that can not be announced (with a
+/// zone): it is still the only one, see [`crate::Announcement::refresh`].
 #[must_use]
-pub fn detect(host: &dyn Host, bind: &str, mdns_host: Option<IpAddr>) -> (Vec<IpAddr>, Interfaces) {
-    let addresses = match (mdns_host, parse_address(bind)) {
-        (Some(address), _) => vec![address],
-        (None, Some(address)) if address.to_canonical().is_unspecified() => {
+pub fn detect(host: &dyn Host, bind: &str, mdns_host: Option<&str>) -> (Vec<String>, Interfaces) {
+    if let Some(configured) = mdns_host {
+        let address = parse_address(configured);
+        let interfaces = interfaces_of(host, address.as_slice());
+        return (vec![configured.to_owned()], interfaces);
+    }
+    let addresses = match parse_address(bind) {
+        Some(address) if address.to_canonical().is_unspecified() => {
             interface_addresses(host, address.is_ipv6())
         }
-        (None, Some(address)) => {
+        Some(address) => {
             let mut addresses = Vec::new();
             add_new(&mut addresses, address);
             addresses
         }
-        (None, None) => {
+        None => {
             let mut addresses = Vec::new();
             for address in host.resolve(bind) {
                 add_new(&mut addresses, address);
@@ -166,15 +173,22 @@ pub fn detect(host: &dyn Host, bind: &str, mdns_host: Option<IpAddr>) -> (Vec<Ip
             addresses
         }
     };
-    // Only the interfaces of the addresses, unless one is e.g. that of a proxy.
+    let interfaces = interfaces_of(host, &addresses);
+    (
+        addresses.iter().map(IpAddr::to_string).collect(),
+        interfaces,
+    )
+}
+
+/// `listen_interfaces`: only those of the addresses, unless one is e.g. that of a proxy.
+fn interfaces_of(host: &dyn Host, addresses: &[IpAddr]) -> Interfaces {
     let local = host.interfaces();
     let is_local = |address: &IpAddr| local.iter().any(|(_, other)| other == address);
-    let interfaces = if !addresses.is_empty() && addresses.iter().all(is_local) {
-        Interfaces::Of(addresses.clone())
+    if !addresses.is_empty() && addresses.iter().all(is_local) {
+        Interfaces::Of(addresses.to_vec())
     } else {
         Interfaces::All
-    };
-    (addresses, interfaces)
+    }
 }
 
 /// The host name.

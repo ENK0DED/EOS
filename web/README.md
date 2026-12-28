@@ -20,6 +20,18 @@ The server then checks each write individually. If it refuses a
 later edit, earlier accepted changes stay active. Correct the refused field
 and retry to send only the unconfirmed edits.
 
+Before each write the page checks that the server still has the value you saw. If somebody
+changed it meanwhile, nothing is written and you choose between the new value and yours.
+When the server does not answer, the page reads the settings again and shows what applies.
+Names of new devices use letters, digits, `-` and `_`. Blank list and map entries are refused.
+
+**Set-up** lists for each step what the server still needs before it can plan, and on the
+last step what is open on other pages. In the **Location** step you can search for a place.
+The browser sends the text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only
+when you start the search, and Wattwerk does not store it. **Ask Home Assistant** reads the
+position of the home that Home Assistant knows. Both only fill in the fields. In **Solar**,
+**Calculate from the modules** turns the number and power of the modules into the peak power.
+
 **Plan now** previews the configured control intervals, optional tail, forecast
 points per series and appliance cycle work. A warning allows planning to proceed.
 Correct reported settings errors before starting. The preview has a two-second
@@ -63,6 +75,11 @@ You can also choose the providers individually. With no fallbacks, only the prim
 runs. A maximum age of 1–24 hours allows reuse. The default of 0 disables it. With
 no primary provider or with WeatherImport, Wattwerk skips both failover and reuse.
 
+**Forecast** compares the last days with the measurements. Only hours with both count.
+**Price outlook** shows the import price with fees, and from the hour without a market price
+the estimate with its likely and possible range. Both parts need a server with
+`GET /v1/prediction/overview` and stay hidden otherwise.
+
 ## Operations and data transfer
 
 **System** shows readiness, active storage, pending writes, job durations
@@ -75,6 +92,11 @@ request status and blocks another start. You can close it while Wattwerk checks
 the result. If a server restart or eviction removed the receipt,
 check the plan and the last refresh before acknowledging the uncertainty.
 The last complete chart refresh stays visible if a series times out.
+
+**Failed runs** lists the reports the server writes when a run fails for an unexpected reason.
+The error message of such a run links to its report. A report contains settings of the home, so
+read it before you share the download. A run that only lacks forecast data has no report when
+you started it yourself. The version of the server is under **About**.
 
 **Transfer numeric readings** exports raw values for one key in 24-hour
 requests. The start is inclusive and the end exclusive. Use explicit offsets.

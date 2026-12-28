@@ -5,33 +5,39 @@ import { getAt } from "./draft";
 import type { Block } from "./sections";
 import { usesPlanes } from "./schema";
 
-/**
- * The forecasts every planning run reads (`PlanningRequest._forecasts` in
- * `src/akkudoktoreos/optimization/request/request.py`): without a provider a series is missing
- * and the run fails.
- */
-const forecastSections = ["pvforecast", "load", "elecprice", "feedintariff"] as const;
+/** The forecasts without which a planning run fails. A missing feed-in tariff counts as 0. */
+const forecastSections = ["pvforecast", "load", "elecprice"] as const;
 export type ForecastSection = (typeof forecastSections)[number];
 
-export type SetupStep = "location" | "solar" | "load" | "prices" | "planning";
+export type SetupStep = "location" | "solar" | "weather" | "load" | "prices" | "planning";
 
-export const steps: readonly { id: SetupStep; blocks: readonly Block[] }[] = [
+/** The steps with the area of the server's readiness that each one completes. */
+export const steps: readonly { id: SetupStep; area: string; blocks: readonly Block[] }[] = [
   {
     id: "location",
+    area: "location",
     blocks: [
       { kind: "fields", path: ["general"], fields: ["latitude", "longitude", "timezone_override"] },
     ],
   },
   {
     id: "solar",
+    area: "pv",
     blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
   },
   {
+    id: "weather",
+    area: "weather",
+    blocks: [{ kind: "provider", section: "weather" }],
+  },
+  {
     id: "load",
+    area: "load",
     blocks: [{ kind: "provider", section: "load" }],
   },
   {
     id: "prices",
+    area: "prices",
     blocks: [
       { kind: "provider", section: "elecprice" },
       { kind: "provider", section: "feedintariff" },
@@ -39,6 +45,7 @@ export const steps: readonly { id: SetupStep; blocks: readonly Block[] }[] = [
   },
   {
     id: "planning",
+    area: "horizon",
     blocks: [{ kind: "fields", path: ["ems"], fields: ["mode", "interval"] }],
   },
 ];
@@ -64,7 +71,6 @@ const stepOf: Record<ForecastSection, "solar" | "load" | "prices"> = {
   pvforecast: "solar",
   load: "load",
   elecprice: "prices",
-  feedintariff: "prices",
 };
 
 /** What is missing before EOS can plan, in the order of the set-up. */

@@ -11,7 +11,7 @@ import { at, epoch, finite, list, record, text, type Point } from "./wire";
 
 /** Configured freshness for a single observation, in seconds. */
 export function measurementAgeSeconds(config: unknown) {
-  return finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 300;
+  return finite(at(config, "optimization", "measurement_max_age_seconds")) ?? 900;
 }
 
 /** Largest permitted interval between cumulative meter readings, in milliseconds. */

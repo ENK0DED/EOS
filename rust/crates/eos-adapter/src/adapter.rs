@@ -15,6 +15,7 @@ use eos_pydantic::value::{PyErrorValue, Value};
 use eos_requests::Transport;
 use eos_time::datetime::DateTime;
 
+use crate::adapterabc::{Stop, check_stop};
 use crate::diagnostics::{Diagnostic, Diagnostics, Kind};
 use crate::homeassistant::{EntityIds, UNREACHABLE};
 use crate::mqtt::Log;
@@ -111,6 +112,7 @@ pub struct Adapter {
     mqtt: mqtt::State,
     connector: Arc<dyn Connect>,
     log: Log,
+    stop: Stop,
     notes: Diagnostics,
 }
 
@@ -126,8 +128,17 @@ impl Adapter {
             mqtt: mqtt::State::default(),
             connector,
             log,
+            stop: Arc::new(|| false),
             notes: Diagnostics::default(),
         }
+    }
+
+    /// Ask `stop` before each adapter and each MQTT entity. The stage then fails with
+    /// [`crate::CANCELLED_ERROR`] and the rest is not delivered.
+    #[must_use]
+    pub fn stopped_by(mut self, stop: Stop) -> Self {
+        self.stop = stop;
+        self
     }
 
     /// Close the connection to the MQTT broker before the server ends, so that the broker
@@ -244,6 +255,7 @@ impl Adapter {
                 Err(error) => failures.push(failure(ha, &error)),
             }
         }
+        check_stop(&self.stop)?;
         if force_enable || node.enabled(config) {
             match nodered::update(config, transport, None) {
                 Ok(()) => node.updated = Some(now()?),
@@ -267,11 +279,11 @@ impl Adapter {
         force_enable: bool,
     ) -> Result<()> {
         self.notes.clear();
-        let resources = get_resources(plan)
-            .map_err(Error::from_core)?
-            .into_iter()
-            .map(|id| id.str())
-            .collect();
+        let resources = match plan {
+            Value::None => vec![],
+            plan => get_resources(plan).map_err(Error::from_core)?,
+        };
+        let resources = resources.into_iter().map(|id| id.str()).collect();
         self.set_publication(solution.map(OptimizationSolution::keys), resources);
         let mut failures = Vec::new();
         let [ha, node, mqtt] = &self.providers;
@@ -296,17 +308,20 @@ impl Adapter {
                 failures.push(failure(ha, &error));
             }
         }
+        check_stop(&self.stop)?;
         if (force_enable || node.enabled(config))
             && let Err(error) = nodered::update(config, transport, Some(plan))
         {
             failures.push(failure(node, &error));
         }
+        check_stop(&self.stop)?;
         if force_enable || mqtt.enabled(config) {
             let network = mqtt::Network {
                 connector: &self.connector,
                 transport,
                 supervisor_token: self.token.as_deref(),
                 log: &self.log,
+                stop: &self.stop,
             };
             if let Err(error) =
                 self.mqtt

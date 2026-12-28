@@ -3,11 +3,13 @@ import { diagnosticLabel } from "@/models/messages";
 import { Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { forecasts } from "./fixtures/forecasts";
+import { golden } from "./fixtures/golden";
 import recorded from "./fixtures/recorded.json";
 import {
   type ApiError,
   EosApi,
   isNotFound,
+  isStale,
   isUnreachable,
   layer,
   makeEosApi,
@@ -648,4 +650,55 @@ it("renders native plant metrics independently of server wording", () => {
   expect(diagnosticLabel(metric, "de")).toBe("Anlagen-MAE · 15 min (10 Paare)");
   expect(diagnosticLabel(metric, "en")).toBe(plantMetric.label);
   expect(diagnosticLabel({ ...metric, code: "new" }, "de")).toBe("renamed");
+});
+
+describe("answers of the newer server", () => {
+  const json = (body: string, status = 200, headers = {}) =>
+    new Response(body, { status, headers: { "content-type": "application/json", ...headers } });
+  const read = (file: string, label: string) => {
+    const { body, status } = golden(file).get(label)!;
+    return json(body, status);
+  };
+
+  it("sends the tag of a value it read and tells a value that changed meanwhile", async () => {
+    const { api, sent } = fake(
+      json("48.1", 200, { etag: '"tag"' }),
+      json('{"title":"Configuration changed meanwhile","status":412}', 412),
+      json("{}"),
+    );
+    const read = await Effect.runPromise(api.configValue("general/latitude"));
+    expect(read).toEqual({ value: 48.1, etag: '"tag"' });
+    expect(isStale(await failure(api.setConfig("general/latitude", 48.2, read.etag)))).toBe(true);
+    await Effect.runPromise(api.setConfig("general/latitude", 48.2, null));
+    expect(sent.map(({ headers }) => headers["If-Match"])).toEqual([undefined, '"tag"', undefined]);
+  });
+
+  it("reads readiness, overview, reports and the home location", async () => {
+    const { api, sent } = fake(
+      read("c/readiness", "first start"),
+      read("d/overview", "nothing stored"),
+      read("d/overview", "measured"),
+      read("a/reports", "list"),
+      read("a/reports", "report"),
+      read("a/location", "location"),
+      read("a/location_no_access", "location"),
+      json('{"title":"Failed","status":500,"report_id":"r-1"}', 500),
+    );
+    const readiness = await Effect.runPromise(api.readiness());
+    expect(readiness.ready).toBe(false);
+    expect(readiness.areas.location?.length).toBeGreaterThan(0);
+    expect((await Effect.runPromise(api.predictionOverview())).days).toEqual([]);
+    const overview = await Effect.runPromise(api.predictionOverview());
+    expect(overview.days.some(({ pv }) => pv && pv.samples > 0)).toBe(true);
+    const [newest] = await Effect.runPromise(api.failureReports());
+    const report = await Effect.runPromise(api.failureReport(newest!.report_id));
+    expect(report).toMatchObject({ report_id: newest!.report_id, error: "KeyError" });
+    expect(sent.at(-1)?.url).toBe(`${BASE}v1/energy-management/reports/${newest!.report_id}`);
+    expect(await Effect.runPromise(api.homeLocation())).toEqual({
+      latitude: 48.137,
+      longitude: 11.575,
+    });
+    expect(await failure(api.homeLocation())).toMatchObject({ status: 503 });
+    expect(await failure(api.run({}))).toMatchObject({ reportId: "r-1" });
+  });
 });

@@ -7,6 +7,7 @@ import { Input } from "@ui-sdk/vue/input";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { api } from "@/api";
 import { fileLimit, transfer, pages, ranges, rowLimit, type Row } from "@/api/exchange";
+import { downloadJson } from "@/download";
 import { useHome } from "@/state";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime } = useHome();
@@ -117,13 +118,9 @@ async function download() {
       }
     }
     const data = rows.length ? pages(rows).flat() : [];
-    const file = new Blob([JSON.stringify(data)], { type: "application/json" });
-    if (file.size > fileLimit) throw new Error(t("ui.transferSizeLimit"));
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file);
-    link.download = name + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    const text = JSON.stringify(data);
+    if (new Blob([text]).size > fileLimit) throw new Error(t("ui.transferSizeLimit"));
+    downloadJson(name, text);
     failed.value = false;
     status.value = t("ui.transferExported") + " · " + data.length;
   } catch (error) {

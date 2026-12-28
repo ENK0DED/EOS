@@ -19,6 +19,13 @@ const current = computed(() => {
   const entries = props.device?.entries ?? [];
   return entries.find((entry) => entry.start <= now.value && now.value < entry.end) ?? null;
 });
+/** Only a limit below the rated power, and only in the modes that charge from solar. */
+const solarLimit = computed(() => {
+  const { mode, solarLimit: limit } = current.value ?? {};
+  if (limit == null || (mode !== "SELF_CONSUMPTION" && mode !== "NON_EXPORT")) return null;
+  const rated = props.device?.limits?.charge;
+  return rated == null || limit < rated - 1e-6 ? limit : null;
+});
 const reading = computed(() => props.device?.reading);
 const measured = computed(() => (reading.value?.powerFresh ? reading.value : null));
 const reported = computed(() => (reading.value?.mode ? reading.value : null));
@@ -101,6 +108,9 @@ const differs = computed(() => {
       <dd>{{ num(current.factor * 100, 0) }} %</dd>
     </div>
   </dl>
+  <p v-if="solarLimit !== null" class="hint mt-3">
+    {{ t("devices.now.solarLimit", { power: power(solarLimit) }) }}
+  </p>
 </template>
 <style scoped>
 .head {

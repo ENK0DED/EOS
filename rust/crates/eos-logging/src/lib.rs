@@ -322,9 +322,6 @@ impl LogSink for Logger {
         self.emit(record::level_name(level), source, &message);
     }
 
-    // `eos-prediction` logs the failure itself, with its reason.
-    fn provider_failure(&self, _id: &'static str, _enabled: bool) {}
-
     fn exception(&self, class: &str, _message: &str) {
         self.emit("ERROR", "loguru", record::exception_summary(class));
     }

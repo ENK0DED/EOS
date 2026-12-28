@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /** Server status and data exchange. */
 import ExchangePanel from "@/components/ExchangePanel.vue";
+import ReportsPanel from "@/components/ReportsPanel.vue";
 import RuntimePanel from "@/components/RuntimePanel.vue";
 import type { Runtime } from "@/api/runtime";
 import Specimen from "./Specimen.vue";
-import { runtime } from "./sample";
+import { reports, runtime } from "./sample";
 
 const troubled: Runtime = {
   ...runtime,
@@ -30,5 +31,14 @@ const troubled: Runtime = {
       <div class="grid gap-4"><RuntimePanel :info="troubled" /></div>
     </Specimen>
     <Specimen component="ExchangePanel" source="exchange"><ExchangePanel /></Specimen>
+    <Specimen component="ReportsPanel" source="reports"
+      ><ReportsPanel :reports="reports"
+    /></Specimen>
+    <Specimen component="ReportsPanel" title="no failed run">
+      <ReportsPanel :reports="[]" />
+    </Specimen>
+    <Specimen component="ReportsPanel" title="list not loaded">
+      <ReportsPanel :reports="null" />
+    </Specimen>
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { expect, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
+import { golden } from "../src/api/fixtures/golden";
 import { forecasts } from "../src/api/fixtures/forecasts";
 import type { Model, Models } from "../src/api";
 
@@ -92,8 +93,13 @@ const files: Record<string, string> = {
   "energy-management/optimization/solution/OHMRAKEL42": "report",
 };
 
+const newer =
+  /^(config\/readiness|homeassistant\/location|prediction\/overview|energy-management\/reports)/;
+
 function initialState() {
   return {
+    /** The configuration the page has, from the last answer that carried all of it. */
+    config: Promise.resolve<unknown>(null),
     fresh: false,
     importProviders: [] as string[],
     failures: [] as string[],
@@ -145,6 +151,8 @@ function override(route: Route, { name, method }: Call, state: State) {
     });
   if (name === "models" && method === "GET") return route.fulfill({ json: models });
 
+  // The recordings are of a server before these routes.
+  if (newer.test(name)) return reply(route, answers.statusMissing);
   if (name === "energy-management/workload" && method === "GET") return state.workload(route);
   if (name === "energy-management/run" && method === "POST") return state.run(route);
   if (state.fresh && name === "config") return reply(route, answers.configDefault);
@@ -152,7 +160,19 @@ function override(route: Route, { name, method }: Call, state: State) {
     return reply(route, answers.planMissing);
 }
 
-function recordedReply(route: Route, { name, method, url }: Call) {
+/** One value of the configuration, as the page checks it before a write. */
+async function configValue(route: Route, path: string[], state: State) {
+  let value = await state.config;
+  for (const key of path) value = (value as Record<string, unknown> | null)?.[key];
+  return value === undefined
+    ? route.fulfill({ status: 404, json: { title: "KeyError", status: 404 } })
+    : route.fulfill({ json: value });
+}
+
+function recordedReply(route: Route, { name, method, url }: Call, state: State) {
+  const [area, ...path] = name.split("/").map(decodeURIComponent);
+  if (area === "config" && path.length && method === "GET" && path[0] !== "backup")
+    return configValue(route, path, state);
   if (files[name] && method === "GET")
     return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
   if (name === "resource/status") return reply(route, answers.statusMissing);
@@ -180,6 +200,13 @@ export async function ingress(page: Page) {
   const calls: string[] = [];
   const state = initialState();
   page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("response", (response) => {
+    const method = response.request().method();
+    const [, path] = response.url().split("/v1/config");
+    if (!response.ok() || !(path === "" ? method === "GET" : path && method === "PUT")) return;
+    const known = state.config;
+    state.config = response.json().catch(() => known);
+  });
   await page.clock.setFixedTime(new Date("2026-09-16T08:20:30.123Z"));
 
   await page.route("**/*", async (route) => {
@@ -197,12 +224,37 @@ export async function ingress(page: Page) {
 
     if (state.offline) return route.abort("connectionfailed");
     const call = { name, method, url };
-    const handled = override(route, call, state) ?? recordedReply(route, call);
+    const handled = override(route, call, state) ?? recordedReply(route, call, state);
     if (handled) return handled;
     errors.push(method + " " + path);
     return route.abort();
   });
   return { calls, state, check: () => expect(errors).toEqual([]) };
+}
+
+/** Answer the routes of the newer reference server from its recordings. */
+export async function newerServer(page: Page) {
+  const serve = (target: string, body: string) =>
+    page.route("**" + target, (route) => route.fulfill({ contentType: "application/json", body }));
+  const overview = JSON.parse(golden("d/overview").get("measured")!.body);
+  // The recordings have no price range, which needs the trained price model.
+  const estimated = overview.price.price.slice(-24) as [number, number][];
+  overview.price.estimated_from = estimated[0]![0];
+  overview.price.band = estimated.map(([time, n]) => ({
+    time,
+    p10: n - 9,
+    p25: n - 4,
+    p50: n,
+    p75: n + 5,
+    p90: n + 12,
+  }));
+  await serve("/v1/prediction/overview", JSON.stringify(overview));
+  await serve("/v1/config/readiness", golden("c/readiness").get("missing settings")!.body);
+  await serve("/v1/homeassistant/location", golden("a/location").get("location")!.body);
+  for (const label of ["list", "report"]) {
+    const { target, body } = golden("a/reports").get(label)!;
+    await serve(target, body);
+  }
 }
 
 /** Check document width after local fonts have loaded. */

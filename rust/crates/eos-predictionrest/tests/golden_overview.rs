@@ -11,7 +11,7 @@ use eos_data::{
 };
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_predictionrest::overview::{
-    Battery, Extras, HeatInterval, HeatPlan, Plan, Settings, Slots, Source, Zone, build, stamp,
+    Battery, HeatInterval, HeatPlan, Plan, Settings, Slots, Source, Zone, build, stamp,
 };
 use eos_pydantic::value::Value;
 use eos_time::datetime::DateTime;
@@ -122,6 +122,21 @@ impl Source for Stored<'_> {
 
     fn price_band(&mut self) -> std::io::Result<Option<String>> {
         Ok(text(&self.given["band"]))
+    }
+
+    // The reference asks for both only where the answer shows them (`_pv`, `_heat`).
+    fn learning(&mut self) -> Option<Value> {
+        assert!(
+            self.given["prediction"]
+                .get("pvforecast_ac_power")
+                .is_some()
+        );
+        value(&self.given["learning"])
+    }
+
+    fn absences(&mut self) -> Option<Value> {
+        assert_ne!(entries(&self.given["settings"]["heat_sources"]).count(), 0);
+        value(&self.given["absences"])
     }
 
     fn warn(&mut self, _: &str) {
@@ -243,11 +258,7 @@ fn replay(name: &str) -> Result<(), Error> {
             days("past_days"),
             days("future_days"),
             &mut stored,
-            &Extras {
-                plan: plan(&given["plan"]),
-                learning: value(&given["learning"]),
-                absences: value(&given["absences"]),
-            },
+            plan(&given["plan"]).as_ref(),
         )
         .unwrap();
         report.add(call.compare_result(Golden::map([
