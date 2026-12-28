@@ -873,7 +873,7 @@ What the port had to copy, each with the golden case that proves it:
 
 ## pvlib
 
-Rules found while porting pvlib 0.16.1 and its call sites (`eos-pvlib`). The golden
+Rules found while porting pvlib 0.16.2 and its call sites (`eos-pvlib`). The golden
 cases named are in `parity/golden/pvlib/`.
 
 - **Powers.** `x ** y` of a numpy array or a pandas Series with one exponent for every
@@ -11173,8 +11173,8 @@ record writes (including partial writes on failure) and derived weather fields.
 - BrightSky merges hours, then recomputes irradiance over all stored cloud samples.
   This replaces even a supplied solar value. Water uses the EMS grid.
 - Open-Meteo replaces records from the first returned hour and computes water on
-  the returned range. The fuzzy match for wind gusts overwrites wind speed even
-  when gusts are missing. Pressure is scaled by 0.01 even for the hPa fixture.
+  the returned range. It counts the local days that the horizon touches and
+  keeps wind in km/h and pressure in hPa. No record field takes the gusts.
 - ClearOutside uses the HTML5 parser in `scraper` to associate each day ID
   and normalized label with its own list. A title attribute alone does not
   supply the text of a child `title` element. The reference `update` counts
@@ -11192,9 +11192,10 @@ The reader handles UTF-8 markup with up to 65,536 opening delimiters.
 Other encodings and BeautifulSoup's table dumps in errors are outside the port.
 The one-hour cache validates responses before writing, reparses hits and
 retries a damaged entry once. See `failed_refresh_preserves_the_page_and_a_hit_does_not_refresh_its_time`.
-All three direct update functions can append a partial result on a fresh
-failure only if it cannot replace earlier records. Python can instead
-overwrite an earlier forecast with the partial result. The ClearOutside
+The key holds the settings of the request, not the stored records. ClearOutside
+reads the whole page before it writes. BrightSky and Open-Meteo can append a
+partial result on a fresh failure only if it cannot replace earlier records.
+Python can instead overwrite an earlier forecast with the partial result. The ClearOutside
 reader accepts additional labels alongside the 18 known rows. Unlike
 Python, it rejects non-finite readings, invalid percentages and wind
 angles outside 0–360 degrees. See
@@ -11254,6 +11255,16 @@ requests, errors and every record key, including missing values and timestamps.
   (`pvfeed/forecastsolar/interval_power`). PVNode treats null night power as zero.
   Solcast shifts period ends back to starts. Home Assistant accepts an entity
   supplied by the adapter or fetched over HTTP and replaces AC in the active window.
+- `records` replaces a former forecast. Records between the slots of a new time grid
+  go, except measured values (`pvfeed/homeassistant/update_data`, hourly after quarters).
+  A record that only holds a measured value is no forecast slot: `RecordClass::measured`
+  names the two sides, and `DataSequence` leaves such records out of the raw and the
+  resampled series without `dropna` (not out of lists and dicts, as upstream).
+- A cached answer is taken for a checked one. Raise the version in the cache key
+  (`request_version` in `eos-livepv`, `code_hash` in `eos-solar` and `eos-weather`)
+  whenever a request, its validation or its parsing changes.
+- An answer without any usable value is an error, so the former forecast and the time
+  of the last update stay and the answer is not cached.
 - VRM validates both series before use. PV rounds DC before multiplying by 0.96.
   Profile load reads the two bundled uncompressed NPY arrays and adjusts by weekday
   group and hour over up to 168 hours. Integer seconds decide the comparison bounds
@@ -11284,11 +11295,17 @@ days and 5,300,000 minutes per Solcast period. No missing days are generated.
   `inverter_paco` values share a clip limit. Writes are unrounded. The archived
   CEC fixtures differ in the last bits from today's CSVs, so `pvlocal/update_pvlib`
   supplies the archived model rows separately and also exercises the current tables.
+  The stored wind speed in km/h is converted for the model. The caller also supplies the
+  instants of the stored weather values: the power ends with the one that ends first.
 - `pvforecastakkudoktorlocal.py` requests Open-Meteo in UTC, averages ensemble
   members, computes shaded plane power at interval midpoints and writes watts to
   one decimal place. A failed request can keep even a single future zero AC
   reading. Errors building the frame still propagate (`pvlocal/update_local_data`).
   An empty time list fails during zone conversion (`pvlocal/weather_frame`).
+- Irradiance missing for up to one hour of daylight is interpolated, at night it is zero.
+  The power of longer gaps is unknown (`Frame::unknown`): a former forecast stays there.
+  Calibration compares a day with a gap by its known hours only, the snow model assumes the
+  usual sun (`pvlocal/forecast_frame` and `pvlocal/fit_calibration`, the "gap" calls).
 - Look back in local calendar days before rounding to whole UTC meter slots.
   Seven days across the spring clock change can span 167 hours. With no outage
   days, every sampled day survives the subtraction (`pvlocal/fit_calibration`).
@@ -11310,7 +11327,8 @@ days and 5,300,000 minutes per Solcast period. No missing days are generated.
 `provider::update` takes a sequence, `AdaptiveInputs` and an HTTP transport. It
 combines Open-Meteo and `eos-pvlib` curves with measured production, fits daily
 gain and shape, and validates local, trend, solar and weather corrections against
-issued forecasts. It writes the fourteen interval fields, archives the candidates
+issued forecasts. Days that deliver less than `calibration_outage_threshold` of the
+healthy ratio stay out of the daily fit. It writes the fourteen interval fields, archives the candidates
 and exposes paired errors and daily energy. The `pvadapt` cases include late
 readings, an outage, a hybrid plant and the Berlin spring clock change.
 
@@ -12036,7 +12054,7 @@ The horizon counts the midnight prefix, as tested in
   directory. Ship that directory read-only as `solar/` beside the executable or set
   `EOS_SOLAR_DATA` at runtime. Include the copied pvlib BSD-3-Clause license, retain
   the EOS notices and credit the SAM CEC and EMHASS data sources.
-- `sky` reads one tile of the full pvlib 0.16.1 altitude and monthly Linke grids.
+- `sky` reads one tile of the full pvlib 0.16.2 altitude and monthly Linke grids.
   `databases`, `modules` and `inverters` share the six verified CSVs merged in
   Python order. The first load or its error lasts until restart. No runtime
   Python, HDF5 or pickle. Run `cargo test --offline -p eos-solar --features packaged-data`
@@ -12328,16 +12346,12 @@ allowance near zero.
 
 | Replay | Eligible values | Bound | Largest observed relative error |
 | --- | --- | ---: | ---: |
-| `pvlocal/fit_azimuth_factors`, calibrated `pvlocal/forecast_frame` | Bin factors and AC/DC power in W | 1e-12 | 6.10e-16 |
 | `pvadapt/{calibration,train_trend,solar,validation,update_data}` | Recorded float list, including learned coefficients and power in W | 1e-10 | 4.51e-13 |
 | `presencehistory/{forecast,provider}` | Fitted probabilities | 1e-12 | 6.21e-15 |
 | `thermalplanninginput/build_thermal_device` | Results of `steady_reference`: reference temperature in °C, reference heat and expected heat (after the horizon, per slot) in W | 1e-12 | below 9e-16 |
 
-Local PV fits accumulate two kWh totals per azimuth bin in input order. The
-global energy target, renormalization, clipping, outage and snow decisions are
-unchanged. Maximum measured power difference was 1.82e-12 W. At 10 kW the
-bound is 1e-8 W. Uncalibrated frames, rounded provider writes, meter history,
-timestamps and other fields still replay exactly. Adaptive PV compares the
+Local PV fits add the kWh totals of the azimuth bins like NumPy and replay
+exactly. Adaptive PV compares the
 entire structure and numeric list through the same replay report. Transactions,
 direct nowcast, support, comfort, steady-reference fixtures and electrical cuts
 remain exact.

@@ -416,9 +416,12 @@ pub fn pv_forecast_akkudoktor_local_common_settings() -> Arc<ModelClass> {
     );
     let builder = local_fields(
         builder,
-        Field::default(Value::from("remote")).json_schema_extra(schema_extra(
-            "Akkudoktor forecast backend: remote API or local Open-Meteo/pvlib model.",
-            Some(vec![Value::from("remote"), Value::from("local")]),
+        Field::default(Value::from("local")).json_schema_extra(schema_extra(
+            "Akkudoktor forecast backend. `local` (default) computes the forecast inside \
+            EOS from Open-Meteo weather with pvlib. `remote` uses the api.akkudoktor.net \
+            forecast service, which is overloaded and rejects some orientations; it is \
+            kept only for an explicit opt-in.",
+            Some(vec![Value::from("local"), Value::from("remote")]),
         )),
         Field::default(Value::Bool(false)).json_schema_extra(schema_extra(
             "Correct systematic model error against measured PV production. Requires \

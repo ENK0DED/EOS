@@ -1396,6 +1396,87 @@
     },
     "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
    }
+  },
+  {
+   "label": "hourly after quarters",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [1175], "zlib": "eNqF001Kw1AUhuGtlExtL+f/p+twJg6qVuhAhDbioGTvni7gXCEEMnlI3vvlvpzW9Xp5+1nPt+W4uy+f39fz++m21sPLffk4ref18nWup4WA7ABxwHgGOwLU9QRU92W/W36LeQCEOVLRAQ0Z1cS3/a53vHeQhnGkuJm6xdyJ1gn0kUimJCicoVMnW8cDBkegehgjTl8HoWUEcmhGqgCAKswd7Bx8dEYQfhRST54y1DHMAoMk3BBU2KZxkDtGmYYTIQRRcszPHKWNQ1njsQps5Bn/OdrGUYLaTq0HrV7JcMr0UybUgcFKlSklbMp439h9qGRmxab6xrnTL1l8cLVJDXeTxLnTLtmDhxEjJzuw+TQytUvGdBlAonVWihlMU6ddco0ORoRyUv0TVuz2um1/9MYeNg=="}}
+     }
+    ],
+    "before": [
+     [
+      ["2026-08-18T04:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4026000000000000", "repr": "11.0"}
+      }
+     ],
+     [
+      ["2026-08-18T04:45:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4028000000000000", "repr": "12.0"}
+      }
+     ],
+     [
+      ["2026-08-19T06:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "402a000000000000", "repr": "13.0"}
+      }
+     ],
+     [
+      ["2026-08-19T06:15:00", "Europe/Berlin"],
+      {
+       "pvforecast_dc_power": {"$f64": "402c000000000000", "repr": "14.0"}
+      }
+     ]
+    ],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [18], "b64": "AGjwpEhZBgAAsBdSSlkGAABUqyhLWQYAAPg+/0tZBgAAnNLVTFkGAABAZqxNWQYAAOT5gk5ZBgAAiI1ZT1kGAAAsITBQWQYAANC0BlFZBgAAdEjdUVkGAAAY3LNSWQYAALxvilNZBgAAYANhVFkGAAAElzdVWQYAAKgqDlZZBgAATL7kVlkGAAAQ729eWQYA"}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [18], "b64": "AQEBAQEBAQEBAQEBAQEBAQEB"}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "AAAAAAAAJkBmZmZmZn5rQOF6FK5HgaBAuB6F69EDpkDhehSux7ilQDMzMzMz06JAZmZmZmYMk0AAAAAAgBiqQPYoXI/CpYBAPQrXo/D3oUDD9Shcj8KXQI/C9ShcTqFAmpmZmRljqkBcj8L1KOxuQClcj8L1fIhArkfhehTYnkDhehSux4WsQAAAAAAAACpA"}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [18], "b64": "AAAAAAAAAAAAAAAAAAAAAAAA"}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
   }
  ]
 }

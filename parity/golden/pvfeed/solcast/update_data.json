@@ -539,6 +539,116 @@
    }
   },
   {
+   "label": "forecasts null",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [19], "b64": "eyJmb3JlY2FzdHMiOiBudWxsfQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "The answer of the Solcast API holds no PV forecast values."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "forecasts without usable row",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [37], "b64": "eyJmb3JlY2FzdHMiOiBbeyJwdl9lc3RpbWF0ZSI6IDEuMH1dfQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "The answer of the Solcast API holds no PV forecast values."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
    "label": "row variants",
    "args": {
     "provider": "PVForecastSolcast",
@@ -624,7 +734,7 @@
       "headers": [
        ["content-type", "application/json"]
       ],
-      "body": {"$nd": {"dtype": "|u1", "shape": [75], "b64": "eyJmb3JlY2FzdHMiOiBbeyJwdl9lc3RpbWF0ZSI6ICJ4IiwgInBlcmlvZF9lbmQiOiAiMjAyNS0wMS0wMVQxMjozMDowMFoifV19"}}
+      "body": {"$nd": {"dtype": "|u1", "shape": [342], "zlib": "eNqrVkrLL0pNTiwuKVayUoiuViooi08tLsnMTSxJBQoY6BnoKCCLGRogRFOLMvNT4lPzUoBCSkYGRqa6BoZAFGJgYGVsYGUAVAUBUUpw1SCVASHGBr5KtToK1LHMEGgTGZYpVSiRZRkRPoutBQAkw153"}}
      }
     ],
     "before": [],

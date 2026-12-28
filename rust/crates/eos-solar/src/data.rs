@@ -86,7 +86,7 @@ fn load(directory: &Path) -> Result<Databases> {
             )?,
             &csv(
                 "emhass_modules.csv",
-                "7f7cf2954ae48fa0a4c3accba46ac47f281eef7a18490942e6b323c727be35d7",
+                "e692916df856477d5dfaf0eb37b7b848010b9618e454a0f34217a89b675cabce",
             )?,
         ],
         [
@@ -100,7 +100,7 @@ fn load(directory: &Path) -> Result<Databases> {
             )?,
             &csv(
                 "emhass_inverters.csv",
-                "02878e9b24466997da466459feaf2a14540cf1fee23ec962603f9c6a1f2b75b6",
+                "7e62578102807570b4dae8cecc3cf66df88897e50208baa96a263f834b4e8627",
             )?,
         ],
     )
@@ -231,15 +231,15 @@ mod tests {
     #[test]
     fn both_rest_lists_match_every_python_column_in_order() {
         let hash = |names: &[String]| format!("{:x}", Sha256::digest(names.join("\n")));
-        assert_eq!(modules().unwrap().len(), 40553);
-        assert_eq!(inverters().unwrap().len(), 5614);
+        assert_eq!(modules().unwrap().len(), 40569);
+        assert_eq!(inverters().unwrap().len(), 5653);
         assert_eq!(
             hash(modules().unwrap()),
-            "a80449e457f2993c7e39a57a152c8546e4dfbd4fb689e3a57592103514cedd17"
+            "7dba0fcb9d0e41d35508ebc2d64c2cdf50ff9c9f058bf67b6a6039de413ebe67"
         );
         assert_eq!(
             hash(inverters().unwrap()),
-            "572ac988a488bcf1348ed2ada7795c6880197705b5fead2fff0f0ea4c2c612f4"
+            "6631b1ad6e256d9067df17f5560feade2e3133af7a0eb872e5ef873404554f30"
         );
         let tables = databases().unwrap();
         assert_eq!(
@@ -258,7 +258,7 @@ mod tests {
                 .unwrap()
                 .unwrap()
                 .number("Paco"),
-            10500.
+            10000.
         );
     }
 }

@@ -586,7 +586,7 @@ fn planes_computed(builder: ModelBuilder) -> ModelBuilder {
             "planes_peakpower",
             floats(),
             Some("Compute a list of the peak power per active planes."),
-            |model| per_plane(model, "peakpower", &Value::Float(5000.0), false),
+            |model| per_plane(model, "peakpower", &Value::Float(5.0), false),
         )
         .try_computed_field(
             "planes_azimuth",

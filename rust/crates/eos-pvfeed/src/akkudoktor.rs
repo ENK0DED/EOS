@@ -346,6 +346,7 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     if len > MAX_ROWS {
         return Err(limit());
     }
+    let mut slots = Vec::with_capacity(len);
     for idx in 0..len {
         let rows: Vec<_> = planes.iter().map(|p| &list(p)[idx]).collect();
         let first = rows[0];
@@ -354,16 +355,17 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
             continue;
         }
         let (dc, ac) = powers(&rows)?;
-        seq.update_value(
-            &dt,
+        slots.push((
+            dt,
             vec![
                 (DC.into(), dc.into()),
                 (AC.into(), ac.into()),
                 (WIND.into(), field(first, "windspeed_10m").clone()),
                 (TEMP.into(), field(first, "temperature").clone()),
             ],
-        )?;
+        ));
     }
+    records::replace_forecast(seq, slots)?;
     let hours = seq.db_count_records()?;
     if (hours as i64) < count {
         return Err(DataError::value(format!(

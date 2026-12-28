@@ -9,7 +9,7 @@ use eos_http::{
     app::{HandlerResult, Reply},
     eosroutes::RouteRow,
     params::{Arguments, Default as ParamDefault, Location, Param, Signature},
-    problem::{HttpException, Raised},
+    problem::{EosProblem, HttpException, Raised},
     request::Request,
     response::Response,
 };
@@ -75,6 +75,10 @@ fn arguments(row: &RouteRow, request: &Request) -> Result<Arguments, Raised> {
     .solve(request)
 }
 
+fn refused(detail: &str) -> Raised {
+    EosProblem::new(422, "Adaptive PV sample import failed", detail).into()
+}
+
 fn samples(config: &ConfigEos, args: &Arguments) -> Result<Vec<Sample>, Raised> {
     let Some(Value::List(values)) = args.get("values") else {
         return Err(internal(()));
@@ -99,24 +103,20 @@ fn samples(config: &ConfigEos, args: &Arguments) -> Result<Vec<Sample>, Raised> 
         })
         .collect::<Result<Vec<_>, Raised>>()?;
     if rows.iter().any(|r| !keys.allowed.contains(r.key.as_str())) {
-        return Err(HttpException::new(
-            422,
+        return Err(refused(
             "Measurement key is not assigned to an adaptive PV string.",
-        )
-        .into());
+        ));
     }
     if rows.iter().any(|r| r.value.is_some_and(|x| x < 0.)) {
-        return Err(HttpException::new(422, "PV production must not be negative.").into());
+        return Err(refused("PV production must not be negative."));
     }
     if rows
         .iter()
         .any(|r| keys.flags.contains(r.key.as_str()) && r.value.is_some_and(|x| x != 0. && x != 1.))
     {
-        return Err(HttpException::new(
-            422,
+        return Err(refused(
             "Curtailment flags must be 0 (unrestricted), 1 (curtailed), or null.",
-        )
-        .into());
+        ));
     }
     Ok(rows)
 }
@@ -146,7 +146,7 @@ pub fn handle(row: &RouteRow, request: Request, state: &mut State<'_>) -> Handle
     if let Some(rows) = batch {
         let updated = store.import_samples(&rows, now_us()).map_err(|e| {
             if e.class == "ValueError" {
-                Raised::from(HttpException::new(422, &e.message))
+                refused(&e.message)
             } else {
                 internal(e)
             }

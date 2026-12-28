@@ -35,12 +35,27 @@ pub struct Site {
     pub historic_hours: Option<i64>,
 }
 
+// Reused answer (`REQUEST_CACHE_TTL`) and longest interpolated daytime gap
+// (`MAX_IRRADIANCE_GAP`), both one hour.
+const HOUR_MINUTES: i64 = 60;
+
+/// Forecast days for `hours` of prediction. Open-Meteo answers whole UTC days ending one
+/// interval before midnight and an answer is reused for an hour: reserve both, plus the
+/// elapsed day.
+pub fn forecast_days(hours: Option<i64>, minutes: i64) -> i64 {
+    let hours = hours.filter(|h| *h != 0).unwrap_or(48);
+    let needed = hours
+        .saturating_mul(60)
+        .saturating_add(HOUR_MINUTES + minutes);
+    (needed / 1440 + i64::from(needed % 1440 > 0) + 1).min(16)
+}
+
 /// `_horizon_days`: extend the requested history to rebuild calibration and snow.
 pub fn horizon_days(s: &Settings, site: &Site) -> (i64, i64) {
     let days = |hours: i64| hours / 24 + i64::from(hours % 24 > 0);
     let forecast = s
         .forecast
-        .unwrap_or_else(|| (days(site.hours.filter(|h| *h != 0).unwrap_or(48)) + 1).clamp(1, 16));
+        .unwrap_or_else(|| forecast_days(site.hours, s.minutes));
     let mut past = s
         .past
         .unwrap_or_else(|| days(site.historic_hours.unwrap_or(0)));
@@ -325,6 +340,47 @@ pub struct Weather {
     pub snow: Option<Snow>,
 }
 
+/// `_fill_irradiance_gaps`: zero at night, interpolation of up to an hour by day. Return
+/// the rows whose irradiance is unknown. They hold zero for the calculation only.
+pub fn fill_irradiance_gaps(
+    s: &Settings,
+    weather: &mut Weather,
+    elevation: &[f64],
+) -> Result<Vec<bool>> {
+    let Weather { times, columns, .. } = weather;
+    if elevation.len() != times.len() {
+        return Err(DataError::value("Solar elevation length mismatch"));
+    }
+    let longest = (HOUR_MINUTES / s.minutes) as usize;
+    let mut unknown = vec![false; times.len()];
+    for values in &mut columns[3..] {
+        for (v, &elevation) in values.iter_mut().zip(elevation) {
+            if v.is_nan() && elevation <= 0.0 {
+                *v = 0.0;
+            }
+        }
+        if !values.iter().any(|v| v.is_nan()) {
+            continue;
+        }
+        let filled = interpolate(times, values, times, 0.0)?;
+        let mut row = 0;
+        for gap in values.chunk_by_mut(|a, b| a.is_nan() == b.is_nan()) {
+            let rows = row..row + gap.len();
+            row = rows.end;
+            if !gap[0].is_nan() {
+                continue;
+            }
+            if gap.len() <= longest && rows.start > 0 && rows.end < times.len() {
+                gap.copy_from_slice(&filled[rows]);
+            } else {
+                gap.fill(0.0);
+                unknown[rows].fill(true);
+            }
+        }
+    }
+    Ok(unknown)
+}
+
 /// Parse an Open-Meteo answer. Only complete, strictly increasing time axes are accepted.
 pub fn weather_frame(s: &Settings, data: &Value) -> Result<Weather> {
     let Value::Dict(data) = data else {
@@ -348,8 +404,9 @@ pub fn weather_frame(s: &Settings, data: &Value) -> Result<Weather> {
             v = interpolate(&times, &v, &times, [15.0, f64::NAN, 1.0][i])?;
         }
         if i >= 2 {
-            for x in &mut v {
-                *x = py::max(0.0, *x);
+            // A missing irradiance stays NaN, see `fill_irradiance_gaps`.
+            for x in v.iter_mut().filter(|x| **x < 0.0) {
+                *x = 0.0;
             }
         }
         columns[i] = v;

@@ -25,8 +25,8 @@ GRIDS = {
 def prepare(output: Path) -> None:
     """Copy the six source tables, pvlib license and full 5 arc minute grids."""
     wheel = distribution("pvlib")
-    if wheel.version != "0.16.1":
-        raise ValueError(f"Expected pvlib 0.16.1, found {wheel.version}")
+    if wheel.version != "0.16.2":
+        raise ValueError(f"Expected pvlib 0.16.2, found {wheel.version}")
     data = Path(str(wheel.locate_file("pvlib/data")))
     for name, digest in GRIDS.items():
         with (data / name).open("rb") as source:

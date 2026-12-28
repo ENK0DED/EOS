@@ -185,7 +185,11 @@ AKKUDOKTOR_PLANES = [
 
 
 def _akkudoktor_settings(planes: Any) -> dict[str, Any]:
-    return {"provider": "PVForecastAkkudoktor", "planes": copy.deepcopy(planes)}
+    return {
+        "provider": "PVForecastAkkudoktor",
+        "akkudoktor": {"backend": "remote"},
+        "planes": copy.deepcopy(planes),
+    }
 
 
 def _restamp(data: dict[str, Any], start_utc_s: int, step_s: int = 3600) -> dict[str, Any]:
@@ -213,6 +217,7 @@ def _akkudoktor(  # noqa: PLR0913
     status: int = 200,
     draws: Optional[list[float]] = None,
     fixtures: Optional[list[dict[str, Any]]] = None,
+    before: Optional[list[list[Any]]] = None,
 ) -> None:
     if fixtures is None:
         text = body if isinstance(body, str) else json.dumps(body)
@@ -225,7 +230,7 @@ def _akkudoktor(  # noqa: PLR0913
         setup or _setup(),
         _akkudoktor_settings(planes),
         fixtures,
-        [],
+        before or [],
         draws if draws is not None else [0.0005] * count,
         {},
     )
@@ -405,6 +410,23 @@ def _record_akkudoktor(rng: np.random.Generator) -> Case:  # noqa: PLR0915
     far = copy.deepcopy(short)
     far["values"][0][-1]["datetime"] = "2030-01-01T00:00:00.000+01:00"
     _akkudoktor(case, "last time stamp far ahead", far, one_plane, _setup(hours=60))
+    measured = "pvforecastakkudoktor_ac_power_measured"
+    finer = [
+        [
+            [f"2024-10-0{5 + i // 24}T{i % 24:02d}:{minute:02d}:00", BERLIN],
+            {
+                **dict.fromkeys(PV_KEYS, 10.0 * i + minute),
+                "pvforecastakkudoktor_temp_air": 5.0,
+                # A measurement within the forecast, one between the slots of the new one.
+                **({measured: 7.0} if minute in (0, 15) else {}),
+            },
+        ]
+        for i in range(22, 28)
+        for minute in (0, 15, 30, 45)
+    ]
+    finer.append([["2024-10-06T04:20:00", BERLIN], {measured: 8.0}])
+    _akkudoktor(case, "15 minute forecast stored before", short, one_plane, before=finer)
+    _akkudoktor(case, "hourly forecast stored before", short, one_plane, before=finer[::4])
     return case
 
 
@@ -546,6 +568,7 @@ def _record_forecastsolar(rng: np.random.Generator) -> list[Case]:  # noqa: PLR0
     _solar(case, "body a list", [[1, 2]])
     _solar(case, "body not JSON", ["<html>"])
     _solar(case, "status 429", [_solar_body(day1)], status=429)
+    _solar(case, "status 500, api key", [_solar_body(day1)], api_key="secret", status=500)
     _solar(
         case,
         "no network",
@@ -845,6 +868,8 @@ def _record_solcast(rng: np.random.Generator) -> list[Case]:
     _solcast(case, "body not JSON", "<html>")
     _solcast(case, "body a list", [1, 2])
     _solcast(case, "forecasts missing", {"other": 1})
+    _solcast(case, "forecasts null", {"forecasts": None})
+    _solcast(case, "forecasts without usable row", {"forecasts": [{"pv_estimate": 1.0}]})
     variants = [
         {"pv_estimate": 1.2, "period_end": "2025-01-01T12:30:00.0000000Z", "period": "PT30M"},
         {"pv_estimate_period": 0.5, "period_end": "2025-01-01T13:00:00Z", "period": "PT1H"},
@@ -865,7 +890,7 @@ def _record_solcast(rng: np.random.Generator) -> list[Case]:
     _solcast(
         case,
         "estimate not a number",
-        {"forecasts": [{"pv_estimate": "x", "period_end": "2025-01-01T12:30:00Z"}]},
+        {"forecasts": [*forecasts[:2], {**forecasts[2], "pv_estimate": "x"}]},
     )
     minutes = Case(
         "pvfeed/solcast/period_minutes",
@@ -1152,6 +1177,17 @@ def _record_home_assistant(rng: np.random.Generator) -> Case:  # noqa: PLR0915
         state,
         setup=_setup("2026-08-18T05:10:00", hours=0),
         before=before,
+    )
+    _home_assistant(
+        case,
+        "hourly after quarters",
+        {"attributes": {"forecast": forecast[::4]}},
+        before=[
+            [["2026-08-18T04:00:00", BERLIN], {"pvforecast_ac_power": 11.0}],
+            [["2026-08-18T04:45:00", BERLIN], {"pvforecast_ac_power": 12.0}],
+            [["2026-08-19T06:00:00", BERLIN], {"pvforecast_ac_power": 13.0}],
+            [["2026-08-19T06:15:00", BERLIN], {"pvforecast_dc_power": 14.0}],
+        ],
     )
     return case
 

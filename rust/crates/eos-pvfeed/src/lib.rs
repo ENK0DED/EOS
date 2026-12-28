@@ -4,6 +4,7 @@ pub mod akkudoktor;
 pub mod forecastsolar;
 pub mod homeassistant;
 pub mod pvnode;
+pub mod records;
 pub mod solcast;
 pub mod vrm;
 
@@ -25,7 +26,7 @@ pub fn enabled(settings: &ModelInstance, id: &str) -> bool {
 }
 /// PVForecastDataRecord or the remote Akkudoktor subclass.
 pub fn record_class(akku: bool) -> RecordClass {
-    RecordClass::new(
+    let mut class = RecordClass::new(
         if akku {
             "PVForecastAkkudoktorDataRecord"
         } else {
@@ -43,7 +44,9 @@ pub fn record_class(akku: bool) -> RecordClass {
             }
             if akku { akkudoktor::extend(b) } else { b }
         },
-    )
+    );
+    class.measured = akku.then_some((akkudoktor::MEASURED, &[AC, DC]));
+    class
 }
 /// Configuration shared by the services that accept plane geometry.
 pub struct PlaneInputs<'a> {

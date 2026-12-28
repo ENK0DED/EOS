@@ -39,6 +39,9 @@ pub struct RecordClass {
     pub model: Arc<ModelClass>,
     configured: Option<Vec<String>>,
     hidden: Vec<String>,
+    /// `PVForecastProvider._measured_key`: the key of measured values that are stored along
+    /// with a forecast, and the keys of that forecast.
+    pub measured: Option<(&'static str, &'static [&'static str])>,
 }
 
 impl std::fmt::Debug for RecordClass {
@@ -169,6 +172,7 @@ impl RecordClass {
             model: builder.build(),
             configured,
             hidden: hidden.iter().map(|h| (*h).to_owned()).collect(),
+            measured: None,
         }
     }
 

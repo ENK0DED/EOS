@@ -352,6 +352,93 @@ fn presence_limits_do_not_disable_fixed_prices() -> Result<()> {
 }
 
 #[test]
+fn a_measured_value_without_a_forecast_is_no_pv_forecast_slot() -> Result<()> {
+    let w = World::new("pvslots");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"pvforecast":{"provider":"PVForecastAkkudoktor"}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    let sequence = &mut p.provider_by_id("PVForecastAkkudoktor")?.sequence;
+    let (ac, measured) = (
+        "pvforecast_ac_power",
+        "pvforecastakkudoktor_ac_power_measured",
+    );
+    for (minutes, values) in [
+        (0, vec![(ac, 100.0), (measured, 90.0)]),
+        (15, vec![(measured, 95.0)]),
+        (30, vec![("pvforecast_dc_power", 50.0)]),
+        (60, vec![(ac, 200.0)]),
+    ] {
+        let values = values.into_iter().map(|(k, v)| (k.into(), v.into()));
+        sequence.update_value(
+            &datetime_utc(START + minutes * HOUR / 60)?,
+            values.collect(),
+        )?;
+    }
+    let mut minutes = |key, dropna| {
+        let series = p.key_to_raw_series(&c, key, None, None, dropna).unwrap();
+        let stamps = series.index.iter().map(|t| (t - START) * 60 / HOUR);
+        stamps.collect::<Vec<_>>()
+    };
+    assert_eq!(minutes(ac, false), [0, 30, 60]);
+    assert_eq!(minutes(ac, true), [0, 60]);
+    assert_eq!(minutes(measured, false), [0, 15, 30, 60]);
+    Ok(())
+}
+
+#[test]
+fn a_measured_value_before_the_forecast_does_not_shift_the_resampled_slots() -> Result<()> {
+    let w = World::new("pvgrid");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"pvforecast":{"provider":"PVForecastAkkudoktor"}}"#,
+    );
+    let ac = "pvforecast_ac_power";
+    let mut p = Prediction::new(&c)?;
+    let sequence = &mut p.provider_by_id("PVForecastAkkudoktor")?.sequence;
+    for (minutes, key, value) in [
+        (15, "pvforecastakkudoktor_ac_power_measured", 3.0),
+        (60, ac, 4.0),
+        (120, ac, 8.0),
+    ] {
+        let time = datetime_utc(START + minutes * HOUR / 60)?;
+        sequence.update_value(&time, vec![(key.into(), Value::Float(value))])?;
+    }
+    // The expected values are those of upstream at d7ec2cbe.
+    let mut query = SeriesQuery {
+        dropna: false,
+        fill_method: Some("none".into()),
+        ..Default::default()
+    };
+    for boundary in ["context", "strict"] {
+        query.boundary = boundary.into();
+        let series = p.key_to_series(&c, ac, &query)?;
+        assert_eq!(series.index, [START + HOUR, START + 2 * HOUR]);
+        assert_eq!(series.values.as_floats(), [4.0, 8.0]);
+        assert_eq!(p.key_to_array(&c, ac, &query)?.as_floats(), [4.0, 8.0]);
+    }
+    let mut frame = |query: &SeriesQuery| {
+        let frame = p.keys_to_dataframe(&c, &[ac.into()], query).unwrap();
+        let index = frame.index.unwrap();
+        let minutes = index.iter().map(|t| instant_us(t).unwrap() - START);
+        let values = frame.columns[0].values.as_floats();
+        minutes
+            .map(|us| us * 60 / HOUR)
+            .zip(values)
+            .collect::<Vec<_>>()
+    };
+    // Without bounds, a frame starts at the first record of any kind.
+    assert_eq!(frame(&query), [(15, 4.0), (75, 8.0)]);
+    query.start = Some(datetime_utc(START + HOUR)?);
+    query.end = Some(datetime_utc(START + 3 * HOUR)?);
+    assert_eq!(frame(&query), [(60, 4.0), (120, 8.0)]);
+    Ok(())
+}
+
+#[test]
 fn dst_and_provider_lookback() -> Result<()> {
     let w = World::new("dst");
     let mut c = config(&w);

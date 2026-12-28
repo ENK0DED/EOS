@@ -16,6 +16,7 @@ use eos_pvlib::{
         pvforecastakkudoktorlocal::{Weather, plane_power_and_poa},
     },
 };
+use eos_pvlocal::weather::forecast_days;
 use eos_pydantic::value::Value as Py;
 use eos_requests::{Arguments, Params, Seconds, Timeout, Transport, get};
 use serde_json::{Value, json};
@@ -68,13 +69,9 @@ pub fn request_with_wait(
     transport: &dyn Transport,
     wait: &dyn Fn(u64),
 ) -> Result<Py> {
-    let days = c.adaptive["forecast_days"].as_i64().unwrap_or_else(|| {
-        if hours == 0 {
-            3
-        } else {
-            (hours.clamp(1, 360) + 23) / 24 + 1
-        }
-    });
+    let days = c.adaptive["forecast_days"]
+        .as_i64()
+        .unwrap_or_else(|| forecast_days(Some(hours), 15));
     let mut params = vec![
         ("latitude", eos_time::pystr::float_repr(c.lat)),
         ("longitude", eos_time::pystr::float_repr(c.lon)),

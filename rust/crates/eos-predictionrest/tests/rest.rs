@@ -259,7 +259,7 @@ fn updates() {
             (false, false)
         ]
     );
-    assert_eq!(replay("d/update_pv", 5), [(false, false)]);
+    assert_eq!(replay("d/update_pv", 9), [(false, false), (false, true)]);
 }
 
 #[test]
@@ -275,7 +275,7 @@ fn legacy_load() {
 #[test]
 fn legacy_remote_forecasts() {
     assert_eq!(replay("f/strompreis", 2), [(false, true); 2]);
-    assert_eq!(replay("f/pvforecast", 1), [(false, true)]);
+    assert_eq!(replay("f/pvforecast", 2), [(false, true); 2]);
 }
 
 #[test]

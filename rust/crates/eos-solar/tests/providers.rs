@@ -115,13 +115,14 @@ fn shared_id_dispatch_uses_live_settings_and_checks_planes() -> Result<()> {
             false,
         )
     };
-    assert_eq!(request(&mut p, &c).unwrap_err().message, "remote");
-    c.set_nested_value("pvforecast/akkudoktor/backend", &Value::from("local"))
-        .unwrap();
+    // The local backend is the default.
     assert_eq!(
         request(&mut p, &c).unwrap_err().message,
         "Requested PV forecast, but no planes configured."
     );
+    c.set_nested_value("pvforecast/akkudoktor/backend", &Value::from("remote"))
+        .unwrap();
+    assert_eq!(request(&mut p, &c).unwrap_err().message, "remote");
     Ok(())
 }
 
@@ -419,7 +420,7 @@ mod weather {
             .update_value(&start, vec![("pvforecast_ac_power".into(), 500.0.into())])?;
         let mut valid = response(START, 2)?;
         let vars = [
-            "wind_gusts_10m",
+            "wind_speed_10m",
             "shortwave_radiation_instant",
             "diffuse_radiation_instant",
             "direct_normal_irradiance_instant",
@@ -830,50 +831,67 @@ mod packaged {
     }
 
     #[test]
-    fn pvlib_reads_imported_hourly_weather_and_runs_the_current_cec_models() -> Result<()> {
-        let w = World::new("pvlib");
-        let c = config(
-            &w,
-            r#"{
-            "general":{"latitude":52.52,"longitude":13.405,"timezone_override":"UTC"},
-            "prediction":{"hours":13},
-            "weather":{"provider":"WeatherImport","weatherimport":{"import_json":"{\"weather_temp_air\":[25,25],\"weather_wind_speed\":[3,3],\"weather_ghi\":[800,800],\"weather_dhi\":[100,100],\"weather_dni\":[750,750]}"}},
-            "pvforecast":{"provider":"PVForecastPVLib","planes":[{"surface_tilt":7,"surface_azimuth":170,"module_model":"AXITEC_AC_410MH_144S","inverter_model":"Sungrow__SH25T","inverter_paco":10000,"modules_per_string":12,"strings_per_inverter":1}]}
-        }"#,
-        );
-        let mut p = Prediction::new(&c)?;
-        register(&mut p)?;
-        let t = Fixtures::new(vec![]);
-        p.update_data(
-            &mut Inputs::new(
-                &c,
-                &mut Measurement::new(c.section("measurement").unwrap(), &[])?,
-                Some(&datetime_utc(START)?),
-                &cache(&w),
-                &t,
-            ),
-            false,
-            false,
-        )?;
-        assert!(t.outgoing().is_empty());
-        assert!(
-            p.provider_by_id("PVForecastPVLib")?
-                .update_datetime
-                .is_none()
-        );
-        let series = p.key_to_raw_series(&c, "pvforecast_ac_power", None, None, true)?;
-        assert_eq!(series.index.len(), 52);
-        assert_eq!(series.index[48], START + 12 * HOUR);
-        for (actual, expected) in series.values.as_floats()[48..].iter().zip([
-            8313.235346140627,
-            8226.11597422671,
-            8119.193507985071,
-            7992.347351576687,
-        ]) {
-            assert!(
-                (actual - expected).abs() <= expected * 1e-9,
-                "{actual} vs {expected}"
+    fn pvlib_reads_imported_hourly_weather_up_to_its_end() -> Result<()> {
+        // Quarter hours of the thirteen in the horizon that the imported hours cover.
+        for (hours, rows) in [(13, 52), (2, 8)] {
+            let w = World::new(&format!("pvlib-{hours}"));
+            let weather = serde_json::json!({
+                "weather_temp_air": vec![25; hours], "weather_wind_speed": vec![10.8; hours],
+                "weather_ghi": vec![800; hours], "weather_dhi": vec![100; hours],
+                "weather_dni": vec![750; hours],
+            });
+            let c = config(
+                &w,
+                &serde_json::json!({
+                    "general": {"latitude": 52.52, "longitude": 13.405, "timezone_override": "UTC"},
+                    "prediction": {"hours": 13},
+                    "weather": {"provider": "WeatherImport",
+                        "weatherimport": {"import_json": weather.to_string()}},
+                    "pvforecast": {"provider": "PVForecastPVLib", "planes": [{
+                        "surface_tilt": 7, "surface_azimuth": 170,
+                        "module_model": "AXITEC_AC_410MH_144S",
+                        "inverter_model": "Sungrow__SH25T", "inverter_paco": 10000,
+                        "modules_per_string": 12, "strings_per_inverter": 1}]},
+                })
+                .to_string(),
             );
+            let mut p = Prediction::new(&c)?;
+            register(&mut p)?;
+            let t = Fixtures::new(vec![]);
+            p.update_data(
+                &mut Inputs::new(
+                    &c,
+                    &mut Measurement::new(c.section("measurement").unwrap(), &[])?,
+                    Some(&datetime_utc(START)?),
+                    &cache(&w),
+                    &t,
+                ),
+                false,
+                false,
+            )?;
+            assert!(t.outgoing().is_empty());
+            assert!(
+                p.provider_by_id("PVForecastPVLib")?
+                    .update_datetime
+                    .is_none()
+            );
+            let series = p.key_to_raw_series(&c, "pvforecast_ac_power", None, None, true)?;
+            assert_eq!(series.index.len(), rows);
+            if rows < 48 {
+                continue;
+            }
+            assert_eq!(series.index[48], START + 12 * HOUR);
+            for (actual, expected) in series.values.as_floats()[48..].iter().zip([
+                2806.50797437258,
+                2777.1609358544174,
+                2741.192998367607,
+                2698.5945681794833,
+            ]) {
+                assert!(
+                    (actual - expected).abs() <= expected * 1e-9,
+                    "{actual} vs {expected}"
+                );
+            }
         }
         Ok(())
     }
@@ -906,7 +924,7 @@ mod packaged {
                 now
             );
         }
-        assert_eq!(t.outgoing().len(), 3);
+        assert_eq!(t.outgoing().len(), 2);
         assert!(t.outgoing()[0].ends_with("forecast_days=2&past_days=0&models=icon_seamless"));
         let error = Fixtures::new(vec![Fixture::reply("GET", URL, 400, b"")]);
         inputs.transport = &error;

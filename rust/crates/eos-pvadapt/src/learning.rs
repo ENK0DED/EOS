@@ -202,6 +202,8 @@ fn fit_parameters(c: &Config) -> Value {
         2,
         c.days,
         c.min_days,
+        a["calibration_outage_filter_enabled"],
+        a["calibration_outage_threshold"],
         c.validation.window,
         c.validation.days,
         c.validation.samples,
@@ -255,6 +257,7 @@ fn fit_models(
             learning_days: c.days,
             min_days: c.min_days,
             half_life_days: 14.,
+            outage_threshold: c.outage,
             allow_partial_days: p.sensitive || p.guarded(),
             ..Default::default()
         };

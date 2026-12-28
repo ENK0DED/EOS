@@ -137,7 +137,7 @@ impl Worker {
         set_tempdir(&cache, Some(root.to_path_buf()));
         let transport = Fixtures::from_json(&fixtures.to_string()).unwrap();
         p.set_updater("ElecPriceAkkudoktor", prices).unwrap();
-        p.set_updater("PVForecastAkkudoktor", pv).unwrap();
+        eos_solar::register_akkudoktor(p, pv).unwrap();
         p.set_updater("LoadAkkudoktor", loads).unwrap();
         p.set_updater("LoadAkkudoktorAdjusted", loads).unwrap();
         Self {

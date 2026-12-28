@@ -195,7 +195,15 @@ pub fn presence_common_settings(
         Field::default(Value::from(90_i64))
             .strict(true)
             .gt(0_i64)
-            .le(3600_i64),
+            .le(3600_i64)
+            .description(
+                "Maximum age of a presence reading [s]. A reading also counts this long in the \
+                history, and a longer gap interrupts an absence. An adapter reads once per energy \
+                management run (ems.interval): with the default EOS then recognizes no absence. \
+                To lower the heating during an absence, set it and \
+                thermal.presence_max_age_seconds to more than the time between two readings, \
+                with a sensor that stays on for longer than that.",
+            ),
     )
     .field(
         "occupancy_hold_seconds",

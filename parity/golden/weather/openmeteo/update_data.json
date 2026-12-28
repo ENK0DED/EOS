@@ -417,6 +417,88 @@
    }
   },
   {
+   "label": "horizon over the spring change",
+   "args": {
+    "name": "OpenMeteo",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "body": {"$shared": "s0"},
+    "latitude": {"$f64": "4049000000000000", "repr": "50.0"},
+    "longitude": {"$f64": "4024000000000000", "repr": "10.0"},
+    "altitude": 26,
+    "turbidity": [72, 74, 85, 88, 90, 90, 85, 91, 85, 71, 68, 71],
+    "start": "2024-03-30T12:00:00",
+    "hours": 34,
+    "status": 200,
+    "seed": {"$nd": {"dtype": "|u1", "shape": [2], "b64": "W10="}},
+    "forces": [true],
+    "selected": "OpenMeteo",
+    "now": 1729850400000000
+   },
+   "result": {
+    "id": "OpenMeteo",
+    "enabled": true,
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&start_date=2024-03-30&end_date=2024-04-01&models=best_match"],
+    "errors": [null],
+    "updated": true,
+    "records": {
+     "time": [1772406000, 1772409600, 1772413200, 1772416800, 1772420400, 1772424000, 1772427600, 1772431200, 1772434800, 1772438400, 1772442000, 1772445600, 1772449200, 1772452800, 1772456400, 1772460000, 1772463600, 1772467200, 1772470800, 1772474400, 1772478000, 1772481600, 1772485200, 1772488800, 1772492400, 1772496000, 1772499600, 1772503200, 1772506800, 1772510400, 1772514000, 1772517600, 1772521200, 1772524800, 1772528400, 1772532000, 1772535600, 1772539200, 1772542800, 1772546400, 1772550000, 1772553600, 1772557200, 1772560800, 1772564400, 1772568000, 1772571600, 1772575200, 1772578800, 1772582400, 1772586000, 1772589600, 1772593200, 1772596800, 1772600400, 1772604000, 1772607600, 1772611200, 1772614800, 1772618400, 1772622000, 1772625600, 1772629200, 1772632800, 1772636400, 1772640000, 1772643600, 1772647200, 1772650800, 1772654400, 1772658000, 1772661600],
+     "weather_total_clouds": {"$shared": "s1"},
+     "weather_visibility": {"$shared": "s2"},
+     "weather_precip_prob": {"$shared": "s3"},
+     "weather_precip_amt": {"$shared": "s3"},
+     "weather_preciptable_water": {"$shared": "s4"},
+     "weather_wind_speed": {"$shared": "s5"},
+     "weather_wind_direction": {"$shared": "s6"},
+     "weather_temp_air": {"$shared": "s7"},
+     "weather_feels_like": {"$shared": "s8"},
+     "weather_dew_point": {"$shared": "s9"},
+     "weather_relative_humidity": {"$shared": "s10"},
+     "weather_pressure": {"$shared": "s11"}
+    }
+   }
+  },
+  {
+   "label": "horizon ends within the cache hour",
+   "args": {
+    "name": "OpenMeteo",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "body": {"$shared": "s0"},
+    "latitude": {"$f64": "4049000000000000", "repr": "50.0"},
+    "longitude": {"$f64": "4024000000000000", "repr": "10.0"},
+    "altitude": 26,
+    "turbidity": [72, 74, 85, 88, 90, 90, 85, 91, 85, 71, 68, 71],
+    "start": "2024-10-26T20:00:00",
+    "hours": 3,
+    "status": 200,
+    "seed": {"$nd": {"dtype": "|u1", "shape": [2], "b64": "W10="}},
+    "forces": [true],
+    "selected": "OpenMeteo",
+    "now": 1729850400000000
+   },
+   "result": {
+    "id": "OpenMeteo",
+    "enabled": true,
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=2"],
+    "errors": [null],
+    "updated": true,
+    "records": {
+     "time": [1772406000, 1772409600, 1772413200, 1772416800, 1772420400, 1772424000, 1772427600, 1772431200, 1772434800, 1772438400, 1772442000, 1772445600, 1772449200, 1772452800, 1772456400, 1772460000, 1772463600, 1772467200, 1772470800, 1772474400, 1772478000, 1772481600, 1772485200, 1772488800, 1772492400, 1772496000, 1772499600, 1772503200, 1772506800, 1772510400, 1772514000, 1772517600, 1772521200, 1772524800, 1772528400, 1772532000, 1772535600, 1772539200, 1772542800, 1772546400, 1772550000, 1772553600, 1772557200, 1772560800, 1772564400, 1772568000, 1772571600, 1772575200, 1772578800, 1772582400, 1772586000, 1772589600, 1772593200, 1772596800, 1772600400, 1772604000, 1772607600, 1772611200, 1772614800, 1772618400, 1772622000, 1772625600, 1772629200, 1772632800, 1772636400, 1772640000, 1772643600, 1772647200, 1772650800, 1772654400, 1772658000, 1772661600],
+     "weather_total_clouds": {"$shared": "s1"},
+     "weather_visibility": {"$shared": "s2"},
+     "weather_precip_prob": {"$shared": "s3"},
+     "weather_precip_amt": {"$shared": "s3"},
+     "weather_preciptable_water": {"$shared": "s4"},
+     "weather_wind_speed": {"$shared": "s5"},
+     "weather_wind_direction": {"$shared": "s6"},
+     "weather_temp_air": {"$shared": "s7"},
+     "weather_feels_like": {"$shared": "s8"},
+     "weather_dew_point": {"$shared": "s9"},
+     "weather_relative_humidity": {"$shared": "s10"},
+     "weather_pressure": {"$shared": "s11"}
+    }
+   }
+  },
+  {
    "label": "schema",
    "args": {
     "name": "OpenMeteo",

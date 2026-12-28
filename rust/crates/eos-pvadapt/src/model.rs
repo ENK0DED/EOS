@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use eos_numeric::{np, py};
 
 use crate::error::{Error, Result};
-use crate::numeric::{clip, clip_capacity, dot, exp2, interp, nansum};
+use crate::numeric::{clip, clip_capacity, dot, exp2, interp, nansum, quantile};
 use crate::series::{Series, aware_index, has_duplicates};
 use crate::time::{HOUR, MINUTE, Stamp, Us, Zone, seconds};
 
@@ -50,6 +50,9 @@ pub struct AdaptivePVModel {
     pub allow_partial_days: bool,
     /// `min_partial_day_samples`.
     pub min_partial_day_samples: i64,
+    /// `outage_threshold`: days that deliver less than this part of the healthy ratio of
+    /// measured to modelled energy are left out, 0 keeps all days.
+    pub outage_threshold: f64,
     /// `gain`.
     pub gain: f64,
     /// `shape`.
@@ -71,6 +74,7 @@ impl Default for AdaptivePVModel {
             interval_minutes: 15,
             allow_partial_days: false,
             min_partial_day_samples: 8,
+            outage_threshold: 0.55,
             gain: 1.0,
             shape: vec![1.0; 12],
             trained_days: 0,
@@ -94,6 +98,24 @@ impl AdaptivePVModel {
         Self {
             timezone: timezone.to_owned(),
             ..Self::default()
+        }
+    }
+
+    /// An outage of the plant or its sensor is no property of the plant. The upper quartile
+    /// of the days stands for healthy.
+    fn drop_outages(&self, days: &mut Vec<(Us, DaySums)>) {
+        let most = days.iter().map(|(_, sums)| sums.raw).fold(0.0, py::max);
+        // A day with little energy is no evidence of an outage.
+        let telling = |sums: &DaySums| sums.raw >= 0.2 * most;
+        let ratios: Vec<f64> = days
+            .iter()
+            .filter(|(_, sums)| telling(sums))
+            .map(|(_, sums)| sums.actual / sums.raw)
+            .collect();
+        let enough = i64::try_from(ratios.len()).is_ok_and(|days| days >= self.min_days);
+        if self.outage_threshold > 0.0 && enough {
+            let limit = self.outage_threshold * quantile(&ratios, 0.75);
+            days.retain(|(_, sums)| !(telling(sums) && sums.actual / sums.raw < limit));
         }
     }
 
@@ -178,6 +200,7 @@ impl AdaptivePVModel {
                 kept.push((day, *sums));
             }
         }
+        self.drop_outages(&mut kept);
         self.trained_days = i64::try_from(kept.len()).unwrap_or(i64::MAX);
         if self.trained_days < self.min_days {
             return Ok(());

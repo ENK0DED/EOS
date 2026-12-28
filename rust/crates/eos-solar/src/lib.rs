@@ -151,6 +151,16 @@ fn update_pvlib(u: &mut Update<'_, '_>) -> Result<()> {
     let ghi = column("weather_ghi")?;
     let dhi = column("weather_dhi")?;
     let dni = column("weather_dni")?;
+    let since = pvlib::stamps_start(start)?;
+    let mut stamps: [Vec<i64>; 4] = Default::default();
+    if !index.is_empty() {
+        for (stamps, key) in stamps.iter_mut().zip(pvlib::REQUIRED) {
+            *stamps = u
+                .others
+                .key_to_raw_series(c, key, Some(&since), None, true)?
+                .index;
+        }
+    }
     let site = site(u)?;
     let (latitude, longitude) = site.latitude.zip(site.longitude).ok_or_else(|| {
         DataError::type_error("unsupported operand type(s) for -: 'NoneType' and 'float'")
@@ -173,6 +183,9 @@ fn update_pvlib(u: &mut Update<'_, '_>) -> Result<()> {
                 dni: &dni,
             })
         },
+        stamps: &stamps,
+        weather_provider: field(c, "weather", "provider").as_str_like(),
+        zone: site.timezone.as_deref().unwrap_or("UTC"),
     };
     // This provider does not set update_datetime.
     pvlib::update(&mut u.base.sequence, &inputs, u.inputs.transport)

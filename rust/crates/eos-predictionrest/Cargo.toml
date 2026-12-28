@@ -30,6 +30,7 @@ eos-pricefeed.workspace = true
 eos-providersettings.workspace = true
 eos-pvfeed.workspace = true
 eos-pvlocal.workspace = true
+eos-solar.workspace = true
 miniz_oxide.workspace = true
 eos-cache.workspace = true
 eos-requests.workspace = true

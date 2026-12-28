@@ -72,30 +72,30 @@ pub fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
     };
     Ok(Some((dt, py::round_digits(power(estimate)? * 1000., 1))))
 }
+/// _extract_values: the start and the mean power of each forecast entry.
+pub fn extract_values(body: &Value) -> Result<Vec<(DateTime, f64)>> {
+    let entries = field(body, "forecasts");
+    if !truth(entries) {
+        return Ok(vec![]);
+    }
+    rows(entries)?
+        .iter()
+        .filter_map(|row| parse_row(row).transpose())
+        .collect()
+}
 /// Fetch the site's 72 hour forecast.
 pub fn update(
     seq: &mut DataSequence,
     i: &SolcastInputs<'_>,
     t: &dyn Transport,
-) -> Result<Option<DateTime>> {
-    if !enabled(i.settings, ID) {
-        return Ok(None);
-    }
+) -> Result<DateTime> {
     apply(seq, &forecast(i, t)?)?;
-    Ok(Some(datetime(Input::None, i.zone)?))
+    datetime(Input::None, i.zone)
 }
 
-/// Return the cacheable Solcast response.
+/// Return the cacheable Solcast response. An answer without values is an error, so that
+/// it is not cached.
 pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
-    forecast_tracked(i, t, &mut None)
-}
-
-/// Report the HTTP receipt before decoding the cacheable response.
-pub fn forecast_tracked(
-    i: &SolcastInputs<'_>,
-    t: &dyn Transport,
-    received: &mut Option<DateTime>,
-) -> Result<Value> {
     let settings = section(i.settings, "solcast")?;
     let key = text(settings, "api_key");
     let site = text(settings, "site_id");
@@ -119,20 +119,19 @@ pub fn forecast_tracked(
         None,
         Some("Failed to fetch pvforecast from Solcast API"),
     )?;
-    *received = Some(datetime(Input::None, i.zone)?);
-    response.json().map_err(http_error)
+    let answer = response.json().map_err(http_error)?;
+    if extract_values(&answer)?.is_empty() {
+        return Err(DataError::value(
+            "The answer of the Solcast API holds no PV forecast values.",
+        ));
+    }
+    Ok(answer)
 }
 
-/// Write as entries arrive, retaining earlier records if a later conversion fails.
+/// Apply a cached or freshly fetched response. A failed conversion writes nothing.
 pub fn apply(seq: &mut DataSequence, body: &Value) -> Result<()> {
-    if let Value::Dict(d) = body
-        && let Some(entries) = d.get_str("forecasts")
-    {
-        for row in rows(entries)? {
-            if let Some((dt, w)) = parse_row(row)? {
-                write(seq, &dt, w, w)?
-            }
-        }
+    for (dt, w) in extract_values(body)? {
+        write(seq, &dt, w, w)?
     }
     Ok(())
 }

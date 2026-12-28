@@ -10,6 +10,8 @@ from __future__ import annotations
 import functools
 import gzip
 import json
+import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,8 @@ END = "2026-09-17T00:00:00+02:00"
 # The provider URLs of the legacy endpoints (``elecpriceakkudoktor``, ``pvforecastakkudoktor``).
 AKKUDOKTOR_PRICES = "https://api.akkudoktor.net/prices"
 AKKUDOKTOR_FORECAST = "https://api.akkudoktor.net/forecast"
+# The weather of the local backend, the default of ``PVForecastAkkudoktor``.
+OPEN_METEO_FORECAST = "https://api.open-meteo.com/v1/forecast"
 NO_AKKUDOKTOR = (
     Fixture("GET", AKKUDOKTOR_PRICES, error="connection"),
     Fixture("GET", AKKUDOKTOR_FORECAST, error="connection"),
@@ -57,6 +61,36 @@ def packaged(relative: str) -> Any:
     import akkudoktoreos
 
     return json.loads((Path(akkudoktoreos.__file__).parent / "data" / relative).read_text("utf-8"))
+
+
+def _open_meteo(today: str) -> Fixture:
+    """Quarter-hourly Open-Meteo weather from two days before ``today`` to three days after."""
+    first = datetime.fromisoformat(today).replace(tzinfo=timezone.utc) - timedelta(days=2)
+    times = [first + timedelta(minutes=15 * i) for i in range(6 * 96)]
+    # Daylight from 7 to 17 o'clock UTC, brighter from day to day.
+    sun = [
+        max(0.0, math.sin((time.hour + time.minute / 60 - 7) / 10 * math.pi))
+        if 7 <= time.hour < 17
+        else 0.0
+        for time in times
+    ]
+    share = [0.5 + 0.1 * (i // 96) for i in range(len(times))]
+    columns = {
+        "temperature_2m": [round(6 + 8 * s, 1) for s in sun],
+        "relative_humidity_2m": [round(90 - 30 * s) for s in sun],
+        "wind_speed_10m": [round(2 + 3 * s, 2) for s in sun],
+        "shortwave_radiation": [round(400 * s * c, 1) for s, c in zip(sun, share)],
+        "diffuse_radiation": [round(120 * s, 1) for s in sun],
+        "direct_normal_irradiance": [round(600 * s * (c - 0.3), 1) for s, c in zip(sun, share)],
+    }
+    answer = {
+        "latitude": 52.52,
+        "longitude": 13.41,
+        "elevation": 38.0,
+        "timezone": "GMT",
+        "minutely_15": {"time": [f"{time:%Y-%m-%dT%H:%M}" for time in times], **columns},
+    }
+    return Fixture("GET", OPEN_METEO_FORECAST, body=json.dumps(answer).encode("utf-8"))
 
 
 def _get(label: str, target: str, **kwargs: Any) -> Step:
@@ -1681,7 +1715,8 @@ def _group_d() -> list[Scenario]:
         Scenario(
             "d/update",
             "Prediction updates with two enabled providers answered by fixtures (Akkudoktor "
-            "prices and PV forecast of tests/testdata, at the date of the prices): both update "
+            "prices of tests/testdata and the local PV forecast from generated weather, at the "
+            "date of the prices): both update "
             "paths, cached and forced, the data they store; imports to an unknown provider, to "
             "a provider without import, with a null body, to a disabled provider without and "
             "with force_enable; then the load import enabled, a valid import read back, a "
@@ -1768,14 +1803,15 @@ def _group_d() -> list[Scenario]:
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(
                 Fixture("GET", AKKUDOKTOR_PRICES, body=akkudoktor_prices),
-                Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
+                _open_meteo("2024-12-10"),
             ),
         ),
         Scenario(
             "d/update_pv",
-            "The Akkudoktor PV forecast updated on a date of its fixture (tests/testdata, "
-            "2024-10-06 to 2024-10-17): the update and the values it stores, read as a list "
-            "and as a raw series.",
+            "The Akkudoktor PV forecast on a date of its fixture (tests/testdata, 2024-10-06 to "
+            "2024-10-17), first of the local backend, the default, then of the remote service, "
+            "whose hours replace the quarter hours: the update and the values it stores, read "
+            "as a list and as a raw series.",
             (
                 Step(
                     "configure",
@@ -1788,9 +1824,26 @@ def _group_d() -> list[Scenario]:
                 _get("pv", f"/v1/prediction/list?key=pvforecast_ac_power&{pv_day}"),
                 _get("pv dc", f"/v1/prediction/list?key=pvforecast_dc_power&{pv_day}"),
                 _get("pv raw", f"/v1/prediction/series?key=pvforecast_ac_power&{pv_day}"),
+                Step(
+                    "remote backend",
+                    "PUT",
+                    "/v1/config/pvforecast/akkudoktor/backend",
+                    json="remote",
+                ),
+                Step(
+                    "remote update",
+                    "POST",
+                    "/v1/prediction/update/PVForecastAkkudoktor?force_update=true",
+                ),
+                _get("remote pv", f"/v1/prediction/list?key=pvforecast_ac_power&{pv_day}"),
+                _get("remote pv dc", f"/v1/prediction/list?key=pvforecast_dc_power&{pv_day}"),
+                _get("remote pv raw", f"/v1/prediction/series?key=pvforecast_ac_power&{pv_day}"),
             ),
             now="2024-10-08T08:20:30.123456+00:00",
-            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),),
+            fixtures=(
+                Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
+                _open_meteo("2024-10-08"),
+            ),
         ),
         Scenario(
             "d/prediction_reads",
@@ -2237,14 +2290,25 @@ def _group_f() -> list[Scenario]:
         ),
         Scenario(
             "f/pvforecast",
-            "GET /pvforecast with one configured plane and the Akkudoktor forecast answer of "
+            "GET /pvforecast with one configured plane, of the local backend with generated "
+            "weather, then of the remote service with the answer of "
             "tests/testdata/pv_forecast_input_1.json, at its date.",
             (
                 Step("configure", "PUT", "/v1/config/pvforecast", json={"planes": [plane]}),
                 _get("pvforecast", "/pvforecast"),
+                Step(
+                    "remote backend",
+                    "PUT",
+                    "/v1/config/pvforecast/akkudoktor/backend",
+                    json="remote",
+                ),
+                _get("remote pvforecast", "/pvforecast"),
             ),
             now="2024-10-08T08:20:30.123456+00:00",
-            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=pv),),
+            fixtures=(
+                Fixture("GET", AKKUDOKTOR_FORECAST, body=pv),
+                _open_meteo("2024-10-08"),
+            ),
         ),
         Scenario(
             "f/load",

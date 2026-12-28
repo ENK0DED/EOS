@@ -13,6 +13,7 @@ use eos_pvadapt::{
     store::{Sample, Store},
     time::*,
     trend::*,
+    weather::request,
 };
 use eos_pydantic::value::Value as Py;
 use eos_requests::Fixtures;
@@ -108,7 +109,12 @@ fn calibration() {
             .map(|i| {
                 let time = start + i * step * MINUTE;
                 let raw = 75. + (i * 37 % 800) as f64;
-                let actual = if v == 2 && (120..217).contains(&i) {
+                let day = i * step / 1440;
+                // Low output on three of the days and little sun on one of them.
+                let raw = if v >= 7 && day == 5 { raw / 10. } else { raw };
+                let actual = if v >= 7 && matches!(day, 2 | 3 | 5) {
+                    raw * 0.3
+                } else if v == 2 && (120..217).contains(&i) {
                     f64::NAN
                 } else {
                     raw * (0.6 + (i % 17) as f64 / 30.)
@@ -141,6 +147,8 @@ fn calibration() {
         let mut model = AdaptivePVModel {
             interval_minutes: step,
             allow_partial_days: v == 1,
+            outage_threshold: if v == 8 { 0. } else { 0.55 },
+            min_days: if v == 9 { 7 } else { 4 },
             ..Default::default()
         };
         model.fit(&history, NOW)?;
@@ -151,6 +159,34 @@ fn calibration() {
             model.predict(&raw, 630., step)?
         ]))
     })
+}
+
+#[test]
+fn request_days() {
+    let case = Case::load("pvadapt/request_days").unwrap();
+    let mut report = Report::new();
+    for c in &case.calls {
+        let adaptive = json!({"weather_models": ["icon_seamless"], "forecast_days": c.arg("days").unwrap().as_i64().ok()});
+        let value = |data: Value| eos_coremodel::pyjson::loads(&data.to_string()).unwrap();
+        let config = Config::from_dumps(
+            50.,
+            10.,
+            "Europe/Berlin",
+            &value(adaptive),
+            &[value(json!({"measurement_key": "micro", "peakpower": 1.}))],
+            &value(json!({})),
+        )
+        .unwrap();
+        let transport = Fixtures::new(vec![]);
+        assert!(request(&config, arg(c, "hours"), &transport).is_err());
+        let url = transport.outgoing().remove(0);
+        let number = |name: &str| {
+            let rest = url.split_once(&format!("{name}=")).unwrap().1;
+            Golden::Int(rest.split('&').next().unwrap().parse().unwrap())
+        };
+        report.add(c.compare_result(Golden::list([number("forecast_days"), number("past_days")])));
+    }
+    report.finish();
 }
 
 #[test]
@@ -455,16 +491,19 @@ fn provider() {
                 })
                 .collect::<Vec<_>>();
             let store = RefCell::new(Store::open(None)?);
-            if matches!(text("history"), "trained" | "outage") {
+            if matches!(
+                text("history"),
+                "trained" | "outage" | "failed" | "unfiltered"
+            ) {
                 seed_history(
                     &mut store.borrow_mut(),
                     &config.signature(&Value::Null)?,
                     text("history") == "outage",
+                    matches!(text("history"), "failed" | "unfiltered"),
                 )?;
             }
             let mut seq = DataSequence::new(record_class(), PROVIDER_ID);
             let inputs = AdaptiveInputs {
-                provider: Some(PROVIDER_ID),
                 config: &config,
                 ems_start: NOW,
                 hours: 48,
@@ -505,13 +544,14 @@ fn provider() {
                 s.metadata("status", None)?,
                 s.latest(milliseconds(NOW))?,
                 long,
-                s.counts()?
+                s.counts()?,
+                s.metadata("daily_models", None)?["fit_parameters"]
             ]))
         })
     })
 }
 
-fn seed_history(s: &mut Store, sig: &str, outage: bool) -> Result<()> {
+fn seed_history(s: &mut Store, sig: &str, outage: bool, failed: bool) -> Result<()> {
     let zone = issue().zone;
     let end = zone.normalize(NOW)?;
     let start = zone.add_days(end, -5)?;
@@ -524,7 +564,11 @@ fn seed_history(s: &mut Store, sig: &str, outage: bool) -> Result<()> {
                 points.push(Sample {
                     key: "micro".into(),
                     time: t + minute * MINUTE,
-                    value: Some(power),
+                    value: Some(if failed && (110..206).contains(&i) {
+                        power * 0.1
+                    } else {
+                        power
+                    }),
                     quality: "measured".into(),
                 })
             }
@@ -570,7 +614,7 @@ fn models_refit_and_reset_preserve_measurements_and_forecast_history() -> Result
     )?;
     let mut store = Store::open(None)?;
     let sig = config.signature(&Value::Null)?;
-    seed_history(&mut store, &sig, false)?;
+    seed_history(&mut store, &sig, false, false)?;
     let before = store.counts()?;
     retrain(&mut store, &config, NOW + MINUTE)?;
     let first = model_status(&mut store, &config)?;
