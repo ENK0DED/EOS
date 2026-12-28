@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { inject, computed } from "vue";
+import { inject, computed, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { Badge } from "@/components/ui/badge";
 import { jsonDraftKey } from "./editor";
 import { deepEqual, getAt, pathText, touches } from "./draft";
-import { fieldLabelsDe } from "./fieldlabels";
+import { useFieldLabels } from "./labels";
 import {
   check,
   isBlankEntry,
@@ -12,7 +12,6 @@ import {
   schema,
   kindOf,
   resolve,
-  titleOf,
   type SchemaNode,
   type Path,
   type ChildField,
@@ -20,6 +19,7 @@ import {
 import SettingsScalar from "./SettingsScalar.vue";
 import SettingsObject from "./SettingsObject.vue";
 import SettingsCollection from "./SettingsCollection.vue";
+import PeakPower from "./PeakPower.vue";
 defineOptions({ name: "SettingsField" });
 
 const props = withDefaults(
@@ -71,11 +71,14 @@ const error = computed(() => {
       : check(resolved.value, props.value, schema, key.value);
   return problem ? t(`settings.problem.${problem.code}`, problem) : undefined;
 });
-function labelOf(name: string, node: SchemaNode | undefined): string {
-  if (te(`settings.field.${name}`)) return t(`settings.field.${name}`);
-  const german = locale.value === "de" ? fieldLabelsDe[name] : undefined;
-  return german ?? titleOf(name, node);
-}
+const labelOf = useFieldLabels();
+const solarProvider = inject<Ref<unknown> | null>("solarProvider", null);
+/** PVLib computes the power from the module model instead. */
+const fromModules = computed(
+  () =>
+    /^pvforecast\/planes\/\d+\/peakpower$/.test(id.value) &&
+    solarProvider?.value !== "PVForecastPVLib",
+);
 const label = computed(() => props.label ?? labelOf(key.value, resolved.value));
 
 function child(field: ChildField) {
@@ -168,6 +171,7 @@ function update(at: Path, next: unknown) {
       @json-draft="(text) => jsonDrafts?.change(path, text)"
       @update="(next) => update(path, next)"
     />
+    <PeakPower v-if="fromModules" :disabled="disabled" @update="(next) => update(path, next)" />
   </div>
 </template>
 <style scoped>

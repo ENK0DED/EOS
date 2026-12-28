@@ -83,6 +83,7 @@ export const overrides: { files: string[]; rules: Rules }[] = [
   {
     // SettingsField.vue styles its children through .setting :deep().
     files: [
+      "src/settings/PeakPower.vue",
       "src/settings/SettingsEntryForm.vue",
       "src/settings/SettingsObject.vue",
       "src/settings/SettingsScalar.vue",

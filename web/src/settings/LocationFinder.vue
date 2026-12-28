@@ -1,0 +1,151 @@
+<script setup lang="ts">
+/** Fill in the coordinates from a search for a place or from Home Assistant. */
+import { computed, onScopeDispose, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Home01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Field, FieldDescription, FieldLabel } from "@ui-sdk/vue/field";
+import { Input } from "@ui-sdk/vue/input";
+import { api, isApiError, isNotFound } from "@/api";
+import { Button } from "@/components/ui/button";
+import { useHome } from "@/state";
+import { findPlaces, isSearchable, type Place } from "./geocoding";
+import type { Path } from "./schema";
+
+const props = defineProps<{
+  /** The server can ask Home Assistant for the location of the home. */
+  homeAssistant?: boolean;
+  disabled?: boolean;
+}>();
+const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
+const { t, locale } = useI18n();
+const { read } = useHome();
+
+const text = shallowRef("");
+const pending = shallowRef<"search" | "home" | null>(null);
+const places = shallowRef<readonly Place[]>([]);
+const message = shallowRef<string | null>(null);
+const failed = shallowRef(false);
+const supported = shallowRef(true);
+const canSearch = computed(() => !props.disabled && !pending.value && isSearchable(text.value));
+const lifetime = new AbortController();
+onScopeDispose(() => lifetime.abort());
+
+function show(found: readonly Place[], note: string | null = null, problem = false) {
+  places.value = found;
+  message.value = note;
+  failed.value = problem;
+}
+
+async function look(source: "search" | "home", work: () => Promise<void>) {
+  if (props.disabled || pending.value) return;
+  pending.value = source;
+  show([]);
+  try {
+    await work();
+  } finally {
+    pending.value = null;
+  }
+}
+
+const search = () =>
+  look("search", async () => {
+    if (!isSearchable(text.value)) return;
+    try {
+      const found = await findPlaces(text.value, locale.value, lifetime.signal);
+      show(found, found.length ? null : t("settings.place.none"));
+    } catch {
+      show([], t("settings.place.unavailable"), true);
+    }
+  });
+
+const askHome = () =>
+  look("home", async () => {
+    try {
+      const home = await read(api.homeLocation());
+      show([{ name: "Home Assistant", ...home }]);
+    } catch (error) {
+      if (isApiError(error) && isNotFound(error)) supported.value = false;
+      const access = isApiError(error) && error.status === 503;
+      show([], t(access ? "settings.place.homeAccess" : "settings.place.homeFailed"), true);
+    }
+  });
+
+function use({ latitude, longitude }: Place) {
+  emit("update", ["general", "latitude"], latitude);
+  emit("update", ["general", "longitude"], longitude);
+  text.value = "";
+  show([], t("settings.place.used"));
+}
+const position = (place: Place) =>
+  [place.latitude, place.longitude]
+    .map((degrees) => degrees.toLocaleString(locale.value, { maximumFractionDigits: 4 }) + "°")
+    .join(" · ");
+</script>
+
+<template>
+  <section class="grid min-w-0 gap-3" :aria-label="t('settings.place.title')">
+    <form class="flex flex-wrap items-end gap-2" @submit.prevent="canSearch && search()">
+      <Field class="grid min-w-0 grow basis-52 gap-1.5" :disabled="disabled">
+        <FieldLabel class="text-sm font-semibold">{{ t("settings.place.label") }}</FieldLabel>
+        <Input
+          class="control"
+          :value="text"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          :placeholder="t('settings.place.example')"
+          @value-change="(next: string) => (text = next)"
+        />
+        <FieldDescription class="order-last">{{ t("settings.place.hint") }}</FieldDescription>
+      </Field>
+      <Button type="submit" variant="outline" :disabled="!canSearch">
+        <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t(pending === "search" ? "settings.place.searching" : "settings.place.search")
+        }}
+      </Button>
+    </form>
+    <Button
+      v-if="homeAssistant && supported"
+      class="justify-self-start"
+      variant="outline"
+      :disabled="disabled || !!pending"
+      @click="askHome"
+    >
+      <HugeiconsIcon :icon="Home01Icon" :stroke-width="2" aria-hidden="true" />{{
+        t(pending === "home" ? "settings.place.asking" : "settings.place.fromHome")
+      }}
+    </Button>
+    <ul v-if="places.length" class="divide-y" :aria-label="t('settings.place.results')">
+      <li
+        v-for="place in places"
+        :key="place.name + position(place)"
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
+      >
+        <span class="min-w-0 grow basis-40 text-sm font-semibold wrap-anywhere"
+          >{{ place.name
+          }}<span class="hint block font-normal tabular-nums">{{ position(place) }}</span></span
+        >
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="disabled"
+          :aria-label="t('settings.place.useNamed', { name: place.name })"
+          @click="use(place)"
+          >{{ t("settings.place.use") }}</Button
+        >
+      </li>
+    </ul>
+    <p v-if="message" :role="failed ? 'alert' : 'status'" :class="failed ? 'problem' : 'muted'">
+      {{ message }}
+    </p>
+    <i18n-t keypath="settings.place.credit" tag="p" class="hint" scope="global">
+      <a class="underline" href="https://www.geonames.org/" target="_blank" rel="noreferrer"
+        >GeoNames</a
+      >
+      <a class="underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+        >Open-Meteo</a
+      >
+    </i18n-t>
+  </section>
+</template>

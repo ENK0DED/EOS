@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { base, ingress, fits, recording } from "./ingress";
+import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
 
 test("the built app loads through HA ingress and shares a home-zone cursor with the schedule", async ({
@@ -1611,6 +1612,21 @@ test("wizard steps leave separate changes pending until an explicit save of all 
 }) => {
   const app = await ingress(page);
   const config = JSON.parse(recording("config"));
+  Object.assign(config.pvforecast, {
+    provider: "PVForecastAkkudoktor",
+    planes: [{ peakpower: 5, surface_azimuth: 180, surface_tilt: 30 }],
+  });
+  await page.route("**/v1/config/readiness", (route) =>
+    route.fulfill({ body: golden("c/readiness").get("first start")!.body }),
+  );
+  const home = golden("a/location_no_access").get("location")!;
+  await page.route("**/v1/homeassistant/location", (route) =>
+    route.fulfill({
+      status: home.status,
+      contentType: "application/problem+json",
+      body: home.body,
+    }),
+  );
   const writes: string[] = [];
   await page.route("**/v1/config/**", (route) => {
     const req = route.request();
@@ -1629,23 +1645,60 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await latitude.press("Tab");
   await page.goto(base + "#/settings/setup");
   await expect(interval).toHaveCount(0);
-  const place = page.locator(".wizard div:has(> .setting)");
-  await expect(place.first()).toHaveCSS("row-gap", "18px");
+  const fields = page.locator(".wizard div:has(> .setting)");
+  await expect(fields.first()).toHaveCSS("row-gap", "18px");
+  // The wizard says what the server still needs and fills in the coordinates of a place.
+  await expect(page.getByText(/^The location is still the preset one \(52\.52, /)).toBeVisible();
+  const places: string[] = [];
+  await page.route("https://geocoding-api.open-meteo.com/**", (route) => {
+    places.push(new URL(route.request().url()).searchParams.get("name")!);
+    return route.fulfill({
+      json: {
+        results: [
+          { name: "Musterstadt", country: "Germany", latitude: 51.25, longitude: 9.5 },
+          { name: "Musterdorf", latitude: 50, longitude: 8 },
+        ],
+      },
+    });
+  });
+  const finder = page.getByRole("region", { name: "Find your location" });
+  const search = finder.getByRole("searchbox", { name: "Place or postal code" });
+  await expect(search).toHaveAccessibleDescription(/sends this text to Open-Meteo/);
+  await search.fill("Musterstadt");
+  expect(places).toEqual([]);
+  await search.press("Enter");
+  await finder.getByRole("button", { name: "Use Musterstadt, Germany" }).click();
+  expect(places).toEqual(["Musterstadt"]);
+  await expect(latitude).toHaveValue("51.25");
+  await finder.getByRole("button", { name: "Ask Home Assistant" }).click();
+  await expect(finder.getByRole("alert")).toContainText("no access to Home Assistant");
   const next = page.getByRole("button", { name: "Apply and continue" });
   await next.click();
   const step = page.locator(".steps [aria-current=step] button");
   await expect(step).toContainText("Solar");
   await expect(step).toHaveAttribute("type", "button");
   await expect(step).toHaveAttribute("data-slot", "button");
-  expect(writes).toEqual(["general/latitude"]);
-  for (const name of ["Consumption", "Prices", "Planning"]) {
+  const location = ["general/latitude", "general/longitude"];
+  expect(writes).toEqual(location);
+  await page.getByRole("button", { name: "Calculate from the modules" }).first().click();
+  await page.getByLabel("Number of modules").fill("12");
+  await page.getByLabel("Power of one module (Wp)").fill("440");
+  await page.getByLabel("Power of one module (Wp)").press("Tab");
+  await expect(page.getByRole("button", { name: "Use 5.28 kWp" })).toBeEnabled();
+  for (const name of ["Weather", "Consumption", "Prices", "Planning"]) {
     await next.click();
     await expect(page.locator(".steps [aria-current=step]")).toContainText(name);
   }
-  expect(writes).toEqual(["general/latitude"]);
+  expect(writes).toEqual(location);
+  const open = page.locator(".wizard section:has(> h3)");
+  await expect(open.getByRole("link", { name: "Connections" })).toHaveAttribute(
+    "href",
+    /#\/settings\/adapters$/,
+  );
+  await expect(open).toContainText("No source is known for charge levels.");
   await page.getByRole("button", { name: "Apply and save all changes", exact: true }).click();
   await expect
     .poll(() => writes)
-    .toEqual(["general/latitude", "general/config_save_interval_sec", "file"]);
+    .toEqual([...location, "general/config_save_interval_sec", "file"]);
   app.check();
 });

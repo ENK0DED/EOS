@@ -17,7 +17,7 @@ import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, type Config } from "@/api";
+import { api, type Config, type Readiness } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -28,6 +28,7 @@ import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import AppearancePanel from "./AppearancePanel.vue";
+import LocationFinder from "./LocationFinder.vue";
 import SetupWizard from "./SetupWizard.vue";
 import {
   changes,
@@ -54,13 +55,31 @@ const { t, te } = useI18n();
 const route = useRoute();
 const router = useRouter();
 provide("initialField", typeof route.query.path === "string" ? route.query.path : "");
-const { config, busy, unsaved, loading, loadError, execute, applyConfig, refresh } = useHome();
+const { config, busy, unsaved, loading, loadError, execute, read, applyConfig, refresh } =
+  useHome();
+
+/** Null while it is read and on a server that cannot tell. */
+const readiness = shallowRef<Readiness | null>(null);
+watch(
+  config,
+  async (next, _, onCleanup) => {
+    let current = true;
+    onCleanup(() => (current = false));
+    const answer = next && (await read(api.readiness()).catch(() => null));
+    if (current) readiness.value = answer;
+  },
+  { immediate: true },
+);
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
 provide(
   "weatherProvider",
   computed(() => draft.value?.weather?.provider),
+);
+provide(
+  "solarProvider",
+  computed(() => draft.value?.pvforecast?.provider),
 );
 const errors = shallowRef<Record<string, string>>({});
 const root = rootNode();
@@ -331,6 +350,13 @@ const status = computed(() => {
           </Button>
         </div>
 
+        <LocationFinder
+          v-if="section === 'location'"
+          :home-assistant="!!readiness"
+          :disabled="disabled"
+          @update="update"
+        />
+
         <SetupWizard
           v-if="section === 'setup'"
           :config="config"
@@ -338,6 +364,7 @@ const status = computed(() => {
           :base="base"
           :errors="errors"
           :disabled="disabled"
+          :readiness="readiness"
           :apply="apply"
           :finish="save"
           @update="update"
