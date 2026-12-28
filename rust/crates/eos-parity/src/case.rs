@@ -2007,9 +2007,10 @@ impl Call {
 
 /// The text of a failed request as `eos_requests::Error::told` has it.
 fn told(text: &str) -> String {
-    // The path of a URL, which ends at a space or a closing parenthesis of the sentence.
+    // The path of a URL, which ends at a space or a closing parenthesis of the sentence, or
+    // with the text, which can be a part of a JSON document.
     let without_path = |url: &str| -> String {
-        let end = url.find([' ', ')', '\n']).unwrap_or(url.len());
+        let end = url.find([' ', ')', '\n', '"']).unwrap_or(url.len());
         let host = url.find("://").map_or(0, |at| at + 3);
         let path = url[host..end].find(['/', '?']).map_or(end, |at| host + at);
         format!("{}{}", &url[..path], &url[end..])
@@ -2024,6 +2025,7 @@ fn told(text: &str) -> String {
     {
         return format!("{start} {cause}");
     }
+    let mut told = text.to_owned();
     for before in [
         " fixture fails GET ",
         " fixture fails POST ",
@@ -2031,11 +2033,11 @@ fn told(text: &str) -> String {
         " fixture for POST ",
         " response shape from ",
     ] {
-        if let Some((start, url)) = text.split_once(before) {
-            return format!("{start}{before}{}", without_path(url));
-        }
+        let mut parts = told.split(before);
+        let start = parts.next().unwrap_or_default().to_owned();
+        told = parts.fold(start, |told, url| told + before + &without_path(url));
     }
-    text.to_owned()
+    told
 }
 
 #[cfg(test)]

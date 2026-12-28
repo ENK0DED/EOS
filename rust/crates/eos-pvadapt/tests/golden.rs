@@ -57,7 +57,7 @@ fn split(v: &mut Value, numbers: &mut Vec<f64>) {
 
 fn replay(name: &str, run: fn(&Call) -> Result<Value>) {
     let mut report = Report::new();
-    for c in &Case::load(name).unwrap().calls {
+    for c in &Case::load(name).unwrap().own_messages(&[]).unwrap().calls {
         match run(c) {
             Err(e) => report.add(c.compare_raised(&e)),
             Ok(mut actual) => {
