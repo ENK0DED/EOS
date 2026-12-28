@@ -803,6 +803,7 @@ dependencies = [
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-requests",
+ "eos-solar",
  "eos-time",
  "miniz_oxide",
  "serde_json",
