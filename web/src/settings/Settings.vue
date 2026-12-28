@@ -17,7 +17,7 @@ import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, type Config, type Readiness } from "@/api";
+import { api, isApiError, isNotFound, type Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -49,7 +49,8 @@ import {
   type Section,
   type SectionId,
 } from "./sections";
-import { needsSetup } from "./setup";
+import { needsSetup, openSteps } from "./setup";
+import type { ReadinessState } from "./readiness";
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -58,18 +59,16 @@ provide("initialField", typeof route.query.path === "string" ? route.query.path 
 const { config, busy, unsaved, loading, loadError, execute, read, applyConfig, refresh } =
   useHome();
 
-/** Null while it is read and on a server that cannot tell. */
-const readiness = shallowRef<Readiness | null>(null);
-watch(
-  config,
-  async (next, _, onCleanup) => {
-    let current = true;
-    onCleanup(() => (current = false));
-    const answer = next && (await read(api.readiness()).catch(() => null));
-    if (current) readiness.value = answer;
-  },
-  { immediate: true },
-);
+const readiness = shallowRef<ReadinessState>("loading");
+let readinessCheck = 0;
+async function checkReadiness() {
+  const check = ++readinessCheck;
+  const answer = await read(api.readiness()).catch((error: unknown) =>
+    isApiError(error) && isNotFound(error) ? "absent" : "failed",
+  );
+  if (check === readinessCheck) readiness.value = answer;
+}
+watch(config, (next) => next && void checkReadiness(), { immediate: true });
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
@@ -142,7 +141,9 @@ const section = computed<SectionId>(() => {
   return initialSection;
 });
 const current = computed(() => sections.find((item) => item.id === section.value)!);
-const setupNeeded = computed(() => (config.value ? needsSetup(config.value) : false));
+const setupNeeded = computed(
+  () => !!config.value && openSteps(config.value, readiness.value).length > 0,
+);
 
 const pathsOf = (item: Section): Path[] => {
   if (item.id === "advanced") return [[]];
@@ -213,6 +214,12 @@ async function save(): Promise<boolean> {
   const saved = await execute(saveEdits(api.saveConfig), "save");
   if (!saved) return false;
   applyConfig(saved.last, false);
+  return true;
+}
+/** Save everything, then tell with a fresh answer whether something is missing. */
+async function finish(): Promise<boolean> {
+  if (!(await save())) return false;
+  await checkReadiness();
   return true;
 }
 async function reset() {
@@ -352,7 +359,7 @@ const status = computed(() => {
 
         <LocationFinder
           v-if="section === 'location'"
-          :home-assistant="!!readiness"
+          :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
           :disabled="disabled"
           @update="update"
         />
@@ -366,7 +373,8 @@ const status = computed(() => {
           :disabled="disabled"
           :readiness="readiness"
           :apply="apply"
-          :finish="save"
+          :finish="finish"
+          @recheck="checkReadiness"
           @update="update"
         />
 

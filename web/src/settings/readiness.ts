@@ -1,5 +1,12 @@
 /** Put the sentences of `GET /v1/config/readiness` into the words and language of the pages. */
+import type { Readiness } from "@/api";
 import type { SectionId } from "./sections";
+
+/**
+ * What the server says is missing, or why it does not say it: the answer is on its way, the
+ * check failed, or the server is older and has none.
+ */
+export type ReadinessState = Readiness | "loading" | "failed" | "absent";
 
 /** The settings section where an area is completed. */
 export const areaSections: Readonly<Record<string, SectionId>> = {

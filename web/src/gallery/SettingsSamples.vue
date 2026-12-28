@@ -82,7 +82,7 @@ const bars = {
   "refused by the server": {
     pending: 1,
     problems: 0,
-    refused: { path: "ems/interval", message: "must be at least 60" },
+    refused: { path: "Interval", message: "must be at least 60" },
   },
   "saves by itself": { pending: 0, problems: 0, refused: null, automatic: true },
   "not saved": { pending: 0, problems: 0, refused: null },
@@ -218,6 +218,17 @@ const backups: Record<string, Partial<HomeStore>> = {
       :base="fresh"
       :errors="{}"
       :readiness="readiness"
+      :apply="accept"
+      :finish="accept"
+    />
+  </Specimen>
+  <Specimen component="SetupWizard" title="readiness not known" panel>
+    <SetupWizard
+      :config="config"
+      :draft="config"
+      :base="config"
+      :errors="{}"
+      readiness="failed"
       :apply="accept"
       :finish="accept"
     />

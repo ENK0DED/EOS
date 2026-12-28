@@ -4,7 +4,7 @@ import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
 import { blockPaths } from "./sections";
-import { needsSetup, plansAutomatically, setupGaps, steps, setupBlocks } from "./setup";
+import { needsSetup, openSteps, plansAutomatically, setupGaps, steps, setupBlocks } from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
 const withSection = (base: Config, section: string, patch: Record<string, unknown>): Config =>
@@ -49,6 +49,20 @@ describe("needsSetup", () => {
     expect(needsSetup(config)).toBe(false);
   });
 
+  it("accepts a site at PVNode instead of panels", () => {
+    const pvnode = { provider: "PVForecastPVNode", planes: null, pvnode: { site_id: "s-1" } };
+    expect(needsSetup(withSection(decode(configured), "pvforecast", pvnode))).toBe(false);
+    const nothing = { ...pvnode, pvnode: { site_id: null } };
+    expect(needsSetup(withSection(decode(configured), "pvforecast", nothing))).toBe(true);
+  });
+
+  it("follows the answer of the server, and its own rules only without one", () => {
+    const areas = { pv: [], weather: ["No weather provider is selected."], devices: ["x"] };
+    expect(openSteps(decode(fresh), { ready: false, areas, hints: {} })).toEqual(["weather"]);
+    expect(openSteps(decode(fresh), "failed")).toEqual(["solar", "load", "prices"]);
+    expect(openSteps(decode(configured), "absent")).toEqual([]);
+  });
+
   it("treats an empty provider like a missing one", () => {
     expect(needsSetup(withSection(decode(configured), "load", { provider: "" }))).toBe(true);
   });
@@ -77,6 +91,13 @@ describe("wizard write scope", () => {
       "general/timezone_override",
     ]);
     expect(paths("planning", configured)).toEqual(["ems/mode", "ems/interval"]);
+    const short = { prediction: { hours: 24 }, optimization: { horizon_hours: 48 } };
+    expect(paths("planning", short)).toEqual([
+      "ems/mode",
+      "ems/interval",
+      "prediction/hours",
+      "optimization/horizon_hours",
+    ]);
   });
   it("updates solar and load measurements only for providers that use them", () => {
     expect(paths("solar", { pvforecast: { provider: "PVForecastAkkudoktor" } })).toEqual([
@@ -104,12 +125,15 @@ describe("wizard write scope", () => {
       paths("prices", {
         elecprice: { provider: "ElecPriceFixed" },
         feedintariff: { provider: "FeedInTariffTibber" },
+        elecfee: { provider: "ElecFeeFixed" },
       }),
     ).toEqual([
       "elecprice/provider",
       "elecprice/elecpricefixed",
       "feedintariff/provider",
       "elecprice/tibber",
+      "elecfee/provider",
+      "elecfee/elecfeefixed",
     ]);
   });
 });
