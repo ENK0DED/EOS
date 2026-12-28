@@ -414,7 +414,7 @@ def _sections() -> dict[str, str]:
         },
         "metrics": metrics,
     }
-    odd = {
+    odd: dict[str, Any] = {
         "times": [first + HOUR, first, first + 2 * HOUR, first, first + 3 * HOUR, first + 90061],
         "values": [100.0, 5.0, None, 7.25, -0.04, 1e3],
     }

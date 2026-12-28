@@ -232,7 +232,7 @@ def report_text(stage: str, error: str, events: list[str], coverage: Optional[li
             config=config,
             forecast_coverage=_coverage(coverage),
         )
-        folder = Path(config.general.data_output_path) / "ems-reports"
+        folder = Path(str(config.general.data_output_path)) / "ems-reports"
         text = (folder / f"{identifier}.json").read_text()
     text = re.sub(r'"(report_id|timestamp|eos|python|os|os_release)": "[^"]*"', r'"\1": "*"', text)
     return re.sub(r'  "config": \{\n.*?\n  \},\n', '  "config": *\n', text, flags=re.DOTALL)
