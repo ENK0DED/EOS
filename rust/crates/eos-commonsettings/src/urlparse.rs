@@ -10,7 +10,7 @@
 
 use eos_time::pystr;
 
-use crate::ipaddress::{IpVersion, ip_address};
+use crate::ipaddress::{Address, ip_address};
 
 /// The characters other than `/?#@:` whose NFKC form holds one of them
 /// (`unicodedata.normalize('NFKC', c)`, Unicode 15.1), in order.
@@ -163,8 +163,8 @@ fn check_bracketed_host(hostname: &str) -> Result<(), String> {
         return Ok(());
     }
     match ip_address(hostname)? {
-        IpVersion::V4 => Err("An IPv4 address cannot be in brackets".to_owned()),
-        IpVersion::V6 => Ok(()),
+        Address::V4(_) => Err("An IPv4 address cannot be in brackets".to_owned()),
+        Address::V6(..) => Ok(()),
     }
 }
 

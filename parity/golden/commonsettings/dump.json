@@ -5529,7 +5529,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5581,7 +5586,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5628,7 +5638,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5675,7 +5690,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5726,7 +5746,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5778,7 +5803,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5826,7 +5856,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"terminal_value_mode\": \"FIXED\", \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5876,7 +5911,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\"}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5929,7 +5969,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -5961,7 +6006,12 @@
     },
     "json": {
      "ok": "{}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -6013,7 +6063,12 @@
     },
     "json": {
      "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -6065,7 +6120,12 @@
     },
     "json": {
      "ok": "{\n  \"interval_sec\": 900,\n  \"horizon_hours\": 12,\n  \"measurement_max_age_seconds\": 900,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"FIXED\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"a\": 1,\n    \"b\": 2.0,\n    \"c\": \"x\"\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"HIGH\"\n  },\n  \"self_consumption_interpolator\": \"numpy\",\n  \"horizon\": 48,\n  \"keys\": []\n}"
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
