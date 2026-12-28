@@ -1093,6 +1093,7 @@ dependencies = [
  "eos-liveprices",
  "eos-livepv",
  "eos-logging",
+ "eos-mdns",
  "eos-measurement",
  "eos-measurementrest",
  "eos-mqtt",

@@ -1,6 +1,7 @@
 //! Production command line and the separate local-only fixture process.
 use crate::{
     lifecycle::{self, Exit, Settings},
+    mdns,
     runtime::Application,
     startup,
     worker::Worker,
@@ -190,9 +191,13 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
             initial_seconds(&uptime),
         )
     });
-    let started = lifespan::startup(&life, clock, log, pins.as_ref())
+    let started = lifespan::startup(&life, clock, log.clone(), pins.as_ref())
         .await
         .map_err(|e| fail(e.str()))?;
+    // Announce the server in the background. A failure is only logged.
+    let announcement = initial
+        .mdns
+        .and_then(|settings| mdns::start::<eos_mdns::Sockets>(settings, log));
     let scheduler = Arc::new(started.manager.clone());
     owner.monitor.scheduler(&scheduler);
     let result = async {
@@ -219,9 +224,15 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
     let shutdown = async {
         let result = result.await;
         owner.monitor.stop();
-        lifespan::shutdown(started, &life)
-            .await
-            .map_err(|e| fail(e.str()))?;
+        // Withdraw it while the background jobs end, so that no client finds a server that
+        // stops. It takes a second at most.
+        let withdrawal = async {
+            if let Some(announcement) = announcement {
+                announcement.stop().await;
+            }
+        };
+        let (ended, ()) = tokio::join!(lifespan::shutdown(started, &life), withdrawal);
+        ended.map_err(|e| fail(e.str()))?;
         result
     };
     tokio::select! {
