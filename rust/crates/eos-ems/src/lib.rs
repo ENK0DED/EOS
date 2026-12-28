@@ -21,7 +21,11 @@ use eos_optimization::solution::{OptimizationSolution, PlanningOutcome};
 use eos_optimization::task::PlanningTask;
 use eos_optimization::thermal::ThermalResolver;
 pub use eos_optimization::{
-    Error, Result, requestmodel::RunInputs, solution::Published, workload::Workload,
+    Error, Result,
+    forecast::{ForecastCoverage, ForecastCoverageWindow},
+    requestmodel::RunInputs,
+    solution::Published,
+    workload::Workload,
 };
 use eos_profile::profilestore::ProfileStore;
 use eos_pydantic::value::Value;
