@@ -23,6 +23,49 @@ use crate::heatpump::{
     heat_pump_electrical_settings, heat_pump_profile, literal, water_heating_curve,
 };
 
+/// What each measurement key measures, in the order the keys are bound.
+pub type MeasurementQuantities = Vec<(String, &'static str)>;
+
+/// `HeatSourceSettings.measurement_quantities`: what each measurement key of a source
+/// measures; a key bound twice keeps its first quantity. Both powers are in watts.
+#[must_use]
+pub fn measurement_quantities(source: &ModelInstance) -> MeasurementQuantities {
+    let mut quantities = MeasurementQuantities::new();
+    let mut bind = |owner: &ModelInstance, name: &str, quantity: &'static str| {
+        if let Some(key) = field(owner, name).as_str_like()
+            && !key.is_empty()
+            && !quantities.iter().any(|(known, _)| known == key)
+        {
+            quantities.push((key.to_owned(), quantity));
+        }
+    };
+    bind(source, "electric_power_measurement_key", "power");
+    bind(source, "thermal_power_measurement_key", "power");
+    if let Value::Model(heat_pump) = field(source, "heat_pump") {
+        bind(
+            heat_pump,
+            "delivery_temperature_measurement_key",
+            "temperature",
+        );
+        bind(
+            heat_pump,
+            "source_temperature_measurement_key",
+            "temperature",
+        );
+    }
+    quantities
+}
+
+/// `HeatSourceSettings.measurement_keys`: the measurement keys of a source without
+/// duplicates.
+#[must_use]
+pub fn measurement_keys(source: &ModelInstance) -> Vec<String> {
+    measurement_quantities(source)
+        .into_iter()
+        .map(|(key, _)| key)
+        .collect()
+}
+
 /// `RETIRED_FIELDS`: settings of the former staged heat model that a configuration may
 /// still hold.
 pub const RETIRED_FIELDS: [&str; 3] = ["stages", "min_run_seconds", "min_pause_seconds"];

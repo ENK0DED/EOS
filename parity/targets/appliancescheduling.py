@@ -20,6 +20,7 @@ run in progress pinned, ``plan_appliance``, ``daily_run_has_no_room``,
 ``deadline_missed``) and estimates the load of the daily ones beyond the horizon.
 """
 
+import copy
 import datetime
 from typing import Any, Optional, Sequence
 
@@ -158,10 +159,14 @@ def _orders(orders: Any) -> Any:
     }
 
 
+def _separation(separation: sch.RunSeparation) -> list[Any]:
+    return [py_int(separation.slots), py_int(separation.after_now)]
+
+
 def _plan(planned: sch.AppliancePlanInput) -> dict[str, Any]:
     return {
         "runs": [_run(run) for run in planned.runs],
-        "min_gap_slots": py_int(planned.min_gap_slots),
+        "separation": _separation(planned.separation),
         "missing_runs": py_int(planned.missing_runs),
         "strict_rule": planned.strict_rule,
         "open_orders": _orders(planned.open_orders),
@@ -193,7 +198,6 @@ def _fields(times: sch.ApplianceTimes) -> dict[str, Any]:
         "run_duration_seconds": times.run_duration_seconds,
         "earliest_start_datetime": encode(times.earliest_start_datetime),
         "deadline_datetime": encode(times.deadline_datetime),
-        "separation_slots": py_int(times.separation_slots),
         "next_cycle_earliest_slot": py_int(times.next_cycle_earliest_slot()),
     }
 
@@ -249,6 +253,9 @@ def _step(times: sch.ApplianceTimes, step: list[Any]) -> Any:
     name, *args = step
     if name == "fields":
         return _fields(times)
+    if name == "separation":
+        separation = times.separation(decode(args[0]))
+        return [_separation(separation), [py_int(separation.next_start(s)) for s in (0, 1, 5)]]
     if name == "report":
         times.reported_starts = [decode(start) for start in args[0]]
         times.reported_ends = {start: end for start, end in args[1]}
@@ -398,6 +405,12 @@ def _run_of(desc: list[Any]) -> sch.ApplianceRun:
     )
 
 
+def _separation_of(desc: list[Any]) -> sch.RunSeparation:
+    """The ``RunSeparation`` of ``[slots, after_now]``."""
+    slots, after_now = desc
+    return sch.RunSeparation(int_of(slots), int_of(after_now))
+
+
 def _orders_of(desc: Optional[dict[str, Any]]) -> Optional[OpenOrders]:
     """The ``OpenOrders`` of the dict that ``_orders`` writes."""
     if desc is None:
@@ -410,10 +423,10 @@ def _orders_of(desc: Optional[dict[str, Any]]) -> Optional[OpenOrders]:
     )
 
 
-def fitting_order(runs: list[list[Any]], separation: Any, earliest: Any) -> Any:
+def fitting_order(runs: list[list[Any]], separation: list[Any], earliest: Any) -> Any:
     """``_fitting_order(runs, separation, earliest)`` of the decoded runs."""
     ordered = sch._fitting_order(
-        [_run_of(run) for run in runs], int_of(separation), int_of(earliest)
+        [_run_of(run) for run in runs], _separation_of(separation), int_of(earliest)
     )
     return [_run(run) for run in ordered]
 
@@ -421,7 +434,7 @@ def fitting_order(runs: list[list[Any]], separation: Any, earliest: Any) -> Any:
 def choose_orders(
     runs: list[list[Any]],
     orders: dict[str, Any],
-    separation: Any,
+    separation: list[Any],
     planned: Any,
     earliest: Any,
 ) -> Any:
@@ -432,7 +445,7 @@ def choose_orders(
     chosen = sch._choose_orders(
         [_run_of(run) for run in runs],
         open_orders,
-        int_of(separation),
+        _separation_of(separation),
         planned=int_of(planned),
         earliest=int_of(earliest),
     )
@@ -451,7 +464,7 @@ def estimate_daily_load(
 
     Each plan is an ``AppliancePlanInput`` of an ``ApplianceTimes`` of ``settings``,
     ``slot_duration_h``, ``total_slots`` and ``completed_cycles``, with its ``runs``,
-    ``min_gap_slots``, ``missing_runs``, ``strict_rule`` and ``open_orders``. A caller may
+    ``separation`` (``[slots, after_now]``), ``missing_runs``, ``strict_rule`` and ``open_orders``. A caller may
     set ``run_slots`` and ``run_energy_wh`` of the model afterwards (``fields``).
     """
 
@@ -477,7 +490,7 @@ def estimate_daily_load(
             sch.AppliancePlanInput(
                 model=model(plan),
                 runs=tuple(_run_of(item) for item in plan["runs"]),
-                min_gap_slots=int_of(plan["min_gap_slots"]),
+                separation=_separation_of(plan["separation"]),
                 missing_runs=int_of(plan["missing_runs"]),
                 strict_rule=plan["strict_rule"],
                 open_orders=_orders_of(plan["open_orders"]),
@@ -961,6 +974,7 @@ def _times_cases() -> list[Case]:
             steps = [
                 ["fields"],
                 ["pin", slot0, observation],
+                ["separation", slot0],
                 ["order_mask", _at(tz, (2024, 6, 15, 7, 30, 0)), True],
                 ["order_mask", _at(tz, (2024, 6, 15, 7, 30, 0)), False],
                 ["order_masks", _at(tz, (2024, 6, 15, 16, 50, 0))],
@@ -1409,6 +1423,130 @@ def _times_cases() -> list[Case]:
     return [case]
 
 
+def _now_case() -> Case:
+    """Runs that start at the planning time, later than their slot, and cycle numbers."""
+    case = dtu_target._case(
+        "appliance/scheduling/appliance_times_from_now",
+        appliance_times,
+        "A run that starts now ends later than one that starts with slot 0: the distance to "
+        "the next cycle with and without a gap and with a gap beyond 64 bits, and the end of "
+        "the horizon; cycle numbers that do not start at 0 or are not in order.",
+    )
+    ctx = _ctx("Europe/Berlin")
+    tz = BERLIN
+    slot0 = _at(tz, (2026, 9, 16, 10, 0, 0))
+    hourly = _appliance_settings("hourly", duration_h=1, consumption_wh=1000, num_cycles=2)
+    for minute, second in ((0, 0), (2, 0), (2, 1), (45, 0), (59, 59)):
+        now = _at(tz, (2026, 9, 16, 10, minute, second))
+        for gap in (0, 1, py_int(2**70)):
+            gap_label = "2**70" if isinstance(gap, dict) else gap
+            for slot_h in (1.0, 0.25):
+                _call(
+                    case,
+                    f"10:{minute:02}:{second:02}, gap {gap_label} h, slots of {slot_h} h",
+                    ctx,
+                    _with(hourly, min_cycle_gap_h=gap),
+                    slot_h,
+                    round(24 / slot_h),
+                    0,
+                    None,
+                    False,
+                    False,
+                    [
+                        ["separation", slot0],
+                        ["pin", slot0, now],
+                        ["separation", slot0],
+                        ["plan", slot0, 0, True, False],
+                    ],
+                )
+    # A profile that does not fill its last slot: from now on it may still end in that slot.
+    short = _appliance_settings(
+        "short", load_profile_power_w=[1000.0] * 4, load_profile_interval_seconds=600, num_cycles=2
+    )
+    for minute in (15, 20, 25):
+        now = _at(tz, (2026, 9, 16, 10, minute, 0))
+        for horizon in (1, 2, 24):
+            _call(
+                case,
+                f"a run of 40 min from 10:{minute}, horizon {horizon}",
+                ctx,
+                short,
+                1.0,
+                horizon,
+                0,
+                None,
+                False,
+                False,
+                [
+                    ["pin", slot0, now],
+                    ["separation", slot0],
+                    ["allowed", slot0, 0, horizon, 0],
+                    ["open_start", slot0, 0, horizon, 0],
+                    ["allowed", slot0, 0, 1, 0],
+                    ["plan", slot0, 0, False, False],
+                ],
+            )
+    once = _with(hourly, num_cycles=1)
+    for minute, horizon in ((45, 1), (45, 2), (0, 1)):
+        _call(
+            case,
+            f"one run of 1 h from 10:{minute:02}, horizon {horizon}",
+            ctx,
+            once,
+            1.0,
+            horizon,
+            0,
+            None,
+            False,
+            False,
+            [
+                ["pin", slot0, _at(tz, (2026, 9, 16, 10, minute, 0))],
+                ["allowed", slot0, 0, horizon, 0],
+                ["plan", slot0, 0, False, False],
+            ],
+        )
+    morning, evening = _at(tz, (2026, 9, 17, 6, 0, 0)), _at(tz, (2026, 9, 17, 18, 0, 0))
+    for label, values in (
+        ("cycles 5 and 1", (5.0, 1.0)),
+        ("cycles 0 and 2", (0.0, 2.0)),
+        ("cycles 1.9 and 1.1", (1.9, 1.1)),
+        ("cycles None and 7", (None, 7.0)),
+    ):
+        for mode in ("ONCE", "DAILY"):
+            _call(
+                case,
+                f"{label}, {mode}",
+                ctx,
+                _appliance_settings(
+                    "numbers",
+                    schedule_mode=mode,
+                    duration_h=1,
+                    consumption_wh=1000,
+                    cycle_time_windows=[
+                        _window((18, 0), 2, value=values[0]),
+                        _window((6, 0), 2, value=values[1]),
+                    ],
+                ),
+                1.0,
+                48,
+                0,
+                None,
+                False,
+                False,
+                [
+                    ["fields"],
+                    ["pin", slot0, slot0],
+                    ["order_mask", morning, True],
+                    ["order_mask", evening, True],
+                    ["allowed", slot0, 0, 48, 0],
+                    ["allowed", slot0, 0, 48, None],
+                    ["open_orders", evening],
+                    ["plan", slot0, 0, True, False],
+                ],
+            )
+    return case
+
+
 def _wide_case() -> Case:
     """Settings that validate with values beyond 64 bits or beyond 63 cycles."""
     case = dtu_target._case(
@@ -1801,10 +1939,15 @@ def _review_cases() -> list[Case]:
     return [times, homes]
 
 
+def _distances(separation: Any) -> list[Any]:
+    """``[slots, after_now]``: one distance stands for both."""
+    return separation if isinstance(separation, list) else [separation, copy.copy(separation)]
+
+
 def _plan_desc(
     settings: dict[str, Any],
     runs: list[list[Any]],
-    min_gap_slots: Any,
+    separation: Any,
     slot_duration_h: float = 1.0,
     total_slots: int = 8,
     completed_cycles: int = 0,
@@ -1818,7 +1961,7 @@ def _plan_desc(
         "total_slots": total_slots,
         "completed_cycles": completed_cycles,
         "runs": runs,
-        "min_gap_slots": min_gap_slots,
+        "separation": _distances(separation),
         "missing_runs": 0,
         "strict_rule": False,
         "open_orders": open_orders,
@@ -1885,6 +2028,19 @@ def _direct_cases() -> list[Case]:
             0,
         ),
         ("earliest 2**64", [[0, _date((2024, 1, 1)), [0], False]], 1, py_int(2**64)),
+        # The run in slot 0 starts now and ends one slot later.
+        (
+            "the second run after a run from now on",
+            [[0, _date((2024, 1, 1)), [0], False], [1, _date((2024, 1, 1)), [2], False]],
+            [2, 3],
+            0,
+        ),
+        (
+            "the second run after a run in slot 1",
+            [[0, _date((2024, 1, 1)), [1], False], [1, _date((2024, 1, 1)), [3], False]],
+            [2, 3],
+            0,
+        ),
         (
             "an earlier start that cannot be used",
             [[0, _date((2024, 1, 1)), [0, 5], False], [1, _date((2024, 1, 1)), [2, 6], False]],
@@ -1892,7 +2048,7 @@ def _direct_cases() -> list[Case]:
             2,
         ),
     ):
-        fitting.call(label, runs, separation, earliest)
+        fitting.call(label, runs, _distances(separation), earliest)
     choose = Case(
         "appliance/scheduling/choose_orders",
         choose_orders,
@@ -1904,6 +2060,8 @@ def _direct_cases() -> list[Case]:
     pair = [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]]
     for label, choose_runs, orders, separation, planned in (
         ("strict, both", pair, _strict(2, 2), 2, 0),
+        ("strict, a run from now on", pair, _strict(2, 2), [2, 4], 0),
+        ("exact, a run from now on", pair, _exact(2, 2, [True] * 4), [2, 4], 0),
         ("strict, one left", pair, _strict(2, 1), 2, 0),
         ("strict, planned", pair, _strict(2, 2), 2, 1),
         ("strict, a run without starts", [[0, None, [], False]], _strict(1, 1), 1, 0),
@@ -1939,7 +2097,7 @@ def _direct_cases() -> list[Case]:
             0,
         ),
     ):
-        choose.call(label, choose_runs, orders, separation, planned, 0)
+        choose.call(label, choose_runs, orders, _distances(separation), planned, 0)
     estimate = dtu_target._case(
         "appliance/scheduling/estimate_daily_load",
         estimate_daily_load,
@@ -1986,6 +2144,20 @@ def _direct_cases() -> list[Case]:
         30,
         True,
     )
+    for skip in (False, True):
+        estimate.call(
+            f"two cycles after a run from now on, skip {skip}",
+            ctx,
+            [
+                _plan_desc(
+                    _with(daily, num_cycles=3), [[0, _date((2024, 1, 1)), [0], False]], [1, 3]
+                )
+            ],
+            zero,
+            0,
+            30,
+            skip,
+        )
     four = _appliance_settings(
         "four",
         schedule_mode="DAILY",
@@ -2231,6 +2403,7 @@ def record() -> list[Case]:
             *_small_cases(),
             *_direct_cases(),
             *_times_cases(),
+            _now_case(),
             _wide_case(),
             *_review_cases(),
             *_household_cases(),

@@ -195,6 +195,19 @@ fn lookup_of_single_queries() {
 }
 
 #[test]
+fn with_efficiency_at_scales_the_losses() {
+    replay("profile/runtime/with_efficiency_at", |call| {
+        let (reference, efficiency) = (
+            arg_number(call, "reference")?,
+            arg_number(call, "efficiency")?,
+        );
+        Ok(curve_of(call)?
+            .and_then(|curve| curve.with_efficiency_at(reference, efficiency))
+            .map(|curve| curve_form(&curve)))
+    });
+}
+
+#[test]
 fn curve_value_needs_a_value() {
     replay("profile/runtime/curve_value", |call| {
         let query = arg_number(call, "query")?;
@@ -450,6 +463,21 @@ fn limit_map(call: &Call) -> Result<PrecomputedChargeDischargeLimitMap, CaseErro
         fill: field("fill")?.as_optional_f64()?,
         allowed_min_deg_c: field("allowed_min_degC")?.as_optional_f64()?,
         allowed_max_deg_c: field("allowed_max_degC")?.as_optional_f64()?,
+        clamp: field("clamp")?.as_bool()?,
+        points: match field("points")? {
+            Golden::Null => None,
+            items => Some(
+                items
+                    .as_list()?
+                    .iter()
+                    .map(|item| {
+                        let item = item.as_list()?;
+                        let key = numbers(&item[0])?;
+                        Ok(((key[0], key[1]), number(&item[1])?))
+                    })
+                    .collect::<Result<_, CaseError>>()?,
+            ),
+        },
     })
 }
 

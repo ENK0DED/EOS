@@ -94,6 +94,8 @@ struct StubProfile {
     discharge_map: StubMap,
     charge_efficiency: PrecomputedEfficiencyCurve,
     discharge_efficiency: PrecomputedEfficiencyCurve,
+    efficiency_reference_capacity_wh: Option<Int>,
+    scale_efficiency_curves: bool,
 }
 
 impl BatteryProfile for StubProfile {
@@ -126,6 +128,12 @@ impl BatteryProfile for StubProfile {
     }
     fn full_charge_detect_percentage(&self) -> i64 {
         self.full_charge_detect_percentage
+    }
+    fn efficiency_reference_capacity_wh(&self) -> Option<Int> {
+        self.efficiency_reference_capacity_wh.clone()
+    }
+    fn scale_efficiency_curves(&self) -> bool {
+        self.scale_efficiency_curves
     }
     fn max_charge_crate(
         &self,
@@ -217,6 +225,16 @@ fn stub_profile(golden: &Golden) -> StubProfile {
         discharge_efficiency: efficiency_curve(
             golden.get("discharge_efficiency").expect("a curve"),
         ),
+        efficiency_reference_capacity_wh: {
+            let capacity = golden
+                .get("efficiency_reference_capacity_wh")
+                .expect("a capacity");
+            (!capacity.is_null()).then(|| Int::from(capacity.as_i64().expect("an int")))
+        },
+        scale_efficiency_curves: golden
+            .get("scale_efficiency_curves")
+            .and_then(Golden::as_bool)
+            .expect("a bool"),
     }
 }
 
@@ -312,6 +330,16 @@ fn stub_profiles() -> Result<(), Error> {
                         (
                             "discharge_efficiency",
                             curve_value(&p.discharge_efficiency.0),
+                        ),
+                        (
+                            "efficiency_reference_capacity_wh",
+                            p.efficiency_reference_capacity_wh
+                                .as_ref()
+                                .map_or(Golden::Null, int_value),
+                        ),
+                        (
+                            "scale_efficiency_curves",
+                            Golden::Bool(p.scale_efficiency_curves),
                         ),
                     ])
                 }
@@ -482,8 +510,8 @@ fn full_charge_value(full: &BatteryFullCharge) -> Golden {
     ])
 }
 
-fn curves_value(curves: Option<&BatteryPowerCurves>) -> Golden {
-    curves.map_or(Golden::Null, |c| {
+fn curves_value(c: &BatteryPowerCurves) -> Golden {
+    {
         Golden::map([
             ("temperature_degC", Golden::Float(c.temperature_degc)),
             (
@@ -508,7 +536,7 @@ fn curves_value(curves: Option<&BatteryPowerCurves>) -> Golden {
                 points(c.discharging_efficiency_curve.as_ref()),
             ),
         ])
-    })
+    }
 }
 
 fn storage_value(s: &StorageParams) -> Golden {
@@ -666,7 +694,7 @@ fn resolve_battery_power_curves_cases() -> Result<(), Error> {
             &Int::from(int_arg(call, "capacity_wh")),
             float_arg(call, "temperature_degC"),
         )
-        .map(|curves| curves_value(curves.as_ref()))
+        .map(|curves| curves_value(&curves))
     })
 }
 
@@ -740,7 +768,7 @@ fn resolve_power_curves() -> Result<(), Error> {
         let device = device(call);
         let p = device.resolve_operating_parameters(point(call))?;
         let curves = device.resolve_power_curves(&p)?;
-        Ok(method_value(curves_value(curves.as_ref()), &[], &[]))
+        Ok(method_value(curves_value(&curves), &[], &[]))
     })
 }
 
@@ -792,6 +820,89 @@ fn to_storage_params() -> Result<(), Error> {
             &mut errors,
         )?;
         Ok(method_value(storage_value(&params), &[], &errors))
+    })
+}
+
+/// The copy of the settings for a vehicle.
+#[test]
+fn as_vehicle() -> Result<(), Error> {
+    let fields_set = |model: &eos_pydantic::value::ModelInstance| {
+        let mut names = model.fields_set.clone();
+        names.sort();
+        strs(&names)
+    };
+    let profile = |model: &eos_pydantic::value::ModelInstance| {
+        Golden::Str(model.get("battery_profile").expect("a profile").str())
+    };
+    replay("devsettings/battery/as_vehicle", |call| {
+        let value = instance(call, "document");
+        let settings = model(&value);
+        let vehicle = eos_devsettings::batterysettings::as_vehicle(settings);
+        let device = BatteryDevice::new(&vehicle, store())?;
+        let mut errors = Vec::new();
+        let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
+            "fields" => {
+                let options = DumpOptions {
+                    exclude_unset: true,
+                    ..DumpOptions::default()
+                };
+                let unset = eos_pydantic::serialize::model_dump(
+                    &Value::Model(vehicle.clone().into()),
+                    &options,
+                )
+                .expect("a dump");
+                Golden::map([
+                    ("battery_profile", profile(&vehicle)),
+                    ("fields_set", fields_set(&vehicle)),
+                    (
+                        "original",
+                        Golden::List(vec![profile(settings), fields_set(settings)]),
+                    ),
+                    ("unset", common::encode(&unset)),
+                ])
+            }
+            "parameters_or_defaults" => {
+                let (p, tables) = device.resolve_operating_parameters_or_defaults(
+                    None,
+                    true,
+                    true,
+                    &mut errors,
+                )?;
+                Golden::List(vec![parameters_value(&p), Golden::Bool(tables)])
+            }
+            "effective" => null_or(
+                eos_devsettings::batterysettings::reference_resolution(&vehicle, &*store())?
+                    .0
+                    .map(|p| p.charging_efficiency),
+            ),
+            other => panic!("no call {other}"),
+        };
+        Ok(method_value(result, &[], &errors))
+    })
+}
+
+/// Date times without timezone are local time at the site.
+#[test]
+fn to_site_datetime() -> Result<(), Error> {
+    replay("devsettings/battery/to_site_datetime", |call| {
+        let field = call.arg("field").and_then(Golden::as_str).expect("a field");
+        let mut data = plain(call.arg("document").expect("a document"));
+        if bool_arg(call, "naive_object")
+            && let Value::Dict(document) = &mut data
+        {
+            let text = document.get_str(field).expect("a date time").str();
+            let naive = eos_time::isoformat::datetime_fromisoformat(&text).expect("an ISO text");
+            document.insert(
+                Value::from(field),
+                eos_pydantic_time::objects::from_datetime(naive),
+            );
+        }
+        let settings = eos_devsettings::sitetime::validating_with(timezone(call), || {
+            model_validate(settings_class(), &data, None).expect("valid settings")
+        });
+        Ok(moment_value(
+            model(&settings).get(field).expect("the field"),
+        ))
     })
 }
 
@@ -853,7 +964,7 @@ fn big_capacity() -> Result<(), Error> {
             }
             "resolve_power_curves" => {
                 let p = device.resolve_operating_parameters(None)?;
-                curves_value(device.resolve_power_curves(&p)?.as_ref())
+                curves_value(&device.resolve_power_curves(&p)?)
             }
             "to_storage_params" => {
                 let p = device.resolve_operating_parameters(None)?;

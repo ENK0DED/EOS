@@ -29,6 +29,7 @@ use eos_profile::batteryprofileruntime::{self, PrecomputedEfficiencyCurve};
 use eos_profile::inverterprofile;
 use eos_profile::profilecurve::{CurveInterpolation, OutOfRangeBehavior, PrecomputedCurve};
 use eos_profile::profilestore::{Compiled, DocumentType, ProfileStore};
+use eos_pydantic::value::Int;
 
 use crate::profile::{
     BatteryProfile, BatteryProfileStore, Curve, CurveFactory, InverterProfile,
@@ -86,6 +87,15 @@ impl Curve for PrecomputedCurve {
     fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError> {
         Self::lookup(self, query).map_err(profile_error)
     }
+
+    fn with_efficiency_at(
+        &self,
+        reference: f64,
+        efficiency: f64,
+    ) -> Result<Arc<dyn Curve>, ProfileError> {
+        let curve = Self::with_efficiency_at(self, reference, efficiency)?;
+        Ok(Arc::new(curve))
+    }
 }
 
 /// `c_rate` is `x`, `efficiency` is `y`.
@@ -100,6 +110,15 @@ impl Curve for PrecomputedEfficiencyCurve {
 
     fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError> {
         Self::lookup(self, query).map_err(profile_error)
+    }
+
+    fn with_efficiency_at(
+        &self,
+        reference: f64,
+        efficiency: f64,
+    ) -> Result<Arc<dyn Curve>, ProfileError> {
+        let curve = PrecomputedCurve::with_efficiency_at(&self.0, reference, efficiency)?;
+        Ok(Arc::new(curve))
     }
 }
 
@@ -144,6 +163,14 @@ impl BatteryProfile for batteryprofileruntime::BatteryProfile {
         self.full_charge_detect_percentage
     }
 
+    fn efficiency_reference_capacity_wh(&self) -> Option<Int> {
+        self.efficiency_reference_capacity_wh.clone()
+    }
+
+    fn scale_efficiency_curves(&self) -> bool {
+        self.scale_efficiency_curves
+    }
+
     fn max_charge_crate(
         &self,
         temperature_degc: f64,
@@ -166,14 +193,6 @@ impl BatteryProfile for batteryprofileruntime::BatteryProfile {
 
     fn discharge_efficiency(&self) -> &dyn Curve {
         &self.discharge_efficiency
-    }
-
-    fn charge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
-        Self::charge_efficiency_at(self, c_rate).map_err(profile_error)
-    }
-
-    fn discharge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
-        Self::discharge_efficiency_at(self, c_rate).map_err(profile_error)
     }
 }
 
@@ -207,6 +226,8 @@ pub fn inverter_profile(profile: inverterprofile::InverterProfile) -> InverterPr
         power_derating: profile
             .power_derating
             .map(|curve| Arc::new(curve) as Arc<dyn Curve>),
+        standby_power_w: profile.standby_power_w,
+        scale_efficiency_curves: profile.scale_efficiency_curves,
     }
 }
 

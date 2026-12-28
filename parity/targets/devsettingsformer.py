@@ -809,6 +809,16 @@ def _has_own_limits_case() -> Case:
             "inverters",
             {"device_id": "i", "inverter_profile": "hybrid-10k"},
         ),
+        ("inverter legacy", "inverters", {"device_id": "i", "inverter_profile": "legacy-flat"}),
+        (
+            "inverter legacy max power",
+            "inverters",
+            {
+                "device_id": "i",
+                "inverter_profile": "legacy-flat",
+                "profile_adjustment": {"max_power_w": 5000.0},
+            },
+        ),
         (
             "inverter max power",
             "inverters",

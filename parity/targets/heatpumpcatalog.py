@@ -23,7 +23,12 @@ from parity.case import Case
 from parity.pydanticcodec import encode
 
 FOLDER = "hp-catalog"
-NAMES = ("heatpumppresets.json", "heatpumpmanufacturerpresets.json")
+NAMES = (
+    "heatpumppresets.json",
+    "heatpumpmanufacturerpresets.json",
+    "heatpumpmeasuredpresets.json",
+)
+EMPTY = '{"profiles": {}}'
 
 
 def list_heat_pump_presets() -> Any:
@@ -74,6 +79,11 @@ PROFILE = (
 def _catalog(*ids: str) -> str:
     """Return a catalog text of valid profiles with these identifiers."""
     return '{"profiles": {%s}}' % ", ".join(f'"{key}": {PROFILE % key}' for key in ids)
+
+
+def _three(contents: list[Any]) -> list[Any]:
+    """Return the contents of all catalog files: those not named hold no profile."""
+    return [*contents, *[EMPTY] * (len(NAMES) - len(contents))]
 
 
 def _real_cases() -> list[Case]:
@@ -144,10 +154,13 @@ def _files_case() -> Case:
         ("deep profiles", ['{"profiles": ' + "[" * 30000 + "]" * 30000 + "}", empty]),
         ("deep profile", ['{"profiles": {"a": ' + "[" * 400 + "]" * 400 + "}}", empty]),
         ("ids beyond ascii", [_catalog("z", "é", "Z", "ä1"), _catalog("€")]),
+        ("third missing", [_catalog("a"), empty, None]),
+        ("third with profiles", [_catalog("b"), empty, _catalog("a")]),
+        ("duplicate in the third", [_catalog("a"), _catalog("b"), _catalog("a")]),
     ]  # fmt: skip
     for label, files in contents:
         for call, preset_id in [("list", ""), ("get", "a"), ("get", "missing"), ("read", "")]:
-            case.call(f"{label}: {call} {preset_id}".rstrip(), files, call, preset_id)
+            case.call(f"{label}: {call} {preset_id}".rstrip(), _three(files), call, preset_id)
     return case
 
 
@@ -173,7 +186,7 @@ def _limits_case() -> Case:
     ]  # fmt: skip
     for label, files in contents:
         for call, preset_id in [("list", ""), ("get", "a"), ("read", "")]:
-            case.call(f"{label}: {call} {preset_id}".rstrip(), files, call, preset_id)
+            case.call(f"{label}: {call} {preset_id}".rstrip(), _three(files), call, preset_id)
     return case
 
 

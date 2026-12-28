@@ -36,6 +36,16 @@ fn forbid() -> Config {
     }
 }
 
+/// `{"x-scope": [str(ConfigScope.UNUSED)]}`.
+fn unused() -> Value {
+    let mut scope = Dict::new();
+    scope.insert(
+        Value::from("x-scope"),
+        Value::List(vec![Value::from("UNUSED")]),
+    );
+    Value::Dict(scope)
+}
+
 /// `str | None`.
 fn optional_text() -> Type {
     Type::optional(Type::Str)
@@ -323,12 +333,17 @@ pub fn thermal_zone_settings() -> &'static Arc<ModelClass> {
             .field(
                 "recovery_max_heating_rate_kelvin_per_hour",
                 Type::optional(finite_number()),
-                Field::default(Value::None).gt(0).le(20).description(
-                    "Optional: when the room starts below the comfort minimum, the initial \
-                     recovery aims at a rise of at most this many kelvin per hour (raised \
-                     automatically if the minimum could not be reached in time). Null keeps the \
-                     immediate-target recovery at full available power.",
-                ),
+                Field::default(Value::None)
+                    .gt(0)
+                    .le(20)
+                    .description(
+                        "Not used yet: the setting has no effect. Optional: when the room starts \
+                         below the comfort minimum, the initial recovery aims at a rise of at \
+                         most this many kelvin per hour (raised automatically if the minimum \
+                         could not be reached in time). Null keeps the immediate-target recovery \
+                         at full available power.",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "comfort",
@@ -392,7 +407,8 @@ pub fn thermal_zone_settings() -> &'static Arc<ModelClass> {
                 Type::optional(Type::Model(Arc::clone(
                     thermal_distribution_observer_settings(),
                 ))),
-                Field::default(Value::None),
+                optional_key("Not used yet: the setting has no effect.")
+                    .json_schema_extra(unused()),
             )
             .field(
                 "distribution",
@@ -503,11 +519,6 @@ fn raised(error: &Error) -> PyErrorValue {
 pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        let mut scope = Dict::new();
-        scope.insert(
-            Value::from("x-scope"),
-            Value::List(vec![Value::from("UNUSED")]),
-        );
         ModelBuilder::new("ThermalCommonSettings")
             .config(forbid())
             .subclass_of(settings_base_model())
@@ -523,7 +534,7 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
                         "Off preserves normal planning; shadow permits only the separate \
                          thermal API. Live control is not implemented.",
                     )
-                    .json_schema_extra(Value::Dict(scope)),
+                    .json_schema_extra(unused()),
             )
             .field(
                 "zones",
@@ -537,17 +548,23 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
                     default_instance(thermal_tracking_settings())
                 })
                 .description(
-                    "Separate disabled-by-default room-target pilot; never executes the full \
-                     plan.",
-                ),
+                    "Not used yet: the setting has no effect. Separate disabled-by-default \
+                     room-target pilot; never executes the full plan.",
+                )
+                .json_schema_extra(unused()),
             )
             .field(
                 "planning_time_limit_seconds",
                 finite_number(),
-                Field::default(60.0).gt(0).le(3600).description(
-                    "Cooperative total optimization budget, including all thermal planning \
-                     stages; not a hard process timeout or the native-data resolver duration.",
-                ),
+                Field::default(60.0)
+                    .gt(0)
+                    .le(3600)
+                    .description(
+                        "Not used yet: the setting has no effect. Cooperative total optimization \
+                         budget, including all thermal planning stages; not a hard process \
+                         timeout or the native-data resolver duration.",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "electric_power_block_seconds",
@@ -557,10 +574,11 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
                     .ge(900)
                     .multiple_of(900)
                     .description(
-                        "Optional hard constant-electric-power blocks; null lets electricity \
-                         follow the physical heat-pump map each slot. Not an actuator dwell \
-                         time.",
-                    ),
+                        "Not used yet: the setting has no effect. Optional hard \
+                         constant-electric-power blocks; null lets electricity follow the \
+                         physical heat-pump map each slot. Not an actuator dwell time.",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "solver_process_memory_limit_mb",
@@ -570,33 +588,45 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
                     .ge(128)
                     .le(8192)
                     .description(
-                        "Isolated solver memory limit; Linux address-space cap plus sampled \
-                     process-tree RSS.",
-                    ),
+                        "Not used yet: the setting has no effect. Isolated solver memory limit; \
+                         Linux address-space cap plus sampled process-tree RSS.",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "solver_process_grace_seconds",
                 finite_number(),
-                Field::default(5.0).gt(0).le(30).description(
-                    "Startup/transport allowance beyond the cooperative planning budget; then \
-                     kill worker.",
-                ),
+                Field::default(5.0)
+                    .gt(0)
+                    .le(30)
+                    .description(
+                        "Not used yet: the setting has no effect. Startup/transport allowance \
+                         beyond the cooperative planning budget; then kill worker.",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "pattern_polish_seconds",
                 finite_number(),
-                Field::default(0.0).ge(0).le(60).description(
-                    "Seconds of the joint stage spent on exact local improvement of the \
-                     heat-source on/off pattern (short pauses/bursts); 0 disables it (previous \
-                     behaviour).",
-                ),
+                Field::default(0.0)
+                    .ge(0)
+                    .le(60)
+                    .description(
+                        "Not used yet: the setting has no effect. Seconds of the joint stage \
+                         spent on exact local improvement of the heat-source on/off pattern \
+                         (short pauses/bursts); 0 disables it (previous behaviour).",
+                    )
+                    .json_schema_extra(unused()),
             )
             .field(
                 "plan_ttl_seconds",
                 Type::Int,
-                Field::default(1800)
-                    .gt(0)
-                    .description("Configured future plan lease in seconds."),
+                Field::default(1800).gt(0).description(
+                    "Validity of the thermal plan from the start of a run in seconds. Must be \
+                     longer than 'ems.interval' plus the duration of two runs, as the next plan \
+                     is there at the end of the next run; otherwise there is no valid thermal \
+                     plan for a part of the time.",
+                ),
             )
             .field(
                 "absence_delay_seconds",
@@ -608,16 +638,20 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
             .field(
                 "measurement_max_age_seconds",
                 Type::Int,
-                Field::default(180)
-                    .gt(0)
-                    .description("Maximum age of room measurements in seconds."),
+                Field::default(600).gt(0).description(
+                    "Maximum age of the measurements of zones and heat sources [s]. A reading \
+                     also counts this long in the room history, which has to be covered to 90 %. \
+                     Set it to more than the time between two readings: an adapter reads once per \
+                     energy management run (ems.interval).",
+                ),
             )
             .field(
                 "presence_max_age_seconds",
                 Type::Int,
-                Field::default(90)
-                    .gt(0)
-                    .description("Maximum age of valid presence data in seconds."),
+                Field::default(90).gt(0).description(
+                    "Maximum age of valid presence data [s]. The planning uses the lower of this \
+                     value and presence.sample_max_age_seconds.",
+                ),
             )
             .field_validator(
                 &[
@@ -632,6 +666,64 @@ pub fn thermal_common_settings() -> &'static Arc<ModelClass> {
             .field_validator(&["zones"], "validate_zone_ids", validate_zone_ids())
             .build()
     })
+}
+
+/// What each measurement key measures (`"temperature"` or `"presence"`), in the order of a
+/// Python dict; a key bound twice keeps its first.
+pub type MeasurementQuantities = Vec<(String, &'static str)>;
+
+/// `quantities.setdefault(key, quantity)`.
+fn bind(quantities: &mut MeasurementQuantities, key: &str, quantity: &'static str) {
+    if !quantities.iter().any(|(known, _)| known == key) {
+        quantities.push((key.to_owned(), quantity));
+    }
+}
+
+/// `ThermalZoneSettings.measurement_quantities`: what each measurement key of the zone
+/// measures. The keys of the dict are `ThermalZoneSettings.measurement_keys`.
+///
+/// # Errors
+///
+/// The `AttributeError` of an instance without one of the fields.
+pub fn zone_measurement_quantities(zone: &Value) -> Result<MeasurementQuantities> {
+    let bindings = attribute(zone, "distribution_measurements")?;
+    let mut quantities = MeasurementQuantities::new();
+    for (owner, name, quantity) in [
+        (zone, "room_temperature_measurement_key", "temperature"),
+        (zone, "presence_measurement_key", "presence"),
+        (zone, "outdoor_temperature_measurement_key", "temperature"),
+        (zone, "target_measurement_key", "temperature"),
+        (bindings, BINDING_KEYS[0], "temperature"),
+        (bindings, BINDING_KEYS[1], "temperature"),
+        (bindings, BINDING_KEYS[2], "temperature"),
+        (bindings, BINDING_KEYS[3], "temperature"),
+    ] {
+        if let Some(key) = attribute(owner, name)?
+            .as_str_like()
+            .filter(|key| !key.is_empty())
+        {
+            bind(&mut quantities, key, quantity);
+        }
+    }
+    Ok(quantities)
+}
+
+/// `ThermalCommonSettings.measurement_quantities`: what each measurement key of the zones
+/// measures. The keys of the dict are `ThermalCommonSettings.measurement_keys`.
+///
+/// # Errors
+///
+/// The errors of [`zone_measurement_quantities`].
+pub fn common_measurement_quantities(settings: &Value) -> Result<MeasurementQuantities> {
+    let mut quantities = MeasurementQuantities::new();
+    if let Value::Dict(zones) = attribute(settings, "zones")? {
+        for (_, zone) in zones.iter() {
+            for (key, quantity) in zone_measurement_quantities(zone)? {
+                bind(&mut quantities, &key, quantity);
+            }
+        }
+    }
+    Ok(quantities)
 }
 
 /// `require_thermal_control_disabled(settings)`: ordinary planning stays electrical in

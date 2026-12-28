@@ -2586,6 +2586,141 @@
     ],
     "logs": []
    }
+  },
+  {
+   "label": "lfp-10k minimum 4000.0 rates None",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+     "charge_rates": null
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     []
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum 4000.5 rates None",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+     "charge_rates": null
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     ["Battery 'battery1': 'min_charge_power_w' 4000.5 W is above the 4000.0 W of its highest charge level; it is never charged at a planned level, e.g. from the grid."]
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum 4000.5 rates []",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"}
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     ["Battery 'battery1': 'min_charge_power_w' 4000.5 W is above the 4000.0 W of its highest charge level; it is never charged at a planned level, e.g. from the grid."]
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum 2500.25 rates [0.0, 0.5]",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "40a3888000000000", "repr": "2500.25"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     ["Battery 'battery1': 'min_charge_power_w' 2500.25 W is above the 2000.0 W of its highest charge level; it is never charged at a planned level, e.g. from the grid."]
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum 2000.0 rates [0.0, 0.5]",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     []
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum 100.0 rates [0.0]",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     []
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k minimum None rates [0.01]",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k",
+     "min_charge_power_w": null,
+     "charge_rates": [
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ]
+    }
+   },
+   "result": {
+    "result": [
+     [],
+     []
+    ],
+    "logs": []
+   }
   }
  ]
 }

@@ -14,9 +14,9 @@ use eos_thermal::thermalmodels::{
     thermal_building_rc2_parameters, thermal_comfort_band, thermal_rc2_parameters,
 };
 use eos_thermal::thermalsettings::{
-    require_thermal_control_disabled, thermal_common_settings,
+    common_measurement_quantities, require_thermal_control_disabled, thermal_common_settings,
     thermal_distribution_measurement_bindings, thermal_distribution_observer_settings,
-    thermal_zone_settings,
+    thermal_zone_settings, zone_measurement_quantities,
 };
 use eos_thermal::thermaltracking::thermal_tracking_settings;
 use eos_time::context::{Clock, Context, Environ, with_context};
@@ -113,6 +113,33 @@ fn assignments() -> Result<(), Error> {
             })
         })?;
         report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn measurement_quantities() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("thermalsettings/measurement_quantities")?.calls {
+        let model = call.arg("model")?.as_str()?;
+        let fields = arg(call, "fields")?;
+        let instance = with_context(context(), || {
+            model_validate(registry().model(model), &fields, None)
+        })
+        .map_err(|e| setup(format!("{e:?}")))?;
+        let quantities = if model == "ThermalZoneSettings" {
+            zone_measurement_quantities(&instance)
+        } else {
+            common_measurement_quantities(&instance)
+        };
+        report.add(call.compare_outcome(quantities.map(|items| {
+            Golden::list(
+                items
+                    .iter()
+                    .map(|(key, quantity)| Golden::list([key.as_str(), *quantity])),
+            )
+        })));
     }
     report.finish();
     Ok(())

@@ -160,6 +160,8 @@ FULL_BATTERY: dict[str, Any] = {
     "chemistry": "LFP",
     "nominal_voltage_v": 51.2,
     "nominal_capacity_wh": 10240.0,
+    "scale_efficiency_curves": True,
+    "efficiency_reference_capacity_wh": 50000.0,
     "max_charge_power_w": 5000,
     "max_discharge_power_w": 6000.5,
     "full_charge_interval_days": 21,
@@ -266,6 +268,27 @@ def _validate_case() -> Case:
                 full_charge_detect_percentage=0,
                 full_charge_interval_days=0,
             ),
+        ),
+        *(
+            (
+                "BatteryProfileSettings",
+                f"efficiency reference capacity {capacity!r}",
+                _with(BATTERY, efficiency_reference_capacity_wh=capacity),
+            )
+            for capacity in (0, 0.5, 2**64)
+        ),
+        (
+            "BatteryProfileSettings",
+            "scaling as text",
+            _with(BATTERY, scale_efficiency_curves="maybe"),
+        ),
+        *(
+            (
+                "InverterProfileSettings",
+                f"standby {power!r}",
+                _with(INVERTER, standby_power_w=power, scale_efficiency_curves=True),
+            )
+            for power in (0, 13.5, -0.5, float("inf"), float("nan"), None)
         ),
         ("BatteryProfileSettings", "empty model", _with(BATTERY, battery_model="")),
         (
@@ -485,7 +508,15 @@ def _dump_case() -> Case:
         (
             "InverterProfileSettings",
             "full",
-            json.dumps(_with(INVERTER, nominal_power_w=10000, power_derating=DERATING)),
+            json.dumps(
+                _with(
+                    INVERTER,
+                    nominal_power_w=10000,
+                    power_derating=DERATING,
+                    standby_power_w=13,
+                    scale_efficiency_curves=True,
+                )
+            ),
         ),
         ("EfficiencyCurve", "defaults", json.dumps(CURVE)),
         (

@@ -44,6 +44,23 @@ fn float_fixed() -> Result<(), Error> {
 }
 
 #[test]
+fn float_general() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pyfmt/float_general_each")?.calls {
+        let actual: Vec<String> = call
+            .arg("values")?
+            .to_f64s()?
+            .into_iter()
+            .map(pyfmt::float_general)
+            .collect();
+        report.add(call.compare_result(texts(&actual)));
+    }
+    assert_eq!(report.compared(), 6);
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn shape_repr() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pyfmt/shape_text")?.calls {

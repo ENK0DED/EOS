@@ -84,6 +84,8 @@ fn stub_profile(golden: &Golden) -> InverterProfile {
         dc_to_ac_efficiency: curve("dc_to_ac_efficiency").expect("a curve"),
         ac_to_dc_efficiency: curve("ac_to_dc_efficiency").expect("a curve"),
         power_derating: curve("power_derating"),
+        standby_power_w: float(golden, "standby_power_w"),
+        scale_efficiency_curves: bool_at(golden, "scale_efficiency_curves"),
     }
 }
 
@@ -166,6 +168,11 @@ fn stub_profiles() -> Result<(), Error> {
                         (
                             "power_derating",
                             optional_curve_value(spec.get("power_derating")?),
+                        ),
+                        ("standby_power_w", Golden::Float(p.standby_power_w)),
+                        (
+                            "scale_efficiency_curves",
+                            Golden::Bool(p.scale_efficiency_curves),
                         ),
                     ]),
                 };
@@ -333,6 +340,7 @@ fn parameters_value(p: &InverterOperatingParameters) -> Golden {
         ),
         ("dc_to_ac_efficiency", Golden::Float(p.dc_to_ac_efficiency)),
         ("ac_to_dc_efficiency", Golden::Float(p.ac_to_dc_efficiency)),
+        ("standby_power_w", Golden::Float(p.standby_power_w)),
     ])
 }
 
@@ -364,6 +372,7 @@ fn inverter_params_value(p: &InverterParams) -> Golden {
             "dc_to_ac_efficiency_reference_load_fraction",
             Golden::Float(p.dc_to_ac_efficiency_reference_load_fraction),
         ),
+        ("standby_power_w", Golden::Float(p.standby_power_w)),
     ])
 }
 
@@ -442,6 +451,7 @@ fn check_inverter_adjustment_cases() -> Result<(), Error> {
             ac_to_dc_efficiency_curve: vec![(0.0, 1.0), (1.0, 1.0)],
             dc_to_ac_efficiency: 1.0,
             ac_to_dc_efficiency: 1.0,
+            standby_power_w: 0.0,
         };
         Ok(strs(&check_inverter_adjustment(
             &settings(call),

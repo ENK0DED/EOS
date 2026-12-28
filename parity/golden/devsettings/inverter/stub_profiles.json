@@ -80,7 +80,9 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "hybrid-10k": {
       "inverter_model": "Hybrid 10k",
@@ -132,7 +134,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "hybrid-5k": {
       "inverter_model": "Hybrid 5k",
@@ -180,7 +184,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "cold": {
       "inverter_model": "Cold",
@@ -230,7 +236,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "negative-zero": {
       "inverter_model": "Negative zero",
@@ -280,7 +288,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "overheated": {
       "inverter_model": "Overheated",
@@ -328,7 +338,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "steps": {
       "inverter_model": "Steps",
@@ -363,7 +375,9 @@
        "interpolation": "none",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "reject": {
       "inverter_model": "Reject",
@@ -407,7 +421,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "reject"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "zero-nominal": {
       "inverter_model": "Zero nominal",
@@ -444,7 +460,9 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "generic-total": {
       "inverter_model": "Generic total",
@@ -481,7 +499,176 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
+     },
+     "scaled": {
+      "inverter_model": "Scaled",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": {
+       "x": [
+        {"$f64": "4046800000000000", "repr": "45.0"},
+        {"$f64": "4051800000000000", "repr": "70.0"}
+       ],
+       "y": [
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "standby_power_w": {"$f64": "4029000000000000", "repr": "12.5"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-generic": {
+      "inverter_model": "Scaled generic",
+      "nominal_power_w": null,
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-zero": {
+      "inverter_model": "Scaled zero",
+      "nominal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": true
+     },
+     "standby": {
+      "inverter_model": "Standby",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+      "scale_efficiency_curves": false
      },
      "broken": ["ValueError", "Inverter profile 'broken' fails validation."],
      "unreadable": ["OSError", "Inverter profile 'unreadable' cannot be read."],
@@ -545,7 +732,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "hybrid-5k": {
       "inverter_model": "Hybrid 5k",
@@ -593,7 +782,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "cold": {
       "inverter_model": "Cold",
@@ -643,7 +834,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "negative-zero": {
       "inverter_model": "Negative zero",
@@ -693,7 +886,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "overheated": {
       "inverter_model": "Overheated",
@@ -741,7 +936,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "steps": {
       "inverter_model": "Steps",
@@ -776,7 +973,9 @@
        "interpolation": "none",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "reject": {
       "inverter_model": "Reject",
@@ -820,7 +1019,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "reject"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "zero-nominal": {
       "inverter_model": "Zero nominal",
@@ -857,7 +1058,9 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "generic-total": {
       "inverter_model": "Generic total",
@@ -894,7 +1097,176 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
+     },
+     "scaled": {
+      "inverter_model": "Scaled",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": {
+       "x": [
+        {"$f64": "4046800000000000", "repr": "45.0"},
+        {"$f64": "4051800000000000", "repr": "70.0"}
+       ],
+       "y": [
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "standby_power_w": {"$f64": "4029000000000000", "repr": "12.5"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-generic": {
+      "inverter_model": "Scaled generic",
+      "nominal_power_w": null,
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-zero": {
+      "inverter_model": "Scaled zero",
+      "nominal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": true
+     },
+     "standby": {
+      "inverter_model": "Standby",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+      "scale_efficiency_curves": false
      },
      "broken": ["ValueError", "Inverter profile 'broken' fails validation."],
      "unreadable": ["OSError", "Inverter profile 'unreadable' cannot be read."],
@@ -958,7 +1330,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "hybrid-5k": {
       "inverter_model": "Hybrid 5k",
@@ -1006,7 +1380,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "cold": {
       "inverter_model": "Cold",
@@ -1056,7 +1432,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "negative-zero": {
       "inverter_model": "Negative zero",
@@ -1106,7 +1484,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "overheated": {
       "inverter_model": "Overheated",
@@ -1154,7 +1534,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "steps": {
       "inverter_model": "Steps",
@@ -1189,7 +1571,9 @@
        "interpolation": "none",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "reject": {
       "inverter_model": "Reject",
@@ -1233,7 +1617,9 @@
        ],
        "interpolation": "linear",
        "out_of_range": "reject"
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "zero-nominal": {
       "inverter_model": "Zero nominal",
@@ -1270,7 +1656,9 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      },
      "generic-total": {
       "inverter_model": "Generic total",
@@ -1307,7 +1695,176 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest"
       },
-      "power_derating": null
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
+     },
+     "scaled": {
+      "inverter_model": "Scaled",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": {
+       "x": [
+        {"$f64": "4046800000000000", "repr": "45.0"},
+        {"$f64": "4051800000000000", "repr": "70.0"}
+       ],
+       "y": [
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "standby_power_w": {"$f64": "4029000000000000", "repr": "12.5"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-generic": {
+      "inverter_model": "Scaled generic",
+      "nominal_power_w": null,
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"},
+      "scale_efficiency_curves": true
+     },
+     "scaled-zero": {
+      "inverter_model": "Scaled zero",
+      "nominal_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": true
+     },
+     "standby": {
+      "inverter_model": "Standby",
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_ac_charge_power_w": null,
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency": {
+       "x": [
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fc999999999999a", "repr": "0.2"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "ac_to_dc_efficiency": {
+       "x": [
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "y": [
+        {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+       ],
+       "interpolation": "linear",
+       "out_of_range": "clamp_to_nearest"
+      },
+      "power_derating": null,
+      "standby_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+      "scale_efficiency_curves": false
      },
      "broken": ["ValueError", "Inverter profile 'broken' fails validation."],
      "unreadable": ["OSError", "Inverter profile 'unreadable' cannot be read."],
@@ -1367,7 +1924,9 @@
        "interpolation": "linear",
        "out_of_range": "clamp_to_nearest",
        "raises": ["UnicodeError", "decode failure"]
-      }
+      },
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "scale_efficiency_curves": false
      }
     }
    }

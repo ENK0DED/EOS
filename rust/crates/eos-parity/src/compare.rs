@@ -87,7 +87,14 @@ impl Exempt {
         match self {
             Self::LocalPvCalibration => matches!(key, "frame" | "ac_power" | "dc_power"),
             Self::AdaptivePv => key == "numbers",
-            Self::ThermalReference => matches!(key, "reference_temperature_c" | "reference_heat_w"),
+            // All results of `steady_reference`, the solve of the approved part.
+            Self::ThermalReference => matches!(
+                key,
+                "reference_temperature_c"
+                    | "reference_heat_w"
+                    | "expected_heat_w"
+                    | "expected_slot_heat_w"
+            ),
             Self::PresenceProbability => {
                 matches!(
                     key,

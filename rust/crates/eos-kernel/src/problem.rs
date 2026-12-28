@@ -339,7 +339,7 @@ impl PlanningProblem {
         if let Some(no_order) = without_order {
             return Err(no_order);
         }
-        let inverters = pack_inverters(&self.inverters);
+        let inverters = pack_inverters(&self.inverters)?;
         let appliances = pack_appliances(&self.appliances, self.slots())?;
         let table = load_table();
         let constants = vec![

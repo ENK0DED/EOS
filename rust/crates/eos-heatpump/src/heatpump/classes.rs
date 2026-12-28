@@ -25,12 +25,13 @@ pub const MODULE: &str = "akkudoktoreos.devices.heatpump";
 
 /// `HeatPumpPresetId`: the identifiers of the catalog profiles, in the order of the
 /// `Literal`.
-pub const HEAT_PUMP_PRESET_IDS: [&str; 26] = [
+pub const HEAT_PUMP_PRESET_IDS: [&str; 27] = [
     "aira_12",
     "aira_6",
     "aira_8",
     "alpha_08",
     "alpha_11",
+    "hoval_ultrasource_b_comfort_c_17_measured",
     "lambda_10L",
     "lambda_13L",
     "lambda_15L",

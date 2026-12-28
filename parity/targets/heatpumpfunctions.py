@@ -2,7 +2,8 @@
 
 ``rust/crates/eos-heatpump`` replays ``evaluate_water_heating_curve``,
 ``evaluate_heat_pump_electricity``, ``calculate_dew_point``, ``frost_defrost_rate_per_hour``,
-``frost_energy_per_defrost_kwh`` and ``frost_physics_skip_flag`` of
+``frost_energy_per_defrost_kwh``, ``frost_physics_skip_flag``, ``outside_operating_range``
+and ``describe_rated_temperatures`` of
 ``akkudoktoreos.devices.heatpump``. Models are passed in the tagged form of
 ``parity/pydanticcodec.py`` (validated instances, and ``model_construct``ed ones the
 validators would refuse); a weather record is built from its ``weather_temp_air`` here, as
@@ -609,6 +610,99 @@ def _skip_flag_case() -> Case:
     return case
 
 
+def outside_operating_range(profile: Any, source_temperature_c: float) -> bool:
+    """Return whether the operating range forbids running."""
+    return hp.outside_operating_range(_model(profile), source_temperature_c)
+
+
+def describe_rated_temperatures(profile: Any) -> str:
+    """Return the text of the rated temperatures."""
+    return hp.describe_rated_temperatures(_model(profile))
+
+
+def _operating_range_case() -> Case:
+    """Return the calls of ``outside_operating_range``."""
+    case = Case(
+        "heatpump/functions/outside_operating_range",
+        outside_operating_range,
+        "No bound, each bound and both, at the bounds and next to them.",
+    )
+    bounds = {
+        "none": {},
+        "lowest": {"minimum_operating_outdoor_temperature_c": -20.5},
+        "highest": {"maximum_operating_outdoor_temperature_c": 0.0},
+        "both": {
+            "minimum_operating_outdoor_temperature_c": -20.5,
+            "maximum_operating_outdoor_temperature_c": 0.0,
+        },
+    }
+    for name, limits in bounds.items():
+        profile = _validated(hp.HeatPumpProfile, {**PROFILE, **limits})
+        for temperature in (-20.500000000000004, -20.5, -0.0, 5e-324):
+            case.call(f"{name}: {temperature!r}", profile, temperature)
+    return case
+
+
+def _describe_case() -> Case:
+    """Return the calls of ``describe_rated_temperatures``."""
+    case = Case(
+        "heatpump/functions/describe_rated_temperatures",
+        describe_rated_temperatures,
+        "The rated temperatures as text: maps with common and with other delivery "
+        "temperatures and other ends, no common one, operating points exact and linear, "
+        "and numbers of more than six digits.",
+    )
+
+    def points(coordinates: list[tuple[float, float]], **power: float) -> list[dict[str, Any]]:
+        return [
+            {"outdoor_temperature_c": outdoor, "delivery_temperature_c": delivery, **power}
+            for outdoor, delivery in coordinates
+        ]
+
+    def call(label: str, **changes: Any) -> None:
+        case.call(label, _validated(hp.HeatPumpProfile, {**PROFILE, **changes}))
+
+    call("one point")
+    call(
+        "two maps with other ends",
+        cop_points=points([(7, 35), (-7.25, 35), (2, 35), (2, 55), (10, 45), (-15, 45)], cop=3.0),
+        thermal_max_points=points(
+            [(-10, 45), (-15, 35), (2, 35), (12, 45), (2, 60)], thermal_power_w=5000.0
+        ),
+    )
+    call("no common delivery", cop_points=points([(2, 45)], cop=3.0))
+    call(
+        "more than six digits",
+        cop_points=points([(-12.3456789, 34.99999999), (0.000012345, 34.99999999)], cop=3.0),
+        thermal_max_points=points(
+            [(-12.3456789, 34.99999999), (0.000012345, 34.99999999)], thermal_power_w=5000.0
+        ),
+    )
+    paired = [
+        {
+            **OPERATING,
+            "outdoor_temperature_c": outdoor,
+            "delivery_temperature_c": delivery,
+            "thermal_power_w": heat,
+            "point_id": f"{outdoor} {delivery} {heat}",
+        }
+        for outdoor, delivery, heat in (
+            (7.0, 45.0, 3000.0),
+            (7.0, 35.0, 3000.0),
+            (-7.0, 35.0, 3000.0),
+            (7.0, 35.0, 4000.0),
+            (2.5, 35.0, 3000.0),
+        )
+    ]
+    for interpolation in ("exact", "linear_common_heat"):
+        call(
+            f"operating points: {interpolation}",
+            operating_points=paired,
+            operating_point_interpolation=interpolation,
+        )
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the curve, electricity, dew-point and frost functions."""
     return [
@@ -620,4 +714,6 @@ def record() -> list[Case]:
         _frost_rate_case(),
         _frost_energy_case(),
         _skip_flag_case(),
+        _operating_range_case(),
+        _describe_case(),
     ]

@@ -84,6 +84,11 @@ pub const BATTERY_DEFAULT_DISCHARGE_RATES: [f64; 10] =
     [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
 /// `BATTERY_DEFAULT_PROFILE`: the battery profile used when the user selects none.
 pub const BATTERY_DEFAULT_PROFILE: &str = "generic-lfp";
+/// `VEHICLE_DEFAULT_PROFILE`: the battery profile of a vehicle without one.
+pub const VEHICLE_DEFAULT_PROFILE: &str = "generic-ev";
+/// `_fallback_profile`: the private attribute with the packaged profile that replaces an
+/// unusable one.
+pub(crate) const FALLBACK_PROFILE_ATTRIBUTE: &str = "_fallback_profile";
 
 // ---------------------------------------------------------------------------
 // Declarations
@@ -104,8 +109,8 @@ fn build_battery_profile_adjustment() -> Arc<ModelClass> {
         .field("max_discharge_power_w", Type::optional(Type::Float), Field::default(Value::None).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Maximum discharging power of the installation, e.g. the inverter limit [W]. Can only lower the limits of the battery profile. The effective value is available as 'effective_max_discharge_power_w'.")), ("examples", Value::List(vec![Value::None, Value::from(5000)]))])))
         .field("full_charge_interval_days", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Maximum number of days between two full charges of a stationary battery [d]. Replaces the interval of the battery profile. When the next full charge falls due within the optimization horizon, the maximum state of charge is raised to 'full_charge_soc_percentage'. The periodic full charge is disabled if neither this nor the profile sets an interval. Ignored for electric vehicles. The effective value is available as 'effective_full_charge_interval_days'.")), ("examples", Value::List(vec![Value::None, Value::from(21)]))])))
         .field("full_charge_detect_percentage", Type::optional(Type::Int), Field::default(Value::None).ge(1).le(100).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Measured state of charge from which the battery counts as fully charged [%]. Replaces the threshold of the battery profile. The effective value is available as 'effective_full_charge_detect_percentage'.")), ("examples", Value::List(vec![Value::None, Value::from(98)]))])))
-        .field("charge_efficiency", Type::optional(Type::Float), Field::default(Value::None).gt(0).le(1).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Constant charging efficiency. Replaces the efficiency curve of the profile. None uses the profile.")), ("examples", Value::List(vec![Value::None, Value::Float(0.95)]))])))
-        .field("discharge_efficiency", Type::optional(Type::Float), Field::default(Value::None).gt(0).le(1).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Constant discharging efficiency. Replaces the efficiency curve of the profile. None uses the profile.")), ("examples", Value::List(vec![Value::None, Value::Float(0.95)]))])))
+        .field("charge_efficiency", Type::optional(Type::Float), Field::default(Value::None).gt(0).le(1).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Charging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.")), ("examples", Value::List(vec![Value::None, Value::Float(0.95)]))])))
+        .field("discharge_efficiency", Type::optional(Type::Float), Field::default(Value::None).gt(0).le(1).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Discharging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.")), ("examples", Value::List(vec![Value::None, Value::Float(0.95)]))])))
         .build()
 }
 
@@ -194,6 +199,11 @@ fn validate_and_sort_charge_rates(value: &Value) -> Result<Value, FnError> {
     let array = rates_array(value)?;
     if array.size() == 0 {
         return Err(value_error("charge_rates must contain at least one value."));
+    }
+    if array.ndim() != 1 || !all_finite(&array) {
+        return Err(value_error(
+            "charge_rates must be a one-dimensional list of finite values.",
+        ));
     }
     if array.data.iter().any(|rate| *rate < 0.0) || array.data.iter().any(|rate| *rate > 1.0) {
         return Err(value_error("charge_rates must be within [0.0, 1.0]."));
@@ -288,24 +298,28 @@ pub fn batteries_common_settings_builder(
     let factory_class = Arc::clone(&adjustment);
     let adjustment_factory = move || model_construct(&factory_class, Vec::new());
     let builder = devices_base_settings_builder(name)
+        .private_attr(FALLBACK_PROFILE_ATTRIBUTE, || {
+            Value::from(BATTERY_DEFAULT_PROFILE)
+        })
         .field("capacity_estimation", Type::optional(Type::Model(Arc::clone(&capacity_estimation))), Field::default(Value::None))
         .field("capacity_estimate", Type::optional(Type::Model(Arc::clone(battery_capacity_estimate()))), Field::default(Value::None).description("Last explicitly stored capacity estimate; does not override the effective nominal capacity."))
         .field("battery_profile", Type::Str, Field::default(Value::from("generic-lfp")).min_length(1).json_schema_extra(str_dict(vec![("description", Value::from("Name of the battery profile (without '.json') providing the nominal capacity, power limits, efficiency curves and technical SOC bounds. Differences of this unit go into 'profile_adjustment'.")), ("examples", Value::List(vec![Value::from("generic-lfp")]))])))
         .field("profile_adjustment", Type::Model(Arc::clone(&adjustment)), Field::try_factory("BatteryProfileAdjustment", adjustment_factory).json_schema_extra(str_dict(vec![("description", Value::from("How this battery unit differs from its battery profile: nominal capacity, installation power limits and periodic full charge.")), ("examples", Value::List(vec![str_dict(vec![("nominal_capacity_wh", Value::from(8000)), ("max_charge_power_w", Value::from(5000))])]))])))
-        .field("levelized_cost_of_storage_amt_kwh", Type::Float, Field::default(Value::Float(0.0)).json_schema_extra(str_dict(vec![("description", Value::from("Levelized cost of storage (LCOS), the average lifetime cost of delivering one kWh [€/kWh].")), ("examples", Value::List(vec![Value::Float(0.12)]))])))
-        .field("min_charge_power_w", Type::optional(Type::Float), Field::default(Value::from(50)).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Minimum charging power [W].")), ("examples", Value::List(vec![Value::from(50)]))])))
+        .field("levelized_cost_of_storage_amt_kwh", Type::Float, Field::default(Value::Float(0.0)).ge(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Levelized cost of storage (LCOS), the average lifetime cost of delivering one kWh [€/kWh].")), ("examples", Value::List(vec![Value::Float(0.12)]))])))
+        .field("min_charge_power_w", Type::optional(Type::Float), Field::default(Value::from(50)).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Minimum charging power [W]. Charge rates below it at the highest charging power are not planned.")), ("examples", Value::List(vec![Value::from(50)]))])))
         .field("charge_rates", Type::optional(Type::list(Type::Float)), Field::default(Value::List(vec![Value::Float(0.0), Value::Float(0.1), Value::Float(0.2), Value::Float(0.3), Value::Float(0.4), Value::Float(0.5), Value::Float(0.6), Value::Float(0.7), Value::Float(0.8), Value::Float(0.9), Value::Float(1.0)])).json_schema_extra(str_dict(vec![("description", Value::from("Charge rates as factor of maximum charging power [0.00 ... 1.00]. None triggers fallback to default charge-rates.")), ("examples", Value::List(vec![Value::List(vec![Value::Float(0.0), Value::Float(0.25), Value::Float(0.5), Value::Float(0.75), Value::Float(1.0)]), Value::None]))])))
         .field("charge_power_step_w", Type::optional(Type::Float), Field::default(Value::None).ge(10.0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Finest step in which the charge power of the device can be set [W]. With a grid import limit, the optimizer can then use every multiple of it between the smallest and the largest positive charge rate to fill the limit. Without a limit it changes nothing. Set it only if the adapter or flow applies the operation_mode_factor of grid charging in these steps. null means only the charge rates.")), ("examples", Value::List(vec![Value::None, Value::from(100)]))])))
         .field("adapter_supports_discharge_limit", Type::Bool, Field::default(Value::Bool(false)).description("Enable staged discharge only if the adapter or flow controlling this battery applies SELF_CONSUMPTION's operation_mode_factor as a discharge power ceiling. When false, the planner uses only on/off discharge."))
-        .field("adapter_supports_peak_shaving", Type::Bool, Field::default(Value::Bool(false)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. Without a limit it changes nothing. Stationary batteries only.")), ("examples", Value::List(vec![Value::Bool(false), Value::Bool(true)]))])))
+        .field("adapter_supports_peak_shaving", Type::Bool, Field::default(Value::Bool(false)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. With a reserve ('reserve_soc_percentage', 'reserve_mode' 'window'), the instructions inside the reserve windows carry the grid import the plan expects as the threshold (not while the plan charges it from the grid or holds a full charge) and hold the battery where the reserve limits the planned discharge: the reserve then covers only what the house draws beyond the plan. Without a limit and without such a reserve it changes nothing. Stationary batteries only.")), ("examples", Value::List(vec![Value::Bool(false), Value::Bool(true)]))])))
+        .field("adapter_supports_pv_charge_limit", Type::Bool, Field::default(Value::Bool(false)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Enable only if the adapter or flow controlling this battery applies pv_charge_limit_w of its instructions as the highest power the battery takes from PV surplus. With a grid export limit, the plan may then feed PV in up to the limit first and charge only the rest, per time step. Without an export limit it does not change the plan. Stationary batteries only.")), ("examples", Value::List(vec![Value::Bool(false), Value::Bool(true)]))])))
         .field("discharge_rates", Type::optional(Type::list(Type::Float)), Field::factory("<lambda>", || floats(&BATTERY_DEFAULT_DISCHARGE_RATES)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Discharge ceilings the optimizer may choose per time step, as factor of the maximum discharge power ]0.00 ... 1.00]. The battery then covers at most this share of the maximum power of the load that is left, never more than the load. An empty list or [1.0] allows plain on/off discharging. None uses the default levels 0.1 ... 1.0. Stationary batteries only.")), ("examples", Value::List(vec![Value::List(vec![Value::Float(0.1), Value::Float(0.2), Value::Float(0.3), Value::Float(0.4), Value::Float(0.5), Value::Float(0.6), Value::Float(0.7), Value::Float(0.8), Value::Float(0.9), Value::Float(1.0)]), Value::List(vec![Value::Float(1.0)]), Value::List(vec![])]))])))
         .field("pv_charge_switchable", Type::Bool, Field::default(Value::Bool(false)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Whether the optimizer may switch off charging from PV surplus per time step (for example to keep capacity for cheaper grid energy). A step without PV charging is a step without discharging, grid charging and export (operation mode IDLE). False keeps PV charging always on, as the former optimizers did when no direct marketing is active. Stationary batteries only.")), ("examples", Value::List(vec![Value::Bool(false), Value::Bool(true)]))])))
         .field("min_soc_percentage", Type::Int, Field::default(Value::from(0)).ge(0).le(100).json_schema_extra(str_dict(vec![("description", Value::from("Minimum state of charge (SOC) as percentage of capacity [%]. This is the target SoC for charging. Raised to the technical minimum SOC of the battery profile if that is higher.")), ("examples", Value::List(vec![Value::from(10)]))])))
         .field("max_soc_percentage", Type::Int, Field::default(Value::from(100)).ge(0).le(100).json_schema_extra(str_dict(vec![("description", Value::from("Maximum state of charge (SOC) as percentage of capacity [%]. Lowered to the technical maximum SOC of the battery profile if that is lower.")), ("examples", Value::List(vec![Value::from(100)]))])))
         .field("grid_export_rates", Type::optional(Type::list(Type::Float)), Field::default(Value::List(vec![Value::Float(0.25), Value::Float(0.5), Value::Float(0.75), Value::Float(1.0)])).json_schema_extra(str_dict(vec![("description", Value::from("Battery-to-grid export rates as factor of maximum discharge power ]0.00 ... 1.00]. Available to algorithms that explicitly enable battery-to-grid export; configuring rates alone does not enable export. [] disables battery export, [1.0] selects full-power export. None uses the default export rates.")), ("examples", Value::List(vec![Value::List(vec![Value::Float(0.25), Value::Float(0.5), Value::Float(0.75), Value::Float(1.0)]), Value::List(vec![]), Value::List(vec![Value::Float(1.0)]), Value::None]))])))
-        .field("min_soc_deadline_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time. None means end of the optimization horizon.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-16T07:00:00+02:00")]))])))
-        .field("min_soc_max_duration_h", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies.")), ("examples", Value::List(vec![Value::None, Value::Float(6.0)]))])))
-        .field("charge_start_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time. None means the vehicle can charge from the start of the optimization.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-15T20:00:00+02:00")]))])))
+        .field("min_soc_deadline_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time of the configured location ('general.timezone'). None means end of the optimization horizon.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-16T07:00:00+02:00")]))])))
+        .field("min_soc_max_duration_h", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies. The time starts again with every run: with periodic runs the charging can be put off again and again. Use 'min_soc_deadline_datetime' there.")), ("examples", Value::List(vec![Value::None, Value::Float(6.0)]))])))
+        .field("charge_start_datetime", Type::optional(eos_pydantic_time::pendulum_datetime()), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time of the configured location ('general.timezone'). None means the vehicle can charge from the start of the optimization.")), ("examples", Value::List(vec![Value::None, Value::from("2026-07-15T20:00:00+02:00")]))])))
         .field("soc_value_steps", Type::optional(Type::list(Type::Tuple(vec![Type::Float, Type::Float]))), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Electric vehicles only; ignored for stationary batteries. Value of the energy stored in the vehicle above 'min_soc_percentage', as steps [[soc_percentage, amount_per_kwh], ...] with strictly ascending state of charge in ]0, 100] and finite amounts that are not negative and do not rise with the state of charge. Every kWh stored (after the charging losses) between the previous step (at first 'min_soc_percentage') and the state of charge of a step, at most 'max_soc_percentage', is credited with the amount of the step [€/kWh] at the moment the target is checked: the deadline, or else the end of the optimization horizon. The optimizer then charges beyond the target where that costs less than it is worth, e.g. in a cheap night or from PV surplus. Energy below the target earns nothing, so the target keeps its penalty. High amounts can outweigh the penalty of the grid import limit (10 per kWh by default), so the plan can exceed the limit: with 5 per kWh and a short time until the departure, a plan took 8.46 kW with a limit of 8 kW. None or an empty list: energy above the target is worth nothing.")), ("examples", Value::List(vec![Value::None, Value::List(vec![Value::List(vec![Value::from(80), Value::Float(0.25)])]), Value::List(vec![Value::List(vec![Value::from(60), Value::Float(0.3)]), Value::List(vec![Value::from(80), Value::Float(0.22)])])]))])))
         .field("full_charge_soc_percentage", Type::Int, Field::default(Value::from(100)).ge(1).le(100).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("State of charge a periodic full charge has to reach [%]. May be above 'max_soc_percentage', which then applies on the other days. Capped by the technical maximum SOC of the battery profile. The interval comes from the battery profile or 'profile_adjustment.full_charge_interval_days'.")), ("examples", Value::List(vec![Value::from(100)]))])))
         .field("full_charge_allow_grid", Type::Bool, Field::default(Value::Bool(false)).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Enforce a due full charge, charging from the grid if needed. False only raises the maximum state of charge, so that PV surplus can fill the battery, without enforcing the target.")), ("examples", Value::List(vec![Value::Bool(false), Value::Bool(true)]))])))
@@ -313,8 +327,9 @@ pub fn batteries_common_settings_builder(
         .field("full_charge_completed_measurement_key", Type::optional(Type::Str), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Measurement key of the full charge completion counter. Defaults to '<device_id>-full-charge-completed' when null. Only read if 'full_charge_completion' is 'measurement'.")), ("examples", Value::List(vec![Value::None, Value::from("battery1-full-charge-completed")]))])))
         .field("full_charge_hold_hours", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Expected time the battery has to stay at 'full_charge_soc_percentage' until your script reports the full charge as done [h]. Only a planning estimate for 'full_charge_completion' 'measurement': the optimizer places the full charge so that the battery can stay full this long before the deadline, e.g. in cheap hours or under PV. Whether the full charge is done still comes only from the completion counter.")), ("examples", Value::List(vec![Value::None, Value::from(4)]))])))
         .field("full_charge_max_hold_hours", Type::Float, Field::default(Value::Float(12.0)).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Safety limit for 'full_charge_completion' 'measurement' [h]. If the battery has been at or above the detection threshold this long and the completion counter has still not gone up, the battery is no longer held full and an error is logged.")), ("examples", Value::List(vec![Value::Float(12.0)]))])))
-        .field("reserve_soc_percentage", Type::optional(Type::Int), Field::default(Value::None).ge(0).le(100).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.")), ("examples", Value::List(vec![Value::None, Value::from(40)]))])))
+        .field("reserve_soc_percentage", Type::optional(Type::Int), Field::default(Value::None).ge(0).le(100).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain: with 'adapter_supports_peak_shaving' it covers the grid import above the planned one from the reserve, otherwise a battery at its reserve is allowed to discharge and spends the reserve on the planned consumption as well. With 'reserve_mode' 'load_margin' the energy up to this state of charge is planned as additional consumption of the windows ahead instead. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.")), ("examples", Value::List(vec![Value::None, Value::from(40)]))])))
         .field("reserve_soc_time_windows", Type::optional(Type::Model(Arc::clone(&eos_timewindow_model::configabc::models().value_time_window_sequence))), Field::default(Value::None).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("Time windows in local time in which the reserve has to be available, e.g. different ones on weekends or only in winter months. A window may set its own reserve [%] as 'value' (e.g. more in winter than in summer); the first window that contains a slot applies. None means 06:00-22:00 every day.")), ("examples", Value::List(vec![Value::None, str_dict(vec![("windows", Value::List(vec![str_dict(vec![("start_time", Value::from("06:00")), ("duration", Value::from("16 hours"))])]))]), str_dict(vec![("windows", Value::List(vec![str_dict(vec![("start_time", Value::from("06:00")), ("duration", Value::from("16 hours")), ("month", Value::from(12)), ("value", Value::from(40))]), str_dict(vec![("start_time", Value::from("06:00")), ("duration", Value::from("16 hours")), ("month", Value::from(6)), ("value", Value::from(10))])]))])]))])))
+        .field("reserve_mode", Type::Literal(vec![Value::from("window"), Value::from("load_margin")]), Field::default(Value::from("window")).json_schema_extra(str_dict(vec![("x-scope", Value::List(vec![Value::from("OHMRAKEL42")])), ("description", Value::from("How the reserve of a stationary battery is planned (ignored for electric vehicles). 'window': planned discharge stops at the reserve inside the windows, and the reserve is reached by each window start. 'load_margin': the reserve is no state of charge to keep. The energy between 'min_soc_percentage' and the reserve is added to the load forecast of the windows ahead, spread evenly over each window, so the plan charges for it before a window where that is cheaper than importing later. The cheap hours have to lie before the window start. A window that has begun carries no margin: the plan follows the forecast there and keeps no energy back for that window, so the battery covers the consumption as it comes, also with 'adapter_supports_peak_shaving' (no floor, no import threshold of the reserve). Ahead of a window the plan (load, grid import, costs, state of charge) includes the margin.")), ("examples", Value::List(vec![Value::from("window"), Value::from("load_margin")]))])))
         .field_validator(
             &["grid_export_rates"],
             "validate_and_sort_grid_export_rates",
@@ -325,7 +340,7 @@ pub fn batteries_common_settings_builder(
             "_validate_soc_value_steps",
             after(validate_soc_value_steps),
         )
-        .field_validator(&["min_soc_deadline_datetime","charge_start_datetime"], "transform_deadline_to_datetime", before(crate::common::transform_to_datetime))
+        .field_validator(&["min_soc_deadline_datetime","charge_start_datetime"], "transform_deadline_to_datetime", before(crate::sitetime::to_site_datetime))
         .field_validator(
             &["charge_rates"],
             "validate_and_sort_charge_rates",
@@ -347,6 +362,35 @@ pub fn batteries_common_settings(store: Arc<dyn BatteryProfileStore>) -> Arc<Mod
     CLASSES.class(&store, || {
         batteries_common_settings_builder("BatteriesCommonSettings", Arc::clone(&store)).build()
     })
+}
+
+/// `BatteriesCommonSettings.as_vehicle`: a copy for a vehicle. Without an explicit profile it
+/// uses [`VEHICLE_DEFAULT_PROFILE`], which stays unset in the copy, so a partial update of the
+/// configuration does not overwrite an existing profile.
+#[must_use]
+pub fn as_vehicle(model: &ModelInstance) -> ModelInstance {
+    let mut vehicle = model.clone();
+    let private = vehicle.private.get_or_insert_default();
+    let fallback = Value::from(VEHICLE_DEFAULT_PROFILE);
+    match private
+        .iter_mut()
+        .find(|(name, _)| name == FALLBACK_PROFILE_ATTRIBUTE)
+    {
+        Some((_, profile)) => *profile = fallback,
+        None => private.push((FALLBACK_PROFILE_ATTRIBUTE.to_owned(), fallback)),
+    }
+    if !vehicle
+        .fields_set
+        .iter()
+        .any(|name| name == "battery_profile")
+        && let Some((_, profile)) = vehicle
+            .dict
+            .iter_mut()
+            .find(|(name, _)| name == "battery_profile")
+    {
+        *profile = Value::from(VEHICLE_DEFAULT_PROFILE);
+    }
+    vehicle
 }
 
 /// A computed field of the reference resolution.
@@ -671,6 +715,10 @@ pub struct BatteryDevice {
     pub settings: BatterySettings,
     /// `levelized_cost_of_storage_amt_kwh`.
     pub levelized_cost_of_storage_amt_kwh: f64,
+    /// `min_charge_power_w`.
+    pub min_charge_power_w: Option<f64>,
+    /// `str(min_charge_power_w)`: the default is an int, a validated value a float.
+    min_charge_power_text: String,
     /// `charge_rates`.
     pub charge_rates: Option<Vec<f64>>,
     /// `charge_power_step_w`.
@@ -710,6 +758,8 @@ impl BatteryDevice {
                 "levelized_cost_of_storage_amt_kwh",
             ))
             .unwrap_or(0.0),
+            min_charge_power_w: float_of(field(model, "min_charge_power_w")),
+            min_charge_power_text: field(model, "min_charge_power_w").str(),
             charge_rates: float_list(field(model, "charge_rates")),
             charge_power_step_w: float_of(field(model, "charge_power_step_w")),
             adapter_supports_peak_shaving: matches!(
@@ -744,7 +794,7 @@ impl BatteryDevice {
     }
 
     /// `resolve_power_curves`: the profile over the whole SoC range at the temperature of
-    /// the snapshot.
+    /// the snapshot. A direction the profile inhibits there has 0 W at every SoC.
     ///
     /// # Errors
     ///
@@ -753,7 +803,7 @@ impl BatteryDevice {
     pub fn resolve_power_curves(
         &self,
         operating_parameters: &BatteryOperatingParameters,
-    ) -> Result<Option<BatteryPowerCurves>, BatteryError> {
+    ) -> Result<BatteryPowerCurves, BatteryError> {
         let profile = self.load_battery_profile()?;
         self.power_curves(operating_parameters, profile.as_ref())
     }
@@ -763,7 +813,7 @@ impl BatteryDevice {
         &self,
         operating_parameters: &BatteryOperatingParameters,
         profile: &dyn BatteryProfile,
-    ) -> Result<Option<BatteryPowerCurves>, BatteryError> {
+    ) -> Result<BatteryPowerCurves, BatteryError> {
         resolve_battery_power_curves(
             &self.settings,
             profile,
@@ -827,9 +877,13 @@ impl BatteryDevice {
         errors: &mut Vec<String>,
     ) -> Result<StoragePower, BatteryError> {
         let mut curves = None;
+        let mut scales = false;
         if let Some(profile) = profile {
             match self.power_curves(parameters, profile.as_ref()) {
-                Ok(found) => curves = found,
+                Ok(found) => {
+                    curves = Some(found);
+                    scales = profile.scale_efficiency_curves();
+                }
                 Err(error) if error.is_resolution_error() => errors.push(format!(
                     "{error} Using the powers at the operating point without power tables."
                 )),
@@ -846,19 +900,20 @@ impl BatteryDevice {
                 discharging_efficiency_curve: None,
             });
         };
-        let truthy = |value: Option<f64>| value.is_some_and(|value| value != 0.0);
+        // A single efficiency replaces the curve, unless the profile scales it.
+        let replaced = |value: Option<f64>| !scales && value.is_some_and(|value| value != 0.0);
         let adjustment = &self.settings.adjustment;
         Ok(StoragePower {
             max_charge_power_w: curves.max_charge_power_w,
             max_discharge_power_w: curves.max_discharge_power_w,
             charge_power_limit_w_by_soc: Some(curves.charge_power_limit_w_by_soc),
             discharge_power_limit_w_by_soc: Some(curves.discharge_power_limit_w_by_soc),
-            charging_efficiency_curve: if truthy(adjustment.charge_efficiency) {
+            charging_efficiency_curve: if replaced(adjustment.charge_efficiency) {
                 None
             } else {
                 curves.charging_efficiency_curve
             },
-            discharging_efficiency_curve: if truthy(adjustment.discharge_efficiency) {
+            discharging_efficiency_curve: if replaced(adjustment.discharge_efficiency) {
                 None
             } else {
                 curves.discharging_efficiency_curve
@@ -924,16 +979,18 @@ impl BatteryDevice {
         self.resolve_operating_parameters(Some(operating_point))
     }
 
-    /// `_load_generic_battery_profile`: the packaged generic profile.
+    /// `_load_generic_battery_profile`: the packaged generic profile that replaces an
+    /// unusable one.
     fn load_generic_battery_profile(&self) -> Result<Arc<dyn BatteryProfile>, BatteryError> {
-        self.store.get(BATTERY_DEFAULT_PROFILE).map_err(|error| {
+        let fallback = &self.settings.fallback_profile;
+        self.store.get(fallback).map_err(|error| {
             let resolution = matches!(
                 error.class.as_str(),
                 "BatteryResolutionError" | "BatterySocRangeError"
             );
             if resolution || error.is_os_or_value_error() {
                 self.error(&format!(
-                    "generic battery profile '{BATTERY_DEFAULT_PROFILE}' is not usable: {}",
+                    "generic battery profile '{fallback}' is not usable: {}",
                     error.message
                 ))
             } else {
@@ -1029,8 +1086,9 @@ impl BatteryDevice {
             }
             Err(error) => return Err(error),
         }
-        if parameters.is_none() && self.settings.battery_profile != BATTERY_DEFAULT_PROFILE {
-            let mut generic_defaults = vec![format!("battery profile '{BATTERY_DEFAULT_PROFILE}'")];
+        let fallback = &self.settings.fallback_profile;
+        if parameters.is_none() && self.settings.battery_profile != *fallback {
+            let mut generic_defaults = vec![format!("battery profile '{fallback}'")];
             let attempt = self.load_generic_battery_profile().and_then(|profile| {
                 self.resolve_with_profile_or_defaults(
                     &profile,
@@ -1120,9 +1178,9 @@ impl BatteryDevice {
                 &capacity_wh,
                 BatteryOperatingPoint::default().temperature_degc,
             )?;
-            Ok::<_, BatteryError>((reference, peaks))
+            Ok::<_, BatteryError>((profile, reference, peaks))
         })();
-        let (reference, (peak_charge_w, peak_discharge_w)) = match attempt {
+        let (profile, reference, (peak_charge_w, peak_discharge_w)) = match attempt {
             Ok(found) => found,
             Err(error) if error.is_value_error() => {
                 return Ok((vec![error.message().to_owned()], Vec::new()));
@@ -1169,6 +1227,27 @@ impl BatteryDevice {
                 ));
             }
         }
+        // Power and tolerance as in `to_storage_params`. The curves were evaluated above for
+        // the reference already, so there is no message of a failed evaluation to pass on.
+        let power_w = self
+            .storage_power_parameters(&reference, Some(&profile), &mut Vec::new())?
+            .max_charge_power_w;
+        let highest_rate = self
+            .charge_rates
+            .as_deref()
+            .and_then(|rates| rates.iter().copied().reduce(eos_numeric::py::max))
+            .unwrap_or(1.0);
+        let highest_w = highest_rate * power_w;
+        if let Some(least_w) = self.min_charge_power_w
+            && 0.0 < highest_w
+            && highest_w < least_w - 1e-6
+        {
+            warnings.push(format!(
+                "Battery '{}': 'min_charge_power_w' {} W is above the {highest_w:.1} W of its \
+                 highest charge level; it is never charged at a planned level, e.g. from the grid.",
+                settings.device_id, self.min_charge_power_text,
+            ));
+        }
         Ok((Vec::new(), warnings))
     }
 
@@ -1209,6 +1288,18 @@ impl BatteryDevice {
             Some(rates) if !rates.is_empty() => unique(&FloatArray::from_vec(rates.clone())),
             _ => DEFAULT_CHARGE_RATES.to_vec(),
         };
+        // Levels the device cannot run are no choice of the plan; 0 (no charging) stays.
+        let least_w = self.min_charge_power_w.unwrap_or(0.0);
+        let max_charge_w = power.max_charge_power_w;
+        let mut rates: Vec<f64> = rates
+            .into_iter()
+            .filter(|rate| {
+                *rate == 0.0 || (max_charge_w > 0.0 && rate * max_charge_w >= least_w - 1e-6)
+            })
+            .collect();
+        if rates.is_empty() {
+            rates.push(0.0);
+        }
         let capacity_wh = int_to_float(&parameters.capacity_wh)?;
         Ok(StorageParams {
             capacity_wh,

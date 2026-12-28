@@ -44,6 +44,28 @@ fn dump() -> Result<(), Error> {
     common::replay_dump("devsettings/homeappliance/dump", registry())
 }
 
+/// The bounds of a run without timezone are local time at the site.
+#[test]
+fn to_site_datetime() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/homeappliance/to_site_datetime")?.calls {
+        let data = common::golden::plain(call.arg("document")?);
+        let timezone = common::golden::timezone(call);
+        let settings = eos_devsettings::sitetime::validating_with(timezone, || {
+            eos_pydantic::model::model_validate(settings_class(), &data, None)
+        });
+        let settings = settings.expect("valid settings");
+        let eos_pydantic::value::Value::Model(settings) = &settings else {
+            panic!("not a model");
+        };
+        let bounds = ["earliest_start_datetime", "deadline_datetime"]
+            .map(|name| common::golden::moment_value(settings.get(name).expect("a bound")));
+        report.add(call.compare_result(Golden::List(bounds.to_vec())));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn describe() -> Result<(), Error> {
     common::replay_describe("devsettings/homeappliance/describe", registry())

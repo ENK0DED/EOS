@@ -933,13 +933,9 @@ def _validate_case() -> Case:
     # A dict with the key "model" is no instance: its pair ["model", 1] stays data.
     case.call("ThermalModel UTC python dict with the key model", UTC_CTX, "ThermalModel",
               encode({"model": 1, 2: 3}), "python")  # fmt: skip
-    # The longest plan and one interval more (the bound does not depend on the mode).
-    case.call("ThermalPlan UTC json 384 intervals", UTC_CTX, "ThermalPlan",
-              json.dumps(_contiguous(384)), "json")  # fmt: skip
+    # A plan has no longest horizon (upstream dropped the bound of 384 intervals).
     case.call("ThermalPlan UTC json 385 intervals", UTC_CTX, "ThermalPlan",
               json.dumps(_contiguous(385)), "json")  # fmt: skip
-    case.call("ThermalPlan UTC python 385 intervals", UTC_CTX, "ThermalPlan",
-              encode(_contiguous(385)), "python")  # fmt: skip
     return case
 
 

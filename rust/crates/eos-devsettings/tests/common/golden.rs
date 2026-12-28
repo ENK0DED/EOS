@@ -79,6 +79,14 @@ impl Curve for RaisingCurve {
             message: self.raises.1.clone(),
         })
     }
+
+    fn with_efficiency_at(
+        &self,
+        reference: f64,
+        efficiency: f64,
+    ) -> Result<Arc<dyn Curve>, ProfileError> {
+        Curve::with_efficiency_at(&self.curve, reference, efficiency)
+    }
 }
 
 /// The curve of a case: a [`RaisingCurve`] where the case names an exception, the
@@ -188,54 +196,38 @@ pub fn bool_arg(call: &Call, key: &str) -> bool {
     call.arg(key).and_then(Golden::as_bool).expect("a bool")
 }
 
-/// The classes a measurement sentinel may name: `EXCEPTIONS` of `parity/devsettingscodec.py`.
-const SENTINEL_CLASSES: [&str; 10] = [
-    "FileNotFoundError",
-    "ValueError",
-    "OSError",
-    "RuntimeError",
-    "TimeoutError",
-    "BlockingIOError",
-    "InterruptedError",
-    "ConnectionResetError",
-    "ProcessLookupError",
-    "UnicodeError",
-];
-
-/// The stub of `get_measurement().key_to_value` followed by `float(value)`
-/// (`devicemeasurement.py`): only the exact triple `["raise", class, message]`, with a class
-/// of [`SENTINEL_CLASSES`] and a text message, raises (`codec.raised_measurement` of the
-/// targets); every other value is converted as `float()` converts it, and a value `float()`
-/// refuses gives its error.
+/// The stub of `get_measurement().latest_reading` (`devicemeasurement.py`): a reading, none, or
+/// the exception of the triple `["raise", class, message]` (`codec.raised_measurement` of the
+/// targets).
 pub struct StubMeasurement<'a>(pub &'a eos_parity::Map);
 
 impl MeasurementSource for StubMeasurement<'_> {
-    fn key_to_value(&self, key: &str) -> Result<Option<f64>, String> {
+    fn latest_reading(&self, key: &str) -> Result<Option<f64>, String> {
         match self.0.get(key) {
-            None | Some(Golden::Null) => Ok(None),
-            Some(Golden::Bool(value)) => Ok(Some(f64::from(u8::from(*value)))),
-            Some(Golden::Float(value)) => Ok(Some(*value)),
-            Some(Golden::Int(value)) => Ok(Some(*value as f64)),
-            Some(Golden::Str(text)) => eos_pvlib::pystr::float(text)
-                .map(Some)
-                .map_err(|error| error.to_string()),
-            Some(Golden::List(items)) => match items.as_slice() {
-                [Golden::Str(tag), Golden::Str(class), Golden::Str(message)]
-                    if tag == "raise" && SENTINEL_CLASSES.contains(&class.as_str()) =>
-                {
-                    Err(message.clone())
-                }
-                _ => Err(not_a_number("list")),
-            },
-            Some(Golden::Map(_)) => Err(not_a_number("dict")),
-            Some(other) => Err(format!("no stub conversion of {other:?}")),
+            None => Ok(None),
+            Some(Golden::List(raised)) => {
+                assert_eq!(raised[0].as_str().expect("a tag"), "raise");
+                Err(raised[2].as_str().expect("a message").to_owned())
+            }
+            Some(value) => Ok(optional(value)),
         }
     }
 }
 
-/// The `TypeError` of `float(value)` for a value that is neither a string nor a number.
-fn not_a_number(type_name: &str) -> String {
-    format!("float() argument must be a string or a real number, not '{type_name}'")
+/// `[isoformat(), timezone_name]` of a date time field, `None` where it is unset.
+pub fn moment_value(value: &Value) -> Golden {
+    eos_pydantic_time::objects::as_datetime(value).map_or(Golden::Null, |moment| {
+        Golden::List(vec![
+            Golden::Str(moment.isoformat('T').expect("an ISO text")),
+            Golden::Str(moment.timezone_name().expect("a timezone")),
+        ])
+    })
+}
+
+/// The argument `timezone` of a call: `general.timezone`.
+pub fn timezone(call: &Call) -> Option<&str> {
+    let timezone = call.arg("timezone").expect("a timezone");
+    (!timezone.is_null()).then(|| timezone.as_str().expect("a text"))
 }
 
 pub fn values(call: &Call) -> &eos_parity::Map {

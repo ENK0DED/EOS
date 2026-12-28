@@ -318,6 +318,8 @@ def _params_case() -> Case:
             "reference_temperature_c",
         )
     }
+    base["expected_heat_w"] = 1234.567
+    base["expected_slot_heat_w"] = np.array([1100.25, -3.5, NAN, 1300.125])
     case.call("valid: all arguments", base)
     case.call("valid: required arguments only, the defaults", required)
     three = ts.rough_thermal_arguments(SEED + 11, 3, 3, points=2, defrost=False)
@@ -353,6 +355,11 @@ def _params_case() -> Case:
     broken("shape: capacity_wh_per_k", capacity_wh_per_k=np.ones(3))
     broken("shape: reference_temperature_c", reference_temperature_c=np.ones(1))
     broken("shape: under_weight", under_weight=np.ones((4, 2)))
+    broken(
+        "shape: expected_slot_heat_w, after under_weight and before operating_heat_w",
+        expected_slot_heat_w=np.ones(3),
+        operating_heat_w=np.ones(4),
+    )
     broken("shape: operating_heat_w of one dimension", operating_heat_w=np.ones(4))
     broken("shape: operating_heat_w of three dimensions", operating_heat_w=np.ones((4, 3, 1)))
     broken("shape: operating_heat_w of other slots", operating_heat_w=np.ones((3, 3)))

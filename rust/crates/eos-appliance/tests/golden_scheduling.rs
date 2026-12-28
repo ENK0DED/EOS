@@ -16,9 +16,9 @@ use dates::{
 use eos_appliance::appliancehistory::OpenOrders;
 use eos_appliance::appliancescheduling::{
     AppliancePlanInput, ApplianceRun, ApplianceSettings, ApplianceTimes, DeadlinePolicy, Error,
-    STALE_RUN_FACTOR, START_GRACE_SECONDS, ScheduleMode, choose_orders, daily_run_has_no_room,
-    estimate_daily_load, fitting_order, plan_appliance, resample_power_to_slot_energy,
-    windows_allow_run,
+    RunSeparation, STALE_RUN_FACTOR, START_GRACE_SECONDS, ScheduleMode, choose_orders,
+    daily_run_has_no_room, estimate_daily_load, fitting_order, plan_appliance,
+    resample_power_to_slot_energy, windows_allow_run,
 };
 use eos_appliance::pynum::Int;
 use eos_numeric::PyException;
@@ -207,12 +207,28 @@ fn orders(orders: Option<&OpenOrders>) -> Result<Value, Error> {
     })
 }
 
+fn separation(separation: &RunSeparation) -> Value {
+    Value::List(vec![
+        int_value(&separation.slots),
+        int_value(&separation.after_now),
+    ])
+}
+
+/// The `RunSeparation` of `[slots, after_now]`.
+fn separation_of(value: &Value) -> Result<RunSeparation, eos_parity::Error> {
+    let parts = value.as_list()?;
+    Ok(RunSeparation {
+        slots: int_of(&parts[0])?,
+        after_now: int_of(&parts[1])?,
+    })
+}
+
 fn plan_entries<S: ApplianceSettings + ?Sized>(
     planned: &AppliancePlanInput<'_, S>,
 ) -> Result<Vec<(&'static str, Value)>, Error> {
     Ok(vec![
         ("runs", Value::List(planned.runs.iter().map(run).collect())),
-        ("min_gap_slots", int_value(&planned.min_gap_slots)),
+        ("separation", separation(&planned.separation)),
         ("missing_runs", int_value(&planned.missing_runs)),
         ("strict_rule", Value::Bool(planned.strict_rule)),
         ("open_orders", orders(planned.open_orders.as_ref())?),
@@ -267,7 +283,6 @@ fn fields<S: ApplianceSettings + ?Sized>(times: &ApplianceTimes<'_, S>) -> Resul
             "deadline_datetime",
             encode_opt_datetime(times.deadline_datetime.as_ref())?,
         ),
-        ("separation_slots", int_value(&times.separation_slots()?)),
         (
             "next_cycle_earliest_slot",
             int_value(&times.next_cycle_earliest_slot()?),
@@ -330,6 +345,7 @@ fn ends_dict(pairs: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 /// One step of the case `appliance_times`, its arguments decoded first.
 enum Step {
     Fields,
+    Separation(DateTime),
     Report(Vec<DateTime>, Vec<(f64, f64)>, Option<f64>),
     Pin(DateTime, DateTime),
     SlotSeconds(f64),
@@ -353,6 +369,7 @@ fn step(value: &Value) -> Result<Step, eos_parity::Error> {
     };
     Ok(match items[0].as_str()? {
         "fields" => Step::Fields,
+        "separation" => Step::Separation(datetime(a(1)?)?),
         "report" => Step::Report(
             starts(a(1)?)?,
             pairs(a(2)?)?,
@@ -423,6 +440,18 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
     for step in steps {
         out.push(match step {
             Step::Fields => fields(&times)?,
+            Step::Separation(slot0) => {
+                let distances = times.separation(&slot0)?;
+                Value::List(vec![
+                    separation(&distances),
+                    Value::List(
+                        [0, 1, 5]
+                            .iter()
+                            .map(|&start| int_value(&distances.next_start(start)))
+                            .collect(),
+                    ),
+                ])
+            }
             Step::Report(starts, ends, until) => {
                 times.reported_starts = starts;
                 times.reported_ends = ends_dict(ends);
@@ -634,7 +663,7 @@ struct PlanDesc {
     total_slots: i64,
     completed_cycles: Int,
     runs: Vec<ApplianceRun>,
-    min_gap_slots: Int,
+    separation: RunSeparation,
     missing_runs: Int,
     strict_rule: bool,
     open_orders: Option<OpenOrders>,
@@ -649,7 +678,7 @@ fn plan_desc(value: &Value) -> Result<PlanDesc, eos_parity::Error> {
         total_slots: value.get("total_slots")?.as_i64()?,
         completed_cycles: int_of(value.get("completed_cycles")?)?,
         runs: runs_of(value.get("runs")?)?,
-        min_gap_slots: int_of(value.get("min_gap_slots")?)?,
+        separation: separation_of(value.get("separation")?)?,
         missing_runs: int_of(value.get("missing_runs")?)?,
         strict_rule: value.get("strict_rule")?.as_bool()?,
         open_orders: optional(value.get("open_orders")?, orders_of)?,
@@ -695,7 +724,7 @@ fn estimate(
         inputs.push(AppliancePlanInput {
             model,
             runs: plan.runs.clone(),
-            min_gap_slots: plan.min_gap_slots.clone(),
+            separation: plan.separation.clone(),
             missing_runs: plan.missing_runs.clone(),
             strict_rule: plan.strict_rule,
             open_orders: plan.open_orders.clone(),
@@ -743,7 +772,7 @@ fn fitting_order_matches_python() -> Result<(), eos_parity::Error> {
     let mut report = Report::new();
     for call in &Case::load("appliance/scheduling/fitting_order")?.calls {
         let runs = runs_of(call.arg("runs")?)?;
-        let separation = int_of(call.arg("separation")?)?;
+        let separation = separation_of(call.arg("separation")?)?;
         let earliest = int_of(call.arg("earliest")?)?;
         let outcome = fitting_order(&runs, &separation, &earliest).map(|r| run_list(&r));
         report.add(compare(call, outcome));
@@ -758,7 +787,7 @@ fn choose_orders_matches_python() -> Result<(), eos_parity::Error> {
     for call in &Case::load("appliance/scheduling/choose_orders")?.calls {
         let runs = runs_of(call.arg("runs")?)?;
         let orders = orders_of(call.arg("orders")?)?;
-        let separation = int_of(call.arg("separation")?)?;
+        let separation = separation_of(call.arg("separation")?)?;
         let planned = mask_of(call.arg("planned")?)?;
         let earliest = int_of(call.arg("earliest")?)?;
         let outcome =
@@ -823,6 +852,21 @@ fn appliance_times_match_python() -> Result<(), eos_parity::Error> {
 #[test]
 fn appliance_times_wide_match_python() -> Result<(), eos_parity::Error> {
     replay("appliance/scheduling/appliance_times_wide", |call| {
+        let settings = settings(call.arg("settings")?)?;
+        let args = times_args(call)?;
+        let steps = call
+            .arg("steps")?
+            .as_list()?
+            .iter()
+            .map(step)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(run_steps(&settings, args, steps))
+    })
+}
+
+#[test]
+fn appliance_times_from_now_match_python() -> Result<(), eos_parity::Error> {
+    replay("appliance/scheduling/appliance_times_from_now", |call| {
         let settings = settings(call.arg("settings")?)?;
         let args = times_args(call)?;
         let steps = call
