@@ -1019,6 +1019,13 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             _dispatch(fixtures={f"POST {NODE_POST}": [503, "down"]}),
         ],
     ),
+    "no plan": _scenario(
+        _adapters("HomeAssistant", "NodeRED", "MQTT", homeassistant=ENTITIES, mqtt=BROKER),
+        [
+            _dispatch(plan=None, fixtures=_written(API, *ENTITY_NAMES)),
+            _dispatch(plan=None, solution=None),
+        ],
+    ),
     "forced": _scenario(
         _adapters(homeassistant={"solution_entity_ids": ["sensor.eos_costs_amt"]}, mqtt=BROKER),
         [

@@ -88,8 +88,11 @@ pub fn active_solution_values(
 
 /// `active_instruction_states`: resource (device) identifier to the lower-case operation
 /// mode and the control values of each active instruction. Home Assistant states are lower
-/// case by convention.
+/// case by convention. Without a plan there are none.
 pub fn active_instruction_states(plan: &Value) -> Result<Vec<(String, (String, Dict))>> {
+    if matches!(plan, Value::None) {
+        return Ok(vec![]);
+    }
     let mut states: Vec<(String, (String, Dict))> = Vec::new();
     for instruction in &get_active_instructions(plan, None).map_err(Error::from_core)? {
         let Some((mode, values)) = instruction_payload(instruction) else {

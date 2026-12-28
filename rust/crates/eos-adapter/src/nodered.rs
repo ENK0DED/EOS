@@ -10,6 +10,13 @@ use crate::dispatch::{instruction_payload, resource_id};
 use crate::{Error, Result};
 
 fn controls(plan: &Value) -> Result<Dict> {
+    if matches!(plan, Value::None) {
+        // The reference does not check for a missing plan here: only this adapter fails.
+        return Err(Error::new(
+            "AttributeError",
+            "'NoneType' object has no attribute 'get_active_instructions'",
+        ));
+    }
     let mut data = Dict::new();
     for instruction in get_active_instructions(plan, None).map_err(Error::from_core)? {
         let resource = resource_id(&instruction)?;
