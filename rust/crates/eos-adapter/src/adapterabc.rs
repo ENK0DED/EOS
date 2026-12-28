@@ -1,10 +1,14 @@
 //! `adapter/adapterabc.py`: activation and state across EMS stages.
 
+use std::sync::Arc;
+
 use eos_config::config::ConfigEos;
 use eos_loadfeed::support::{field, list};
 use eos_optimization::solution::OptimizationSolution;
 use eos_pydantic::value::Value;
 use eos_time::datetime::DateTime;
+
+use crate::{Error, Result};
 
 /// Inputs of the two stages in which EMS calls AdapterContainer.update_data.
 #[derive(Clone, Copy)]
@@ -21,6 +25,19 @@ pub enum Stage<'a> {
         /// Current published solution, if available.
         solution: Option<&'a OptimizationSolution>,
     },
+}
+
+/// Tells whether the server ends the run, also from another thread.
+pub type Stop = Arc<dyn Fn() -> bool + Send + Sync>;
+
+/// Class of the error of a stage that the server has ended (`asyncio.CancelledError`).
+pub const CANCELLED_ERROR: &str = "CancelledError";
+
+pub(crate) fn check_stop(stop: &Stop) -> Result<()> {
+    if stop() {
+        return Err(Error::new(CANCELLED_ERROR, "The server is stopping."));
+    }
+    Ok(())
 }
 
 /// `AdapterProvider` metadata retained by the worker.

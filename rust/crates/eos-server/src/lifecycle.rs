@@ -157,6 +157,10 @@ impl Application {
                 Operation::Measurements => self.data.stores().save_measurements().map_err(failed),
                 Operation::Predictions => self.data.stores().save_predictions().map_err(failed),
                 Operation::Exit => {
+                    // What the last run still read after it had offered the measurements.
+                    if self.data.stores().save_measurements().is_err() {
+                        self.monitor.saved("measurements", false);
+                    }
                     let result = self.data.stores().save_predictions().map_err(failed);
                     // At most two seconds, for the last messages to the broker.
                     self.close_adapters();

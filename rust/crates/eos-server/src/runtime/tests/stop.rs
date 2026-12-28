@@ -356,70 +356,172 @@ async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
     }
 }
 
-/// An adapter that sends several commands stops after the one it is sending.
-#[test]
-fn a_stopping_server_sends_no_further_request() {
-    struct Counting(AtomicU32);
-    impl Transport for Counting {
-        fn send(
-            &self,
-            _: &mut eos_requests::Pools,
-            _: &eos_requests::PreparedRequest,
-            _: &eos_requests::Timeout,
-        ) -> eos_requests::Result<eos_requests::Reply> {
-            self.0.fetch_add(1, Ordering::Relaxed);
-            Err(eos_requests::Error::unported("offline"))
+/// Answers every request with the state of a sensor. The first one whose URL contains
+/// `part` hangs before.
+struct Sensors {
+    part: &'static str,
+    gate: std::sync::Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>,
+    sent: AtomicU32,
+}
+
+impl Sensors {
+    fn new(part: &'static str) -> (Arc<Self>, oneshot::Receiver<()>, oneshot::Sender<()>) {
+        let (entered, asked) = oneshot::channel();
+        let (release, wait) = oneshot::channel();
+        let sensors = Self {
+            part,
+            gate: std::sync::Mutex::new(Some((entered, wait))),
+            sent: AtomicU32::new(0),
+        };
+        (Arc::new(sensors), asked, release)
+    }
+}
+
+impl Transport for Sensors {
+    fn send(
+        &self,
+        _: &mut eos_requests::Pools,
+        request: &eos_requests::PreparedRequest,
+        _: &eos_requests::Timeout,
+    ) -> eos_requests::Result<eos_requests::Reply> {
+        self.sent.fetch_add(1, Ordering::Relaxed);
+        if request.url.contains(self.part)
+            && let Some((entered, wait)) = self.gate.lock().unwrap().take()
+        {
+            let _ = entered.send(());
+            let _ = wait.blocking_recv();
         }
+        let body = br#"{"state": "55", "attributes": {"unit_of_measurement": "%"}}"#;
+        Ok(eos_requests::Reply {
+            status: 200,
+            reason: "OK".into(),
+            headers: eos_requests::Headers::default(),
+            body: eos_requests::Body::content(body.to_vec()),
+        })
     }
-    let monitor = crate::monitor::Monitor::default();
-    let sent = Arc::new(Counting(AtomicU32::new(0)));
-    let transport = crate::services::Stoppable {
-        transport: sent.clone(),
-        monitor: monitor.clone(),
-    };
-    for _ in 0..2 {
-        let result = eos_requests::get(
-            &transport,
-            "http://127.0.0.1/",
-            &eos_requests::Arguments::default(),
-        );
-        assert!(result.is_err());
-        monitor.stop();
+}
+
+/// Counts the connections and reaches no broker.
+struct Broker(Arc<AtomicU32>);
+
+impl eos_mqtt::Connect for Broker {
+    fn connect(
+        &self,
+        _: eos_mqtt::Options,
+        _: eos_mqtt::Listener,
+    ) -> std::io::Result<Box<dyn eos_mqtt::Connection>> {
+        self.0.fetch_add(1, Ordering::Relaxed);
+        Err(std::io::Error::other("offline"))
     }
-    assert_eq!(sent.0.load(Ordering::Relaxed), 1);
+
+    fn monotonic(&self) -> Duration {
+        Duration::ZERO
+    }
+}
+
+impl Running {
+    /// Uses `sensors` for all requests, below the check of the stop as in `Application::open`.
+    /// The result counts the connections to the MQTT broker.
+    async fn connect(&self, sensors: &Arc<Sensors>, adapters: &str) -> Arc<AtomicU32> {
+        let put = self.send("PUT", CONFIG, adapters).await;
+        assert_eq!(put.0, 200, "{}", put.1);
+        let connections = Arc::new(AtomicU32::new(0));
+        let (transport, count) = (sensors.clone(), connections.clone());
+        self.owner
+            .call(move |state| {
+                let monitor = state.monitor.clone();
+                state.connections.transport = Arc::new(crate::services::Stoppable {
+                    transport,
+                    monitor: monitor.clone(),
+                });
+                let log = crate::services::broker_log(&state.log);
+                state.connections.adapter =
+                    eos_adapter::Adapter::new(None, Arc::new(Broker(count)), log)
+                        .stopped_by(Arc::new(move || monitor.cancelled()));
+                state.supervisor_token = Some("test-only".into());
+            })
+            .await
+            .unwrap();
+        connections
+    }
+
+    async fn put_values(&self) {
+        let put = self.send("PUT", "/v1/config/ems/interval", "607").await;
+        assert_eq!(put.0, 200);
+        let value = format!("/v1/measurement/value?{SOC}&value=0.61");
+        assert_eq!(self.send("PUT", &value, "").await.0, 200);
+    }
 }
 
 #[tokio::test]
-async fn requests_are_answered_while_home_assistant_is_asked_for_the_location() {
-    struct Slow(std::sync::Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>);
-    impl Transport for Slow {
-        fn send(
-            &self,
-            _: &mut eos_requests::Pools,
-            _: &eos_requests::PreparedRequest,
-            _: &eos_requests::Timeout,
-        ) -> eos_requests::Result<eos_requests::Reply> {
-            let (entered, release) = self.0.lock().unwrap().take().unwrap();
-            entered.send(()).unwrap();
-            let _ = release.blocking_recv();
-            Err(eos_requests::Error::unported("no Home Assistant"))
+async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
+    let read = r#"{"adapter": {"provider": ["HomeAssistant", "NodeRED"], "homeassistant": {
+        "base_url": "http://127.0.0.1:1", "token": "test-only", "device_measurement_entity_ids":
+        {"bat1-soc-factor": "sensor.first", "bat2-soc-factor": "sensor.second",
+        "bat3-soc-factor": "sensor.third"}}}}"#;
+    let deliver = r#"{"adapter": {"provider": ["NodeRED", "MQTT"],
+        "mqtt": {"host": "127.0.0.1"}}}"#;
+    for (adapters, part, soc, requests) in [
+        (read, "sensor.second", 0.55, 2),
+        (deliver, "control_dispatch", 0.61, 2),
+    ] {
+        let reads = adapters == read;
+        let limit = if reads { LONG } else { SHORT };
+        let mut eos = Running::start("stop-adapters", limit, false).await;
+        let (sensors, asked, release) = Sensors::new(part);
+        let connections = eos.connect(&sensors, adapters).await;
+        eos.put_values().await;
+        let client = tokio::spawn(send(eos.port, "POST", RUN, "{}"));
+        tokio::time::timeout(LONG, asked).await.unwrap().unwrap();
+        assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
+        assert!(client.await.unwrap().is_none());
+        if reads {
+            // Saved while the second sensor hangs. What the first one sent follows.
+            eventually("the save waited for the adapter", || {
+                eos.file("measurement.json").is_file()
+            })
+            .await;
+            assert_eq!(eos.soc_on_disk(), 0.61);
+            release.send(()).unwrap();
+            eos.ended().await;
+        } else {
+            eos.ended().await;
+            release.send(()).unwrap();
         }
+        assert_eq!(eos.interval_on_disk(), 607.0);
+        let (plan, runtime) = eos
+            .owner
+            .call(|state| {
+                let runtime = state.monitor.status(0);
+                (state.ems.planning_outcome().is_some(), runtime)
+            })
+            .await
+            .unwrap();
+        let runtime = json(&render_reply(runtime.unwrap(), &ResponseModel::None, "").unwrap());
+        assert_eq!(eos.soc_on_disk(), soc);
+        assert_eq!(plan, !reads);
+        assert_eq!(runtime["stage"], "IDLE");
+        assert!(runtime["dispatch_errors"].is_null(), "{runtime}");
+        assert_eq!(sensors.sent.load(Ordering::Relaxed), requests);
+        assert_eq!(connections.load(Ordering::Relaxed), 0);
+        assert!(!eos.logged("Home Assistant"));
+        assert!(!eos.logged("Energy management failed"));
     }
-    let eos = Running::start("location", LONG, false).await;
-    let (entered, asked) = oneshot::channel();
-    let (release, wait) = oneshot::channel();
-    eos.owner
-        .call(move |state| {
-            state.supervisor_token = Some("test-only".into());
-            let gate = std::sync::Mutex::new(Some((entered, wait)));
-            state.connections.transport = Arc::new(Slow(gate));
-        })
-        .await
-        .unwrap();
+}
+
+#[tokio::test]
+async fn requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant() {
+    let mut eos = Running::start("location", SHORT, false).await;
+    let (sensors, asked, release) = Sensors::new("/api/config");
+    eos.connect(&sensors, "{}").await;
     let location = tokio::spawn(send(eos.port, "GET", "/v1/homeassistant/location", ""));
     tokio::time::timeout(LONG, asked).await.unwrap().unwrap();
-    let put = eos.send("PUT", "/v1/config/ems/interval", "607").await;
-    assert_eq!(put.0, 200);
+    eos.put_values().await;
+    assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
+    eos.ended().await;
+    assert!(location.await.unwrap().is_none());
+    assert_eq!(eos.interval_on_disk(), 607.0);
+    assert_eq!(eos.soc_on_disk(), 0.61);
+    assert!(!eos.logged("did not end in time"));
     release.send(()).unwrap();
-    assert_eq!(location.await.unwrap().unwrap().0, 502);
 }

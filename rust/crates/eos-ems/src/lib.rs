@@ -662,7 +662,7 @@ impl EnergyManagement {
         let mut start = self.set_start_datetime(observation.clone(), interval)?;
         CacheEnergyManagementStore::clear(&self.cache);
         check_stop(services)?;
-        self.adapter(&mut access, services, &start, &observation, measurement);
+        self.adapter(&mut access, services, &start, &observation, measurement)?;
         check_stop(services)?;
         let config = access.config();
         let acquired_interval = integer(section(config, "optimization")?, "interval_sec")?;
@@ -859,7 +859,7 @@ impl EnergyManagement {
         }
         check_stop(services)?;
         self.times.set_stage(Stage::ControlDispatch);
-        self.adapter(&mut access, services, &start, &observation, measurement);
+        self.adapter(&mut access, services, &start, &observation, measurement)?;
         self.last_run = Some(DateTime::now(&TzArg::Local)?);
         self.times
             .0
@@ -870,6 +870,8 @@ impl EnergyManagement {
         Ok(true)
     }
 
+    /// Runs the adapters of the stage. Their failures are noted and do not end the run, only
+    /// the stop of the server does.
     fn adapter(
         &mut self,
         access: &mut Access<'_>,
@@ -877,7 +879,7 @@ impl EnergyManagement {
         start: &DateTime,
         observation: &DateTime,
         measurement: &mut Measurement,
-    ) {
+    ) -> Result<()> {
         let result = match access {
             Access::Read(_) => {
                 services.adapter(self.stage(), start, measurement, self.published.as_ref())
@@ -892,6 +894,9 @@ impl EnergyManagement {
             ),
         };
         if let Err(e) = result {
+            if e.class == CANCELLED_ERROR {
+                return Err(e);
+            }
             self.events.push(match self.stage() {
                 Stage::ControlDispatch => Event::DispatchFailed,
                 _ => Event::AcquisitionFailed,
@@ -901,6 +906,7 @@ impl EnergyManagement {
                 self.stage().as_str()
             ));
         }
+        Ok(())
     }
 }
 

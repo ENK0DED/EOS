@@ -266,10 +266,17 @@ impl Services for Run<'_> {
         if stage == Stage::DataAcquisition {
             self.changes.adapter_settings |=
                 c.adapter.meter_keys_changed() || generation != config.settings_generation();
-        }
-        if stage == Stage::DataAcquisition {
             // The run goes on to the network. What was read just now can be saved meanwhile.
             c.monitor.checkpoint.refresh(config, measurement);
+        }
+        let failed = |note: &eos_adapter::Diagnostic| note.kind.is_error();
+        if c.monitor.cancelled() && (result.is_err() || c.adapter.diagnostics().iter().any(failed))
+        {
+            // Refused by `Stoppable` or not sent at all. That is no failure of an adapter.
+            return Err(Error::new(
+                eos_ems::CANCELLED_ERROR,
+                "The server is stopping.",
+            ));
         }
         if enabled {
             let failures = c.adapter.diagnostics().iter();

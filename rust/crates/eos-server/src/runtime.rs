@@ -233,7 +233,9 @@ impl Application {
         } else {
             Arc::new(eos_mqtt::Network::default())
         };
-        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log));
+        let running = monitor.clone();
+        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log))
+            .stopped_by(Arc::new(move || running.cancelled()));
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
         sections.providers.homeassistant = adapter.runtime(transport.clone());
