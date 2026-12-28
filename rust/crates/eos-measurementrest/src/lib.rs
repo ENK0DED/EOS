@@ -10,6 +10,7 @@ mod series;
 use std::sync::Arc;
 
 use eos_config::config::ConfigEos;
+use eos_data::DataError;
 use eos_data::measurement::Measurement;
 use eos_ems::EnergyManagement;
 use eos_http::app::{HandlerResult, Reply, ResponseModel};
@@ -53,6 +54,15 @@ fn text<'a>(args: &'a Arguments, name: &str) -> std::result::Result<&'a str, Rai
     argument(args, name)?
         .as_str_like()
         .ok_or_else(|| Raised::other("TypeError", "Expected text"))
+}
+
+/// `_location_timezone()`: the time zone of the location, UTC if it has none.
+fn location_timezone(config: &ConfigEos) -> std::result::Result<String, Raised> {
+    let zone = config.get_nested_value("general/timezone").map_err(|e| {
+        let e = DataError::from_model(e);
+        Raised::other(&e.class, &e.py_str())
+    })?;
+    Ok(zone.as_str_like().unwrap_or("UTC").to_owned())
 }
 
 /// FastAPI's annotated replies use Pydantic's float, nonfinite and date encoding.

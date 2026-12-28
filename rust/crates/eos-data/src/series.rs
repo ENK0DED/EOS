@@ -223,6 +223,8 @@ impl Column {
                     })
                     .collect(),
             ),
+            // The array of a string series is one of objects, NaN for missing.
+            Self::Str(_) => Self::Object(self.to_values()),
             other => other.clone(),
         }
     }

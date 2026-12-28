@@ -16638,7 +16638,10 @@
      "PlainMixin",
      {
       "x": 0,
-      "items": ["list", 2]
+      "items": ["list", 2],
+      "prices": {},
+      "groups": {},
+      "rows": ["list"]
      },
      ["items"],
      null
@@ -16647,6 +16650,548 @@
     "error": {
      "type": "TypeError",
      "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "dict member of a union",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "track": [],
+    "path": "prices/a",
+    "value": "7.5"
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {
+       "a": "7.5"
+      },
+      "groups": {},
+      "rows": ["list"]
+     },
+     ["prices"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "dict member of a union, second type",
+   "args": {
+    "model": "PlainMixin",
+    "data": {
+     "prices": {
+      "b": 1
+     }
+    },
+    "track": [],
+    "path": "prices/a",
+    "value": 8
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {
+       "b": 1,
+       "a": 8
+      },
+      "groups": {},
+      "rows": ["list"]
+     },
+     ["prices"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "dict member of no type of a union",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "track": [],
+    "path": "prices/a",
+    "value": null
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {},
+      "rows": ["list"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "ValueError",
+     "message": "Error updating model: 3 validation errors for PlainMixin\nprices.a.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nprices.a.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nprices.a.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "cause": {
+      "type": "ValidationError",
+      "message": "3 validation errors for PlainMixin\nprices.a.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nprices.a.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nprices.a.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+     }
+    }
+   }
+  },
+  {
+   "label": "member of an inner dict converted",
+   "args": {
+    "model": "PlainMixin",
+    "data": {
+     "groups": {
+      "g": {
+       "a": 1
+      }
+     }
+    },
+    "track": [],
+    "path": "groups/g/b",
+    "value": "2"
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {
+       "g": {
+        "a": 1,
+        "b": 2
+       }
+      },
+      "rows": ["list"]
+     },
+     ["groups"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "member of a new inner dict invalid",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "track": [],
+    "path": "groups/g/b",
+    "value": "x"
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {
+       "g": {}
+      },
+      "rows": ["list"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "ValueError",
+     "message": "Error updating model: 1 validation error for PlainMixin\ngroups.g.b\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "cause": {
+      "type": "ValidationError",
+      "message": "1 validation error for PlainMixin\ngroups.g.b\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+     }
+    }
+   }
+  },
+  {
+   "label": "inner dict",
+   "args": {
+    "model": "PlainMixin",
+    "data": {
+     "groups": {
+      "g": {
+       "a": 1
+      }
+     }
+    },
+    "track": [],
+    "path": "groups/g",
+    "value": {
+     "b": "3"
+    }
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {
+       "g": {
+        "b": 3
+       }
+      },
+      "rows": ["list"]
+     },
+     ["groups"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "member of a dict below a list",
+   "args": {
+    "model": "PlainMixin",
+    "data": {
+     "rows": [
+      "list",
+      {
+       "a": 1
+      }
+     ]
+    },
+    "track": [],
+    "path": "rows/0/b",
+    "value": 2
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {},
+      "rows": [
+       "list",
+       {
+        "a": 1,
+        "b": 2
+       }
+      ]
+     },
+     ["rows"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "unhashable type: 'PlainMixin'"
+    }
+   }
+  },
+  {
+   "label": "member of a dict below a list, wrong type",
+   "args": {
+    "model": "PlainMixin",
+    "data": {
+     "rows": [
+      "list",
+      {
+       "a": 1
+      }
+     ]
+    },
+    "track": [],
+    "path": "rows/0/b",
+    "value": "2"
+   },
+   "result": {
+    "model": [
+     "model",
+     "PlainMixin",
+     {
+      "x": 0,
+      "items": ["list"],
+      "prices": {},
+      "groups": {},
+      "rows": [
+       "list",
+       {
+        "a": 1
+       }
+      ]
+     },
+     ["rows"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Expected type <class 'int'> for key 'b' in path 'rows/0/b', but got <class 'str'>: 2"
+    }
+   }
+  },
+  {
+   "label": "dict of models, none",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [],
+    "path": "models/work",
+    "value": null
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 3,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "city": "Berlin",
+        "zip_code": null
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Expected type <class 'parity.coremodelmodels.Address'> for key 'work' in path 'models/work', but got <class 'NoneType'>: None"
     }
    }
   },

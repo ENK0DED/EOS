@@ -544,11 +544,37 @@ impl Application {
     ) {
         let settings_changed = self.config.settings_generation() != self.settings_generation;
         self.refresh(settings_changed);
+        self.report_unreadable();
         self.commit(publication::Outcome::Finished {
             settings_changed,
             changes,
             response,
         });
+    }
+
+    /// Reports each stored record that could not be read once (`_db_load_records` of
+    /// `core/databaseabc.py`), and a measurement file (`Measurement.load`). The log takes
+    /// fixed texts only, so it names no keys or paths.
+    fn report_unreadable(&mut self) {
+        let measurement = &mut self.data.measurement;
+        if measurement.take_file_set_aside() {
+            self.log.event(
+                Level::Error,
+                "Cannot load measurement.json, it is kept as measurement.json.invalid-<time>.",
+            );
+        }
+        if measurement.sequence.take_unreadable_report().is_some() {
+            self.log.event(
+                Level::Error,
+                "Skipped unreadable measurement records, they stay in the database.",
+            );
+        }
+        if self.data.prediction.take_unreadable() {
+            self.log.event(
+                Level::Error,
+                "Skipped unreadable prediction records, they stay in the database.",
+            );
+        }
     }
 
     fn refresh(&mut self, changed: bool) {
@@ -849,8 +875,20 @@ mod settings_tests {
         );
         let file = world.root.join("measurement.json");
         fs::write(&file, "{").unwrap();
-        assert!(app.data.stores().load().is_err());
-        assert_eq!(fs::read_to_string(&file).unwrap(), "{");
+        // The start goes on without the broken file, which is kept for a repair.
+        app.data.stores().load().unwrap();
+        app.finish(RunChanges::default(), None);
+        assert!(!file.exists());
+        let kept = fs::read_dir(&world.root)
+            .unwrap()
+            .map(|entry| entry.unwrap())
+            .find(|entry| {
+                let name = entry.file_name();
+                name.to_string_lossy()
+                    .starts_with("measurement.json.invalid-")
+            })
+            .unwrap();
+        assert_eq!(fs::read_to_string(kept.path()).unwrap(), "{");
         fs::write(
             &file,
             r#"{"records":[{"date_time":"2026-03-29T01:00:00Z"}]}"#,
@@ -878,7 +916,63 @@ mod settings_tests {
                 .count(),
             1
         );
+        assert_eq!(
+            log.lines()
+                .filter(|line| line.contains("Cannot load measurement.json"))
+                .count(),
+            1
+        );
         assert!(!log.contains(&world.text));
+    }
+
+    #[test]
+    fn unreadable_stored_records_are_logged_once() {
+        use std::os::unix::ffi::OsStrExt;
+        let world = support::World::new("db-unreadable");
+        let mut app = with_environment(
+            &world,
+            vec![
+                ("EOS_DATABASE__PROVIDER".into(), "SQLite".into()),
+                ("EOS_LOGGING__FILE_LEVEL".into(), "INFO".into()),
+            ],
+        );
+        let file = world.root.join("db/sqlitedatabase/data.db");
+        let mut disk =
+            eos_database::sqlite3::Connection::connect(file.as_os_str().as_bytes()).unwrap();
+        for namespace in ["Measurement", "LoadImport"] {
+            disk.execute(
+                &format!(
+                    "INSERT INTO records VALUES ('{namespace}', \
+                     CAST('20260916T070000Z' AS BLOB), x'00')"
+                ),
+                &[],
+            )
+            .unwrap();
+        }
+        for _ in 0..2 {
+            app.data.stores().load().unwrap();
+            app.finish(RunChanges::default(), None);
+        }
+        let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+        for records in ["measurement", "prediction"] {
+            let text = format!("Skipped unreadable {records} records");
+            let lines = log.lines().filter(|line| line.contains(&text));
+            assert_eq!(lines.count(), 1, "{records}: {log}");
+        }
+    }
+
+    #[test]
+    fn loading_the_cache_does_not_write_its_index() {
+        let world = support::World::new("cache-load");
+        let mut app = application(&world);
+        app.data.stores().save().unwrap();
+        let index = world.root.join("cache/cachefilestore.json");
+        fs::write(&index, "{ }").unwrap();
+        app.data
+            .stores()
+            .handle("fastapi_admin_cache_load_post")
+            .unwrap();
+        assert_eq!(fs::read_to_string(&index).unwrap(), "{ }");
     }
 
     #[test]

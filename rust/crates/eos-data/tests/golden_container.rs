@@ -5,10 +5,12 @@ use common::{columns, context, datetime, encode, encode_series, error, parity_re
 use eos_data::DataError;
 use eos_data::container::DataContainer;
 use eos_data::provider::Provider;
+use eos_data::record::RecordClass;
 use eos_data::sequence::SeriesQuery;
 use eos_data::series::Series;
 use eos_data::timestamp::instant_us;
 use eos_parity::{Call, Case, Error, Report, Value as G};
+use eos_pydantic::schema::{Field, Type};
 use eos_pydantic::value::Value;
 use eos_time::context::with_context;
 
@@ -53,6 +55,20 @@ fn run(call: &Call) -> Result<G, Error> {
             .update_value(&date, vec![("power_w".into(), Value::Float(power))])
             .map_err(setup)?;
     }
+    let other = RecordClass::new("OtherRecord", None, &[], |builder| {
+        let optional = Type::Optional(Box::new(Type::Float));
+        builder.field("other_w", optional, Field::default(Value::None))
+    });
+    group.providers.push(Box::new(Provider::new(
+        "Other",
+        other,
+        |c: &Inputs| c.active.contains(&G::Str("Other".into())),
+        |_, c, flag| {
+            c.calls
+                .push(G::list([G::Str("Other".into()), G::Bool(flag)]));
+            Ok(())
+        },
+    )));
     let mut out = vec![
         match group.update_data(&mut inputs, force, !force) {
             Ok(()) => G::Null,

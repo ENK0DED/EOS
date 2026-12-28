@@ -563,6 +563,30 @@
    "result": ["<class 'list'>", "<class 'int'>"]
   },
   {
+   "label": "PlainMixin.prices",
+   "args": {
+    "model": "PlainMixin",
+    "key": "prices"
+   },
+   "result": ["<class 'dict'>", "<class 'float'>", "<class 'int'>", "<class 'str'>"]
+  },
+  {
+   "label": "PlainMixin.groups",
+   "args": {
+    "model": "PlainMixin",
+    "key": "groups"
+   },
+   "result": ["<class 'dict'>", "<class 'dict'>", "<class 'int'>"]
+  },
+  {
+   "label": "PlainMixin.rows",
+   "args": {
+    "model": "PlainMixin",
+    "key": "rows"
+   },
+   "result": ["<class 'list'>", "<class 'dict'>", "<class 'int'>"]
+  },
+  {
    "label": "Boxed.item",
    "args": {
     "model": "Boxed",

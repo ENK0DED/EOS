@@ -1174,6 +1174,236 @@ MEASUREMENT_SETTINGS = {
 }
 
 
+def _naive_time_cases() -> list[Scenario]:
+    """Local times of the location, measurements that are text and rejected imports."""
+    value = "/v1/measurement/value?key=load0_emr&datetime="
+    series = "/v1/measurement/series?key=load0_emr"
+    hours = [f"2026-07-01T{hour:02}:00:00" for hour in (8, 9, 10)]
+    day = "start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00"
+    load = "/v1/prediction/import/LoadImport"
+    frame = "/v1/prediction/dataframe?keys=loadforecast_power_w"
+    forecast = "/v1/prediction/series?key=loadforecast_power_w"
+    listed = "/v1/prediction/list?key=loadforecast_power_w"
+    nowhere = Step(
+        "a location without a time zone",
+        "PUT",
+        "/v1/config/general",
+        json={"latitude": None, "longitude": None},
+    )
+
+    def put(label: str, path: str, body: Any) -> Step:
+        return Step(label, "PUT", f"/v1/measurement/{path}", json=body)
+
+    def put_series(label: str, values: list[Any], **fields: Any) -> Step:
+        return put(label, "series?key=load0_emr", {"data": dict(zip(hours, values)), **fields})
+
+    def put_frame(label: str, values: list[Any], **fields: Any) -> Step:
+        rows = {hour: {"load0_emr": value} for hour, value in zip(hours, values)}
+        return put(label, "dataframe", {"data": rows, **fields})
+
+    def put_forecast(label: str, body: Any) -> Step:
+        return Step(label, "PUT", load, json=body)
+
+    energy = [
+        {"date_time": f"2026-07-01T{time}:00Z", "key": "pv_energy", "value": 100.0}
+        for time in ("06:00", "07:00", "07:30", "08:30")
+    ]
+    return [
+        Scenario(
+            "d/measurement_times",
+            "Measurements with times without an offset, which are local times of the location "
+            "(Berlin, the host is in UTC): as value, series, data frame, data and bounds, in "
+            "the skipped and the repeated hour of the clock; numbers as text, other text, "
+            "null and a dtype that is ignored; intervals that do not fit into an hour; the "
+            "index as a key; overlapping energy; a location without a time zone, which is UTC.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config/measurement",
+                    json={
+                        **MEASUREMENT_SETTINGS,
+                        "channels": {
+                            **MEASUREMENT_SETTINGS["channels"],
+                            "pv_energy": {
+                                "quantity": "interval_energy",
+                                "unit": "Wh",
+                                "interval_seconds": 3600,
+                                "timestamp_reference": "start",
+                            },
+                        },
+                    },
+                ),
+                Step("a local time", "PUT", f"{value}2026-07-01T08:00:00&value=1"),
+                Step("a local time without seconds", "PUT", f"{value}2026-07-01%2009:00&value=2"),
+                Step("a time with offset", "PUT", f"{value}2026-07-01T12:00:00%2B02:00&value=3"),
+                Step("the skipped hour", "PUT", f"{value}2026-03-29T02:30:00&value=0.25"),
+                Step("the repeated hour", "PUT", f"{value}2026-10-25T02:30:00&value=4"),
+                Step("a date only", "PUT", f"{value}2026-07-02&value=3.5"),
+                Step("a bad time", "PUT", f"{value}noon&value=3.5"),
+                Step("text as value", "PUT", f"{value}2026-07-01T08:00:00&value=unavailable"),
+                Step(
+                    "the index as key",
+                    "PUT",
+                    "/v1/measurement/value?key=date_time&datetime=2026-07-01T08:00&value=1.5",
+                ),
+                _get("raw in local bounds", f"{series}&{day}"),
+                _get(
+                    "resampled in local bounds",
+                    f"{series}&processing=resampled&interval=30%20minutes&{day}",
+                ),
+                _get("the index", f"/v1/measurement/series?key=date_time&{day}"),
+                Step("delete in local bounds", "DELETE", f"/v1/measurement/range?key=load0_emr&{day}"),
+                Step(
+                    "delete with a bad start",
+                    "DELETE",
+                    "/v1/measurement/range?key=load0_emr&start_datetime=noon",
+                ),
+                put_series("series with text", ["10", "unavailable", 12.0], dtype="bool"),
+                put_series("series of text", ["unavailable", "nan"]),
+                put_series("series with null", [None, "unavailable", 12.5]),
+                put_series("series of a bool dtype", [10.5, 11.5], dtype="bool"),
+                put_series("series of an unknown dtype", [10.5], dtype="fathom", tz="Asia/Tokyo"),
+                put_series("series with true", [True, 7]),
+                put_series("series with a dict", [{"value": 1.0}]),
+                put(
+                    "series over the repeated hour",
+                    "series?key=load0_emr",
+                    {
+                        "data": {
+                            "2026-10-25T01:30:00": 5.0,
+                            "2026-10-25T02:30:00": 5.25,
+                            "2026-10-25T02:30:00+01:00": 5.5,
+                            "2026-10-25T03:30:00": 5.75,
+                        }
+                    },
+                ),
+                put_series("series without values", []),
+                put_frame(
+                    "data frame with text",
+                    ["20", "unknown", 22.0],
+                    dtypes={"load0_emr": "bool"},
+                ),
+                put_frame("data frame of text", ["unknown", "nan"]),
+                put_frame("data frame of numbers as bool", [20.5], dtypes={"load0_emr": "bool"}),
+                put_frame("data frame in another zone", [None, 21.5], tz="Asia/Tokyo"),
+                _get("raw after the data frames", series),
+                put(
+                    "data with text",
+                    "data",
+                    {"start_datetime": "2026-07-01 08:00:00", "load0_emr": ["30", "off", 32.0]},
+                ),
+                put(
+                    "data of text",
+                    "data",
+                    {"start_datetime": "2026-07-01 08:00:00", "load0_emr": ["off", "nan"]},
+                ),
+                _get("raw after the bodies", series),
+                put("data of 50 minutes", "data", {"interval": "50 minutes", "load0_emr": [1.0]}),
+                put("data of -900 seconds", "data", {"interval": "-900", "load0_emr": [1.0]}),
+                put("data of 22.5 s", "data", {"interval": "22.5 seconds", "load0_emr": [1.0]}),
+                put(
+                    "data without a known key",
+                    "data",
+                    {"start_datetime": "2026-07-01 00:00:00", "load9_emr": [1.0, 2.0]},
+                ),
+                put("overlapping energy", "samples", energy),
+                _get(
+                    "energy of the overlap",
+                    "/v1/measurement/energy?key=pv_energy&start=2026-07-01T05:00:00Z"
+                    "&end=2026-07-01T09:00:00Z&interval_seconds=1800",
+                ),
+                nowhere,
+                Step("a time in UTC", "PUT", f"{value}2026-08-01T08:00:00&value=6"),
+                put("series in UTC", "series?key=load0_emr", {"data": {"2026-08-01T09:00:00": 7}}),
+                put("data in UTC", "data", {"start_datetime": "2026-08-01 10:00", "load0_emr": [8]}),
+                _get("raw in UTC", f"{series}&start_datetime=2026-08-01T09:00"),
+            ),
+        ),
+        Scenario(
+            "d/prediction_times",
+            "Imported forecasts with times without an offset, which are local times of the "
+            "location (Berlin, the host is in UTC), and reads and deletes with such bounds; "
+            "an import on another time grid; imports that are rejected; a location without a "
+            "time zone, which is UTC.",
+            (
+                Step("configure", "PUT", "/v1/config/load", json={"provider": "LoadImport"}),
+                put_forecast(
+                    "data frame",
+                    {"data": {time: {"loadforecast_power_w": 1.5} for time in hours}},
+                ),
+                put_forecast(
+                    "data",
+                    {
+                        "start_datetime": "2026-07-01 11:00:00",
+                        "interval": "30 minutes",
+                        "loadforecast_power_w": [1, "2.5", None, 4.0],
+                    },
+                ),
+                _get("raw in local bounds", f"{forecast}&{day}"),
+                _get(
+                    "resampled in local bounds",
+                    f"{forecast}&processing=resampled&interval=30%20minutes&{day}",
+                ),
+                _get("data frame in local bounds", f"{frame}&{day}"),
+                _get("list in local bounds", f"{listed}&{day}"),
+                _get("data frame of the index", f"{frame}&keys=date_time&{day}"),
+                _get("data frame without an interval", f"{frame}&interval=0%20minutes&{day}"),
+                _get("list without an interval", f"{listed}&interval=0%20minutes&{day}"),
+                put_forecast(
+                    "data on another grid",
+                    {"start_datetime": "2026-07-01 11:00:00", "loadforecast_power_w": [7.0, 8.0]},
+                ),
+                Step(
+                    "delete in local bounds",
+                    "DELETE",
+                    "/v1/prediction/range?key=loadforecast_power_w"
+                    "&start_datetime=2026-07-01T09:00&end_datetime=2026-07-01T10:00",
+                ),
+                put_forecast(
+                    "data frame of an unknown key",
+                    {"data": {"2026-07-01T08:00:00": {"unknown_key": 1.0}}},
+                ),
+                put_forecast(
+                    "data of an unknown key", {"start_datetime": "2026-07-01", "unknown_key": [1.0]}
+                ),
+                put_forecast(
+                    "data of 7 minutes", {"interval": "7 minutes", "loadforecast_power_w": [1.0]}
+                ),
+                put_forecast(
+                    "data of an unknown interval",
+                    {"interval": "often", "loadforecast_power_w": [1.0]},
+                ),
+                put_forecast("data of text", {"loadforecast_power_w": ["much"]}),
+                put_forecast(
+                    "data frame of text",
+                    {"data": {"2026-07-01T08:00:00": {"loadforecast_power_w": "much"}}},
+                ),
+                put_forecast(
+                    "data with an unknown key besides",
+                    {"loadforecast_power_w": [1.0], "loadforecastadjusted_power_w": [1.0, 2.0]},
+                ),
+                put_forecast("data of a number", {"loadforecast_power_w": 1.0}),
+                put_forecast("data with a bad start", {"start_datetime": "noon", "x": [1.0]}),
+                put_forecast("no data", {}),
+                put_forecast("null", None),
+                Step("no body", "PUT", load),
+                put_forecast("data frame without rows", {"data": {}}),
+                _get("raw after the rejected imports", f"{forecast}&{day}"),
+                nowhere,
+                put_forecast(
+                    "data in UTC",
+                    {"start_datetime": "2026-08-01 08:00", "loadforecast_power_w": [8.0, 9.0]},
+                ),
+                _get(
+                    "data frame in UTC",
+                    f"{frame}&start_datetime=2026-08-01T08:00&end_datetime=2026-08-01T10:00",
+                ),
+            ),
+        ),
+    ]
+
+
 def _group_d() -> list[Scenario]:
     q = "%2B"
     readings = {f"2026-09-16T0{hour}:00:00+00:00": 1000.0 + 0.4 * hour for hour in range(8)}
@@ -2370,7 +2600,15 @@ def _group_f() -> list[Scenario]:
 @functools.cache
 def scenarios() -> tuple[Scenario, ...]:
     """All scenarios, in the order of their groups."""
-    found = [*_group_a(), *_group_b(), *_group_c(), *_group_d(), *_group_e(), *_group_f()]
+    found = [
+        *_group_a(),
+        *_group_b(),
+        *_group_c(),
+        *_group_d(),
+        *_naive_time_cases(),
+        *_group_e(),
+        *_group_f(),
+    ]
     names = [scenario.name for scenario in found]
     if len(set(names)) != len(names):
         raise ValueError("a case name is used twice")

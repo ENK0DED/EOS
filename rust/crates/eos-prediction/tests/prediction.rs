@@ -543,7 +543,7 @@ fn persistence_roundtrip_and_vacuum_include_disabled_providers() -> Result<()> {
     let mut c = config(&w);
     merge(
         &mut c,
-        r#"{"database":{"keep_duration_h":2},"load":{"provider":"LoadImport","loadimport":{"import_json":"{\"loadforecast_power_w\":[1,2,3]}"}}}"#,
+        r#"{"database":{"keep_duration_h":1},"load":{"provider":"LoadImport","loadimport":{"import_json":"{\"loadforecast_power_w\":[1,2,3]}"}}}"#,
     );
     let mut p = Prediction::with_stores(&c, |_| Ok(Some(Box::new(MemoryStore::new()))))?;
     refresh(&mut p, &c)?;

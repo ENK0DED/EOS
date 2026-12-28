@@ -3,11 +3,11 @@
 //!
 //! Both classes derive from `str`, and Python picks the comparison by the left operand:
 //! a sentinel on the left compares by its own methods (`_is_start`), a timestamp on the
-//! left compares as `str` with the text of the sentinel (`"UNBOUND_START"`,
+//! left compares as `str` with the text of the sentinel (`"-UNBOUND_START"`,
 //! `"UNBOUND_END"`), because `_DatabaseTimestampUnbound` is no subclass of
-//! `DatabaseTimestamp` and Python does not try the reflected method first. So
-//! `ts < UNBOUND_END` holds for every timestamp of a 4-digit year (`"2" < "U"`), and so
-//! does `ts <= UNBOUND_START`. Equality and hashing are those of the text.
+//! `DatabaseTimestamp` and Python does not try the reflected method first. The texts sort
+//! before and after every timestamp of a 4-digit year (`"-" < "0"`, `"9" < "U"`), so both
+//! ways agree. Equality and hashing are those of the text.
 
 use std::cmp::Ordering;
 
@@ -20,13 +20,13 @@ use eos_time::tz::TzArg;
 /// `DatabaseTimestampType`: a `DatabaseTimestamp` or one of the two sentinels.
 ///
 /// `==` and the hash are those of the text, as for Python's `str`:
-/// `DatabaseTimestamp("UNBOUND_START") == UNBOUND_START`, and both are one member of a
+/// `DatabaseTimestamp("UNBOUND_END") == UNBOUND_END`, and both are one member of a
 /// set. Where Python asks `is UNBOUND_START`, ask [`Timestamp::is_start`].
 #[derive(Debug, Clone)]
 pub enum Timestamp {
     /// A `DatabaseTimestamp`: any text (a key read back is any UTF-8 text).
     At(String),
-    /// `UNBOUND_START`, text `"UNBOUND_START"`.
+    /// `UNBOUND_START`, text `"-UNBOUND_START"`.
     Start,
     /// `UNBOUND_END`, text `"UNBOUND_END"`.
     End,
@@ -74,7 +74,7 @@ impl Timestamp {
     pub fn text(&self) -> &str {
         match self {
             Self::At(text) => text,
-            Self::Start => "UNBOUND_START",
+            Self::Start => "-UNBOUND_START",
             Self::End => "UNBOUND_END",
         }
     }

@@ -304,6 +304,10 @@ DASH: dict[str, Any] = {
 }
 
 
+#: An address whose declared field got no value (``model_construct``).
+_NO_CITY: list[Any] = ["model", "Address", {"zip_code": None}, [], None]
+
+
 def _settings(**changes: Any) -> dict[str, Any]:
     """Return the settings input with some fields changed."""
     data = dict(SETTINGS)
@@ -394,6 +398,8 @@ def _get_case() -> Case:
         ("plain model has no mixin", "Settings", SETTINGS, "plain/get_nested_value"),
         ("plain model missing", "Settings", SETTINGS, "plain/nothing"),
         ("mixin without private", "PlainMixin", {}, "_uuid"),
+        ("declared field without value", "Address", _NO_CITY, "city"),
+        ("undeclared field without value", "Address", _NO_CITY, "street"),
         ("mixin on plain model", "PlainMixin", {"items": ["list", 5]}, "items/0"),
         (
             "tibber deep",
@@ -724,6 +730,19 @@ def _set_case() -> Case:
         ("root model list index", "Settings", SETTINGS, [], "tags/0/1", "t"),
         ("root model none", "Settings", _settings(tags=None), [], "tags/root", ["list"]),
         ("plain mixin", "PlainMixin", {"items": ["list", 1]}, [], "items/0", 2),
+        ("dict member of a union", "PlainMixin", {}, [], "prices/a", "7.5"),
+        ("dict member of a union, second type", "PlainMixin", {"prices": {"b": 1}}, [],
+         "prices/a", 8),
+        ("dict member of no type of a union", "PlainMixin", {}, [], "prices/a", None),
+        ("member of an inner dict converted", "PlainMixin", {"groups": {"g": {"a": 1}}}, [],
+         "groups/g/b", "2"),
+        ("member of a new inner dict invalid", "PlainMixin", {}, [], "groups/g/b", "x"),
+        ("inner dict", "PlainMixin", {"groups": {"g": {"a": 1}}}, [], "groups/g", {"b": "3"}),
+        ("member of a dict below a list", "PlainMixin", {"rows": ["list", {"a": 1}]}, [],
+         "rows/0/b", 2),
+        ("member of a dict below a list, wrong type", "PlainMixin", {"rows": ["list", {"a": 1}]},
+         [], "rows/0/b", "2"),
+        ("dict of models, none", "Settings", SETTINGS, [], "models/work", None),
         ("callback exact", "Settings", SETTINGS, [["name", "a"]], "name", "n"),
         (
             "callback parent",

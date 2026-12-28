@@ -10,6 +10,7 @@
 
 pub mod batterycapacity;
 pub mod container;
+mod covered;
 mod database;
 pub mod difflib;
 pub mod error;
@@ -26,5 +27,6 @@ pub mod series;
 pub mod settings;
 pub mod store;
 pub mod timestamp;
+pub mod validity;
 
 pub use error::{DataError, Result};

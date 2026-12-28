@@ -1,0 +1,2258 @@
+{
+ "format": "eos-golden/3",
+ "case": "data/import/run_location",
+ "function": "parity.targets.dataimport:run",
+ "description": "Times without an offset are local times of the location, not of the host; data without an importable key; a rejected import keeps all stored values.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "host None, location Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01T00:00:00Z\", \"power_w\": [3.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\"}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"powr_w\": 1.0}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [7.0, 7.0], \"price_wh\": [0.1, \"abc\"]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 8.0, \"label\": 5}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [null], \"price_wh\": [null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     ["data", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}"],
+     ["data", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}"],
+     ["data", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}"],
+     ["data", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}"],
+     ["data", "{\"interval\": \"1 hour\"}"],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     [
+      "dict",
+      {
+       "start_datetime": "2024-10-27 02:30:00",
+       "power_w": [
+        {"$f64": "4010000000000000", "repr": "4.0"}
+       ]
+      },
+      "",
+      null,
+      null
+     ],
+     ["json", "{\"load\": [1]}", "power", null, null]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-07-01T00:00:00+00:00",
+           "tz": "UTC"
+          }
+         ],
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "price_wh",
+          [null, null]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-10-27T02:30:00+00:00",
+           "tz": "UTC"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4010000000000000", "repr": "4.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-03-31T02:30:00+00:00",
+           "tz": "UTC"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4014000000000000", "repr": "5.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "powr_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-07-01T00:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-07-01T01:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": [
+            ["power_w", "float64"]
+           ]
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00+00:00",
+          "tz": "UTC"
+         },
+         {
+          "dt": "2024-07-01T01:00:00+00:00",
+          "tz": "UTC"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00+00:00",
+            "tz": "UTC"
+           },
+           {
+            "dt": "2024-07-01T01:00:00+00:00",
+            "tz": "UTC"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-06-30T20:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-06-30T21:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", "America/New_York"],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-06-30T20:00:00-04:00",
+          "tz": "America/New_York"
+         },
+         {
+          "dt": "2024-06-30T21:00:00-04:00",
+          "tz": "America/New_York"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-06-30T20:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "2024-06-30T21:00:00-04:00",
+            "tz": "America/New_York"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-07-01T00:00:00Z",
+             {
+              "dict": [
+               [
+                "load0_mr",
+                {
+                 "dt": "2024-07-01T05:00:00+00:00",
+                 "tz": "UTC"
+                }
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-07-01T01:00:00Z",
+             {
+              "dict": [
+               ["load0_mr", null]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["load0_mr"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00+00:00",
+          "tz": "UTC"
+         },
+         {
+          "dt": "2024-07-01T01:00:00+00:00",
+          "tz": "UTC"
+         }
+        ],
+        "columns": [
+         [
+          "load0_mr",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T05:00:00+00:00",
+            "tz": "UTC"
+           },
+           {
+            "dt": "NaT",
+            "tz": null
+           }
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00+00:00",
+            "tz": "UTC"
+           },
+           {
+            "dt": "2024-07-01T01:00:00+00:00",
+            "tz": "UTC"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: load. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T01:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T02:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-06-30T22:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00+02:00",
+                "tz": "Europe/Berlin"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-06-30T23:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T00:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00+00:00",
+                "tz": "UTC"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T01:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "host America/New_York, location Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01T00:00:00Z\", \"power_w\": [3.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\"}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"powr_w\": 1.0}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [7.0, 7.0], \"price_wh\": [0.1, \"abc\"]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 8.0, \"label\": 5}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [null], \"price_wh\": [null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     ["data", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}"],
+     ["data", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}"],
+     ["data", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}"],
+     ["data", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}"],
+     ["data", "{\"interval\": \"1 hour\"}"],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     [
+      "dict",
+      {
+       "start_datetime": "2024-10-27 02:30:00",
+       "power_w": [
+        {"$f64": "4010000000000000", "repr": "4.0"}
+       ]
+      },
+      "",
+      null,
+      null
+     ],
+     ["json", "{\"load\": [1]}", "power", null, null]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-07-01T00:00:00-04:00",
+           "tz": "America/New_York"
+          }
+         ],
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "price_wh",
+          [null, null]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-10-27T02:30:00-04:00",
+           "tz": "America/New_York"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4010000000000000", "repr": "4.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-03-31T02:30:00-04:00",
+           "tz": "America/New_York"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4014000000000000", "repr": "5.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "powr_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-07-01T04:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-07-01T05:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": [
+            ["power_w", "float64"]
+           ]
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00-04:00",
+          "tz": "America/New_York"
+         },
+         {
+          "dt": "2024-07-01T01:00:00-04:00",
+          "tz": "America/New_York"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "2024-07-01T01:00:00-04:00",
+            "tz": "America/New_York"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-07-01T00:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-07-01T01:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", "America/New_York"],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00-04:00",
+          "tz": "America/New_York"
+         },
+         {
+          "dt": "2024-07-01T01:00:00-04:00",
+          "tz": "America/New_York"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "2024-07-01T01:00:00-04:00",
+            "tz": "America/New_York"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-07-01T04:00:00Z",
+             {
+              "dict": [
+               [
+                "load0_mr",
+                {
+                 "dt": "2024-07-01T05:00:00-04:00",
+                 "tz": "America/New_York"
+                }
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-07-01T05:00:00Z",
+             {
+              "dict": [
+               ["load0_mr", null]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["load0_mr"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00-04:00",
+          "tz": "America/New_York"
+         },
+         {
+          "dt": "2024-07-01T01:00:00-04:00",
+          "tz": "America/New_York"
+         }
+        ],
+        "columns": [
+         [
+          "load0_mr",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T05:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "NaT",
+            "tz": null
+           }
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "2024-07-01T01:00:00-04:00",
+            "tz": "America/New_York"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: load. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T21:30:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T02:30:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-06-30T18:00:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00+02:00",
+                "tz": "Europe/Berlin"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-06-30T19:00:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-06-30T20:00:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4008000000000000", "repr": "3.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T00:00:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00-04:00",
+                "tz": "America/New_York"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T01:00:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T21:30:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00-04:00",
+             "tz": "America/New_York"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "host Europe/Berlin, location None",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01T00:00:00Z\", \"power_w\": [3.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}", "", null, null],
+     ["json", "{\"interval\": \"1 hour\"}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"powr_w\": 1.0}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [7.0, 7.0], \"price_wh\": [0.1, \"abc\"]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 8.0, \"label\": 5}}}", "", null, null],
+     ["json", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"power_w\": [null], \"price_wh\": [null]}", "", null, null],
+     ["json", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     ["data", "{\"start_datetime\": \"2024-07-01 00:00:00\", \"interval\": \"1 hour\", \"power_w\": [1.0, 2.0], \"price_wh\": [null, null]}"],
+     ["data", "{\"start_datetime\": \"2024-10-27 02:30:00\", \"power_w\": [4.0]}"],
+     ["data", "{\"start_datetime\": \"2024-03-31 02:30:00\", \"power_w\": [5.0]}"],
+     ["data", "{\"interval\": \"1 hour\", \"powr_w\": [1.0]}"],
+     ["data", "{\"interval\": \"1 hour\"}"],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"dtypes\": {\"power_w\": \"float64\"}}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"power_w\": 1.0}, \"2024-07-01 01:00:00\": {\"power_w\": 2.0}}, \"tz\": \"America/New_York\"}", "", null, null],
+     ["frame", "{\"data\": {\"2024-07-01 00:00:00\": {\"load0_mr\": \"2024-07-01 05:00\"}, \"2024-07-01 01:00:00\": {\"load0_mr\": null}}, \"datetime_columns\": [\"load0_mr\"]}", "", null, null],
+     [
+      "dict",
+      {
+       "start_datetime": "2024-10-27 02:30:00",
+       "power_w": [
+        {"$f64": "4010000000000000", "repr": "4.0"}
+       ]
+      },
+      "",
+      null,
+      null
+     ],
+     ["json", "{\"load\": [1]}", "power", null, null]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
+    },
+    {
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-07-01T00:00:00+02:00",
+           "tz": "Europe/Berlin"
+          }
+         ],
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "price_wh",
+          [null, null]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-10-27T02:30:00+01:00",
+           "tz": "Europe/Berlin"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4010000000000000", "repr": "4.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "start_datetime",
+          {
+           "dt": "2024-03-31T03:30:00+02:00",
+           "tz": "Europe/Berlin"
+          }
+         ],
+         [
+          "power_w",
+          [
+           {"$f64": "4014000000000000", "repr": "5.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ],
+         [
+          "powr_w",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"}
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "error": ["ValueError", "No key of the import data can be imported: powr_w. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "interval",
+          {
+           "duration": {"$f64": "40ac200000000000", "repr": "3600.0"}
+          }
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-06-30T22:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-06-30T23:00:00Z",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": [
+            ["power_w", "float64"]
+           ]
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00+02:00",
+          "tz": "Europe/Berlin"
+         },
+         {
+          "dt": "2024-07-01T01:00:00+02:00",
+          "tz": "Europe/Berlin"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00+02:00",
+            "tz": "Europe/Berlin"
+           },
+           {
+            "dt": "2024-07-01T01:00:00+02:00",
+            "tz": "Europe/Berlin"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-06-30T18:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "3ff0000000000000", "repr": "1.0"}
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-06-30T19:00:00-04:00",
+             {
+              "dict": [
+               [
+                "power_w",
+                {"$f64": "4000000000000000", "repr": "2.0"}
+               ]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", "America/New_York"],
+         [
+          "datetime_columns",
+          ["date_time"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-06-30T18:00:00-04:00",
+          "tz": "America/New_York"
+         },
+         {
+          "dt": "2024-06-30T19:00:00-04:00",
+          "tz": "America/New_York"
+         }
+        ],
+        "columns": [
+         [
+          "power_w",
+          "float64",
+          [
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "4000000000000000", "repr": "2.0"}
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-06-30T18:00:00-04:00",
+            "tz": "America/New_York"
+           },
+           {
+            "dt": "2024-06-30T19:00:00-04:00",
+            "tz": "America/New_York"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "steps": [
+      {
+       "ok": {
+        "dict": [
+         [
+          "data",
+          {
+           "dict": [
+            [
+             "2024-06-30T22:00:00Z",
+             {
+              "dict": [
+               [
+                "load0_mr",
+                {
+                 "dt": "2024-07-01T05:00:00+02:00",
+                 "tz": "Europe/Berlin"
+                }
+               ]
+              ]
+             }
+            ],
+            [
+             "2024-06-30T23:00:00Z",
+             {
+              "dict": [
+               ["load0_mr", null]
+              ]
+             }
+            ]
+           ]
+          }
+         ],
+         [
+          "dtypes",
+          {
+           "dict": []
+          }
+         ],
+         ["tz", null],
+         [
+          "datetime_columns",
+          ["load0_mr"]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": {
+        "index": [
+         {
+          "dt": "2024-07-01T00:00:00+02:00",
+          "tz": "Europe/Berlin"
+         },
+         {
+          "dt": "2024-07-01T01:00:00+02:00",
+          "tz": "Europe/Berlin"
+         }
+        ],
+        "columns": [
+         [
+          "load0_mr",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T05:00:00+02:00",
+            "tz": "Europe/Berlin"
+           },
+           {
+            "dt": "NaT",
+            "tz": null
+           }
+          ]
+         ],
+         [
+          "date_time",
+          "datetime",
+          [
+           {
+            "dt": "2024-07-01T00:00:00+02:00",
+            "tz": "Europe/Berlin"
+           },
+           {
+            "dt": "2024-07-01T01:00:00+02:00",
+            "tz": "Europe/Berlin"
+           }
+          ]
+         ]
+        ]
+       }
+      },
+      {
+       "ok": null
+      }
+     ]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No key of the import data can be imported: load. Allowed keys: date_time, label, load0_mr, power_w, price_wh."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T03:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T04:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4014000000000000", "repr": "5.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00+02:00",
+                "tz": "Europe/Berlin"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dt": "2024-07-01T05:00:00+00:00",
+                "tz": "UTC"
+               }
+              ]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4008000000000000", "repr": "3.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-07-01T03:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4000000000000000", "repr": "2.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T03:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4010000000000000", "repr": "4.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

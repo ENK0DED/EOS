@@ -14,12 +14,13 @@ use eos_database::{
 };
 use eos_pydantic::value::{Dict, Int, Value};
 use eos_pydantic_time::objects::{as_datetime, from_datetime};
-use eos_time::datetime::DtClass;
+use eos_time::tz::TzArg;
 
 use crate::{
     DataError, Result,
+    record::DATE_TIME,
     sequence::{SequenceSettings, parse_db_timestamp},
-    store::{MAX_RANGE_BYTES, RecordStore, batch_size, range_too_large},
+    store::{MAX_RANGE_BYTES, RecordStore, Visitor, batch_size, range_too_large},
     timestamp::{Bound, DbTimestamp, iso_string, now},
 };
 
@@ -235,17 +236,36 @@ fn encode(value: &Value, depth: usize) -> Result<Pickled> {
                 .collect::<Result<_>>()?,
         ),
         _ => {
-            let mut dt = as_datetime(value)
-                .cloned()
+            let dt = as_datetime(value)
                 .ok_or_else(|| DataError::type_error("Unsupported database value"))?;
-            // Pendulum's reduction omits the fold. Use the lossless datetime form
-            // on the repeated hour, so two UTC seconds never collapse on restart.
-            if dt.fold != 0 {
-                dt.class = DtClass::Stdlib;
-            }
-            convert::datetime_value(&dt)?
+            convert::datetime_value(dt)?
         }
     })
+}
+
+/// A stored record with the bytes it takes, raw and expanded.
+fn read(bytes: Option<Vec<u8>>) -> Result<(Value, usize)> {
+    let bytes = bytes.ok_or_else(too_large)?;
+    let raw = if bytes.starts_with(b"\x1f\x8b") {
+        gzip_decompress_limited(&bytes, MAX_RECORD_BYTES)?
+    } else {
+        bytes
+    };
+    let mut left = MAX_DECODE_BYTES;
+    let record = decode(&pickle::loads_record(&raw)?, 0, &mut left)?;
+    Ok((record, raw.len() + MAX_DECODE_BYTES - left))
+}
+
+/// `_db_serialize_record`: the date-time in UTC. Pickle drops the fold of a local time,
+/// the two hours of a clock change would collapse.
+fn in_utc(mut record: Value) -> Result<Value> {
+    if let Value::Dict(fields) = &mut record
+        && let Some(dt) = fields.get_str(DATE_TIME).and_then(as_datetime)
+    {
+        let utc = from_datetime(dt.in_timezone(&TzArg::Name("UTC".into()))?);
+        fields.insert(DATE_TIME.into(), utc);
+    }
+    Ok(record)
 }
 
 fn dump(value: &Value, protocol: u8) -> Result<Vec<u8>> {
@@ -293,25 +313,14 @@ impl RecordStore for Handle {
     ) -> Result<Vec<(DbTimestamp, Value)>> {
         let mut rows = Vec::new();
         let mut remaining = MAX_RANGE_BYTES;
-        self.visit_range(ns, start, end, &mut |ts, record, cost| {
-            remaining = remaining.checked_sub(cost).ok_or_else(range_too_large)?;
-            rows.push((ts, record));
-            Ok(())
+        self.scan(ns, start, end, false, &mut |ts, record, cost| {
+            if let Ok(record) = record {
+                remaining = remaining.checked_sub(cost).ok_or_else(range_too_large)?;
+                rows.push((ts, record));
+            }
+            Ok(true)
         })?;
         Ok(rows)
-    }
-
-    fn visit_range(
-        &mut self,
-        ns: &str,
-        start: Bound,
-        end: Bound,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<()>,
-    ) -> Result<()> {
-        self.scan(ns, start, end, false, &mut |ts, record, cost| {
-            visit(ts, record, cost)?;
-            Ok(true)
-        })
     }
 
     fn timestamps(
@@ -352,7 +361,7 @@ impl RecordStore for Handle {
         mut start: Bound,
         mut end: Bound,
         reverse: bool,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+        visit: Visitor<'_>,
     ) -> Result<()> {
         let page_size = batch_size(self.config().as_ref()).min(64);
         while start < end {
@@ -379,14 +388,11 @@ impl RecordStore for Handle {
                 } else {
                     start = Bound::At(ts.after());
                 }
-                let raw = if bytes.starts_with(b"\x1f\x8b") {
-                    gzip_decompress_limited(&bytes, MAX_RECORD_BYTES)?
-                } else {
-                    bytes
+                let (record, cost) = match read(bytes) {
+                    Ok((record, cost)) => (Ok(record), cost),
+                    Err(error) => (Err(error), 0),
                 };
-                let mut left = MAX_DECODE_BYTES;
-                let record = decode(&pickle::loads_record(&raw)?, 0, &mut left)?;
-                if !visit(ts, record, raw.len() + MAX_DECODE_BYTES - left)? {
+                if !visit(ts, record, cost)? {
                     return Ok(());
                 }
             }
@@ -416,7 +422,7 @@ impl RecordStore for Handle {
         let mut saved = 0;
         let mut rows = Vec::new();
         for (ts, record) in records {
-            let raw = dump(&record, pickle::HIGHEST_PROTOCOL)?;
+            let raw = dump(&in_utc(record)?, pickle::HIGHEST_PROTOCOL)?;
             let bytes = db.serialize_data(&raw)?;
             if bytes.len() > MAX_RECORD_BYTES {
                 return Err(too_large());

@@ -1,7 +1,7 @@
 //! `server/eos.py:fastapi_prediction_{series,list,dataframe}_get` and range deletion.
 use super::{
-    DefaultArg, State, data_problem, flag, internal, object, optional, parameter, problem,
-    response, text, timezone,
+    DefaultArg, State, data_problem, flag, internal, location_timezone, object, optional,
+    parameter, problem, response, text,
 };
 use eos_data::{
     DataError, Result as DataResult,
@@ -9,13 +9,13 @@ use eos_data::{
     record::RecordClass,
     sequence::{DataSequence, SeriesQuery},
     series::{Column, Series},
-    timestamp::{DbTimestamp, datetime_utc, parse_datetime},
+    timestamp::{DbTimestamp, datetime_utc, parse_datetime_in},
 };
 use eos_http::{
     app::HandlerResult,
     eosroutes::RouteRow,
     params::{Arguments, Signature},
-    problem::{HttpException, Raised},
+    problem::Raised,
     request::Request,
 };
 use eos_prediction::Window;
@@ -29,6 +29,10 @@ use eos_time::{
     duration::Duration,
     tz::TzArg,
 };
+
+const SERIES: &str = "Prediction datetime range series retrieval failed";
+const LIST: &str = "Prediction list retrieval failed";
+const FRAME: &str = "Prediction dataframe retrieval failed";
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Read {
@@ -95,7 +99,8 @@ fn signature(row: &RouteRow, kind: Read) -> Result<Signature, Raised> {
 fn bound(
     args: &Arguments,
     side: &str,
-    title: Option<&str>,
+    title: &str,
+    zone: &str,
     deleting: bool,
 ) -> Result<Option<DateTime>, Raised> {
     let Some(value) =
@@ -103,14 +108,10 @@ fn bound(
     else {
         return Ok(None);
     };
-    parse_datetime(value).map(Some).map_err(|e| {
-        // The frame handler resolves its bounds outside its HTTPException block.
-        if let Some(title) = title {
-            problem(400, title, &format!("Invalid {side} datetime '{value}'"))
-        } else {
-            internal(e)
-        }
-    })
+    // Without an offset it is a local time of the location.
+    parse_datetime_in(value, Some(zone))
+        .map(Some)
+        .map_err(|_| problem(400, title, &format!("Invalid {side} datetime '{value}'")))
 }
 
 pub(super) fn interval(value: &str) -> DataResult<Duration> {
@@ -120,15 +121,16 @@ pub(super) fn interval(value: &str) -> DataResult<Duration> {
     }
 }
 
-fn frame_failure(key: &str, e: DataError) -> Raised {
-    HttpException::new(
-        400,
-        &format!("Error on prediction dataframe for '{key}': {}", e.py_str()),
-    )
-    .into()
+fn frame_failure(e: DataError) -> Raised {
+    if e.is_key_error() || e.is_value_error() || e.class == "NotSupported" {
+        let detail = format!("Error on prediction dataframe: {}", e.py_str());
+        problem(400, FRAME, &detail)
+    } else {
+        internal(e)
+    }
 }
 
-fn keys(args: &Arguments, state: &State<'_>, title: Option<&str>) -> Result<Vec<String>, Raised> {
+fn keys(args: &Arguments, state: &State<'_>, title: &str) -> Result<Vec<String>, Raised> {
     let keys = match args.get("keys") {
         Some(Value::List(values)) => values.iter().map(Value::str).collect(),
         _ => vec![text(args, "key").ok_or_else(|| internal(()))?.to_owned()],
@@ -136,16 +138,12 @@ fn keys(args: &Arguments, state: &State<'_>, title: Option<&str>) -> Result<Vec<
     let available = state.prediction.record_keys(state.config);
     for key in &keys {
         if !available.contains(key) {
-            let Some(title) = title else {
-                return Err(
-                    HttpException::new(404, &format!("Key '{key}' is not available.")).into(),
-                );
+            let detail = if title == FRAME {
+                format!("Key '{key}' is not available.")
+            } else {
+                format!("Key '{key}' not found in predictions")
             };
-            return Err(problem(
-                404,
-                title,
-                &format!("Key '{key}' not found in predictions"),
-            ));
+            return Err(problem(404, title, &detail));
         }
     }
     Ok(keys)
@@ -231,21 +229,19 @@ pub(super) fn read(
     kind: Read,
 ) -> HandlerResult {
     let args = signature(row, kind)?.solve(request)?;
-    const SERIES: &str = "Prediction datetime range series retrieval failed";
-    const LIST: &str = "Prediction list retrieval failed";
     let title = match kind {
-        Read::Series => Some(SERIES),
-        Read::List => Some(LIST),
-        Read::Frame => None,
+        Read::Series => SERIES,
+        Read::List => LIST,
+        Read::Frame => FRAME,
     };
+    let zone = location_timezone(state.config)?;
     let keys = keys(&args, state, title)?;
-    // The dataframe exception names the last key from the availability loop.
     let key = keys.last().ok_or_else(|| internal(()))?;
-    let start = match bound(&args, "start", title, false)? {
+    let start = match bound(&args, "start", title, &zone, false)? {
         Some(dt) => dt,
         None => state.runtime.start(state.config).map_err(internal)?,
     };
-    let end = match bound(&args, "end", title, false)? {
+    let end = match bound(&args, "end", title, &zone, false)? {
         Some(dt) => Some(dt),
         None => {
             let slot = state.runtime.start(state.config).map_err(internal)?;
@@ -256,13 +252,10 @@ pub(super) fn read(
     };
     // Even raw requests parse an explicit duration before ignoring it.
     let step = match text(&args, "interval") {
-        Some(value) => Some(interval(value).map_err(|e| {
-            if let Some(title) = title {
-                problem(400, title, &format!("Invalid interval '{value}'"))
-            } else {
-                frame_failure(key, e)
-            }
-        })?),
+        Some(value) => Some(
+            interval(value)
+                .map_err(|_| problem(400, title, &format!("Invalid interval '{value}'")))?,
+        ),
         None if kind == Read::Frame => None,
         None => Some(interval("1 hour").map_err(internal)?),
     };
@@ -278,8 +271,7 @@ pub(super) fn read(
     };
     match kind {
         Read::Frame => {
-            let frame = dataframe(state, &keys, query).map_err(|e| frame_failure(key, e))?;
-            let zone = timezone(state.config)?.unwrap_or_else(|| "UTC".into());
+            let frame = dataframe(state, &keys, query).map_err(frame_failure)?;
             response(
                 row,
                 Type::Model(datetime_dataframe_model()),
@@ -319,10 +311,11 @@ pub(super) fn delete(row: &RouteRow, request: &Request, state: &mut State<'_>) -
     let args =
         bounds(Signature::new(row.1).param(parameter("key", Type::Str, DefaultArg::Required)?))?
             .solve(request)?;
-    let keys = keys(&args, state, Some(TITLE))?;
+    let zone = location_timezone(state.config)?;
+    let keys = keys(&args, state, TITLE)?;
     let key = keys.first().ok_or_else(|| internal(()))?;
-    let start = bound(&args, "start", Some(TITLE), true)?;
-    let end = bound(&args, "end", Some(TITLE), true)?;
+    let start = bound(&args, "start", TITLE, &zone, true)?;
+    let end = bound(&args, "end", TITLE, &zone, true)?;
     // Finish encoding before changing any provider. A client asking for a
     // receipt never needs to materialize the rest of the history.
     let reply = eos_http::exchange::deletion(

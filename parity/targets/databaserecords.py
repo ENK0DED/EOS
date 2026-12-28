@@ -488,9 +488,9 @@ async def _run_op(seq: SampleSequence, op: list[Any]) -> Any:  # noqa: C901 - on
         )
         return _position(seq, found)
     if name == "prev":
-        return _ts_out(await seq.db_previous_timestamp(_ts(args[0])))
+        return _ts_out(await seq.db_previous_timestamp(_ts(args[0]), *map(_filter, args[1:])))
     if name == "next":
-        return _ts_out(await seq.db_next_timestamp(_ts(args[0])))
+        return _ts_out(await seq.db_next_timestamp(_ts(args[0]), *map(_filter, args[1:])))
     if name == "delete":
         return await seq.db_delete_records(_ts(args[0]), _ts(args[1]))
     if name == "iterate":
@@ -845,6 +845,106 @@ def _hand_made_scripts() -> list[tuple[str, dict[str, Any], list[list[Any]]]]:
                 ["insert", h(1, 3), 3.0, True],
                 ["vacuum", None, "20240301T030000Z"],
                 ["keep_duration"],
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "vacuum with a record of the future and with two limits",
+            _setup(),
+            [
+                ["insert_many", [[_dt(2024, 6, 15, hour, 20, 30), 1.0] for hour in range(3, 11)]],
+                ["insert", _dt(2030, 1, 1, 0, 0, 0), 2.0, True],
+                ["save"],
+                ["vacuum", 5, "20240615T040000Z"],
+                ["vacuum", 5, "20240615T080000Z"],
+                ["compact_tier", 3600, 3600],
+                ["get_compact_state", 3600],
+                ["vacuum", 1, None],
+                ["vacuum", 0, "20240615T080000Z"],
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "the repeated hour of a clock change, stored in local time and in UTC",
+            _setup(),
+            [
+                ["store", _dt(2024, 10, 27, 1, 30, 0, 250000, tz="Europe/Berlin"), 1.0],
+                # Pickle drops the fold: both come back as the first 02:30, the keys differ.
+                ["store", {**_dt(2024, 10, 27, 2, 30, 0, 5, tz="Europe/Berlin"), "fold": 0}, 2.0],
+                ["store", {**_dt(2024, 10, 27, 2, 30, 0, 7, tz="Europe/Berlin"), "fold": 1}, 3.0],
+                ["insert", {**_dt(2024, 10, 27, 2, 45, tz="Europe/Berlin"), "fold": 1}, 4.0, True],
+                ["iterate", None, None],
+                ["save"],
+                ["mark_dirty", 2],
+                ["save"],
+                ["reset"],
+                ["iterate", None, None],
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "neighbours that a filter accepts",
+            _setup(),
+            [
+                *[["store", h(1, hour), hour % 3 - 1.0 if hour % 4 else None] for hour in range(12)],
+                ["prev", "20240301T090000Z", "has_value"],
+                ["prev", "20240301T090000Z", ["gt", 0.5]],
+                ["next", "20240301T030000Z", "has_value"],
+                ["next", "20240301T030000Z", ["gt", 5.0]],
+                ["prev", "20240301T000000Z", "has_value"],
+                ["prev", "20240301T090000Z", "raise"],
+                ["reset"],
+                ["load", "20240301T060000Z", "20240301T080000Z"],
+                ["prev", "20240301T060000Z", None],
+                ["next", "20240301T080000Z", None],
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "unreadable records stay in the database",
+            _setup(),
+            [
+                ["store", h(1, 1), 1.0],
+                ["store_raw", "test", b"20240301T020000Z", b"\x80\x05garbage"],
+                ["store_raw", "test", b"20240301T030000Z", pickle.dumps({"unknown": 1})],
+                ["store_raw", "test", b"20240301T040000Z", pickle.dumps({"value": 1.0})],
+                ["store_raw", "test", b"no time", pickle.dumps({"date_time": None})],
+                ["store", h(1, 5), 5.0],
+                ["load", None, None],
+                ["iterate", None, None],
+                ["delete", None, "20240301T050000Z"],
+                ["save"],
+                ["vacuum", 0, None],
+                ["insert", h(1, 2), 2.0, True],
+                ["save"],
+                ["reset"],
+                ["iterate", None, None],
+            ],
+        )
+    )
+    scripts.append(
+        (
+            "a failed save stays pending",
+            _setup(),
+            [
+                ["insert", h(1, 10), 1.0, True],
+                ["insert", h(1, 11), 2.0, True],
+                ["save"],
+                ["delete", "20240301T110000Z", None],
+                ["insert", h(1, 12), 3.0, True],
+                ["set_value", 0, 1.5],
+                ["mark_dirty", 0],
+                ["fail", "save_records", "OSError", "disk full"],
+                ["save"],
+                ["fail", "delete_records", "OSError", "disk full"],
+                ["save"],
+                ["load", None, None],
+                ["save"],
+                ["save"],
             ],
         )
     )

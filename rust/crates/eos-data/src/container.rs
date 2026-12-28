@@ -273,7 +273,7 @@ impl<C: ?Sized> DataContainer<C> {
     /// DataContainer.key_delete_by_datetime visits all enabled providers.
     ///
     /// # Errors
-    /// Python resets the error flag on each iteration, so only the last key error counts.
+    /// `KeyError` if no enabled provider has the key; another error of a provider.
     pub fn key_delete_by_datetime(
         &mut self,
         inputs: &C,
@@ -283,11 +283,11 @@ impl<C: ?Sized> DataContainer<C> {
     ) -> Result<()> {
         let mut missing = true;
         for p in self.providers.iter_mut().filter(|p| p.enabled(inputs)) {
-            missing = match p.sequence_mut().key_delete_by_datetime(key, start, end) {
-                Ok(()) => false,
-                Err(e) if e.is_key_error() => true,
+            match p.sequence_mut().key_delete_by_datetime(key, start, end) {
+                Ok(()) => missing = false,
+                Err(e) if e.is_key_error() => {}
                 Err(e) => return Err(e),
-            };
+            }
         }
         if missing {
             Err(DataError::key(format!("key `{key}` is not in predictions")))

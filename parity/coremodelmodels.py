@@ -115,6 +115,9 @@ class PlainMixin(PydanticModelNestedValueMixin, BaseModel):
 
     x: int = 0
     items: list[int] = Field(default_factory=list)
+    prices: dict[str, Union[float, int, str]] = Field(default_factory=dict)
+    groups: dict[str, dict[str, int]] = Field(default_factory=dict)
+    rows: list[dict[str, int]] = Field(default_factory=list)
 
 
 class Open(PydanticBaseModel):

@@ -248,6 +248,11 @@ fn import_read_and_delete() {
 }
 
 #[test]
+fn local_times_of_the_location_and_rejected_imports() {
+    replay("d/prediction_times", 27);
+}
+
+#[test]
 fn updates() {
     assert_eq!(
         replay("d/update", 21),
@@ -341,7 +346,7 @@ fn forced_import_only_stamps_success_and_named_update_prunes_all_active_provider
             assert!(ids.is_sorted());
             pins.set_clock(now + 1_000_000);
             with_context(pins.context(), || {
-                assert_eq!(request(state, "PUT", path, "").status, 500);
+                assert_eq!(request(state, "PUT", path, "").status, 400);
             });
             let provider = state.prediction.provider_by_id("LoadImport").unwrap();
             assert_eq!(

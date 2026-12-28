@@ -10,7 +10,8 @@ for one call with plain objects built from a ``setup`` dict:
 - ``configured``: the configured keys of ``ParityRecord`` (default ``None``);
 - ``ems_start``: ``get_ems().start_datetime`` as ``[iso, zone]`` (default ``None``);
 - ``measurement``: ``config.measurement`` fields (``keys``, ``channels``, ...);
-- ``measurement_keys``, ``batteries``: ``config.devices`` fields;
+- ``measurement_keys``, ``batteries``, ``heat_sources``: ``config.devices`` fields;
+- ``thermal``: ``config.thermal`` (default ``None``);
 - ``data_folder``: ``config.general.data_folder_path`` (a temporary folder when set).
 
 The database is closed (``is_open`` false): the sequences keep their records in memory,
@@ -35,8 +36,9 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field, computed_field
 
-from akkudoktoreos.core import coreabc
+from akkudoktoreos.core import coreabc, dataabc
 from akkudoktoreos.core.dataabc import DataImportMixin, DataRecord, DataSequence
+from akkudoktoreos.prediction.predictionabc import PredictionImportProvider
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 
 
@@ -77,6 +79,12 @@ class ParitySequence(DataSequence[ParityRecord]):
 
 class ParityImport(DataImportMixin, ParitySequence):
     """A ``ParitySequence`` with the import methods of ``DataImportMixin``."""
+
+
+class ParityPredictionImport(ParityImport):
+    """A ``ParityImport`` whose imports remove the values they cover, as forecasts do."""
+
+    _drop_covered_values = PredictionImportProvider._drop_covered_values
 
 
 def decode(value: Any) -> Any:
@@ -169,7 +177,9 @@ def _config(setup: dict[str, Any], folder: Optional[str]) -> Any:
         devices=SimpleNamespace(
             measurement_keys=setup.get("measurement_keys"),
             batteries=setup.get("batteries"),
+            heat_sources=setup.get("heat_sources"),
         ),
+        thermal=setup.get("thermal"),
     )
 
 
@@ -192,6 +202,8 @@ class _ClosedDatabase:
 def stand_ins(setup: dict[str, Any], measurement: Any = None) -> Iterator[Any]:
     """Replace ``get_config``, ``get_ems`` and ``get_database`` for one call."""
     saved = (coreabc.get_config, coreabc.get_ems, coreabc.get_database)
+    # The import mixin calls the function that its module imported.
+    saved_import_config = dataabc.get_config
     saved_configured = ParityRecord.configured
     with contextlib.ExitStack() as stack:
         folder = None
@@ -205,10 +217,12 @@ def stand_ins(setup: dict[str, Any], measurement: Any = None) -> Iterator[Any]:
         database = _ClosedDatabase(setup.get("compact_count", 0))
         try:
             coreabc.get_config = lambda *args, **kwargs: config
+            dataabc.get_config = coreabc.get_config
             coreabc.get_ems = lambda *args, **kwargs: ems  # type: ignore[assignment]
             coreabc.get_database = lambda *args, **kwargs: database  # type: ignore[assignment]
             ParityRecord.configured = setup.get("configured")
             yield config
         finally:
             coreabc.get_config, coreabc.get_ems, coreabc.get_database = saved
+            dataabc.get_config = saved_import_config
             ParityRecord.configured = saved_configured

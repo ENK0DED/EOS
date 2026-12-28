@@ -58,6 +58,7 @@ fn intervals(
         &datetime_utc(end)?,
         &900.into(),
         Some(&quality),
+        &[],
     )?;
     let mut result = Vec::new();
     for (i, interval) in intervals.iter().enumerate() {

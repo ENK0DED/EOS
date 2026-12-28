@@ -26,11 +26,24 @@ pub struct Stores<'a> {
     pub folder: Option<&'a PyPath>,
 }
 
+/// The routes take no input from the client, so only Wattwerk can fail.
 fn error(title: &str, error: DataError) -> Raised {
     let detail = error.py_str();
-    let mut problem = EosProblem::new(400, title, &detail);
-    problem.cause = Some(Exception::new(&error.class, &detail));
+    let mut problem = EosProblem::new(500, title, &detail);
+    // The cause goes to the log: the reason a measurement file was not written.
+    let reason = error.cause.as_deref().unwrap_or(&detail);
+    problem.cause = Some(Exception::new(&error.class, reason));
     problem.into()
+}
+
+/// The answer to a client if the measurements were not saved. The reason may name a path
+/// of the server and stays in the log.
+fn not_saved(reason: Option<&DataError>) -> DataError {
+    let error = DataError::runtime("The measurements could not be saved, see the log.");
+    match reason {
+        Some(reason) => error.caused_by(reason),
+        None => error,
+    }
 }
 
 impl Stores<'_> {
@@ -39,6 +52,8 @@ impl Stores<'_> {
     /// # Errors
     ///
     /// Propagates a load failure without calling the subsequent stores.
+    /// A measurement file that can neither be read nor renamed is one: the next save would
+    /// replace it.
     pub fn load(&mut self) -> Result<()> {
         cache_load(self.cache).map_err(DataError::from_core)?;
         let loaded = self.measurement.load(self.fs, self.folder)?;
@@ -94,7 +109,13 @@ impl Stores<'_> {
         match operation {
             "save" => {
                 // The explicit REST save uses the opposite order from the timer.
-                self.measurement.save(self.fs, self.folder)?;
+                let database = self.measurement.sequence.db_enabled();
+                match self.measurement.save(self.fs, self.folder) {
+                    Ok(true) => (),
+                    Ok(false) => return Err(not_saved(None)),
+                    Err(e) if database => return Err(e),
+                    Err(e) => return Err(not_saved(Some(&e))),
+                }
                 self.prediction.save()?;
             }
             "vacuum" => {
@@ -136,9 +157,8 @@ impl Stores<'_> {
             "fastapi_admin_cache_save_post" => {
                 cache_save(self.cache).map_err(cache_error("Error on cache save"))?
             }
-            // fastapi_admin_cache_load_post also calls cache_save in the reference.
             "fastapi_admin_cache_load_post" => {
-                cache_save(self.cache).map_err(cache_error("Error on cache load"))?
+                cache_load(self.cache).map_err(cache_error("Error on cache load"))?
             }
             "fastapi_admin_database_stats_get" => self
                 .database("stats")

@@ -2366,7 +2366,7 @@ nothing is written to disk unless the line says so.
 |---|---|---|---|
 | Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save job writes it too (`c/first_step`, run by the step of the control); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
 | Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
-| Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load; load calls `cache_save` as well (`eos.py:394`) |
+| Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load |
 | Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
 | Logging | `GET /v1/logging/log` | `output/eos.log` (JSON lines) | nothing |
 | Resources | `/v1/resource/status` | the resource registry (memory) | the status of a resource and actuator (memory); an older status replaces a newer one (`d/measurement_reads`) |
@@ -2434,7 +2434,7 @@ them; add a case before relying on them.
   modification times, a backup with a version and a malformed one, revert and reset
   between them (`src/akkudoktoreos/server/eos.py:614`, `:624`).
 - The cache and the databases with content: a store that is not empty, an enabled
-  database, clear against expiry, save and load, stats, vacuum and their 400 paths
+  database, clear against expiry, save and load, stats, vacuum and their 500 paths
   (`src/akkudoktoreos/server/eos.py:336`–`470`).
 - The files outside the watched configuration (`measurement.json`,
   `cache/cachefilestore.json`, the CEC databases, `presence-absences.json`) and a
@@ -2476,8 +2476,8 @@ them; add a case before relying on them.
 - Updates: `force_enable=true` on an update, a cache reuse that shows in an answer, and
   a failing update.
 - Measurement reads: raw interval behaviour, an invalid resampling interval, a failing
-  merge and a failing conversion told apart, a DST gap, fractional, epoch and local
-  naive inputs.
+  merge and a failing conversion told apart, fractional and epoch
+  inputs.
 - Samples and capacity: other invalid bounds of a sample read, a meter reset or a
   generation change, overlapping upserts, a correction of both original `bat1_soc`
   seeds.
@@ -2501,21 +2501,30 @@ them; add a case before relying on them.
 
 The cases record these as the reference answers them; a port answers the same.
 
-- A 500 where a 400 would be expected: `GET /v1/prediction/dataframe` with a malformed
-  start or end (the parsing is outside its `try`, `d/prediction_reads`; the list and the
-  series answer 400), a failing import
-  (`"many"` as data) and an import of `null` (`d/update`), a malformed regex of the log
+- A 500 where a 400 would be expected: a malformed regex of the log
   (`a/logging_file`), the log without a file (`a/logging`), revert to a backup id that
   does not exist, also right after a save (`a/config`), `/strompreis` without network
   (`a/legacy`).
 - An import with `force_enable=true` to a disabled provider answers 200, and the key
   is still unknown to `GET /v1/prediction/list` afterwards (404, `d/update`).
-- A failing import (500) keeps the values the provider held (`d/update`). An import of
+- A failing import (400 with the message of the cause, which does not repeat the data)
+  keeps the values the provider held (`d/prediction_times`). An import of
   `null` over a stored point keeps the point. `DELETE /v1/prediction/range` removes from
   the start (inclusive) to the end (exclusive) and answers the series that is left
   (`d/prediction_reads`).
 - A data frame with a column of no configured key answers 200 `null` and stores the
   other columns (`d/measurement_reads`); a data frame import answers `null`.
+- Times without an offset, in queries and in bodies, are local times of the location
+  (`general.timezone`, UTC without one), never of the host: `d/measurement_times`,
+  `d/prediction_times`. The models of a body read them in `naive_input_timezone`
+  (`eos_data::import::with_naive_input_timezone` around the validation).
+- A measurement is a number: `PUT /v1/measurement/series` and `/dataframe` ignore the
+  dtypes of the request, numbers as text are converted, other text is left out, and a
+  request with only such text is 400 (`d/measurement_times`). One list as the only value
+  of a series (`[[1.0, 2.0]]`) is 400 in Wattwerk; pandas stores the list as a
+  measurement.
+- A failure of `/v1/admin/cache*` and `/v1/admin/database/*` is a 500, as these routes
+  take no input. For measurements that were not saved the reason is only in the log.
 - A failed run (422) keeps the last plan, solution and report, but moves
   `start_datetime` of health to its own start; `last_run_datetime` stays at the last
   successful run (`e/sequence`).
@@ -2524,7 +2533,7 @@ The cases record these as the reference answers them; a port answers the same.
 - An invalid key in a request masks its parameter errors: `b/prediction` sends
   `key=x` and gets 404 before any parameter is checked; `d/prediction_reads` checks
   the parameters with a known key.
-- `POST /v1/admin/cache/load` saves the cache as well; `/strompreis`, `/pvforecast`,
+- `/strompreis`, `/pvforecast`,
   `/gesamtlast` and `/gesamtlast_simple` change the provider settings for the rest of
   the process.
 - Reads depend on earlier requests of the process: the last plan, the hourly
@@ -6821,7 +6830,7 @@ type), and `hint::register_model` records the hints of the fields whose spelling
 the Tibber and forecast models). `_get_key_types` takes a type variable as its
 `__bound__`, else `Any` (`Boxed`, a generic model left open). An enum class has no
 module in `eos-pydantic`: `hint::register_enum` records it (marked `WAITING
-(eos-pydantic)`), else `__main__`. Case `nested/get_key_types` (146 calls, one per field
+(eos-pydantic)`), else `__main__`. Case `nested/get_key_types` (149 calls, one per field
 of 20 classes; the separator of
 `X | None` changed fails calls 4 and 13, `initialize_value` call 3, `track_nested_value`
 call 4, `validate_path_structure` calls 3 to 6 and 23 and `set_nested_value` calls 12, 13
@@ -6832,23 +6841,26 @@ and 43).
   `int()` of the segment (white space, underscores, `+`, Unicode digits, 4301 digits with
   the `ValueError` of the digit limit, huge numbers with `cannot fit 'int' into an
   index-sized integer`), negative indices, dict keys as strings, extra attributes,
-  private attributes and computed fields through `getattr`, a name that does not exist
+  private attributes and computed fields through `getattr`, a name the model does not
+  declare as `KeyError("Key '...' not found in model.")`, a declared one without a value
   with Python's `AttributeError`, `__signature__` with the `AttributeError` of pydantic's
   `LazyClassAttribute` (`'__signature__' attribute of 'Settings' is class-only`). Cases
-  `get_nested_value` (70), `validate_path_structure` (42).
+  `get_nested_value` (72), `validate_path_structure` (42).
 - **`set_nested_value`**: assignment with validation at the final key, `ValueError
   ("Error updating model: ...")` from the `ValidationError`; `None` on the way
   initialized from the first type of `_get_key_types` (`model_construct()` for a model,
   `[]`, `{}`), `X | None` and `Annotated` refused with `Unsupported type hint`; lists
   extended with initialized items up to an index (the first item initialized before the
-  bound on the count of items is checked, as Python fails on the first item); raw assignment into lists and dicts
+  bound on the count of items is checked, as Python fails on the first item); raw assignment into lists
   after an `isinstance` check of the item type (`bool` is an `int`, `typing.Any` raises
-  `TypeError: typing.Any cannot be used with isinstance()`); a root model refused at the
+  `TypeError: typing.Any cannot be used with isinstance()`); a member of a dict sets the
+  whole field, whose validation checks the member too, with the `isinstance` check only
+  for a model and below a list; a root model refused at the
   final key (`'Tags' object has no attribute 'validate_and_set'`); a type variable taken
   as its bound (a model initialized) or `Any`. Then the callbacks of
   the set path and its parents in the order of registration, each function once per
   path; the error of a callback is passed on after the assignment. Case
-  `set_nested_value` (116; the registry walked in reverse fails calls 72 and 77, a callback
+  `set_nested_value` (125; the registry walked in reverse fails calls 72 and 77, a callback
   error ignored fails calls 80 and 81; "extension of enum refused" asks for index
   1,048,577 of a list of one item, one beyond the bound below, and gets the `TypeError`
   of the enum's initialization). Before the walk, `set_nested_value` reads the old value
@@ -7213,7 +7225,7 @@ The JSON Schema pydantic 2.14.4 generates for a model declared with `eos-pydanti
 for byte as `json.dumps` writes it (`Json::dumps`: `ensure_ascii`, `", "` and `": "`,
 `repr` of floats, `NaN` and `Infinity`): `model_json_schema` in both modes with
 `by_alias` and `ref_template`, `TypeAdapter(...).json_schema()`, `models_json_schema`
-(`generate_definitions`), and FastAPI 0.162.0's `get_definitions` with
+(`generate_definitions`), and FastAPI 0.168.4's `get_definitions` with
 `get_schema_from_model_field` (`fastapi/_compat/v2.py`). The logic is ported by hand
 from `json_schema.py`, the parts of `_generate_schema.py`, `_known_annotated_metadata.py`
 and `functional_validators.py` that shape the core schema, and pydantic-core's
@@ -8541,7 +8553,8 @@ Python-only array coercions and library internals are outside this port.
 ## The measurement package (`eos-measurement`)
 
 `rust/crates/eos-measurement` ports `measurement/energy.py` in full (module `energy`:
-`EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`, `energy_intervals`
+`EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`,
+`overlapping_readings`, `energy_intervals`
 and the private helpers `_timestamp` and `_date`). `measurement/quality.py`
 (`SampleQuality`) is still `eos_thermal::quality`, where eos-thermal declares it; moving
 it here is more than a re-export (eos-thermal's `MeasurementSample` and its learning use
@@ -8549,7 +8562,7 @@ it), so it stays there and this crate depends on `eos-thermal`.
 
 Golden cases: `parity/targets/measurementenergy.py`, folder `measurement/energy`
 (`valid_reading`, `valid_reading_each`, `hourly_energy_to_meter_readings`,
-`energy_intervals`). Date-times cross in the form of `parity/pydantictimecodec.py`;
+`overlapping_readings`, `energy_intervals`). Date-times cross in the form of `parity/pydantictimecodec.py`;
 long histories are tables of POSIX microseconds in `datetime.timezone.utc`, and the
 intervals come back as columns (microseconds of every date-time, `None` as a mark, the
 `[class, zone]` forms of all date-times). Every case replays bit for bit.
@@ -8597,8 +8610,8 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   range")` (`end of year 9999`).
 - `energy_intervals` checks in this order: the quantity, `start` and `end` aware
   (`_timestamp`), `end > start` and the interval, every sample aware (the generator is
-  consumed by `sorted`), duplicate instants (also in two zones), the interval duration,
-  overlapping source intervals (`naive start and end of the past`, `end before start,
+  consumed by `sorted`), duplicate instants (also in two zones), the interval duration
+  (`naive start and end of the past`, `end before start,
   naive sample`, `interval 10**400, no samples`, `interval energy without duration, no
   samples`).
 - `float + int`, `float - int` and `float / int` convert the int each time they meet it:
@@ -8625,12 +8638,12 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   float: near the epoch `time - d + d` and the next `time - d` differ below a
   microsecond and merge (`sub-microsecond gap at 394889710 us, 300 s`; comparing the
   float fails it, 2 comparisons).
-- Near the epoch the same rounding makes a regular grid `d` apart overlap:
-  `(time - d) + d > next_time - d` by an ulp, so `interval_energy` with the end reference
-  refuses samples exactly 300 s apart around 1970-01-01 00:05 with "Overlapping source
-  energy intervals." (`interval grid near the epoch, end reference`, also `start
-  reference`). A microsecond of overlap is refused anywhere (`source intervals one
-  microsecond overlapping`; a tolerance of one second fails it among 3 comparisons).
+- `overlapping_readings`: readings of `interval_energy` less than the interval duration
+  apart overlap, whichever end they name. Both are left out in full, with the flag
+  `overlapping_samples` on the slots they touch (`one reading out of place, start`,
+  `source intervals one microsecond overlapping`). The caller can name more of them, found
+  with readings outside `samples` (`overlaps of the caller, start`); its times are a slice
+  here, in Python any collection.
 - The quality flags follow the endpoints the rule uses: the start of a segment, its end
   for `interval_energy` with the end reference, and both for a meter and linear power
   (`qualities, meter`, `qualities, interval`; dropping the end fails `qualities, meter`
@@ -10527,13 +10540,16 @@ options for configuration tests. See `parity/targets/database{core,records,sqlit
   `numpy.float64`, `Enum` members, `UNBOUND_WINDOW`). They live here: `eos-core` has no
   pickle, and the reader of `eos-scipy` is private to that crate.
 - `src/timestamp.rs`: `DatabaseTimestamp` and the sentinels. Python picks the
-  comparison by the left operand (`ts <= UNBOUND_START` holds for a 4-digit year);
-  `==` and the hash are those of the text, so `DatabaseTimestamp("UNBOUND_START") ==
+  comparison by the left operand, a timestamp compares with the text of the sentinel;
+  `==` and the hash are those of the text, so `DatabaseTimestamp("-UNBOUND_START") ==
   UNBOUND_START`. Where the mixin asks `is UNBOUND_START`, the port asks `is_start()`.
 - `src/compression.rs`: `gzip.compress`/`decompress` over zlib 1.3.1 built from source;
   the gzip `mtime` comes from the clock of `eos-time`.
 - `src/backend.rs`, `src/records.rs`: `DatabaseBackendABC`, `NoDB` and the record mixin
-  `DatabaseRecordProtocolMixin` (trait `DatabaseRecordProtocol`).
+  `DatabaseRecordProtocolMixin` (trait `DatabaseRecordProtocol`). Records are stored
+  with their date-time in UTC. The key of a stored record is right where a local time of
+  a former version comes back one hour early (the repeated hour of a clock change). A
+  record that cannot be read is skipped and stays in the database.
 - `src/sqlite3.rs`, `src/sqlitedb.rs`: the part of `sqlite3` the backend uses, over the
   SQLite `libsqlite3-sys` bundles, and `SQLiteDatabase` with its statement texts. The
   helpers refuse a row with a wrong number of bindings, SQL with several statements
@@ -10570,14 +10586,11 @@ refused with `NotImplementedError`.
   reader and the drop of values do not recurse. `Path.mkdir` creates up to 900
   missing folders and refuses more (Python: `RecursionError` near 1000).
 - With SQLite, `_extend_boundaries` binds the sentinels as text and SQLite orders every
-  blob after every text: `key >= 'UNBOUND_START'` holds for every key and `key <
+  blob after every text: `key >= '-UNBOUND_START'` holds for every key and `key <
   'UNBOUND_END'` for none. So the left neighbour below the loaded range is found and
   the right neighbour above it is never found, in Python and in the port.
-- `Database.reset_instance()` closes the class attribute `_db`, not the instance's
-  backend: Python frees that backend at the next switch to its provider, the port drops
-  it at once; both leave the same files. After `NoDB.reset_instance()`, Python's
-  `Database.reset_instance()` deadlocks on the one `SingletonMixin._lock`; the port has
-  no singletons.
+- After `NoDB.reset_instance()`, Python's `Database.reset_instance()` deadlocks on the
+  one `SingletonMixin._lock`; the port has no singletons.
 - Unexpected SQLite TEXT columns and non-blob keys are refused.
 - A date-time whose zone is `pydantic_core.TzInfo` (`Tz::Core`) is written as the
   pendulum `FixedTimezone` of its offset and reads back as that zone: the same offset
@@ -10877,8 +10890,8 @@ already.
 `provider` and `container`. The caller owns each instance and supplies settings,
 transport and the eos-time context. The store indexes whole UTC seconds. Series
 carry UTC microseconds. The first enabled provider accepting a key wins, even
-with an empty result. A container deletion reports the last enabled provider's
-key error. Updates finish all providers before reporting enabled failures.
+with an empty result. A container deletion reports a key error only if no enabled
+provider has the key. Updates finish all providers before reporting enabled failures.
 
 Call sites under `src/akkudoktoreos` and the combinations they use:
 
@@ -10894,14 +10907,31 @@ Call sites under `src/akkudoktoreos` and the combinations they use:
 
 `data/sequence/run_series` exercises both Berlin clock changes. The mean uses
 NumPy reduceat order without NaNs and compensated sums with NaNs. Interval mean
-samples the preceding value at each whole second. `run_compact` checks dense means
-and sparse floor snapping. The import models try frame then dated data before
-plain JSON. Successful model paths omit the caller's prefix and timing overrides.
+weighs the last known value by the time it holds within the interval, the final one for
+one second. Text has no mean and is filled with the last or next category. The
+neighbours of a window for `context` skip records without the key. `run_compact` checks
+dense means and sparse floor snapping. The import models try frame then dated data
+before plain JSON. An import checks all values before it stores the first.
+
+`validity` holds `validity_seconds` of `optimization/forecast.py`. `covered` holds
+`PredictionImportProvider._drop_covered_values`: `ImportOptions::replace_covered` turns
+it on for predictions (`data/import/run_covered`). Naive date-times of an import are
+local times of the location. `import::with_naive_input_timezone` replaces the ContextVar
+of `core/pydantic.py`; `data/import/run_location` covers it. A naive index of a data
+frame (`_localize_import_index`) cannot occur, Rust frames always carry a time zone.
 
 `measurement`, `household`, `quality`, `settings` and `batterycapacity` use the
 existing channel models, thermal sample types, device profile resolution and
 energy conversion. A missing channel timestamp differs from an explicit null.
-Household balances reintegrate over shared support. Measurements have no
+Household balances reintegrate over shared support. Overlapping interval readings are
+found while the rows arrive, also with readings outside the configured context
+(`Measurement::energy_bounds`), and left out of the energy; the reference also logs a
+warning for them. `Measurement::set_sensors` names what the sensors of `thermal.zones` and
+`devices.heat_sources` measure (`eos_config::measurement` reads them), so they need no
+`channels` entry. In a series or an import of measurements text is a number or no value
+(`DataSequence::convert_text`). `cumulative_meter_intervals` is not ported: it reads once
+for several windows and gives what separate conversions give. `data/measurement/run_sensors`
+covers all this. Measurements have no
 compaction tiers. The file fallback includes both computed key lists. See
 `data/{import,container,measurement,battery}` for the other replays.
 
@@ -10911,9 +10941,21 @@ compaction tiers. The file fallback includes both computed key lists. See
 database section. Share it on one thread and pass `store(namespace)?` to each
 sequence. SQLite uses the existing eos-database paths, transactions,
 compression and pickle formats. Null and NoDB keep persistence off. A namespace
-has one metadata dict with a cutoff per compaction tier. An ambiguous date uses
-the datetime pickle form that preserves the fold. Open and decode failures
-propagate to the caller. Migration of arbitrary Python files is outside scope.
+has one metadata dict with a cutoff per compaction tier. Records are stored with
+their date-time in UTC. Files of former versions hold local times, in the second
+hour of a clock change as a datetime with its fold (`tests/data/former_storage.db`).
+Where a date-time does not match its key, the key is right. A record that cannot be
+read is skipped, by deletions, vacuum and compaction too, and stays in the database;
+`DataSequence::take_unreadable_report` tells the server to log it once. Vacuum and deletions
+therefore read what they remove. Open failures and keys that are no timestamp
+propagate to the caller (Python skips such a key on loading). Migration of arbitrary
+Python files is outside scope.
+
+`Measurement::save` returns true with a database even if nothing was written. A failed
+write of `measurement.json` is an error here, the reference logs it and returns false; both
+keep the former file. `load` renames a file that cannot be read to
+`measurement.json.invalid-<UTC time>` and the server logs that and starts; it refuses to
+start only if the file cannot be renamed, as the next save would replace it.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
@@ -10923,9 +10965,7 @@ The on-disk tests in `eos-data/tests/storage.rs` cover restart, DST, quality,
 retention, compaction, retries, reader snapshots and admin statistics.
 See “On-demand histories” for loading and eviction. Each record is limited to
 1 MiB before and after compression, 32 nesting levels and 4,096 fields per dict.
-Interleaved writes use an indexed tail until an ordered read. For spans over
-seven days, interval means weight runs of identical one-second samples by count,
-which can change the last bits of the sum.
+Interleaved writes use an indexed tail until an ordered read.
 
 Outside the parity bar: Python singletons, asyncio locks, tracebacks, log output,
 set iteration order, unused DataSequence.to_dataframe and arbitrary pandas dtypes

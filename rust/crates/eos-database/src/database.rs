@@ -14,11 +14,8 @@
 //! A backend is always closed before `Database` switches away from it, so the
 //! re-initialized singleton is as good as new; the port makes a new one.
 //!
-//! `Database.reset_instance()` closes the class attribute `Database._db`, a `NoDB`,
-//! not the backend of the instance. A second `Database()` sets `self._db = NoDB()`
-//! without closing it either. In Python the old backend stays open until the next
-//! `SQLiteDatabase()` resets it and frees the connection in autocommit mode.
-//! [`Database::reset_instance`] drops it at once. The files are the same either way.
+//! `Database.reset_instance()` closes the backend of the instance, which stays with
+//! `NoDB`; [`Database::reset_instance`] drops the backend, which closes it.
 
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
@@ -130,9 +127,7 @@ impl Database {
         &mut self.db
     }
 
-    /// `Database.reset_instance()` followed by `Database()`: the backend is `NoDB()`
-    /// again. The backend before is dropped without `close()` (see the module
-    /// documentation).
+    /// `Database.reset_instance()`: the backend is closed and `NoDB()` again.
     pub fn reset_instance(&mut self) {
         self.db = Backend::NoDb(NoDb::new(self.config.backend_config()));
     }

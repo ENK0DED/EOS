@@ -16,7 +16,6 @@ use eos_data::import::{
     to_dataframe,
 };
 use eos_data::sequence::DataSequence;
-use eos_data::series::Column;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::value::Value;
@@ -41,6 +40,7 @@ fn options(
     args: &[Value],
     from: usize,
     ems: Option<&eos_time::datetime::DateTime>,
+    prediction: bool,
 ) -> Result<Result<ImportOptions, DataError>, Error> {
     let interval = match duration_arg(&arg(args, from + 2)) {
         Ok(d) => d,
@@ -51,6 +51,7 @@ fn options(
         start_datetime: date_arg(&arg(args, from + 1))?,
         interval,
         ems_start: ems.cloned(),
+        replace_covered: prediction,
     }))
 }
 
@@ -126,7 +127,7 @@ fn frame_steps(
         }
     };
     steps.push(ok(encode_frame(&frame)));
-    let result = match options(args, 1, ems)? {
+    let result = match options(args, 1, ems, false)? {
         Ok(options) => sequence.import_from_dataframe(&frame, &options),
         Err(e) => Err(e),
     };
@@ -222,6 +223,7 @@ fn apply(
     sequence: &mut DataSequence,
     op: &[Golden],
     ems: Option<&eos_time::datetime::DateTime>,
+    prediction: bool,
 ) -> Result<Golden, Error> {
     let name = op.first().ok_or_else(|| setup("empty op"))?.as_str()?;
     let args: Vec<Value> = op.iter().skip(1).map(decode).collect::<Result<_, _>>()?;
@@ -232,13 +234,13 @@ fn apply(
         }
         "frame" => Golden::map([("steps", Golden::list(frame_steps(sequence, &args, ems)?))]),
         "data" => Golden::map([("steps", Golden::list(data_steps(sequence, &args, ems)?))]),
-        "dict" => outcome(match options(&args, 1, ems)? {
+        "dict" => outcome(match options(&args, 1, ems, prediction)? {
             Ok(options) => sequence
                 .import_from_dict(&arg(&args, 0), &options)
                 .map(|()| Golden::Null),
             Err(e) => Err(e),
         }),
-        "json" => outcome(match options(&args, 1, ems)? {
+        "json" => outcome(match options(&args, 1, ems, prediction)? {
             Ok(options) => sequence
                 .import_from_json(&text(&arg(&args, 0))?, &options)
                 .map(|()| Golden::Null),
@@ -265,9 +267,15 @@ fn run(call: &Call) -> Result<Vec<Golden>, Error> {
     let setup_value = call.arg("setup")?;
     let mut sequence = parity_sequence(setup_value)?;
     let ems = ems_start(setup_value)?;
+    let prediction = setup_value.as_map()?.get("prediction") == Some(&Golden::Bool(true));
     let mut outcomes = Vec::new();
     for op in call.arg("ops")?.as_list()? {
-        outcomes.push(apply(&mut sequence, op.as_list()?, ems.as_ref())?);
+        outcomes.push(apply(
+            &mut sequence,
+            op.as_list()?,
+            ems.as_ref(),
+            prediction,
+        )?);
     }
     let state = sequence.to_dict().map_err(setup)?;
     outcomes.push(Golden::map([("state", encode(&state))]));
@@ -308,5 +316,12 @@ fn run_files() -> Result<(), Error> {
     replay("data/import/run_files")
 }
 
-#[allow(dead_code)]
-fn unused(_: Column) {}
+#[test]
+fn run_covered() -> Result<(), Error> {
+    replay("data/import/run_covered")
+}
+
+#[test]
+fn run_location() -> Result<(), Error> {
+    replay("data/import/run_location")
+}
