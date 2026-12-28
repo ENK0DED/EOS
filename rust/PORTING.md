@@ -10048,9 +10048,8 @@ keyword the plain method does not take (`include_computed_fields`, `mode` of
 |---|---|---|
 | `PredictionProviderIds::prediction_provider_ids(&self, kind: ProviderKind) -> Vec<String>` | `prediction/prediction.py:prediction_provider_ids(provider_type)`: the `provider_id()` of the classes of `PredictionProviderType` derived from the base class, in the order of the union; `elecprice_provider_ids()`, `elecfee_provider_ids()`, `feedintariff_provider_ids()`, `load_providers()`, `weather_provider_ids()`, `pvforecast_provider_ids()` | `WAITING (eos-prediction)`, the provider classes |
 | `RecordAttributes::record_attribute(&self, key: &str) -> Result<bool, PyErrorValue>` | `hasattr(DataRecord, key) or key in DataRecord.model_fields` of `MeasurementCommonSettings.validate_channels`; `hasattr` lets through what a class property raises (`RuntimeError("Config access before init.")` of `config`, `"EMS access before init."` of `ems`). Once `get_config()` and `get_ems()` are initialized, `config` and `ems` are attributes like `ems_start_datetime`, `date_time` and `keys`: a channel with one of these keys gets the value_error "Invalid or reserved measurement channel key", no RuntimeError; `pv` is none and validates. The second stand-in `InitializedAttributes` answers that way; `initialized_record_attributes` records it in a child process. | `WAITING (eos-dataabc)`, `core/dataabc.py` |
-| `HostResolver::gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue>` | `socket.gethostbyname` in `server/server.py:validate_ip_or_hostname`. The recorder patches `socket.gethostbyname` with the stand-in that `StandInResolver` repeats: `localhost` in any case is `127.0.0.1`, every other name it is asked (one `ipaddress` does not take) raises `gaierror(-2, "Name or service not known")`. The real resolver differs there: it accepts `127.1`, `127.000.0.1` and `2130706433` (each `127.0.0.1`, measured on this machine), so `validate_ip_or_hostname` returns them, where the stand-in raises. | `WAITING (eos-server)` |
-| `AdapterProviderIds::adapter_provider_ids(&self) -> Vec<String>` | `[p.provider_id() for p in adapter_providers()]` of `adapter/adapter.py` (`["HomeAssistant", "NodeRED"]`) | `WAITING (eos-adapter)` |
-| `HomeAssistantRuntime::{homeassistant_entity_ids, eos_solution_entity_ids, eos_device_instruction_entity_ids}(&self) -> Result<Vec<String>, PyErrorValue>` | the three computed fields of `HomeAssistantAdapterCommonSettings` in whole: `[]` in documentation mode and where `get_adapter()` or the adapter call raises, `TypeError` for a provider that is no `HomeAssistantAdapter` | `WAITING (eos-adapter)` |
+| `AdapterProviderIds::adapter_provider_ids(&self) -> Vec<String>` | `[p.provider_id() for p in adapter_providers()]` of `adapter/adapter.py` (`["HomeAssistant", "NodeRED", "MQTT"]`) | `eos_adapter::ProviderIds` |
+| `HomeAssistantRuntime::{homeassistant_entity_ids(&self, base_url, token), eos_solution_entity_ids(&self), eos_device_instruction_entity_ids(&self)} -> Result<Vec<String>, PyErrorValue>` | the three computed fields of `HomeAssistantAdapterCommonSettings` in whole: `[]` in documentation mode and where `get_adapter()` or the adapter call raises, `TypeError` for a provider that is no `HomeAssistantAdapter`. The entity ids are asked with the `base_url` and `token` of the settings instance, which upstream reads from the active configuration | `eos_adapter::Adapter::runtime` |
 
 `Classes::new` takes them together as `Seams`. The stand-ins of the tests answer as the
 recording: the case `initialized_homeassistant` records the three Home Assistant computed
@@ -10091,9 +10090,9 @@ another callback fails `home_assistant_computed_fields_per_runtime_state`.
 | `MeasurementChannelSettings.validate_semantics` checks in this order: temperature and presence need their unit and no integration field; power needs `W`/`kW`, then `integration_method` and `max_gap_seconds`; energy needs `Wh`/`kWh` and no `integration_method`; interval energy needs `interval_seconds` and `timestamp_reference` and no `max_gap_seconds`; others no interval metadata. The strict ints refuse `"60"`, `60.0`, `True` and `0`. | `measurement/validate` ("power ...", "meter ...", "interval ..."; power without the gap check fails it) |
 | `MeasurementCommonSettings.validate_channels`, per channel in dict order: a key that is empty, differs from its `str.strip()` (`\x1f` too), starts with `_`, is a record attribute or field (the seam, asked only after the earlier tests, so `"config"` raises its `RuntimeError` out of the validation) or is `sample_quality` is refused with its `repr`; a key in a `*_emr_keys` list must be `cumulative_energy` in `kWh`; then every household input key must be in `keys`. `keys` is the sorted set of the channel keys and the items of the truthy `*_keys` fields (code point order). | `measurement/validate`, `dump` ("channel key ...", "legacy ...", "household ..."; `str::trim` fails `validate`, the seam not asked fails `validate`, `validate_field`, reversed `keys` fails `validate`, `dump`, `Wh` accepted fails `validate`) |
 | The Home Assistant prefix validators name the field kind ("optimization solution", "instruction") and the first id without the prefix `sensor.eos_` (case counts); `None` passes. | `adapter/validate` ("solution ...", "instruction ..."; "device instruction" fails `validate`, `validate_field`; another message fails `validate`, `validate_field`, `assign`) |
-| `validate_ip_or_hostname` (before validator of `NodeREDAdapterCommonSettings.host`, for every `str`, a member of a str enum too (`EnergyChartsBiddingZones.AT` reaches the resolver), checked by its str and shown in the messages as `f"{value}"` formats it: a member of a `(str, Enum)` class as `OutOfRangeBehavior.CLAMP_TO_NEAREST`, of a `StrEnum` as its value; `None` passes, bytes are a str only after it): an `ipaddress.ip_address` passes (IPv4: four octets of one to three ASCII digits, at most 255, no leading zero, no `/`; IPv6: a non-empty scope id without `%` after `%`, at most nine `:`, one `::`, an IPv4 tail as two hextets, hextets of one to four hex digits); else more than 253 characters or no RFC 1123 name is `Not a valid hostname: <value>`; the pattern under `re.IGNORECASE` takes ASCII letters, `-`, every Unicode decimal digit and `İ`, `ı`, `ſ`, `K` (Kelvin), labels of 1 to 63, no `-` at either end, an optional final `.`; a name the resolver does not know raises its `socket.gaierror` out of the validation. The IPv6 limit of 45 characters is not observable: no valid address is longer. | `adapter/validate` ("host ...", "host str enum", `OutOfRangeBehavior.CLAMP_TO_NEAREST`, `NodeREDHost.BAD` and `.LOCAL`, and their assignments; only `Value::Str` checked fails `validate`, `assign`; the str in the message fails both; leading zeros, an empty scope id, ASCII digits only or the four case folds dropped each fail it; the `gaierror` as `value_error` fails `validate`, `validate_field`, `assign`; the length limit dropped fails nothing) |
+| `validate_ip_or_hostname` (before validator of `NodeREDAdapterCommonSettings.host`, for every `str`, a member of a str enum too, checked by its str and shown in the messages as `f"{value}"` formats it: a member of a `(str, Enum)` class as `OutOfRangeBehavior.CLAMP_TO_NEAREST`, of a `StrEnum` as its value; `None` passes, bytes are a str only after it): an `ipaddress.ip_address` passes (IPv4: four octets of one to three ASCII digits, at most 255, no leading zero, no `/`; IPv6: a non-empty scope id without `%` after `%`, at most nine `:`, one `::`, an IPv4 tail as two hextets, hextets of one to four hex digits); else more than 253 characters or no RFC 1123 name is `Not a valid hostname: <value>`; the pattern under `re.IGNORECASE` takes ASCII letters, `-`, every Unicode decimal digit and `İ`, `ı`, `ſ`, `K` (Kelvin), labels of 1 to 63, no `-` at either end, an optional final `.`; the last label may not be a number. No name is looked up. The IPv6 limit of 45 characters is not observable: no valid address is longer. | `adapter/validate` ("host ...", "host str enum", `OutOfRangeBehavior.CLAMP_TO_NEAREST`, `NodeREDHost.BAD` and `.LOCAL`, and their assignments; only `Value::Str` checked fails `validate`, `assign`; the str in the message fails both; leading zeros, an empty scope id, ASCII digits only or the four case folds dropped each fail it; the length limit dropped fails nothing) |
 | `validate_server_port`: `None` passes, else `1024 <= port <= 49151`. | `adapter/validate` ("port top"; an open upper end fails it) |
-| `AdapterCommonSettings.validate_provider` names the whole list (`Provider '['HomeAssistant', 'HA']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].`), not the unknown id; `None` passes. | `adapter/validate` ("provider unknown"; the unknown id fails `validate`, `validate_field`, `assign`) |
+| `AdapterCommonSettings.validate_provider` names the whole list (`Provider '['HomeAssistant', 'HA']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].`), not the unknown id; `None` passes. | `adapter/validate` ("provider unknown"; the unknown id fails `validate`, `validate_field`, `assign`) |
 | The field order is the class order (dumps, `repr`, errors). | `price/describe` (two fields swapped fails it) |
 
 **Schedules and absences.** All fixed fee, price and tariff schedules use
@@ -12255,20 +12254,36 @@ The port omits OpenBLAS thread scheduling, Python-only input types, process
 singletons, log throttling and worker priority. It reads its own model caches
 and archives. Python CSV and joblib model files are outside this interface.
 
-## Home Assistant and Node-RED (`eos-adapter`)
+## Home Assistant, Node-RED and MQTT (`eos-adapter`)
 
-The worker owns `Adapter` and supplies its transport and optional supervisor token.
-Install `runtime` and `ProviderIds` in the provider seams and `ems_runtime` in the
-common settings. Call `acquire` with mutable configuration before prediction and
-`dispatch` with the published energy management plan and solution. The two
-operations are also available through `update_data`. Read `diagnostics` after
-each stage for per-entity errors and legacy key warnings.
+The worker owns `Adapter` and supplies its transport, the optional supervisor token, the
+`eos_mqtt::Connect` and a log. Install `runtime` and `ProviderIds` in the provider seams and
+`ems_runtime` in the common settings. Call `acquire` with mutable configuration before
+prediction and `dispatch` with the published energy management plan and solution. The two
+operations are also available through `update_data`. Read `diagnostics` after each stage for
+per-entity errors and legacy key warnings. Call `close` at the end. Dropping the adapter
+closes the connection to the broker as well.
 
-Device readings use the observation instant. The four cumulative kWh meter
-groups use the slot start, and register missing keys even on a failed read.
-Node-RED receives a JSON body even on GET, uses the spelling `data_aquisition`
-and splits instruction IDs at the first @. Home Assistant uses the last @,
-lowercases modes and publishes the latest started solution row before expiry.
+`parity/targets/adapterstages.py` runs the three adapters of the reference against stand-ins
+for `requests` and the paho client. `adapterstages/run` records the requests, messages, stored
+readings, changed settings and log entries of whole scenarios in their order.
+
+- All adapters run, then the failures are raised together. The order is Home Assistant,
+  Node-RED, MQTT. Home Assistant leaves the entities of MQTT discovery to MQTT unless the
+  broker is known to be away, so it sees the state the run before left.
+- Every reading, also one of a meter, is stored at the observation instant. The meters are
+  registered as measurement keys before Home Assistant is asked. A connection that cannot be
+  made ends the stage of Home Assistant. A read timeout or a broken connection ends one entity.
+- `convert_to_expected_unit` compares units with case and refuses an unknown one. An entity
+  without a unit is not converted.
+- Node-RED receives a JSON body even on GET and uses the spelling `data_aquisition`. All
+  adapters use `resource_id` of the instruction. Home Assistant and MQTT write modes in lower
+  case, Node-RED as they are.
+- `None` for a solution key that is gone is sent once, and only when the broker confirmed a
+  value and no message of the key waits. A lost message changes nothing ("a value that waits",
+  "a message that is lost").
+- The discovery document keeps the key order of the reference, its bytes are compared.
+
 The configuration and PV tests replay `providersettings/initialized_homeassistant`,
 `providersettings/adapter_provider_ids` and `pvfeed/homeassistant/update_data`.
 
@@ -12277,7 +12292,39 @@ a non-adapter for the Home Assistant provider. Entity discovery reads only IDs
 from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
 size limits. Configuration permits up to 1,024 mapped entities across fields
 and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
-per stage. No library-level callback, logger or traceback parity is intended.
+per stage. No library-level callback, logger or traceback parity is intended. The server
+logs only the summary of a message, without hosts, users or entity ids.
+
+## MQTT client (`eos-mqtt`)
+
+The part of paho 2 that the MQTT adapter uses, written by hand: MQTT 3.1.1 with the fallback to
+3.1, QoS 1 with retained messages, a last will, one thread. `adapterstages/wire` holds the bytes
+paho sends, `tests/broker.rs` replays them against a broker on 127.0.0.1. `Timing` shortens the
+pauses in tests. Differences from paho:
+
+- After a lost connection an old "online" that was not confirmed is dropped, because a new one
+  is sent. paho repeats it.
+- `stop` waits two seconds at most for the network, then leaves the connection.
+- A packet over the size limit of the client ends the connection.
+
+## mDNS announcement (`eos-mdns`)
+
+The part of `zeroconf` that `server/mdns.py` uses, written by hand: one service, its answers and
+the search for a free name. `Announcement` is `MdnsAnnouncement`, `Host` the seam to interfaces,
+routes and names, `Network` the seam to the sockets. `parity/targets/mdns.py` records the
+decisions with a stand-in network (`mdns/run`, `mdns/detect`, `mdns/instance_name`,
+`mdns/is_loopback_host`) and the bytes and answers of zeroconf without a socket (`mdns/packets`,
+`mdns/answers`). Tests never open port 5353 and never join the group on a real interface.
+
+- The announcement starts after the startup of the server and reads its settings once, as
+  upstream. The goodbye is sent while the state is saved and takes a second at most.
+- A stop while the service is still being registered closes without a goodbye, as upstream.
+- A withdrawn service drops answers that still wait. zeroconf may send them after the goodbye.
+- `eosdash_port` is the port of the server if it serves the dashboard, and is missing otherwise:
+  there is no EOSdash with a port of its own, so `server.eosdash_port` and
+  `server.startup_eosdash` do not count here.
+- `instance_id` has the mode 0600. A file with another content is replaced with a warning.
+- The server logs only the summary of a message, without addresses, host names or folders.
 
 ## Measurement REST (`eos-measurementrest`)
 

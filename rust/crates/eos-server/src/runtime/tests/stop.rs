@@ -107,6 +107,7 @@ impl Running {
             pins: Some(pins),
             stopping: exit.clone(),
             ending: Arc::new(AtomicBool::new(false)),
+            announce: None,
         };
         let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
         let port = listener.local_addr().unwrap().port();

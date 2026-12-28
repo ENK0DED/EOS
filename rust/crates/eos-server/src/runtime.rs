@@ -196,6 +196,11 @@ fn server_defaults(c: &mut ConfigEos) -> io::Result<()> {
 }
 
 impl Application {
+    /// End the connection of the MQTT adapter; the broker then shows EOS as offline.
+    pub(crate) fn close_adapters(&mut self) {
+        self.connections.adapter.close();
+    }
+
     pub(crate) fn open(
         inputs: Inputs,
         pins: Option<Pins>,
@@ -223,7 +228,12 @@ impl Application {
             monitor: monitor.clone(),
         });
         let supervisor_token = token.clone();
-        let adapter = Adapter::new(token.clone());
+        let broker: Arc<dyn eos_mqtt::Connect> = if offline {
+            Arc::new(eos_mqtt::Unreachable::default())
+        } else {
+            Arc::new(eos_mqtt::Network::default())
+        };
+        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log));
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
         sections.providers.homeassistant = adapter.runtime(transport.clone());
@@ -678,7 +688,8 @@ impl Service for Application {
         if row.1 != "/v1/homeassistant/location" {
             return None;
         }
-        let access = crate::location::access(&self.config, self.supervisor_token.as_deref());
+        let access =
+            eos_adapter::adapter_access(&self.config, self.supervisor_token.as_deref()).ok();
         let transport = self.connections.transport.clone();
         Some(Box::new(move || {
             crate::location::handle(access, transport.as_ref())

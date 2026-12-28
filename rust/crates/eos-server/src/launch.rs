@@ -1,6 +1,7 @@
 //! Production command line and the separate local-only fixture process.
 use crate::{
     lifecycle::{self, Exit, Settings},
+    mdns,
     runtime::Application,
     startup,
     worker::Worker,
@@ -172,8 +173,10 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
     owner
         .monitor
         .set("dashboard", serde_json::json!(web.is_some()));
+    let mut dashboard = web.is_some();
     let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
-        Err(_) if web.is_some() => {
+        Err(_) if dashboard => {
+            dashboard = false;
             owner.monitor.set("dashboard", serde_json::json!(false));
             log.event(
                 Level::Error,
@@ -203,6 +206,11 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
             initial_seconds(&uptime),
         )
     });
+    let announce = initial.mdns.map(|mut settings| {
+        // The dashboard has no port of its own.
+        settings.eosdash_port = dashboard.then_some(settings.port);
+        settings
+    });
     let server = Server {
         owner,
         life,
@@ -211,6 +219,7 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
         pins,
         stopping: stopping.clone(),
         ending,
+        announce,
     };
     let running = server.run(app, async {
         let (listeners, bound_port) = bind_host(&host, port).await?;
@@ -244,6 +253,8 @@ pub(crate) struct Server {
     pub(crate) stopping: watch::Receiver<Option<Exit>>,
     /// Set when the server begins to end.
     pub(crate) ending: Arc<AtomicBool>,
+    /// The announcement on the local network, if this process makes one.
+    pub(crate) announce: Option<eos_mdns::Settings>,
 }
 
 impl Server {
@@ -255,9 +266,14 @@ impl Server {
         app: App,
         listen: impl Future<Output = io::Result<(Vec<TcpListener>, ServerConfig)>>,
     ) -> io::Result<()> {
+        let log = self.log.clone();
         let started = lifespan::startup(&self.life, self.clock, self.log, self.pins.as_ref())
             .await
             .map_err(|e| fail(e.str()))?;
+        // Announce the server in the background. A failure is only logged.
+        let announcement = self
+            .announce
+            .and_then(|settings| mdns::start::<eos_mdns::Sockets>(settings, log));
         let scheduler = Arc::new(started.manager.clone());
         let monitor = &self.owner.monitor;
         monitor.scheduler(&scheduler);
@@ -276,9 +292,15 @@ impl Server {
         }
         .await;
         monitor.stop();
-        lifespan::shutdown(started, &self.life)
-            .await
-            .map_err(|e| fail(e.str()))?;
+        // Withdraw it while the background jobs end, so that no client finds a server that
+        // stops. It takes a second at most.
+        let withdrawal = async {
+            if let Some(announcement) = announcement {
+                announcement.stop().await;
+            }
+        };
+        let (ended, ()) = tokio::join!(lifespan::shutdown(started, &self.life), withdrawal);
+        ended.map_err(|e| fail(e.str()))?;
         result
     }
 }

@@ -81,6 +81,23 @@ and databases. Keep the data path under `/data` when importing settings.
 The probe runs `wattwerk --healthcheck` using the port the server writes to
 `/data/health-port`. The app uses one listener on container port 8503.
 
+### Announce the server on the local network
+
+The server announces itself via mDNS as `_akkudoktor-eos._tcp` (`server.mdns_enabled`, on by
+default). A Docker bridge does not forward multicast, so with the command above clients on the
+local network do not find it. On Linux, run the container in the network of the host instead:
+
+```fish
+docker run -d --name wattwerk --restart unless-stopped --stop-timeout 60 \
+    --network host -v wattwerk-data:/data wattwerk:local --host 0.0.0.0 --port 8513
+```
+
+The server then listens on port 8513 of **all** addresses of the host, without a login. Use this
+only in a network you trust. There is no port mapping, and the port must be free. Anyone in
+the network can see the version and the port. Set `EOS_SERVER__MDNS_ENABLED=false` to turn the
+announcement off. It works the same on both networks otherwise, see
+[Network Discovery](../../docs/akkudoktoreos/integration.md).
+
 ## Storage and EOS import
 
 SQLite is the only persistent database. Use a local volume for the database

@@ -1088,4 +1088,93 @@ async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
     }
 }
 
+/// Takes the place of the sockets of the announcement.
+struct Announced;
+
+static CALLS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn called(name: &str, service: &eos_mdns::Service) -> std::io::Result<()> {
+    let call = format!(
+        "{name} {} {:?} {:?}",
+        service.port, service.addresses, service.properties[3]
+    );
+    CALLS.lock().unwrap().push(call);
+    Ok(())
+}
+
+impl eos_mdns::Network for Announced {
+    fn open(_: &eos_mdns::Interfaces, _: eos_mdns::Versions) -> std::io::Result<Self> {
+        Ok(Self)
+    }
+
+    async fn register(&mut self, service: &mut eos_mdns::Service) -> std::io::Result<()> {
+        called("register", service)
+    }
+
+    async fn set_interfaces(
+        &mut self,
+        _: &eos_mdns::Interfaces,
+        _: eos_mdns::Versions,
+    ) -> std::io::Result<()> {
+        Ok(())
+    }
+
+    async fn update(&mut self, service: &eos_mdns::Service) -> std::io::Result<()> {
+        called("update", service)
+    }
+
+    async fn unregister(&mut self, service: &eos_mdns::Service) -> std::io::Result<()> {
+        called("unregister", service)
+    }
+
+    async fn serve(&mut self, time: Duration) {
+        tokio::time::sleep(time).await;
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_announcement_starts_and_ends_with_the_server() {
+    let world = support::World::new("mdns");
+    let (owner, app, settings) = start(&world, Pins::new(0)).await;
+    // The fixture process announces nothing.
+    assert!(settings.borrow().mdns.is_none());
+    let read = || owner.call(|state| crate::mdns::settings(&state.config));
+    let default = read().await.unwrap();
+    assert!(default.enabled);
+    assert_eq!(default.eosdash_port, None);
+    let body = serde_json::json!({"server": {
+        "port": 8600, "eosdash_port": 8700, "mdns_host": "192.0.2.1", "host": "127.0.0.1",
+    }});
+    let changed = app.handle(request("PUT", CONFIG, &body.to_string())).await;
+    assert_eq!(changed.status, 200);
+    let log = Arc::new(Logger::new(None));
+    let mut settings = read().await.unwrap();
+    settings.eosdash_port = Some(settings.port);
+    let folder = settings.data_folder.clone();
+    let disabled = eos_mdns::Settings {
+        enabled: false,
+        ..settings.clone()
+    };
+    assert!(crate::mdns::start::<Announced>(disabled, log.clone()).is_none());
+    let running = crate::mdns::start::<Announced>(settings, log).unwrap();
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while CALLS.lock().unwrap().is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    running.stop().await;
+    let calls = std::mem::take(&mut *CALLS.lock().unwrap());
+    let service = r#"8600 [192.0.2.1] ("eosdash_port", "8600")"#;
+    assert_eq!(
+        calls,
+        [
+            format!("register {service}"),
+            format!("unregister {service}")
+        ]
+    );
+    assert!(folder.join("instance_id").is_file());
+}
+
 mod stop;

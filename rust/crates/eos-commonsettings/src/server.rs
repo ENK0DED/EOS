@@ -284,8 +284,13 @@ fn validate_mdns_host(value: &Value) -> Result<Value, FnError> {
 
 /// `validate_server_host` (before, `host` and `eosdash_host`): a str (also a str enum
 /// member) must pass [`validate_ip_or_hostname`], whose message formats the object (a
-/// member of a str mixin shows `Class.NAME`); other values pass on unchanged.
-fn validate_server_host(value: &Value) -> Result<Value, FnError> {
+/// member of a str mixin shows `Class.NAME`); other values pass on unchanged. The Node-RED
+/// adapter settings check their host the same way.
+///
+/// # Errors
+///
+/// The `ValueError` of [`validate_ip_or_hostname`].
+pub fn validate_server_host(value: &Value) -> Result<Value, FnError> {
     if let Some(text) = value.as_str_like() {
         let shown = value.try_str().map_err(raised_in_validator)?;
         check_ip_or_hostname(text, &shown).map_err(raised_in_validator)?;

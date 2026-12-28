@@ -14,7 +14,7 @@ use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_providersettings::Classes;
 use eos_providersettings::seams::{
-    AdapterProviderIds, HomeAssistantRuntime, HostResolver, PredictionProviderIds, ProviderKind,
+    AdapterProviderIds, HomeAssistantRuntime, PredictionProviderIds, ProviderKind,
     RecordAttributes, Seams,
 };
 use eos_pydantic::model::{self, Error as ModelError};
@@ -122,30 +122,15 @@ impl RecordAttributes for RecordedAttributes {
     }
 }
 
-/// The stand-in resolver of the recording (`parity/targets/providersettings.py:_Resolver`):
-/// `localhost` in any case is `127.0.0.1`, every other name raises
-/// `socket.gaierror(-2, "Name or service not known")`. No name leaves the machine.
-pub struct StandInResolver;
-
-impl HostResolver for StandInResolver {
-    fn gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue> {
-        if name.eq_ignore_ascii_case("localhost") {
-            return Ok(Some("127.0.0.1".to_owned()));
-        }
-        Err(PyErrorValue {
-            class: "gaierror".to_owned(),
-            message: "[Errno -2] Name or service not known".to_owned(),
-        })
-    }
-}
-
 /// The ids of `adapter_providers()` in the reference, checked against the case
 /// `providersettings/adapter_provider_ids`.
 pub struct RecordedAdapterIds;
 
 impl AdapterProviderIds for RecordedAdapterIds {
     fn adapter_provider_ids(&self) -> Vec<String> {
-        vec!["HomeAssistant".to_owned(), "NodeRED".to_owned()]
+        ["HomeAssistant", "NodeRED", "MQTT"]
+            .map(str::to_owned)
+            .to_vec()
     }
 }
 
@@ -154,7 +139,11 @@ impl AdapterProviderIds for RecordedAdapterIds {
 pub struct NoHomeAssistant;
 
 impl HomeAssistantRuntime for NoHomeAssistant {
-    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+    fn homeassistant_entity_ids(
+        &self,
+        _base_url: Option<&str>,
+        _token: Option<&str>,
+    ) -> Result<Vec<String>, PyErrorValue> {
         Ok(Vec::new())
     }
 
@@ -199,7 +188,11 @@ impl ScenarioHomeAssistant {
 }
 
 impl HomeAssistantRuntime for ScenarioHomeAssistant {
-    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+    fn homeassistant_entity_ids(
+        &self,
+        _base_url: Option<&str>,
+        _token: Option<&str>,
+    ) -> Result<Vec<String>, PyErrorValue> {
         self.answer(&["a.b", "sensor.pv"])
     }
 
@@ -238,7 +231,6 @@ pub fn classes() -> &'static Classes {
         Classes::new(&Seams {
             prediction_provider_ids: Arc::new(RecordedIds),
             record_attributes,
-            host_resolver: Arc::new(StandInResolver),
             adapter_provider_ids: Arc::new(RecordedAdapterIds),
             homeassistant: Arc::new(NoHomeAssistant),
         })

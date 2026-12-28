@@ -102,7 +102,6 @@ impl Services for Worker {
         _: &DateTime,
         _: &DateTime,
         _: &mut Measurement,
-        _: bool,
         published: Option<&Published>,
     ) -> Result<()> {
         if stage == Stage::ControlDispatch {

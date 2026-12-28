@@ -1,0 +1,6590 @@
+{
+ "format": "eos-golden/3",
+ "case": "mdns/answers",
+ "function": "parity.targets.mdns:answers",
+ "description": "The answers to queries of other hosts.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "the type, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the type, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the type in capitals, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type in capitals, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00000c0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the type by unicast, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of half the time, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008ca00120f454f532028686f6d65292033663061c00c",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a known answer of more, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010001000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c0001c00c000c0001000008cb002c0f454f532028484f4d452920334630410f5f414b4b55444f4b544f522d454f53045f544350054c4f43414c00",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "a probe, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000100000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c00000c8001c00c000c000100001194000a07616e6f74686572c00c",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all types, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000095f7365727669636573075f646e732d7364045f756470056c6f63616c00000c0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_services._dns-sd._udp.local.", "PTR", false, 4500, "_akkudoktor-eos._tcp.local."],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "another type, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "another type, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": null
+  },
+  {
+   "label": "another type, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": null
+  },
+  {
+   "label": "another type, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "000000000001000000000000055f68747470045f746370056c6f63616c00000c0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "the service, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the service, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the service, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the text, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the text, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "label": "all of the name, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the name, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "all of the type, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the type, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000ff0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["_akkudoktor-eos._tcp.local.", "PTR", false, 4500, "EOS (home) 3f0a._akkudoktor-eos._tcp.local."],
+      [
+       [
+        "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+        "SRV",
+        true,
+        120,
+        [0, 0, 8503, "eos-3f0a9d52.local."]
+       ],
+       ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv4 address, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000010001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+      [
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "eos-3f0a9d52.local.",
+       "NSEC",
+       true,
+       120,
+       [
+        "eos-3f0a9d52.local.",
+        [1]
+       ]
+      ],
+      []
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "the IPv6 address, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c00001c0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"]
+      ]
+     ]
+    ],
+    "mcast_now": [
+     [
+      ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "all of the host, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000010000000000000c656f732d3366306139643532056c6f63616c0000ff0001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "another host, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "another host, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": null
+  },
+  {
+   "label": "another host, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": null
+  },
+  {
+   "label": "another host, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "00000000000100000000000004686f6d65056c6f63616c0000010001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": null
+  },
+  {
+   "label": "two questions, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "label": "two questions, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two questions, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000210001c00c00100001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, one address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, both families",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, sent 999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 999
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [],
+    "mcast_aggregate_last_second": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "label": "two ways, sent 1000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 1000
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, sent 29999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 29999
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, sent 30000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 30000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, sent 1124999 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 1124999
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, sent 1125000 ms ago",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": false,
+    "sent_before": 1125000
+   },
+   "result": {
+    "ucast": [],
+    "mcast_now": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       [
+        "eos-3f0a9d52.local.",
+        "NSEC",
+        true,
+        120,
+        [
+         "eos-3f0a9d52.local.",
+         [1]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "mcast_aggregate": [
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  },
+  {
+   "label": "two ways, legacy",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10", "192.0.2.77", "2001:db8::10"],
+     "hostname": "home.lan"
+    },
+    "query": "0000000000020000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000218001c00c00100001",
+    "legacy": true,
+    "sent_before": null
+   },
+   "result": {
+    "ucast": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_now": [],
+    "mcast_aggregate": [
+     [
+      [
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       "SRV",
+       true,
+       120,
+       [0, 0, 8503, "eos-3f0a9d52.local."]
+      ],
+      [
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.10"],
+       ["eos-3f0a9d52.local.", "A", true, 120, "192.0.2.77"],
+       ["eos-3f0a9d52.local.", "AAAA", true, 120, "2001:db8::10"]
+      ]
+     ],
+     [
+      ["EOS (home) 3f0a._akkudoktor-eos._tcp.local.", "TXT", true, 4500, "2176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"],
+      []
+     ]
+    ],
+    "mcast_aggregate_last_second": []
+   }
+  }
+ ]
+}

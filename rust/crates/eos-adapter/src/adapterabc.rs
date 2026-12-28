@@ -11,9 +11,7 @@ use eos_time::datetime::DateTime;
 pub enum Stage<'a> {
     /// Acquire measurements and configuration before forecast retrieval.
     DataAcquisition {
-        /// Rounded start of the slot, for energy meters.
-        start: &'a DateTime,
-        /// Actual observation instant, for device readings.
+        /// The unrounded time of the run, for all readings.
         observation: &'a DateTime,
     },
     /// Publish the active row and instructions of a successful run.
@@ -53,26 +51,4 @@ impl Provider {
                 .iter()
                 .any(|id| id.as_str_like() == Some(self.id))
     }
-}
-
-/// Common part of DDBC and FRBC instructions. Other instruction types still
-/// produce the two fallback fields of Node-RED.
-pub(crate) struct Mode<'a> {
-    pub id: &'a str,
-    pub factor: &'a Value,
-    pub threshold: Option<&'a Value>,
-}
-
-pub(crate) fn mode(instruction: &Value) -> Option<Mode<'_>> {
-    let kind = field(instruction, "type").as_str_like()?;
-    if !matches!(kind, "DDBCInstruction" | "FRBCInstruction") {
-        return None;
-    }
-    let threshold = field(instruction, "peak_shaving_threshold_w");
-    Some(Mode {
-        id: field(instruction, "operation_mode_id").as_str_like()?,
-        factor: field(instruction, "operation_mode_factor"),
-        threshold: (kind == "FRBCInstruction" && !matches!(threshold, Value::None))
-            .then_some(threshold),
-    })
 }

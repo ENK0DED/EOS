@@ -1877,7 +1877,7 @@ impl ConfigEos {
             return Ok(false);
         }
         list.extend(missing);
-        self.apply_nested_value(path, &Value::List(list), true, &|_| Ok(()))?;
+        self.apply_nested_value(path, &Value::List(list), false, &|_| Ok(()))?;
         Ok(true)
     }
 

@@ -1,7 +1,6 @@
 //! `server/rest/homeassistant.py` and `server/location.py`: the home coordinates of Home
 //! Assistant as a suggestion for the settings. Reading them changes neither system.
 
-use eos_config::config::ConfigEos;
 use eos_devsettings::numpyarray::element_to_float;
 use eos_http::{
     app::{HandlerResult, Reply},
@@ -21,35 +20,6 @@ pub fn coordinates(latitude: &Value, longitude: &Value) -> Option<(f64, f64)> {
         _ => None,
     };
     Some((degrees(latitude, 90.0)?, degrees(longitude, 180.0)?))
-}
-
-/// `homeassistant_api(settings, "adapter.homeassistant")`: the REST API and its token. The
-/// token of the Supervisor goes to the Supervisor alone, also if the settings have a
-/// `base_url` without a token.
-pub(crate) fn access(
-    config: &ConfigEos,
-    supervisor_token: Option<&str>,
-) -> Option<(String, String)> {
-    let setting = |name: &str| {
-        let value = config
-            .get_nested_value(&format!("adapter/homeassistant/{name}"))
-            .ok()?;
-        value
-            .as_str_like()
-            .filter(|text| !text.is_empty())
-            .map(str::to_owned)
-    };
-    let (api, token) = match setting("base_url") {
-        Some(url) => (
-            format!("{}/api", url.trim_end_matches('/')),
-            setting("token"),
-        ),
-        None => (
-            "http://supervisor/core/api".to_owned(),
-            supervisor_token.map(str::to_owned),
-        ),
-    };
-    Some((api, token.filter(|token| !token.is_empty())?))
 }
 
 /// The coordinates in `GET <api>/config`. `None` for every failure: the address, the token
@@ -77,7 +47,7 @@ pub fn read_home(transport: &dyn Transport, api: &str, token: &str) -> Option<(f
     coordinates(home.get_str("latitude")?, home.get_str("longitude")?)
 }
 
-/// `GET /v1/homeassistant/location` with the result of [`access`]. It waits for Home Assistant.
+/// `GET /v1/homeassistant/location` with the result of [`eos_adapter::adapter_access`]. It waits for Home Assistant.
 pub(crate) fn handle(access: Option<(String, String)>, transport: &dyn Transport) -> HandlerResult {
     let (api, token) = access.ok_or_else(|| {
         EosProblem::new(

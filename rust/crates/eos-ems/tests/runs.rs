@@ -336,10 +336,8 @@ impl Services for Hooks {
         start: &DateTime,
         observation: &DateTime,
         _: &mut Measurement,
-        force: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        assert!(!force);
         assert!(start.timestamp()? < observation.timestamp()?);
         self.event(stage.as_str());
         if stage == Stage::DataAcquisition {
@@ -537,7 +535,6 @@ fn predictions_are_updated_once_per_run_and_a_provider_alone() {
             _: Stage,
             _: &DateTime,
             _: &mut Measurement,
-            _: bool,
             _: Option<&Published>,
         ) -> Result<()> {
             self.calls.push("adapter".into());
@@ -662,12 +659,7 @@ fn a_run_ends_at_the_next_step_when_the_server_stops() {
             assert!(!ems.log.iter().any(|line| line.contains("run failed")));
             let asked = questions - left.load(Ordering::Relaxed);
             let planned = ems.plan().is_some();
-            (
-                asked,
-                hooks.events,
-                class == Some(CANCELLED_ERROR),
-                planned,
-            )
+            (asked, hooks.events, class == Some(CANCELLED_ERROR), planned)
         };
         let steps = ["DATA_AQUISITION", "update", "resolved"];
         assert_eq!(run(None, 0).1, [""; 0]);
