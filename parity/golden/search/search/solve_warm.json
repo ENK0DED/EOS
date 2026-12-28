@@ -4,22 +4,22 @@
  "function": "parity.targets.searchsearch:solve",
  "description": "DeviceSearch.solve from a given plan (on LIGHT).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -97,36 +97,35 @@
   "s54": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNoT5Je/suPvZftfOTW5W1mOY9AMaEAQqh5dHJd6dHlc+kk1B909uGhc5hCSRwcT1HtjYrRv2MNodPkTr8Nyg7Lf4zSPkDy6uTD186obb/vkvYbbi24OLn3o8oTsx2UvIfUAkz92AA=="}},
   "s55": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "HgAAAAAAAAAFAAAAAAAAAB4AAAAAAAAAIQAAAAAAAAAYAAAAAAAAAAgAAAAAAAAA"}},
   "s56": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAF+etv5l4Rr3ZAE2bYa1X2OYi/BS7O+/iDzb5vi+B807KSoKbCZoeleecsJixpcWhR9V13gbsLLh+f9UjDJ32Bw89Dc/ct452MYT6lQGXL7azChb1wc/3sHuTPnjHR4UJ2+NbXhY0O+gzO0XcWT3Twj2Hgmn8zBsP+lC1JHKUnGxxCzll6G6yc7XB99hVO65WdcHWiXFMCTk2ocvgYvc5+3YROBxbuB8vePcgi6A+HQG3T68kTHKIuyh2bU5ziICaYtnNbRIvD74g/Ovk1vQ6Zf5iFL/khwqnjQfapiOQ6hykJ7xtVz1fjNL/6YgS3Evskh3/lZ+J9lMocLvfkue+6WkrQPdnpV/y4S+0cuho+XLyihfBfo+Ujr96dHhj662e+zQhta3HYdvzIQW5lRPwXuvAobmLrdAAAGXKBGw=="}},
-  "s57": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06KtEMwwzoK63Z+1jttT0hGl09wygYBUAAABocNSs="}},
-  "s58": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFwx98sMcvji5PSD0hc0ZpGA0AilAwiA=="}},
-  "s59": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMNKHRAS55XOoHCyDVv9T2D6XmUSs+iDVnlIbRALYeSWM="}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06EmkGNBDW9um+9ZPtGOJDHegrrdn7WO21PSEal3qGUTCiAQAHkjT4"}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAF+GCPSo+CgQG4wh9dHD2+cMkTG9+jNIwGAF7ENBU="}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMNKVhgJD4YAXU8iex9hArTi3ziPUPpeEz8mgAeXhOHw=="}},
   "s60": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFo2AU0AoAAANgAAE="}},
-  "s61": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgF1AAnXoflBmW/t0fnT1DvjYnRvmGPLo9LP7o+mPy86sbbPnmvccoPFAAATS0oWg=="}},
-  "s62": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DQAAAAAAAAD/////////////////////BwAAAAAAAAAPAAAAAAAAABQAAAAAAAAA"}},
-  "s63": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYjw6kH/pOmui9lqA6GFDZcjurcGEvXP2DO1vt7npNdmAqeCateG26A+OsGRfnmc91ePDtrTpD9mK4upj8H0/WmkyD898s1oqRj53usLl4t5D+twUOU9b8+Zbu0+vgEfPmWv3nyQ5F3SLbNNNnO1iyJ4ZIPlzoUC8nldtrvhKnOy33BS81frfM4dma/M/h91Y7GNRUZYi1rHJ4uqk40ubyZIf5MSnnesVmONyLf8h5YepiB/70HV77G5octrq6ivCKdMPNTTS4euFx1BI4f6HhiXP3Apc4/Cs/E++jVObgpJi7fQr/GocSHyPXSZ4lDt53/BwTuDZguOt4Upm25fREh66GDxevaHU6/AiPtN32ZaLDmu5J/at+z3QovHvRsez/FAx9cyp9N926Mwsu3hUR77p1/wIHAMaBsac="}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgF1AAnXoflBmW/t0enJ6j3xsRo34DzidUP0weTh/HnVTfe9sl7bT9Y/A0AAsMoWg=="}},
+  "s62": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DwAAAAAAAAD/////////////////////AQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYDwNtvz1f/5/f6JAkeUDT5vIKnOrQgcqW21mFC3sdrJ7mrp+Tu8LhwZ2tdne9JjswFTyTVrw23YFx1oyL88znOjz49ladIXsx3NyY/B9P1ppMc0jZksRRerLBwfFCr8faF5McNhfvFtL/tsBhypo/39J9eh08Yt5cq/882aGoW2SbZvpsB0v2xBDJhwsd6uWkcnvNV+J0p+W+4KXG75Y5PFuT/zn83moHg5qqDLGWVQ5PNxVH2lye7DA/JuVcr9gMh3vxDzkvTF3swJ++w2t/Q5PDVldXEV6Rbri5iQZXLzyOWgLnLzQ8ce5e4BKHf+Vn4n2UyhycFHO3T+Ff41DiY+Q6ybPEwfuOn2MC1wYMdx1PKtO2nJ7o0NXw4eIVrU6HH+GRttu+THRY0z2pf9XvmQ6Fdy86lv2fAtfn8pH3rf776Q5zKn033bozy6Fr/ouHTpuXOnRFxLtu3b/AAQC3Ucfz"}},
   "s64": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06ImmGEQb0ldbsfaz22h5G4xLHpW6kAK0XMVmVG0/aw2il047Ge3Y+sydWPUxcbuF9J8dZJ3Dq41G5M+Va/T0MeUL6iDUHF4CZD9NHrH0A6n9YtA=="}},
-  "s65": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAl+GCPSo8C8sIPt/ysmSBw0564cP9AQB0hmlx30io8CPmTXHFS/Y/bHADqXScD"}},
-  "s66": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNEwgItPqvrBCgj5g9hwItUeatGkxhO5/qC1/eS6k1JxUsMXQQMA45dKkg=="}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAl+GA/ayYInLRnGAV4w4lcnZDw3WmP3Txq09R3P3XC7YM9dcVJ9T9ucwDGjSpT"}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNEwgItPqvrBCgj5g9hwItV8Uu2hNU2qP8hNJ9R2J6XipOYDBA0ATaRLwQ=="}},
   "s67": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFo4BS8MB+cLoH3V0fyBQnHwAAfJQJKQ=="}},
   "s68": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFxIAJ6r0xMdo37GE0uvyJ12G5Qdnv7XHpJySPbi66epg8LnFS9VELAAA1ZC27"}},
-  "s69": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DAAAAAAAAAD/////////////////////EgAAAAAAAAAbAAAAAAAAACIAAAAAAAAA"}},
-  "s70": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYjw6kH/pOmui9lqA6GFDZcjurcGEvXP2DO1vt7npNdmAqeCateG26A+OsGRfnmc91ePDtrTpD9mK4upj8H0/WmkyD898s1oqRj53usLl4t5D+twUOU9b8+Zbu0+vgEfPmWv3nyQ5F3SLbNNNnO1iyJ4ZIPlzoUC8nldtrvhKnOy33BS81frfM4dma/M/h91Y7GNRUZYi1rHJ4uqk40ubyZIf5MSnnesVmONyLf8h5YepiB/70HV77G5octrq6ivCKdMPNTTS4euFx1BI4f6HhiXP3Apc4/Cs/E++jVObgpJi7fQr/Gri89x0/xwSuDRjuOp5Upm05PdGhq+HDxStanQ4/wiNtt32Z6LCme1L/qt8zHQrvXnQs+z8FQ9+cSt9Nt+7Mgot3RcS7bt2/wAEAmX6u4Q=="}},
-  "s71": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06CmmGYQr0ldbsfaz22h4Xja6OYRSMAiQAAND/Lkg="}},
-  "s72": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFuMEH++Hpfpg4ujwh9YTMGaXRaQC8wjLm"}},
-  "s73": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMVKXRAS55XOoHCyDVv9T2D6XmUSs+iDVnlEanAQJ/SWM="}},
-  "s74": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFlIATr8Nyg7Lf26PzJ6j3xsRo37BHl8elH10fLnW45AcKAADm1iQB"}},
-  "s75": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DAAAAAAAAAD/////////////////////BgAAAAAAAAAOAAAAAAAAABMAAAAAAAAA"}},
-  "s76": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYCAOsN0M+nSmbrED7+MPNvu+LXL4xFd2Kmj5IocHHQ0v/8xd7LA075zFhCUtcBpd/89Dc/ct453sQMiett+er//Pb3RgIBM8uLPV7q7XZAcYzVTwTFrx2nQHxlkzLs4zn4vT3JQtSRylJxscQs5ZehusnA1XN2XNn2/pPr0OHjFvrtV/nuxQ1C2yTTN9toMle2KI5MOFBN1puS94qfG7ZQ4GNVUZYi2rHJ5uKo60uTwZTs+PSTnXKzbDgT99h9f+hiY4Tcjcf+Vn4n2UyhxgdImPkeskzxI4jUvf8aQybcvpiQ5dDR8uXtHqdPgRHmm77ctEh8K7Fx3L/k/B0Ofykfet/vvpcPGuiHjXrfsXwPkAkB6K0w=="}},
-  "s77": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06AjQDFKDzhzvQV1qz97Haa3tcNCF1wz18tF7EZFVuPGkPo3Gpk1t438lx1gkMeaXTjsZ7dj4btuEEAJ1gPRE="}},
-  "s78": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAMzJoJAiftUUU/2GOnhx/A7v+hBoiNJ2rH4wd70szHla4GLw0A+pMt8A=="}},
-  "s79": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNEwQK56QvpxAULy1Abkhg+p7qSWenLNITfcKQ2f4UsDALxyT04="}},
-  "s80": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DQAAAAAAAAD/////////////////////DQAAAAAAAAAPAAAAAAAAABQAAAAAAAAA"}},
-  "s81": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYjw6kH/pOmui9lqA6GFDZcjurcGEvXP2DO1vt7npNdmAqeCateG26A+OsGRfnmc91ePDtrTpD9mK4upj8H0/WmkyD898s1oqRj53usLl4t5D+twUOU9b8+Zbu0+vgEfPmWv3nyQ5F3SLbNNNnO1iyJ4ZIPlzoUC8nldtrvhKnOy33BS81frfM4dma/M/h91Y7GNRUZYi1rHJ4uqk40ubyZIf5MSnnesVmONyLf8h5YepiB/70HV77G5octrq6ivCKdMPNTTS4euFx1BI4f6HhiXP3Apc4/Cs/E++jVObgpJi7fQr/Gri89x0/xwSuDRjuOp5Upm05PdGhq+HDxStanQ4/wiNtt32Z6LCme1L/qt8zHQrvXnQs+z8Frs/lI+9b/ffTHeZU+m66dWcWXLwrIt516/4FDgAPirMF"}},
-  "s82": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzMzMzPjPzMzMzMzM9M/"}},
-  "s83": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s84": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s85": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
-  "s86": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  "s69": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "CwAAAAAAAAD/////////////////////EQAAAAAAAAATAAAAAAAAACIAAAAAAAAA"}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06ImkGNBDW9um+9ZPtGOLDBegrrdn7WO21PS4alzqGUTAKgAAAvN0uFQ=="}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAm+GCPSg91MFT9gcvd6OLo8YVLntj4HqXRaQCtnjZz"}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMNKFhgJD4YAXU8iex9hArTi3ziPUPpeEzcmkA66pOHw=="}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFlIATr8Nyg7Lf26PTE9R7Y2K0b8D5xOqH6UNXN6+68bZP3mv7weZ/AEohJRw="}},
+  "s74": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DgAAAAAAAAD/////////////////////AAAAAAAAAAACAAAAAAAAAAQAAAAAAAAA"}},
+  "s75": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYCAOsN0M+nSmbrED7+MPNvu+LXL4xFd2Kmj5IocHHQ0v/8xd7LA075zFhCUtcBpd/89Dc/ct453sQMiett+er//Pb3RgIBGobLmdVbiw1+HBna12d70mw2mmgmfSitemOzDOmnFxnvlcDHNTtiRxlJ5scIDRIecsvQ1Wzoarm7Lmz7d0n14Hj5g31+o/T3Yo6hbZppk+28GSPTFE8uFCgu603Be81PjdMgeDmqoMsZZVDk83FUfaXJ4Mp+fHpJzrFZvhwJ++w2t/QxOcJmTuv/Iz8T5KZQ4wusTHyHWSZwmcxqXveFKZtuX0RIeuhg8Xr2h1OvwIj7Td9mWiQ+Hdi45l/6dg6HP5yPtW//10hzmVvptu3Znl0BUR77p1/wK4OgAQWpbz"}},
+  "s76": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06EmmGEQL0ldbsfaz22h5Go4vjUtfC+uFhgMJ7nOqHG9B6EZNVufGkvdJpR+M9O58R7U8elTtTrtXfG7bhAgCC9TxY"}},
+  "s77": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAF+GCPnR4FgwPgig9C4qTqo5a7CKWrwUsDAJ30JeE="}},
+  "s78": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNHogFz9uMzDBUhVTykg1t2U+pNY88iNH0LuIDZeKY33kUMDAIr6VAo="}},
+  "s79": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFlIB51Y23ffJe2xOiSdWPS91g8z8A1monIg=="}},
+  "s80": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DAAAAAAAAAD/////////////////////AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAA"}},
+  "s81": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzMzMzPjPzMzMzMzM9M/"}},
+  "s82": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s83": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s84": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+  "s85": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -2141,9 +2140,9 @@
      "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "ac_break_even_penalty_eur": {"$f64": "401b790fba334ec2", "repr": "6.868224057561465"},
+     "ac_break_even_penalty_eur": {"$f64": "400f97bf8ebe4e2d", "repr": "3.9490958358599273"},
      "import_limit_penalty_eur": {"$f64": "4055b9bb282fe8f2", "repr": "86.90204815558153"},
-     "total_eur": {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
+     "total_eur": {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
      "comfort_penalty_eur": {"$f64": "409c0034a6beef17", "repr": "1792.0514173348836"},
      "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2233,10 +2232,10 @@
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
-     {"$f64": "408decc957de4aae", "repr": "957.5983121267834"},
-     {"$f64": "404b83c9201e1d75", "repr": "55.02957536192381"},
-     {"$f64": "4045cd53baa99674", "repr": "43.60411771088266"},
+     {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
+     {"$f64": "408dd56ef7f8a25e", "repr": "954.6791839050818"},
+     {"$f64": "404a0e2321c3987f", "repr": "52.11044714022227"},
+     {"$f64": "40452a10eb47e0f8", "repr": "42.32864132890421"},
      {"$f64": "4028c7dcb6efb962", "repr": "12.390355793727114"},
      {"$f64": "400b23e63b45760a", "repr": "3.392528975541386"},
      {"$f64": "40050fc0d2f92d7f", "repr": "2.6326920015614514"},
@@ -2313,9 +2312,9 @@
      "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "ac_break_even_penalty_eur": {"$f64": "401b790fba334ec2", "repr": "6.868224057561465"},
+     "ac_break_even_penalty_eur": {"$f64": "400f97bf8ebe4e2d", "repr": "3.9490958358599273"},
      "import_limit_penalty_eur": {"$f64": "4055b9bb282fe8f2", "repr": "86.90204815558153"},
-     "total_eur": {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
+     "total_eur": {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
      "comfort_penalty_eur": {"$f64": "409c0034a6beef17", "repr": "1792.0514173348836"},
      "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2413,10 +2412,10 @@
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
-     {"$f64": "408decc957de4aae", "repr": "957.5983121267834"},
-     {"$f64": "404b83c9201e1d75", "repr": "55.02957536192381"},
-     {"$f64": "4045cd53baa99674", "repr": "43.60411771088266"},
+     {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
+     {"$f64": "408dd56ef7f8a25e", "repr": "954.6791839050818"},
+     {"$f64": "404a0e2321c3987f", "repr": "52.11044714022227"},
+     {"$f64": "40452a10eb47e0f8", "repr": "42.32864132890421"},
      {"$f64": "4028c7dcb6efb962", "repr": "12.390355793727114"},
      {"$f64": "400b23e63b45760a", "repr": "3.392528975541386"},
      {"$f64": "40050fc0d2f92d7f", "repr": "2.6326920015614514"},
@@ -2664,9 +2663,9 @@
      "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "ac_break_even_penalty_eur": {"$f64": "401b790fba334ec2", "repr": "6.868224057561465"},
+     "ac_break_even_penalty_eur": {"$f64": "400f97bf8ebe4e2d", "repr": "3.9490958358599273"},
      "import_limit_penalty_eur": {"$f64": "4055b9bb282fe8f2", "repr": "86.90204815558153"},
-     "total_eur": {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
+     "total_eur": {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
      "comfort_penalty_eur": {"$f64": "409c0034a6beef17", "repr": "1792.0514173348836"},
      "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2756,10 +2755,10 @@
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "409da650a0b0441e", "repr": "1897.5787379781318"},
-     {"$f64": "408decc957de4aae", "repr": "957.5983121267834"},
-     {"$f64": "404b83c9201e1d75", "repr": "55.02957536192381"},
-     {"$f64": "4045cd53baa99674", "repr": "43.60411771088266"},
+     {"$f64": "409d9aa370bd6ff6", "repr": "1894.6596097564302"},
+     {"$f64": "408dd56ef7f8a25e", "repr": "954.6791839050818"},
+     {"$f64": "404a0e2321c3987f", "repr": "52.11044714022227"},
+     {"$f64": "40452a10eb47e0f8", "repr": "42.32864132890421"},
      {"$f64": "4028c7dcb6efb962", "repr": "12.390355793727114"},
      {"$f64": "400b23e63b45760a", "repr": "3.392528975541386"},
      {"$f64": "40050fc0d2f92d7f", "repr": "2.6326920015614514"},
@@ -3650,148 +3649,145 @@
      "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "40107a7ebc622387", "repr": "4.119624083986202"},
-     "terminal_value_eur": {"$f64": "4017c57bcbcf65dc", "repr": "5.94285505727154"},
+     "balance_eur": {"$f64": "4011b2b599ce335b", "repr": "4.424520877085196"},
+     "terminal_value_eur": {"$f64": "40184989e5660b7e", "repr": "6.0718150943310985"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "full_charge_penalty_eur": {"$f64": "40529271330aab75", "repr": "74.28815914194077"},
-     "ac_break_even_penalty_eur": {"$f64": "401c195d5ff083d0", "repr": "7.024770258955826"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "4012edf13245f9fd", "repr": "4.732365403672245"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "41055e52fc16b763", "repr": "175050.373090203"},
-     "comfort_penalty_eur": {"$f64": "40e6e321e0ebb950", "repr": "46873.0587061519"},
-     "protection_penalty_eur": {"$f64": "40ff17cfc1cb6b83", "repr": "127356.98481313702"},
-     "heat_terminal_eur": {"$f64": "4023d8a30eb4dd0f", "repr": "9.923119029596391"},
+     "total_eur": {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
-     "reserve_penalty_eur": {"$f64": "4086d8972cf16886", "repr": "731.0738161907218"}
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "40100433005ab577", "repr": "4.004100804840497"},
-     "terminal_value_eur": {"$f64": "40172f203d606d76", "repr": "5.796021422396157"},
+     "balance_eur": {"$f64": "4012139fccb23454", "repr": "4.51916427457498"},
+     "terminal_value_eur": {"$f64": "40189a4653e01561", "repr": "6.15065890364835"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "full_charge_penalty_eur": {"$f64": "40529271330aab75", "repr": "74.28815914194077"},
-     "ac_break_even_penalty_eur": {"$f64": "401c195d5ff083d0", "repr": "7.024770258955826"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "40133999e1517dba", "repr": "4.806251068686317"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "41055e533c365c32", "repr": "175050.40440055873"},
-     "comfort_penalty_eur": {"$f64": "40e6e321e0ebb950", "repr": "46873.0587061519"},
-     "protection_penalty_eur": {"$f64": "40ff17cfc1cb6b83", "repr": "127356.98481313702"},
-     "heat_terminal_eur": {"$f64": "4023d8a30eb4dd0f", "repr": "9.923119029596391"},
+     "total_eur": {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
-     "reserve_penalty_eur": {"$f64": "4086d8972cf16886", "repr": "731.0738161907218"}
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 22],
-      ["appliance", 26],
+      ["thermal", 8],
+      ["battery", 20],
+      ["appliance", 14],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 23],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 55],
-      ["thermal", 11],
-      ["pair_eb", 15]
+      ["battery", 17],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 45],
+      ["pair_eb", 14]
      ],
      "unchanged": [
-      ["thermal", 37],
-      ["battery", 6]
+      ["thermal", 42],
+      ["battery", 9]
      ],
      "pruned": [
-      ["thermal", 11],
-      ["battery", 9],
-      ["pair_eb", 4],
-      ["vehicle", 6],
-      ["vehicle_frozen", 5]
+      ["battery", 4],
+      ["vehicle", 5],
+      ["vehicle_frozen", 3],
+      ["pair_eb", 3]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40afcd23e90a3c00", "repr": "4070.570137328934"}
+       {"$f64": "40aa86822e631200", "repr": "3395.254260154674"}
       ],
       [
        "vehicle",
-       {"$f64": "40b4e93708736180", "repr": "5353.214972697548"}
+       {"$f64": "40acf2e9246c0cc0", "repr": "3705.4553560033382"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40acb1ae4cd50900", "repr": "3672.840429932927"}
+       {"$f64": "40a98ce851b980c0", "repr": "3270.453748509375"}
       ],
       [
        "pair_eb",
-       {"$f64": "409444dc431e5100", "repr": "1297.2150997864665"}
+       {"$f64": "4096b0598e4f9400", "repr": "1452.0874569353182"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "408506065338c400", "repr": "672.7530884203734"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407e3c06ed230600", "repr": "483.75169099503546"}
+       {"$f64": "4081d9012fe62100", "repr": "571.1255796412297"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406e58f820610000", "repr": "242.78028887696564"}
       ]
      ],
-     "clipped_slots": 30,
+     "clipped_slots": 25,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3faeb851eb860000", "repr": "0.06000000000040018"}
+       {"$f64": "3fa999999998c000", "repr": "0.049999999999613465"}
       ],
       [
        "guard",
-       {"$f64": "3fce978d4fded000", "repr": "0.23899999999923693"}
+       {"$f64": "3fc9374bc6a80000", "repr": "0.19700000000011642"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08318000", "repr": "0.05100000000015825"}
+       {"$f64": "3fa78d4fdf3bc000", "repr": "0.0460000000001628"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f16000", "repr": "0.06399999999973716"}
+       {"$f64": "3facac0831274000", "repr": "0.056000000000153705"}
       ],
       [
        "appliance",
-       {"$f64": "3fc8d4fdf3b64000", "repr": "0.19399999999995998"}
+       {"$f64": "3fc2b020c49bd000", "repr": "0.14600000000029922"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3f9eb851eb848000", "repr": "0.02999999999985903"}
       ],
       [
        "total",
-       {"$f64": "3fee7ef9db22d000", "repr": "0.9529999999999745"}
+       {"$f64": "3fea147ae147b000", "repr": "0.8150000000000546"}
       ]
      ],
-     "full_simulations": 1692,
-     "partial_simulations": 110,
+     "full_simulations": 1383,
+     "partial_simulations": 62,
      "stop": "converged",
      "starts": 5,
      "winner": "cold",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "41055e533c365c32", "repr": "175050.40440055873"},
-     {"$f64": "41055e53254c4bda", "repr": "175050.39321192988"},
-     {"$f64": "41055e5314c9a536", "repr": "175050.385150233"},
-     {"$f64": "41055e52fc16b763", "repr": "175050.373090203"}
+     {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     {"$f64": "41044fbbf57ea8e0", "repr": "166391.4948704904"},
+     {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"}
     ],
     "violations": [],
-    "clock_calls": 954
+    "clock_calls": 816
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     954
+     816
     ]
    }
   },
@@ -3830,19 +3826,19 @@
      "battery_export": {"$shared": "s67"},
      "vehicle_charge": {"$shared": "s68"},
      "appliance_starts": {"$shared": "s69"},
-     "thermal_heat_w": {"$shared": "s70"}
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "40146eeead6f41db", "repr": "5.1083323573261294"},
-     "terminal_value_eur": {"$f64": "401861b07d7a79d5", "repr": "6.095399818992935"},
+     "balance_eur": {"$f64": "401656dcdb2fb9a0", "repr": "5.584826874530705"},
+     "terminal_value_eur": {"$f64": "401844fe529aeb7f", "repr": "6.067376414018212"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "403d515f56cc14b8", "repr": "29.317861008476683"},
-     "ac_break_even_penalty_eur": {"$f64": "40262fcdc34a1c43", "repr": "11.093366720959358"},
+     "ac_break_even_penalty_eur": {"$f64": "4020d5566894e5e2", "repr": "8.416674869705222"},
      "import_limit_penalty_eur": {"$f64": "3f97349fad71c9e3", "repr": "0.022661681138240197"},
-     "total_eur": {"$f64": "41057ac4bef4fa20", "repr": "175960.59324069414"},
-     "comfort_penalty_eur": {"$f64": "40e6f3c4a0fb54e6", "repr": "47006.14465109426"},
-     "protection_penalty_eur": {"$f64": "40ff3e5ead342570", "repr": "127973.91728605866"},
-     "heat_terminal_eur": {"$f64": "4023e4c93c9c99ac", "repr": "9.946847814670797"},
+     "total_eur": {"$f64": "4104526da54d3926", "repr": "166477.70571369788"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
      "reserve_penalty_eur": {"$f64": "408d1a5b89d838c2", "repr": "931.29469651149"}
     },
@@ -3851,9 +3847,9 @@
      "terminal_value_eur": {"$f64": "401a0a083a427463", "repr": "6.509797010713643"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "403eddbb526461ff", "repr": "30.86613955450775"},
+     "ac_break_even_penalty_eur": {"$f64": "403dece3e3e60baf", "repr": "29.925352328933226"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "4111e108bb21769d", "repr": "292930.18274484"},
+     "total_eur": {"$f64": "4111e104f7c3bca4", "repr": "292929.24195761443"},
      "comfort_penalty_eur": {"$f64": "40f07fcc10d05ccf", "repr": "67580.75410496"},
      "protection_penalty_eur": {"$f64": "410b38da3dea946e", "repr": "223003.28023258172"},
      "heat_terminal_eur": {"$f64": "402970e0fead4661", "repr": "12.720466574336742"},
@@ -3861,125 +3857,125 @@
      "reserve_penalty_eur": {"$f64": "40a1c9179bf8be4d", "repr": "2276.546111844282"}
     },
     "stats": {
-     "passes": 4,
+     "passes": 5,
      "accepted": [
-      ["thermal", 3],
-      ["battery", 4],
-      ["appliance", 4]
+      ["thermal", 2],
+      ["battery", 5],
+      ["appliance", 6]
      ],
      "rejected": [
-      ["battery", 5],
-      ["vehicle", 3],
-      ["vehicle_frozen", 3],
-      ["appliance", 12],
-      ["thermal", 4],
-      ["pair_eb", 3]
+      ["battery", 7],
+      ["vehicle", 4],
+      ["vehicle_frozen", 4],
+      ["appliance", 16],
+      ["pair_eb", 2]
      ],
      "unchanged": [
-      ["thermal", 5],
+      ["thermal", 14],
       ["battery", 1]
      ],
      "pruned": [
-      ["thermal", 4],
-      ["battery", 2],
-      ["pair_eb", 1]
+      ["battery", 3],
+      ["vehicle", 1]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "4075b78899280c00", "repr": "347.47084918635665"}
+       {"$f64": "407a23d6d5ab0c00", "repr": "418.23994986357866"}
       ],
       [
        "vehicle",
-       {"$f64": "409313f19bfefa00", "repr": "1220.985946640023"}
+       {"$f64": "40992f19c2335280", "repr": "1611.7751548785309"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40935f397ed5d380", "repr": "1239.8061479006137"}
+       {"$f64": "409d289b091f3300", "repr": "1866.15140198468"}
       ],
       [
        "pair_eb",
-       {"$f64": "4066dd58b8882400", "repr": "182.91708017911878"}
+       {"$f64": "4075113de7776c00", "repr": "337.07761332177324"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "40616483df386800", "repr": "139.1410976506886"}
+       {"$f64": "40634ee982099c00", "repr": "154.46600438954192"}
       ],
       [
        "vehicle",
-       {"$f64": "407fb8501363fa00", "repr": "507.51954974225373"}
+       {"$f64": "408506065338c400", "repr": "672.7530884203734"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407e3c06ed230600", "repr": "483.75169099503546"}
+       {"$f64": "4081d9012fe62100", "repr": "571.1255796412297"}
       ],
       [
        "pair_eb",
-       {"$f64": "4059a2887bfac000", "repr": "102.53958034026437"}
+       {"$f64": "406e58f820610000", "repr": "242.78028887696564"}
       ]
      ],
-     "clipped_slots": 6,
+     "clipped_slots": 8,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3f889374bc6a0000", "repr": "0.011999999999943611"}
+       {"$f64": "3f90624dd2f00000", "repr": "0.01599999999962165"}
       ],
       [
        "guard",
-       {"$f64": "3fa810624dd28000", "repr": "0.04699999999979809"}
+       {"$f64": "3faf3b645a1cc000", "repr": "0.06100000000003547"}
       ],
       [
        "battery",
-       {"$f64": "3f847ae147ad0000", "repr": "0.009999999999877218"}
+       {"$f64": "3f8a9fbe76c80000", "repr": "0.012999999999919964"}
       ],
       [
        "vehicle",
-       {"$f64": "3f889374bc6d0000", "repr": "0.012000000000284672"}
+       {"$f64": "3f90624dd2f30000", "repr": "0.01600000000030377"}
       ],
       [
        "appliance",
-       {"$f64": "3fa374bc6a7e4000", "repr": "0.03799999999966985"}
+       {"$f64": "3faa9fbe76c90000", "repr": "0.052000000000134605"}
       ],
       [
        "pair",
-       {"$f64": "3f789374bc6a0000", "repr": "0.005999999999971806"}
+       {"$f64": "3f789374bc680000", "repr": "0.005999999999858119"}
       ],
       [
        "total",
-       {"$f64": "3fc7ef9db22d1000", "repr": "0.18700000000001182"}
+       {"$f64": "3fced916872b0000", "repr": "0.24099999999998545"}
       ]
      ],
-     "full_simulations": 359,
-     "partial_simulations": 22,
+     "full_simulations": 475,
+     "partial_simulations": 16,
      "stop": "converged",
      "starts": 1,
      "winner": "warm",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "4111e108bb21769d", "repr": "292930.18274484"},
-     {"$f64": "410f3c6fdddab658", "repr": "255885.98332731682"},
-     {"$f64": "41065deaa18f28fb", "repr": "183229.32888633743"},
-     {"$f64": "4106362b7c30202a", "repr": "181957.43563866738"},
-     {"$f64": "41063341ed5cac28", "repr": "181864.240899415"},
-     {"$f64": "41057e55b62f9744", "repr": "176074.7139579599"},
-     {"$f64": "41057e549b94ecbc", "repr": "176074.57596764516"},
-     {"$f64": "41057de933967b35", "repr": "176061.150189364"},
-     {"$f64": "41057aca0fdf2c41", "repr": "175961.2577498872"},
-     {"$f64": "41057ac57d7bdb2e", "repr": "175960.68627139315"},
-     {"$f64": "41057ac52800ad40", "repr": "175960.6445325408"},
-     {"$f64": "41057ac4bef4fa20", "repr": "175960.59324069414"}
+     {"$f64": "4111e104f7c3bca4", "repr": "292929.24195761443"},
+     {"$f64": "410e95904e53749c", "repr": "250546.03824511624"},
+     {"$f64": "4104823379eb371c", "repr": "168006.43453066878"},
+     {"$f64": "41045a5da27e7395", "repr": "166731.70434274958"},
+     {"$f64": "4104572cd7641211", "repr": "166629.60517133822"},
+     {"$f64": "4104572b860302be", "repr": "166629.44043542998"},
+     {"$f64": "4104568fac7e998a", "repr": "166609.95922584488"},
+     {"$f64": "410456368d134873", "repr": "166598.81888443566"},
+     {"$f64": "410452c5803da503", "repr": "166488.6876175777"},
+     {"$f64": "410452be2dcbb77d", "repr": "166487.77236121512"},
+     {"$f64": "410452bda606a3e7", "repr": "166487.70606735276"},
+     {"$f64": "41045274b53268de", "repr": "166478.588475055"},
+     {"$f64": "4104526ddbe9a2b7", "repr": "166477.7323792183"},
+     {"$f64": "4104526da54d3926", "repr": "166477.70571369788"}
     ],
     "violations": [],
-    "clock_calls": 188
+    "clock_calls": 242
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     188
+     242
     ]
    }
   },
@@ -4018,19 +4014,19 @@
      "battery_export": {"$shared": "s67"},
      "vehicle_charge": {"$shared": "s68"},
      "appliance_starts": {"$shared": "s69"},
-     "thermal_heat_w": {"$shared": "s70"}
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "40146eeead6f41db", "repr": "5.1083323573261294"},
-     "terminal_value_eur": {"$f64": "401861b07d7a79d5", "repr": "6.095399818992935"},
+     "balance_eur": {"$f64": "401656dcdb2fb9a0", "repr": "5.584826874530705"},
+     "terminal_value_eur": {"$f64": "401844fe529aeb7f", "repr": "6.067376414018212"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "403d515f56cc14b8", "repr": "29.317861008476683"},
-     "ac_break_even_penalty_eur": {"$f64": "40262fcdc34a1c43", "repr": "11.093366720959358"},
+     "ac_break_even_penalty_eur": {"$f64": "4020d5566894e5e2", "repr": "8.416674869705222"},
      "import_limit_penalty_eur": {"$f64": "3f97349fad71c9e3", "repr": "0.022661681138240197"},
-     "total_eur": {"$f64": "41057ac4bef4fa20", "repr": "175960.59324069414"},
-     "comfort_penalty_eur": {"$f64": "40e6f3c4a0fb54e6", "repr": "47006.14465109426"},
-     "protection_penalty_eur": {"$f64": "40ff3e5ead342570", "repr": "127973.91728605866"},
-     "heat_terminal_eur": {"$f64": "4023e4c93c9c99ac", "repr": "9.946847814670797"},
+     "total_eur": {"$f64": "4104526da54d3926", "repr": "166477.70571369788"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
      "reserve_penalty_eur": {"$f64": "408d1a5b89d838c2", "repr": "931.29469651149"}
     },
@@ -4039,9 +4035,9 @@
      "terminal_value_eur": {"$f64": "401a0a083a427463", "repr": "6.509797010713643"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "403eddbb526461ff", "repr": "30.86613955450775"},
+     "ac_break_even_penalty_eur": {"$f64": "403dece3e3e60baf", "repr": "29.925352328933226"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "4111e108bb21769d", "repr": "292930.18274484"},
+     "total_eur": {"$f64": "4111e104f7c3bca4", "repr": "292929.24195761443"},
      "comfort_penalty_eur": {"$f64": "40f07fcc10d05ccf", "repr": "67580.75410496"},
      "protection_penalty_eur": {"$f64": "410b38da3dea946e", "repr": "223003.28023258172"},
      "heat_terminal_eur": {"$f64": "402970e0fead4661", "repr": "12.720466574336742"},
@@ -4049,128 +4045,128 @@
      "reserve_penalty_eur": {"$f64": "40a1c9179bf8be4d", "repr": "2276.546111844282"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 22],
-      ["appliance", 26],
+      ["thermal", 8],
+      ["battery", 20],
+      ["appliance", 14],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 23],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 55],
-      ["thermal", 11],
-      ["pair_eb", 15]
+      ["battery", 17],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 45],
+      ["pair_eb", 14]
      ],
      "unchanged": [
-      ["thermal", 37],
-      ["battery", 6]
+      ["thermal", 42],
+      ["battery", 9]
      ],
      "pruned": [
-      ["thermal", 11],
-      ["battery", 9],
-      ["pair_eb", 4],
-      ["vehicle", 6],
-      ["vehicle_frozen", 5]
+      ["battery", 4],
+      ["vehicle", 5],
+      ["vehicle_frozen", 3],
+      ["pair_eb", 3]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40afcd23e90a3c00", "repr": "4070.570137328934"}
+       {"$f64": "40aa86822e631200", "repr": "3395.254260154674"}
       ],
       [
        "vehicle",
-       {"$f64": "40b4e93708736180", "repr": "5353.214972697548"}
+       {"$f64": "40acf2e9246c0cc0", "repr": "3705.4553560033382"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40acb1ae4cd50900", "repr": "3672.840429932927"}
+       {"$f64": "40a98ce851b980c0", "repr": "3270.453748509375"}
       ],
       [
        "pair_eb",
-       {"$f64": "409444dc431e5100", "repr": "1297.2150997864665"}
+       {"$f64": "4096b0598e4f9400", "repr": "1452.0874569353182"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "408506065338c400", "repr": "672.7530884203734"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407e3c06ed230600", "repr": "483.75169099503546"}
+       {"$f64": "4081d9012fe62100", "repr": "571.1255796412297"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406e58f820610000", "repr": "242.78028887696564"}
       ]
      ],
-     "clipped_slots": 30,
+     "clipped_slots": 25,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3faeb851eb860000", "repr": "0.06000000000040018"}
+       {"$f64": "3fa999999998c000", "repr": "0.049999999999613465"}
       ],
       [
        "guard",
-       {"$f64": "3fce978d4fded000", "repr": "0.23899999999923693"}
+       {"$f64": "3fc9374bc6a80000", "repr": "0.19700000000011642"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08318000", "repr": "0.05100000000015825"}
+       {"$f64": "3fa78d4fdf3bc000", "repr": "0.0460000000001628"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f16000", "repr": "0.06399999999973716"}
+       {"$f64": "3facac0831274000", "repr": "0.056000000000153705"}
       ],
       [
        "appliance",
-       {"$f64": "3fc8d4fdf3b64000", "repr": "0.19399999999995998"}
+       {"$f64": "3fc2b020c49bd000", "repr": "0.14600000000029922"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3f9eb851eb848000", "repr": "0.02999999999985903"}
       ],
       [
        "total",
-       {"$f64": "3fee7ef9db22d000", "repr": "0.9529999999999745"}
+       {"$f64": "3fea147ae147b000", "repr": "0.8150000000000546"}
       ]
      ],
-     "full_simulations": 1692,
-     "partial_simulations": 110,
+     "full_simulations": 1383,
+     "partial_simulations": 62,
      "stop": "converged",
      "starts": 5,
      "winner": "warm",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "4111e108bb21769d", "repr": "292930.18274484"},
-     {"$f64": "410f3c6fdddab658", "repr": "255885.98332731682"},
-     {"$f64": "41065deaa18f28fb", "repr": "183229.32888633743"},
-     {"$f64": "4106362b7c30202a", "repr": "181957.43563866738"},
-     {"$f64": "41063341ed5cac28", "repr": "181864.240899415"},
-     {"$f64": "41057e55b62f9744", "repr": "176074.7139579599"},
-     {"$f64": "41057e549b94ecbc", "repr": "176074.57596764516"},
-     {"$f64": "41057de933967b35", "repr": "176061.150189364"},
-     {"$f64": "41057aca0fdf2c41", "repr": "175961.2577498872"},
-     {"$f64": "41057ac57d7bdb2e", "repr": "175960.68627139315"},
-     {"$f64": "41057ac52800ad40", "repr": "175960.6445325408"},
-     {"$f64": "41057ac4bef4fa20", "repr": "175960.59324069414"}
+     {"$f64": "4111e104f7c3bca4", "repr": "292929.24195761443"},
+     {"$f64": "410e95904e53749c", "repr": "250546.03824511624"},
+     {"$f64": "4104823379eb371c", "repr": "168006.43453066878"},
+     {"$f64": "41045a5da27e7395", "repr": "166731.70434274958"},
+     {"$f64": "4104572cd7641211", "repr": "166629.60517133822"},
+     {"$f64": "4104572b860302be", "repr": "166629.44043542998"},
+     {"$f64": "4104568fac7e998a", "repr": "166609.95922584488"},
+     {"$f64": "410456368d134873", "repr": "166598.81888443566"},
+     {"$f64": "410452c5803da503", "repr": "166488.6876175777"},
+     {"$f64": "410452be2dcbb77d", "repr": "166487.77236121512"},
+     {"$f64": "410452bda606a3e7", "repr": "166487.70606735276"},
+     {"$f64": "41045274b53268de", "repr": "166478.588475055"},
+     {"$f64": "4104526ddbe9a2b7", "repr": "166477.7323792183"},
+     {"$f64": "4104526da54d3926", "repr": "166477.70571369788"}
     ],
     "violations": [],
-    "clock_calls": 954
+    "clock_calls": 816
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     954
+     816
     ]
    }
   },
@@ -4212,148 +4208,145 @@
      "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "40107a7ebc622387", "repr": "4.119624083986202"},
-     "terminal_value_eur": {"$f64": "4017c57bcbcf65dc", "repr": "5.94285505727154"},
+     "balance_eur": {"$f64": "4011b2b599ce335b", "repr": "4.424520877085196"},
+     "terminal_value_eur": {"$f64": "40184989e5660b7e", "repr": "6.0718150943310985"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "full_charge_penalty_eur": {"$f64": "40529271330aab75", "repr": "74.28815914194077"},
-     "ac_break_even_penalty_eur": {"$f64": "401c195d5ff083d0", "repr": "7.024770258955826"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "4012edf13245f9fd", "repr": "4.732365403672245"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "41055e52fc16b763", "repr": "175050.373090203"},
-     "comfort_penalty_eur": {"$f64": "40e6e321e0ebb950", "repr": "46873.0587061519"},
-     "protection_penalty_eur": {"$f64": "40ff17cfc1cb6b83", "repr": "127356.98481313702"},
-     "heat_terminal_eur": {"$f64": "4023d8a30eb4dd0f", "repr": "9.923119029596391"},
+     "total_eur": {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
-     "reserve_penalty_eur": {"$f64": "4086d8972cf16886", "repr": "731.0738161907218"}
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "40100433005ab577", "repr": "4.004100804840497"},
-     "terminal_value_eur": {"$f64": "40172f203d606d76", "repr": "5.796021422396157"},
+     "balance_eur": {"$f64": "4012139fccb23454", "repr": "4.51916427457498"},
+     "terminal_value_eur": {"$f64": "40189a4653e01561", "repr": "6.15065890364835"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "full_charge_penalty_eur": {"$f64": "40529271330aab75", "repr": "74.28815914194077"},
-     "ac_break_even_penalty_eur": {"$f64": "401c195d5ff083d0", "repr": "7.024770258955826"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "40133999e1517dba", "repr": "4.806251068686317"},
      "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "41055e533c365c32", "repr": "175050.40440055873"},
-     "comfort_penalty_eur": {"$f64": "40e6e321e0ebb950", "repr": "46873.0587061519"},
-     "protection_penalty_eur": {"$f64": "40ff17cfc1cb6b83", "repr": "127356.98481313702"},
-     "heat_terminal_eur": {"$f64": "4023d8a30eb4dd0f", "repr": "9.923119029596391"},
+     "total_eur": {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
-     "reserve_penalty_eur": {"$f64": "4086d8972cf16886", "repr": "731.0738161907218"}
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 22],
-      ["appliance", 26],
+      ["thermal", 8],
+      ["battery", 20],
+      ["appliance", 14],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 23],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 55],
-      ["thermal", 11],
-      ["pair_eb", 15]
+      ["battery", 17],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 45],
+      ["pair_eb", 14]
      ],
      "unchanged": [
-      ["thermal", 37],
-      ["battery", 6]
+      ["thermal", 42],
+      ["battery", 9]
      ],
      "pruned": [
-      ["thermal", 11],
-      ["battery", 9],
-      ["pair_eb", 4],
-      ["vehicle", 6],
-      ["vehicle_frozen", 5]
+      ["battery", 4],
+      ["vehicle", 5],
+      ["vehicle_frozen", 3],
+      ["pair_eb", 3]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40afcd23e90a3c00", "repr": "4070.570137328934"}
+       {"$f64": "40aa86822e631200", "repr": "3395.254260154674"}
       ],
       [
        "vehicle",
-       {"$f64": "40b4e93708736180", "repr": "5353.214972697548"}
+       {"$f64": "40acf2e9246c0cc0", "repr": "3705.4553560033382"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40acb1ae4cd50900", "repr": "3672.840429932927"}
+       {"$f64": "40a98ce851b980c0", "repr": "3270.453748509375"}
       ],
       [
        "pair_eb",
-       {"$f64": "409444dc431e5100", "repr": "1297.2150997864665"}
+       {"$f64": "4096b0598e4f9400", "repr": "1452.0874569353182"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "408506065338c400", "repr": "672.7530884203734"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407e3c06ed230600", "repr": "483.75169099503546"}
+       {"$f64": "4081d9012fe62100", "repr": "571.1255796412297"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406e58f820610000", "repr": "242.78028887696564"}
       ]
      ],
-     "clipped_slots": 30,
+     "clipped_slots": 25,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3faeb851eb860000", "repr": "0.06000000000040018"}
+       {"$f64": "3fa999999998c000", "repr": "0.049999999999613465"}
       ],
       [
        "guard",
-       {"$f64": "3fce978d4fded000", "repr": "0.23899999999923693"}
+       {"$f64": "3fc9374bc6a80000", "repr": "0.19700000000011642"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08318000", "repr": "0.05100000000015825"}
+       {"$f64": "3fa78d4fdf3bc000", "repr": "0.0460000000001628"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f16000", "repr": "0.06399999999973716"}
+       {"$f64": "3facac0831274000", "repr": "0.056000000000153705"}
       ],
       [
        "appliance",
-       {"$f64": "3fc8d4fdf3b64000", "repr": "0.19399999999995998"}
+       {"$f64": "3fc2b020c49bd000", "repr": "0.14600000000029922"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3f9eb851eb848000", "repr": "0.02999999999985903"}
       ],
       [
        "total",
-       {"$f64": "3fee7ef9db22d000", "repr": "0.9529999999999745"}
+       {"$f64": "3fea147ae147b000", "repr": "0.8150000000000546"}
       ]
      ],
-     "full_simulations": 1692,
-     "partial_simulations": 110,
+     "full_simulations": 1383,
+     "partial_simulations": 62,
      "stop": "converged",
      "starts": 5,
      "winner": "cold",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "41055e533c365c32", "repr": "175050.40440055873"},
-     {"$f64": "41055e53254c4bda", "repr": "175050.39321192988"},
-     {"$f64": "41055e5314c9a536", "repr": "175050.385150233"},
-     {"$f64": "41055e52fc16b763", "repr": "175050.373090203"}
+     {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     {"$f64": "41044fbbf57ea8e0", "repr": "166391.4948704904"},
+     {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"}
     ],
     "violations": [],
-    "clock_calls": 954
+    "clock_calls": 816
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     954
+     816
     ]
    }
   },
@@ -4387,36 +4380,36 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06ImmGEQb0ldbsfaz22h5GExL/pnGU59aRtyMunGBA60VMVuXGk/ZKpx2N9+x8Zk9IHYyGicstvO/kOOsETn08KnemXKu/hyFPSB+x5uACMPNh+oi1DwAIOlGJ"}},
-     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAF+GBPrrpZM0Fgpz0u/sgGuMIVXRzGxyWOSx2xNC77iZUn1x+k+pNccWLdS9ifAC+ENOo="}},
-     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNHogFR5XOpJtZfWgFh3EnI/LnPJNY/UeKKWucSGE63sJzddkitOfroFABmbUH0="}},
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06ImmGEQb0ldbsfaz22h5GEyvOMEKB1ouYrMqNJ+2VTjsa79n5zJ6QOhgNE5dbeN/JcdYJnPp4VO5MuVZ/D0OekD5izcEFYObD9BFrHwBkf1C9"}},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAF+GBPmTp0cWLNoz2YNRMEdg4a92APJ1w0LnUIcYj/ThJpDiHzCLmL2Hgn3R+UiRPrXkL+fGAPAO6TNOo="}},
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNHogFR5XOpJtZfWgNTwINfdhMKNkDi57iPXn8SGE7nupXa6pHe4frAHAI5/S8E="}},
      "battery_export": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFo4BS8MAev/wHe/x8WrnnAQ57SRUnHwAAuRALhw=="}},
-     "vehicle_charge": {"$shared": "s68"},
-     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DwAAAAAAAAD/////////////////////BwAAAAAAAAANAAAAAAAAABIAAAAAAAAA"}},
-     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYjw6kH/pOmui9lqA6GFDZcjurcGEvXP2DO1vt7npNdmAqeCateG26A+OsGRfnmc91ePDtrTpD9mK4upj8H0/WmkyD898s1oqRj53usLl4t5D+twUOU9b8+Zbu0+vgEfPmWv3nyQ5F3SLbNNNnO1iyJ4ZIPlzoUC8nldtrvhKnOy33BS81frfM4dma/M/h91Y7GNRUZYi1rHJ4uqk40ubyZIf5MSnnesVmONyLf8h5YepiB/70HV77G5octrq6ivCKdMPNTTS4euFx1BIMe/6Vn4n3USpzcFLM3T6Ffw1c3vuOn2MC1wYM9ceTyrQtpyc6dDV8uHhFq9PhR3ik7bYvEx3WdE/qX/V7pkPh3YuOZf+nYOibU+m76dadWXDxroh41637FzgAAEbYqmY="}}
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFpIB51Y23ffJe2xMrTqw8ujpc6k+8DssNyn5vT6w+Yu0lFwAA4T8nKg=="}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DwAAAAAAAAD/////////////////////CAAAAAAAAAANAAAAAAAAAA8AAAAAAAAA"}},
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "4012fe5b6e6cebfc", "repr": "4.748395657918987"},
-     "terminal_value_eur": {"$f64": "4015c7bc7967b6af", "repr": "5.4450549096633685"},
+     "balance_eur": {"$f64": "401545254c1e8587", "repr": "5.317525090563669"},
+     "terminal_value_eur": {"$f64": "401723be47399c9f", "repr": "5.784905541316362"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "full_charge_penalty_eur": {"$f64": "405b70c1a3dde710", "repr": "109.76181885404753"},
-     "ac_break_even_penalty_eur": {"$f64": "4023e72297cc0b57", "repr": "9.951435798318625"},
-     "import_limit_penalty_eur": {"$f64": "3f97349fad71c9e3", "repr": "0.022661681138240197"},
-     "total_eur": {"$f64": "41062ec26a7dd44d", "repr": "181720.30199781284"},
-     "comfort_penalty_eur": {"$f64": "40e76f6dfec63cd5", "repr": "47995.43735038644"},
-     "protection_penalty_eur": {"$f64": "410033b7445502bf", "repr": "132726.9083652701"},
-     "heat_terminal_eur": {"$f64": "402419363c00a55a", "repr": "10.049241900519224"},
+     "full_charge_penalty_eur": {"$f64": "405117c97941f7b4", "repr": "68.37167197649143"},
+     "ac_break_even_penalty_eur": {"$f64": "401cbe0f8cd1d89b", "repr": "7.185606193836203"},
+     "import_limit_penalty_eur": {"$f64": "40223dbfcefb472a", "repr": "9.120604007886488"},
+     "total_eur": {"$f64": "41044fb52fa2aaf8", "repr": "166390.64825948304"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
      "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
-     "reserve_penalty_eur": {"$f64": "408b2832e2694e35", "repr": "869.0248459078781"}
+     "reserve_penalty_eur": {"$f64": "4088ea693e6ba9a0", "repr": "797.3013885890141"}
     },
     "start_objective": {
      "balance_eur": {"$f64": "4026836c0c636732", "repr": "11.256683718809288"},
      "terminal_value_eur": {"$f64": "4013208aa9118451", "repr": "4.7817789475385135"},
      "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "40578a55c13a8510", "repr": "94.1614840575678"},
-     "ac_break_even_penalty_eur": {"$f64": "403eacc4f47e12b3", "repr": "30.674880295543243"},
+     "ac_break_even_penalty_eur": {"$f64": "403dc779275cc9f5", "repr": "29.779192409661807"},
      "import_limit_penalty_eur": {"$f64": "3cf08a9f35aad2c8", "repr": "3.672949021877875e-15"},
-     "total_eur": {"$f64": "4111eeb9aade4a9b", "repr": "293806.4168635995"},
+     "total_eur": {"$f64": "4111eeb615af1616", "repr": "293805.5211757136"},
      "comfort_penalty_eur": {"$f64": "40f07fcc10d05ccf", "repr": "67580.75410496"},
      "protection_penalty_eur": {"$f64": "410b38da3dea946e", "repr": "223003.28023258172"},
      "heat_terminal_eur": {"$f64": "402970e0fead4661", "repr": "12.720466574336742"},
@@ -4424,122 +4417,132 @@
      "reserve_penalty_eur": {"$f64": "40a80d040552125d", "repr": "3078.507853092901"}
     },
     "stats": {
-     "passes": 3,
+     "passes": 8,
      "accepted": [
       ["thermal", 2],
-      ["battery", 4],
-      ["appliance", 5]
+      ["battery", 8],
+      ["appliance", 8],
+      ["pair_eb", 1]
      ],
      "rejected": [
-      ["battery", 5],
-      ["vehicle", 3],
-      ["vehicle_frozen", 3],
-      ["appliance", 13],
-      ["pair_eb", 3]
+      ["battery", 10],
+      ["vehicle", 6],
+      ["vehicle_frozen", 6],
+      ["appliance", 25],
+      ["pair_eb", 6]
      ],
      "unchanged": [
-      ["thermal", 8]
+      ["thermal", 22],
+      ["battery", 2]
      ],
      "pruned": [
-      ["battery", 2],
-      ["pair_eb", 1]
+      ["battery", 4],
+      ["pair_eb", 3]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "4088001a9002cb00", "repr": "768.0129699915124"}
+       {"$f64": "409b1d46c36d3b80", "repr": "1735.3191048686567"}
       ],
       [
        "vehicle",
-       {"$f64": "40966723e36ba180", "repr": "1433.785047227604"}
+       {"$f64": "40aaae42c8675bc0", "repr": "3415.1304352092266"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40970d0e68d94f00", "repr": "1475.264071841666"}
+       {"$f64": "40ac38034a7c94c0", "repr": "3612.006427663"}
       ],
       [
        "pair_eb",
-       {"$f64": "4053933f452d0800", "repr": "78.30073670766433"}
+       {"$f64": "408e3c552af39900", "repr": "967.5415858298365"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "40736fb8ff01ca00", "repr": "310.98266506861546"}
+       {"$f64": "407b2cee7f675600", "repr": "434.80822697034455"}
       ],
       [
        "vehicle",
-       {"$f64": "408345877c032100", "repr": "616.6911545032926"}
+       {"$f64": "4086c08712a5b600", "repr": "728.0659535356681"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "408043bbd0f70700", "repr": "520.4667071627628"}
+       {"$f64": "408c17de089a8900", "repr": "898.9834148476657"}
       ],
       [
        "pair_eb",
-       {"$f64": "404c5b7fcee09000", "repr": "56.714837894105585"}
+       {"$f64": "407d06b759079200", "repr": "464.4197626395908"}
       ]
      ],
-     "clipped_slots": 5,
+     "clipped_slots": 12,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3f847ae147ad0000", "repr": "0.009999999999877218"}
+       {"$f64": "3f989374bc698000", "repr": "0.023999999999773536"}
       ],
       [
        "guard",
-       {"$f64": "3fa78d4fdf3b0000", "repr": "0.04599999999982174"}
+       {"$f64": "3fb89374bc6a6000", "repr": "0.09599999999988995"}
       ],
       [
        "battery",
-       {"$f64": "3f826e978d4e0000", "repr": "0.008999999999787178"}
+       {"$f64": "3f947ae147ac8000", "repr": "0.01999999999964075"}
       ],
       [
        "vehicle",
-       {"$f64": "3f889374bc6d0000", "repr": "0.012000000000284672"}
+       {"$f64": "3f989374bc6c8000", "repr": "0.024000000000455657"}
       ],
       [
        "appliance",
-       {"$f64": "3fa5810624dd0000", "repr": "0.041999999999916326"}
+       {"$f64": "3fb3f7ced9164000", "repr": "0.07799999999974716"}
       ],
       [
        "pair",
-       {"$f64": "3f789374bc6e0000", "repr": "0.006000000000199179"}
+       {"$f64": "3f8a9fbe76c70000", "repr": "0.012999999999806278"}
       ],
       [
        "total",
-       {"$f64": "3fc6e978d4fdf000", "repr": "0.17899999999997362"}
+       {"$f64": "3fd84189374bc800", "repr": "0.3790000000000191"}
       ]
      ],
-     "full_simulations": 398,
-     "partial_simulations": 12,
+     "full_simulations": 675,
+     "partial_simulations": 26,
      "stop": "converged",
      "starts": 1,
      "winner": "warm",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "4111eeb9aade4a9b", "repr": "293806.4168635995"},
-     {"$f64": "410f59ae34929783", "repr": "256821.77567022675"},
-     {"$f64": "4106761e860e7df2", "repr": "184003.81545732875"},
-     {"$f64": "41065782f2e3f076", "repr": "183024.3685988222"},
-     {"$f64": "410630c546808f44", "repr": "181784.65942489554"},
-     {"$f64": "410630c10693809b", "repr": "181784.12821102593"},
-     {"$f64": "410630bedeafffa1", "repr": "181783.8587341281"},
-     {"$f64": "410630bdac3d0312", "repr": "181783.70910074614"},
-     {"$f64": "41062ec43f6091d5", "repr": "181720.53094591075"},
-     {"$f64": "41062ec3f911c0a6", "repr": "181720.49661589152"},
-     {"$f64": "41062ec2e13c42a8", "repr": "181720.3599782188"},
-     {"$f64": "41062ec26a7dd44d", "repr": "181720.30199781284"}
+     {"$f64": "4111eeb615af1616", "repr": "293805.5211757136"},
+     {"$f64": "410eb2d55e75ef51", "repr": "251482.67112338034"},
+     {"$f64": "41049761226ee4a4", "repr": "168684.14181307436"},
+     {"$f64": "4104780b85c399e2", "repr": "167681.44031448575"},
+     {"$f64": "410454fa6e274327", "repr": "166559.30378582442"},
+     {"$f64": "410454f3e755cef9", "repr": "166558.48795663545"},
+     {"$f64": "410454f1bf724dff", "repr": "166558.2184797376"},
+     {"$f64": "410454f08cff5170", "repr": "166558.06884635566"},
+     {"$f64": "410452faf7a5eb77", "repr": "166495.37092193562"},
+     {"$f64": "410452fab869a6de", "repr": "166495.34004526486"},
+     {"$f64": "410452fa890bdfbc", "repr": "166495.31691717904"},
+     {"$f64": "410452fa24f04c9b", "repr": "166495.26803645943"},
+     {"$f64": "410452f9c9fe3666", "repr": "166495.2236294031"},
+     {"$f64": "410452f8c823fdd6", "repr": "166495.09772489843"},
+     {"$f64": "410452f88a731fbf", "repr": "166495.06760239412"},
+     {"$f64": "4104524d35b7e548", "repr": "166473.65122965933"},
+     {"$f64": "41045023c3796fa2", "repr": "166404.47044646466"},
+     {"$f64": "41044fb71f347904", "repr": "166390.89023680252"},
+     {"$f64": "41044fb6024b5496", "repr": "166390.75112024386"},
+     {"$f64": "41044fb52fa2aaf8", "repr": "166390.64825948304"}
     ],
     "violations": [],
-    "clock_calls": 180
+    "clock_calls": 380
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     180
+     380
     ]
    }
   },
@@ -4555,13 +4558,13 @@
      "refine_factor": 2
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s71"},
-     "battery_discharge_limit": {"$shared": "s72"},
-     "battery_pv_charge": {"$shared": "s73"},
+     "battery_grid_charge": {"$shared": "s70"},
+     "battery_discharge_limit": {"$shared": "s71"},
+     "battery_pv_charge": {"$shared": "s72"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s75"},
-     "thermal_heat_w": {"$shared": "s76"}
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$shared": "s74"},
+     "thermal_heat_w": {"$shared": "s75"}
     },
     "affected": [],
     "clock": [
@@ -4571,167 +4574,155 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s77"},
-     "battery_discharge_limit": {"$shared": "s78"},
-     "battery_pv_charge": {"$shared": "s79"},
+     "battery_grid_charge": {"$shared": "s57"},
+     "battery_discharge_limit": {"$shared": "s58"},
+     "battery_pv_charge": {"$shared": "s59"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s80"},
-     "thermal_heat_w": {"$shared": "s81"}
+     "vehicle_charge": {"$shared": "s61"},
+     "appliance_starts": {"$shared": "s62"},
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "401192e70b5f5906", "repr": "4.393459489531102"},
-     "terminal_value_eur": {"$f64": "4019bbbe1b8dcb2c", "repr": "6.433342390565297"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4048fb2e491a3868", "repr": "49.96235002308168"},
-     "ac_break_even_penalty_eur": {"$f64": "4020c986b07029c3", "repr": "8.393605722133435"},
-     "import_limit_penalty_eur": {"$f64": "3fd56dd4eb8a7aba", "repr": "0.3348285961346097"},
-     "total_eur": {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"},
-     "comfort_penalty_eur": {"$f64": "40e6e0d67196ced0", "repr": "46854.701365856105"},
-     "protection_penalty_eur": {"$f64": "40ff14af68b802f0", "repr": "127306.96306611202"},
-     "heat_terminal_eur": {"$f64": "40236b127f5815b9", "repr": "9.709125499250932"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "40886e460fd21056", "repr": "781.7842098628269"}
+     "balance_eur": {"$f64": "4011b2b599ce335b", "repr": "4.424520877085196"},
+     "terminal_value_eur": {"$f64": "40184989e5660b7e", "repr": "6.0718150943310985"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "4012edf13245f9fd", "repr": "4.732365403672245"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "401345e1f6d5366b", "repr": "4.818244797481024"},
-     "terminal_value_eur": {"$f64": "401814ba3b4e30ea", "repr": "6.020241667411236"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "4021042350f66ed6", "repr": "8.508081941682956"},
-     "import_limit_penalty_eur": {"$f64": "3ff2907b30344ed2", "repr": "1.1602737315160323"},
-     "total_eur": {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     "comfort_penalty_eur": {"$f64": "40ee74aee3972d8f", "repr": "62373.46528204821"},
-     "protection_penalty_eur": {"$f64": "4107e3aeaed9a541", "repr": "195701.8353760634"},
-     "heat_terminal_eur": {"$f64": "40278edaf8183782", "repr": "11.779014351802974"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "4091c838d07617b6", "repr": "1138.0554827167484"}
+     "balance_eur": {"$f64": "4012139fccb23454", "repr": "4.51916427457498"},
+     "terminal_value_eur": {"$f64": "40189a4653e01561", "repr": "6.15065890364835"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "40133999e1517dba", "repr": "4.806251068686317"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 23],
-      ["appliance", 27],
+      ["thermal", 8],
+      ["battery", 20],
+      ["pair_eb", 1],
+      ["appliance", 12],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 22],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 53],
-      ["thermal", 10],
-      ["pair_eb", 14]
+      ["battery", 15],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 42],
+      ["pair_eb", 16]
      ],
      "unchanged": [
-      ["thermal", 36],
-      ["battery", 6]
+      ["thermal", 40],
+      ["battery", 11]
      ],
      "pruned": [
-      ["vehicle", 9],
-      ["vehicle_frozen", 8],
-      ["thermal", 10],
-      ["battery", 8],
-      ["pair_eb", 4]
+      ["battery", 2],
+      ["vehicle", 7],
+      ["vehicle_frozen", 6],
+      ["pair_eb", 5]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40b13d0197dd99e0", "repr": "4413.006223535602"}
+       {"$f64": "40ac88b80aed2240", "repr": "3652.359458361083"}
       ],
       [
        "pair_eb",
-       {"$f64": "40959dd58b129800", "repr": "1383.4585383324884"}
+       {"$f64": "4097222433859080", "repr": "1480.535352789826"}
       ],
       [
        "vehicle",
-       {"$f64": "40b0243aa173a300", "repr": "4132.229026057525"}
+       {"$f64": "40a256a41dddc380", "repr": "2347.320540361514"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40a302118d6a1f40", "repr": "2433.034282032313"}
+       {"$f64": "409b670f88972400", "repr": "1753.765169488499"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406ee2f0e6bcb000", "repr": "247.09190689900424"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "4080fdb25c02dd00", "repr": "543.7120895599073"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407b511d98a27e00", "repr": "437.06972564195166"}
+       {"$f64": "407699aea344c800", "repr": "361.6051361738937"}
       ]
      ],
-     "clipped_slots": 29,
+     "clipped_slots": 24,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3fadb22d0e54c000", "repr": "0.05799999999942429"}
+       {"$f64": "3fa89374bc6a0000", "repr": "0.047999999999774445"}
       ],
       [
        "guard",
-       {"$f64": "3fce147ae1477000", "repr": "0.2349999999995589"}
+       {"$f64": "3fc8b43958106000", "repr": "0.19299999999998363"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08300000", "repr": "0.05099999999947613"}
+       {"$f64": "3fa78d4fdf3b0000", "repr": "0.04599999999982174"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f26000", "repr": "0.06400000000064665"}
+       {"$f64": "3facac0831278000", "repr": "0.05600000000026739"}
       ],
       [
        "appliance",
-       {"$f64": "3fc89374bc6a4000", "repr": "0.19199999999955253"}
+       {"$f64": "3fc16872b0209000", "repr": "0.1359999999996262"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3fa2f1a9fbe78000", "repr": "0.03700000000003456"}
       ],
       [
        "total",
-       {"$f64": "3fee1cac08312800", "repr": "0.9410000000000309"}
+       {"$f64": "3fea24dd2f1aa000", "repr": "0.8170000000000073"}
       ]
      ],
-     "full_simulations": 1607,
-     "partial_simulations": 126,
+     "full_simulations": 1274,
+     "partial_simulations": 76,
      "stop": "converged",
      "starts": 5,
-     "winner": "warm",
+     "winner": "cold",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     {"$f64": "410b651aee3f489a", "repr": "224419.3663316414"},
-     {"$f64": "410637bf5f80a4e4", "repr": "182007.9216320879"},
-     {"$f64": "41062e23d4aa2452", "repr": "181700.47884014487"},
-     {"$f64": "41062b1c9dc60cec", "repr": "181603.57703790755"},
-     {"$f64": "41055e161c0d7a52", "repr": "175042.7636975819"},
-     {"$f64": "41055e06387bc677", "repr": "175040.77757983256"},
-     {"$f64": "41055db2d3095347", "repr": "175030.35304513035"},
-     {"$f64": "41055db258d2b758", "repr": "175030.29337065923"},
-     {"$f64": "41055db2233e7273", "repr": "175030.26720895208"},
-     {"$f64": "41055daa6f21e953", "repr": "175029.30426389966"},
-     {"$f64": "41055d5973c4e452", "repr": "175019.1815278852"},
-     {"$f64": "41055d58884de725", "repr": "175019.066554838"},
-     {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"}
+     {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     {"$f64": "41044fbbf57ea8e0", "repr": "166391.4948704904"},
+     {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"}
     ],
     "violations": [],
-    "clock_calls": 942
+    "clock_calls": 818
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     942
+     818
     ]
    }
   },
@@ -4748,13 +4739,13 @@
      "warm_start_compare": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s71"},
-     "battery_discharge_limit": {"$shared": "s72"},
-     "battery_pv_charge": {"$shared": "s73"},
+     "battery_grid_charge": {"$shared": "s70"},
+     "battery_discharge_limit": {"$shared": "s71"},
+     "battery_pv_charge": {"$shared": "s72"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s75"},
-     "thermal_heat_w": {"$shared": "s76"}
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$shared": "s74"},
+     "thermal_heat_w": {"$shared": "s75"}
     },
     "affected": [],
     "clock": [
@@ -4764,150 +4755,164 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s77"},
-     "battery_discharge_limit": {"$shared": "s78"},
-     "battery_pv_charge": {"$shared": "s79"},
+     "battery_grid_charge": {"$shared": "s76"},
+     "battery_discharge_limit": {"$shared": "s77"},
+     "battery_pv_charge": {"$shared": "s78"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
+     "vehicle_charge": {"$shared": "s79"},
      "appliance_starts": {"$shared": "s80"},
-     "thermal_heat_w": {"$shared": "s81"}
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "401192e70b5f5906", "repr": "4.393459489531102"},
-     "terminal_value_eur": {"$f64": "4019bbbe1b8dcb2c", "repr": "6.433342390565297"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4048fb2e491a3868", "repr": "49.96235002308168"},
-     "ac_break_even_penalty_eur": {"$f64": "4020c986b07029c3", "repr": "8.393605722133435"},
-     "import_limit_penalty_eur": {"$f64": "3fd56dd4eb8a7aba", "repr": "0.3348285961346097"},
-     "total_eur": {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"},
-     "comfort_penalty_eur": {"$f64": "40e6e0d67196ced0", "repr": "46854.701365856105"},
-     "protection_penalty_eur": {"$f64": "40ff14af68b802f0", "repr": "127306.96306611202"},
-     "heat_terminal_eur": {"$f64": "40236b127f5815b9", "repr": "9.709125499250932"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "40886e460fd21056", "repr": "781.7842098628269"}
+     "balance_eur": {"$f64": "4016c6fa94956bf0", "repr": "5.694315263385747"},
+     "terminal_value_eur": {"$f64": "401d4d8b69184b9d", "repr": "7.325727121456024"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
+     "ac_break_even_penalty_eur": {"$f64": "401d6ebe2df37f53", "repr": "7.358147352206134"},
+     "import_limit_penalty_eur": {"$f64": "4024a2eae99a7add", "repr": "10.31819849024526"},
+     "total_eur": {"$f64": "410454be5dec4c24", "repr": "166551.79586085782"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "408f695e35ce3229", "repr": "1005.171001063257"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "401345e1f6d5366b", "repr": "4.818244797481024"},
-     "terminal_value_eur": {"$f64": "401814ba3b4e30ea", "repr": "6.020241667411236"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
+     "balance_eur": {"$f64": "4013b63a9122a53e", "repr": "4.9279577901264116"},
+     "terminal_value_eur": {"$f64": "40163a79aab5d7fb", "repr": "5.5571047471512385"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "4021042350f66ed6", "repr": "8.508081941682956"},
-     "import_limit_penalty_eur": {"$f64": "3ff2907b30344ed2", "repr": "1.1602737315160323"},
-     "total_eur": {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     "comfort_penalty_eur": {"$f64": "40ee74aee3972d8f", "repr": "62373.46528204821"},
-     "protection_penalty_eur": {"$f64": "4107e3aeaed9a541", "repr": "195701.8353760634"},
-     "heat_terminal_eur": {"$f64": "40278edaf8183782", "repr": "11.779014351802974"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "4091c838d07617b6", "repr": "1138.0554827167484"}
+     "ac_break_even_penalty_eur": {"$f64": "401403aaf749bf2b", "repr": "5.003581870914597"},
+     "import_limit_penalty_eur": {"$f64": "40111baf347e7af7", "repr": "4.277035541743991"},
+     "total_eur": {"$f64": "410f538967e47683", "repr": "256625.17572872722"},
+     "comfort_penalty_eur": {"$f64": "40ee269c42940024", "repr": "61748.883127212786"},
+     "protection_penalty_eur": {"$f64": "41079891fdc74cc0", "repr": "193298.24891529046"},
+     "heat_terminal_eur": {"$f64": "4026cbbbef753e8e", "repr": "11.397918208181434"},
+     "vehicle_value_eur": {"$f64": "3f92e27ae9a61f0a", "repr": "0.01844207812385349"},
+     "reserve_penalty_eur": {"$f64": "40980246d7e82e33", "repr": "1536.5691829946707"}
     },
     "stats": {
-     "passes": 4,
+     "passes": 5,
      "accepted": [
-      ["thermal", 3],
+      ["thermal", 2],
       ["battery", 5],
-      ["appliance", 5]
+      ["pair_eb", 1],
+      ["appliance", 4]
      ],
      "rejected": [
-      ["battery", 4],
-      ["vehicle", 3],
-      ["vehicle_frozen", 3],
-      ["appliance", 10],
-      ["thermal", 3],
-      ["pair_eb", 2]
+      ["battery", 5],
+      ["vehicle", 4],
+      ["vehicle_frozen", 4],
+      ["appliance", 13],
+      ["pair_eb", 4]
      ],
      "unchanged": [
-      ["thermal", 4],
-      ["battery", 1]
+      ["thermal", 12],
+      ["battery", 3]
      ],
      "pruned": [
+      ["battery", 1],
       ["vehicle", 3],
       ["vehicle_frozen", 3],
-      ["thermal", 3],
-      ["battery", 1],
-      ["pair_eb", 1]
+      ["pair_eb", 2]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40858f416757e500", "repr": "689.9069353930245"}
+       {"$f64": "40851ac2dcfdc700", "repr": "675.3451480699878"}
       ],
       [
        "pair_eb",
-       {"$f64": "4070d2917c152e00", "repr": "269.1605187251407"}
+       {"$f64": "4076d8687c4f5e00", "repr": "365.52550917628105"}
+      ],
+      [
+       "vehicle",
+       {"$f64": "406fb47da8b60000", "repr": "253.6403392367065"}
+      ],
+      [
+       "vehicle_frozen",
+       {"$f64": "4075d767b90d5600", "repr": "349.4628229638038"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "406e16ba5151a400", "repr": "240.71024385400233"}
+       {"$f64": "4069bbdd2ae87c00", "repr": "205.87074799925904"}
       ],
       [
        "pair_eb",
-       {"$f64": "4070d2917c152e00", "repr": "269.1605187251407"}
-      ]
-     ],
-     "clipped_slots": 5,
-     "seconds": [
-      [
-       "thermal",
-       {"$f64": "3f847ae147ac0000", "repr": "0.009999999999763531"}
-      ],
-      [
-       "guard",
-       {"$f64": "3fa6041893748000", "repr": "0.04299999999989268"}
-      ],
-      [
-       "battery",
-       {"$f64": "3f847ae147ac0000", "repr": "0.009999999999763531"}
+       {"$f64": "406ee2f0e6bcb000", "repr": "247.09190689900424"}
       ],
       [
        "vehicle",
-       {"$f64": "3f889374bc6c0000", "repr": "0.012000000000170985"}
+       {"$f64": "406fb47da8b60000", "repr": "253.6403392367065"}
+      ],
+      [
+       "vehicle_frozen",
+       {"$f64": "4075d767b90d5600", "repr": "349.4628229638038"}
+      ]
+     ],
+     "clipped_slots": 7,
+     "seconds": [
+      [
+       "thermal",
+       {"$f64": "3f8cac0831250000", "repr": "0.01399999999978263"}
+      ],
+      [
+       "guard",
+       {"$f64": "3fad2f1a9fbe4000", "repr": "0.056999999999902684"}
+      ],
+      [
+       "battery",
+       {"$f64": "3f8a9fbe76c90000", "repr": "0.013000000000033651"}
+      ],
+      [
+       "vehicle",
+       {"$f64": "3f90624dd2f28000", "repr": "0.016000000000190084"}
       ],
       [
        "appliance",
-       {"$f64": "3fa26e978d4f8000", "repr": "0.035999999999830834"}
+       {"$f64": "3fa5810624dd0000", "repr": "0.041999999999916326"}
       ],
       [
        "pair",
-       {"$f64": "3f789374bc6c0000", "repr": "0.0060000000000854925"}
+       {"$f64": "3f8a9fbe76c90000", "repr": "0.013000000000033651"}
       ],
       [
        "total",
-       {"$f64": "3fc6666666666000", "repr": "0.17499999999995453"}
+       {"$f64": "3fcf1a9fbe76d000", "repr": "0.24300000000005184"}
       ]
      ],
-     "full_simulations": 274,
-     "partial_simulations": 38,
+     "full_simulations": 366,
+     "partial_simulations": 30,
      "stop": "converged",
      "starts": 1,
      "winner": "warm",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     {"$f64": "410b651aee3f489a", "repr": "224419.3663316414"},
-     {"$f64": "410637bf5f80a4e4", "repr": "182007.9216320879"},
-     {"$f64": "41062e23d4aa2452", "repr": "181700.47884014487"},
-     {"$f64": "41062b1c9dc60cec", "repr": "181603.57703790755"},
-     {"$f64": "41055e161c0d7a52", "repr": "175042.7636975819"},
-     {"$f64": "41055e06387bc677", "repr": "175040.77757983256"},
-     {"$f64": "41055db2d3095347", "repr": "175030.35304513035"},
-     {"$f64": "41055db258d2b758", "repr": "175030.29337065923"},
-     {"$f64": "41055db2233e7273", "repr": "175030.26720895208"},
-     {"$f64": "41055daa6f21e953", "repr": "175029.30426389966"},
-     {"$f64": "41055d5973c4e452", "repr": "175019.1815278852"},
-     {"$f64": "41055d58884de725", "repr": "175019.066554838"},
-     {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"}
+     {"$f64": "410f538967e47683", "repr": "256625.17572872722"},
+     {"$f64": "410aaeb621086058", "repr": "218582.76612925786"},
+     {"$f64": "4104685e5208197a", "repr": "167179.7900545111"},
+     {"$f64": "41045a3f29ce85e1", "repr": "166727.89541344254"},
+     {"$f64": "410459a45a6e8e98", "repr": "166708.54415618326"},
+     {"$f64": "4104586343aa753f", "repr": "166668.40803996657"},
+     {"$f64": "410457b08cd0cde9", "repr": "166646.06875763767"},
+     {"$f64": "410457aee7fa3866", "repr": "166645.8632702261"},
+     {"$f64": "410456dbca545300", "repr": "166619.47379364818"},
+     {"$f64": "410456d9e88b771b", "repr": "166619.23854725886"},
+     {"$f64": "4104569b5b41da25", "repr": "166611.4195591967"},
+     {"$f64": "4104569ad854f1bf", "repr": "166611.35563076843"},
+     {"$f64": "410454be5dec4c24", "repr": "166551.79586085782"}
     ],
     "violations": [],
-    "clock_calls": 176
+    "clock_calls": 244
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     176
+     244
     ]
    }
   },
@@ -4924,13 +4929,13 @@
      "warm_start_keep_margin_eur": {"$f64": "408f400000000000", "repr": "1000.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s71"},
-     "battery_discharge_limit": {"$shared": "s72"},
-     "battery_pv_charge": {"$shared": "s73"},
+     "battery_grid_charge": {"$shared": "s70"},
+     "battery_discharge_limit": {"$shared": "s71"},
+     "battery_pv_charge": {"$shared": "s72"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s75"},
-     "thermal_heat_w": {"$shared": "s76"}
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$shared": "s74"},
+     "thermal_heat_w": {"$shared": "s75"}
     },
     "affected": [],
     "clock": [
@@ -4940,167 +4945,165 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s77"},
-     "battery_discharge_limit": {"$shared": "s78"},
-     "battery_pv_charge": {"$shared": "s79"},
+     "battery_grid_charge": {"$shared": "s76"},
+     "battery_discharge_limit": {"$shared": "s77"},
+     "battery_pv_charge": {"$shared": "s78"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
+     "vehicle_charge": {"$shared": "s79"},
      "appliance_starts": {"$shared": "s80"},
-     "thermal_heat_w": {"$shared": "s81"}
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "401192e70b5f5906", "repr": "4.393459489531102"},
-     "terminal_value_eur": {"$f64": "4019bbbe1b8dcb2c", "repr": "6.433342390565297"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4048fb2e491a3868", "repr": "49.96235002308168"},
-     "ac_break_even_penalty_eur": {"$f64": "4020c986b07029c3", "repr": "8.393605722133435"},
-     "import_limit_penalty_eur": {"$f64": "3fd56dd4eb8a7aba", "repr": "0.3348285961346097"},
-     "total_eur": {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"},
-     "comfort_penalty_eur": {"$f64": "40e6e0d67196ced0", "repr": "46854.701365856105"},
-     "protection_penalty_eur": {"$f64": "40ff14af68b802f0", "repr": "127306.96306611202"},
-     "heat_terminal_eur": {"$f64": "40236b127f5815b9", "repr": "9.709125499250932"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "40886e460fd21056", "repr": "781.7842098628269"}
+     "balance_eur": {"$f64": "4016c6fa94956bf0", "repr": "5.694315263385747"},
+     "terminal_value_eur": {"$f64": "401d4d8b69184b9d", "repr": "7.325727121456024"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
+     "ac_break_even_penalty_eur": {"$f64": "401d6ebe2df37f53", "repr": "7.358147352206134"},
+     "import_limit_penalty_eur": {"$f64": "4024a2eae99a7add", "repr": "10.31819849024526"},
+     "total_eur": {"$f64": "410454be5dec4c24", "repr": "166551.79586085782"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "408f695e35ce3229", "repr": "1005.171001063257"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "401345e1f6d5366b", "repr": "4.818244797481024"},
-     "terminal_value_eur": {"$f64": "401814ba3b4e30ea", "repr": "6.020241667411236"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
+     "balance_eur": {"$f64": "4013b63a9122a53e", "repr": "4.9279577901264116"},
+     "terminal_value_eur": {"$f64": "40163a79aab5d7fb", "repr": "5.5571047471512385"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
      "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "4021042350f66ed6", "repr": "8.508081941682956"},
-     "import_limit_penalty_eur": {"$f64": "3ff2907b30344ed2", "repr": "1.1602737315160323"},
-     "total_eur": {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     "comfort_penalty_eur": {"$f64": "40ee74aee3972d8f", "repr": "62373.46528204821"},
-     "protection_penalty_eur": {"$f64": "4107e3aeaed9a541", "repr": "195701.8353760634"},
-     "heat_terminal_eur": {"$f64": "40278edaf8183782", "repr": "11.779014351802974"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "4091c838d07617b6", "repr": "1138.0554827167484"}
+     "ac_break_even_penalty_eur": {"$f64": "401403aaf749bf2b", "repr": "5.003581870914597"},
+     "import_limit_penalty_eur": {"$f64": "40111baf347e7af7", "repr": "4.277035541743991"},
+     "total_eur": {"$f64": "410f538967e47683", "repr": "256625.17572872722"},
+     "comfort_penalty_eur": {"$f64": "40ee269c42940024", "repr": "61748.883127212786"},
+     "protection_penalty_eur": {"$f64": "41079891fdc74cc0", "repr": "193298.24891529046"},
+     "heat_terminal_eur": {"$f64": "4026cbbbef753e8e", "repr": "11.397918208181434"},
+     "vehicle_value_eur": {"$f64": "3f92e27ae9a61f0a", "repr": "0.01844207812385349"},
+     "reserve_penalty_eur": {"$f64": "40980246d7e82e33", "repr": "1536.5691829946707"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 23],
-      ["appliance", 27],
+      ["thermal", 8],
+      ["battery", 20],
+      ["pair_eb", 1],
+      ["appliance", 12],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 22],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 53],
-      ["thermal", 10],
-      ["pair_eb", 14]
+      ["battery", 15],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 42],
+      ["pair_eb", 16]
      ],
      "unchanged": [
-      ["thermal", 36],
-      ["battery", 6]
+      ["thermal", 40],
+      ["battery", 11]
      ],
      "pruned": [
-      ["vehicle", 9],
-      ["vehicle_frozen", 8],
-      ["thermal", 10],
-      ["battery", 8],
-      ["pair_eb", 4]
+      ["battery", 2],
+      ["vehicle", 7],
+      ["vehicle_frozen", 6],
+      ["pair_eb", 5]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40b13d0197dd99e0", "repr": "4413.006223535602"}
+       {"$f64": "40ac88b80aed2240", "repr": "3652.359458361083"}
       ],
       [
        "pair_eb",
-       {"$f64": "40959dd58b129800", "repr": "1383.4585383324884"}
+       {"$f64": "4097222433859080", "repr": "1480.535352789826"}
       ],
       [
        "vehicle",
-       {"$f64": "40b0243aa173a300", "repr": "4132.229026057525"}
+       {"$f64": "40a256a41dddc380", "repr": "2347.320540361514"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40a302118d6a1f40", "repr": "2433.034282032313"}
+       {"$f64": "409b670f88972400", "repr": "1753.765169488499"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406ee2f0e6bcb000", "repr": "247.09190689900424"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "4080fdb25c02dd00", "repr": "543.7120895599073"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407b511d98a27e00", "repr": "437.06972564195166"}
+       {"$f64": "407699aea344c800", "repr": "361.6051361738937"}
       ]
      ],
-     "clipped_slots": 29,
+     "clipped_slots": 24,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3fadb22d0e54c000", "repr": "0.05799999999942429"}
+       {"$f64": "3fa89374bc6a0000", "repr": "0.047999999999774445"}
       ],
       [
        "guard",
-       {"$f64": "3fce147ae1477000", "repr": "0.2349999999995589"}
+       {"$f64": "3fc8b43958106000", "repr": "0.19299999999998363"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08300000", "repr": "0.05099999999947613"}
+       {"$f64": "3fa78d4fdf3b0000", "repr": "0.04599999999982174"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f26000", "repr": "0.06400000000064665"}
+       {"$f64": "3facac0831278000", "repr": "0.05600000000026739"}
       ],
       [
        "appliance",
-       {"$f64": "3fc89374bc6a4000", "repr": "0.19199999999955253"}
+       {"$f64": "3fc16872b0209000", "repr": "0.1359999999996262"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3fa2f1a9fbe78000", "repr": "0.03700000000003456"}
       ],
       [
        "total",
-       {"$f64": "3fee1cac08312800", "repr": "0.9410000000000309"}
+       {"$f64": "3fea24dd2f1aa000", "repr": "0.8170000000000073"}
       ]
      ],
-     "full_simulations": 1607,
-     "partial_simulations": 126,
+     "full_simulations": 1274,
+     "partial_simulations": 76,
      "stop": "converged",
      "starts": 5,
      "winner": "warm",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     {"$f64": "410b651aee3f489a", "repr": "224419.3663316414"},
-     {"$f64": "410637bf5f80a4e4", "repr": "182007.9216320879"},
-     {"$f64": "41062e23d4aa2452", "repr": "181700.47884014487"},
-     {"$f64": "41062b1c9dc60cec", "repr": "181603.57703790755"},
-     {"$f64": "41055e161c0d7a52", "repr": "175042.7636975819"},
-     {"$f64": "41055e06387bc677", "repr": "175040.77757983256"},
-     {"$f64": "41055db2d3095347", "repr": "175030.35304513035"},
-     {"$f64": "41055db258d2b758", "repr": "175030.29337065923"},
-     {"$f64": "41055db2233e7273", "repr": "175030.26720895208"},
-     {"$f64": "41055daa6f21e953", "repr": "175029.30426389966"},
-     {"$f64": "41055d5973c4e452", "repr": "175019.1815278852"},
-     {"$f64": "41055d58884de725", "repr": "175019.066554838"},
-     {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"}
+     {"$f64": "410f538967e47683", "repr": "256625.17572872722"},
+     {"$f64": "410aaeb621086058", "repr": "218582.76612925786"},
+     {"$f64": "4104685e5208197a", "repr": "167179.7900545111"},
+     {"$f64": "41045a3f29ce85e1", "repr": "166727.89541344254"},
+     {"$f64": "410459a45a6e8e98", "repr": "166708.54415618326"},
+     {"$f64": "4104586343aa753f", "repr": "166668.40803996657"},
+     {"$f64": "410457b08cd0cde9", "repr": "166646.06875763767"},
+     {"$f64": "410457aee7fa3866", "repr": "166645.8632702261"},
+     {"$f64": "410456dbca545300", "repr": "166619.47379364818"},
+     {"$f64": "410456d9e88b771b", "repr": "166619.23854725886"},
+     {"$f64": "4104569b5b41da25", "repr": "166611.4195591967"},
+     {"$f64": "4104569ad854f1bf", "repr": "166611.35563076843"},
+     {"$f64": "410454be5dec4c24", "repr": "166551.79586085782"}
     ],
     "violations": [],
-    "clock_calls": 942
+    "clock_calls": 818
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     942
+     818
     ]
    }
   },
@@ -5117,13 +5120,13 @@
      "warm_start_keep_margin_eur": {"$f64": "0000000000000000", "repr": "0.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s71"},
-     "battery_discharge_limit": {"$shared": "s72"},
-     "battery_pv_charge": {"$shared": "s73"},
+     "battery_grid_charge": {"$shared": "s70"},
+     "battery_discharge_limit": {"$shared": "s71"},
+     "battery_pv_charge": {"$shared": "s72"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s75"},
-     "thermal_heat_w": {"$shared": "s76"}
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$shared": "s74"},
+     "thermal_heat_w": {"$shared": "s75"}
     },
     "affected": [],
     "clock": [
@@ -5133,167 +5136,155 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s77"},
-     "battery_discharge_limit": {"$shared": "s78"},
-     "battery_pv_charge": {"$shared": "s79"},
+     "battery_grid_charge": {"$shared": "s57"},
+     "battery_discharge_limit": {"$shared": "s58"},
+     "battery_pv_charge": {"$shared": "s59"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s80"},
-     "thermal_heat_w": {"$shared": "s81"}
+     "vehicle_charge": {"$shared": "s61"},
+     "appliance_starts": {"$shared": "s62"},
+     "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "401192e70b5f5906", "repr": "4.393459489531102"},
-     "terminal_value_eur": {"$f64": "4019bbbe1b8dcb2c", "repr": "6.433342390565297"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4048fb2e491a3868", "repr": "49.96235002308168"},
-     "ac_break_even_penalty_eur": {"$f64": "4020c986b07029c3", "repr": "8.393605722133435"},
-     "import_limit_penalty_eur": {"$f64": "3fd56dd4eb8a7aba", "repr": "0.3348285961346097"},
-     "total_eur": {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"},
-     "comfort_penalty_eur": {"$f64": "40e6e0d67196ced0", "repr": "46854.701365856105"},
-     "protection_penalty_eur": {"$f64": "40ff14af68b802f0", "repr": "127306.96306611202"},
-     "heat_terminal_eur": {"$f64": "40236b127f5815b9", "repr": "9.709125499250932"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "40886e460fd21056", "repr": "781.7842098628269"}
+     "balance_eur": {"$f64": "4011b2b599ce335b", "repr": "4.424520877085196"},
+     "terminal_value_eur": {"$f64": "40184989e5660b7e", "repr": "6.0718150943310985"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "4012edf13245f9fd", "repr": "4.732365403672245"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "401345e1f6d5366b", "repr": "4.818244797481024"},
-     "terminal_value_eur": {"$f64": "401814ba3b4e30ea", "repr": "6.020241667411236"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4035718ced9e3beb", "repr": "21.4435566436113"},
-     "ac_break_even_penalty_eur": {"$f64": "4021042350f66ed6", "repr": "8.508081941682956"},
-     "import_limit_penalty_eur": {"$f64": "3ff2907b30344ed2", "repr": "1.1602737315160323"},
-     "total_eur": {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     "comfort_penalty_eur": {"$f64": "40ee74aee3972d8f", "repr": "62373.46528204821"},
-     "protection_penalty_eur": {"$f64": "4107e3aeaed9a541", "repr": "195701.8353760634"},
-     "heat_terminal_eur": {"$f64": "40278edaf8183782", "repr": "11.779014351802974"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "4091c838d07617b6", "repr": "1138.0554827167484"}
+     "balance_eur": {"$f64": "4012139fccb23454", "repr": "4.51916427457498"},
+     "terminal_value_eur": {"$f64": "40189a4653e01561", "repr": "6.15065890364835"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "405d04020904ae8a", "repr": "116.06262422043997"},
+     "ac_break_even_penalty_eur": {"$f64": "40133999e1517dba", "repr": "4.806251068686317"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3fc41aa1b4a59fb9", "repr": "0.15706273384716754"},
+     "reserve_penalty_eur": {"$f64": "4087d9681fb2b711", "repr": "763.1758417093389"}
     },
     "stats": {
-     "passes": 19,
+     "passes": 18,
      "accepted": [
-      ["thermal", 12],
-      ["battery", 23],
-      ["appliance", 27],
+      ["thermal", 8],
+      ["battery", 20],
+      ["pair_eb", 1],
+      ["appliance", 12],
       ["vehicle_frozen", 1]
      ],
      "rejected": [
-      ["battery", 22],
-      ["vehicle", 16],
-      ["vehicle_frozen", 15],
-      ["appliance", 53],
-      ["thermal", 10],
-      ["pair_eb", 14]
+      ["battery", 15],
+      ["vehicle", 14],
+      ["vehicle_frozen", 13],
+      ["appliance", 42],
+      ["pair_eb", 16]
      ],
      "unchanged": [
-      ["thermal", 36],
-      ["battery", 6]
+      ["thermal", 40],
+      ["battery", 11]
      ],
      "pruned": [
-      ["vehicle", 9],
-      ["vehicle_frozen", 8],
-      ["thermal", 10],
-      ["battery", 8],
-      ["pair_eb", 4]
+      ["battery", 2],
+      ["vehicle", 7],
+      ["vehicle_frozen", 6],
+      ["pair_eb", 5]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "40b13d0197dd99e0", "repr": "4413.006223535602"}
+       {"$f64": "40ac88b80aed2240", "repr": "3652.359458361083"}
       ],
       [
        "pair_eb",
-       {"$f64": "40959dd58b129800", "repr": "1383.4585383324884"}
+       {"$f64": "4097222433859080", "repr": "1480.535352789826"}
       ],
       [
        "vehicle",
-       {"$f64": "40b0243aa173a300", "repr": "4132.229026057525"}
+       {"$f64": "40a256a41dddc380", "repr": "2347.320540361514"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40a302118d6a1f40", "repr": "2433.034282032313"}
+       {"$f64": "409b670f88972400", "repr": "1753.765169488499"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "408529f06ed59d00", "repr": "677.2423988998926"}
+       {"$f64": "4085a15ebaac5c00", "repr": "692.1712544885231"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074d8dfed928600", "repr": "333.55466992603033"}
+       {"$f64": "406ee2f0e6bcb000", "repr": "247.09190689900424"}
       ],
       [
        "vehicle",
-       {"$f64": "4086dd647b9dad00", "repr": "731.674063903658"}
+       {"$f64": "4080fdb25c02dd00", "repr": "543.7120895599073"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "407b511d98a27e00", "repr": "437.06972564195166"}
+       {"$f64": "407699aea344c800", "repr": "361.6051361738937"}
       ]
      ],
-     "clipped_slots": 29,
+     "clipped_slots": 24,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3fadb22d0e54c000", "repr": "0.05799999999942429"}
+       {"$f64": "3fa89374bc6a0000", "repr": "0.047999999999774445"}
       ],
       [
        "guard",
-       {"$f64": "3fce147ae1477000", "repr": "0.2349999999995589"}
+       {"$f64": "3fc8b43958106000", "repr": "0.19299999999998363"}
       ],
       [
        "battery",
-       {"$f64": "3faa1cac08300000", "repr": "0.05099999999947613"}
+       {"$f64": "3fa78d4fdf3b0000", "repr": "0.04599999999982174"}
       ],
       [
        "vehicle",
-       {"$f64": "3fb0624dd2f26000", "repr": "0.06400000000064665"}
+       {"$f64": "3facac0831278000", "repr": "0.05600000000026739"}
       ],
       [
        "appliance",
-       {"$f64": "3fc89374bc6a4000", "repr": "0.19199999999955253"}
+       {"$f64": "3fc16872b0209000", "repr": "0.1359999999996262"}
       ],
       [
        "pair",
-       {"$f64": "3f9eb851eb860000", "repr": "0.03000000000020009"}
+       {"$f64": "3fa2f1a9fbe78000", "repr": "0.03700000000003456"}
       ],
       [
        "total",
-       {"$f64": "3fee1cac08312800", "repr": "0.9410000000000309"}
+       {"$f64": "3fea24dd2f1aa000", "repr": "0.8170000000000073"}
       ]
      ],
-     "full_simulations": 1607,
-     "partial_simulations": 126,
+     "full_simulations": 1274,
+     "partial_simulations": 76,
      "stop": "converged",
      "starts": 5,
-     "winner": "warm",
+     "winner": "cold",
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "410fa5f363766f02", "repr": "259262.42356573796"},
-     {"$f64": "410b651aee3f489a", "repr": "224419.3663316414"},
-     {"$f64": "410637bf5f80a4e4", "repr": "182007.9216320879"},
-     {"$f64": "41062e23d4aa2452", "repr": "181700.47884014487"},
-     {"$f64": "41062b1c9dc60cec", "repr": "181603.57703790755"},
-     {"$f64": "41055e161c0d7a52", "repr": "175042.7636975819"},
-     {"$f64": "41055e06387bc677", "repr": "175040.77757983256"},
-     {"$f64": "41055db2d3095347", "repr": "175030.35304513035"},
-     {"$f64": "41055db258d2b758", "repr": "175030.29337065923"},
-     {"$f64": "41055db2233e7273", "repr": "175030.26720895208"},
-     {"$f64": "41055daa6f21e953", "repr": "175029.30426389966"},
-     {"$f64": "41055d5973c4e452", "repr": "175019.1815278852"},
-     {"$f64": "41055d58884de725", "repr": "175019.066554838"},
-     {"$f64": "41055d497f4fc6ee", "repr": "175017.18716388143"}
+     {"$f64": "41044fbc65903f49", "repr": "166391.54959153596"},
+     {"$f64": "41044fbbf57ea8e0", "repr": "166391.4948704904"},
+     {"$f64": "41044fbbade3585e", "repr": "166391.45990628278"}
     ],
     "violations": [],
-    "clock_calls": 942
+    "clock_calls": 818
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     942
+     818
     ]
    }
   },
@@ -5311,13 +5302,13 @@
      "secure_targets": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s71"},
-     "battery_discharge_limit": {"$shared": "s72"},
-     "battery_pv_charge": {"$shared": "s73"},
+     "battery_grid_charge": {"$shared": "s70"},
+     "battery_discharge_limit": {"$shared": "s71"},
+     "battery_pv_charge": {"$shared": "s72"},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$shared": "s75"},
-     "thermal_heat_w": {"$shared": "s76"}
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$shared": "s74"},
+     "thermal_heat_w": {"$shared": "s75"}
     },
     "affected": [],
     "clock": [
@@ -5327,134 +5318,133 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06EmmGEQL0ldbsfaz22h4XjUsdwygYBUAAAFTZLEk="}},
-     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFlABjMLhsT67+s2dA4I09Za74YI+d/8GeOH24aGLNI2TOyKUBLJg9fA=="}},
-     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNHoAJc4IYCuj1xzaAXIDR9c/qJ2OBOyh1x/EWsepeEzfGkA9SFUCg=="}},
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpbZ8czz11uj/06EmmGEQL0ldbsfaz22h4XTUgdwygY0QAAP4MwNg=="}},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYKAF+GCPnR5+wBgMHttTJ7zoFQ/o9hEbX4TER2l0GgBp2jsl"}},
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMZNHogFj1pPIHGpAbPsT6i1C4kqqO3PggNn6pHT7DlwYAuptUCg=="}},
      "battery_export": {"$shared": "s60"},
-     "vehicle_charge": {"$shared": "s74"},
-     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DAAAAAAAAAD/////////////////////CwAAAAAAAAATAAAAAAAAACIAAAAAAAAA"}},
+     "vehicle_charge": {"$shared": "s73"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DAAAAAAAAAD/////////////////////AwAAAAAAAAAGAAAAAAAAAA0AAAAAAAAA"}},
      "thermal_heat_w": {"$shared": "s63"}
     },
     "objective": {
-     "balance_eur": {"$f64": "40131be387671124", "repr": "4.7772351414353444"},
-     "terminal_value_eur": {"$f64": "401abfa7f153f145", "repr": "6.687164088009301"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "4055402ad7448add", "repr": "85.00261480039212"},
-     "ac_break_even_penalty_eur": {"$f64": "4019460a429f1700", "repr": "6.318398514709543"},
-     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "total_eur": {"$f64": "41055edea3e8dc20", "repr": "175067.8300339887"},
-     "comfort_penalty_eur": {"$f64": "40e6e321e0ebb950", "repr": "46873.0587061519"},
-     "protection_penalty_eur": {"$f64": "40ff17cfc1cb6b83", "repr": "127356.98481313702"},
-     "heat_terminal_eur": {"$f64": "4023d8a30eb4dd0f", "repr": "9.923119029596391"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "balance_eur": {"$f64": "40124f2b2373d13c", "repr": "4.577312997764519"},
+     "terminal_value_eur": {"$f64": "4016b190656df228", "repr": "5.673402390323226"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "4062db4f13abd7f4", "repr": "150.8534029346771"},
+     "ac_break_even_penalty_eur": {"$f64": "4015afceed35077c", "repr": "5.4216877997986295"},
+     "import_limit_penalty_eur": {"$f64": "3f9a590a2393d83b", "repr": "0.025730284139136677"},
+     "total_eur": {"$f64": "41044fdc6da52447", "repr": "166395.55353763906"},
+     "comfort_penalty_eur": {"$f64": "40e61ad829c388f8", "repr": "45270.75509812118"},
+     "protection_penalty_eur": {"$f64": "40fd5a5dbcc09c78", "repr": "120229.85858212586"},
+     "heat_terminal_eur": {"$f64": "40215c0868a13285", "repr": "8.679751653363619"},
+     "vehicle_value_eur": {"$f64": "3f92e27ae9a61f0a", "repr": "0.01844207812385349"},
      "reserve_penalty_eur": {"$f64": "4086d8972cf16886", "repr": "731.0738161907218"}
     },
     "start_objective": {
-     "balance_eur": {"$f64": "4011e62e5f9f7363", "repr": "4.474786275965786"},
-     "terminal_value_eur": {"$f64": "4014a116003c4ade", "repr": "5.157310489349326"},
-     "vehicle_target_penalty_eur": {"$f64": "401d839438ec9093", "repr": "7.37849511093022"},
-     "full_charge_penalty_eur": {"$f64": "406532cd7b5565ca", "repr": "169.5875832240984"},
-     "ac_break_even_penalty_eur": {"$f64": "4017551b2d11fabd", "repr": "5.833111480924967"},
-     "import_limit_penalty_eur": {"$f64": "3ff2907b30344ec2", "repr": "1.1602737315160288"},
-     "total_eur": {"$f64": "410fa0cf54d8b669", "repr": "259097.91642897137"},
-     "comfort_penalty_eur": {"$f64": "40ee74aee3972d8f", "repr": "62373.46528204821"},
-     "protection_penalty_eur": {"$f64": "4107e3aeaed9a541", "repr": "195701.8353760634"},
-     "heat_terminal_eur": {"$f64": "40278edaf8183782", "repr": "11.779014351802974"},
-     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
-     "reserve_penalty_eur": {"$f64": "4089dc7a816d2c3d", "repr": "827.5598171738744"}
+     "balance_eur": {"$f64": "4014d0581205ed4d", "repr": "5.203460961925271"},
+     "terminal_value_eur": {"$f64": "401725cf5a3f1b7c", "repr": "5.786923799611824"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "4062ecf23f99710e", "repr": "151.40457134217326"},
+     "ac_break_even_penalty_eur": {"$f64": "40107751f4ede716", "repr": "4.116523577709605"},
+     "import_limit_penalty_eur": {"$f64": "40111baf347e7af7", "repr": "4.277035541743991"},
+     "total_eur": {"$f64": "410f44cca7d40e61", "repr": "256153.5819474338"},
+     "comfort_penalty_eur": {"$f64": "40ee269c42940024", "repr": "61748.883127212786"},
+     "protection_penalty_eur": {"$f64": "41079891fdc74cc0", "repr": "193298.24891529046"},
+     "heat_terminal_eur": {"$f64": "4026cbbbef753e8e", "repr": "11.397918208181434"},
+     "vehicle_value_eur": {"$f64": "3f92e27ae9a61f0a", "repr": "0.01844207812385349"},
+     "reserve_penalty_eur": {"$f64": "408d3ed89950d341", "repr": "935.8557611765356"}
     },
     "stats": {
-     "passes": 3,
+     "passes": 4,
      "accepted": [
-      ["thermal", 3],
-      ["battery", 3],
-      ["appliance", 9]
+      ["thermal", 2],
+      ["battery", 4],
+      ["appliance", 6]
      ],
      "rejected": [
       ["battery", 5],
       ["vehicle", 3],
       ["vehicle_frozen", 3],
       ["appliance", 9],
-      ["thermal", 3],
-      ["pair_eb", 3]
+      ["pair_eb", 2]
      ],
      "unchanged": [
-      ["thermal", 4],
+      ["thermal", 10],
       ["battery", 1]
      ],
      "pruned": [
-      ["thermal", 3],
-      ["battery", 2],
-      ["pair_eb", 1]
+      ["vehicle", 2],
+      ["vehicle_frozen", 2],
+      ["battery", 2]
      ],
      "excess_eur": [
       [
        "battery",
-       {"$f64": "408fd5883bd5bc00", "repr": "1018.6915203760145"}
+       {"$f64": "4096242d822c3100", "repr": "1417.0444418816478"}
       ],
       [
        "vehicle",
-       {"$f64": "40979fb6bf696b80", "repr": "1511.928464553057"}
+       {"$f64": "407168aa6ddb5200", "repr": "278.5416086737823"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "4096c367bcd89700", "repr": "1456.851306328026"}
+       {"$f64": "407a891714a34a00", "repr": "424.5681349161605"}
       ],
       [
        "pair_eb",
-       {"$f64": "4079550e553ae200", "repr": "405.31599925042246"}
+       {"$f64": "4079e2f76403c400", "repr": "414.1853981158347"}
       ]
      ],
      "excess_max_eur": [
       [
        "battery",
-       {"$f64": "4079656ec5f1e600", "repr": "406.33954424373223"}
+       {"$f64": "4081bcef12570200", "repr": "567.6167341992841"}
       ],
       [
        "vehicle",
-       {"$f64": "4082f33af6885a00", "repr": "606.403790536162"}
+       {"$f64": "407168aa6ddb5200", "repr": "278.5416086737823"}
       ],
       [
        "vehicle_frozen",
-       {"$f64": "40827078a1be2600", "repr": "590.0589022498461"}
+       {"$f64": "407a891714a34a00", "repr": "424.5681349161605"}
       ],
       [
        "pair_eb",
-       {"$f64": "4074eb9312d83600", "repr": "334.7234066434612"}
+       {"$f64": "4072bb70b665c000", "repr": "299.7150176977739"}
       ]
      ],
-     "clipped_slots": 5,
+     "clipped_slots": 6,
      "seconds": [
       [
        "thermal",
-       {"$f64": "3f847ae147ad0000", "repr": "0.009999999999877218"}
+       {"$f64": "3f889374bc680000", "repr": "0.011999999999716238"}
       ],
       [
        "guard",
-       {"$f64": "3fa78d4fdf3b0000", "repr": "0.04599999999982174"}
+       {"$f64": "3fa70a3d70a44000", "repr": "0.045000000000186446"}
       ],
       [
        "battery",
-       {"$f64": "3f826e978d4e0000", "repr": "0.008999999999787178"}
+       {"$f64": "3f847ae147ae0000", "repr": "0.009999999999990905"}
       ],
       [
        "vehicle",
-       {"$f64": "3f889374bc6d0000", "repr": "0.012000000000284672"}
+       {"$f64": "3f889374bc6b0000", "repr": "0.012000000000057298"}
       ],
       [
        "appliance",
-       {"$f64": "3fa5810624dd0000", "repr": "0.041999999999916326"}
+       {"$f64": "3fa26e978d504000", "repr": "0.036000000000171894"}
       ],
       [
        "pair",
-       {"$f64": "3f789374bc6e0000", "repr": "0.006000000000199179"}
+       {"$f64": "3f789374bc680000", "repr": "0.005999999999858119"}
       ],
       [
        "total",
-       {"$f64": "3fc6e978d4fdf000", "repr": "0.17899999999997362"}
+       {"$f64": "3fc76c8b43958000", "repr": "0.18299999999999272"}
       ]
      ],
-     "full_simulations": 344,
+     "full_simulations": 320,
      "partial_simulations": 24,
      "stop": "converged",
      "starts": 1,
@@ -5462,31 +5452,28 @@
      "failed_heat_sources": []
     },
     "trace": [
-     {"$f64": "410fa0cf54d8b669", "repr": "259097.91642897137"},
-     {"$f64": "410b5c6db81a9948", "repr": "224141.7148944831"},
-     {"$f64": "41062fd7faed41b9", "repr": "181754.9975228438"},
-     {"$f64": "41062cd5be3e5a4e", "repr": "181658.71789236594"},
-     {"$f64": "41062ad840fa51ed", "repr": "181595.03172744755"},
-     {"$f64": "41055ff76a6b7145", "repr": "175102.92696274273"},
-     {"$f64": "41055feb63a7d495", "repr": "175101.42365995483"},
-     {"$f64": "41055fea2452f0c5", "repr": "175101.26773632146"},
-     {"$f64": "41055fe8ae3b8cf1", "repr": "175101.08507452116"},
-     {"$f64": "41055f743d7491a5", "repr": "175086.53000749383"},
-     {"$f64": "41055f72b5b92cb8", "repr": "175086.33873209893"},
-     {"$f64": "41055f19b0cb3ce9", "repr": "175075.2113251456"},
-     {"$f64": "41055f17d5a11967", "repr": "175074.97931117864"},
-     {"$f64": "41055f163f903450", "repr": "175074.7810367667"},
-     {"$f64": "41055edf0f779732", "repr": "175067.88255231973"},
-     {"$f64": "41055edea3e8dc20", "repr": "175067.8300339887"}
+     {"$f64": "410f44cca7d40e61", "repr": "256153.5819474338"},
+     {"$f64": "410aa003bfb0d46d", "repr": "218112.4685989948"},
+     {"$f64": "4104598e6d4c8c0d", "repr": "166705.8033686582"},
+     {"$f64": "410453f02e2eac76", "repr": "166526.02254996047"},
+     {"$f64": "4104534fd82a07ef", "repr": "166505.98054891775"},
+     {"$f64": "4104534e0f2be496", "repr": "166505.75740793784"},
+     {"$f64": "410452f83352fa84", "repr": "166495.02506061282"},
+     {"$f64": "410452973d8b81bb", "repr": "166482.90505124428"},
+     {"$f64": "410451d6ed468d7a", "repr": "166458.86585722474"},
+     {"$f64": "410451d56dca0773", "repr": "166458.67860799617"},
+     {"$f64": "41045049468fb231", "repr": "166409.15945376598"},
+     {"$f64": "41044ffe027c3222", "repr": "166399.75121344725"},
+     {"$f64": "41044fdc6da52447", "repr": "166395.55353763906"}
     ],
     "violations": [],
-    "clock_calls": 180
+    "clock_calls": 184
    },
    "after": {
     "clock": [
      {"$f64": "408f400000000000", "repr": "1000.0"},
      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"},
-     180
+     184
     ]
    }
   },
@@ -5502,10 +5489,10 @@
      "refine_factor": 2
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s82"},
-     "battery_discharge_limit": {"$shared": "s83"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s85"},
+     "battery_grid_charge": {"$shared": "s81"},
+     "battery_discharge_limit": {"$shared": "s82"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s84"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5518,10 +5505,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5616,10 +5603,10 @@
      "warm_start_compare": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s82"},
-     "battery_discharge_limit": {"$shared": "s83"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s85"},
+     "battery_grid_charge": {"$shared": "s81"},
+     "battery_discharge_limit": {"$shared": "s82"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s84"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5632,10 +5619,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5730,10 +5717,10 @@
      "warm_start_keep_margin_eur": {"$f64": "408f400000000000", "repr": "1000.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s82"},
-     "battery_discharge_limit": {"$shared": "s83"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s85"},
+     "battery_grid_charge": {"$shared": "s81"},
+     "battery_discharge_limit": {"$shared": "s82"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s84"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5746,10 +5733,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5844,10 +5831,10 @@
      "warm_start_keep_margin_eur": {"$f64": "0000000000000000", "repr": "0.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s82"},
-     "battery_discharge_limit": {"$shared": "s83"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s85"},
+     "battery_grid_charge": {"$shared": "s81"},
+     "battery_discharge_limit": {"$shared": "s82"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s84"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5860,10 +5847,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5959,10 +5946,10 @@
      "secure_targets": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s82"},
-     "battery_discharge_limit": {"$shared": "s83"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s85"},
+     "battery_grid_charge": {"$shared": "s81"},
+     "battery_discharge_limit": {"$shared": "s82"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s84"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -5975,10 +5962,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6072,10 +6059,10 @@
      "refine_factor": 2
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6088,10 +6075,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6183,10 +6170,10 @@
      "warm_start_compare": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6199,10 +6186,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6294,10 +6281,10 @@
      "warm_start_keep_margin_eur": {"$f64": "408f400000000000", "repr": "1000.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6310,10 +6297,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6405,10 +6392,10 @@
      "warm_start_keep_margin_eur": {"$f64": "0000000000000000", "repr": "0.0"}
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6421,10 +6408,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6517,10 +6504,10 @@
      "secure_targets": false
     },
     "start": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
@@ -6533,10 +6520,10 @@
    },
    "result": {
     "plan": {
-     "battery_grid_charge": {"$shared": "s86"},
-     "battery_discharge_limit": {"$shared": "s84"},
-     "battery_pv_charge": {"$shared": "s84"},
-     "battery_export": {"$shared": "s86"},
+     "battery_grid_charge": {"$shared": "s85"},
+     "battery_discharge_limit": {"$shared": "s83"},
+     "battery_pv_charge": {"$shared": "s83"},
+     "battery_export": {"$shared": "s85"},
      "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
      "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
      "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
