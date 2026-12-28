@@ -431,6 +431,27 @@ fn adapter_state_needs_no_transport_or_token() {
     assert_eq!(rows.len(), 1);
     assert_eq!(number(&class.get(&rows[0], AC).unwrap()), Some(30.12));
     assert_eq!(number(&class.get(&rows[0], DC).unwrap()), None);
+
+    // A text or an object has no entry, however long it is.
+    let settings = eos_loadfeed::support::section(&model, "homeassistant").unwrap();
+    let keys = (0..10_000).map(|i| (i.to_string(), G::Int(i)));
+    for (forecast, count) in [
+        (G::Str("x".repeat(10_000)), 10_000),
+        (G::map(keys), 10_000),
+        (G::from("[]"), 2),
+    ] {
+        let state = value(&G::map([("attributes", G::map([("forecast", forecast)]))]));
+        let (error, entries) = eos_log::capture(eos_log::Level::Info, || {
+            homeassistant::parse(&state, settings, None).unwrap_err()
+        });
+        assert_eq!(
+            error.message,
+            "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast \
+             entries."
+        );
+        // The first entries, their number and the error.
+        assert_eq!(entries.len(), if count > 5 { 7 } else { 3 }, "{entries:?}");
+    }
 }
 
 #[test]
