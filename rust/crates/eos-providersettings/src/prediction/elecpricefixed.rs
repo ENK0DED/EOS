@@ -21,7 +21,7 @@ pub fn elec_price_fixed_common_settings() -> Arc<ModelClass> {
         "elecprice_marketprice_amt_kwh",
         "Sequence of time windows defining the fixed price schedule. If not provided, no \
          fixed pricing is applied.",
-        &[("00:00", "8 hours", 0.288), ("08:00", "16 hours", 0.34)],
+        &[("00:00", "08:00", 0.288), ("08:00", "00:00", 0.34)],
     );
     builder.build()
 }

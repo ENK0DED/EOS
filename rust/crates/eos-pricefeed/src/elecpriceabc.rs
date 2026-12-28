@@ -1,7 +1,7 @@
 //! `prediction/elecpriceabc.py`: price records, fees, and the common update tail.
 use crate::{
     DataError, Result,
-    priceabc::{self, PriceKeys, US_PER_SECOND},
+    priceabc::{self, PriceKeys, SourceState, US_PER_SECOND},
     training::Extrapolation,
 };
 use eos_data::record::RecordClass;
@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 
 /// The consumption-fee keys and the add-then-tax formula.
 pub const KEYS: PriceKeys = PriceKeys {
+    fills_gaps: true,
     raw: "elecprice_marketprice_raw_wh",
     gross: "elecprice_marketprice_wh",
     fees: &[
@@ -73,6 +74,8 @@ pub struct State {
     pub highest_orig_datetime: Option<DateTime>,
     /// Last successful fetch (SMARD uses the creation time).
     pub update_datetime: Option<DateTime>,
+    /// Market of the stored prices and the pause after a source outage.
+    pub source: SourceState,
 }
 
 /// Inputs of all four provider updates. The current clock comes from eos-time.
@@ -146,19 +149,36 @@ pub(crate) fn past(start: &DateTime) -> Result<DateTime> {
     })?)
 }
 
-pub(crate) fn store(sequence: &mut DataSequence, prices: &Series) -> Result<()> {
+pub(crate) fn store(sequence: &mut DataSequence, prices: &Series, _: i64) -> Result<()> {
     priceabc::write_series(sequence, KEYS.raw, prices)
+}
+
+/// How a provider writes its raw prices, given the slot size in seconds.
+pub(crate) type Store = fn(&mut DataSequence, &Series, i64) -> Result<()>;
+
+/// The published prices of an update: the first instant to reprice, the last published
+/// slot, the slot size in seconds, and how the forecast is trained and stored.
+pub(crate) struct Published {
+    pub gross_start: i64,
+    pub highest: i64,
+    pub resolution: i64,
+    pub market: crate::training::Market,
+    pub store: Store,
 }
 
 pub(crate) fn finish(
     sequence: &mut DataSequence,
     inputs: &mut PriceInputs<'_>,
-    gross_start: i64,
-    highest: i64,
-    resolution: i64,
-    market: crate::training::Market,
+    published: &Published,
     training: &mut Extrapolation,
 ) -> Result<()> {
+    let Published {
+        gross_start,
+        highest,
+        resolution,
+        market,
+        store,
+    } = *published;
     let start = instant_us(inputs.start_time()?)?;
     let rate = 3600 / resolution;
     let interval = resolution * US_PER_SECOND;
@@ -190,6 +210,7 @@ pub(crate) fn finish(
         store(
             sequence,
             &Series::new(None, index, Column::Float(prediction)),
+            resolution,
         )?;
     }
     priceabc::store_gross_series(

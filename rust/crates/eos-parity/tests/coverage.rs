@@ -3,7 +3,7 @@
 //! A recorded case that no test loads proves nothing, and nothing else would notice it.
 //! The check is by text: the name of each case file below the golden folder must stand as
 //! a string literal (`"models/inverter/pack_inverters"`) in a file below the `tests`
-//! folder of a crate. So tests write case names out instead of building them.
+//! folder of a crate or in a file `src/**/tests.rs`. So tests write case names out instead of building them.
 
 use std::path::{Path, PathBuf};
 
@@ -49,11 +49,17 @@ fn test_sources() -> String {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut text = String::new();
     for entry in std::fs::read_dir(&crates).expect("the crates folder") {
-        let tests = entry.expect("a folder entry").path().join("tests");
-        if !tests.is_dir() {
-            continue;
+        let folder = entry.expect("a folder entry").path();
+        let mut found = Vec::new();
+        for part in ["tests", "src"].map(|name| folder.join(name)) {
+            if part.is_dir() {
+                found.extend(files(&part, "rs"));
+            }
         }
-        for file in files(&tests, "rs") {
+        found.retain(|file| {
+            file.starts_with(folder.join("tests")) || file.ends_with(Path::new("tests.rs"))
+        });
+        for file in found {
             // This file names no case.
             if file.ends_with("eos-parity/tests/coverage.rs") {
                 continue;

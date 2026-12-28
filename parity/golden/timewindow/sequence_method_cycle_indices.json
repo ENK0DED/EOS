@@ -1,0 +1,526 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/sequence_method_cycle_indices",
+ "function": "parity.targets.timewindow:sequence_method",
+ "description": "The sequences' cycle_indices on sequences of the windows of WINDOWS, value windows and cycle windows.",
+ "causes": true,
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3ffb333333333333", "repr": "1.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    ],
+    "method": "cycle_indices",
+    "args": []
+   },
+   "result": {
+    "result": [0, 1, 2],
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "sparse",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "401f99999999999a", "repr": "7.9"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4028000000000000", "repr": "12.0"}
+     }
+    ],
+    "method": "cycle_indices",
+    "args": []
+   },
+   "result": {
+    "result": [3, 7, 12],
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "single",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
+    ],
+    "method": "cycle_indices",
+    "args": []
+   },
+   "result": {
+    "result": [1],
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "infinite",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+     }
+    ],
+    "method": "cycle_indices",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "big",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "43e158e460913d00", "repr": "1e+19"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "4415af1d78b58c40", "repr": "1e+20"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "43dfeb3dd0676600", "repr": "9.2e+18"}
+     }
+    ],
+    "method": "cycle_indices",
+    "args": []
+   },
+   "result": {
+    "result": [
+     2,
+     9200000000000000000,
+     {
+      "kind": "bigint",
+      "repr": "9223372036854775808"
+     },
+     {
+      "kind": "bigint",
+      "repr": "10000000000000000000"
+     },
+     {
+      "kind": "bigint",
+      "repr": "100000000000000000000"
+     }
+    ],
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  }
+ ]
+}

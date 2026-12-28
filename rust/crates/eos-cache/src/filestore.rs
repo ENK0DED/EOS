@@ -754,12 +754,10 @@ impl CacheFileStore {
             let (generated, _, _) = Self::file_key(key, &validity)?;
             let ttl_text = ttl_duration.str()?;
             let hit = generated == *file_key;
-            let position = record.cache_file.seek(0)?;
-            let head = record.cache_file.read()?.head(10).repr()?;
             registry.log(
                 Level::Debug,
                 format!(
-                    "Search: ttl:{ttl_text}, until:{until_s}, at:{}, before:{before_s} -> hit: {}, item: ({position}, {head})...",
+                    "Search: ttl:{ttl_text}, until:{until_s}, at:{}, before:{before_s} -> hit: {}",
                     shown(at.as_ref())?,
                     if hit { "True" } else { "False" },
                 ),
@@ -772,7 +770,8 @@ impl CacheFileStore {
     }
 
     /// `create(key, ...)`: the file of the key and validity, a new temporary file in the
-    /// store's folder (or the system's) if there is none; at position 0.
+    /// store's folder (or the system's) if there is none; at position 0. The caller writes
+    /// new data, so the validity of a file that was there starts again.
     ///
     /// # Errors
     ///
@@ -786,11 +785,12 @@ impl CacheFileStore {
     ) -> PyResult<Arc<PyFile>> {
         let (file_key, until, ttl) = Self::file_key(key, &options.validity)?;
         let _held = self.store_lock.acquire();
-        let existing = self
-            .records()
-            .iter()
-            .find(|(k, _)| *k == file_key)
-            .map(|(_, r)| r.cache_file.clone());
+        let mut existing = None;
+        if let Some((_, record)) = self.records().iter_mut().find(|(k, _)| *k == file_key) {
+            let file = record.cache_file.clone();
+            *record = CacheFileRecord::new(file.clone(), &until, ttl.as_ref())?;
+            existing = Some(file);
+        }
         let file = match existing {
             Some(file) => file,
             None => {
@@ -841,8 +841,8 @@ impl CacheFileStore {
                 return Err(PyError::value(format!("Key already in store: `{key}`.")));
             }
             // `self.delete(key=cache_file_key)`: the hashed key, which is never found.
-            let before = Self::delete_cutoff(&Input::None, &Input::None, &Input::None)?;
-            Self::delete_locked(registry, &mut records, &file_key, &Input::None, before)?;
+            let (until, before) = Self::delete_filter(&Input::None, &Input::None, &Input::None)?;
+            Self::delete_locked(registry, &mut records, &file_key, until, before)?;
         }
         let record = CacheFileRecord::new(file, &until, ttl.as_ref())?;
         match records.iter().position(|(k, _)| *k == file_key) {
@@ -852,13 +852,13 @@ impl CacheFileStore {
         Ok(())
     }
 
-    /// `get(key, ...)`: the file of the first record the filters let through. The search
-    /// reads every candidate for its log line, so the file is returned at its end.
+    /// `get(key, ...)`: the file of the first record the filters let through, at its
+    /// present position.
     ///
     /// # Errors
     ///
     /// The errors of the dates, `NotImplementedError` for `ttl_duration` with a date
-    /// filter, the errors of `seek` and `read` of a candidate.
+    /// filter.
     pub fn get(
         &self,
         registry: &Registry,
@@ -889,25 +889,23 @@ impl CacheFileStore {
         Ok(found.map(|(_, record)| record.cache_file))
     }
 
-    /// The cutoff of `delete`, computed before the lock as the reference does.
-    fn delete_cutoff(
+    /// The filters `until_datetime` and `before_datetime` of the search of `delete`,
+    /// computed before the lock as the reference does.
+    fn delete_filter(
         until_date: &Input,
         until_datetime: &Input,
         before_datetime: &Input,
-    ) -> PyResult<DateTime> {
-        Ok(if until_datetime.truthy() || until_date.truthy() {
-            // `until_datetime = self._until_datetime_by_options(...)`: a tuple, which
-            // `to_datetime` in `_search` refuses.
+    ) -> PyResult<(When, When)> {
+        if until_datetime.truthy() || until_date.truthy() {
             let validity = Validity {
                 until_datetime: until_datetime.clone(),
                 until_date: until_date.clone(),
                 ..Validity::default()
             };
             let (until, _) = Self::until_by_options(&validity)?;
-            let tuple = Input::Tuple(vec![Input::DateTime(until), Input::None]);
-            datetime_of(&tuple)?;
-            return Err(PyError::unported("to_datetime of a tuple returned"));
-        } else if before_datetime.truthy() {
+            return Ok((When::At(until), When::of(before_datetime)));
+        }
+        let before = if before_datetime.truthy() {
             datetime_of(before_datetime)?
         } else {
             now()?
@@ -916,24 +914,25 @@ impl CacheFileStore {
                     ..Units::default()
                 })?
                 .start_of("day")?
-        })
+        };
+        Ok((When::of(until_datetime), When::At(before)))
     }
 
-    /// The search and removal of `delete` under the lock, with the cutoff `before`.
+    /// The search and removal of `delete` under the lock.
     fn delete_locked(
         registry: &Registry,
         records: &mut Vec<(String, CacheFileRecord)>,
         key: &str,
-        until_datetime: &Input,
-        before: DateTime,
+        until: When,
+        before: When,
     ) -> PyResult<()> {
         let found = Self::search(
             registry,
             records,
             key,
-            When::of(until_datetime),
+            until,
             When::None,
-            When::At(before),
+            before,
             &Input::None,
         )?;
         let Some((file_key, record)) = found else {
@@ -975,14 +974,12 @@ impl CacheFileStore {
         Ok(())
     }
 
-    /// `delete(key, ...)`: closes and removes the file of the first record the filter
-    /// lets through (valid before tomorrow by default).
+    /// `delete(key, ...)`: closes and removes the file of the first record valid until the
+    /// date given, or before `before_datetime` (tomorrow by default).
     ///
     /// # Errors
     ///
-    /// `ValueError: Unsupported date input type: <class 'tuple'>` whenever `until_date`
-    /// or `until_datetime` is given (the reference passes a tuple on); the errors of the
-    /// dates and of the search.
+    /// The errors of the dates and of the search.
     pub fn delete(
         &self,
         registry: &Registry,
@@ -991,10 +988,10 @@ impl CacheFileStore {
         until_datetime: &Input,
         before_datetime: &Input,
     ) -> PyResult<()> {
-        let before = Self::delete_cutoff(until_date, until_datetime, before_datetime)?;
+        let (until, before) = Self::delete_filter(until_date, until_datetime, before_datetime)?;
         let _held = self.store_lock.acquire();
         let mut records = self.records();
-        Self::delete_locked(registry, &mut records, key, until_datetime, before)
+        Self::delete_locked(registry, &mut records, key, until, before)
     }
 
     /// `clear(clear_all, before_datetime)`: removes all records, or those valid only
@@ -1282,19 +1279,21 @@ impl CacheFileStore {
     }
 }
 
-/// `cache_clear(clear_all)`: everything, or the records valid only before now.
+/// `cache_clear(clear_all)`: everything, or the records valid only before now; then saves
+/// the store, because a file without its entry there is never removed after a hard stop.
 ///
 /// # Errors
 ///
-/// The errors of [`CacheFileStore::clear`].
+/// The errors of [`CacheFileStore::clear`] and of [`CacheFileStore::save_store`].
 pub fn cache_clear(registry: &Registry, clear_all: bool) -> PyResult<()> {
     let store = CacheFileStore::new(registry)?;
     if clear_all {
-        store.clear(registry, true, &Input::None)
+        store.clear(registry, true, &Input::None)?;
     } else {
         let now = now()?;
-        store.clear(registry, false, &Input::DateTime(now))
+        store.clear(registry, false, &Input::DateTime(now))?;
     }
+    store.save_store(registry).map(|_| ())
 }
 
 /// `cache_load()`.

@@ -258,6 +258,13 @@ def _provider(name: str) -> Case:
     send("empty fees", base, fees=[])
     if name == "energycharts":
         send("alternate zone", base, bidding_zone="AT")
+        send("Croatia", base, bidding_zone="HR")
+        send(
+            "some null prices",
+            packet(
+                [START + i * 900 for i in range(9)], [None if i % 4 == 1 else i for i in range(8)]
+            ),
+        )
         send(
             "recent transition",
             packet(

@@ -5,7 +5,7 @@
 mod common;
 
 use common::{Raised, in_context, str_arg};
-use eos_commonsettings::ipaddress::{IpVersion, ip_address};
+use eos_commonsettings::ipaddress::{Address, ip_address};
 use eos_commonsettings::runtime::{HostLookup, SystemHostLookup};
 use eos_commonsettings::urlparse::{NFKC_DELIMITER_CHARACTERS, urlsplit};
 use eos_commonsettings::{runtime, server};
@@ -85,8 +85,8 @@ fn ip_address_version() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("commonsettings/server/ip_address_version")?.calls {
         let outcome = match ip_address(str_arg(call, "text")?) {
-            Ok(IpVersion::V4) => Ok(Golden::from(4_i64)),
-            Ok(IpVersion::V6) => Ok(Golden::from(6_i64)),
+            Ok(Address::V4(_)) => Ok(Golden::from(4_i64)),
+            Ok(Address::V6(..)) => Ok(Golden::from(6_i64)),
             Err(message) => Err(raised("ValueError", message)),
         };
         report.add(call.compare_outcome(outcome));

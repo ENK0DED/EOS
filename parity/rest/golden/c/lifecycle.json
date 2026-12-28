@@ -106,7 +106,7 @@
     "headers": [
      ["content-length", "400"],
      ["content-type", "application/json"],
-     ["etag", "\"69b8ca39fbaa7d4dd97667cf797c0736a3736dabecdaecb5a841c8e7963943dc\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.2.dev2612280362093933\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":52.52,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Berlin\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"}"
@@ -138,7 +138,7 @@
     "headers": [
      ["content-length", "2"],
      ["content-type", "application/json"],
-     ["etag", "\"6415b8de69705e3b56615496201c657b65e5f99a7cdff7e74885ce80284f4c3a\""]
+     ["etag", "\"@EOS_PARITY_ETAG_2@\""]
     ],
     "body": {
      "text": "48"
@@ -368,7 +368,7 @@
     "headers": [
      ["content-length", "11"],
      ["content-type", "application/json"],
-     ["etag", "\"24dcd72f0eed2eb86c671078e2d749738985927dbe19871c5e4698ac83fb2cf4\""]
+     ["etag", "\"@EOS_PARITY_ETAG_3@\""]
     ],
     "body": {
      "text": "\"load0_emr\""
@@ -664,7 +664,7 @@
     "headers": [
      ["content-length", "2"],
      ["content-type", "application/json"],
-     ["etag", "\"0ae50ab727c9f53fa54b4d7c37779ba5ed69e875a2b147d90df6f2e218f087bc\""]
+     ["etag", "\"@EOS_PARITY_ETAG_4@\""]
     ],
     "body": {
      "text": "24"

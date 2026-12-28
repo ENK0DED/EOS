@@ -26,6 +26,7 @@ pub fn adapter_common_settings(
     provider_ids: &Arc<dyn AdapterProviderIds>,
     homeassistant: &Arc<ModelClass>,
     nodered: &Arc<ModelClass>,
+    mqtt: &Arc<ModelClass>,
 ) -> Arc<ModelClass> {
     let (validator_ids, computed_ids) = (Arc::clone(provider_ids), Arc::clone(provider_ids));
     settings_base_model(
@@ -41,6 +42,7 @@ pub fn adapter_common_settings(
             Some(vec![
                 str_list(&["HomeAssistant"]),
                 str_list(&["HomeAssistant", "NodeRED"]),
+                str_list(&["HomeAssistant", "MQTT"]),
             ]),
         )),
     )
@@ -54,6 +56,11 @@ pub fn adapter_common_settings(
         "nodered",
         Type::Model(Arc::clone(nodered)),
         factory_model(nodered).json_schema_extra(schema_extra("NodeRED adapter settings.", None)),
+    )
+    .field(
+        "mqtt",
+        Type::Model(Arc::clone(mqtt)),
+        factory_model(mqtt).json_schema_extra(schema_extra("MQTT adapter settings.", None)),
     )
     // ```python
     // for provider_id in value:

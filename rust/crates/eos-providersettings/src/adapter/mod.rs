@@ -6,4 +6,5 @@
 )]
 pub mod adapter;
 pub mod homeassistant;
+pub mod mqtt;
 pub mod nodered;

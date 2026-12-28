@@ -237,7 +237,7 @@
           "type": "number",
           "min": 60,
           "title": "Interval",
-          "description": "Intervall between EOS energy management runs [seconds].",
+          "description": "Interval between EOS energy management runs [seconds]. With a heat pump 'thermal.plan_ttl_seconds' must be longer.",
           "default": 300,
           "example": "300"
         },
@@ -400,14 +400,16 @@
         "zones": { "type": "object", "map": { "ref": "ThermalZoneSettings" }, "title": "Zones" },
         "tracking": {
           "ref": "ThermalTrackingSettings",
-          "description": "Separate disabled-by-default room-target pilot; never executes the full plan."
+          "unused": true,
+          "description": "Not used yet: the setting has no effect. Separate disabled-by-default room-target pilot; never executes the full plan."
         },
         "planning_time_limit_seconds": {
           "type": "number",
           "max": 3600,
           "xmin": 0,
+          "unused": true,
           "title": "Planning Time Limit Seconds",
-          "description": "Cooperative total optimization budget, including all thermal planning stages; not a hard process timeout or the native-data resolver duration.",
+          "description": "Not used yet: the setting has no effect. Cooperative total optimization budget, including all thermal planning stages; not a hard process timeout or the native-data resolver duration.",
           "default": 60
         },
         "electric_power_block_seconds": {
@@ -415,39 +417,43 @@
           "type": "integer",
           "min": 900,
           "step": 900,
+          "unused": true,
           "title": "Electric Power Block Seconds",
-          "description": "Optional hard constant-electric-power blocks; null lets electricity follow the physical heat-pump map each slot. Not an actuator dwell time.",
+          "description": "Not used yet: the setting has no effect. Optional hard constant-electric-power blocks; null lets electricity follow the physical heat-pump map each slot. Not an actuator dwell time.",
           "default": 1800
         },
         "solver_process_memory_limit_mb": {
           "type": "integer",
           "min": 128,
           "max": 8192,
+          "unused": true,
           "title": "Solver Process Memory Limit Mb",
-          "description": "Isolated solver memory limit; Linux address-space cap plus sampled process-tree RSS.",
+          "description": "Not used yet: the setting has no effect. Isolated solver memory limit; Linux address-space cap plus sampled process-tree RSS.",
           "default": 1024
         },
         "solver_process_grace_seconds": {
           "type": "number",
           "max": 30,
           "xmin": 0,
+          "unused": true,
           "title": "Solver Process Grace Seconds",
-          "description": "Startup/transport allowance beyond the cooperative planning budget; then kill worker.",
+          "description": "Not used yet: the setting has no effect. Startup/transport allowance beyond the cooperative planning budget; then kill worker.",
           "default": 5
         },
         "pattern_polish_seconds": {
           "type": "number",
           "min": 0,
           "max": 60,
+          "unused": true,
           "title": "Pattern Polish Seconds",
-          "description": "Seconds of the joint stage spent on exact local improvement of the heat-source on/off pattern (short pauses/bursts); 0 disables it (previous behaviour).",
+          "description": "Not used yet: the setting has no effect. Seconds of the joint stage spent on exact local improvement of the heat-source on/off pattern (short pauses/bursts); 0 disables it (previous behaviour).",
           "default": 0
         },
         "plan_ttl_seconds": {
           "type": "integer",
           "xmin": 0,
           "title": "Plan Ttl Seconds",
-          "description": "Configured future plan lease in seconds.",
+          "description": "Validity of the thermal plan from the start of a run in seconds. Must be longer than 'ems.interval' plus the duration of two runs, as the next plan is there at the end of the next run; otherwise there is no valid thermal plan for a part of the time.",
           "default": 1800
         },
         "absence_delay_seconds": {
@@ -461,14 +467,14 @@
           "type": "integer",
           "xmin": 0,
           "title": "Measurement Max Age Seconds",
-          "description": "Maximum age of room measurements in seconds.",
-          "default": 180
+          "description": "Maximum age of the measurements of zones and heat sources [s]. A reading also counts this long in the room history, which has to be covered to 90 %. Set it to more than the time between two readings: an adapter reads once per energy management run (ems.interval).",
+          "default": 600
         },
         "presence_max_age_seconds": {
           "type": "integer",
           "xmin": 0,
           "title": "Presence Max Age Seconds",
-          "description": "Maximum age of valid presence data in seconds.",
+          "description": "Maximum age of valid presence data [s]. The planning uses the lower of this value and presence.sample_max_age_seconds.",
           "default": 90
         }
       },
@@ -578,8 +584,8 @@
           "type": "integer",
           "xmin": 0,
           "title": "Measurement Max Age Seconds",
-          "description": "Maximum age of SoC measurements used for configuration-based optimization [s]. Without an explicit SoC or usable measurement, the initial SoC defaults to 0%.",
-          "default": 300
+          "description": "Maximum age of SoC measurements used for configuration-based optimization [s]. Set it to more than twice ems.interval, so that the last SoC still counts if a single run cannot read a new one. Without an explicit SoC or usable measurement, the initial SoC defaults to 0%.",
+          "default": 900
         },
         "tail_horizon_hours": {
           "type": "integer",
@@ -732,6 +738,7 @@
           "max": 3600,
           "xmin": 0,
           "title": "Sample Max Age Seconds",
+          "description": "Maximum age of a presence reading [s]. A reading also counts this long in the history, and a longer gap interrupts an absence. An adapter reads once per energy management run (ems.interval): with the default EOS then recognizes no absence. To lower the heating during an absence, set it and thermal.presence_max_age_seconds to more than the time between two readings, with a sensor that stays on for longer than that.",
           "default": 90
         },
         "occupancy_hold_seconds": {
@@ -1156,6 +1163,20 @@
           "description": "The name of the target user to switch to. If ``None`` (default), the current effective user is used and no privilege change is attempted.",
           "example": null
         },
+        "mdns_enabled": {
+          "type": "boolean",
+          "title": "Mdns Enabled",
+          "description": "Announce the EOS server via mDNS/DNS-SD (Zeroconf) as `_akkudoktor-eos._tcp`, so clients such as Home Assistant find it. Defaults to True. A server that listens on a loopback address only (e.g. 127.0.0.1 or localhost) is not announced unless `mdns_host` is set. A failing announcement is logged, retried and does not stop EOS. Changes of this setting, `mdns_host`, `host`, `port` and `eosdash_port` take effect after a restart of EOS.",
+          "default": true,
+          "example": true
+        },
+        "mdns_host": {
+          "nullable": true,
+          "type": "string",
+          "title": "Mdns Host",
+          "description": "IP address to announce via mDNS instead of the detected ones. Defaults to None: the addresses EOS listens on, the non-loopback IPv4 interface addresses for 0.0.0.0, the IPv6 ones for :: (EOS then accepts IPv6 only). EOS checks the detected addresses every 5 minutes and announces changes. Set it if clients reach EOS on another address than the detected ones, e.g. a local reverse proxy on the same port. The announced port is always `port`. Multicast still has to reach the network: a Docker bridge network does not forward it. Changes take effect after a restart of EOS.",
+          "example": null
+        },
         "reload": {
           "nullable": true,
           "type": "boolean",
@@ -1192,6 +1213,7 @@
           "ref": "NodeREDAdapterCommonSettings",
           "description": "NodeRED adapter settings."
         },
+        "mqtt": { "ref": "MQTTAdapterCommonSettings", "description": "MQTT adapter settings." },
         "providers": {
           "type": "array",
           "items": { "type": "string" },
@@ -1259,6 +1281,7 @@
         },
         "levelized_cost_of_storage_amt_kwh": {
           "type": "number",
+          "min": 0,
           "title": "Levelized Cost Of Storage Amt Kwh",
           "description": "Levelized cost of storage (LCOS), the average lifetime cost of delivering one kWh [€/kWh].",
           "default": 0,
@@ -1269,7 +1292,7 @@
           "type": "number",
           "xmin": 0,
           "title": "Min Charge Power W",
-          "description": "Minimum charging power [W].",
+          "description": "Minimum charging power [W]. Charge rates below it at the highest charging power are not planned.",
           "default": 50,
           "example": 50
         },
@@ -1298,7 +1321,14 @@
         "adapter_supports_peak_shaving": {
           "type": "boolean",
           "title": "Adapter Supports Peak Shaving",
-          "description": "Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. Without a limit it changes nothing. Stationary batteries only.",
+          "description": "Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. With a reserve ('reserve_soc_percentage', 'reserve_mode' 'window'), the instructions inside the reserve windows carry the grid import the plan expects as the threshold (not while the plan charges it from the grid or holds a full charge) and hold the battery where the reserve limits the planned discharge: the reserve then covers only what the house draws beyond the plan. Without a limit and without such a reserve it changes nothing. Stationary batteries only.",
+          "default": false,
+          "example": false
+        },
+        "adapter_supports_pv_charge_limit": {
+          "type": "boolean",
+          "title": "Adapter Supports Pv Charge Limit",
+          "description": "Enable only if the adapter or flow controlling this battery applies pv_charge_limit_w of its instructions as the highest power the battery takes from PV surplus. With a grid export limit, the plan may then feed PV in up to the limit first and charge only the rest, per time step. Without an export limit it does not change the plan. Stationary batteries only.",
           "default": false,
           "example": false
         },
@@ -1347,7 +1377,7 @@
           "type": "string",
           "format": "date-time",
           "title": "Min Soc Deadline Datetime",
-          "description": "Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time. None means end of the optimization horizon.",
+          "description": "Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time of the configured location ('general.timezone'). None means end of the optimization horizon.",
           "example": null
         },
         "min_soc_max_duration_h": {
@@ -1355,7 +1385,7 @@
           "type": "number",
           "xmin": 0,
           "title": "Min Soc Max Duration H",
-          "description": "Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies.",
+          "description": "Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies. The time starts again with every run: with periodic runs the charging can be put off again and again. Use 'min_soc_deadline_datetime' there.",
           "example": null
         },
         "charge_start_datetime": {
@@ -1363,7 +1393,7 @@
           "type": "string",
           "format": "date-time",
           "title": "Charge Start Datetime",
-          "description": "Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time. None means the vehicle can charge from the start of the optimization.",
+          "description": "Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time of the configured location ('general.timezone'). None means the vehicle can charge from the start of the optimization.",
           "example": null
         },
         "soc_value_steps": {
@@ -1432,7 +1462,7 @@
           "min": 0,
           "max": 100,
           "title": "Reserve Soc Percentage",
-          "description": "Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.",
+          "description": "Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain: with 'adapter_supports_peak_shaving' it covers the grid import above the planned one from the reserve, otherwise a battery at its reserve is allowed to discharge and spends the reserve on the planned consumption as well. With 'reserve_mode' 'load_margin' the energy up to this state of charge is planned as additional consumption of the windows ahead instead. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.",
           "example": null
         },
         "reserve_soc_time_windows": {
@@ -1440,6 +1470,14 @@
           "ref": "ValueTimeWindowSequence-Output",
           "description": "Time windows in local time in which the reserve has to be available, e.g. different ones on weekends or only in winter months. A window may set its own reserve [%] as 'value' (e.g. more in winter than in summer); the first window that contains a slot applies. None means 06:00-22:00 every day.",
           "example": null
+        },
+        "reserve_mode": {
+          "type": "string",
+          "enum": ["window", "load_margin"],
+          "title": "Reserve Mode",
+          "description": "How the reserve of a stationary battery is planned (ignored for electric vehicles). 'window': planned discharge stops at the reserve inside the windows, and the reserve is reached by each window start. 'load_margin': the reserve is no state of charge to keep. The energy between 'min_soc_percentage' and the reserve is added to the load forecast of the windows ahead, spread evenly over each window, so the plan charges for it before a window where that is cheaper than importing later. The cheap hours have to lie before the window start. A window that has begun carries no margin: the plan follows the forecast there and keeps no energy back for that window, so the battery covers the consumption as it comes, also with 'adapter_supports_peak_shaving' (no floor, no import threshold of the reserve). Ahead of a window the plan (load, grid import, costs, state of charge) includes the margin.",
+          "default": "window",
+          "example": "window"
         },
         "effective_nominal_capacity_wh": {
           "nullable": true,
@@ -1741,7 +1779,7 @@
           "nullable": true,
           "type": "string",
           "title": "Cycles Completed Measurement Key",
-          "description": "Measurement store key holding the number of cycles already completed in the current planning day. Read by HomeApplianceDevice.setup_run via context.resolve_measurement. Defaults to '{device_id}.cycles_completed' when null.",
+          "description": "Measurement store key holding the number of cycles already completed in the current planning day. Read at the start of a planning. Defaults to '{device_id}.cycles_completed' when null.",
           "example": "dishwasher.cycles_completed"
         },
         "run_started_measurement_key": {
@@ -1782,7 +1820,7 @@
           "type": "string",
           "format": "date-time",
           "title": "Earliest Start Datetime",
-          "description": "Absolute earliest moment the run may start. Starts before it are dropped, in addition to 'time_windows' and the horizon. A date time without timezone is read as local time. This bound is never relaxed.",
+          "description": "Absolute earliest moment the run may start. Starts before it are dropped, in addition to 'time_windows' and the horizon. A date time without timezone is read as local time of the configured location ('general.timezone'). This bound is never relaxed.",
           "example": null
         },
         "deadline_datetime": {
@@ -1790,7 +1828,7 @@
           "type": "string",
           "format": "date-time",
           "title": "Deadline Datetime",
-          "description": "Absolute deadline: the complete run must have *finished* at or before this moment (e.g. end of the day, or 03:00 tonight). A date time without timezone is read as local time. See 'deadline_policy' for what happens when no start can meet it.",
+          "description": "Absolute deadline: the complete run must have *finished* at or before this moment (e.g. end of the day, or 03:00 tonight). A date time without timezone is read as local time of the configured location ('general.timezone'). See 'deadline_policy' for what happens when no start can meet it.",
           "example": null
         },
         "deadline_policy": {
@@ -1816,7 +1854,7 @@
       },
       "required": ["effective_num_cycles", "measurement_keys"],
       "title": "HomeApplianceCommonSettings",
-      "description": "Controllable home appliance device settings.\n\nRepresents a shiftable load whose start time — and optionally the\nstart times for multiple sequential runs — can be deferred by the\noptimiser within per-cycle allowed time windows.\n\nThe number of remaining cycles to plan is determined at runtime by\nreading ``cycles_completed_measurement_key`` from the measurement\nstore inside ``HomeApplianceDevice.setup_run``.\n\n``num_cycles`` is required when ``cycle_time_windows`` is ``None``\n(unconstrained); when windows are provided it is derived from\n``cycle_time_windows.num_cycles()``.\n\nSingle-cycle, unconstrained (start any time)\n---------------------------------------------\n\n::\n\n    device_id: dishwasher\n    consumption_wh: 1500\n    duration_h: 2\n    num_cycles: 1\n    ports:\n      - port_id: p_ac\n        bus_id: bus_ac\n        direction: sink\n\nSingle-cycle, constrained to one window\n----------------------------------------\n\nEach window's ``value`` field carries the **cycle index** (0-based).\nWindows without a ``value`` are ignored by the optimizer::\n\n    device_id: dishwasher\n    consumption_wh: 1500\n    duration_h: 2\n    ports:\n      - port_id: p_ac\n        bus_id: bus_ac\n        direction: sink\n    cycle_time_windows:\n      windows:\n        - start_time: \"10:00\"\n          duration: \"12 hours\"\n          value: 0\n\nMulti-cycle, per-cycle windows\n--------------------------------\n\nTwo cycles, each with its own window.  Cycle 0 runs in the morning,\ncycle 1 in the evening::\n\n    device_id: washing_machine\n    consumption_wh: 2000\n    duration_h: 2\n    min_cycle_gap_h: 1\n    ports:\n      - port_id: p_ac\n        bus_id: bus_ac\n        direction: sink\n    cycle_time_windows:\n      windows:\n        - start_time: \"07:00\"\n          duration: \"5 hours\"\n          value: 0\n        - start_time: \"17:00\"\n          duration: \"5 hours\"\n          value: 1\n\nMulti-cycle, shared window (both cycles may run any time 10:00-20:00)\n-----------------------------------------------------------------------\n\nAssign the same-shaped windows to distinct cycle indices so the\noptimizer can place them independently::\n\n    cycle_time_windows:\n      windows:\n        - start_time: \"10:00\"\n          duration: \"10 hours\"\n          value: 0\n        - start_time: \"10:00\"\n          duration: \"10 hours\"\n          value: 1"
+      "description": "Controllable home appliance device settings.\n\nRepresents a shiftable load whose start time — and optionally the\nstart times for multiple sequential runs — can be deferred by the\noptimiser within per-cycle allowed time windows.\n\nThe number of remaining cycles to plan is determined at runtime by\nreading ``cycles_completed_measurement_key`` from the measurement\nstore when the planning request is resolved.\n\n``num_cycles`` is required when ``cycle_time_windows`` is ``None``\n(unconstrained); when windows are provided it is derived from\n``cycle_time_windows.num_cycles()``.\n\nSingle-cycle, unconstrained (start any time)\n---------------------------------------------\n\n::\n\n    device_id: dishwasher\n    consumption_wh: 1500\n    duration_h: 2\n    num_cycles: 1\n\nSingle-cycle, constrained to one window\n----------------------------------------\n\nEach window's ``value`` field carries the **cycle index** (0-based).\nWindows without a ``value`` are ignored by the optimizer::\n\n    device_id: dishwasher\n    consumption_wh: 1500\n    duration_h: 2\n    cycle_time_windows:\n      windows:\n        - start_time: \"10:00\"\n          duration: \"12 hours\"\n          value: 0\n\nMulti-cycle, per-cycle windows\n--------------------------------\n\nTwo cycles, each with its own window.  Cycle 0 runs in the morning,\ncycle 1 in the evening::\n\n    device_id: washing_machine\n    consumption_wh: 2000\n    duration_h: 2\n    min_cycle_gap_h: 1\n    cycle_time_windows:\n      windows:\n        - start_time: \"07:00\"\n          duration: \"5 hours\"\n          value: 0\n        - start_time: \"17:00\"\n          duration: \"5 hours\"\n          value: 1\n\nMulti-cycle, shared window (both cycles may run any time 10:00-20:00)\n-----------------------------------------------------------------------\n\nAssign the same-shaped windows to distinct cycle indices so the\noptimizer can place them independently::\n\n    cycle_time_windows:\n      windows:\n        - start_time: \"10:00\"\n          duration: \"10 hours\"\n          value: 0\n        - start_time: \"10:00\"\n          duration: \"10 hours\"\n          value: 1"
     },
     "HeatSourceSettings": {
       "type": "object",
@@ -2028,8 +2066,9 @@
           "type": "number",
           "max": 20,
           "xmin": 0,
+          "unused": true,
           "title": "Recovery Max Heating Rate Kelvin Per Hour",
-          "description": "Optional: when the room starts below the comfort minimum, the initial recovery aims at a rise of at most this many kelvin per hour (raised automatically if the minimum could not be reached in time). Null keeps the immediate-target recovery at full available power."
+          "description": "Not used yet: the setting has no effect. Optional: when the room starts below the comfort minimum, the initial recovery aims at a rise of at most this many kelvin per hour (raised automatically if the minimum could not be reached in time). Null keeps the immediate-target recovery at full available power."
         },
         "comfort": {
           "nullable": true,
@@ -2070,7 +2109,12 @@
           "default": false
         },
         "distribution_measurements": { "ref": "ThermalDistributionMeasurementBindings" },
-        "distribution_observer": { "nullable": true, "ref": "ThermalDistributionObserverSettings" },
+        "distribution_observer": {
+          "nullable": true,
+          "ref": "ThermalDistributionObserverSettings",
+          "unused": true,
+          "description": "Not used yet: the setting has no effect."
+        },
         "distribution": {
           "nullable": true,
           "anyOf": [
@@ -2347,7 +2391,7 @@
         },
         "feedin_amt_kwh": {
           "ref": "ValueTimeWindowSequence-Output",
-          "description": "Sequence of time windows defining the total deduction from feed-in energy per Wh [amount/Wh]. This is the accumulation of all fixed per-Wh charges deducted from feed-in energy - such as metering fees or grid-operator handling charges - into a single amount. Applied after the percentage-based deduction, i.e. it reduces the price by a flat amount per Wh rather than by a share of the raw price. If not provided, no fixed per-kWh feed-in fee is applied."
+          "description": "Sequence of time windows defining the total deduction from feed-in energy per kWh [amount/kWh]. This is the accumulation of all fixed per-kWh charges deducted from feed-in energy - such as metering fees or grid-operator handling charges - into a single amount. Applied after the percentage-based deduction, i.e. it reduces the price by a flat amount per kWh rather than by a share of the raw price. If not provided, no fixed per-kWh feed-in fee is applied."
         },
         "feedin_percent_amt": {
           "ref": "ValueTimeWindowSequence-Output",
@@ -2421,7 +2465,7 @@
       "props": {
         "bidding_zone": {
           "ref": "EnergyChartsBiddingZones",
-          "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
+          "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
           "default": "DE-LU",
           "example": "AT"
         }
@@ -2499,7 +2543,7 @@
           "type": "string",
           "title": "Import Json",
           "description": "JSON string, dictionary of feed in tariff forecast value lists.",
-          "example": "{\"fead_in_tariff_wh\": [0.000078, 0.000078, 0.000023]}"
+          "example": "{\"feed_in_tariff_wh\": [0.000078, 0.000078, 0.000023]}"
         }
       },
       "title": "FeedInTariffImportCommonSettings",
@@ -2531,7 +2575,7 @@
       "props": {
         "bidding_zone": {
           "ref": "EnergyChartsBiddingZones",
-          "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
+          "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
           "default": "DE-LU",
           "example": "DE-LU"
         }
@@ -2608,9 +2652,9 @@
           "type": "string",
           "enum": ["remote", "local"],
           "title": "Backend",
-          "description": "Akkudoktor forecast backend: remote API or local Open-Meteo/pvlib model.",
-          "default": "remote",
-          "example": "remote"
+          "description": "Akkudoktor forecast backend. `local` (default) computes the forecast inside EOS from Open-Meteo weather with pvlib. `remote` uses the api.akkudoktor.net forecast service, which is overloaded and rejects some orientations; it is kept only for an explicit opt-in.",
+          "default": "local",
+          "example": "local"
         },
         "resolution_minutes": {
           "type": "integer",
@@ -3292,6 +3336,20 @@
     "PVForecastHomeAssistantCommonSettings": {
       "type": "object",
       "props": {
+        "base_url": {
+          "nullable": true,
+          "type": "string",
+          "title": "Base Url",
+          "description": "Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), e.g. with Home Assistant Container.",
+          "example": "http://homeassistant.local:8123"
+        },
+        "token": {
+          "nullable": true,
+          "type": "string",
+          "title": "Token",
+          "description": "Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on.",
+          "example": null
+        },
         "entity_id": {
           "type": "string",
           "title": "Entity Id",
@@ -3327,20 +3385,6 @@
           "description": "Unit of the forecast value. Converted to W internally.",
           "default": "W",
           "example": "W"
-        },
-        "base_url": {
-          "nullable": true,
-          "type": "string",
-          "title": "Base Url",
-          "description": "Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available).",
-          "example": "http://homeassistant.local:8123"
-        },
-        "token": {
-          "nullable": true,
-          "type": "string",
-          "title": "Token",
-          "description": "Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on.",
-          "example": null
         }
       },
       "title": "PVForecastHomeAssistantCommonSettings",
@@ -3644,6 +3688,20 @@
     "HomeAssistantAdapterCommonSettings-Output": {
       "type": "object",
       "props": {
+        "base_url": {
+          "nullable": true,
+          "type": "string",
+          "title": "Base Url",
+          "description": "Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), e.g. with Home Assistant Container.",
+          "example": "http://homeassistant.local:8123"
+        },
+        "token": {
+          "nullable": true,
+          "type": "string",
+          "title": "Token",
+          "description": "Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on.",
+          "example": null
+        },
         "config_entity_ids": {
           "nullable": true,
           "type": "object",
@@ -3752,6 +3810,80 @@
       },
       "title": "NodeREDAdapterCommonSettings",
       "description": "Common settings for the NodeRED adapter.\n\nThe Node-RED adapter sends to HTTP IN nodes.\n\nThis is the example flow:\n\n`[HTTP In <URL>] -> [Function (parse payload)] -> [Debug] -> [HTTP Response]`\n\nThere are two URLs that are used:\n\n- GET /eos/data_aquisition\n  The GET is issued before the optimization.\n- POST /eos/control_dispatch\n  The POST is issued after the optimization."
+    },
+    "MQTTAdapterCommonSettings": {
+      "type": "object",
+      "props": {
+        "host": {
+          "nullable": true,
+          "type": "string",
+          "title": "Host",
+          "description": "MQTT broker host name or IP address, without scheme and port. If unset, the broker of the Home Assistant Supervisor MQTT service is used.",
+          "example": "core-mosquitto"
+        },
+        "port": {
+          "nullable": true,
+          "type": "integer",
+          "min": 1,
+          "max": 65535,
+          "title": "Port",
+          "description": "MQTT broker port (default 1883). Ignored without 'host': the Supervisor provides the port.",
+          "example": 1883
+        },
+        "username": {
+          "nullable": true,
+          "type": "string",
+          "title": "Username",
+          "description": "MQTT username. Ignored without 'host': the Supervisor provides the login.",
+          "example": "mqtt_user"
+        },
+        "password": {
+          "nullable": true,
+          "type": "string",
+          "title": "Password",
+          "description": "MQTT password. Ignored without 'host': the Supervisor provides the login.",
+          "example": "secret"
+        },
+        "discovery_prefix": {
+          "type": "string",
+          "pattern": "^[^#+]*[^#+/]$",
+          "title": "Discovery Prefix",
+          "description": "Home Assistant MQTT discovery prefix.",
+          "default": "homeassistant",
+          "example": "homeassistant"
+        },
+        "base_topic": {
+          "type": "string",
+          "pattern": "^[^#+]+$",
+          "title": "Base Topic",
+          "description": "Base topic for state topics. It also sets the node ID of the Home Assistant discovery topics and the unique IDs, so EOS instances with different base topics on one broker get separate entities.",
+          "default": "eos",
+          "example": "eos"
+        },
+        "homeassistant_discovery": {
+          "type": "boolean",
+          "title": "Homeassistant Discovery",
+          "description": "Publish Home Assistant MQTT discovery messages. While set, the Home Assistant adapter does not write the entities published here through the Home Assistant API, unless the broker is unreachable or refuses the login. Unset it for a broker Home Assistant does not use.",
+          "default": true,
+          "example": true
+        },
+        "solution_keys": {
+          "nullable": true,
+          "type": "array",
+          "items": { "type": "string" },
+          "title": "Solution Keys",
+          "description": "Optimization solution keys to publish, e.g. 'costs_amt'. If unset, all keys of the solution are published (except 'date_time')."
+        },
+        "device_ids": {
+          "nullable": true,
+          "type": "array",
+          "items": { "type": "string" },
+          "title": "Device Ids",
+          "description": "Device (resource) IDs whose instructions are published. If unset, the instructions of all devices are published."
+        }
+      },
+      "title": "MQTTAdapterCommonSettings",
+      "description": "Common settings for the MQTT adapter."
     },
     "EOSdashPlanSettings": {
       "type": "object",
@@ -4001,7 +4133,7 @@
           "max": 1,
           "xmin": 0,
           "title": "Charge Efficiency",
-          "description": "Constant charging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+          "description": "Charging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.",
           "example": null
         },
         "discharge_efficiency": {
@@ -4010,7 +4142,7 @@
           "max": 1,
           "xmin": 0,
           "title": "Discharge Efficiency",
-          "description": "Constant discharging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+          "description": "Discharging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.",
           "example": null
         }
       },
@@ -4063,7 +4195,7 @@
           "min": 0,
           "max": 1,
           "title": "Ac To Dc Efficiency",
-          "description": "Constant AC to DC efficiency. Replaces the efficiency curve of the profile. 0 disables AC charging. None uses the profile.",
+          "description": "AC to DC efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. 0 disables AC charging. None uses the profile.",
           "example": null
         },
         "dc_to_ac_efficiency": {
@@ -4072,7 +4204,7 @@
           "max": 1,
           "xmin": 0,
           "title": "Dc To Ac Efficiency",
-          "description": "Constant DC to AC efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+          "description": "DC to AC efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.",
           "example": null
         },
         "dc_to_ac_efficiency_curve": {
@@ -4110,7 +4242,7 @@
         }
       },
       "title": "CycleTimeWindowSequence",
-      "description": "Sequence of time windows associated to cycles.\n\nThis model specializes ``ValueTimeWindowSequence`` so that the ``value``\nfield of each ``ValueTimeWindow`` encodes the **cycle index** (0-based\ninteger) the window belongs to.\n\nTypical use: an appliance that must run ``n`` times per day, each run\nconstrained to a distinct time window.  Assign ``value=0`` to windows\nfor the first cycle, ``value=1`` for the second, and so on.  Multiple\nwindows may share the same cycle index (their allowed regions are unioned).\nWindows with ``value=None`` are silently ignored by all cycle-aware methods."
+      "description": "Sequence of time windows associated to cycles.\n\nThis model specializes ``ValueTimeWindowSequence`` so that the ``value``\nfield of each ``ValueTimeWindow`` encodes the **cycle index** (0-based\ninteger) the window belongs to.\n\nTypical use: an appliance that must run ``n`` times per day, each run\nconstrained to a distinct time window.  Assign ``value=0`` to windows\nfor the first cycle, ``value=1`` for the second, and so on.  Multiple\nwindows may share the same cycle index (their allowed regions are unioned).\nWindows with ``value=None`` are silently ignored by all cycle-aware methods.\n\nThe indices name the cycles in order. They need not be consecutive: the cycle with the\nlowest index runs first, see ``cycle_indices()``."
     },
     "ConsumerScheduleMode": {
       "type": "string",
@@ -4149,6 +4281,7 @@
             "aira_8",
             "alpha_08",
             "alpha_11",
+            "hoval_ultrasource_b_comfort_c_17_measured",
             "lambda_10L",
             "lambda_13L",
             "lambda_15L",
@@ -4459,6 +4592,7 @@
         "DK1",
         "DK2",
         "FR",
+        "HR",
         "HU",
         "IT-NORTH",
         "NL",
@@ -4955,7 +5089,43 @@
     }
   },
   "providers": {
-    "PVForecastVrm": ["general/timezone", "prediction/hours", "pvforecast/vrm"],
+    "FeedInTariffFixed": ["feedintariff/feedintarifffixed", "prediction/hours"],
+    "PVForecastPVNode": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "pvforecast/planes",
+      "pvforecast/pvnode"
+    ],
+    "PVForecastForecastSolar": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "pvforecast/forecastsolar",
+      "pvforecast/planes"
+    ],
+    "WeatherProvider": ["weather/provider"],
+    "ClearOutside": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "weather/provider"
+    ],
+    "BrightSky": [
+      "general/latitude",
+      "general/longitude",
+      "general/timezone",
+      "prediction/hours",
+      "weather/provider"
+    ],
+    "ElecPriceProvider": ["elecprice/provider"],
+    "ElecPriceResidualLoad": [
+      "elecprice/smard",
+      "general/data_folder_path",
+      "general/timezone",
+      "prediction/hours"
+    ],
+    "ElecFeeProvider": ["elecfee/provider"],
     "PresenceHistory": [
       "general/data_folder_path",
       "general/timezone",
@@ -4964,51 +5134,27 @@
       "presence/provider",
       "presence/zones"
     ],
-    "ClearOutside": [
+    "ElecPriceFixed": ["elecprice/elecpricefixed", "general/timezone", "prediction/hours"],
+    "PVForecastHomeAssistant": ["general/timezone", "pvforecast/homeassistant"],
+    "ElecFeeImport": ["elecfee/elecfeeimport"],
+    "ElecPriceSMARD": ["elecprice/smard", "general/timezone", "prediction/hours"],
+    "LoadVrm": ["general/timezone", "load/vrm", "prediction/hours"],
+    "OpenMeteo": [
       "general/latitude",
       "general/longitude",
       "general/timezone",
+      "prediction/hours",
       "weather/provider"
     ],
     "LoadProvider": ["load/provider"],
-    "FeedInTariffSMARD": [
-      "elecprice/energycharts",
-      "elecprice/provider",
-      "elecprice/smard",
-      "feedintariff/direct_marketing_enabled",
-      "feedintariff/energycharts",
-      "general/timezone",
-      "prediction/hours"
-    ],
-    "ElecPriceImport": ["elecprice/elecpriceimport"],
-    "PVForecastHomeAssistant": ["general/timezone", "pvforecast/homeassistant"],
     "PVForecastPVLib": [
       "general/latitude",
       "general/longitude",
+      "general/timezone",
       "prediction/hours",
-      "pvforecast/planes"
-    ],
-    "ElecPriceSMARD": ["elecprice/smard", "general/timezone", "prediction/hours"],
-    "ElecPriceProvider": ["elecprice/provider"],
-    "LoadAkkudoktor": ["general/timezone", "load/loadakkudoktor", "prediction/hours"],
-    "LoadAkkudoktorAdjusted": [
-      "general/timezone",
-      "load/loadakkudoktor",
-      "measurement/load_emr_keys",
-      "prediction/hours"
-    ],
-    "PVForecastPVNode": [
-      "general/latitude",
-      "general/longitude",
-      "general/timezone",
       "pvforecast/planes",
-      "pvforecast/pvnode"
+      "weather/provider"
     ],
-    "BrightSky": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
-    "PVForecastImport": ["pvforecast/pvforecastimport"],
-    "ElecFeeImport": ["elecfee/elecfeeimport"],
-    "ElecFeeFixed": ["elecfee/elecfeefixed", "prediction/hours"],
-    "OpenMeteo": ["general/latitude", "general/longitude", "general/timezone", "weather/provider"],
     "PVForecastAkkudoktor": [
       "general/latitude",
       "general/longitude",
@@ -5019,14 +5165,17 @@
       "pvforecast/akkudoktor",
       "pvforecast/planes"
     ],
-    "FeedInTariffImport": ["feedintariff/feedintariffimport"],
-    "ElecPriceResidualLoad": [
-      "elecprice/smard",
-      "general/data_folder_path",
+    "LoadAkkudoktor": ["general/timezone", "load/loadakkudoktor", "prediction/hours"],
+    "LoadAkkudoktorAdjusted": [
       "general/timezone",
+      "load/loadakkudoktor",
+      "measurement/load_emr_keys",
       "prediction/hours"
     ],
-    "FeedInTariffEnergyCharts": [
+    "FeedInTariffImport": ["feedintariff/feedintariffimport"],
+    "PVForecastProvider": ["pvforecast/provider"],
+    "ElecPriceEnergyCharts": ["elecprice/energycharts", "general/timezone", "prediction/hours"],
+    "FeedInTariffSMARD": [
       "elecprice/energycharts",
       "elecprice/provider",
       "elecprice/smard",
@@ -5035,29 +5184,6 @@
       "general/timezone",
       "prediction/hours"
     ],
-    "PVForecastForecastSolar": [
-      "general/latitude",
-      "general/longitude",
-      "general/timezone",
-      "pvforecast/forecastsolar",
-      "pvforecast/planes"
-    ],
-    "FeedInTariffProvider": ["feedintariff/provider"],
-    "FeedInTariffTibber": [
-      "elecprice/tibber",
-      "feedintariff/provider",
-      "general/timezone",
-      "prediction/hours"
-    ],
-    "LoadImport": ["load/loadimport"],
-    "ElecPriceTibber": ["elecprice/tibber", "general/timezone", "prediction/hours"],
-    "FeedInTariffDvhubOnline": ["feedintariff/dvhubonline", "general/timezone"],
-    "ElecFeeProvider": ["elecfee/provider"],
-    "ElecPriceEnergyCharts": ["elecprice/energycharts", "general/timezone", "prediction/hours"],
-    "FeedInTariffAkkudoktor": ["feedintariff/provider", "general/timezone", "prediction/hours"],
-    "WeatherProvider": ["weather/provider"],
-    "ElecPriceFixed": ["elecprice/elecpricefixed", "prediction/hours"],
-    "ElecPriceAkkudoktor": ["elecprice/provider", "general/timezone", "prediction/hours"],
     "PVForecastAdaptiveAkkudoktor": [
       "database/provider",
       "general/data_folder_path",
@@ -5068,10 +5194,32 @@
       "pvforecast/adaptive",
       "pvforecast/planes"
     ],
-    "PVForecastProvider": ["pvforecast/provider"],
+    "ElecPriceTibber": ["elecprice/tibber", "general/timezone", "prediction/hours"],
+    "FeedInTariffTibber": [
+      "elecprice/tibber",
+      "feedintariff/provider",
+      "general/timezone",
+      "prediction/hours"
+    ],
+    "PVForecastVrm": ["general/timezone", "prediction/hours", "pvforecast/vrm"],
+    "FeedInTariffDvhubOnline": ["feedintariff/dvhubonline", "general/timezone"],
+    "ElecFeeFixed": ["elecfee/elecfeefixed", "prediction/hours"],
     "PVForecastSolcast": ["general/timezone", "pvforecast/solcast"],
+    "LoadImport": ["load/loadimport"],
+    "ElecPriceImport": ["elecprice/elecpriceimport"],
+    "FeedInTariffAkkudoktor": ["feedintariff/provider", "general/timezone", "prediction/hours"],
+    "FeedInTariffEnergyCharts": [
+      "elecprice/energycharts",
+      "elecprice/provider",
+      "elecprice/smard",
+      "feedintariff/direct_marketing_enabled",
+      "feedintariff/energycharts",
+      "general/timezone",
+      "prediction/hours"
+    ],
+    "PVForecastImport": ["pvforecast/pvforecastimport"],
     "WeatherImport": ["weather/weatherimport"],
-    "FeedInTariffFixed": ["feedintariff/feedintarifffixed", "prediction/hours"],
-    "LoadVrm": ["general/timezone", "load/vrm", "prediction/hours"]
+    "FeedInTariffProvider": ["feedintariff/provider"],
+    "ElecPriceAkkudoktor": ["elecprice/provider", "general/timezone", "prediction/hours"]
   }
 }

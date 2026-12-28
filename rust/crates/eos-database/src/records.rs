@@ -9,7 +9,7 @@
 //! `RuntimeError` of `db_save_records` names. The log messages are not ported.
 
 use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 use eos_time::datetime::{DateTime, Units};
@@ -63,11 +63,15 @@ pub trait Record: Sized {
     /// `KeyError` of a key the record does not have, and as the record raises them.
     fn get_item(&self, key: &str) -> DbResult<Value>;
 
+    /// `record.date_time = date_time`.
+    ///
+    /// # Errors
+    ///
+    /// As the record raises them.
+    fn set_date_time(&mut self, date_time: DateTime) -> DbResult<()>;
+
     /// `repr(record)`.
     fn repr(&self) -> String;
-
-    /// `record == other` (`list.remove` compares with it after identity).
-    fn py_eq(&self, other: &Self) -> bool;
 }
 
 /// The `database` the mixin works with: the asynchronous `Database` of
@@ -477,13 +481,35 @@ pub trait DatabaseRecordProtocol {
         Ok(timestamp.after()?)
     }
 
-    /// `db_previous_timestamp(timestamp)`: the largest timestamp before it.
+    /// `db_previous_timestamp(timestamp, record_filter)`: the largest timestamp before
+    /// it, of the records the filter accepts.
     ///
     /// # Errors
     ///
-    /// The errors of the database.
-    fn db_previous_timestamp(&mut self, timestamp: &Timestamp) -> DbResult<Option<Timestamp>> {
+    /// The errors of the database and of the filter.
+    fn db_previous_timestamp(
+        &mut self,
+        timestamp: &Timestamp,
+        record_filter: Option<RecordFilter<'_, Self::Record>>,
+    ) -> DbResult<Option<Timestamp>> {
         self.db_ensure_initialized()?;
+        if let Some(filter) = record_filter {
+            self.db_ensure_loaded(None, Some(timestamp), None)?;
+            let state = self.db_state();
+            let end = bisect_left(&state.sorted_timestamps, timestamp);
+            for (ts, record) in state
+                .sorted_timestamps
+                .iter()
+                .zip(&state.records)
+                .take(end)
+                .rev()
+            {
+                if filter(&record.borrow())? {
+                    return Ok(Some(ts.clone()));
+                }
+            }
+            return Ok(None);
+        }
         let sorted = &self.db_state().sorted_timestamps;
         if !sorted.is_empty() {
             let idx = bisect_left(sorted, timestamp);
@@ -503,21 +529,18 @@ pub trait DatabaseRecordProtocol {
         if timestamp.le(&db_min_ts) {
             return Ok(None);
         }
-        let mut start_key = None;
-        let end_key = Some(KeyBound::Key(self.db_key_from_timestamp(timestamp)));
+        let mut end_key = Some(KeyBound::Key(self.db_key_from_timestamp(timestamp)));
         if let Some((loaded_start, _)) = &self.db_state().loaded_range
             && matches!(loaded_start, Timestamp::At(_))
             && timestamp.gt(loaded_start)
         {
-            start_key = Some(KeyBound::Key(loaded_start.key()));
+            // Only the part that is not loaded yet.
+            end_key = Some(KeyBound::Key(loaded_start.key()));
         }
         let namespace = self.db_namespace()?;
-        let items = self.database_mut().iterate_records(
-            start_key.as_ref(),
-            end_key.as_ref(),
-            Some(&namespace),
-            false,
-        )?;
+        let items =
+            self.database_mut()
+                .iterate_records(None, end_key.as_ref(), Some(&namespace), false)?;
         let mut previous = None;
         for (key, _) in items {
             let ts = self.db_key_to_timestamp(&key)?;
@@ -529,13 +552,34 @@ pub trait DatabaseRecordProtocol {
         Ok(previous)
     }
 
-    /// `db_next_timestamp(timestamp)`: the smallest timestamp after it.
+    /// `db_next_timestamp(timestamp, record_filter)`: the smallest timestamp after it, of
+    /// the records the filter accepts.
     ///
     /// # Errors
     ///
-    /// The errors of the database.
-    fn db_next_timestamp(&mut self, timestamp: &Timestamp) -> DbResult<Option<Timestamp>> {
+    /// The errors of the database and of the filter.
+    fn db_next_timestamp(
+        &mut self,
+        timestamp: &Timestamp,
+        record_filter: Option<RecordFilter<'_, Self::Record>>,
+    ) -> DbResult<Option<Timestamp>> {
         self.db_ensure_initialized()?;
+        if let Some(filter) = record_filter {
+            self.db_ensure_loaded(Some(timestamp), None, None)?;
+            let state = self.db_state();
+            let start = bisect_right(&state.sorted_timestamps, timestamp);
+            for (ts, record) in state
+                .sorted_timestamps
+                .iter()
+                .zip(&state.records)
+                .skip(start)
+            {
+                if filter(&record.borrow())? {
+                    return Ok(Some(ts.clone()));
+                }
+            }
+            return Ok(None);
+        }
         let sorted = &self.db_state().sorted_timestamps;
         if !sorted.is_empty() {
             let idx = bisect_right(sorted, timestamp);
@@ -615,14 +659,28 @@ pub trait DatabaseRecordProtocol {
         }
     }
 
-    /// `_db_serialize_record(record)`: `pickle.dumps(record.model_dump(), 5)`, then
-    /// `serialize_data`.
+    /// `_db_serialize_record(record)`: `pickle.dumps` of `record.model_dump()` with the
+    /// date-time in UTC (pickle drops the fold of a local time), then `serialize_data`.
     ///
     /// # Errors
     ///
     /// The errors of the dump, of pickle and of the compression.
     fn db_serialize_record(&self, record: &Self::Record) -> DbResult<Vec<u8>> {
         let dump = record.model_dump()?;
+        let utc = self
+            .db_require_date_time(record)?
+            .in_timezone(&TzArg::Name("UTC".to_owned()))?;
+        if let Value::Dict(dict) = &dump {
+            let utc = pickle::convert::datetime_value(&utc)?;
+            let mut items = dict.items.borrow_mut();
+            match items
+                .iter_mut()
+                .find(|(key, _)| key.as_str() == Some("date_time"))
+            {
+                Some(slot) => slot.1 = utc,
+                None => items.push((Value::interned("date_time"), utc)),
+            }
+        }
         let data = pickle::dumps(&dump, pickle::HIGHEST_PROTOCOL)?;
         self.database().serialize_data(&data)
     }
@@ -636,6 +694,26 @@ pub trait DatabaseRecordProtocol {
         let data = self.database().deserialize_data(data)?;
         let record_data = pickle::loads(&data)?;
         Self::Record::from_dump(&record_data)
+    }
+
+    /// `_db_record_from_item(timestamp, data)`: the stored record, its time made to match
+    /// the timestamp of its key. A local time in the repeated hour of a clock change comes
+    /// back one hour early.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `_db_deserialize_record` and of the timestamps.
+    fn db_record_from_item(&self, timestamp: &Timestamp, data: &[u8]) -> DbResult<Self::Record> {
+        let mut record = self.db_deserialize_record(data)?;
+        let date_time = self.db_require_date_time(&record)?;
+        if Timestamp::from_datetime(Some(&date_time))? != *timestamp {
+            let exact = timestamp.to_datetime()?.add(&Units {
+                microseconds: Num::Int(i64::from(date_time.n.microsecond)),
+                ..Units::default()
+            })?;
+            record.set_date_time(datetime_of(&Input::DateTime(exact))?)?;
+        }
+        Ok(record)
     }
 
     /// `_db_save_metadata(metadata)`: `pickle.dumps` with the default protocol.
@@ -1137,11 +1215,12 @@ pub trait DatabaseRecordProtocol {
     }
 
     /// `db_load_records(start, end)`: merges stored records into memory (memory wins),
-    /// the number loaded.
+    /// the number loaded. A record that cannot be read stays in the database, the others
+    /// load.
     ///
     /// # Errors
     ///
-    /// The errors of the database and of the records.
+    /// The errors of the database.
     fn db_load_records(
         &mut self,
         start_timestamp: Option<&Timestamp>,
@@ -1168,9 +1247,14 @@ pub trait DatabaseRecordProtocol {
             if db_key == DATABASE_METADATA_KEY {
                 continue;
             }
-            let record = self.db_deserialize_record(&value)?;
-            let dt = self.db_require_date_time(&record)?;
-            let ts = Timestamp::from_datetime(Some(&dt))?;
+            let read = self
+                .db_key_to_timestamp(&db_key)
+                .and_then(|ts| Ok((self.db_record_from_item(&ts, &value)?, ts)));
+            let (record, ts) = match read {
+                Ok(read) => read,
+                // The log message.
+                Err(_) => continue,
+            };
             let state = self.db_state_mut();
             if state.deleted_timestamps.contains(ts.text())
                 || state.record_index.contains_key(ts.text())
@@ -1228,6 +1312,8 @@ pub trait DatabaseRecordProtocol {
             .cloned()
             .collect();
         let state = self.db_state_mut();
+        // By identity and at once.
+        let mut removed = HashSet::new();
         for dt in &to_delete {
             if let Some(record) = state.record_index.remove(dt.text()) {
                 let idx = bisect_left(&state.sorted_timestamps, dt);
@@ -1236,19 +1322,16 @@ pub trait DatabaseRecordProtocol {
                 {
                     state.sorted_timestamps.remove(idx);
                 }
-                // `records.remove(record)`: the first that is it or equals it; a
-                // failure is logged.
-                if let Some(position) = state
-                    .records
-                    .iter()
-                    .position(|r| Rc::ptr_eq(r, &record) || r.borrow().py_eq(&record.borrow()))
-                {
-                    state.records.remove(position);
-                }
+                removed.insert(Rc::as_ptr(&record));
             }
             state.deleted_timestamps.insert(dt.text().to_owned());
             state.dirty_timestamps.remove(dt.text());
             state.new_timestamps.remove(dt.text());
+        }
+        if !removed.is_empty() {
+            state
+                .records
+                .retain(|record| !removed.contains(&Rc::as_ptr(record)));
         }
         Ok(i64::try_from(to_delete.len()).unwrap_or(i64::MAX))
     }
@@ -1274,16 +1357,23 @@ pub trait DatabaseRecordProtocol {
         {
             start_idx = bisect_left(&self.db_state().sorted_timestamps, start);
         }
-        let records: Vec<Shared<Self::Record>> = self
-            .db_state()
-            .records
+        let state = self.db_state();
+        let records = state.records.get(start_idx..).unwrap_or_default().to_vec();
+        let mut timestamps = state
+            .sorted_timestamps
             .get(start_idx..)
             .unwrap_or_default()
             .to_vec();
+        // Records that were assigned directly are not indexed.
+        if timestamps.len() != records.len() {
+            timestamps.clear();
+            for record in &records {
+                let dt = self.db_require_date_time(&record.borrow())?;
+                timestamps.push(Timestamp::from_datetime(Some(&dt))?);
+            }
+        }
         let mut out = Vec::new();
-        for record in records {
-            let dt = self.db_require_date_time(&record.borrow())?;
-            let ts = Timestamp::from_datetime(Some(&dt))?;
+        for (ts, record) in timestamps.into_iter().zip(records) {
             if start.is_some_and(|start| ts.lt(start)) {
                 continue;
             }
@@ -1314,7 +1404,7 @@ pub trait DatabaseRecordProtocol {
     }
 
     /// `db_save_records()`: saves the dirty records and deletes the deleted ones, the
-    /// number of both.
+    /// number of both. Records the database fails to write stay pending.
     ///
     /// # Errors
     ///
@@ -1353,13 +1443,21 @@ pub trait DatabaseRecordProtocol {
             save_items.push((key, value));
         }
         let saved_count = i64::try_from(save_items.len()).unwrap_or(i64::MAX);
-        if saved_count > 0 {
-            self.database_mut()
-                .save_records(&save_items, Some(&namespace))?;
-        }
         let state = self.db_state_mut();
-        state.dirty_timestamps.clear();
-        state.new_timestamps.clear();
+        let mut dirty = std::mem::take(&mut state.dirty_timestamps);
+        let mut new = std::mem::take(&mut state.new_timestamps);
+        if saved_count > 0
+            && let Err(error) = self
+                .database_mut()
+                .save_records(&save_items, Some(&namespace))
+        {
+            let state = self.db_state_mut();
+            dirty.retain(|ts| state.record_index.contains_key(ts));
+            new.retain(|ts| state.record_index.contains_key(ts));
+            state.dirty_timestamps.append(&mut dirty);
+            state.new_timestamps.append(&mut new);
+            return Err(error);
+        }
         if !self.db_state().deleted_timestamps.is_empty() {
             let delete_keys: Vec<Vec<u8>> = self
                 .db_state()
@@ -1377,7 +1475,8 @@ pub trait DatabaseRecordProtocol {
     }
 
     /// `db_vacuum(keep_hours, keep_timestamp)`: deletes the records before the cutoff,
-    /// the number deleted.
+    /// the number deleted. The hours count from the newest record, at most from now; of
+    /// two limits the later cutoff holds.
     ///
     /// # Errors
     ///
@@ -1398,29 +1497,26 @@ pub trait DatabaseRecordProtocol {
             let hours = (keep_duration.total_seconds() / 3600.0).floor();
             keep_hours = Some(eos_time::datetime::py_int(hours)?);
         }
-        let cutoff = if let Some(keep_hours) = keep_hours {
+        let mut cutoff = keep_timestamp.cloned();
+        if let Some(keep_hours) = keep_hours {
             let (_, db_max) = self.db_timestamp_range()?;
             let Some(db_max) = db_max.filter(|ts| !ts.is_unbound()) else {
                 return Ok(0);
             };
             if keep_hours <= 0 {
-                Timestamp::End
+                cutoff = Some(Timestamp::End);
             } else {
-                let datetime_max = db_max.to_datetime()?;
-                let earlier = datetime_max.subtract(&Units {
-                    hours: Num::Int(keep_hours - 1),
+                let earlier = newest_or_now(&db_max)?.subtract(&Units {
+                    hours: Num::Int(keep_hours),
                     ..Units::default()
                 })?;
-                Timestamp::from_datetime(Some(&earlier))?
+                let hours_cutoff = Timestamp::from_datetime(Some(&earlier))?;
+                if cutoff.as_ref().is_none_or(|ts| hours_cutoff.gt(ts)) {
+                    cutoff = Some(hours_cutoff);
+                }
             }
-        } else if let Some(keep_timestamp) = keep_timestamp {
-            keep_timestamp.clone()
-        } else {
-            return Err(DbError::value(
-                "Must specify either keep_hours or keep_timestamp",
-            ));
-        };
-        let deleted_count = self.db_delete_records(None, Some(&cutoff))?;
+        }
+        let deleted_count = self.db_delete_records(None, cutoff.as_ref())?;
         self.db_save_records()?;
         // The log message.
         self.db_namespace()?;
@@ -1577,7 +1673,8 @@ pub trait DatabaseRecordProtocol {
     }
 
     /// `_db_compact_tier(age_threshold, target_interval)`: downsamples the records
-    /// older than the threshold, the number of original records deleted.
+    /// older than the threshold before the newest record or now, the number of original
+    /// records deleted.
     ///
     /// # Errors
     ///
@@ -1598,7 +1695,7 @@ pub trait DatabaseRecordProtocol {
         let Some(db_max) = db_max.filter(|ts| !ts.is_unbound()) else {
             return Ok(0);
         };
-        let newest_dt = db_max.to_datetime()?;
+        let newest_dt = newest_or_now(&db_max)?;
         let raw_cutoff_dt = newest_dt.minus_duration(age_threshold)?;
         let raw_cutoff_epoch = eos_time::datetime::py_int(raw_cutoff_dt.timestamp()?)?;
         let floored_cutoff_epoch = floor_div(raw_cutoff_epoch, interval_sec)? * interval_sec;
@@ -1932,10 +2029,26 @@ fn duration_text(text: &str) -> DbResult<Duration> {
     duration_of(&Input::Str(text.to_owned()))
 }
 
-/// `to_datetime().in_timezone("UTC")`.
-fn now_utc() -> DbResult<DateTime> {
-    match to_datetime(&Input::None, &Input::None, &Input::None, false, false)? {
-        Formatted::Value(dt) => Ok(dt.in_timezone(&TzArg::Name("UTC".to_owned()))?),
+/// `to_datetime(value)`.
+fn datetime_of(value: &Input) -> DbResult<DateTime> {
+    match to_datetime(value, &Input::None, &Input::None, false, false)? {
+        Formatted::Value(dt) => Ok(dt),
         Formatted::Text(_) => Err(DbError::unsupported("to_datetime returned text")),
     }
+}
+
+/// `to_datetime().in_timezone("UTC")`.
+fn now_utc() -> DbResult<DateTime> {
+    Ok(datetime_of(&Input::None)?.in_timezone(&TzArg::Name("UTC".to_owned()))?)
+}
+
+/// `min(db_max.to_datetime(), now)`: a record of the future does not make others old.
+fn newest_or_now(db_max: &Timestamp) -> DbResult<DateTime> {
+    let newest = db_max.to_datetime()?;
+    let now = now_utc()?;
+    Ok(if now.py_cmp(&newest)?.is_lt() {
+        now
+    } else {
+        newest
+    })
 }

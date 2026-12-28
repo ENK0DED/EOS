@@ -214,7 +214,7 @@
     "headers": [
      ["content-length", "4"],
      ["content-type", "application/json"],
-     ["etag", "\"1287817dca61228d625aee1e0b052bc73399a79df43d3fd1380a6a61f8f69b74\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "51.0"

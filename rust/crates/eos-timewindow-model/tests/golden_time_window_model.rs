@@ -719,6 +719,25 @@ fn call_sequence_method(
             encode(&fields.get_value_for_datetime(datetime(0).ok_or_else(unknown)?)?)
         }
         "num_cycles" => Golden::Int(i64::try_from(fields.num_cycles()?).unwrap_or(i64::MAX)),
+        "cycle_indices" => tagged(
+            "list",
+            fields
+                .cycle_indices()?
+                .into_iter()
+                .map(cycle_golden)
+                .collect(),
+        ),
+        "cycle_windows" => {
+            let position = int(0)?;
+            tagged(
+                "list",
+                fields
+                    .cycle_windows(position)?
+                    .into_iter()
+                    .map(window_ref)
+                    .collect(),
+            )
+        }
         "to_series" => {
             let (timestamps, values) = fields.to_series(&grid()?)?;
             return Ok(SequenceResult::Series(timestamps, values));

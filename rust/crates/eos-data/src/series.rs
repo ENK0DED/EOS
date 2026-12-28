@@ -5,6 +5,8 @@
 //! values (`pd.Series(values, index=pd.to_datetime(dates, utc=True))` and its dtype
 //! inference), `pd.to_numeric(series, errors="coerce")` and `to_numpy()`.
 
+use std::sync::Arc;
+
 use eos_pydantic::value::{Int, Value};
 use eos_time::datetime::DateTime;
 
@@ -20,8 +22,9 @@ pub enum Column {
     Int(Vec<i64>),
     /// `bool`.
     Bool(Vec<bool>),
-    /// `str` (pandas' default string dtype); `None` is missing.
-    Str(Vec<Option<String>>),
+    /// `str` (pandas' default string dtype); `None` is missing. Equal neighbours of a
+    /// resampled series share their text.
+    Str(Vec<Option<Arc<str>>>),
     /// `object`.
     Object(Vec<Value>),
 }
@@ -51,6 +54,15 @@ impl Column {
         }
     }
 
+    /// The bytes of text its values take when every one owns its text.
+    pub(crate) fn text_bytes(&self) -> usize {
+        match self {
+            Self::Str(v) => v.iter().flatten().map(|text| text.len()).sum(),
+            Self::Object(v) => v.iter().map(crate::resample::text_bytes).sum(),
+            _ => 0,
+        }
+    }
+
     /// Whether there are no values.
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -66,7 +78,7 @@ impl Column {
             Self::Int(v) => Value::Int(Int::Small(*v.get(i)?)),
             Self::Bool(v) => Value::Bool(*v.get(i)?),
             Self::Str(v) => match v.get(i)? {
-                Some(s) => Value::Str(s.clone()),
+                Some(s) => Value::Str(s.to_string()),
                 None => Value::Float(f64::NAN),
             },
             Self::Object(v) => v.get(i)?.clone(),
@@ -124,7 +136,7 @@ impl Column {
                 values
                     .into_iter()
                     .map(|v| match v {
-                        Value::Str(s) => Some(s),
+                        Value::Str(s) => Some(s.into()),
                         _ => None,
                     })
                     .collect(),
@@ -223,6 +235,8 @@ impl Column {
                     })
                     .collect(),
             ),
+            // The array of a string series is one of objects, NaN for missing.
+            Self::Str(_) => Self::Object(self.to_values()),
             other => other.clone(),
         }
     }

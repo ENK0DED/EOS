@@ -51,7 +51,6 @@ impl Worker {
             Dict::new(),
         );
         let mut sections = Sections::live(&inputs);
-        sections.providers.host_resolver = Arc::new(support::Localhost);
         let profiles = Profiles::install(&inputs, &mut sections);
         let mut runtime = Runtime::system();
         runtime.environment = Arc::new(FixedEnvironment(

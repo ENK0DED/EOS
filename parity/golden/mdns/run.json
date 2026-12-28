@@ -1,0 +1,672 @@
+{
+ "format": "eos-golden/3",
+ "case": "mdns/run",
+ "function": "parity.targets.mdns:run",
+ "description": "The refreshes of the announcement and its end.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "registered once",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["192.0.2.10"]
+     },
+     {
+      "addresses": ["192.0.2.10"]
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "an address later",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": []
+     },
+     {
+      "addresses": []
+     },
+     {
+      "addresses": ["192.0.2.10", "192.0.2.77"]
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [],
+     "logged": [
+      ["WARNING", "EOS has no network address to announce yet via mDNS, it tries again every 30 s."]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [
+      ["DEBUG", "EOS has no network address to announce yet via mDNS, it tries again every 30 s."]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10", "192.0.2.77"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10", "192.0.2.77"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10, 192.0.2.77 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "changed addresses",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["192.0.2.10"]
+     },
+     {
+      "addresses": ["192.0.2.77"]
+     },
+     {
+      "addresses": ["192.0.2.77", "192.0.2.10"]
+     },
+     {
+      "addresses": ["192.0.2.10", "192.0.2.77"]
+     },
+     {
+      "addresses": ["192.0.2.10", "2001:db8::10"],
+      "interfaces": "all"
+     },
+     {
+      "addresses": ["192.0.2.10"],
+      "interfaces": "all"
+     },
+     {
+      "addresses": []
+     },
+     {
+      "addresses": []
+     },
+     {
+      "addresses": ["192.0.2.10"],
+      "interfaces": "all"
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      [
+       "interfaces",
+       ["192.0.2.77"],
+       "V4Only"
+      ],
+      [
+       "update",
+       ["192.0.2.77"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.77."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      [
+       "interfaces",
+       ["192.0.2.77", "192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "update",
+       ["192.0.2.77", "192.0.2.10"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.77, 192.0.2.10."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["interfaces", "all", "All"],
+      [
+       "update",
+       ["192.0.2.10", "2001:db8::10"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.10, 2001:db8::10."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      [
+       "update",
+       ["192.0.2.10"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.10."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [],
+     "logged": [
+      ["WARNING", "EOS has no network address anymore, it keeps the last mDNS announcement and checks again every 30 s."]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [
+      ["DEBUG", "EOS has no network address anymore, it keeps the last mDNS announcement and checks again every 30 s."]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "no sockets",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["192.0.2.10"],
+      "fails": {
+       "open": "in use"
+      }
+     },
+     {
+      "addresses": ["192.0.2.10"],
+      "fails": {
+       "open": "in use"
+      }
+     },
+     {
+      "addresses": ["192.0.2.10"],
+      "fails": {
+       "open": "denied"
+      }
+     },
+     {
+      "addresses": ["192.0.2.10"]
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ]
+     ],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: in use"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ]
+     ],
+     "logged": [
+      ["DEBUG", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: in use"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ]
+     ],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: denied"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "a failed registration",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["192.0.2.10"],
+      "fails": {
+       "register": "no"
+      }
+     },
+     {
+      "addresses": ["192.0.2.10"]
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ],
+      ["close"]
+     ],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: no"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "a failed update",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["192.0.2.10"]
+     },
+     {
+      "addresses": ["192.0.2.77"],
+      "fails": {
+       "update": "no"
+      }
+     },
+     {
+      "addresses": ["192.0.2.77"],
+      "fails": {
+       "interfaces": "no"
+      }
+     },
+     {
+      "addresses": ["192.0.2.77"]
+     },
+     {
+      "addresses": ["192.0.2.10"],
+      "fails": {
+       "interfaces": "no"
+      }
+     },
+     {
+      "addresses": ["192.0.2.10"]
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [
+      [
+       "open",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "register",
+       "EOS (home) 3f0a._akkudoktor-eos._tcp.local.",
+       ["192.0.2.10"],
+       true
+      ]
+     ],
+     "logged": [
+      ["INFO", "EOS announced via mDNS as 'EOS (home) 3f0a._akkudoktor-eos._tcp.local.' on 192.0.2.10 port 8503."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      [
+       "interfaces",
+       ["192.0.2.77"],
+       "V4Only"
+      ],
+      [
+       "update",
+       ["192.0.2.77"]
+      ]
+     ],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: no"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "update",
+       ["192.0.2.77"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.77."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      [
+       "interfaces",
+       ["192.0.2.10"],
+       "V4Only"
+      ]
+     ],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: no"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [
+      [
+       "interfaces",
+       ["192.0.2.10"],
+       "V4Only"
+      ],
+      [
+       "update",
+       ["192.0.2.10"]
+      ]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS updated to 192.0.2.10."]
+     ],
+     "waits": {"$f64": "4072c00000000000", "repr": "300.0"}
+    },
+    {
+     "calls": [
+      ["unregister"],
+      ["close"]
+     ],
+     "logged": [
+      ["INFO", "mDNS announcement of EOS withdrawn."]
+     ],
+     "waits": null
+    }
+   ]
+  },
+  {
+   "label": "never registered",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": []
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [],
+     "logged": [
+      ["WARNING", "EOS has no network address to announce yet via mDNS, it tries again every 30 s."]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": null
+    }
+   ]
+  }
+ ]
+}

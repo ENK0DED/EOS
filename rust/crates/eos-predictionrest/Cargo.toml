@@ -12,24 +12,28 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-commonsettings.workspace = true
 eos-config.workspace = true
 eos-coremodel.workspace = true
 eos-data.workspace = true
 eos-http.workspace = true
+eos-loadfeed.workspace = true
 eos-measurement.workspace = true
+eos-numeric.workspace = true
+eos-pricefeed.workspace = true
 eos-prediction.workspace = true
 eos-pydantic.workspace = true
 eos-pydantic-time.workspace = true
+eos-settings.workspace = true
 eos-time.workspace = true
 
 [dev-dependencies]
 base64.workspace = true
-eos-commonsettings.workspace = true
-eos-loadfeed.workspace = true
-eos-pricefeed.workspace = true
 eos-providersettings.workspace = true
 eos-pvfeed.workspace = true
+eos-parity.workspace = true
 eos-pvlocal.workspace = true
+eos-solar.workspace = true
 miniz_oxide.workspace = true
 eos-cache.workspace = true
 eos-requests.workspace = true

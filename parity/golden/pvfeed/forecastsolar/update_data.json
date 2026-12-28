@@ -1741,6 +1741,67 @@
    }
   },
   {
+   "label": "status 500, api key",
+   "args": {
+    "provider": "PVForecastForecastSolar",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastForecastSolar",
+     "forecastsolar": {
+      "api_key": "secret"
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0",
+      "status": 500,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s4"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from Forecast.Solar API: HTTP status 500"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0"]
+   }
+  },
+  {
    "label": "no network",
    "args": {
     "provider": "PVForecastForecastSolar",

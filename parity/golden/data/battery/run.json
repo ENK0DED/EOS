@@ -206,7 +206,28 @@
     }
    },
    "result": {
-    "error": ["AttributeError", "'types.SimpleNamespace' object has no attribute 'thermal'"]
+    "battery_id": "main",
+    "start": "2024-10-26T22:00:00Z",
+    "end": "2024-10-27T00:00:00Z",
+    "soc_reference": "bms",
+    "start_soc_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+    "end_soc_percentage": {"$f64": "4054000000000000", "repr": "80.0"},
+    "estimated_capacity_wh": {"$f64": "40ac55b0e4639b8f", "repr": "3626.8454924704924"},
+    "configured_capacity_wh": {"$f64": "40b4b40000000000", "repr": "5300.0"},
+    "capacity_change_percentage": {"$f64": "c03f91a6e6e8cbef", "repr": "-31.56895297225486"},
+    "model_end_soc_percentage_unclipped": {"$f64": "404e878121208f9e", "repr": "61.05862821664708"},
+    "model_soc_error_percentage_points": {"$f64": "c032f0fdbdbee0c4", "repr": "-18.94137178335292"},
+    "charge_energy_wh": {"$f64": "40a26f71c71c71c7", "repr": "2359.722222222222"},
+    "discharge_energy_wh": {"$f64": "404ddc71c71c71c7", "repr": "59.72222222222222"},
+    "stored_energy_change_wh": {"$f64": "40a10036ef6ef6ef", "repr": "2176.1072954822953"},
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fed1eb851eb851f", "repr": "0.91"},
+    "power_key": "dc",
+    "positive_power": "charging",
+    "integration_method": "linear",
+    "coverage_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "samples_used": 5,
+    "warnings": ["Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.", "A single interval cannot independently identify both capacity and efficiencies.", "The active capacity_wh is unchanged."]
    }
   },
   {
@@ -280,7 +301,7 @@
     }
    },
    "result": {
-    "error": ["AttributeError", "'types.SimpleNamespace' object has no attribute 'thermal'"]
+    "error": ["ValueError", "Require exactly one configured battery with this device_id."]
    }
   },
   {
@@ -354,7 +375,7 @@
     }
    },
    "result": {
-    "error": ["AttributeError", "'types.SimpleNamespace' object has no attribute 'thermal'"]
+    "error": ["ValueError", "Configure devices.batteries[device_id].capacity_estimation first."]
    }
   },
   {
@@ -1620,7 +1641,7 @@
     }
    },
    "result": {
-    "error": ["AttributeError", "'types.SimpleNamespace' object has no attribute 'thermal'"]
+    "error": ["ValueError", "Capacity estimation requires a battery DC power channel."]
    }
   },
   {

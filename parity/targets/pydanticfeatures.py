@@ -1009,6 +1009,12 @@ class WrapAssign(BaseModel):
         return handler(data)
 
 
+class ValidatedUnion(BaseModel):
+    """A union of models with model validators: they are part of the location of an error."""
+
+    member: Union[OtherThenMark, WrapAssign, AssignComputed]
+
+
 class Privates(BaseModel):
     """A declared private attribute; assignment with validation and extra allowed."""
 
@@ -1806,7 +1812,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, Series, FactoryRaises, SerializedDefaults, ClassVars, ClassVarsFrozen, ClassVarsChild, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, Series, FactoryRaises, SerializedDefaults, ClassVars, ClassVarsFrozen, ClassVarsChild, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, ValidatedUnion, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
         AliasForms, AliasFormsAllow, AliasFormsByName, DeepAlias, ValidateByName, ValidateByBoth,
@@ -3932,6 +3938,9 @@ def record() -> list[Case]:
         '{"maybe": {"kind": "x"}}',
     ):
         _calls(unions, "TaggedItems", [(f"json {text}", text)], ("json",))
+    members = [{"n": "x"}, 5, {"n": 1}, None]
+    _calls(unions, "ValidatedUnion", [(f"member={v!r}", {"member": v}) for v in members], ("python",))
+    _calls(unions, "ValidatedUnion", [("json member", '{"member": {"n": "x"}}')], ("json",))
     shapes = [[1, 2], {"a": 1}, (1,), {"a": "x"}, ["x"], "ab", 5]
     _calls(unions, "UnionModels", [(f"shape={v!r}", {"shape": v}) for v in shapes], ("python",))
     cases.append(unions)

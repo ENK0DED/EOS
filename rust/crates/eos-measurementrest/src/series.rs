@@ -3,30 +3,33 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::pydantic::pydantic_base_model;
+use eos_data::import::naive_input_timezone;
 use eos_data::series::{Column, Series};
-use eos_data::timestamp::{datetime_utc, instant_us, parse_datetime};
+use eos_data::timestamp::{datetime_utc, instant_us, parse_datetime, parse_datetime_in};
 use eos_data::{DataError, Result};
 use eos_pydantic::schema::{Field, FieldValidatorFn, ModelClass, Type};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::as_datetime;
 use eos_pydantic_time::zones::zoneinfo_key_validator;
-use eos_time::pystr;
 use eos_time::tz::TzArg;
 
 /// Normalize the keys to UTC during validation, collapsing aliases of the same
 /// instant before dtype conversion. Rendering them in tz and parsing back would
-/// preserve those same instants (including both sides of a DST fold).
+/// preserve those same instants (including both sides of a DST fold). A key without an
+/// offset is a local time of `naive_input_timezone`, whatever tz is.
 fn normalize(data: &Value) -> Result<Value> {
     let Value::Dict(items) = data else {
         return Err(DataError::type_error("Expected series data"));
     };
+    let zone = naive_input_timezone();
     let mut result = Dict::new();
     for (key, value) in items.iter() {
         let key = key
             .as_str_like()
             .ok_or_else(|| DataError::type_error("Expected timestamp text"))?;
-        let date = parse_datetime(key)?.in_timezone(&TzArg::Name("UTC".into()))?;
+        let date =
+            parse_datetime_in(key, zone.as_deref())?.in_timezone(&TzArg::Name("UTC".into()))?;
         result.insert(Value::from(date.to_iso8601_string()?), value.clone());
     }
     Ok(Value::Dict(result))
@@ -70,7 +73,6 @@ fn float(value: &Value) -> Result<f64> {
             .to_f64()
             .ok_or_else(|| DataError::new("OverflowError", "int too large to convert to float")),
         Value::Bool(b) => Ok(f64::from(*b)),
-        Value::Str(s) => Ok(pystr::float(s)?),
         other => Err(DataError::type_error(format!(
             "float() argument must be a string or a real number, not '{}'",
             other.type_name()
@@ -78,45 +80,9 @@ fn float(value: &Value) -> Result<f64> {
     }
 }
 
-fn integer(value: &Value) -> Result<i64> {
-    match value {
-        Value::Int(i) => i.as_i64().ok_or_else(|| {
-            DataError::new("OverflowError", "Python int too large to convert to C long")
-        }),
-        Value::Bool(b) => Ok(i64::from(*b)),
-        Value::Float(x) if x.fract() == 0.0 && *x >= i64::MIN as f64 && *x < -(i64::MIN as f64) => {
-            Ok(*x as i64)
-        }
-        Value::Float(_) => Err(DataError::value(
-            "Trying to coerce float values to integers",
-        )),
-        Value::Str(s) => s.trim().parse().map_err(|_| {
-            DataError::value(format!(
-                "invalid literal for int() with base 10: {}",
-                value.repr()
-            ))
-        }),
-        _ => Err(DataError::type_error(format!(
-            "int() argument must be a string, a bytes-like object or a real number, not '{}'",
-            value.type_name()
-        ))),
-    }
-}
-
-fn truth(value: &Value) -> bool {
-    match value {
-        Value::None => false,
-        Value::Bool(b) => *b,
-        Value::Int(i) => !i.is_zero(),
-        Value::Float(x) => *x != 0.0,
-        Value::Str(s) => !s.is_empty(),
-        Value::List(items) => !items.is_empty(),
-        Value::Dict(items) => !items.is_empty(),
-        _ => true,
-    }
-}
-
-/// Convert the full input column before the first write, like pd.Series(dtype=…).
+/// `to_series()` of the request with the dtype the endpoint sets: a measurement is a
+/// number, whatever the request says. One text makes the column "object", so the other
+/// values are kept. The full column is converted before the first write.
 pub(super) fn to_series(input: &Value) -> Result<Series> {
     let invalid = || DataError::type_error("Expected PydanticDateTimeSeries");
     let Value::Model(model) = input else {
@@ -125,38 +91,15 @@ pub(super) fn to_series(input: &Value) -> Result<Series> {
     let Some(Value::Dict(data)) = model.get("data") else {
         return Err(invalid());
     };
-    let dtype = model
-        .get("dtype")
-        .and_then(Value::as_str_like)
-        .ok_or_else(invalid)?;
     let index = data
         .iter()
         .map(|(key, _)| instant_us(&parse_datetime(key.as_str_like().ok_or_else(invalid)?)?))
         .collect::<Result<Vec<_>>>()?;
-    let values = data.iter().map(|(_, value)| value);
-    let column = match dtype {
-        "float64" | "float" | "double" | "f8" => {
-            Column::Float(values.map(float).collect::<Result<_>>()?)
-        }
-        "float32" | "f4" => Column::Float(
-            values
-                .map(|v| float(v).map(|x| f64::from(x as f32)))
-                .collect::<Result<_>>()?,
-        ),
-        "int64" | "int" | "i8" => Column::Int(values.map(integer).collect::<Result<_>>()?),
-        "bool" => Column::Bool(values.map(truth).collect()),
-        "object" | "O" => Column::Object(values.cloned().collect()),
-        "str" | "string" => Column::Str(
-            values
-                .map(|v| (!matches!(v, Value::None)).then(|| v.str()))
-                .collect(),
-        ),
-        _ => {
-            return Err(DataError::type_error(format!(
-                "data type {} not understood",
-                Value::from(dtype).repr()
-            )));
-        }
+    let values: Vec<&Value> = data.iter().map(|(_, value)| value).collect();
+    let column = if values.iter().any(|value| matches!(value, Value::Str(_))) {
+        Column::Object(values.into_iter().cloned().collect())
+    } else {
+        Column::Float(values.into_iter().map(float).collect::<Result<_>>()?)
     };
     Ok(Series::new(None, index, column))
 }

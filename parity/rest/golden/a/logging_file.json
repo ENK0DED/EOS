@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "a/logging_file",
- "description": "GET /v1/logging/log on a log file of the case (file logging stays off, so the server does not write to it): every filter once, a bad time.",
+ "description": "GET /v1/logging/log on a log file of the case (file logging stays off, so the server does not write to it): every filter once, a time without UTC offset (local time at the site), a bad time.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -183,10 +183,10 @@
    "ends_server": false
   },
   {
-   "label": "regex",
+   "label": "contains no regular expression",
    "request": {
     "method": "GET",
-    "target": "/v1/logging/log?regex=%5Eplan%20%5Cd",
+    "target": "/v1/logging/log?contains=%5Eplan%20%5Cd",
     "headers": [
      ["Host", "localhost:8503"],
      ["Accept", "*/*"],
@@ -201,11 +201,11 @@
    "response": {
     "status": 200,
     "headers": [
-     ["content-length", "288"],
+     ["content-length", "2"],
      ["content-type", "application/json"]
     ],
     "body": {
-     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
+     "text": "[]"
     }
    },
    "files": {},
@@ -218,6 +218,37 @@
    "request": {
     "method": "GET",
     "target": "/v1/logging/log?from_time=2026-09-16T08:00:30Z&to_time=2026-09-16T08:10:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "102"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "time window at the site",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?from_time=2026-09-16T10:00:30&to_time=2026-09-16T10:10:00",
     "headers": [
      ["Host", "localhost:8503"],
      ["Accept", "*/*"],
@@ -276,6 +307,37 @@
    "ends_server": false
   },
   {
+   "label": "tail with filters",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?tail=true&limit=1&level=info",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "94"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "bad time",
    "request": {
     "method": "GET",
@@ -310,7 +372,7 @@
    "label": "every filter",
    "request": {
     "method": "GET",
-    "target": "/v1/logging/log?level=info&contains=plan&regex=ready%24&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
+    "target": "/v1/logging/log?level=info&contains=ready&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
     "headers": [
      ["Host", "localhost:8503"],
      ["Accept", "*/*"],
@@ -330,37 +392,6 @@
     ],
     "body": {
      "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
-    }
-   },
-   "files": {},
-   "outgoing": [],
-   "exclude": [],
-   "ends_server": false
-  },
-  {
-   "label": "malformed regex",
-   "request": {
-    "method": "GET",
-    "target": "/v1/logging/log?regex=%28",
-    "headers": [
-     ["Host", "localhost:8503"],
-     ["Accept", "*/*"],
-     ["Accept-Encoding", "gzip, deflate"],
-     ["Connection", "keep-alive"],
-     ["user-agent", "testclient"]
-    ],
-    "body": {
-     "text": ""
-    }
-   },
-   "response": {
-    "status": 200,
-    "headers": [
-     ["content-length", "288"],
-     ["content-type", "application/json"]
-    ],
-    "body": {
-     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
     }
    },
    "files": {},

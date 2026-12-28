@@ -172,9 +172,12 @@ def _files_difference(
 
 
 def _send(
-    base: urllib.parse.SplitResult, request: dict[str, Any]
+    base: urllib.parse.SplitResult, request: dict[str, Any], tags: fmt.EntityTags
 ) -> tuple[int, list[tuple[str, str]], bytes]:
-    """Send a recorded request as it is and return status, headers and body."""
+    """Send a recorded request as it is and return status, headers and body.
+
+    Only the entity tags are those of this server, in the request and in the answer.
+    """
     connection = http.client.HTTPConnection(
         base.hostname or "127.0.0.1", base.port or 80, timeout=_REQUEST_TIMEOUT
     )
@@ -183,12 +186,13 @@ def _send(
             request["method"], request["target"], skip_host=True, skip_accept_encoding=True
         )
         for name, value in request["headers"]:
-            connection.putheader(name, value)
+            connection.putheader(name, tags.expanded(name, value))
         body = fmt.decode_bytes(request["body"], "")
         connection.endheaders(body if body else None)
         response = connection.getresponse()
         data = response.read()
-        return response.status, response.getheaders(), data
+        headers = [(name, tags.shown(name, value)) for name, value in response.getheaders()]
+        return response.status, headers, data
     finally:
         connection.close()
 
@@ -392,48 +396,58 @@ def replay_case(
         for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
     ]
     ended = False
+    last_files: dict[str, Any] = {}
     values: dict[str, str] = {}
+    tags = fmt.EntityTags()
     attempted = 0
     for exchange in document["exchanges"]:
         label = exchange["label"]
         scenario_module.pin_backup_times(root, setup["now"])
         try:
             attempted += 1
-            status, headers, body = _send(base, exchange["request"])
+            status, headers, body = _send(base, exchange["request"], tags)
         except (OSError, http.client.HTTPException) as error:
             problems.append(f"{label}: no answer ({error})")
             if report is not None:
                 report.append((label, False))
             break
-        after = scenario_module.snapshot(root, watch)
+        ended = exchange["ends_server"]
         differences = [
             f"{label}: {item}"
             for item in _compare_response(exchange, status, headers, body, shown_root, values)
         ]
-        differences += [
-            f"{label}: {item}"
-            for item in _files_difference(exchange["files"], files, after, shown_root)
-        ]
+        if ended and process is not None:
+            # The server may save before or after it answers: compare at its end.
+            last_files = exchange["files"]
+        else:
+            after = scenario_module.snapshot(root, watch)
+            differences += [
+                f"{label}: {item}"
+                for item in _files_difference(exchange["files"], files, after, shown_root)
+            ]
+            files = after
         problems += differences
         if report is not None:
             report.append((label, not differences))
-        files = after
-        ended = exchange["ends_server"]
     if process is not None:
-        problems += _end_problems(document, process, ended, files, root)
+        expected = {**last_files, **document["shutdown"]["files"]}
+        problems += _end_problems(process, ended, expected, files, watch, root)
     if problems:
         problems.append(f"attempted {attempted} of {len(document['exchanges'])} requests")
     return problems
 
 
 def _end_problems(
-    document: dict[str, Any],
     process: subprocess.Popen[bytes],
     ended: bool,
+    expected: dict[str, Any],
     files: dict[str, Any],
+    watch: tuple[str, ...],
     root: Path,
 ) -> list[str]:
     """End the server (unless its last exchange ended it) and compare its end.
+
+    ``files`` are the watched files before, ``expected`` those it writes at its end.
 
     A server that a request ended must exit with status 0; one ended by ``SIGTERM`` with
     0 or by the signal (``-15``, or ``143`` from a shell that ran it).
@@ -453,11 +467,9 @@ def _end_problems(
     allowed = (0,) if ended else (0, -signal.SIGTERM, 128 + signal.SIGTERM)
     if process.returncode not in allowed and not problems:
         problems.append(f"end: exit status {process.returncode}, expected one of {list(allowed)}")
-    watch = tuple(document["setup"]["watch"])
     after = scenario_module.snapshot(root, watch)
     problems += [
-        f"end: {item}"
-        for item in _files_difference(document["shutdown"]["files"], files, after, str(root))
+        f"end: {item}" for item in _files_difference(expected, files, after, str(root))
     ]
     return problems
 

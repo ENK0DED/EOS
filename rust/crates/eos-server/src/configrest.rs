@@ -1,22 +1,25 @@
 //! Configuration endpoints of `server/eos.py`. Validation precedes mutation,
 //! and masked settings are omitted from writes so their sources are preserved.
 
-use eos_commonsettings::optimization::client_optimization_settings;
+use std::sync::OnceLock;
+
+use eos_commonsettings::optimization::{client_optimization_settings, planning_setting_path};
 use eos_config::base::attr;
 use eos_config::config::ConfigEos;
-use eos_config::error::{Error, class_of, raised, value_error};
+use eos_config::error::{Error, class_of, is_value_error, raised, validation_text, value_error};
+use eos_coremodel::pyjson::{DumpsOptions, dumps};
 use eos_http::app::{HandlerResult, Reply};
 use eos_http::body::json_loads;
 use eos_http::encode::json_response;
 use eos_http::eosroutes::RouteRow;
 use eos_http::params::{Arguments, Default as ParamDefault, Location, Param, Signature};
-use eos_http::problem::{EosProblem, Exception, Raised};
+use eos_http::problem::{EosProblem, Raised};
 use eos_http::request::Request;
-use eos_pydantic::errors::LocItem;
 use eos_pydantic::model::{model_validate, setattr};
 use eos_pydantic::schema::Type;
 use eos_pydantic::serialize::{DumpOptions, model_dump};
 use eos_pydantic::value::{Dict, Value, py_eq};
+use sha2::{Digest, Sha256};
 
 use crate::secrets::{is_masked, is_secret_key, mask_value, redact, strip_masked};
 
@@ -28,34 +31,126 @@ fn config_error(error: crate::Error) -> Error {
     raised(error.class, error.message)
 }
 
-/// `_config_update_error` deliberately excludes rejected input and context.
+/// `REJECTED_SETTING_ERRORS`: the configuration rejects a value that a client sent with one
+/// of these exceptions. Any other exception means that EOS failed.
+fn is_rejection(error: &Error) -> bool {
+    is_value_error(error)
+        || matches!(
+            class_of(error),
+            "KeyError" | "IndexError" | "TypeError" | "AttributeError"
+        )
+}
+
+/// `_config_path_detail`: the path first, an empty path gives the message alone.
+fn path_detail(path: &str, message: &str) -> String {
+    if path.is_empty() {
+        message.to_owned()
+    } else {
+        format!("{path}: {message}")
+    }
+}
+
+/// `_config_update_error` deliberately excludes rejected input and context. An exception
+/// that rejects no setting is the internal error it is.
 fn update_error(error: Error, path: &str) -> Raised {
+    if !is_rejection(&error) {
+        return unexpected(error);
+    }
     let detail = match error {
-        Error::Validation(validation) => validation
-            .errors
-            .iter()
-            .map(|line| {
-                let at = line
-                    .loc
-                    .iter()
-                    .map(|item| match item {
-                        LocItem::Str(s) => s.clone(),
-                        LocItem::Int(i) => i.to_string(),
-                    })
-                    .collect::<Vec<_>>()
-                    .join(".");
-                format!("{at}: {}", line.kind.message(validation.input_type))
-            })
-            .collect::<Vec<_>>()
-            .join("\n"),
+        Error::Validation(validation) => validation_text(&validation, "\n"),
         Error::Raised(e) => e.message,
     };
-    let detail = if path.is_empty() {
-        detail
-    } else {
-        format!("{path}: {detail}")
+    EosProblem::new(
+        400,
+        "Error on update of configuration",
+        &path_detail(path, &detail),
+    )
+    .into()
+}
+
+/// `_ETAG_KEY`: the key of the entity tags, valid only while this server runs.
+///
+/// # Errors
+///
+/// The `OSError` of a system without random bytes.
+fn etag_key() -> Result<&'static [u8; 32], Error> {
+    use std::io::Read;
+    static KEY: OnceLock<[u8; 32]> = OnceLock::new();
+    if let Some(key) = KEY.get() {
+        return Ok(key);
+    }
+    let mut key = [0; 32];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut file| file.read_exact(&mut key))
+        .map_err(|e| eos_config::error::os_error(&e, "/dev/urandom"))?;
+    Ok(KEY.get_or_init(|| key))
+}
+
+/// `hmac.new(key, message, hashlib.sha256).hexdigest()` for a key shorter than a block.
+fn hmac_sha256(key: &[u8; 32], message: &[u8]) -> String {
+    let pad = |byte: u8| {
+        let mut block = [byte; 64];
+        for (padded, key) in block.iter_mut().zip(key) {
+            *padded ^= key;
+        }
+        block
     };
-    EosProblem::new(400, "Error on update of configuration", &detail).into()
+    let inner = Sha256::new()
+        .chain_update(pad(0x36))
+        .chain_update(message)
+        .finalize();
+    let outer = Sha256::new()
+        .chain_update(pad(0x5c))
+        .chain_update(inner)
+        .finalize();
+    outer.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// `_config_value_etag(path, encoded)`: the entity tag of an encoded, unmasked value, so a
+/// changed secret changes it. The path is part of it: comparing the tags of a guess and of a
+/// masked secret tells nothing.
+fn value_etag(path: &str, encoded: &Value) -> Result<String, Error> {
+    let options = DumpsOptions {
+        separators: Some((",".into(), ":".into())),
+        sort_keys: true,
+        ..DumpsOptions::default()
+    };
+    let text = dumps(encoded, &options).map_err(|e| eos_config::error::from_core(&e))?;
+    let tagged = format!("{}\0{text}", planning_setting_path(path.trim_matches('/')));
+    Ok(format!(
+        "\"{}\"",
+        hmac_sha256(etag_key()?, tagged.as_bytes())
+    ))
+}
+
+/// `_check_config_precondition(path, if_match)`: 412 if the value is not the one the client
+/// read.
+fn check_precondition(config: &ConfigEos, path: &str, if_match: &str) -> Result<(), Raised> {
+    let current = config
+        .get_nested_value(path)
+        .and_then(|value| config.value_json_data(&value))
+        .and_then(|value| value_etag(path, &value));
+    let current = match current {
+        Ok(tag) => Some(tag),
+        // No value there any more: it is not the one read.
+        Err(error) if is_rejection(&error) && class_of(&error) != "TypeError" => None,
+        Err(error) => return Err(unexpected(error)),
+    };
+    let matches = current.is_some_and(|current| {
+        if_match
+            .split(',')
+            .map(str::trim)
+            .any(|tag| tag == "*" || tag == current)
+    });
+    if matches {
+        return Ok(());
+    }
+    Err(EosProblem::new(
+        412,
+        "Configuration changed meanwhile",
+        &format!("{path} was changed after it was read; read it again and repeat the change."),
+    )
+    .into())
 }
 
 fn response(value: &Value) -> HandlerResult {
@@ -63,32 +158,35 @@ fn response(value: &Value) -> HandlerResult {
 }
 
 fn read_key(config: &ConfigEos, path: &str) -> HandlerResult {
-    let read = || -> Result<Value, Error> {
-        let value = config.value_json_data(&config.get_nested_value(path)?)?;
-        let key = path
-            .trim_matches('/')
-            .rsplit('/')
-            .next()
-            .unwrap_or_default();
-        if is_secret_key(key) && !matches!(value, Value::Dict(_) | Value::List(_)) {
-            return Ok(mask_value(key, &value));
-        }
-        redact(&value).map_err(config_error)
-    };
-    let result = read().map_err(|error| {
-        let mut problem = EosProblem::new(
-            if class_of(&error) == "KeyError" {
-                404
-            } else {
-                400
-            },
+    let value = config.get_nested_value(path).map_err(|error| {
+        let status = match class_of(&error) {
+            "KeyError" => 404,
+            "TypeError" => return unexpected(error),
+            _ if is_rejection(&error) => 400,
+            _ => return unexpected(error),
+        };
+        EosProblem::new(
+            status,
             "Error on config value retrieval",
-            &format!("{error},'{path}', "),
-        );
-        problem.cause = Some(Exception::new(class_of(&error), &error.to_string()));
-        problem
+            &path_detail(path, &error.to_string()),
+        )
+        .into()
     })?;
-    response(&result)
+    let encoded = config.value_json_data(&value).map_err(unexpected)?;
+    let key = path
+        .trim_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or_default();
+    let shown = if is_secret_key(key) && !matches!(encoded, Value::Dict(_) | Value::List(_)) {
+        mask_value(key, &encoded)
+    } else {
+        redact(&encoded).map_err(config_error).map_err(unexpected)?
+    };
+    let mut answer = json_response(200, &shown)?;
+    let tag = value_etag(path, &encoded).map_err(unexpected)?;
+    answer.headers.push(("etag".to_owned(), tag.into_bytes()));
+    Ok(Reply::Response(answer))
 }
 
 fn write_key(
@@ -204,6 +302,12 @@ fn arguments(row: &RouteRow, request: &Request, config: &ConfigEos) -> Result<Ar
                     &Type::Any,
                     ParamDefault::Value(Value::None),
                 )?);
+                signature = signature.param(param(
+                    Location::Header,
+                    "if_match",
+                    &Type::optional(Type::Str),
+                    ParamDefault::Value(Value::None),
+                )?);
             }
         }
         _ => (),
@@ -211,20 +315,14 @@ fn arguments(row: &RouteRow, request: &Request, config: &ConfigEos) -> Result<Ar
     config.scoped(|| signature.solve(request))
 }
 
-/// Dispatch the eight configuration operations on the worker's active configuration.
+/// Dispatch the configuration operations on the worker's active configuration.
 ///
 /// # Errors
 ///
 /// Returns request validation errors, EOS problem details or an internal error
 /// for an unexpected filesystem or configuration failure.
 pub fn handle(row: &RouteRow, request: Request, config: &mut ConfigEos) -> HandlerResult {
-    handle_with_logger(row, request, config, None, &mut false)
-}
-
-enum Change {
-    Read,
-    Edited,
-    Saved,
+    handle_with_logger(row, request, config, None)
 }
 
 pub(crate) fn handle_with_logger(
@@ -232,7 +330,6 @@ pub(crate) fn handle_with_logger(
     request: Request,
     config: &mut ConfigEos,
     logger: Option<&eos_logging::Logger>,
-    pending: &mut bool,
 ) -> HandlerResult {
     let args = arguments(row, &request, config)?;
     let argument = |name| {
@@ -244,49 +341,50 @@ pub(crate) fn handle_with_logger(
             .as_str_like()
             .ok_or_else(|| Raised::other("TypeError", name))
     };
-    let generation = config.settings_generation();
-    let change = match row.2 {
+    match row.2 {
         "fastapi_config_backup_get" => {
             return Ok(Reply::Content(Value::Dict(
                 config.verified_backups().map_err(unexpected)?,
             )));
         }
         "fastapi_config_reset_post" => {
-            config.reset_settings().map_err(unexpected)?;
-            Change::Saved
+            config.reset_settings().map_err(|e| update_error(e, ""))?;
         }
         "fastapi_config_revert_put" => {
             config
                 .revert_settings(text("backup_id")?)
-                .map_err(unexpected)?;
-            Change::Edited
+                .map_err(|e| match class_of(&e) {
+                    "FileNotFoundError" => {
+                        EosProblem::new(404, "Configuration backup not found", &e.to_string())
+                            .into()
+                    }
+                    _ => update_error(e, ""),
+                })?;
         }
         "fastapi_config_file_put" => {
             if let Some(reason) = config.planning_block() {
                 return Err(EosProblem::new(409, "Configuration not saved", reason).into());
             }
             config.to_config_file().map_err(unexpected)?;
-            Change::Saved
         }
-        "fastapi_config_get" => Change::Read,
+        "fastapi_config_get" => (),
         "fastapi_config_put" => {
             write_settings(config, argument("settings")?, &request)
                 .map_err(|e| update_error(e, ""))?;
-            Change::Edited
+        }
+        "fastapi_config_readiness_get" => {
+            return Ok(Reply::Content(config.readiness().map_err(unexpected)?));
         }
         "fastapi_config_get_key" => return read_key(config, text("path")?),
         "fastapi_config_put_key" => {
             let path = text("path")?;
+            if let Some(if_match) = argument("if_match")?.as_str_like() {
+                check_precondition(config, path, if_match)?;
+            }
             write_key(config, path, argument("value")?, logger)
                 .map_err(|e| update_error(e, path))?;
-            Change::Edited
         }
         _ => return Err(Raised::other("KeyError", row.2)),
-    };
-    match change {
-        Change::Saved => *pending = false,
-        Change::Edited => *pending |= config.settings_generation() != generation,
-        Change::Read => {}
     }
     let encoded = config.to_json_data().map_err(unexpected)?;
     response(&redact(&encoded).map_err(config_error).map_err(unexpected)?)

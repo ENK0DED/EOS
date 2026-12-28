@@ -67,6 +67,14 @@ pub(crate) const GROUPS: &[(&str, &[&str])] = &[
     ("presence", &["PresenceHistory"]),
 ];
 
+/// The registered provider of an id of a request, e.g. to name it in the log.
+pub fn provider_name(id: &str) -> Option<&'static str> {
+    GROUPS
+        .iter()
+        .flat_map(|(_, ids)| ids.iter().copied())
+        .find(|name| *name == id)
+}
+
 /// Settings validator input, available before constructing a prediction.
 pub struct ProviderIds;
 impl PredictionProviderIds for ProviderIds {

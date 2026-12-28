@@ -2,10 +2,14 @@
 use crate::{
     DataError, Result,
     elecpriceabc::*,
-    priceabc::{MAX_SLOTS, resolution_seconds},
+    priceabc::{MAX_SLOTS, US_PER_SECOND, resolution_seconds},
     service::*,
 };
-use eos_data::{sequence::DataSequence, series::Series, timestamp::instant_us};
+use eos_data::{
+    sequence::DataSequence,
+    series::Series,
+    timestamp::{datetime_utc, floor_div, instant_us},
+};
 use eos_pydantic::{
     schema::{Field, ModelBuilder, Type},
     value::{Dict, Value},
@@ -190,6 +194,61 @@ pub fn parse_data(response: &Value, home_id: Option<&str>, zone: &str) -> Result
     Ok(series(prices))
 }
 
+/// `_published_resolution_seconds`: the slot size of the prices of today and tomorrow.
+/// The hourly fallback query still returns a quarter-hourly history, so the slot size of
+/// the whole series may differ.
+pub fn published_resolution_seconds(
+    response: &Value,
+    home_id: Option<&str>,
+    prices: &Series,
+) -> Result<i64> {
+    let [_, today, tomorrow] = price_groups(response, home_id)?;
+    if today.len() + tomorrow.len() < 2 {
+        return Ok(resolution_seconds(&prices.index));
+    }
+    let index = today
+        .iter()
+        .chain(tomorrow)
+        .map(|row| instant_us(&date(Input::Str(field(row, "startsAt").str()), "UTC")?))
+        .collect::<Result<Vec<_>>>()?;
+    Ok(resolution_seconds(&index))
+}
+
+/// `_store_raw_prices`: stores the prices and drops the older ones within their slots.
+/// After a change from quarter-hourly to hourly prices, those of an earlier update would
+/// otherwise stay between the new ones. Older prices in a gap of the series stay.
+fn store_raw_prices(sequence: &mut DataSequence, prices: &Series, seconds: i64) -> Result<()> {
+    let slot = seconds * US_PER_SECOND;
+    let (Some(&first), Some(&last)) = (prices.index.first(), prices.index.last()) else {
+        return Ok(());
+    };
+    let stored = sequence
+        .key_to_raw_series(
+            KEYS.raw,
+            Some(&datetime_utc(first)?),
+            Some(&datetime_utc(last + slot)?),
+            true,
+        )?
+        .index;
+    let mut superseded: Vec<i64> = stored
+        .into_iter()
+        .filter_map(|stamp| {
+            let after = prices.index.partition_point(|t| *t <= stamp);
+            let start = *prices.index.get(after.checked_sub(1)?)?;
+            (start < stamp && stamp < start + slot).then_some(start)
+        })
+        .collect();
+    superseded.dedup();
+    for start in superseded {
+        sequence.key_delete_by_datetime(
+            KEYS.raw,
+            Some(&datetime_utc(start + US_PER_SECOND)?),
+            Some(&datetime_utc(start + slot)?),
+        )?;
+    }
+    store(sequence, prices, seconds)
+}
+
 /// Tibber uses strict thresholds of seven and thirty-five days, ignoring non-finite prices.
 pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<Vec<f64>> {
     if history.len() > MAX_SLOTS
@@ -283,25 +342,29 @@ pub fn update_with_training(
     training.reset();
     let response = request_forecast(inputs, transport)?;
     let start = instant_us(inputs.start_time()?)?;
-    let prices = parse_data(
-        &response,
-        inputs.settings.get("home_id").and_then(Value::as_str_like),
-        inputs.timezone,
-    )?;
-    let last = prices
+    let home_id = inputs.settings.get("home_id").and_then(Value::as_str_like);
+    let prices = parse_data(&response, home_id, inputs.timezone)?;
+    let resolution = published_resolution_seconds(&response, home_id, &prices)?;
+    // A quarter-hourly history may reach into the last hourly slot: the forecast starts
+    // after it.
+    let slot = resolution * US_PER_SECOND;
+    let highest = prices
         .index
         .last()
-        .copied()
+        .map(|last| floor_div(*last, slot) * slot)
         .ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
     let gross_start = start.min(prices.index.first().copied().unwrap_or(start));
-    store(sequence, &prices)?;
+    store_raw_prices(sequence, &prices, resolution)?;
     finish(
         sequence,
         inputs,
-        gross_start,
-        last,
-        resolution_seconds(&prices.index),
-        crate::training::Market::Tibber,
+        &Published {
+            gross_start,
+            highest,
+            resolution,
+            market: crate::training::Market::Tibber,
+            store: store_raw_prices,
+        },
         training,
     )
 }

@@ -1,0 +1,268 @@
+{
+ "format": "eos-golden/3",
+ "case": "measurement/energy/overlapping_readings",
+ "function": "parity.targets.measurementenergy:overlapping_readings",
+ "description": "Readings less than the duration of a source interval apart, with fractions of a second, runs of them, and the channels without source intervals.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "start",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 900,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": [
+    {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+    {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+    {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+    {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+    {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"}
+   ]
+  },
+  {
+   "label": "end",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 900,
+     "timestamp_reference": "end"
+    }
+   },
+   "result": [
+    {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+    {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+    {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+    {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+    {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"}
+   ]
+  },
+  {
+   "label": "300 s",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 300,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "2**70 s",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": ["int", "1180591620717411303424"],
+     "timestamp_reference": "start"
+    }
+   },
+   "result": [
+    {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+    {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+    {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+    {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+    {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+    {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+    {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+    {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+   ]
+  },
+  {
+   "label": "0 s",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 0,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "no duration",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": null,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "meter",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "cumulative_energy",
+     "unit": "Wh",
+     "interval_seconds": 900
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "power",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"},
+     {"$f64": "41d954fd21000000", "repr": "1700000900.0"},
+     {"$f64": "41d954fdb7000000", "repr": "1700001500.0"},
+     {"$f64": "41d954fe02000000", "repr": "1700001800.0"},
+     {"$f64": "41d954fee3000000", "repr": "1700002700.0"},
+     {"$f64": "41d954ffc3fffffc", "repr": "1700003599.999999"},
+     {"$f64": "41d95500a5000000", "repr": "1700004500.0"},
+     {"$f64": "41d955050a000000", "repr": "1700009000.0"}
+    ],
+    "channel": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 300
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "none",
+   "args": {
+    "timestamps": [],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 900,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "one",
+   "args": {
+    "timestamps": [
+     {"$f64": "41d954fc40000000", "repr": "1700000000.0"}
+    ],
+    "channel": {
+     "quantity": "interval_energy",
+     "unit": "Wh",
+     "interval_seconds": 900,
+     "timestamp_reference": "start"
+    }
+   },
+   "result": []
+  }
+ ]
+}

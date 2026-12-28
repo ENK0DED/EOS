@@ -28,6 +28,9 @@ pub(crate) fn range_too_large() -> DataError {
     )
 }
 
+/// The visitor of [`RecordStore::scan`].
+pub type Visitor<'a> = &'a mut dyn FnMut(DbTimestamp, Result<Value>, usize) -> Result<bool>;
+
 /// The records of one namespace in a store.
 pub trait RecordStore {
     /// The records with `start <= timestamp < end`, in timestamp order.
@@ -42,27 +45,10 @@ pub trait RecordStore {
         end: Bound,
     ) -> Result<Vec<(DbTimestamp, Value)>>;
 
-    /// Visit the same records as [`Self::load_range`] without retaining every dump.
-    /// Persistent stores stream pages and pass the raw plus expanded byte cost
-    /// as the third argument. The default uses already materialized rows.
-    ///
-    /// # Errors
-    /// The first error from the store or visitor stops the scan.
-    fn visit_range(
-        &mut self,
-        namespace: &str,
-        start: Bound,
-        end: Bound,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<()>,
-    ) -> Result<()> {
-        for (ts, record) in self.load_range(namespace, start, end)? {
-            visit(ts, record, 0)?;
-        }
-        Ok(())
-    }
-
-    /// Scan in either order. The visitor returns false to stop at the current row.
-    /// Persistent implementations stop reading pages immediately.
+    /// Scan in either order without retaining every dump. The visitor gets the record,
+    /// or why it cannot be read, and its raw plus expanded bytes (0: not known). It
+    /// returns false to stop at the current row. Persistent implementations stream pages
+    /// and stop reading them immediately.
     ///
     /// # Errors
     /// The first store or visitor error.
@@ -72,27 +58,21 @@ pub trait RecordStore {
         start: Bound,
         end: Bound,
         reverse: bool,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+        visit: Visitor<'_>,
     ) -> Result<()> {
+        let mut rows = self.load_range(namespace, start, end)?;
         if reverse {
-            for (ts, record) in self.load_range(namespace, start, end)?.into_iter().rev() {
-                if !visit(ts, record, 0)? {
-                    break;
-                }
+            rows.reverse();
+        }
+        for (ts, record) in rows {
+            if !visit(ts, Ok(record), 0)? {
+                break;
             }
-        } else {
-            let mut more = true;
-            self.visit_range(namespace, start, end, &mut |ts, record, cost| {
-                if more {
-                    more = visit(ts, record, cost)?;
-                }
-                Ok(())
-            })?;
         }
         Ok(())
     }
 
-    /// The first at most `limit` keys of a half-open range, for batched deletions.
+    /// The first at most `limit` keys of a half-open range.
     ///
     /// # Errors
     /// A backend error.
@@ -243,7 +223,7 @@ impl RecordStore for MemoryStore {
         start: Bound,
         end: Bound,
         reverse: bool,
-        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<bool>,
+        visit: Visitor<'_>,
     ) -> Result<()> {
         if let Some(rows) = self.records.get(namespace) {
             let mut rows = rows
@@ -254,7 +234,7 @@ impl RecordStore for MemoryStore {
             } else {
                 rows.next()
             } {
-                if !visit(ts, row.clone(), 0)? {
+                if !visit(ts, Ok(row.clone()), 0)? {
                     break;
                 }
             }

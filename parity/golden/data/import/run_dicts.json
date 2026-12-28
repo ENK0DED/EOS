@@ -116,13 +116,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "error": ["ValueError", "No key of the import data can be imported: date_time, load0_mr, price_wh. Allowed keys: power_w."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -210,7 +210,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -282,7 +282,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -374,10 +374,10 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: price_wh. Allowed keys: load0_mr."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -483,7 +483,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -635,7 +635,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: date_time, label, load0_mr. Allowed keys: ."]
     },
     {
      "state": {
@@ -771,10 +771,10 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -846,7 +846,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, load0_mr, unknown_w. Allowed keys: power_w, price_wh."]
     },
     {
      "steps": [
@@ -901,7 +901,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -950,7 +950,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -1013,7 +1013,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -1049,7 +1049,143 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "c06d4f95810624dd", "repr": "-234.487"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "c10c9fb800000000", "repr": "-234487.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:15:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "4085f1810624dd2f", "repr": "702.188"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "41256dd800000000", "repr": "702188.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "40a0b526e978d4fe", "repr": "2138.576"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "414050e800000000", "repr": "2138576.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T00:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "c0437c8b43958106", "repr": "-38.973"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "c0e307a000000000", "repr": "-38973.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T00:15:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "4095dfe560418937", "repr": "1399.974"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "41355ca600000000", "repr": "1399974.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -1129,10 +1265,10 @@
      "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, power_w, price_wh. Allowed keys: ."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -1254,7 +1390,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -1321,7 +1457,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr, price_wh, unknown_w. Allowed keys: power_w."]
     },
     {
      "state": {
@@ -1436,7 +1572,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -1611,14 +1747,96 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "4056f0b439581062", "repr": "91.761"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "40f6671000000000", "repr": "91761.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "408ce983126e978d", "repr": "925.189"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "412c3c0a00000000", "repr": "925189.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "c0685f4395810625", "repr": "-194.977"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "c107cd0800000000", "repr": "-194977.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -1673,7 +1891,7 @@
      "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
      "steps": [
@@ -1792,7 +2010,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -1859,7 +2077,7 @@
      "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -1918,7 +2136,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "steps": [
@@ -1936,7 +2154,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -1962,7 +2180,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -2012,7 +2230,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -2069,7 +2287,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -2147,7 +2365,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "steps": [
@@ -2229,7 +2447,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "ok": null
@@ -2338,10 +2556,10 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: date_time. Allowed keys: power_w, price_wh."]
     },
     {
      "state": {
@@ -2548,7 +2766,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -2592,7 +2810,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -2683,7 +2901,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -2730,7 +2948,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -2799,7 +3017,7 @@
      "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
      "state": {
@@ -3013,14 +3231,69 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T22:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "40a20047ae147ae1", "repr": "2304.14"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "4141944600000000", "repr": "2304140.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T22:15:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "40a210e3d70a3d71", "repr": "2312.445"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "4141a47e80000000", "repr": "2312445.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -3062,7 +3335,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Invalid time string format 'bad'"]
     },
     {
      "state": {
@@ -3151,13 +3424,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr, unknown_w. Allowed keys: power_w, price_wh."]
     },
     {
      "state": {
@@ -3214,7 +3487,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -3359,10 +3632,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -3441,7 +3714,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, price_wh, unknown_w. Allowed keys: power_w."]
     },
     {
      "ok": null
@@ -3558,7 +3831,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -3657,7 +3930,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -3719,12 +3992,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -3808,13 +4081,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, load0_mr, unknown_w. Allowed keys: ."]
     },
     {
      "state": {
@@ -3857,7 +4130,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -3945,7 +4218,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
     },
     {
      "state": {
@@ -4023,13 +4296,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -4121,7 +4394,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -4177,7 +4450,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr, price_wh. Allowed keys: ."]
     },
     {
      "state": {
@@ -4344,7 +4617,7 @@
      "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -4386,7 +4659,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: price_wh, unknown_w. Allowed keys: power_w."]
     },
     {
      "state": {
@@ -4490,7 +4763,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
       }
      ]
     },
@@ -4516,7 +4789,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -4591,7 +4864,7 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'power_w': 1 validation error for ParityRecord\npower_w\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     },
     {
      "state": {
@@ -4654,12 +4927,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "steps": [
@@ -4760,7 +5033,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: unknown_w. Allowed keys: power_w, price_wh."]
     },
     {
      "steps": [
@@ -4858,10 +5131,10 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -5008,7 +5281,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
@@ -5071,7 +5344,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -5142,7 +5415,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, load0_mr. Allowed keys: power_w."]
     },
     {
      "error": ["ValueError", "Timezone-aware datetime required"]
@@ -5231,7 +5504,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Value for key 'power_w' must be a list, tuple, or array"]
     },
     {
      "ok": null
@@ -5589,7 +5862,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
@@ -5676,7 +5949,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr. Allowed keys: ."]
     },
     {
      "state": {
@@ -5749,7 +6022,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -5888,10 +6161,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
     },
     {
      "state": {
@@ -5975,7 +6248,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -6038,7 +6311,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "steps": [
@@ -6064,7 +6337,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -6073,7 +6346,86 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T02:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "3ff0000000000000", "repr": "1.0"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T03:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "409392b74bc6a7f0", "repr": "1252.679"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T04:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "c06b7a9fbe76c8b4", "repr": "-219.832"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -6125,7 +6477,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: unknown_w. Allowed keys: power_w."]
     },
     {
      "state": {
@@ -6194,7 +6546,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -6240,7 +6592,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -6296,7 +6648,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, unknown_w. Allowed keys: ."]
     },
     {
      "state": {
@@ -6484,7 +6836,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -6574,7 +6926,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -6710,7 +7062,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "All value lists must have the same length. Found lengths: {'load0_mr': 2, 'price_wh': 0}"]
     },
     {
      "state": {
@@ -6782,17 +7134,171 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "4096a348b4395810", "repr": "1448.821"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "40a24988b4395810", "repr": "2340.767"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "40a1e20624dd2f1b", "repr": "2289.012"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "406965e353f7ced9", "repr": "203.184"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T03:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 1744]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "408705cac083126f", "repr": "736.724"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -6828,7 +7334,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -6881,10 +7387,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -6978,7 +7484,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -7110,7 +7616,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -7118,7 +7624,7 @@
      "error": ["ValueError", "Invalid interval in import data: Invalid time string format 'bad'"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -7190,7 +7696,7 @@
      "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -7457,7 +7963,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -7571,7 +8077,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "No key of the import data can be imported: load0_mr. Allowed keys: date_time, label, power_w, price_wh."]
       }
      ]
     },
@@ -7597,12 +8103,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'power_w': The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."]
     },
     {
      "state": {
@@ -7655,7 +8161,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -7732,7 +8238,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
       }
      ]
     },
@@ -7782,7 +8288,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -7828,7 +8334,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -7920,7 +8426,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
@@ -7982,7 +8488,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -8006,7 +8512,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -8015,7 +8521,34 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T04:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "40936574bc6a7efa", "repr": "1241.364"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -8098,17 +8631,42 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T03:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "c070670a3d70a3d7", "repr": "-262.44"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -8194,10 +8752,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
@@ -8392,13 +8950,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, unknown_w. Allowed keys: load0_mr."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr. Allowed keys: ."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'power_w': 1 validation error for ParityRecord\npower_w\n  Input should be a valid number [type=float_type, input_value=[[2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
     },
     {
      "state": {
@@ -8445,7 +9003,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -8463,7 +9021,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -8581,7 +9139,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -8710,10 +9268,10 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
     },
     {
      "state": {
@@ -8808,7 +9366,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
       }
      ]
     },
@@ -8923,7 +9481,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -9037,15 +9595,15 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -9095,7 +9653,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -9287,12 +9845,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "steps": [
@@ -9420,7 +9978,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -9536,7 +10094,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -9556,7 +10114,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -9568,7 +10126,29 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "off"],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -9613,7 +10193,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "steps": [
@@ -9676,7 +10256,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -9686,7 +10266,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Invalid time string format 'bad'"]
     },
     {
      "state": {
@@ -9758,7 +10338,7 @@
      "error": ["ValueError", "No key of the import data can be imported: price_wh. Allowed keys: power_w."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: load0_mr, unknown_w. Allowed keys: power_w."]
     },
     {
      "steps": [
@@ -9782,7 +10362,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -9791,7 +10371,35 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T22:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "c07e2974bc6a7efa", "repr": "-482.591"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "c11d747c00000000", "repr": "-482591.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -9842,10 +10450,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -9859,7 +10467,34 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T22:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "c07139ef9db22d0e", "repr": "-275.621"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -9933,10 +10568,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, load0_mr, power_w. Allowed keys: ."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -10007,7 +10642,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -10111,17 +10746,90 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'price_wh': The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T03:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "40a297126e978d50", "repr": "2379.536"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "40a292ed0e560419", "repr": "2377.463"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "40816a4395810625", "repr": "557.283"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -10171,7 +10879,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
     },
     {
      "steps": [
@@ -10262,12 +10970,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -10281,7 +10989,38 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T04:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "407e825a1cac0831", "repr": "488.147"}
+           ],
+           [
+            "price_wh",
+            {"$f64": "409610bb645a1cac", "repr": "1412.183"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "41358c5700000000", "repr": "1412183.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -10385,7 +11124,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "All value lists must have the same length. Found lengths: {'label': 2, 'load0_mr': 1}"]
     },
     {
      "state": {
@@ -10443,7 +11182,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -10459,7 +11198,32 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "c07dc21cac083127", "repr": "-476.132"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -10506,7 +11270,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -10577,10 +11341,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label. Allowed keys: power_w."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -10644,7 +11408,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -10764,7 +11528,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -10788,7 +11552,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: price_wh. Allowed keys: ."]
     },
     {
      "state": {
@@ -10875,7 +11639,7 @@
      "error": ["ValueError", "No key of the import data can be imported: label, power_w, price_wh. Allowed keys: ."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -10920,7 +11684,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -10974,7 +11738,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Value for key 'label' must be a list, tuple, or array"]
       }
      ]
     },
@@ -11049,7 +11813,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "All value lists must have the same length. Found lengths: {'power_w': 1, 'price_wh': 2}"]
     },
     {
      "state": {
@@ -11103,7 +11867,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -11156,7 +11920,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -11216,7 +11980,7 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: power_w. Allowed keys: load0_mr."]
     },
     {
      "state": {
@@ -11267,7 +12031,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
      "state": {
@@ -11416,17 +12180,99 @@
      "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "40a2231f3b645a1d", "repr": "2321.561"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "4141b64c80000000", "repr": "2321561.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "4094dc3020c49ba6", "repr": "1335.047"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "41345f0700000000", "repr": "1335047.0"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "c0782a6a7ef9db23", "repr": "-386.651"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "c117996c00000000", "repr": "-386651.0"}
+           ]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -11477,10 +12323,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
     },
     {
      "state": {
@@ -11549,10 +12395,10 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -11597,7 +12443,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 2.5 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -11651,7 +12497,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -11730,7 +12576,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -11821,7 +12667,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
@@ -11885,7 +12731,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
     },
     {
      "steps": [
@@ -12000,7 +12846,7 @@
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -12048,7 +12894,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: unknown_w. Allowed keys: ."]
     },
     {
      "state": {
@@ -12131,7 +12977,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'price_wh': 1 validation error for ParityRecord\nprice_wh\n  Input should be a valid number [type=float_type, input_value=[[2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
     },
     {
      "state": {
@@ -12184,7 +13030,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -12236,7 +13082,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -12309,10 +13155,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
      "state": {
@@ -12429,7 +13275,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Invalid time string format 'bad'"]
     },
     {
      "state": {
@@ -12486,10 +13332,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -12539,7 +13385,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "state": {
@@ -12605,7 +13451,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "steps": [
@@ -12640,12 +13486,12 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
       }
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -12706,7 +13552,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
      "steps": [
@@ -12724,7 +13570,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -12733,7 +13579,144 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T22:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {
+                "dict": [
+                 ["a", 1]
+                ]
+               }
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-26T23:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "40a32b03126e978d", "repr": "2453.506"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               [
+                [2]
+               ]
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "408013851eb851ec", "repr": "514.44"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "4083cd4dd2f1a9fc", "repr": "633.663"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -12794,7 +13777,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -12854,7 +13837,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
     },
     {
      "state": {
@@ -13021,7 +14004,7 @@
      "error": ["ValueError", "Timezone-aware datetime required"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: date_time, label, unknown_w. Allowed keys: ."]
     },
     {
      "state": {
@@ -13071,7 +14054,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -13124,7 +14107,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -13210,7 +14193,7 @@
      "error": ["ValueError", "No key of the import data can be imported: label, load0_mr. Allowed keys: ."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -13399,7 +14382,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
      "state": {
@@ -13507,17 +14490,44 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, price_wh, unknown_w. Allowed keys: power_w."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:45:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "409bc9b22d0e5604", "repr": "1778.424"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -13612,10 +14622,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -13670,7 +14680,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -13773,7 +14783,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "steps": [
@@ -13797,7 +14807,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -13866,10 +14876,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "steps": [
@@ -13932,7 +14942,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -13991,7 +15001,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label. Allowed keys: power_w, price_wh."]
     },
     {
      "steps": [
@@ -14001,7 +15011,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -14140,7 +15150,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "ok": null
       }
      ]
     },
@@ -14149,7 +15159,50 @@
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "off"],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T05:30:00+00:00",
+             "tz": "UTC"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "on"],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }
@@ -14230,7 +15283,7 @@
      "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -14402,7 +15455,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: date_time, load0_mr, unknown_w. Allowed keys: ."]
     },
     {
      "state": {
@@ -14481,7 +15534,7 @@
      "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Error processing values for key 'load0_mr': The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."]
     },
     {
      "state": {
@@ -14607,10 +15660,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 7200 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -14682,7 +15735,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Value for key 'price_wh' must be a list, tuple, or array"]
     },
     {
      "steps": [
@@ -14692,7 +15745,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label. Allowed keys: ."]
     },
     {
      "state": {
@@ -14764,7 +15817,7 @@
        }
       },
       {
-       "error": ["RuntimeError", "Config access before init."]
+       "error": ["NotImplementedError", "Interval 420 seconds does not fit into hour in whole seconds."]
       }
      ]
     },
@@ -14905,7 +15958,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Value for key 'load0_mr' must be a list, tuple, or array"]
     },
     {
      "steps": [
@@ -14971,7 +16024,7 @@
      ]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval -900 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -15024,7 +16077,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "No key of the import data can be imported: label, price_wh, unknown_w. Allowed keys: load0_mr."]
     },
     {
      "state": {
@@ -15112,7 +16165,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
     },
     {
      "state": {
@@ -15253,13 +16306,13 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "state": {
@@ -15353,10 +16406,10 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "All value lists must have the same length. Found lengths: {'load0_mr': 6, 'label': 7, 'date_time': 7}"]
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["NotImplementedError", "Interval 0 seconds does not fit into hour in whole seconds."]
     },
     {
      "state": {
@@ -15488,7 +16541,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Value for key 'price_wh' must be a list, tuple, or array"]
     },
     {
      "steps": [
@@ -15542,7 +16595,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
     },
     {
      "steps": [
@@ -15689,7 +16742,7 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Value for key 'power_w' must be a list, tuple, or array"]
     },
     {
      "state": {
@@ -15791,17 +16844,186 @@
    },
    "result": [
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "ok": null
     },
     {
-     "error": ["RuntimeError", "Config access before init."]
+     "error": ["ValueError", "Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        []
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "407a47fbe76c8b44", "repr": "420.499"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "409fe1010624dd2f", "repr": "2040.251"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:15:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "402090e560418937", "repr": "8.283"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "c05fc83126e978d5", "repr": "-127.128"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "409bb80000000000", "repr": "1774.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T03:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "40340f1a9fbe76c9", "repr": "20.059"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
        ]
       ]
      }

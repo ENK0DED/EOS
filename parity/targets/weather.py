@@ -224,6 +224,8 @@ def _case(name: str, source: str, saved: str) -> Case:
     add("no longitude", place=(50.0, None))
     add("no horizon", hours=None)
     add("zero horizon", hours=0)
+    add("horizon over the spring change", start="2024-03-30T12:00:00", hours=34)
+    add("horizon ends within the cache hour", start="2024-10-26T20:00:00", hours=3)
     if name == "ClearOutside":
         for lat, lon, offset in [
             (22.57, 88.36, "+5.50"),
@@ -252,7 +254,9 @@ def _case(name: str, source: str, saved: str) -> Case:
         before, final = raw[:last], raw[last:]
         add("last day short column", before + final.replace(b"</li>", b"</li><li>1</li>", 1))
         add("last day too long", before + final.replace(b"</li>", b"</li>" + b"<li>1</li>" * 4, 1))
-        add("last day missing label", before + final.replace(b"fc_detail_label", b"old_label", 1))
+        incomplete = before + final.replace(b"fc_detail_label", b"old_label", 1)
+        add("last day missing label", incomplete)
+        add("last day missing label, saved forecast", incomplete, rows=seed)
         add("not a forecast", b"<html>maintenance</html>")
         return case
 

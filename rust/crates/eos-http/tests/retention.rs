@@ -247,6 +247,7 @@ async fn scenario(shutdown_timeout: PyNum, steps: &[Golden], log: Arc<MemoryLog>
                     &text(&step[3]),
                     fallback,
                     world.hook(&name, &step[5]),
+                    step.get(6).map(text).as_deref(),
                 );
                 outcome(registered.map_err(|error| error.error))
             }
@@ -255,12 +256,16 @@ async fn scenario(shutdown_timeout: PyNum, steps: &[Golden], log: Arc<MemoryLog>
                 Golden::Null
             }
             "tick" => {
-                manager.tick();
+                manager
+                    .tick()
+                    .unwrap_or_else(|error| panic!("{}", error.str()));
                 settle(&manager).await;
                 Golden::Null
             }
             "tick-nowait" => {
-                manager.tick();
+                manager
+                    .tick()
+                    .unwrap_or_else(|error| panic!("{}", error.str()));
                 for _ in 0..5 {
                     tokio::task::yield_now().await;
                 }
@@ -315,11 +320,14 @@ async fn run_loop(manager: &RetentionManager, world: &World, step: &[Golden]) ->
     .unwrap_or(0);
     let count = Arc::new(Mutex::new(0_usize));
     let events = world.events.clone();
+    let clock = world.clock.clone();
     let sleeper: Sleeper = Arc::new(move |delay: PyNum| {
         let events = events.clone();
         let count = count.clone();
+        let clock = clock.clone();
         Box::pin(async move {
             update(&events, |list| list.push(format!("sleep {delay}")));
+            update(&clock, |now| *now += delay.seconds());
             update(&count, |count| *count += 1);
             tokio::task::yield_now().await;
             tokio::task::yield_now().await;
@@ -348,13 +356,10 @@ async fn run_loop(manager: &RetentionManager, world: &World, step: &[Golden]) ->
         }
         other => panic!("activation {}", other.describe()),
     };
-    match manager
+    let RunEnd::Cancelled = manager
         .run(tick_interval, condition, check_interval, &sleeper)
-        .await
-    {
-        Ok(RunEnd::Cancelled) => Golden::list([Golden::Str("cancelled".to_owned())]),
-        Err(error) => raised(&error),
-    }
+        .await;
+    Golden::list([Golden::Str("cancelled".to_owned())])
 }
 
 fn level_name(level: Level) -> &'static str {
@@ -460,7 +465,7 @@ fn panicking_jobs_and_hooks_run_the_finally_of_run_job() {
     ];
     for (name, func, hook) in jobs {
         manager
-            .register(name, func, "interval", PyNum::Float(5.0), hook)
+            .register(name, func, "interval", PyNum::Float(5.0), hook, None)
             .unwrap_or_else(|error| panic!("{error:?}"));
     }
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -478,7 +483,9 @@ fn panicking_jobs_and_hooks_run_the_finally_of_run_job() {
     for (tick, at) in [(1, 10.0), (2, 20.0)] {
         update(&clock, |now| *now = at);
         runtime.block_on(async {
-            manager.tick();
+            manager
+                .tick()
+                .unwrap_or_else(|error| panic!("{}", error.str()));
             settle(&manager).await;
         });
         let status: Vec<String> = manager.status().iter().map(Value::repr).collect();
@@ -525,6 +532,7 @@ fn a_panicking_getter_or_condition_is_an_exception() {
             "interval",
             PyNum::Float(7.0),
             None,
+            None,
         )
         .err()
         .map(|error| error.error.repr());
@@ -542,6 +550,7 @@ fn a_panicking_getter_or_condition_is_an_exception() {
             JobFn::Sync(Arc::new(|| Ok(()))),
             "interval",
             PyNum::Float(7.0),
+            None,
             None,
         )
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -582,11 +591,7 @@ fn a_panicking_getter_or_condition_is_an_exception() {
             PyNum::Float(1.0),
             &never,
         ));
-        assert_eq!(
-            end.err().map(|error| error.class).as_deref(),
-            Some("UnboundLocalError"),
-            "{text}"
-        );
+        assert_eq!(end, RunEnd::Cancelled, "{text}");
         let records = log.take();
         assert!(
             records.iter().any(|record| record.message

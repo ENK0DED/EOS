@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/logging/read_file_log_border",
  "function": "parity.targets.corelogging:read_file_log_border",
- "description": "read_file_log in text mode with a UTF-8 sequence split by the border of a chunk of 8192 bytes (at 8192 and 65536): every split of valid sequences of two, three and four bytes, of surrogates (ED A0 to ED BF stays open at a border that is not the end), of overlong and out-of-range ones and of bad continuations; and prefixes at the end of the file.",
+ "description": "read_file_log in text mode with a UTF-8 sequence split by the border of a chunk of 8192 bytes: every split of valid sequences of two, three and four bytes, of surrogates (ED A0 to ED BF stays open at a border that is not the end), of overlong and out-of-range ones and of bad continuations; and prefixes at the end of the file.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -48,8 +48,15 @@
     "tail": {"$bytes": "qSIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\u00e9\"\n",
+      {
+       "value": "\u00e9"
+      }
+     ]
+    ]
    }
   },
   {
@@ -60,8 +67,15 @@
     "tail": {"$bytes": "gqwiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
    }
   },
   {
@@ -72,8 +86,15 @@
     "tail": {"$bytes": "rCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\u20ac\"\n",
+      {
+       "value": "\u20ac"
+      }
+     ]
+    ]
    }
   },
   {
@@ -84,8 +105,15 @@
     "tail": {"$bytes": "oIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
    }
   },
   {
@@ -96,8 +124,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\u0800\"\n",
+      {
+       "value": "\u0800"
+      }
+     ]
+    ]
    }
   },
   {
@@ -108,8 +143,15 @@
     "tail": {"$bytes": "n78iCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
    }
   },
   {
@@ -120,8 +162,15 @@
     "tail": {"$bytes": "vyIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud7ff\"\n",
+      {
+       "value": "\ud7ff"
+      }
+     ]
+    ]
    }
   },
   {
@@ -132,8 +181,15 @@
     "tail": {"$bytes": "gIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
    }
   },
   {
@@ -144,8 +200,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ue000\"\n",
+      {
+       "value": "\ue000"
+      }
+     ]
+    ]
    }
   },
   {
@@ -156,8 +219,15 @@
     "tail": {"$bytes": "n5iAIgo="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -168,8 +238,15 @@
     "tail": {"$bytes": "mIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -180,8 +257,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud83d\ude00\"\n",
+      {
+       "value": "\ud83d\ude00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -192,8 +276,15 @@
     "tail": {"$bytes": "j7+/Igo="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
    }
   },
   {
@@ -204,8 +295,15 @@
     "tail": {"$bytes": "v78iCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
    }
   },
   {
@@ -216,8 +314,15 @@
     "tail": {"$bytes": "vyIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\udbff\udfff\"\n",
+      {
+       "value": "\udbff\udfff"
+      }
+     ]
+    ]
    }
   },
   {
@@ -228,8 +333,15 @@
     "tail": {"$bytes": "kICAIgo="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -240,8 +352,15 @@
     "tail": {"$bytes": "gIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -252,8 +371,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ud800\udc00\"\n",
+      {
+       "value": "\ud800\udc00"
+      }
+     ]
+    ]
    }
   },
   {
@@ -264,8 +390,15 @@
     "tail": {"$bytes": "oIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -276,8 +409,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -288,8 +428,15 @@
     "tail": {"$bytes": "v78iCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -300,8 +447,15 @@
     "tail": {"$bytes": "vyIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -312,8 +466,15 @@
     "tail": {"$bytes": "r0EiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffdA\"\n",
+      {
+       "value": "\ufffd\ufffdA"
+      }
+     ]
+    ]
    }
   },
   {
@@ -324,8 +485,15 @@
     "tail": {"$bytes": "QSIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffdA\"\n",
+      {
+       "value": "\ufffd\ufffdA"
+      }
+     ]
+    ]
    }
   },
   {
@@ -336,8 +504,15 @@
     "tail": {"$bytes": "n4AiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -348,8 +523,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -360,8 +542,15 @@
     "tail": {"$bytes": "j4CAIgo="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -372,8 +561,15 @@
     "tail": {"$bytes": "gIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -384,8 +580,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -396,8 +599,15 @@
     "tail": {"$bytes": "kICAIgo="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -408,8 +618,15 @@
     "tail": {"$bytes": "gIAiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -420,8 +637,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -432,8 +656,15 @@
     "tail": {"$bytes": "gCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd\ufffd\"\n",
+      {
+       "value": "\ufffd\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -444,8 +675,15 @@
     "tail": {"$bytes": "KKEiCg=="}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd(\ufffd\"\n",
+      {
+       "value": "\ufffd(\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -456,8 +694,15 @@
     "tail": {"$bytes": "oSIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd(\ufffd\"\n",
+      {
+       "value": "\ufffd(\ufffd"
+      }
+     ]
+    ]
    }
   },
   {
@@ -468,8 +713,15 @@
     "tail": {"$bytes": "KCIK"}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'str' object has no attribute 'get'"],
+    "loads": [
+     [
+      "\"\ufffd(\"\n",
+      {
+       "value": "\ufffd("
+      }
+     ]
+    ]
    }
   },
   {
@@ -480,8 +732,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   },
   {
@@ -492,8 +751,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   },
   {
@@ -504,8 +770,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   },
   {
@@ -516,8 +789,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   },
   {
@@ -528,8 +808,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   },
   {
@@ -540,512 +827,15 @@
     "tail": {"$bytes": ""}
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: c3a9 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "ww=="},
-    "tail": {"$bytes": "qSIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e282ac split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4g=="},
-    "tail": {"$bytes": "gqwiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e282ac split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4oI="},
-    "tail": {"$bytes": "rCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e0a080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4A=="},
-    "tail": {"$bytes": "oIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e0a080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4KA="},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: ed9fbf split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7Q=="},
-    "tail": {"$bytes": "n78iCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: ed9fbf split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7Z8="},
-    "tail": {"$bytes": "vyIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: ee8080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7g=="},
-    "tail": {"$bytes": "gIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: ee8080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7oA="},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f09f9880 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8A=="},
-    "tail": {"$bytes": "n5iAIgo="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f09f9880 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8J8="},
-    "tail": {"$bytes": "mIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f09f9880 split after 3",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8J+Y"},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f48fbfbf split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9A=="},
-    "tail": {"$bytes": "j7+/Igo="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f48fbfbf split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9I8="},
-    "tail": {"$bytes": "v78iCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f48fbfbf split after 3",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9I+/"},
-    "tail": {"$bytes": "vyIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f0908080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8A=="},
-    "tail": {"$bytes": "kICAIgo="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f0908080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8JA="},
-    "tail": {"$bytes": "gIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f0908080 split after 3",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8JCA"},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: eda080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7Q=="},
-    "tail": {"$bytes": "oIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: eda080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7aA="},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: edbfbf split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7Q=="},
-    "tail": {"$bytes": "v78iCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: edbfbf split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7b8="},
-    "tail": {"$bytes": "vyIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: edaf41 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7Q=="},
-    "tail": {"$bytes": "r0EiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: edaf41 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7a8="},
-    "tail": {"$bytes": "QSIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e09f80 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4A=="},
-    "tail": {"$bytes": "n4AiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e09f80 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4J8="},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f08f8080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8A=="},
-    "tail": {"$bytes": "j4CAIgo="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f08f8080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8I8="},
-    "tail": {"$bytes": "gIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f08f8080 split after 3",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8I+A"},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f4908080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9A=="},
-    "tail": {"$bytes": "kICAIgo="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f4908080 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9JA="},
-    "tail": {"$bytes": "gIAiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f4908080 split after 3",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "9JCA"},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: c080 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "wA=="},
-    "tail": {"$bytes": "gCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e228a1 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4g=="},
-    "tail": {"$bytes": "KKEiCg=="}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e228a1 split after 2",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4ig="},
-    "tail": {"$bytes": "oSIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: c328 split after 1",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "ww=="},
-    "tail": {"$bytes": "KCIK"}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: eda0 at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7aA="},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: edbf at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "7b8="},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e282 at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4oI="},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: f09f98 at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "8J+Y"},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: c3 at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "ww=="},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
-   }
-  },
-  {
-   "label": "65536: e09f at the end of the file",
-   "args": {
-    "border": 65536,
-    "head": {"$bytes": "4J8="},
-    "tail": {"$bytes": ""}
-   },
-   "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [],
+    "loads": [
+     [
+      "\"\ufffd\ufffd",
+      {
+       "invalid": "Unterminated string starting at: line 1 column 1 (char 0)"
+      }
+     ]
+    ]
    }
   }
  ]

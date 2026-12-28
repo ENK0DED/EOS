@@ -267,6 +267,54 @@
        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
       }
      ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "power_w": null,
+       "load0_mr": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "price_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"},
+       "grid_import_mr": {"$f64": "401c000000000000", "repr": "7.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "configured_data": {
+        "load0_mr": null
+       },
+       "label": null
+      }
+     ],
+     ["dict", "load0_mr", null, null, false],
+     ["key_delete", "date_time", null, null],
+     [
+      "from_lists",
+      "date_time",
+      [
+       {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       }
+      ]
+     ],
      ["key_delete", "load0_mr", null, null],
      ["key_delete", "price_kwh", null, null],
      ["dict", "power_w", null, null, false],
@@ -385,6 +433,24 @@
      "ok": null
     },
     {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["KeyError", "\"Key 'load0_mr' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh']\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
      "error": ["KeyError", "\"Key 'load0_mr' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label']\""]
     },
     {
@@ -448,7 +514,7 @@
      "ok": 1
     },
     {
-     "ok": "{\"records\": [{\"date_time\": \"2024-10-27 01:00:00+02:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:30:00+02:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+01:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": \"a\", \"price_kwh\": null}]}"
+     "ok": "{\"records\": [{\"date_time\": \"2024-10-27 01:00:00+02:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:30:00+02:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+01:00\", \"configured_data\": {\"load0_mr\": null}, \"power_w\": null, \"price_wh\": 0.0002, \"label\": \"a\", \"price_kwh\": 0.2}]}"
     },
     {
      "ok": "power_w"
@@ -713,6 +779,54 @@
        "dt": ["2024-03-31T03:00:00+00:00", "Europe/Berlin"]
       }
      ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "power_w": null,
+       "load0_mr": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "price_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"},
+       "grid_import_mr": {"$f64": "401c000000000000", "repr": "7.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "configured_data": {
+        "load0_mr": null
+       },
+       "label": null
+      }
+     ],
+     ["dict", "load0_mr", null, null, false],
+     ["key_delete", "date_time", null, null],
+     [
+      "from_lists",
+      "date_time",
+      [
+       {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       {
+        "dt": ["2024-03-31T02:00:00+00:00", "Europe/Berlin"]
+       }
+      ]
+     ],
      ["key_delete", "load0_mr", null, null],
      ["key_delete", "price_kwh", null, null],
      ["dict", "power_w", null, null, false],
@@ -831,6 +945,24 @@
      "ok": null
     },
     {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["KeyError", "\"Key 'load0_mr' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh']\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
      "error": ["KeyError", "\"Key 'load0_mr' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label']\""]
     },
     {
@@ -898,7 +1030,7 @@
      "ok": 1
     },
     {
-     "ok": "{\"records\": [{\"date_time\": \"2024-03-31 00:00:00+01:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-03-31 03:00:00+02:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": \"a\", \"price_kwh\": null}]}"
+     "ok": "{\"records\": [{\"date_time\": \"2024-03-31 00:00:00+01:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-03-31 03:00:00+02:00\", \"configured_data\": {\"load0_mr\": null}, \"power_w\": null, \"price_wh\": 0.0002, \"label\": \"a\", \"price_kwh\": 0.2}]}"
     },
     {
      "ok": "power_w"
@@ -944,7 +1076,7 @@
      "now": 1729980000000000
     },
     "setup": {
-     "configured": ["load0_mr"],
+     "configured": ["load0_mr", "grid_import_mr"],
      "timezone": "Europe/Berlin"
     },
     "ops": [
@@ -1163,6 +1295,54 @@
        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
       }
      ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "power_w": null,
+       "load0_mr": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "price_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"},
+       "grid_import_mr": {"$f64": "401c000000000000", "repr": "7.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "configured_data": {
+        "load0_mr": null
+       },
+       "label": null
+      }
+     ],
+     ["dict", "load0_mr", null, null, false],
+     ["key_delete", "date_time", null, null],
+     [
+      "from_lists",
+      "date_time",
+      [
+       {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       }
+      ]
+     ],
      ["key_delete", "load0_mr", null, null],
      ["key_delete", "price_kwh", null, null],
      ["dict", "power_w", null, null, false],
@@ -1236,10 +1416,10 @@
      "error": ["ValidationError", "1 validation error for ParityRecord\npower_w\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
-     "error": ["KeyError", "\"Key 'nokey' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'nokey' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
@@ -1269,7 +1449,7 @@
      "error": ["IndexError", "list index out of range"]
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": null
@@ -1284,7 +1464,44 @@
      "ok": null
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dict": [
+       ["2024-10-27T00:00:00+02:00", null],
+       ["2024-10-27T01:00:00+02:00", null],
+       ["2024-10-27T02:00:00+02:00", "text"],
+       ["2024-10-27T02:30:00+02:00", null],
+       ["2024-10-27T02:00:00+01:00", null],
+       ["2024-10-27T03:00:00+01:00", null],
+       ["2024-10-27T04:00:00+01:00", null],
+       ["2024-10-27T06:00:00+01:00", null],
+       [
+        "2024-10-27T07:00:00+01:00",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       [
+        "2024-10-27T08:00:00+01:00",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": {
@@ -1318,7 +1535,7 @@
      }
     },
     {
-     "error": ["KeyError", "\"Key 'nokey' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'nokey' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": [
@@ -1346,7 +1563,7 @@
      "ok": 1
     },
     {
-     "ok": "{\"records\": [{\"date_time\": \"2024-10-27 01:00:00+02:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+02:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:30:00+02:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+01:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": \"a\", \"price_kwh\": null}]}"
+     "ok": "{\"records\": [{\"date_time\": \"2024-10-27 01:00:00+02:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+02:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:30:00+02:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 02:00:00+01:00\", \"configured_data\": {\"grid_import_mr\": 7.0}, \"power_w\": null, \"price_wh\": 0.0002, \"label\": \"a\", \"price_kwh\": 0.2}]}"
     },
     {
      "ok": "power_w"
@@ -1392,7 +1609,7 @@
      "now": 1729980000000000
     },
     "setup": {
-     "configured": ["load0_mr"],
+     "configured": ["load0_mr", "grid_import_mr"],
      "timezone": "Europe/Berlin"
     },
     "ops": [
@@ -1611,6 +1828,54 @@
        "dt": ["2024-03-31T03:00:00+00:00", "Europe/Berlin"]
       }
      ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "power_w": null,
+       "load0_mr": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "price_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"},
+       "grid_import_mr": {"$f64": "401c000000000000", "repr": "7.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "configured_data": {
+        "load0_mr": null
+       },
+       "label": null
+      }
+     ],
+     ["dict", "load0_mr", null, null, false],
+     ["key_delete", "date_time", null, null],
+     [
+      "from_lists",
+      "date_time",
+      [
+       {
+        "dt": ["2024-03-31T01:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       {
+        "dt": ["2024-03-31T02:00:00+00:00", "Europe/Berlin"]
+       }
+      ]
+     ],
      ["key_delete", "load0_mr", null, null],
      ["key_delete", "price_kwh", null, null],
      ["dict", "power_w", null, null, false],
@@ -1684,10 +1949,10 @@
      "error": ["ValidationError", "1 validation error for ParityRecord\npower_w\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
-     "error": ["KeyError", "\"Key 'nokey' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'nokey' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
@@ -1717,7 +1982,7 @@
      "error": ["IndexError", "list index out of range"]
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": null
@@ -1732,7 +1997,45 @@
      "ok": null
     },
     {
-     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dict": [
+       ["2024-03-30T23:00:00+01:00", null],
+       ["2024-03-31T00:00:00+01:00", null],
+       ["2024-03-31T01:00:00+01:00", "text"],
+       ["2024-03-31T03:00:00+02:00", null],
+       ["2024-03-31T04:00:00+02:00", null],
+       ["2024-03-31T05:00:00+02:00", null],
+       ["2024-03-31T07:00:00+02:00", null],
+       [
+        "2024-03-31T08:00:00+02:00",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       [
+        "2024-03-31T09:00:00+02:00",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       ["2024-10-27T00:00:00+02:00", null],
+       ["2024-10-27T02:30:00+02:00", null]
+      ]
+     }
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": {
@@ -1770,7 +2073,7 @@
      }
     },
     {
-     "error": ["KeyError", "\"Key 'nokey' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh', 'load0_mr']\""]
+     "error": ["KeyError", "\"Key 'nokey' is not in record keys: ['date_time', 'power_w', 'price_wh', 'label', 'price_kwh', 'load0_mr', 'grid_import_mr']\""]
     },
     {
      "ok": [
@@ -1798,7 +2101,7 @@
      "ok": 1
     },
     {
-     "ok": "{\"records\": [{\"date_time\": \"2024-03-31 00:00:00+01:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-03-31 01:00:00+01:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-03-31 03:00:00+02:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": \"a\", \"price_kwh\": null}]}"
+     "ok": "{\"records\": [{\"date_time\": \"2024-03-31 00:00:00+01:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-03-31 01:00:00+01:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-03-31 03:00:00+02:00\", \"configured_data\": {\"grid_import_mr\": 7.0}, \"power_w\": null, \"price_wh\": 0.0002, \"label\": \"a\", \"price_kwh\": 0.2}]}"
     },
     {
      "ok": "power_w"
@@ -2062,6 +2365,54 @@
        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
       }
      ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "power_w": null,
+       "load0_mr": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "price_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"},
+       "grid_import_mr": {"$f64": "401c000000000000", "repr": "7.0"}
+      }
+     ],
+     [
+      "insert",
+      {
+       "date_time": {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       },
+       "configured_data": {
+        "load0_mr": null
+       },
+       "label": null
+      }
+     ],
+     ["dict", "load0_mr", null, null, false],
+     ["key_delete", "date_time", null, null],
+     [
+      "from_lists",
+      "date_time",
+      [
+       {
+        "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       }
+      ]
+     ],
      ["key_delete", "load0_mr", null, null],
      ["key_delete", "price_kwh", null, null],
      ["dict", "power_w", null, null, false],
@@ -2183,6 +2534,43 @@
      "ok": null
     },
     {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dict": [
+       ["2024-10-26T22:00:00Z", null],
+       ["2024-10-26T23:00:00Z", null],
+       ["2024-10-27T00:00:00Z", "text"],
+       ["2024-10-27T00:30:00Z", null],
+       ["2024-10-27T01:00:00Z", null],
+       ["2024-10-27T02:00:00Z", null],
+       ["2024-10-27T03:00:00Z", null],
+       ["2024-10-27T05:00:00Z", null],
+       [
+        "2024-10-27T06:00:00Z",
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       [
+        "2024-10-27T07:00:00Z",
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      ]
+     }
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "error": ["KeyError", "\"Key 'date_time' is the index of the records, not a writable value\""]
+    },
+    {
+     "ok": null
+    },
+    {
      "error": ["KeyError", "\"Key 'price_kwh' is not in writable record keys: ['date_time', 'power_w', 'price_wh', 'label', 'load0_mr']\""]
     },
     {
@@ -2245,7 +2633,7 @@
      "ok": 1
     },
     {
-     "ok": "{\"records\": [{\"date_time\": \"2024-10-26 23:00:00+00:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 00:00:00+00:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 00:30:00+00:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 01:00:00+00:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": \"a\", \"price_kwh\": null}]}"
+     "ok": "{\"records\": [{\"date_time\": \"2024-10-26 23:00:00+00:00\", \"configured_data\": {}, \"power_w\": 7.5, \"price_wh\": null, \"label\": \"new\", \"price_kwh\": null}, {\"date_time\": \"2024-10-27 00:00:00+00:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 00:30:00+00:00\", \"configured_data\": {}, \"power_w\": 4.0, \"price_wh\": null, \"label\": null, \"price_kwh\": null}, {\"date_time\": \"2024-10-27 01:00:00+00:00\", \"configured_data\": {}, \"power_w\": null, \"price_wh\": 0.0002, \"label\": \"a\", \"price_kwh\": 0.2}]}"
     },
     {
      "ok": "power_w"

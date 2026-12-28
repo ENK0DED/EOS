@@ -1,4 +1,4 @@
-//! The definitions FastAPI 0.162.0 builds for its OpenAPI document (`fastapi/_compat/v2.py`).
+//! The definitions FastAPI 0.168.4 builds for its OpenAPI document (`fastapi/_compat/v2.py`).
 
 use std::sync::Arc;
 
@@ -141,19 +141,25 @@ fn flat_from_model(class: &ModelClass, known: &mut Vec<Flat>) {
     }
 }
 
+/// `get_args(annotation)`: the types among them.
+fn args(annotation: &Type) -> Vec<&Type> {
+    match annotation {
+        Type::Union(members) | Type::Tuple(members) => members.iter().collect(),
+        Type::Optional(item)
+        | Type::List(item)
+        | Type::Set(item)
+        | Type::FrozenSet(item)
+        | Type::TupleOf(item)
+        | Type::Annotated(item, _) => vec![item],
+        Type::Dict(key, value) => vec![key, value],
+        _ => Vec::new(),
+    }
+}
+
 /// `get_flat_models_from_annotation`: the models and enums among the arguments of a
 /// generic type.
 fn flat_from_annotation(annotation: &Type, known: &mut Vec<Flat>) {
-    let none = Type::None;
-    let args: Vec<&Type> = match annotation {
-        Type::Optional(inner) => vec![inner, &none],
-        Type::Union(members) | Type::Tuple(members) => members.iter().collect(),
-        Type::List(item) | Type::Set(item) | Type::TupleOf(item) => vec![item],
-        Type::Dict(key, value) => vec![key, value],
-        Type::Annotated(inner, _) => vec![inner],
-        _ => Vec::new(),
-    };
-    for arg in args {
+    for arg in args(annotation) {
         match Flat::of(arg) {
             Some(flat) => {
                 if add(known, flat)
@@ -167,15 +173,31 @@ fn flat_from_annotation(annotation: &Type, known: &mut Vec<Flat>) {
     }
 }
 
-/// `_has_computed_fields`: the core schema of the field's type adapter is a model with
-/// computed fields (`core_schema['schema']['computed_fields']`).
-fn has_computed_fields(schema: &Node) -> bool {
-    match &schema.kind {
-        Kind::Model { schema, .. } => {
-            matches!(&schema.kind, Kind::ModelFields { computed, .. } if !computed.is_empty())
-        }
-        _ => false,
+/// `_annotation_has_computed_fields`: a model the annotation reaches has computed fields.
+fn reaches_computed_fields(annotation: &Type, known: &mut Vec<Flat>) -> bool {
+    if let Type::Model(class) = annotation {
+        return add(known, Flat::Model(Arc::clone(class)))
+            && (!class.computed.is_empty()
+                || class
+                    .fields
+                    .iter()
+                    .any(|field| reaches_computed_fields(bare(&field.annotation), known)));
     }
+    args(annotation)
+        .into_iter()
+        .any(|arg| reaches_computed_fields(arg, known))
+}
+
+/// `_has_computed_fields`: the core schema of the field's type adapter is a model with
+/// computed fields (`core_schema['schema']['computed_fields']`), or its annotation reaches
+/// one.
+fn has_computed_fields(field: &ApiField, schema: &Node) -> bool {
+    if let Kind::Model { schema, .. } = &schema.kind
+        && matches!(&schema.kind, Kind::ModelFields { computed, .. } if !computed.is_empty())
+    {
+        return true;
+    }
+    reaches_computed_fields(bare(&field.annotation), &mut Vec::new())
 }
 
 /// The cleaned core schema of `field._type_adapter`:
@@ -238,7 +260,7 @@ fn definitions(
     let mut schemas = Vec::new();
     for field in fields.iter().chain(flat_fields.iter()) {
         let schema = type_adapter_schema(registry, field)?;
-        let mode = if separate_input_output_schemas || has_computed_fields(&schema) {
+        let mode = if separate_input_output_schemas || has_computed_fields(field, &schema) {
             field.mode
         } else {
             Mode::Validation

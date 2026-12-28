@@ -665,9 +665,12 @@
      ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
      ["DEBUG", "RetentionManager: starting job 'a'", null],
      ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'a'", null],
+     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
      ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null]
     ],
-    "events": ["sleep 5.0", "run a", "sleep 5.0", "sleep 5.0"],
+    "events": ["sleep 5.0", "run a", "sleep 5.0", "sleep 5.0", "run a"],
     "results": [
      null,
      ["ok"],
@@ -678,10 +681,10 @@
        "name": "a",
        "interval_attr": "k",
        "interval_s": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "last_run_at": {"$f64": "4014000000000000", "repr": "5.0"},
+       "last_run_at": {"$f64": "4034000000000000", "repr": "20.0"},
        "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
        "last_error": null,
-       "run_count": 1,
+       "run_count": 2,
        "is_running": false
       }
      ]
@@ -738,7 +741,7 @@
      [
       "run",
       {"$f64": "4014000000000000", "repr": "5.0"},
-      ["raise"],
+      ["raise", true],
       {"$f64": "4014000000000000", "repr": "5.0"},
       3
      ]
@@ -749,10 +752,14 @@
      ["INFO", "RetentionManager: registered job 'a' (config: k)", null],
      ["INFO", "RetentionManager: waiting for startup condition...", null],
      ["ERROR", "RetentionManager: startup condition raised exception: not ready", "RuntimeError"],
-     ["ERROR", "RetentionManager: startup condition raised exception: pop from empty list", "IndexError"],
-     ["ERROR", "RetentionManager: startup condition raised exception: pop from empty list", "IndexError"]
+     ["INFO", "RetentionManager: startup condition satisfied", null],
+     ["INFO", "RetentionManager: tick loop started (interval=5.0s)", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'a'", null],
+     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
+     ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null]
     ],
-    "events": ["sleep 5.0", "sleep 5.0", "sleep 5.0"],
+    "events": ["sleep 5.0", "sleep 5.0", "run a", "sleep 5.0"],
     "results": [
      null,
      ["ok"],
@@ -786,16 +793,164 @@
      ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
      ["DEBUG", "RetentionManager: starting job 'a'", null],
      ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
-     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
-     ["DEBUG", "RetentionManager: starting job 'a'", null],
-     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
      ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null]
     ],
-    "events": ["sleep 1.5", "sleep 1.5", "sleep 5.0", "run a", "sleep 5.0", "run a"],
+    "events": ["sleep 1.5", "sleep 1.5", "sleep 5.0", "run a", "sleep 5.0"],
     "results": [
      null,
      ["ok"],
      ["cancelled"]
+    ]
+   }
+  },
+  {
+   "label": "run with a startup delay",
+   "args": {
+    "shutdown_timeout": {"$f64": "403e000000000000", "repr": "30.0"},
+    "steps": [
+     ["config", "k", 1000],
+     ["config", "delay", 12],
+     ["register", "a", "async-ok", "k", null, null, "delay"],
+     ["register", "b", "async-ok", "k", null, null],
+     [
+      "time",
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ],
+     [
+      "run",
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      null,
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      5
+     ],
+     ["status"],
+     [
+      "time",
+      {"$f64": "4097700000000000", "repr": "1500.0"}
+     ],
+     ["tick"],
+     [
+      "time",
+      {"$f64": "4097ac0000000000", "repr": "1515.0"}
+     ],
+     ["tick"]
+    ]
+   },
+   "result": {
+    "log": [
+     ["INFO", "RetentionManager: registered job 'a' (config: k)", null],
+     ["INFO", "RetentionManager: registered job 'b' (config: k)", null],
+     ["INFO", "RetentionManager: tick loop started (interval=5.0s)", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'b'", null],
+     ["DEBUG", "RetentionManager: job 'b' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'a'", null],
+     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
+     ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'b'", null],
+     ["DEBUG", "RetentionManager: job 'b' completed in 0.000s", null]
+    ],
+    "events": ["sleep 5.0", "run b", "sleep 5.0", "sleep 5.0", "sleep 5.0", "run a", "sleep 5.0", "run b"],
+    "results": [
+     null,
+     null,
+     ["ok"],
+     ["ok"],
+     null,
+     ["cancelled"],
+     [
+      {
+       "name": "a",
+       "interval_attr": "k",
+       "interval_s": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "last_run_at": {"$f64": "4080400000000000", "repr": "520.0"},
+       "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_error": null,
+       "run_count": 1,
+       "is_running": false
+      },
+      {
+       "name": "b",
+       "interval_attr": "k",
+       "interval_s": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "last_run_at": {"$f64": "407f900000000000", "repr": "505.0"},
+       "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_error": null,
+       "run_count": 1,
+       "is_running": false
+      }
+     ],
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "label": "startup delay that is no number",
+   "args": {
+    "shutdown_timeout": {"$f64": "403e000000000000", "repr": "30.0"},
+    "steps": [
+     ["config", "k", 10],
+     ["config", "delay", "abc"],
+     ["register", "a", "async-ok", "k", null, null],
+     ["register", "b", "async-ok", "k", null, null, "delay"],
+     [
+      "time",
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ],
+     [
+      "run",
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      null,
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      2
+     ],
+     ["status"]
+    ]
+   },
+   "result": {
+    "log": [
+     ["INFO", "RetentionManager: registered job 'a' (config: k)", null],
+     ["INFO", "RetentionManager: registered job 'b' (config: k)", null],
+     ["INFO", "RetentionManager: tick loop started (interval=5.0s)", null],
+     ["ERROR", "RetentionManager: unhandled exception in tick: could not convert string to float: 'abc'", "ValueError"],
+     ["ERROR", "RetentionManager: unhandled exception in tick: could not convert string to float: 'abc'", "ValueError"],
+     ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null]
+    ],
+    "events": ["sleep 5.0", "sleep 5.0"],
+    "results": [
+     null,
+     null,
+     ["ok"],
+     ["ok"],
+     null,
+     ["cancelled"],
+     [
+      {
+       "name": "a",
+       "interval_attr": "k",
+       "interval_s": {"$f64": "4024000000000000", "repr": "10.0"},
+       "last_run_at": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_error": null,
+       "run_count": 0,
+       "is_running": false
+      },
+      {
+       "name": "b",
+       "interval_attr": "k",
+       "interval_s": {"$f64": "4024000000000000", "repr": "10.0"},
+       "last_run_at": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
+       "last_error": null,
+       "run_count": 0,
+       "is_running": false
+      }
+     ]
     ]
    }
   },

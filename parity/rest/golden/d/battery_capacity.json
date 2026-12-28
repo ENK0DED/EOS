@@ -207,7 +207,7 @@
     "headers": [
      ["content-length", "884"],
      ["content-type", "application/json"],
-     ["etag", "\"283d0547570df20eba198735b457e2b213744bfcb7c047bd60c3b64360f1e98b\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"battery_id\":\"bat1\",\"start\":\"2026-09-16T00:00:00Z\",\"end\":\"2026-09-16T08:00:00Z\",\"soc_reference\":\"bms\",\"start_soc_percentage\":20.0,\"end_soc_percentage\":100.0,\"estimated_capacity_wh\":10266.25,\"configured_capacity_wh\":8000.0,\"capacity_change_percentage\":28.328124999999993,\"model_end_soc_percentage_unclipped\":122.6625,\"model_soc_error_percentage_points\":22.662499999999994,\"charge_energy_wh\":8600.0,\"discharge_energy_wh\":0.0,\"stored_energy_change_wh\":8213.0,\"charging_efficiency\":0.955,\"discharging_efficiency\":0.96,\"power_key\":\"bat_dc_power_w\",\"positive_power\":\"charging\",\"integration_method\":\"hold\",\"coverage_seconds\":28800.0,\"samples_used\":9,\"warnings\":[\"Conditional estimate: SoC anchors, DC measurement boundary and configured efficiencies must be correct.\",\"A single interval cannot independently identify both capacity and efficiencies.\",\"The active capacity_wh is unchanged.\"]}"

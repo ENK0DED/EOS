@@ -16701,6 +16701,268 @@
    }
   },
   {
+   "label": "ValidatedUnion python member={'n': 'x'}",
+   "args": {
+    "model": "ValidatedUnion",
+    "data": {
+     "member": {
+      "n": "x"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ValidatedUnion",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "member", "function-after[mark(), function-after[other(), OtherThenMark]]", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "member", "function-wrap[around()]", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "member", "AssignComputed"],
+       "msg": "Value error, no strings",
+       "input": {
+        "n": "x"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "no strings"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "3 validation errors for ValidatedUnion\nmember.function-after[mark(), function-after[other(), OtherThenMark]].n\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nmember.function-wrap[around()].n\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nmember.AssignComputed\n  Value error, no strings [type=value_error, input_value={'n': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"member\",\"function-after[mark(), function-after[other(), OtherThenMark]]\",\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"member\",\"function-wrap[around()]\",\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"value_error\",\"loc\":[\"member\",\"AssignComputed\"],\"msg\":\"Value error, no strings\",\"input\":{\"n\":\"x\"},\"ctx\":{\"error\":\"no strings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ValidatedUnion python member=5",
+   "args": {
+    "model": "ValidatedUnion",
+    "data": {
+     "member": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ValidatedUnion",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "function-after[mark(), function-after[other(), OtherThenMark]]"],
+       "msg": "Input should be a valid dictionary or instance of OtherThenMark",
+       "input": 5,
+       "ctx": {
+        "class_name": "OtherThenMark"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "function-wrap[around()]"],
+       "msg": "Input should be a valid dictionary or instance of WrapAssign",
+       "input": 5,
+       "ctx": {
+        "class_name": "WrapAssign"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "AssignComputed"],
+       "msg": "Input should be a valid dictionary or instance of AssignComputed",
+       "input": 5,
+       "ctx": {
+        "class_name": "AssignComputed"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "3 validation errors for ValidatedUnion\nmember.function-after[mark(), function-after[other(), OtherThenMark]]\n  Input should be a valid dictionary or instance of OtherThenMark [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nmember.function-wrap[around()]\n  Input should be a valid dictionary or instance of WrapAssign [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nmember.AssignComputed\n  Input should be a valid dictionary or instance of AssignComputed [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"member\",\"function-after[mark(), function-after[other(), OtherThenMark]]\"],\"msg\":\"Input should be a valid dictionary or instance of OtherThenMark\",\"input\":5,\"ctx\":{\"class_name\":\"OtherThenMark\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"member\",\"function-wrap[around()]\"],\"msg\":\"Input should be a valid dictionary or instance of WrapAssign\",\"input\":5,\"ctx\":{\"class_name\":\"WrapAssign\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"member\",\"AssignComputed\"],\"msg\":\"Input should be a valid dictionary or instance of AssignComputed\",\"input\":5,\"ctx\":{\"class_name\":\"AssignComputed\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ValidatedUnion python member={'n': 1}",
+   "args": {
+    "model": "ValidatedUnion",
+    "data": {
+     "member": {
+      "n": 1
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ValidatedUnion(member=OtherThenMark(n=1, m=1))"
+     },
+     "fields_set": ["member"],
+     "value": [
+      "model",
+      "ValidatedUnion",
+      {
+       "member": [
+        "model",
+        "OtherThenMark",
+        {
+         "n": 1,
+         "m": 1
+        },
+        ["m", "n"],
+        null
+       ]
+      },
+      ["member"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "member": {
+        "n": 1,
+        "m": 1
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "member": {
+        "n": 1,
+        "m": 1
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"member\":{\"n\":1,\"m\":1}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ValidatedUnion python member=None",
+   "args": {
+    "model": "ValidatedUnion",
+    "data": {
+     "member": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ValidatedUnion",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "function-after[mark(), function-after[other(), OtherThenMark]]"],
+       "msg": "Input should be a valid dictionary or instance of OtherThenMark",
+       "input": null,
+       "ctx": {
+        "class_name": "OtherThenMark"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "function-wrap[around()]"],
+       "msg": "Input should be a valid dictionary or instance of WrapAssign",
+       "input": null,
+       "ctx": {
+        "class_name": "WrapAssign"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "model_type",
+       "loc": ["tuple", "member", "AssignComputed"],
+       "msg": "Input should be a valid dictionary or instance of AssignComputed",
+       "input": null,
+       "ctx": {
+        "class_name": "AssignComputed"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "3 validation errors for ValidatedUnion\nmember.function-after[mark(), function-after[other(), OtherThenMark]]\n  Input should be a valid dictionary or instance of OtherThenMark [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nmember.function-wrap[around()]\n  Input should be a valid dictionary or instance of WrapAssign [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nmember.AssignComputed\n  Input should be a valid dictionary or instance of AssignComputed [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"member\",\"function-after[mark(), function-after[other(), OtherThenMark]]\"],\"msg\":\"Input should be a valid dictionary or instance of OtherThenMark\",\"input\":null,\"ctx\":{\"class_name\":\"OtherThenMark\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"member\",\"function-wrap[around()]\"],\"msg\":\"Input should be a valid dictionary or instance of WrapAssign\",\"input\":null,\"ctx\":{\"class_name\":\"WrapAssign\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"member\",\"AssignComputed\"],\"msg\":\"Input should be a valid dictionary or instance of AssignComputed\",\"input\":null,\"ctx\":{\"class_name\":\"AssignComputed\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ValidatedUnion json json member",
+   "args": {
+    "model": "ValidatedUnion",
+    "data": "{\"member\": {\"n\": \"x\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ValidatedUnion",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "member", "function-after[mark(), function-after[other(), OtherThenMark]]", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "member", "function-wrap[around()]", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "value_error",
+       "loc": ["tuple", "member", "AssignComputed"],
+       "msg": "Value error, no strings",
+       "input": {
+        "n": "x"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "no strings"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "3 validation errors for ValidatedUnion\nmember.function-after[mark(), function-after[other(), OtherThenMark]].n\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nmember.function-wrap[around()].n\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nmember.AssignComputed\n  Value error, no strings [type=value_error, input_value={'n': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"member\",\"function-after[mark(), function-after[other(), OtherThenMark]]\",\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"member\",\"function-wrap[around()]\",\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"value_error\",\"loc\":[\"member\",\"AssignComputed\"],\"msg\":\"Value error, no strings\",\"input\":{\"n\":\"x\"},\"ctx\":{\"error\":\"no strings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "UnionModels python shape=[1, 2]",
    "args": {
     "model": "UnionModels",

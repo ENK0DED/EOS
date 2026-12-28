@@ -8,7 +8,7 @@ use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson;
 use eos_data::record::DataRecord;
 use eos_data::sequence::DataSequence;
-use eos_data::timestamp::{Bound, instant_us};
+use eos_data::timestamp::instant_us;
 use eos_data::{DataError, Result};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Params, Seconds, Timeout, Transport};
@@ -67,24 +67,8 @@ fn http(error: eos_requests::Error) -> PyError {
     PyError::new(error.class().name(), error.message())
 }
 
-// The key includes repr(self). Hash the records incrementally, avoiding a single
-// copy of the full history. The context hold must be scoped to this same key.
-fn cached(
-    seq: &mut DataSequence,
-    inputs: &WeatherInputs<'_>,
-    source: Source,
-) -> Result<CacheInFile> {
-    let mut digest = Md5::new();
-    seq.visit_records(Bound::Start, Bound::End, |row| {
-        digest.update(
-            row.0
-                .try_repr()
-                .map_err(|e| DataError::from_value_error(&e))?
-                .as_bytes(),
-        );
-        digest.update(b"\n");
-        Ok(())
-    })?;
+// The provider itself, with its records, is not part of the key.
+fn cached(inputs: &WeatherInputs<'_>, source: Source) -> Result<CacheInFile> {
     let class = source.class();
     let context = source.context(inputs).map_err(DataError::from_core)?;
     let ttl = Input::Str("1 hour".into());
@@ -93,8 +77,10 @@ fn cached(
             name: "_request_forecast".into(),
             qualname: format!("{class}._request_forecast"),
             signature: Signature(vec![]),
-            // v1 could contain HTTP successes that failed during row parsing.
-            code_hash: format!("{class}-v2-{}", digest.hexdigest()),
+            // Raise the version whenever the request, its validation or its parsing changes.
+            // v1 could contain HTTP successes that failed during row parsing. The entries of
+            // releases before the horizon reserve have a digest of the records behind v2.
+            code_hash: format!("{class}-v2"),
         },
         Options {
             validity: Validity {
@@ -203,7 +189,7 @@ pub(crate) fn forecast<T>(
     params: Option<Params>,
     parse: impl Fn(&Value, &mut Vec<DataRecord>) -> Result<T>,
 ) -> Result<(T, Vec<DataRecord>)> {
-    let cache = cached(seq, inputs, source)?;
+    let cache = cached(inputs, source)?;
     let arguments = Arguments {
         params,
         timeout: Timeout::both(Seconds::Int(10)),
@@ -254,7 +240,10 @@ pub(crate) fn forecast<T>(
         if let Some(parsed) = fresh {
             return match parsed {
                 Err(error) => {
-                    append_prefix(seq, rows)?;
+                    // ClearOutside stores nothing before the page is complete.
+                    if !matches!(source, Source::ClearOutside) {
+                        append_prefix(seq, rows)?;
+                    }
                     Err(error)
                 }
                 Ok((value, reuse)) => {
@@ -519,7 +508,7 @@ mod tests {
     #[test]
     fn invalid_cache_hit_and_invalid_new_bodies_do_not_delay_recovery() {
         with_cache("recover", |inputs| {
-            let cache = cached(&mut empty(), inputs, Source::ClearOutside).unwrap();
+            let cache = cached(inputs, Source::ClearOutside).unwrap();
             cache
                 .call(inputs.registry, &[], &[], &Control::default(), |_, _| {
                     Ok(Value::Bytes(b"<html>maintenance</html>".to_vec()))

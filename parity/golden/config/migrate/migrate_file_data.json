@@ -1409,6 +1409,236 @@
     "type": "MigrationError",
     "message": "The configuration file could not be migrated: optimization.horizon_hours: Input should be a valid integer, unable to parse string as an integer"
    }
+  },
+  {
+   "label": "invalid devices",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": {
+       "a": {
+        "min_soc_percentage": 101
+       },
+       "b": {
+        "device_id": 1
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "MigrationError",
+    "message": "The configuration file could not be migrated: devices.batteries: Value error, device_id 1 must match map key 'b'"
+   }
+  },
+  {
+   "label": "invalid zone",
+   "args": {
+    "config_data": {
+     "thermal": {
+      "zones": {
+       "a": {
+        "zone_id": "a",
+        "nothing": 1
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "MigrationError",
+    "message": "The configuration file could not be migrated: thermal.zones.a.nothing: Extra inputs are not permitted"
+   }
+  },
+  {
+   "label": "invalid values left out",
+   "args": {
+    "config_data": {
+     "prediction": {
+      "hours": "x"
+     },
+     "server": {
+      "port": -1
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "entries keyed by another id",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": {
+       "0": {
+        "device_id": "bat"
+       },
+       "ev": {}
+      },
+      "home_appliances": {
+       "x": {
+        "device_id": "dw",
+        "consumption_wh": 1000
+       }
+      }
+     },
+     "thermal": {
+      "zones": {
+       "z": {
+        "zone_id": "living"
+       }
+      }
+     },
+     "adapter": {
+      "homeassistant": {
+       "config_entity_ids": {
+        "devices/batteries/bat/min_soc_percentage": "number.old",
+        "devices/batteries/0/min_soc_percentage": "number.a",
+        "devices/batteries/ev/min_soc_percentage": "number.b",
+        "thermal/zones/z/zone_id": "number.c"
+       },
+       "device_measurement_entity_ids": {
+        "0-soc-factor": "sensor.a"
+       }
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"batteries\": {\"bat\": {\"device_id\": \"bat\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0}}, \"ev\": {\"device_id\": \"ev\", \"profile_adjustment\": {\"nominal_capacity_wh\": 8000, \"max_charge_power_w\": 5000.0, \"max_discharge_power_w\": 5000.0}}}, \"home_appliances\": {\"dw\": {\"device_id\": \"dw\", \"consumption_wh\": 1000}}}, \"thermal\": {\"zones\": {\"living\": {\"zone_id\": \"living\"}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}, \"adapter\": {\"homeassistant\": {\"config_entity_ids\": {\"devices/batteries/bat/min_soc_percentage\": \"number.a\", \"devices/batteries/ev/min_soc_percentage\": \"number.b\", \"thermal/zones/living/zone_id\": \"number.c\"}, \"device_measurement_entity_ids\": {\"0-soc-factor\": \"sensor.a\"}}}}"
+  },
+  {
+   "label": "two entries with one id",
+   "args": {
+    "config_data": {
+     "devices": {
+      "batteries": {
+       "a": {
+        "device_id": "b"
+       },
+       "b": {
+        "device_id": "b"
+       }
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "MigrationError",
+    "message": "The configuration file could not be migrated: devices/batteries: the entries 'a' and 'b' both have the device_id 'b'. Give every entry its own device_id."
+   }
+  },
+  {
+   "label": "two zones with one id",
+   "args": {
+    "config_data": {
+     "thermal": {
+      "zones": {
+       "a": {
+        "zone_id": "b"
+       },
+       "b": {}
+      }
+     }
+    }
+   },
+   "raises": {
+    "type": "MigrationError",
+    "message": "The configuration file could not be migrated: thermal/zones: the entries 'a' and 'b' both have the zone_id 'b'. Give every entry its own zone_id."
+   }
+  },
+  {
+   "label": "ev charge rates, fractions",
+   "args": {
+    "config_data": {
+     "optimization": {
+      "ev_available_charge_rates_percent": [
+       0,
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ]
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"electric_vehicles\": {\"ev0\": {\"device_id\": \"ev0\", \"battery_profile\": \"generic-ev\", \"charge_rates\": [0.0, 0.5, 1.0]}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "ev charge rates, empty",
+   "args": {
+    "config_data": {
+     "optimization": {
+      "ev_available_charge_rates_percent": []
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"electric_vehicles\": {\"ev0\": {\"device_id\": \"ev0\", \"battery_profile\": \"generic-ev\"}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "nulls that switch something off",
+   "args": {
+    "config_data": {
+     "database": {
+      "autosave_interval_sec": null,
+      "compaction_interval_sec": null
+     },
+     "measurement": {
+      "historic_hours": null,
+      "emr_max_gap_seconds": null
+     },
+     "thermal": {
+      "electric_power_block_seconds": null
+     },
+     "prediction": {
+      "hours": null
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"database\": {\"autosave_interval_sec\": null, \"compaction_interval_sec\": null}, \"thermal\": {\"electric_power_block_seconds\": null}, \"measurement\": {\"emr_max_gap_seconds\": null, \"historic_hours\": null}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "windows that never allow a run",
+   "args": {
+    "config_data": {
+     "devices": {
+      "home_appliances": {
+       "dw": {
+        "consumption_wh": 1000,
+        "time_windows": {
+         "windows": []
+        }
+       },
+       "wm": {
+        "consumption_wh": 1000,
+        "time_windows": {}
+       },
+       "td": {
+        "consumption_wh": 1000,
+        "time_windows": null
+       }
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"home_appliances\": {\"dw\": {\"device_id\": \"dw\", \"consumption_wh\": 1000, \"time_windows\": {}}, \"wm\": {\"device_id\": \"wm\", \"consumption_wh\": 1000, \"time_windows\": {}}, \"td\": {\"device_id\": \"td\", \"consumption_wh\": 1000}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
+  },
+  {
+   "label": "device time at the site of the data",
+   "args": {
+    "config_data": {
+     "general": {
+      "timezone_override": "Asia/Tokyo",
+      "latitude": "north"
+     },
+     "devices": {
+      "home_appliances": {
+       "dw": {
+        "consumption_wh": 1000,
+        "deadline_datetime": "2026-07-01 08:00:00"
+       }
+      }
+     }
+    }
+   },
+   "result": "{\"general\": {\"version\": \"0.4.2.dev2612280362093933\", \"data_output_subpath\": \"output\", \"timezone_override\": \"Asia/Tokyo\"}, \"cache\": {\"subpath\": \"cache\"}, \"devices\": {\"home_appliances\": {\"dw\": {\"device_id\": \"dw\", \"consumption_wh\": 1000, \"deadline_datetime\": \"2026-07-01T08:00:00+09:00\"}}}, \"pvforecast\": {\"adaptive\": {\"weather_models\": [\"best_match\", \"icon_d2\"]}}}"
   }
  ]
 }

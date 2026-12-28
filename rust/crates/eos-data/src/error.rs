@@ -21,6 +21,8 @@ pub struct DataError {
     /// The message: the first argument of the exception (for a `ValidationError` its
     /// `str()`).
     pub message: String,
+    /// `str(__cause__)` where a caller reports it instead of the message.
+    pub cause: Option<String>,
 }
 
 /// The result of the data layer.
@@ -33,7 +35,15 @@ impl DataError {
         Self {
             class: class.to_owned(),
             message: message.into(),
+            cause: None,
         }
+    }
+
+    /// `raise self from cause`.
+    #[must_use]
+    pub fn caused_by(mut self, cause: &Self) -> Self {
+        self.cause = Some(cause.py_str());
+        self
     }
 
     /// `KeyError(message)`.

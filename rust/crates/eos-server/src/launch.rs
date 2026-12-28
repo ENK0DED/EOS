@@ -1,6 +1,7 @@
 //! Production command line and the separate local-only fixture process.
 use crate::{
     lifecycle::{self, Exit, Settings},
+    mdns,
     runtime::Application,
     startup,
     worker::Worker,
@@ -9,12 +10,17 @@ use eos_http::{
     cli::{self, CliArgs, Terminal},
     eosredirect::SettingsSource,
     healthcheck, lifespan,
+    log::Level,
     parity::{self, Pins, SetUp},
     wire::{self, ServerConfig},
 };
 use eos_logging::Logger;
 use std::{env, io, os::unix::process::CommandExt, process::Command, sync::Arc, time::Instant};
-use tokio::{net::TcpListener, sync::watch};
+use tokio::{
+    net::TcpListener,
+    signal::unix::{SignalKind, signal},
+    sync::watch,
+};
 
 fn fail(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
@@ -41,19 +47,24 @@ pub fn main(offline: bool) -> i32 {
         eprint!("{}", outcome.stderr);
         return outcome.status;
     }
-    let parsed = match cli::cli_parse_args(&name, &args, &Terminal::of_process()) {
+    let (parsed, unknown) = match cli::cli_parse_args(&name, &args, &Terminal::of_process()) {
         Err(exit) => {
             print!("{}", exit.stdout);
             eprint!("{}", exit.stderr);
             return exit.status;
         }
-        Ok((parsed, _)) => parsed,
+        Ok(parsed) => parsed,
     };
     let result = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .max_blocking_threads(40)
         .build()
-        .and_then(|runtime| runtime.block_on(serve(parsed, offline)));
+        .and_then(|runtime| {
+            let result = runtime.block_on(serve(parsed, unknown, offline));
+            // The state is saved. Do not wait for a slow lookup or download.
+            runtime.shutdown_background();
+            result
+        });
     match result {
         Ok(Exit::Stop) => 0,
         Ok(Exit::Restart { data, config }) if !offline => {
@@ -83,7 +94,7 @@ pub fn main(offline: bool) -> i32 {
     }
 }
 
-async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
+async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result<Exit> {
     let setup = if offline {
         Some(
             SetUp::from_vars(|key| env::var(key).ok())
@@ -113,6 +124,7 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     };
     let (publish, settings) = watch::channel(Settings::initial());
     let (stop, mut stopping) = watch::channel(None);
+    let mut forced = watch_signals(stop.clone())?;
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
     let init_log = log.clone();
     let frozen = pins.clone();
@@ -126,6 +138,10 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
         offline,
     )
     .await?;
+    if !unknown.is_empty() {
+        // Without their text, which can be anything.
+        log.event(Level::Warning, "Unknown command line arguments ignored.");
+    }
     let initial = settings.borrow().clone();
     let host = if offline {
         "127.0.0.1".into()
@@ -138,17 +154,19 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let port = port_override
         .or_else(|| initial.port.and_then(|v| u16::try_from(v).ok()))
         .ok_or_else(|| fail("Invalid server.port"))?;
-    let life = lifecycle::lifespan(&owner, settings.clone());
+    let life = lifecycle::lifespan(&owner, settings.clone(), log.clone());
     let redirects: SettingsSource = Arc::new(move || settings.borrow().server.clone());
     let web = if offline { None } else { startup::web_root() };
     owner
         .monitor
         .set("dashboard", serde_json::json!(web.is_some()));
+    let mut dashboard = web.is_some();
     let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
-        Err(_) if web.is_some() => {
+        Err(_) if dashboard => {
+            dashboard = false;
             owner.monitor.set("dashboard", serde_json::json!(false));
             log.event(
-                eos_http::log::Level::Error,
+                Level::Error,
                 "Wattwerk dashboard unavailable. Starting API only.",
             );
             owner.app(log.clone(), &redirects, None)?
@@ -175,9 +193,15 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
             initial_seconds(&uptime),
         )
     });
-    let started = lifespan::startup(&life, clock, log, pins.as_ref())
+    let started = lifespan::startup(&life, clock, log.clone(), pins.as_ref())
         .await
         .map_err(|e| fail(e.str()))?;
+    // Announce the server in the background. A failure is only logged.
+    let announcement = initial.mdns.and_then(|mut settings| {
+        // The dashboard has no port of its own.
+        settings.eosdash_port = dashboard.then_some(settings.port);
+        mdns::start::<eos_mdns::Sockets>(settings, log)
+    });
     let scheduler = Arc::new(started.manager.clone());
     owner.monitor.scheduler(&scheduler);
     let result = async {
@@ -197,21 +221,53 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
             ..Default::default()
         };
         wire::serve_listeners(Arc::new(app), listeners, config, async {
-            tokio::select! {
-                ()=wire::shutdown_signal()=>(),
-                _=stopping.changed()=>(),
-            }
+            let _ = stopping.wait_for(Option::is_some).await;
         })
         .await
-    }
-    .await;
-    owner.monitor.drain();
+    };
+    let shutdown = async {
+        let result = result.await;
+        owner.monitor.stop();
+        // Withdraw it while the background jobs end, so that no client finds a server that
+        // stops. It takes a second at most.
+        let withdrawal = async {
+            if let Some(announcement) = announcement {
+                announcement.stop().await;
+            }
+        };
+        let (ended, ()) = tokio::join!(lifespan::shutdown(started, &life), withdrawal);
+        ended.map_err(|e| fail(e.str()))?;
+        result
+    };
     tokio::select! {
-        shutdown = lifespan::shutdown(started, &life) => shutdown.map_err(|e| fail(e.str()))?,
-        () = wire::shutdown_signal() => return Err(fail("Shutdown interrupted")),
+        result = shutdown => result?,
+        _ = forced.wait_for(|forced| *forced) => return Err(fail("Shutdown interrupted")),
     }
-    result?;
+    // Read last: a stop signal during the shutdown cancels a restart.
     Ok(stopping.borrow().clone().unwrap_or(Exit::Stop))
+}
+
+/// uvicorn's `handle_exit` for the whole life of the process: SIGTERM and SIGINT stop the
+/// server, also instead of a requested restart (`cancel_restart_on_stop`). SIGINT while it
+/// stops ends it without waiting. As the first process of a container (PID 1) Linux would
+/// ignore a signal without a handler, also during the start.
+fn watch_signals(stop: watch::Sender<Option<Exit>>) -> io::Result<watch::Receiver<bool>> {
+    let mut terminate = signal(SignalKind::terminate())?;
+    let mut interrupt = signal(SignalKind::interrupt())?;
+    let (force, forced) = watch::channel(false);
+    tokio::spawn(async move {
+        loop {
+            let interrupted = tokio::select! {
+                _ = terminate.recv() => false,
+                _ = interrupt.recv() => true,
+            };
+            if interrupted && stop.borrow().is_some() {
+                force.send_replace(true);
+            }
+            stop.send_replace(Some(Exit::Stop));
+        }
+    });
+    Ok(forced)
 }
 
 // The packaged probe always uses 127.0.0.1. A wildcard IPv6 listener

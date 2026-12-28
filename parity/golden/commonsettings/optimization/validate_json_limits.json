@@ -234,7 +234,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -337,7 +338,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -432,7 +434,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -535,7 +538,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -630,7 +634,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -733,7 +738,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -828,7 +834,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'k' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }

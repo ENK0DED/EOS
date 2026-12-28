@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::model::{self, Error, ValidateOptions};
-use eos_pydantic::schema::{Field, Meta, ModelClass, ModelValidatorFn, Type};
+use eos_pydantic::schema::{Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{
     Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, bytes_repr,
@@ -606,7 +606,68 @@ fn solution_keys() -> Result<Value, PyErrorValue> {
     Ok(Value::List(keys.into_iter().map(Value::from).collect()))
 }
 
-/// The default of `penalties`.
+/// `_unknown_penalties`: the names whose warning was logged, in this process.
+static UNKNOWN_PENALTIES: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+/// `_unknown_penalties.clear()`: every unknown name is logged again.
+pub fn clear_unknown_penalties() {
+    UNKNOWN_PENALTIES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clear();
+}
+
+/// `OptimizationCommonSettings.validate_penalties` (after): finite prices of at least 0, a
+/// number given as text converted; a name the optimizer does not know stays without effect
+/// and is logged once.
+fn validate_penalties(value: &Value) -> Result<Value, FnError> {
+    let (Value::Dict(penalties), Value::Dict(known)) = (value, default_penalties()) else {
+        return Ok(value.clone());
+    };
+    let mut prices = Dict::new();
+    for (key, price) in penalties.iter() {
+        let name = key.str();
+        if known.get(key).is_none() {
+            let new = UNKNOWN_PENALTIES
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .insert(name.clone());
+            if new {
+                let names: Vec<String> = known.iter().map(|(name, _)| name.str()).collect();
+                runtime::log(
+                    "WARNING",
+                    &format!(
+                        "optimization.penalties: '{name}' is unknown and has no effect. Known \
+                         are: {}.",
+                        names.join(", ")
+                    ),
+                );
+            }
+            prices.insert(key.clone(), price.clone());
+            continue;
+        }
+        let number = py_float(price).map_err(|_| {
+            FnError::Value(format!(
+                "penalties.{name} must be a finite number, got {}.",
+                price.repr()
+            ))
+        })?;
+        if !number.is_finite() || number < 0.0 {
+            return Err(FnError::Value(format!(
+                "penalties.{name} must be finite and at least 0, got {}.",
+                price.repr()
+            )));
+        }
+        let price = match price {
+            Value::Str(_) => Value::Float(number),
+            other => other.clone(),
+        };
+        prices.insert(key.clone(), price);
+    }
+    Ok(Value::Dict(prices))
+}
+
+/// `DEFAULT_PENALTIES`: the default of `penalties`.
 fn default_penalties() -> Value {
     Value::Dict(Dict::from_str_pairs(vec![
         ("ev_soc_miss".to_owned(), Value::from(10)),
@@ -665,10 +726,11 @@ pub fn optimization_common_settings() -> &'static Arc<ModelClass> {
         .field(
             "measurement_max_age_seconds",
             Type::Int,
-            Field::default(300).gt(0).description(
+            Field::default(900).gt(0).description(
                 "Maximum age of SoC measurements used for configuration-based optimization \
-                 [s]. Without an explicit SoC or usable measurement, the initial SoC defaults \
-                 to 0%.",
+                 [s]. Set it to more than twice ems.interval, so that the last SoC still \
+                 counts if a single run cannot read a new one. Without an explicit SoC or \
+                 usable measurement, the initial SoC defaults to 0%.",
             ),
         )
         .field(
@@ -749,6 +811,11 @@ pub fn optimization_common_settings() -> &'static Arc<ModelClass> {
                      run takes about 2.5 % longer.",
                 Some(vec![Value::from("scipy"), Value::from("numpy")]),
             )),
+        )
+        .field_validator(
+            &["penalties"],
+            "validate_penalties",
+            FieldValidatorFn::After(Arc::new(|value, _| validate_penalties(value))),
         )
         .try_computed_field(
             "horizon",

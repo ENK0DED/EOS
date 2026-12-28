@@ -77,13 +77,14 @@ pub fn hostname_matches(value: &str) -> bool {
     })
 }
 
-/// `validate_ip_or_hostname(value)`: an IP address, or a host name of the pattern that
-/// `socket.gethostbyname` finds.
+/// `validate_ip_or_hostname(value)`: an IP address, or a host name of the pattern whose last
+/// label is no number (that is a mistyped address, e.g. `192.0.2.300`). The name is not
+/// resolved: an outage of the name service must not make the configuration invalid.
 ///
 /// # Errors
 ///
-/// `ValueError` (`Not a valid hostname: <value>`) beyond 253 characters or the pattern;
-/// the exception of the lookup (`gaierror`, `UnicodeEncodeError`).
+/// `ValueError` (`Not a valid hostname: <value>`) beyond 253 characters or the pattern, and
+/// for a number as last label.
 pub fn validate_ip_or_hostname(value: &str) -> Result<String, PyErrorValue> {
     check_ip_or_hostname(value, value)?;
     Ok(value.to_owned())
@@ -92,18 +93,19 @@ pub fn validate_ip_or_hostname(value: &str) -> Result<String, PyErrorValue> {
 /// [`validate_ip_or_hostname`] of a str or str subclass whose text is `value` and whose
 /// `str()` is `shown` (`HostText.BAD` for a member of `class HostText(str, Enum)`).
 /// `ipaddress.ip_address` parses `str(address)` (both address constructors), so a member
-/// whose value is an address is no address; the length, the pattern and the lookup take
+/// whose value is an address is no address; the length, the pattern and the last label take
 /// the text.
 fn check_ip_or_hostname(value: &str, shown: &str) -> Result<(), PyErrorValue> {
     if ip_address(shown).is_ok() {
         return Ok(());
     }
     let invalid = || exception("ValueError", format!("Not a valid hostname: {shown}"));
-    if value.chars().count() > 253 || !hostname_matches(value) {
+    // `value.rstrip(".").rpartition(".")[2].isdigit()`
+    let last_label = value.trim_end_matches('.').rsplit('.').next().unwrap_or("");
+    let is_number = !last_label.is_empty() && last_label.chars().all(pystr::is_digit);
+    if value.chars().count() > 253 || !hostname_matches(value) || is_number {
         return Err(invalid());
     }
-    // `socket.gethostbyname` returns an address or raises: `ip is None` never holds.
-    runtime::current().hosts.gethostbyname(value)?;
     Ok(())
 }
 
@@ -257,10 +259,38 @@ fn validate_eosdash_public_url(value: &Value) -> Result<Value, FnError> {
     Ok(Value::from(text.trim_end_matches('/')))
 }
 
+/// `validate_mdns_host` (after): an IP address that other hosts can reach, in the form
+/// `ipaddress` writes it, or `None`.
+fn validate_mdns_host(value: &Value) -> Result<Value, FnError> {
+    let Value::Str(text) = value else {
+        return Ok(Value::None);
+    };
+    let Ok(address) = ip_address(text) else {
+        return Err(FnError::Value(format!(
+            "mDNS host must be an IP address: '{text}'."
+        )));
+    };
+    if address.is_loopback()
+        || address.is_unspecified()
+        || address.is_link_local()
+        || address.is_multicast()
+    {
+        return Err(FnError::Value(format!(
+            "mDNS host must be reachable from other hosts: '{text}'."
+        )));
+    }
+    Ok(Value::from(address.to_string()))
+}
+
 /// `validate_server_host` (before, `host` and `eosdash_host`): a str (also a str enum
 /// member) must pass [`validate_ip_or_hostname`], whose message formats the object (a
-/// member of a str mixin shows `Class.NAME`); other values pass on unchanged.
-fn validate_server_host(value: &Value) -> Result<Value, FnError> {
+/// member of a str mixin shows `Class.NAME`); other values pass on unchanged. The Node-RED
+/// adapter settings check their host the same way.
+///
+/// # Errors
+///
+/// The `ValueError` of [`validate_ip_or_hostname`].
+pub fn validate_server_host(value: &Value) -> Result<Value, FnError> {
     if let Some(text) = value.as_str_like() {
         let shown = value.try_str().map_err(raised_in_validator)?;
         check_ip_or_hostname(text, &shown).map_err(raised_in_validator)?;
@@ -363,6 +393,35 @@ pub fn server_common_settings() -> &'static Arc<ModelClass> {
                 )),
             )
             .field(
+                "mdns_enabled",
+                Type::Bool,
+                Field::default(true).json_schema_extra(extra(
+                    "Announce the EOS server via mDNS/DNS-SD (Zeroconf) as \
+                     `_akkudoktor-eos._tcp`, so clients such as Home Assistant find it. \
+                     Defaults to True. A server that listens on a loopback address only (e.g. \
+                     127.0.0.1 or localhost) is not announced unless `mdns_host` is set. A \
+                     failing announcement is logged, retried and does not stop EOS. Changes of \
+                     this setting, `mdns_host`, `host`, `port` and `eosdash_port` take effect \
+                     after a restart of EOS.",
+                    Some(vec![Value::Bool(true), Value::Bool(false)]),
+                )),
+            )
+            .field(
+                "mdns_host",
+                Type::optional(Type::Str),
+                Field::default(Value::None).json_schema_extra(extra(
+                    "IP address to announce via mDNS instead of the detected ones. Defaults to \
+                     None: the addresses EOS listens on, the non-loopback IPv4 interface \
+                     addresses for 0.0.0.0, the IPv6 ones for :: (EOS then accepts IPv6 only). \
+                     EOS checks the detected addresses every 5 minutes and announces changes. \
+                     Set it if clients reach EOS on another address than the detected ones, \
+                     e.g. a local reverse proxy on the same port. The announced port is always \
+                     `port`. Multicast still has to reach the network: a Docker bridge network \
+                     does not forward it. Changes take effect after a restart of EOS.",
+                    Some(vec![Value::None, Value::from("198.51.100.10")]),
+                )),
+            )
+            .field(
                 "reload",
                 Type::optional(Type::Bool),
                 Field::default(false).json_schema_extra(extra(
@@ -375,6 +434,11 @@ pub fn server_common_settings() -> &'static Arc<ModelClass> {
                 &["eosdash_public_url"],
                 "validate_eosdash_public_url",
                 FieldValidatorFn::After(Arc::new(|value, _| validate_eosdash_public_url(value))),
+            )
+            .field_validator(
+                &["mdns_host"],
+                "validate_mdns_host",
+                FieldValidatorFn::After(Arc::new(|value, _| validate_mdns_host(value))),
             )
             .field_validator(
                 &["host", "eosdash_host"],

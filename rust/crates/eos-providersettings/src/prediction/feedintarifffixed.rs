@@ -19,7 +19,7 @@ pub fn feed_in_tariff_fixed_common_settings() -> Arc<ModelClass> {
         "feed_in_tariff_amt_kwh",
         "Sequence of time windows defining the electricity feed in tariff [amount/kWh]. \
          If not provided, no fixed feed in tariff is applied.",
-        &[("00:00", "8 hours", 0.028), ("08:00", "16 hours", 0.034)],
+        &[("00:00", "08:00", 0.028), ("08:00", "00:00", 0.034)],
     );
     builder.build()
 }

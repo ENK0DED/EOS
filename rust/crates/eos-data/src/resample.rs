@@ -1,11 +1,15 @@
 //! The pandas operations of `DataSequence.key_to_series` on a numeric series:
-//! `series.resample(freq, origin=origin).first()/.mean()`, the one-second expansion of
-//! `interval_mean` (`resample("1s").ffill()`), `interpolate("time")`, `ffill`, `bfill` and
-//! `truncate`.
+//! `series.resample(freq, origin=origin).first()/.mean()`, the time-weighted
+//! `interval_mean`, `interpolate("time")`, `ffill`, `bfill` and `truncate`; and `first()`,
+//! `ffill` and `bfill` of a categorical series.
 //!
 //! Bins follow `_adjust_dates_anchored` of pandas for a `Tick` frequency with
 //! `closed="left"` and `label="left"`; `mean` sums with the Kahan compensation of
 //! `group_mean`; `interpolate("time")` is `np.interp` over the int64 instants.
+
+use std::sync::Arc;
+
+use eos_pydantic::value::Value;
 
 use crate::error::{DataError, Result};
 use crate::series::{Column, Numeric};
@@ -14,11 +18,10 @@ use crate::timestamp::floor_div;
 /// The most output bins the port computes. A
 /// longer result is refused with `NotSupported` (pandas would allocate it).
 pub const MAX_BINS: i64 = 2_000_000;
-// Preserve numpy's reduction order on short queries. For longer histories,
-// sum runs of equal one-second values without expanding them into a vector.
-const EXACT_SECONDS: i64 = 7 * 86_400;
 
-const US_PER_SECOND: i64 = 1_000_000;
+/// The most text in the values of a resampled series or data frame. A text fills every bin up
+/// to the next one, so one long text could take all memory.
+pub const MAX_TEXT_BYTES: usize = 64 << 20;
 
 /// The left edges of the bins over `[first, last]` for frequency `freq` (µs) anchored at
 /// `origin` (µs).
@@ -55,26 +58,21 @@ pub struct Resampled {
     pub values: Column,
 }
 
-/// Kahan sum of `group_mean` for one bin.
+/// Kahan sum of `group_sum` and `group_mean` for one bin.
 #[derive(Default, Clone, Copy)]
-struct KahanMean {
+struct KahanSum {
     sum: f64,
     compensation: f64,
     count: u64,
 }
 
-impl KahanMean {
+impl KahanSum {
     fn add(&mut self, value: f64) {
-        self.add_run(value, 1);
-    }
-
-    #[allow(clippy::cast_precision_loss)]
-    fn add_run(&mut self, value: f64, seconds: u64) {
-        if value.is_nan() || seconds == 0 {
+        if value.is_nan() {
             return;
         }
-        self.count += seconds;
-        let y = value * seconds as f64 - self.compensation;
+        self.count += 1;
+        let y = value - self.compensation;
         let t = self.sum + y;
         self.compensation = t - self.sum - y;
         if self.compensation.is_nan() {
@@ -83,13 +81,13 @@ impl KahanMean {
         self.sum = t;
     }
 
+    fn sum(self) -> f64 {
+        if self.count == 0 { f64::NAN } else { self.sum }
+    }
+
     #[allow(clippy::cast_precision_loss)]
     fn mean(self) -> f64 {
-        if self.count == 0 {
-            f64::NAN
-        } else {
-            self.sum / self.count as f64
-        }
+        self.sum() / self.count as f64
     }
 }
 
@@ -192,43 +190,123 @@ pub fn pairwise_sum(a: &[f64]) -> f64 {
     pairwise_sum(left) + pairwise_sum(right)
 }
 
-/// The mean of one bin as `np.add.reduceat` gives it: the first value plus the pairwise
-/// sum of the others, divided by the count.
-#[allow(clippy::cast_precision_loss)]
-fn reduceat_mean(segment: &[f64]) -> f64 {
-    let Some((first, rest)) = segment.split_first() else {
-        return f64::NAN;
-    };
-    (*first + pairwise_sum(rest)) / segment.len() as f64
+/// The sum of one bin as `np.add.reduceat` gives it: the first value plus the pairwise
+/// sum of the others.
+fn reduceat_sum(segment: &[f64]) -> f64 {
+    segment
+        .split_first()
+        .map_or(f64::NAN, |(first, rest)| *first + pairwise_sum(rest))
 }
 
-// A streaming resample for ordered database scans. pandas switches *all*
-// means to compensated summation if even the last value is NaN, so preserve
-// both reductions until the end. Only the current bin needs source samples.
+/// The mean of one bin: [`reduceat_sum`] divided by the count.
+#[allow(clippy::cast_precision_loss)]
+fn reduceat_mean(segment: &[f64]) -> f64 {
+    reduceat_sum(segment) / segment.len() as f64
+}
+
+/// The reductions of the bins of one ordered column. pandas switches *all* bins to
+/// compensated summation if even the last value is NaN, so both reductions are kept until
+/// the end. Only the current bin needs its values.
+struct Reduction {
+    mean: bool,
+    segment: Vec<f64>,
+    reduced: Vec<f64>,
+    compensated: Vec<f64>,
+    sum: KahanSum,
+    any_nan: bool,
+}
+
+impl Reduction {
+    /// `.mean()`, else `.sum(min_count=1)`.
+    fn new(mean: bool) -> Self {
+        Self {
+            mean,
+            segment: Vec::new(),
+            reduced: Vec::new(),
+            compensated: Vec::new(),
+            sum: KahanSum::default(),
+            any_nan: false,
+        }
+    }
+
+    fn close_bin(&mut self) {
+        let (reduced, compensated) = if self.mean {
+            (reduceat_mean(&self.segment), self.sum.mean())
+        } else {
+            (reduceat_sum(&self.segment), self.sum.sum())
+        };
+        self.reduced.push(reduced);
+        self.compensated.push(compensated);
+        self.segment.clear();
+        self.sum = KahanSum::default();
+    }
+
+    fn push(&mut self, bin: usize, x: f64) -> Result<()> {
+        if bin > self.reduced.len() {
+            self.close_bin();
+            self.reduced.resize(bin, f64::NAN);
+            self.compensated.resize(bin, f64::NAN);
+        }
+        self.any_nan |= x.is_nan();
+        if !self.any_nan {
+            if self.segment.len() >= crate::store::MAX_RANGE_BYTES / size_of::<f64>() {
+                return Err(crate::store::range_too_large());
+            }
+            self.segment.push(x);
+        }
+        self.sum.add(x);
+        Ok(())
+    }
+
+    fn finish(mut self) -> Vec<f64> {
+        self.close_bin();
+        if self.any_nan {
+            self.compensated
+        } else {
+            self.reduced
+        }
+    }
+}
+
+// A streaming resample for ordered database scans.
 enum Bins {
     First {
         values: Vec<Numeric>,
         all_bool: bool,
         all_int: bool,
     },
-    Mean {
-        segment: Vec<f64>,
-        reduced: Vec<f64>,
-        compensated: Vec<f64>,
-        sum: KahanMean,
-        any_nan: bool,
-    },
+    Mean(Reduction),
+    /// `interval_mean`: each value holds until the next instant, the last one for a
+    /// second. The values are split at the bin edges and weighted by their duration.
     Interval {
-        index: Vec<i64>,
-        values: Vec<f64>,
+        last: Option<(i64, f64)>,
+        weighted: Reduction,
+        seconds: Reduction,
     },
-    Runs(Runs),
 }
 
 pub(crate) struct Aggregation {
     start: i64,
     freq: i64,
     bins: Bins,
+}
+
+/// `held * seconds` and `seconds` of a value that holds for `us` microseconds.
+#[allow(clippy::cast_precision_loss)]
+fn weigh(
+    weighted: &mut Reduction,
+    seconds: &mut Reduction,
+    bin: usize,
+    value: f64,
+    us: i64,
+) -> Result<()> {
+    let duration = if value.is_nan() {
+        f64::NAN
+    } else {
+        us as f64 / 1e6
+    };
+    weighted.push(bin, value * duration)?;
+    seconds.push(bin, duration)
 }
 
 impl Aggregation {
@@ -239,38 +317,23 @@ impl Aggregation {
                 all_bool: true,
                 all_int: true,
             },
-            "mean" => Bins::Mean {
-                segment: Vec::new(),
-                reduced: Vec::new(),
-                compensated: Vec::new(),
-                sum: KahanMean::default(),
-                any_nan: false,
-            },
+            "mean" => Bins::Mean(Reduction::new(true)),
             _ => Bins::Interval {
-                index: Vec::new(),
-                values: Vec::new(),
+                last: None,
+                weighted: Reduction::new(false),
+                seconds: Reduction::new(false),
             },
-        };
-        let first = if matches!(bins, Bins::Interval { .. }) {
-            whole_second(first)?
-        } else {
-            first
         };
         let (start, _) = bin_edges(first, first, freq, origin)?;
         Ok(Self { start, freq, bins })
     }
 
     pub(crate) fn push(&mut self, time: i64, value: Numeric, boolean: bool) -> Result<()> {
-        let label = if matches!(self.bins, Bins::Interval { .. } | Bins::Runs(_)) {
-            whole_second(time)?
-        } else {
-            time
-        };
-        if label < self.start {
+        if time < self.start {
             return Err(DataError::value("Unordered resampling timestamps"));
         }
-        let (_, count) = bin_edges(self.start, label, self.freq, self.start)?;
-        let bin = (count - 1) as usize;
+        let (_, count) = bin_edges(self.start, time, self.freq, self.start)?;
+        let bin = usize::try_from(count - 1).unwrap_or(0);
         match &mut self.bins {
             Bins::First {
                 values,
@@ -284,47 +347,22 @@ impl Aggregation {
                     values[bin] = value;
                 }
             }
-            Bins::Mean {
-                segment,
-                reduced,
-                compensated,
-                sum,
-                any_nan,
+            Bins::Mean(means) => means.push(bin, value.as_float())?,
+            Bins::Interval {
+                last,
+                weighted,
+                seconds,
             } => {
-                if bin > reduced.len() {
-                    reduced.push(reduceat_mean(segment));
-                    compensated.push(sum.mean());
-                    reduced.resize(bin, f64::NAN);
-                    compensated.resize(bin, f64::NAN);
-                    segment.clear();
-                    *sum = KahanMean::default();
-                }
-                let x = value.as_float();
-                *any_nan |= x.is_nan();
-                if !*any_nan {
-                    if segment.len() >= crate::store::MAX_RANGE_BYTES / size_of::<f64>() {
-                        return Err(crate::store::range_too_large());
+                if let Some((mut from, held)) = last.replace((time, value.as_float())) {
+                    while from < time {
+                        let bin = bin_of(from, self.start, self.freq);
+                        let edge = self.start + (bin as i64 + 1).saturating_mul(self.freq);
+                        let until = time.min(edge);
+                        weigh(weighted, seconds, bin, held, until - from)?;
+                        from = until;
                     }
-                    segment.push(x);
-                }
-                sum.add(x);
-            }
-            Bins::Interval { index, values } => {
-                // At most one observation per second. Once the seven-day
-                // exact window is exceeded, release the prefix and continue
-                // from the same accumulator across all subsequent pages.
-                index.push(time);
-                values.push(value.as_float());
-                let first = whole_second(index[0])?;
-                if label - first >= EXACT_SECONDS * US_PER_SECOND {
-                    let mut runs = Runs::new(first, self.start, self.freq);
-                    for (&t, &v) in index.iter().zip(values.iter()) {
-                        runs.push(t, v);
-                    }
-                    self.bins = Bins::Runs(runs);
                 }
             }
-            Bins::Runs(runs) => runs.push(time, value.as_float()),
         }
         Ok(())
     }
@@ -350,24 +388,24 @@ impl Aggregation {
                     Column::Float(values.into_iter().map(Numeric::as_float).collect())
                 }
             }
-            Bins::Mean {
-                segment,
-                mut reduced,
-                mut compensated,
-                sum,
-                any_nan,
+            Bins::Mean(means) => Column::Float(means.finish()),
+            Bins::Interval {
+                last,
+                mut weighted,
+                mut seconds,
             } => {
-                if any_nan {
-                    compensated.push(sum.mean());
-                    Column::Float(compensated)
-                } else {
-                    reduced.push(reduceat_mean(&segment));
-                    Column::Float(reduced)
+                if let Some((time, held)) = last {
+                    let bin = bin_of(time, self.start, self.freq);
+                    weigh(&mut weighted, &mut seconds, bin, held, 1_000_000)?;
                 }
-            }
-            Bins::Runs(runs) => Column::Float(runs.finish()),
-            Bins::Interval { index, values } => {
-                return interval_mean(&index, &Column::Float(values), self.freq, self.start);
+                Column::Float(
+                    weighted
+                        .finish()
+                        .into_iter()
+                        .zip(seconds.finish())
+                        .map(|(value, seconds)| value / seconds)
+                        .collect(),
+                )
             }
         };
         Ok(Resampled {
@@ -377,18 +415,134 @@ impl Aggregation {
     }
 }
 
+/// `series.resample(freq, origin=origin).first()` of a series that is not numeric: the
+/// first value of each bin, `None` without one.
+pub(crate) struct Categories {
+    start: i64,
+    freq: i64,
+    // The first value of each bin that has one, and which of them each bin shows.
+    values: Vec<Value>,
+    bins: Vec<Option<usize>>,
+    text: bool,
+}
+
+impl Categories {
+    pub(crate) fn new(first: i64, freq: i64, origin: i64) -> Result<Self> {
+        let (start, _) = bin_edges(first, first, freq, origin)?;
+        Ok(Self {
+            start,
+            freq,
+            values: Vec::new(),
+            bins: Vec::new(),
+            text: true,
+        })
+    }
+
+    /// A value repeated before or after the samples. pandas joins it as a series of its own:
+    /// a missing one makes a series of text one of objects.
+    pub(crate) fn repeat(&mut self, time: i64, value: &Value) -> Result<()> {
+        self.text &= !crate::sequence::is_na(value);
+        self.push(time, value)
+    }
+
+    pub(crate) fn push(&mut self, time: i64, value: &Value) -> Result<()> {
+        if time < self.start {
+            return Err(DataError::value("Unordered resampling timestamps"));
+        }
+        let (_, count) = bin_edges(self.start, time, self.freq, self.start)?;
+        let bin = usize::try_from(count - 1).unwrap_or(0);
+        self.bins.resize(bin + 1, None);
+        self.text &= matches!(value, Value::Str(_)) || crate::sequence::is_na(value);
+        if self.bins[bin].is_none() && !crate::sequence::is_na(value) {
+            self.bins[bin] = Some(self.values.len());
+            self.values.push(value.clone());
+        }
+        Ok(())
+    }
+
+    /// The bins from `before` to `after` with the values after `fill_method`: there is nothing
+    /// between two categories, so interpolation keeps the last one.
+    ///
+    /// # Errors
+    ///
+    /// `NotSupported` beyond [`MAX_TEXT_BYTES`] of text that the bins cannot share.
+    pub(crate) fn finish(
+        mut self,
+        fill_method: Option<&str>,
+        before: Option<i64>,
+        after: Option<i64>,
+    ) -> Result<Resampled> {
+        let fill = |bins: &mut dyn Iterator<Item = &mut Option<usize>>| {
+            let mut last = None;
+            for bin in bins {
+                last = bin.or(last);
+                *bin = last;
+            }
+        };
+        match fill_method {
+            Some("none") => {}
+            Some("bfill") => fill(&mut self.bins.iter_mut().rev()),
+            _ => fill(&mut self.bins.iter_mut()),
+        }
+        let mut index = labels(self.start, self.bins.len() as i64, self.freq);
+        let lo = before.map_or(0, |b| index.partition_point(|t| *t < b));
+        let hi = after.map_or(index.len(), |a| index.partition_point(|t| *t <= a));
+        let shown = self.bins.get(lo..hi).unwrap_or_default();
+        index = index.get(lo..hi).unwrap_or_default().to_vec();
+        let values = if self.text {
+            let texts: Vec<Option<Arc<str>>> = self
+                .values
+                .iter()
+                .map(|value| value.as_str_like().map(Arc::from))
+                .collect();
+            let shared = |bin: &Option<usize>| bin.and_then(|value| texts.get(value)?.clone());
+            Column::Str(shown.iter().map(shared).collect())
+        } else {
+            // Every bin owns its text here, however few texts there are.
+            let bytes = shown.iter().flatten().fold(0usize, |bytes, value| {
+                bytes.saturating_add(self.values.get(*value).map_or(0, text_bytes))
+            });
+            check_text_bytes(bytes)?;
+            let object = |bin: &Option<usize>| bin.and_then(|value| self.values.get(value));
+            let objects = shown.iter().map(object);
+            Column::Object(objects.map(|v| v.cloned().unwrap_or(Value::None)).collect())
+        };
+        Ok(Resampled { index, values })
+    }
+}
+
+/// The bytes of the text a value holds.
+pub(crate) fn text_bytes(value: &Value) -> usize {
+    crate::sequence::value_bytes(value) - size_of::<Value>()
+}
+
+/// Checks the text of a resampled answer.
+///
+/// # Errors
+///
+/// `NotSupported` beyond [`MAX_TEXT_BYTES`].
+pub(crate) fn check_text_bytes(bytes: usize) -> Result<()> {
+    if bytes > MAX_TEXT_BYTES {
+        return Err(DataError::not_supported(format!(
+            "a resampled series with {bytes} bytes of text (the port returns at most \
+             {MAX_TEXT_BYTES}); request a shorter range or a longer interval"
+        )));
+    }
+    Ok(())
+}
+
 /// The means of the bins of sorted values: `np.add.reduceat` per bin when no value is NaN
 /// (`_reduceat_aggregate` of pandas), else the Kahan sums of `group_mean` skipping NaN.
 fn bin_means(bins: &[usize], values: &[f64], n: usize) -> Vec<f64> {
     let any_nan = values.iter().any(|v| v.is_nan());
     if any_nan {
-        let mut sums = vec![KahanMean::default(); n];
+        let mut sums = vec![KahanSum::default(); n];
         for (b, v) in bins.iter().zip(values) {
             if let Some(sum) = sums.get_mut(*b) {
                 sum.add(*v);
             }
         }
-        return sums.into_iter().map(KahanMean::mean).collect();
+        return sums.into_iter().map(KahanSum::mean).collect();
     }
     let mut out = vec![f64::NAN; n];
     let mut lo = 0;
@@ -431,98 +585,8 @@ pub fn mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> Result<Re
     })
 }
 
-/// The one-second expansion of `resample("1s").ffill()`: each label holds the last value at
-/// or before it (NaN before the first).
-struct Expansion<'a> {
-    index: &'a [i64],
-    floats: &'a [f64],
-    pos: usize,
-    current: f64,
-}
-
-impl Expansion<'_> {
-    fn value_at(&mut self, label: i64) -> f64 {
-        while self.index.get(self.pos).is_some_and(|t| *t <= label) {
-            self.current = self.floats.get(self.pos).copied().unwrap_or(f64::NAN);
-            self.pos += 1;
-        }
-        self.current
-    }
-}
-
-fn whole_second(time: i64) -> Result<i64> {
-    floor_div(time, US_PER_SECOND)
-        .checked_mul(US_PER_SECOND)
-        .ok_or_else(|| DataError::not_supported("interval mean timestamp overflow"))
-}
-
-// A source instant takes effect at the first whole second at or after it.
-// Split runs only at a change or an output bin boundary, including missing
-// readings that stop forward fill and fractional origins before 1970.
-struct Runs {
-    start: i128,
-    freq: i128,
-    label: i128,
-    last: i64,
-    current: f64,
-    sum: KahanMean,
-    means: Vec<f64>,
-}
-
-impl Runs {
-    fn new(first: i64, start: i64, freq: i64) -> Self {
-        Self {
-            start: start.into(),
-            freq: freq.into(),
-            label: first.into(),
-            last: first,
-            current: f64::NAN,
-            sum: KahanMean::default(),
-            means: Vec::new(),
-        }
-    }
-
-    fn extend_until(&mut self, stop: i128) {
-        let step = i128::from(US_PER_SECOND);
-        while self.label < stop {
-            let end = self.start + (self.means.len() as i128 + 1) * self.freq;
-            if self.label >= end {
-                self.means.push(self.sum.mean());
-                self.sum = KahanMean::default();
-                continue;
-            }
-            let count = (stop.min(end) - self.label + step - 1) / step;
-            self.sum.add_run(self.current, count as u64);
-            self.label += count * step;
-        }
-    }
-
-    fn push(&mut self, time: i64, value: f64) {
-        self.extend_until(time.into());
-        self.current = value;
-        self.last = time;
-    }
-
-    fn finish(mut self) -> Vec<f64> {
-        // Include the label at the last input second. A fractional final
-        // change already consumed that label with the preceding reading.
-        self.extend_until(i128::from(self.last) + 1);
-        self.means.push(self.sum.mean());
-        self.means
-    }
-}
-
-fn run_means(index: &[i64], floats: &[f64], first: i64, start: i64, freq: i64) -> Vec<f64> {
-    let mut runs = Runs::new(first, start, freq);
-    for (&time, &value) in index.iter().zip(floats) {
-        runs.push(time, value);
-    }
-    runs.finish()
-}
-
-/// `series.resample("1s").ffill().resample(freq, origin=origin).mean()`: the mean over
-/// the seconds of each bin, each second holding the last value at or before it. The
-/// seconds are produced one bin at a time.
+/// `interval_mean` of a numeric series: the mean over the time of each bin, each value
+/// holding until the next instant and the last one for a second.
 ///
 /// # Errors
 ///
@@ -531,75 +595,17 @@ pub fn interval_mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> 
     if index.len() != values.len() {
         return Err(DataError::value("Series index and value lengths differ"));
     }
-    let (Some(&lo), Some(&hi)) = (index.first(), index.last()) else {
+    let Some(&first) = index.first() else {
         return Ok(Resampled {
             index: Vec::new(),
             values: Column::Float(Vec::new()),
         });
     };
-    // The labels of `resample("1s")` (origin "start_day" is a whole second).
-    let first_second = whole_second(lo)?;
-    let last_second = whole_second(hi)?;
-    let (start, bins) = bin_edges(first_second, last_second, freq, origin)?;
-    let seconds = (last_second - first_second) / US_PER_SECOND + 1;
-    let n = usize::try_from(bins).unwrap_or(0);
-    let floats = values.as_floats();
-    if seconds > EXACT_SECONDS {
-        let labels = labels(start, bins, freq);
-        let means = run_means(index, &floats, first_second, start, freq);
-        return Ok(Resampled {
-            index: labels,
-            values: Column::Float(means),
-        });
+    let mut aggregation = Aggregation::new("interval_mean", first, freq, origin)?;
+    for (&time, value) in index.iter().zip(values.as_floats()) {
+        aggregation.push(time, Numeric::Float(value), false)?;
     }
-    let expansion = |f: &mut dyn FnMut(usize, f64)| {
-        let mut e = Expansion {
-            index,
-            floats: &floats,
-            pos: 0,
-            current: f64::NAN,
-        };
-        for k in 0..seconds {
-            let label = first_second + k * US_PER_SECOND;
-            f(bin_of(label, start, freq), e.value_at(label));
-        }
-    };
-    let mut any_nan = false;
-    expansion(&mut |_, v| any_nan |= v.is_nan());
-    let mut out = vec![f64::NAN; n];
-    if any_nan {
-        let mut sums = vec![KahanMean::default(); n];
-        expansion(&mut |b, v| {
-            if let Some(sum) = sums.get_mut(b) {
-                sum.add(v);
-            }
-        });
-        out = sums.into_iter().map(KahanMean::mean).collect();
-    } else {
-        let mut segment: Vec<f64> = Vec::new();
-        let mut current_bin: Option<usize> = None;
-        expansion(&mut |b, v| {
-            if current_bin != Some(b) {
-                if let Some(done) = current_bin
-                    && let Some(slot) = out.get_mut(done)
-                {
-                    *slot = reduceat_mean(&segment);
-                }
-                segment.clear();
-                current_bin = Some(b);
-            }
-            segment.push(v);
-        });
-        if let Some(done) = current_bin
-            && let Some(slot) = out.get_mut(done)
-        {
-            *slot = reduceat_mean(&segment);
-        }
-    }
-    Ok(Resampled {
-        index: labels(start, bins, freq),
-        values: Column::Float(out),
-    })
+    aggregation.finish()
 }
 
 /// `np.interp(x, xp, fp)` for one `x` inside `[xp[0], xp[-1]]` or beyond (left and right
@@ -749,63 +755,18 @@ mod tests {
     }
 
     #[test]
-    fn run_means_match_whole_second_sampling() -> Result<()> {
-        let times = [-2_750_000, -1_000_000, 250_000, 4_000_000, 9_750_000];
-        let values = Column::Float(vec![1.0, 3.0, f64::NAN, 9.0, 12.0]);
-        for freq in [500_000, 2_500_000, 4_000_000] {
-            let exact = interval_mean(&times, &values, freq, 125_000)?;
-            let runs = run_means(
-                &times,
-                &values.as_floats(),
-                -3_000_000,
-                exact.index[0],
-                freq,
-            );
-            assert_eq!(runs.len(), exact.index.len());
-            for (a, b) in runs.into_iter().zip(exact.values.as_floats()) {
-                assert!(a == b || a.is_nan() && b.is_nan());
-            }
-        }
-        Ok(())
-    }
-
-    #[test]
-    fn long_interval_mean_uses_run_lengths_and_refuses_overflow() -> Result<()> {
-        let span = 200_000_000 * US_PER_SECOND;
+    fn interval_mean_weighs_by_duration() -> Result<()> {
+        // 1 for a quarter, NaN for a quarter, 4 for half an hour; then 4 for its second.
+        let values = Column::Float(vec![1.0, f64::NAN, 4.0]);
+        let result = interval_mean(&[0, H / 4, H / 2], &values, H / 2, 0)?;
+        assert_eq!(result.index, vec![0, H / 2]);
+        assert_eq!(result.values.as_floats(), vec![1.0, 4.0]);
+        // A long history costs its samples and bins, not its seconds.
+        let span = 200_000_000_000_000;
         let values = Column::Float(vec![2.0, 6.0, 9.0]);
         let result = interval_mean(&[0, span / 4, span], &values, span, 0)?;
         assert_eq!(result.values.as_floats(), vec![5.0, 9.0]);
         assert!(interval_mean(&[i64::MIN, 0, i64::MAX], &values, span, 0).is_err());
-        Ok(())
-    }
-
-    #[test]
-    fn interval_scan_switches_to_runs_without_losing_boundary_samples() -> Result<()> {
-        let span = EXACT_SECONDS * US_PER_SECOND;
-        let times = [
-            -1_750_000,
-            10_000_000,
-            span - 2_000_000,
-            span,
-            span + 500_001,
-            span * 2,
-        ];
-        let values = [1.0, 3.75, f64::NAN, 9.0, 4.5, 1.0];
-        let mut scan = Aggregation::new("interval_mean", times[0], H, 111_111)?;
-        for (&time, &value) in times.iter().zip(values.iter()) {
-            scan.push(time, Numeric::Float(value), false)?;
-        }
-        let exact = interval_mean(&times, &Column::Float(values.to_vec()), H, 111_111)?;
-        let result = scan.finish()?;
-        assert_eq!(result.index, exact.index);
-        for (a, b) in result
-            .values
-            .as_floats()
-            .into_iter()
-            .zip(exact.values.as_floats())
-        {
-            assert!(a.to_bits() == b.to_bits() || a.is_nan() && b.is_nan());
-        }
         Ok(())
     }
 

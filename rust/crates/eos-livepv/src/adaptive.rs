@@ -26,14 +26,12 @@ use std::{
     rc::Rc,
 };
 
-// _request_local_forecast is inherited from the local provider, including
-// the decorator's dependency on akkudoktor rather than adaptive settings.
 const PATHS: &[&str] = &[
     "general/latitude",
     "general/longitude",
     "prediction/hours",
     "prediction/historic_hours",
-    "pvforecast/akkudoktor",
+    "pvforecast/adaptive",
 ];
 
 fn data_error(e: Error) -> DataError {
@@ -94,6 +92,31 @@ impl Archive {
             .store
             .get_or_init(|| Rc::new(RefCell::new(store)))
             .clone())
+    }
+}
+
+impl Archive {
+    /// The stored status of the learning, without creating an archive: `None` before the
+    /// first forecast.
+    ///
+    /// # Errors
+    /// An archive that cannot be read.
+    pub fn stored_status(&self, config: &ConfigEos) -> Result<Option<serde_json::Value>> {
+        self.bind_storage(config)?;
+        let stored = match self.0.path.get() {
+            Some(Some(directory)) => directory.join("rust-sqlite.sqlite3").is_file(),
+            _ => false,
+        };
+        if self.0.store.get().is_none() && !stored {
+            return Ok(None);
+        }
+        let store = self.store(config)?;
+        let status = store
+            .try_borrow_mut()
+            .map_err(|_| DataError::runtime("The adaptive PV archive is in use"))?
+            .metadata("status", None)
+            .map_err(data_error)?;
+        Ok(Some(status).filter(|status| !status.is_null()))
     }
 }
 
@@ -218,11 +241,6 @@ pub(super) fn update(
     sky: &impl Fn(f64, f64) -> Result<[u8; 12]>,
 ) -> Result<()> {
     let config = u.inputs.config;
-    let pv = settings(config, "pvforecast")?;
-    let selected = section(pv, "provider")?.as_str_like();
-    if !provider::enabled(selected) {
-        return Ok(());
-    }
     let timezone = u.base.sequence.settings.timezone.clone();
     let zone = timezone.as_deref().unwrap_or("UTC");
     let keys = Keys::new(config)?;

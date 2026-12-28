@@ -186,6 +186,9 @@ fn distant_history_is_refused_before_resampling() -> Result<()> {
         elecprice_provider: None,
         elecprice_zone: "DE-LU".into(),
         smard_region: "DE".into(),
+        smard_filter_id: energycharts::SMARD_DAY_AHEAD_FILTER_ID,
+        smard: false,
+        purchase_holds_other_market: false,
         force_update: false,
     };
     let err = energycharts::update_energycharts(

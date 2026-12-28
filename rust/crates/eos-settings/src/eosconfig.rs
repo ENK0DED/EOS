@@ -14,6 +14,7 @@
 //! below), `configmigrate.py`.
 
 use std::ffi::{OsStr, OsString};
+use std::io::Write;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
@@ -293,7 +294,9 @@ pub fn default_data_folder_path(
 }
 
 /// `ConfigEOS._get_config_file_path()`: the first configuration file found, or the
-/// path of a new one in the first directory, and whether it exists.
+/// path of a new one in the first directory, and whether it exists. An absolute
+/// `EOS_CONFIG_DIR` that does not exist is the folder of a new file, which the caller
+/// creates; so is a missing `user_config_dir` where the user may create it.
 ///
 /// `Path.exists()` raises every error but "not there" (`pathlib` 3.13), in the order
 /// Python checks: the folders, then the files in them.
@@ -330,11 +333,15 @@ pub fn get_config_file_path_os(
         return Ok((file, found));
     }
     let mut dirs: Vec<PathBuf> = Vec::new();
+    // The folder explicitly set by EOS_CONFIG_DIR that has yet to be created.
+    let mut missing: Option<PathBuf> = None;
     let config_dir = getenv(environ, EOS_CONFIG_DIR).filter(|d| !d.is_empty());
-    if let Some(dir) = config_dir {
-        let dir = resolve(&PathObject::new(dir, true), cwd)?;
+    if let Some(name) = config_dir {
+        let dir = resolve(&PathObject::new(name, true), cwd)?;
         if exists(&dir)? {
             dirs.push(dir);
+        } else if name.starts_with('/') {
+            missing = Some(dir);
         }
     }
     let eos_dir = getenv(environ, EOS_DIR).filter(|d| !d.is_empty());
@@ -356,8 +363,12 @@ pub fn get_config_file_path_os(
         }
     }
     let user = resolve(&PathObject::new(user_config_dir, true), cwd)?;
+    // Not there, so it holds no file, but EOS may create it.
+    let mut new_user = None;
     if exists(&user)? {
         dirs.push(user);
+    } else if dirs.is_empty() {
+        new_user = Some(user);
     }
     let here = cwd.to_path_buf();
     if exists(&here)? {
@@ -369,10 +380,46 @@ pub fn get_config_file_path_os(
             return Ok((file, true));
         }
     }
-    let Some(first) = dirs.first() else {
+    if missing.is_none()
+        && let Some(user) = new_user
+    {
+        // EOS creates it with the configuration file, unless the user has no home directory.
+        for parent in user.ancestors().skip(1) {
+            if exists(parent)? {
+                if is_writable(&crate::fs::on_disk(cwd, parent)) {
+                    missing = Some(user);
+                }
+                break;
+            }
+        }
+    }
+    let Some(folder) = missing.as_ref().or(dirs.first()) else {
         return Err(PyError::new("IndexError", "list index out of range").into());
     };
-    Ok((first.join(CONFIG_FILE_NAME), false))
+    Ok((folder.join(CONFIG_FILE_NAME), false))
+}
+
+/// `os.access(path, os.W_OK)` of an existing path, asked of the system by the operation: a
+/// file created in a folder and removed again, a file opened to be written.
+fn is_writable(path: &Path) -> bool {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true);
+    if !path.is_dir() {
+        return crate::fs::open_regular(&mut options, path).is_ok();
+    }
+    let probe = path.join(format!(".eos-{}", std::process::id()));
+    options.create_new(true).open(&probe).is_ok() && std::fs::remove_file(&probe).is_ok()
+}
+
+/// `open(path, "w")` of a new configuration file. Only its owner may read it, as it holds
+/// credentials later.
+fn new_config(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).mode(0o600);
+    let file = crate::fs::open_regular(&mut options, path)?;
+    file.set_len(0)?;
+    Ok(file)
 }
 
 /// The content of a new configuration file (`config.py:833`, `1557`).
@@ -426,16 +473,18 @@ pub fn setup_config_file(
     let written = on_disk_file
         .parent()
         .is_none_or(|folder| std::fs::create_dir_all(folder).is_ok())
-        && std::fs::write(&on_disk_file, &content).is_ok();
+        && new_config(&on_disk_file)
+            .and_then(|mut file| file.write_all(content.as_bytes()))
+            .is_ok();
     if written {
         return crate::fs::path_object(&file);
     }
     let temp = PathObject::new(&mkdtemp()?, true);
     let file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
     // `Path.write_text`: `open` names the file in its error, `write` and `close` do not.
-    let mut handle = std::fs::File::create(on_disk(&file, cwd))
-        .map_err(|e| crate::json::os_error(&e, &file.text))?;
-    std::io::Write::write_all(&mut handle, content.as_bytes())
+    new_config(&on_disk(&file, cwd))
+        .map_err(|e| crate::json::os_error(&e, &file.text))?
+        .write_all(content.as_bytes())
         .map_err(|e| crate::fs::os_error_unnamed(&e))?;
     Ok(file)
 }

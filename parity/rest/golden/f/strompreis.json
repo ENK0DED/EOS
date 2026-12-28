@@ -1,7 +1,7 @@
 {
  "format": "eos-rest/1",
  "case": "f/strompreis",
- "description": "GET /strompreis with the Akkudoktor price answer of tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date.",
+ "description": "GET /strompreis with the Akkudoktor price answer of tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date, then with fixed fees that change within an hour and have a window without a value.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -116,7 +116,7 @@
     "headers": [
      ["content-length", "443"],
      ["content-type", "application/json"],
-     ["etag", "\"0fd4bdb57ff25b14a7a1da5b146fb89e452455ade9f283773cc32f31b8c2e7a1\""]
+     ["etag", "\"@EOS_PARITY_ETAG_1@\""]
     ],
     "body": {
      "text": "{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]}"
@@ -157,12 +157,76 @@
    "outgoing": ["GET https://api.akkudoktor.net/prices?start=2024-11-05&end=2024-12-12&tz=Europe/Berlin"],
    "exclude": [],
    "ends_server": false
+  },
+  {
+   "label": "fixed fees",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/config/elecfee",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "351"]
+    ],
+    "body": {
+     "text": "{\"provider\":\"ElecFeeFixed\",\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[{\"start_time\":\"00:00\",\"duration\":\"6 hours\",\"value\":0.1},{\"start_time\":\"06:00\",\"duration\":\"90 minutes\",\"value\":0.25},{\"start_time\":\"07:30\",\"duration\":\"4 hours\",\"value\":null}]},\"consumption_percent_amt\":{\"windows\":[{\"start_time\":\"00:00\",\"duration\":\"24 hours\",\"value\":19.0}]}}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "9738"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"general\":{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.2.dev2612280362093933\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":52.52,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Berlin\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"},\"cache\":{\"subpath\":\"cache\",\"cleanup_interval\":300.0},\"database\":{\"provider\":null,\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]},\"ems\":{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]},\"logging\":{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":\"@EOS_PARITY_ROOT@/output/eos.log\"},\"devices\":{\"batteries\":null,\"max_batteries\":null,\"electric_vehicles\":null,\"max_electric_vehicles\":null,\"inverters\":null,\"max_inverters\":null,\"home_appliances\":{},\"max_home_appliances\":null,\"heat_sources\":{},\"grid_connection\":{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0},\"measurement_keys\":[]},\"thermal\":{\"mode\":\"off\",\"zones\":{},\"tracking\":{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800},\"planning_time_limit_seconds\":60.0,\"electric_power_block_seconds\":1800,\"solver_process_memory_limit_mb\":1024,\"solver_process_grace_seconds\":5.0,\"pattern_polish_seconds\":0.0,\"plan_ttl_seconds\":1800,\"absence_delay_seconds\":1800,\"measurement_max_age_seconds\":600,\"presence_max_age_seconds\":90},\"measurement\":{\"historic_hours\":17520,\"channels\":{},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[]},\"optimization\":{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]},\"prediction\":{\"hours\":48,\"historic_hours\":48},\"presence\":{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120},\"elecfee\":{\"provider\":\"ElecFeeFixed\",\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[{\"start_time\":\"00:00:00.000000\",\"duration\":\"6 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":0.1},{\"start_time\":\"06:00:00.000000\",\"duration\":\"1 hour 30 minutes\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":0.25},{\"start_time\":\"07:30:00.000000\",\"duration\":\"4 hours\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":null}]},\"consumption_percent_amt\":{\"windows\":[{\"start_time\":\"00:00:00.000000\",\"duration\":\"1 day\",\"end_time\":null,\"day_of_week\":null,\"date\":null,\"month\":null,\"locale\":null,\"value\":19.0}]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]},\"elecprice\":{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]},\"feedintariff\":{\"direct_marketing_enabled\":false,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]},\"load\":{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]},\"pvforecast\":{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]},\"weather\":{\"provider\":null,\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]},\"server\":{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false},\"utils\":{},\"adapter\":{\"provider\":null,\"homeassistant\":{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"mqtt\":{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null},\"providers\":[\"HomeAssistant\",\"NodeRED\",\"MQTT\"]},\"eosdash\":{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "strompreis with fees",
+   "request": {
+    "method": "GET",
+    "target": "/strompreis",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "769"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[0.00022955099999999998,0.000225267,0.000221935,0.000218603,0.000222768,0.000225029,0.000430899,0.00045838800000000006,0.0004995619999999999,0.000514199,0.000517412,0.00037068499999999994,0.000214914,0.000227052,0.00022538600000000003,0.000235144,0.000238238,0.00024085599999999999,0.00021539000000000004,0.00021443799999999998,0.000198254,0.000179928,0.000164101,0.000144466,0.000256921,0.000247758,0.000246687,0.000245378,0.000248353,0.000268107,0.0004919459999999999,0.000649145,0.00073661,0.000746249,0.000712334,0.00060095,0.00045922100000000005,0.00048183100000000006,0.00044268000000000004,0.00045327100000000004,0.0005211009999999999,0.000529669,0.00042828100000000003,0.00040614700000000004,0.000246092,0.00020372800000000003,0.00017849999999999997,0.00016184]"
+    }
+   },
+   "files": {},
+   "outgoing": ["GET https://api.akkudoktor.net/prices?start=2024-11-05&end=2024-12-12&tz=Europe/Berlin"],
+   "exclude": [],
+   "ends_server": false
   }
  ],
  "shutdown": {
   "files": {
    "EOS.config.json": {
-    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"elecfee\": {\n        \"elecfeefixed\": {\n            \"consumption_amt_kwh\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"6 hours\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 0.1\n                    },\n                    {\n                        \"duration\": \"1 hour 30 minutes\",\n                        \"start_time\": \"06:00:00.000000\",\n                        \"value\": 0.25\n                    },\n                    {\n                        \"duration\": \"4 hours\",\n                        \"start_time\": \"07:30:00.000000\"\n                    }\n                ]\n            },\n            \"consumption_percent_amt\": {\n                \"windows\": [\n                    {\n                        \"duration\": \"1 day\",\n                        \"start_time\": \"00:00:00.000000\",\n                        \"value\": 19.0\n                    }\n                ]\n            }\n        },\n        \"provider\": \"ElecFeeFixed\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    }
   },
   "outgoing": []

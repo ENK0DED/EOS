@@ -57,7 +57,11 @@ pub fn model_error(error: ModelError) -> PyErrorValue {
 pub fn raised(error: PyErrorValue) -> FnError {
     if matches!(
         error.class.as_str(),
-        "ValueError" | "JSONDecodeError" | "UnicodeError" | "UnicodeEncodeError"
+        "ValueError"
+            | "JSONDecodeError"
+            | "UnicodeError"
+            | "UnicodeEncodeError"
+            | "ThermalReferenceError"
     ) {
         FnError::Known(Box::new(ErrorKind::new(
             "value_error",

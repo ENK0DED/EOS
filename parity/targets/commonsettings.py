@@ -255,6 +255,7 @@ def _runtime(context: dict[str, Any] | None) -> Iterator[dict[str, list[Any]]]:
     optimization.get_ems = _get_ems(context.get("ems"))
     optimization._ignored_search_settings.clear()
     optimization._ignored_search_settings.update(context.get("ignored", []))
+    optimization._unknown_penalties.clear()
     handler = logger.add(sink, level=0, format="{message}")
     try:
         yield observed
@@ -1104,6 +1105,14 @@ def _optimization_cases() -> list[Case]:
     )
     for value in [{"a": 1}, {"a": "1"}, {"a": 1.5}, {"a": True}, {"a": None}, {"a": [1]}]:
         case.call(f"penalties {value!r}", model, encode({"penalties": value}), "python")
+    for price in PENALTY_PRICES:
+        case.call(
+            f"penalty {price!r}", model, encode({"penalties": {"ev_soc_miss": price}}), "python"
+        )
+    unknown = {
+        "penalties": {"former": -1, "ev_soc_miss": "5", "older": "x", "battery_reserve_miss": 0}
+    }
+    case.call("penalties unknown names", model, encode(unknown), "python")
     case.call("penalties int key", model, encode({"penalties": {1: 1}}), "python")
     case.call("penalties json", model, '{"penalties": {"a": 1, "b": 1.0, "c": "x"}}', "json")
     for value in [{"effort": "LOW"}, {"time_budget_seconds": 0}, SEARCH_INSTANCE]:
@@ -1262,7 +1271,57 @@ SERVER_FIELDS = [
     "eosdash_public_url",
     "eosdash_supervise_interval_sec",
     "run_as_user",
+    "mdns_enabled",
+    "mdns_host",
     "reload",
+]
+
+# Prices of a known penalty: finite, at least 0, and a number where it is text.
+PENALTY_PRICES = [
+    0,
+    -0.0,
+    -1,
+    -1e-300,
+    1e308,
+    math.inf,
+    math.nan,
+    2**1023,
+    "3",
+    " 2.5 ",
+    "-1",
+    "inf",
+    "nan",
+    "abc",
+    "",
+]
+
+# Addresses to announce: reachable ones, the refused kinds, and forms `str()` changes.
+MDNS_HOSTS = [
+    None,
+    "198.51.100.10",
+    "2001:DB8:0:0:1:0:0:1",
+    "2001:db8:0:1:1:1:1:1",
+    "::ffff:198.51.100.10",
+    "::ffff:127.0.0.1",
+    "::198.51.100.10",
+    "2001:db8::1%eth0",
+    "fe80::1%eth0",
+    "febf::1",
+    "fec0::1",
+    "ff02::1",
+    "::",
+    "::1",
+    "0.0.0.0",  # noqa: S104 - an address to check
+    "127.1.2.3",
+    "169.254.1.1",
+    "224.0.0.251",
+    "239.255.255.255",
+    "240.0.0.1",
+    "255.255.255.255",
+    "010.0.0.1",
+    "eos.local",
+    "",
+    5,
 ]
 
 # Host names for validate_ip_or_hostname: addresses, names the stand-in of gethostbyname
@@ -1305,6 +1364,10 @@ HOST_NAMES = [
     "é",
     "1.2.3",
     "300.1.1.1",
+    "192.0.2.300",
+    "a.1.",
+    "a.1b",
+    "a.٣",
     "a b",
     "xn--bcher-kva",
 ]
@@ -1541,6 +1604,8 @@ def _server_cases() -> list[Case]:
             case.call(f"{field} {member!r}", model, encode({field: member}), "python")
     for url in PUBLIC_URLS:
         case.call(f"eosdash_public_url {url!r}", model, {"eosdash_public_url": url}, "python")
+    for address in MDNS_HOSTS:
+        case.call(f"mdns_host {address!r}", model, {"mdns_host": address}, "python")
     port_values: list[Any] = [
         "8503",
         " 8504 ",

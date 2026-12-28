@@ -4,7 +4,11 @@
 mod feed;
 #[path = "../../eos-config/tests/support/mod.rs"]
 mod support;
-use eos_cache::{coreabc::Registry, filestore::set_tempdir};
+use eos_cache::{
+    cache_in_file::{Control, Function, Signature},
+    coreabc::Registry,
+    filestore::set_tempdir,
+};
 use eos_config::config::ConfigEos;
 use eos_coremodel::pyjson;
 use eos_data::{
@@ -19,12 +23,12 @@ use eos_http::{
 use eos_livepv::{Archive, State, handle, register, remote_akkudoktor};
 use eos_loadfeed::{loadakkudoktor as load, loadvrm};
 use eos_parity::Case;
-use eos_prediction::{Inputs, Prediction};
+use eos_prediction::{Inputs, Prediction, cache_request};
 use eos_pvadapt::{
     provider::PROVIDER_ID,
     time::{HOUR, QUARTER, SECOND},
 };
-use eos_pvfeed::{AC, akkudoktor, homeassistant, solcast, vrm};
+use eos_pvfeed::{AC, akkudoktor, forecastsolar, homeassistant, pvnode, solcast, vrm};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Fixture, Fixtures};
 use eos_time::{
@@ -64,6 +68,21 @@ fn cache(w: &World) -> Registry {
     let cache = Registry::new();
     set_tempdir(&cache, Some(w.root.clone()));
     cache
+}
+/// Leave an answer in the file cache as the first release did, without checking it.
+fn cache_former(c: &ConfigEos, cache: &Registry, id: &str, paths: &[&str], answer: Json) {
+    let qualname = format!("{id}._request_forecast");
+    let function = Function {
+        name: "_request_forecast".into(),
+        code_hash: format!("{qualname}:1"),
+        qualname,
+        signature: Signature(vec![]),
+    };
+    let answer = pyjson::loads(&answer.to_string()).unwrap();
+    cache_request(c, paths, function, None)
+        .unwrap()
+        .call(cache, &[], &[], &Control::default(), |_, _| Ok(answer))
+        .unwrap();
 }
 fn measurement(c: &ConfigEos) -> Measurement {
     Measurement::new(c.section("measurement").unwrap(), &[]).unwrap()
@@ -138,6 +157,16 @@ fn remote_feeds_replay_and_refresh() -> Result<()> {
         let mut m = measurement(&c);
         let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
         let cacheable = !matches!(id, homeassistant::ID | vrm::ID);
+        // An answer without values that the first release cached is not taken for a new one.
+        for (former, paths, answer) in [
+            (forecastsolar::ID, forecastsolar::CACHE_PATHS, json!([])),
+            (pvnode::ID, pvnode::CACHE_PATHS, json!({"values":[]})),
+            (solcast::ID, solcast::CACHE_PATHS, json!({"forecasts":[]})),
+        ] {
+            if former == id {
+                clock(NOW, || cache_former(&c, &cache, id, paths, answer));
+            }
+        }
         let mut fetched = 0;
         for (i, force) in [false, false, true].into_iter().enumerate() {
             let time = NOW + i as i64 * SECOND;
@@ -247,7 +276,7 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
 }
 
 #[test]
-fn vrm_and_invalid_paid_response_preserve_receipt_time() -> Result<()> {
+fn vrm_updates_and_an_unusable_solcast_answer_leaves_no_receipt_time() -> Result<()> {
     let w = World::new("receipt");
     let mut c = config(&w);
     merge(
@@ -276,7 +305,7 @@ fn vrm_and_invalid_paid_response_preserve_receipt_time() -> Result<()> {
         p.update_provider(solcast::ID, &mut inputs, false, false)
             .is_err()
     );
-    assert!(p.provider_by_id(solcast::ID)?.update_datetime.is_some());
+    assert!(p.provider_by_id(solcast::ID)?.update_datetime.is_none());
     assert!(t.unanswered().is_empty());
     Ok(())
 }
@@ -574,5 +603,16 @@ fn adaptive_learning_merges_samples_and_survives_restart() -> Result<()> {
     );
     merge(&mut c, json!({"database":{"provider":"SQLite"}}));
     assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
+    // The cached weather depends on the adaptive settings, not on those of the local backend.
+    for (backend, requests) in [("akkudoktor", 0), ("adaptive", 1), ("adaptive", 0)] {
+        merge(&mut c, json!({"pvforecast":{backend:{"forecast_days":5}}}));
+        let (mut p, _) = providers_with_sky(&c, |_, _| Ok([72; 12]))?;
+        let t = Fixtures::from_json(&format!("[{}]", arg("fixture"))).unwrap();
+        let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
+        clock(next, || {
+            p.update_provider(PROVIDER_ID, &mut inputs, false, false)
+        })?;
+        assert_eq!(t.outgoing().len(), requests, "{backend}");
+    }
     Ok(())
 }

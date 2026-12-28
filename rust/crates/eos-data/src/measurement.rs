@@ -10,16 +10,21 @@ use crate::settings::{Settings, field};
 use crate::timestamp::{Bound, DbTimestamp, duration_us, instant_us, now, to_local};
 use crate::{DataError, Result};
 use eos_core::pathlib::{Fs, PyPath};
-use eos_measurement::energy::{self, EnergyInterval, MeasurementChannelSettings, Quantity};
+use eos_measurement::energy::{
+    self, EnergyInterval, IntegrationMethod, MeasurementChannelSettings, Quantity,
+    TimestampReference, Unit,
+};
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::{Field, Type};
 use eos_pydantic::value::{Dict, Int, Value};
 use eos_time::datetime::{DateTime, Units};
+use eos_time::datetimeutil::{Formatted, Input, to_datetime};
 use eos_time::duration::Duration;
 use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+use std::path::Path;
 use std::sync::Arc;
 
 /// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
@@ -59,7 +64,31 @@ pub struct Measurement {
     /// Measurement records and storage.
     pub sequence: DataSequence,
     pub(crate) settings: Settings,
-    warnings: BTreeSet<String>,
+    sensors: BTreeMap<String, MeasurementChannelSettings>,
+    file_set_aside: bool,
+}
+
+/// `SENSOR_POWER_MAX_GAP_SECONDS`: the longest gap over which the reading of a heat source
+/// power sensor without its own `channels` entry holds.
+const SENSOR_POWER_MAX_GAP_SECONDS: i64 = 600;
+
+/// `sensor_channel(quantity)`: the channel of a sensor without own `channels` entry. The
+/// setting that names the sensor says what it measures: temperatures are in degC, presence
+/// is 0 or 1, and powers are in W.
+fn sensor_channel(quantity: Quantity) -> MeasurementChannelSettings {
+    let power = quantity == Quantity::Power;
+    MeasurementChannelSettings {
+        quantity,
+        unit: match quantity {
+            Quantity::Power => Unit::W,
+            Quantity::Presence => Unit::One,
+            _ => Unit::DegC,
+        },
+        integration_method: power.then_some(IntegrationMethod::Hold),
+        max_gap_seconds: power.then_some(Int::Small(SENSOR_POWER_MAX_GAP_SECONDS)),
+        interval_seconds: None,
+        timestamp_reference: None,
+    }
 }
 
 fn merge_quality(seq: &mut DataSequence, dt: &DateTime, updates: &Dict) -> Result<()> {
@@ -136,6 +165,20 @@ fn meter_readings(
     })
 }
 
+/// Renames a file to `name`, or to `<name>-1`, `<name>-2`, ... if that exists: two files can
+/// be set aside within a second.
+fn set_aside(path: &Path, name: &Path) -> std::io::Result<()> {
+    let mut free = name.to_path_buf();
+    let mut n = 0u32;
+    while free.symlink_metadata().is_ok() {
+        n += 1;
+        let mut next = name.as_os_str().to_owned();
+        next.push(format!("-{n}"));
+        free = next.into();
+    }
+    std::fs::rename(path, free)
+}
+
 impl Measurement {
     /// Measurement with validated MeasurementCommonSettings and device measurement keys.
     ///
@@ -146,14 +189,14 @@ impl Measurement {
     }
 
     fn record_class(settings: &Settings, device_keys: &[String]) -> RecordClass {
-        measurement_record(
-            settings
-                .channels
-                .keys()
-                .chain(device_keys)
-                .cloned()
-                .collect(),
-        )
+        // A sensor that also has a `channels` entry, or is used twice, is one key.
+        let keys: Vec<_> = settings
+            .channels
+            .keys()
+            .chain(device_keys)
+            .cloned()
+            .collect();
+        measurement_record(distinct_keys(&keys))
     }
 
     /// Construct a measurement sequence using the installation's zone and retention.
@@ -170,10 +213,12 @@ impl Measurement {
             DataSequence::new(Self::record_class(&settings, device_keys), "Measurement");
         sequence.settings = common;
         sequence.compact_tiers.clear();
+        sequence.text_is_no_value = true;
         Ok(Self {
             sequence,
             settings,
-            warnings: BTreeSet::new(),
+            sensors: BTreeMap::new(),
+            file_set_aside: false,
         })
     }
 
@@ -208,17 +253,64 @@ impl Measurement {
         })
     }
 
-    /// Measurement.measurement_channel includes legacy cumulative kWh meters.
+    /// What the sensors of the thermal zones and heat sources measure
+    /// (`measurement_quantities`), zones first; the first entry of a key counts.
+    /// Their keys must be among the device keys. Kept by [`Self::reconfigure`].
+    pub fn set_sensors(&mut self, sensors: impl IntoIterator<Item = (String, Quantity)>) {
+        self.sensors.clear();
+        for (key, quantity) in sensors {
+            self.sensors
+                .entry(key)
+                .or_insert_with(|| sensor_channel(quantity));
+        }
+    }
+
+    /// Measurement.measurement_channel: a `channels` entry comes first, then a legacy
+    /// cumulative kWh meter, then a sensor of a thermal zone or heat source.
     ///
     /// # Errors
     /// Unknown key or untyped device reading.
     pub fn measurement_channel(&self, key: &str) -> Result<&MeasurementChannelSettings> {
-        self.settings.channels.get(key).ok_or_else(|| {
-            DataError::value(format!(
-                "No measurement channel definition for {}.",
-                Value::from(key).repr()
-            ))
-        })
+        self.settings
+            .channels
+            .get(key)
+            .or_else(|| self.sensors.get(key))
+            .ok_or_else(|| {
+                DataError::value(format!(
+                    "No measurement channel definition for {}.",
+                    Value::from(key).repr()
+                ))
+            })
+    }
+
+    /// Measurement.latest_reading: the latest valid reading at or before `target`, at most
+    /// `max_age` old. Readings that are not finite numbers or are marked invalid or
+    /// unavailable are skipped, so an older valid one counts.
+    ///
+    /// # Errors
+    /// `KeyError` for an unknown key; store or value conversion error.
+    pub fn latest_reading(
+        &mut self,
+        key: &str,
+        target: &DateTime,
+        max_age: &Duration,
+    ) -> Result<Option<f64>> {
+        self.sequence.validate_key(key)?;
+        let target = instant_us(target)?;
+        let mut latest = None;
+        self.sequence.visit_records(
+            Bound::At(DbTimestamp::from_instant(target - duration_us(max_age))),
+            Bound::At(DbTimestamp::from_instant(target).after()),
+            |row| {
+                if let Some(value) = row.configured_value(key)
+                    && let Some(value) = energy::valid_reading(value, Some(&quality(row, key)?))?
+                {
+                    latest = Some(value);
+                }
+                Ok(())
+            },
+        )?;
+        Ok(latest)
     }
 
     pub(crate) fn energy_channel(&self, key: &str) -> Result<&MeasurementChannelSettings> {
@@ -496,10 +588,10 @@ impl Measurement {
         for key in keys {
             let topic = format!("meter-silent:{consumer}:{key}");
             if firsts.contains_key(key) {
-                self.warnings.remove(&topic);
+                self.sequence.warnings.remove(&topic);
             } else {
                 silent = true;
-                self.warnings.insert(topic);
+                self.sequence.warnings.insert(topic);
             }
         }
         if silent {
@@ -525,20 +617,22 @@ impl Measurement {
         }
         let overlap = instant_us(first)? < instant_us(last)?;
         if !overlap && first_key != last_key {
-            self.warnings
+            self.sequence
+                .warnings
                 .insert(format!("meter-no-period:{consumer}:{last_key}"));
             return Ok(None);
         }
         for key in keys {
-            self.warnings
+            self.sequence
+                .warnings
                 .remove(&format!("meter-no-period:{consumer}:{key}"));
         }
         let topic = format!("meter-waiting:{consumer}");
         if !overlap {
-            self.warnings.insert(topic);
+            self.sequence.warnings.insert(topic);
             return Ok(None);
         }
-        self.warnings.remove(&topic);
+        self.sequence.warnings.remove(&topic);
         Ok(Some(MeterPeriod {
             first: first.clone(),
             last: last.clone(),
@@ -548,45 +642,50 @@ impl Measurement {
 
     /// Measurement.report_conversion_failure. True on the first failure of a streak.
     pub fn report_conversion_failure(&mut self, consumer: &str) -> bool {
-        self.warnings
+        self.sequence
+            .warnings
             .insert(format!("conversion-failed:{consumer}"))
     }
     /// Measurement.clear_conversion_failure.
     pub fn clear_conversion_failure(&mut self, consumer: &str) {
-        self.warnings
+        self.sequence
+            .warnings
             .remove(&format!("conversion-failed:{consumer}"));
     }
     /// Measurement._reported_warnings for the caller's logger.
     #[must_use]
     pub fn reported_warnings(&self) -> &BTreeSet<String> {
-        &self.warnings
+        &self.sequence.warnings
     }
 
-    /// Measurement.db_keep_datetime uses the clock in eos-time's context.
+    /// Measurement.db_keep_datetime uses the clock in eos-time's context. `None` if
+    /// `measurement.historic_hours` sets no limit.
     ///
     /// # Errors
     /// Invalid historic hours or time overflow.
-    pub fn db_keep_datetime(&self) -> Result<DateTime> {
+    pub fn db_keep_datetime(&self) -> Result<Option<DateTime>> {
         let Some(h) = &self.settings.historic_hours else {
-            return Err(DataError::type_error(
-                "unsupported operand type(s) for -: 'int' and 'NoneType'",
-            ));
+            return Ok(None);
         };
-        Ok(now()?.subtract(&Units {
+        Ok(Some(now()?.subtract(&Units {
             hours: Num::Int(h.as_i64().ok_or_else(|| {
                 DataError::new("OverflowError", "int too large to convert to float")
             })?),
             ..Default::default()
-        })?)
+        })?))
     }
 
     /// Save pending database writes, or use measurement.json for a memory-only sequence.
+    /// With a database nothing to write is no failure: a file beside it would become
+    /// outdated and restore deleted measurements when the database is empty. The previous
+    /// file stays intact until the new one is written. False without a data folder.
     ///
     /// # Errors
     /// Store, serialization and snapshot write failures are returned to the caller.
     pub fn save(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
         if self.sequence.db_enabled() {
-            return self.sequence.save();
+            self.sequence.save()?;
+            return Ok(true);
         }
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);
@@ -623,7 +722,8 @@ impl Measurement {
     }
 
     /// Warm the recent database window. Without a database, validate
-    /// the entire measurement.json file before inserting any records.
+    /// the entire measurement.json file before inserting any records. A file that cannot be
+    /// read is kept under another name, as the next save replaces the file.
     ///
     /// # Errors
     /// Store or path lookup errors. Invalid files return false.
@@ -637,14 +737,29 @@ impl Measurement {
         if !fs.exists(&path)? {
             return Ok(false);
         }
-        let Ok(text) = crate::import::read_data_file(fs, &path) else {
-            return Ok(false);
-        };
-        if self.restore_json(&text).is_err() {
+        let restored =
+            crate::import::read_data_file(fs, &path).and_then(|text| self.restore_json(&text));
+        if restored.is_err() {
+            let format = Input::Str("YYYYMMDDTHHmmss".into());
+            let utc = Input::Str("UTC".into());
+            let stamp = to_datetime(&Input::None, &format, &utc, false, false)?;
+            if let Formatted::Text(stamp) = stamp {
+                let kept = path
+                    .parent()
+                    .join(format!("measurement.json.invalid-{stamp}"));
+                // The next save fails or replaces the file, as in the reference.
+                self.file_set_aside = set_aside(&fs.os_path(&path), &fs.os_path(&kept)).is_ok();
+            }
             return Ok(false);
         }
         self.sequence.snapshot_saved();
         Ok(true)
+    }
+
+    /// Whether [`Self::load`] kept a file it could not read under another name since the
+    /// last call.
+    pub fn take_file_set_aside(&mut self) -> bool {
+        std::mem::take(&mut self.file_set_aside)
     }
 
     /// File-validation part of Measurement.load.
@@ -674,17 +789,26 @@ impl Measurement {
 }
 
 /// Channel window of Measurement._energy_converter, reused for balance intersections.
+///
+/// Interval energy readings whose source intervals overlap are found as the rows arrive.
+/// Readings outside the configured context only serve this and give no energy.
 pub(crate) struct History {
     channel: MeasurementChannelSettings,
+    context: Range<DbTimestamp>,
+    last: Option<f64>,
+    overlapping: Vec<f64>,
     stamps: Vec<f64>,
     samples: Vec<(DateTime, Value)>,
     quality: Vec<(f64, SampleQuality)>,
 }
 
 impl History {
-    fn new(channel: MeasurementChannelSettings) -> Self {
+    fn new(channel: MeasurementChannelSettings, context: Range<DbTimestamp>) -> Self {
         Self {
             channel,
+            context,
+            last: None,
+            overlapping: Vec::new(),
             stamps: Vec::new(),
             samples: Vec::new(),
             quality: Vec::new(),
@@ -693,22 +817,30 @@ impl History {
 
     fn push(&mut self, key: &str, row: &DataRecord, dt: &DateTime, value: &Value) -> Result<()> {
         let stamp = dt.timestamp()?;
-        if self.channel.quantity == Quantity::IntervalEnergy
-            && let Some(duration) = &self.channel.interval_seconds
-            && self
-                .stamps
-                .last()
-                .is_some_and(|last| stamp - last < duration.to_f64_saturating())
-        {
-            return Err(DataError::value(format!(
-                "Overlapping source energy intervals for {}.",
-                Value::from(key).repr()
-            )));
+        if let Some(last) = self.last.replace(stamp) {
+            for time in energy::overlapping_readings(&[last, stamp], &self.channel) {
+                if self.overlapping.last() != Some(&time) {
+                    self.overlapping.push(time);
+                }
+            }
+        }
+        if !self.context.contains(&DbTimestamp::from_datetime(dt)?) {
+            return Ok(());
         }
         self.stamps.push(stamp);
         self.samples.push((dt.clone(), value.clone()));
         self.quality.push((stamp, quality(row, key)?));
         Ok(())
+    }
+
+    /// The time (UTC microseconds) up to which readings after `stamp` change nothing: the
+    /// source interval of a later reading that names its end starts up to its duration
+    /// before it, if it overlaps.
+    fn settled(&self, stamp: i64) -> i64 {
+        match source_interval(&self.channel) {
+            Some((duration, true)) => stamp.saturating_sub(duration.saturating_mul(1_000_000)),
+            _ => stamp,
+        }
     }
 
     // Keep the predecessor used by convert() for the next batch, even in a
@@ -719,6 +851,9 @@ impl History {
         self.stamps.drain(..keep);
         self.samples.drain(..keep);
         self.quality.drain(..keep);
+        let first = self.stamps.first().copied().unwrap_or(left);
+        let gone = self.overlapping.partition_point(|t| *t < first);
+        self.overlapping.drain(..gone);
         Ok(())
     }
 
@@ -734,6 +869,15 @@ impl History {
         let hi = (self.stamps.partition_point(|t| *t <= right) + 1).min(self.stamps.len());
         let data = self.samples.get(lo..hi).unwrap_or_default();
         let quality = self.quality.get(lo..hi).unwrap_or_default();
+        let stamps = self.stamps.get(lo..hi).unwrap_or_default();
+        let overlapping = match (stamps.first(), stamps.last()) {
+            (Some(first), Some(last)) => {
+                let from = self.overlapping.partition_point(|t| t < first);
+                let to = self.overlapping.partition_point(|t| t <= last);
+                self.overlapping.get(from..to).unwrap_or_default()
+            }
+            _ => &[],
+        };
         Ok(energy::energy_intervals(
             data,
             &self.channel,
@@ -741,8 +885,21 @@ impl History {
             end,
             &Int::Small(seconds),
             Some(quality),
+            overlapping,
         )?)
     }
+}
+
+/// The duration in seconds of the source intervals of an interval energy channel, and
+/// whether a reading names their end.
+fn source_interval(channel: &MeasurementChannelSettings) -> Option<(i64, bool)> {
+    let duration = channel.interval_seconds.as_ref()?;
+    (channel.quantity == Quantity::IntervalEnergy).then(|| {
+        (
+            duration.as_i64().unwrap_or(i64::MAX / 2_000_000),
+            channel.timestamp_reference == Some(TimestampReference::End),
+        )
+    })
 }
 
 // Accumulate through a complete output interval, never splitting an energy
@@ -811,6 +968,30 @@ fn count(start: &DateTime, end: &DateTime, interval: &Duration) -> Result<usize>
 }
 
 impl Measurement {
+    /// Measurement._energy_bounds for UTC microseconds: the store range with the configured
+    /// context. With `keys` it also holds every overlap partner of an interval energy reading
+    /// that touches the period. The source interval of such a reading, of duration `d`,
+    /// intersects the period, and its partners start less than `d` before or after it:
+    /// in (start - 2d, end + d) if a reading names the start, in (start - d, end + 2d) if it
+    /// names the end.
+    fn energy_bounds(&self, left: i64, right: i64, keys: &[String]) -> Result<Range<DbTimestamp>> {
+        let (mut before, mut after) = (self.settings.context, self.settings.context);
+        for key in keys {
+            if let Some((duration, end)) = source_interval(self.energy_channel(key)?) {
+                let twice = duration.saturating_mul(2);
+                let reach = if end {
+                    (duration, twice)
+                } else {
+                    (twice, duration)
+                };
+                (before, after) = (before.max(reach.0), after.max(reach.1));
+            }
+        }
+        let us = |seconds: i64| seconds.saturating_mul(1_000_000);
+        Ok(DbTimestamp::from_instant(left.saturating_sub(us(before)))
+            ..DbTimestamp::from_instant(right.saturating_add(us(after)).saturating_add(1)))
+    }
+
     pub(crate) fn histories(
         &mut self,
         keys: &[String],
@@ -826,14 +1007,15 @@ impl Measurement {
         }
         let mut data = BTreeMap::new();
         for key in keys {
-            data.insert(key.clone(), History::new(self.energy_channel(key)?.clone()));
+            let history = History::new(
+                self.energy_channel(key)?.clone(),
+                self.energy_bounds(left, right, &[])?,
+            );
+            data.insert(key.clone(), history);
         }
-        let context = self.settings.context * 1_000_000;
-        window(
-            &mut self.sequence,
-            left - context,
-            right + context + 1,
-            |r| {
+        let read = self.energy_bounds(left, right, keys)?;
+        self.sequence
+            .visit_records(Bound::At(read.start), Bound::At(read.end), |r| {
                 let Some(dt) = r.date_time() else {
                     return Ok(());
                 };
@@ -843,15 +1025,14 @@ impl Measurement {
                     }
                 }
                 Ok(())
-            },
-        )?;
+            })?;
         Ok(data)
     }
 
     /// Measurement.energy_intervals with quality and boundary context.
     ///
     /// # Errors
-    /// Invalid channel, range, interval or overlapping sources.
+    /// Invalid channel, range or interval.
     pub fn energy_intervals(
         &mut self,
         key: &str,
@@ -916,32 +1097,34 @@ impl Measurement {
             ),
             ..Default::default()
         })?;
+        let (left, right) = (instant_us(start)?, instant_us(&period_end)?);
         let mut meters = Vec::new();
         for key in &keys {
-            let history = History::new(self.energy_channel(key)?.clone());
+            let history = History::new(
+                self.energy_channel(key)?.clone(),
+                self.energy_bounds(left, right, &[])?,
+            );
             meters.push(Meter {
                 history,
                 next: start.clone(),
                 values: Vec::new(),
             });
         }
-        let context = self.settings.context * 1_000_000;
-        let right = instant_us(&period_end)?;
+        let read = self.energy_bounds(left, right, &keys)?;
         meter_readings(
             &mut self.sequence,
             &keys,
-            instant_us(start)? - context,
-            right + context + 1,
+            read.start.instant(),
+            read.end.instant(),
             limit,
             |i, row, dt, value| {
                 let meter = &mut meters[i];
                 meter.history.push(&keys[i], row, dt, value)?;
                 if meter.history.stamps.len() >= METER_BATCH {
-                    let stamp = instant_us(dt)?;
-                    meter.flush_through(stamp.min(right), step)?;
-                    // Keep checking overlaps throughout the trailing context
-                    // without retaining samples after the requested period.
-                    if stamp > right {
+                    let settled = meter.history.settled(instant_us(dt)?);
+                    meter.flush_through(settled.min(right), step)?;
+                    // Do not retain samples after the requested period.
+                    if settled > right {
                         meter.history.trim_before(dt)?;
                     }
                 }
@@ -1004,9 +1187,9 @@ impl Measurement {
         {
             let topic = format!("meter-unusable:{key}");
             if values.iter().all(|v| v.is_nan()) {
-                self.warnings.insert(topic);
+                self.sequence.warnings.insert(topic);
             } else {
-                self.warnings.remove(&topic);
+                self.sequence.warnings.remove(&topic);
             }
             for (sum, v) in total.iter_mut().zip(values) {
                 *sum += v;

@@ -8,7 +8,7 @@
 //! a `MeasurementChannelSettings`, ints are Python ints of any size ([`Int`]). What a typed
 //! caller cannot pass is listed in `rust/PORTING.md` (section of `eos-measurement`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use eos_numeric::py;
 use eos_pydantic::value::{EnumKind, Int, Value, int_of_whole_float};
@@ -236,6 +236,43 @@ fn plus_one_hour(
     })
 }
 
+/// `x < n` of a float and an int, compared exactly.
+fn float_lt_int(x: f64, n: &Int) -> bool {
+    if x.is_nan() {
+        return false;
+    }
+    if x.is_infinite() {
+        return x < 0.0;
+    }
+    // For an int `n`, `x < n` holds exactly when `floor(x) < n`.
+    int_of_whole_float(x.floor()) < *n
+}
+
+/// `measurement/energy.py:overlapping_readings`: the readings of an interval energy
+/// channel whose source interval overlaps another, ascending.
+///
+/// `timestamps` are the times of the stored readings in seconds since the epoch, sorted
+/// ascending. All source intervals of a channel have the same duration, so a reading
+/// overlaps another one exactly when one of its neighbours in time is less than that
+/// duration away. Both readings of such a pair are returned: which of them holds the right
+/// total is unknown. Empty for other quantities.
+#[must_use]
+pub fn overlapping_readings(timestamps: &[f64], channel: &MeasurementChannelSettings) -> Vec<f64> {
+    let (Quantity::IntervalEnergy, Some(duration)) = (channel.quantity, &channel.interval_seconds)
+    else {
+        return Vec::new();
+    };
+    let mut overlapping: Vec<f64> = Vec::new();
+    for pair in timestamps.windows(2) {
+        if float_lt_int(pair[1] - pair[0], duration) {
+            overlapping.extend(pair);
+        }
+    }
+    // A reading between two others is there twice in a row.
+    overlapping.dedup();
+    overlapping
+}
+
 /// `measurement/energy.py:hourly_energy_to_meter_readings`: cumulative meter readings
 /// for energy values of whole hours.
 ///
@@ -331,14 +368,19 @@ fn key_bits(key: f64) -> u64 {
     if key == 0.0 { 0 } else { key.to_bits() }
 }
 
-/// A segment: start, end, start and end power in W, method, error flag.
+/// `OVERLAPPING_SAMPLES`: the flag of slots touched by interval energy readings whose
+/// source intervals overlap.
+pub const OVERLAPPING_SAMPLES: &str = "overlapping_samples";
+
+/// `_EnergySegment`: start, end, start and end power in W, method, flags that exclude the
+/// energy of the segment.
 struct Segment {
     a: f64,
     b: f64,
     pa: Option<f64>,
     pb: Option<f64>,
     method: &'static str,
-    flag: Option<&'static str>,
+    flags: [Option<&'static str>; 2],
 }
 
 /// `SampleQuality.status` as text.
@@ -364,12 +406,16 @@ fn add(set: &mut Vec<&'static str>, item: &'static str) {
 /// Hold applies only between consecutive observations within `max_gap_seconds`.
 /// Null and invalid observations break continuity. Meter resets invalidate that segment.
 /// Fixed interval energy is uniformly allocated when a target cuts its source interval.
+/// Interval energy readings whose source intervals overlap contribute neither energy nor
+/// coverage; the slots they touch carry the flag [`OVERLAPPING_SAMPLES`]. `overlapping`
+/// holds the times of readings the caller found to overlap, for example with readings
+/// outside `samples`. Overlaps among `samples` are found here as well.
 ///
 /// # Errors
 ///
 /// The `ValueError`s of the reference in its order (channel quantity, a naive `start`,
 /// `end` or sample time, the range and the interval, duplicate times, a missing interval
-/// duration, overlapping source intervals), `OverflowError` for an int beyond the floats
+/// duration), `OverflowError` for an int beyond the floats
 /// where the reference converts it, `ZeroDivisionError` for an interval duration of 0
 /// (only an unvalidated channel holds one).
 pub fn energy_intervals(
@@ -379,6 +425,7 @@ pub fn energy_intervals(
     end: &DateTime,
     interval_seconds: &Int,
     quality: Option<&[(f64, SampleQuality)]>,
+    overlapping: &[f64],
 ) -> Result<Vec<EnergyInterval>> {
     if !matches!(
         channel.quantity,
@@ -423,7 +470,12 @@ pub fn energy_intervals(
         let Some(duration) = &channel.interval_seconds else {
             return Err(Error::value("Interval duration is required."));
         };
-        let mut previous_end: Option<f64> = None;
+        let times: Vec<f64> = points.iter().map(|(time, _)| *time).collect();
+        let excluded: HashSet<u64> = overlapping_readings(&times, channel)
+            .iter()
+            .chain(overlapping)
+            .map(|time| key_bits(*time))
+            .collect();
         for &(time, raw) in &points {
             let a = if channel.timestamp_reference == Some(TimestampReference::Start) {
                 time
@@ -431,12 +483,6 @@ pub fn energy_intervals(
                 time - int_to_float(duration)?
             };
             let b = a + int_to_float(duration)?;
-            if let Some(previous) = previous_end
-                && a < previous
-            {
-                return Err(Error::value("Overlapping source energy intervals."));
-            }
-            previous_end = Some(b);
             let value = number(raw, quality.get(time))?;
             let power = match value {
                 Some(value) => Some(py::true_div(value * 3600.0, int_to_float(duration)?)?),
@@ -448,11 +494,12 @@ pub fn energy_intervals(
                 pa: power,
                 pb: power,
                 method: "interval_energy",
-                flag: if power.is_none() {
-                    Some("invalid_sample")
-                } else {
-                    None
-                },
+                flags: [
+                    power.is_none().then_some("invalid_sample"),
+                    excluded
+                        .contains(&key_bits(time))
+                        .then_some(OVERLAPPING_SAMPLES),
+                ],
             });
         }
     } else {
@@ -498,7 +545,7 @@ pub fn energy_intervals(
                 pa,
                 pb,
                 method,
-                flag,
+                flags: [flag, None],
             });
         }
     }
@@ -526,7 +573,7 @@ pub fn energy_intervals(
                 pa,
                 pb,
                 method,
-                flag,
+                flags: excluding,
             } = *segment;
             if a >= stop {
                 break;
@@ -549,8 +596,10 @@ pub fn energy_intervals(
                     add(&mut flags, status);
                 }
             }
-            if let Some(flag) = flag {
-                add(&mut flags, flag);
+            if excluding != [None, None] {
+                for flag in excluding.into_iter().flatten() {
+                    add(&mut flags, flag);
+                }
                 continue;
             }
             let (Some(pa), Some(pb)) = (pa, pb) else {

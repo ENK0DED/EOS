@@ -1,0 +1,1822 @@
+{
+ "format": "eos-golden/3",
+ "case": "datetimeutil/to_wall_datetime",
+ "function": "parity.targets.datetimeutil:to_wall_datetime",
+ "description": "akkudoktoreos.utils.datetimeutil:to_wall_datetime: datetime objects of every class with and without zone, dates, strings and numbers.",
+ "causes": true,
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "text in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00",
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768478400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "text in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00",
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "text in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00",
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768460400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "text with offset in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00:00+05:00",
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 14, 21, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768442400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "text with offset in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00:00+05:00",
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 3, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768442400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "text with offset in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "2026-01-15T07:00:00+05:00",
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 2, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768442400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "timestamp in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": 1768460400,
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 2, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768460400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "timestamp in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": 1768460400,
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 8, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768460400000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "timestamp in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": 1768460400,
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768460400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "bad text in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "soon",
+    "in_timezone": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string soon does not match any known formats."
+   }
+  },
+  {
+   "label": "bad text in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "soon",
+    "in_timezone": "Europe/Berlin"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string soon does not match any known formats."
+   }
+  },
+  {
+   "label": "bad text in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": "soon",
+    "in_timezone": "UTC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string soon does not match any known formats."
+   }
+  },
+  {
+   "label": "list in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": [1],
+    "in_timezone": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported date input type: <class 'list'>"
+   }
+  },
+  {
+   "label": "list in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": [1],
+    "in_timezone": "Europe/Berlin"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported date input type: <class 'list'>"
+   }
+  },
+  {
+   "label": "list in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": [1],
+    "in_timezone": "UTC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported date input type: <class 'list'>"
+   }
+  },
+  {
+   "label": "stdlib naive in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768478400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib naive in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib naive in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768460400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib naive in a gap in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1774765800000005,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib naive in a gap in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 3, 30, 0, 5],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1774747800000005,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib naive in a gap in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1774751400000005,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib naive repeated in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1792909800000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib naive repeated in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1792891800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib naive repeated in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1792895400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib aware in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 14, 17, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768428000000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib aware in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 14, 23, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768428000000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib aware in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 14, 22, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768428000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "stdlib date in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "stdlib",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1782878400000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib date in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "stdlib",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1782856800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib date in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "stdlib",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1782864000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768478400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768460400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive in a gap in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1774765800000005,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pendulum naive in a gap in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 3, 30, 0, 5],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1774747800000005,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pendulum naive in a gap in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1774751400000005,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive repeated in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1792909800000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pendulum naive repeated in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1792891800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum naive repeated in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1792895400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum aware in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum aware in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum aware in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 6, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768456800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pendulum date in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1782878400000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pendulum date in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1782856800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pendulum date in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1782864000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768478400000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768460400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive in a gap in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1774765800000005,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pydantic naive in a gap in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 3, 30, 0, 5],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1774747800000005,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pydantic naive in a gap in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 3, 29, 2, 30, 0, 5],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 3, 29, 2, 30, 0, 5],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1774751400000005,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive repeated in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1792909800000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pydantic naive repeated in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1792891800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic naive repeated in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 10, 25, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 10, 25, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1792895400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic aware in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pydantic",
+    "fields": [2026, 1, 15, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -18000000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "EST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic aware in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pydantic",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1768456800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic aware in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600
+     }
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pydantic",
+    "fields": [2026, 1, 15, 6, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1768456800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "pydantic date in None",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/New_York"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1782878400000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pydantic date in Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "Europe/Berlin"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1782856800000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "pydantic date in UTC",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2026, 7, 1]
+    },
+    "in_timezone": "UTC"
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 7, 1, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1782864000000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "zone object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    }
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2026, 1, 15, 7, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "Asia/Tokyo"
+    },
+    "offset_us": 32400000000,
+    "epoch_us": 1768428000000000,
+    "tzname": "JST",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "bad zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2026, 1, 15, 7],
+     "fold": 0,
+     "tz": null
+    },
+    "in_timezone": "Mars/Base"
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "Mars/Base"
+   }
+  }
+ ]
+}

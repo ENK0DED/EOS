@@ -34,18 +34,10 @@ impl Services for Publishing<'_> {
         start: &DateTime,
         observation: &DateTime,
         measurement: &mut Measurement,
-        force_enable: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        self.services.adapter_mut(
-            config,
-            stage,
-            start,
-            observation,
-            measurement,
-            force_enable,
-            published,
-        )
+        self.services
+            .adapter_mut(config, stage, start, observation, measurement, published)
     }
 
     fn adapter(
@@ -53,11 +45,9 @@ impl Services for Publishing<'_> {
         stage: Stage,
         start: &DateTime,
         measurement: &mut Measurement,
-        force_enable: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        self.services
-            .adapter(stage, start, measurement, force_enable, published)
+        self.services.adapter(stage, start, measurement, published)
     }
 
     fn update_prediction_with_config(
@@ -94,6 +84,19 @@ impl Services for Publishing<'_> {
     ) -> Result<()> {
         self.services
             .update_prediction(start, measurement, force_enable, force_update)
+    }
+
+    fn update_provider(
+        &mut self,
+        config: &ConfigEos,
+        id: &str,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        force_update: bool,
+    ) -> Result<()> {
+        self.services
+            .update_provider(config, id, start, measurement, force_enable, force_update)
     }
 
     fn raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {

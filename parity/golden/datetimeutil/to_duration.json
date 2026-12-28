@@ -8103,6 +8103,3189 @@
    }
   },
   {
+   "label": "'2 weeks, 3 days and 4 hrs' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 weeks, 3 days and 4 hrs",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 17,
+    "seconds": 14400,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks 3 days 4 hours"
+   }
+  },
+  {
+   "label": "'2 weeks, 3 days and 4 hrs' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 weeks, 3 days and 4 hrs",
+    "as_string": true
+   },
+   "result": "P17DT4H"
+  },
+  {
+   "label": "'2 weeks, 3 days and 4 hrs' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 weeks, 3 days and 4 hrs",
+    "as_string": "human"
+   },
+   "result": "2 weeks 3 days 4 hours"
+  },
+  {
+   "label": "'2 weeks, 3 days and 4 hrs' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 weeks, 3 days and 4 hrs",
+    "as_string": "pandas"
+   },
+   "result": "412h"
+  },
+  {
+   "label": "'2 weeks, 3 days and 4 hrs' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 weeks, 3 days and 4 hrs",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "1483200 24720 412 2 weeks 3 days 4 hours"
+  },
+  {
+   "label": "'1 hr 5 mins 7 secs' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hr 5 mins 7 secs",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 3907,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour 5 minutes 7 seconds"
+   }
+  },
+  {
+   "label": "'1 hr 5 mins 7 secs' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hr 5 mins 7 secs",
+    "as_string": true
+   },
+   "result": "PT1H5M7S"
+  },
+  {
+   "label": "'1 hr 5 mins 7 secs' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hr 5 mins 7 secs",
+    "as_string": "human"
+   },
+   "result": "1 hour 5 minutes 7 seconds"
+  },
+  {
+   "label": "'1 hr 5 mins 7 secs' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hr 5 mins 7 secs",
+    "as_string": "pandas"
+   },
+   "result": "3907s"
+  },
+  {
+   "label": "'1 hr 5 mins 7 secs' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hr 5 mins 7 secs",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "3907 65 1 1 hour 5 minutes 7 seconds"
+  },
+  {
+   "label": "'3h20m10s' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "3h20m10s",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 12010,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 hours 20 minutes 10 seconds"
+   }
+  },
+  {
+   "label": "'3h20m10s' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "3h20m10s",
+    "as_string": true
+   },
+   "result": "PT3H20M10S"
+  },
+  {
+   "label": "'3h20m10s' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "3h20m10s",
+    "as_string": "human"
+   },
+   "result": "3 hours 20 minutes 10 seconds"
+  },
+  {
+   "label": "'3h20m10s' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "3h20m10s",
+    "as_string": "pandas"
+   },
+   "result": "12010s"
+  },
+  {
+   "label": "'3h20m10s' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "3h20m10s",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "12010 200 3 3 hours 20 minutes 10 seconds"
+  },
+  {
+   "label": "'1.5h' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1.5h",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 5400,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour 30 minutes"
+   }
+  },
+  {
+   "label": "'1.5h' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1.5h",
+    "as_string": true
+   },
+   "result": "PT1H30M"
+  },
+  {
+   "label": "'1.5h' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1.5h",
+    "as_string": "human"
+   },
+   "result": "1 hour 30 minutes"
+  },
+  {
+   "label": "'1.5h' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1.5h",
+    "as_string": "pandas"
+   },
+   "result": "90min"
+  },
+  {
+   "label": "'1.5h' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1.5h",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "5400 90 1 1 hour 30 minutes"
+  },
+  {
+   "label": "'0.1 h 0.2 h 0.3 h 1.7 s' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.1 h 0.2 h 0.3 h 1.7 s",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 2161,
+    "microseconds": 700000,
+    "years": 0,
+    "months": 0,
+    "words": "36 minutes 1 second"
+   }
+  },
+  {
+   "label": "'0.1 h 0.2 h 0.3 h 1.7 s' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.1 h 0.2 h 0.3 h 1.7 s",
+    "as_string": true
+   },
+   "result": "PT36M1S"
+  },
+  {
+   "label": "'0.1 h 0.2 h 0.3 h 1.7 s' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.1 h 0.2 h 0.3 h 1.7 s",
+    "as_string": "human"
+   },
+   "result": "36 minutes 1 second"
+  },
+  {
+   "label": "'0.1 h 0.2 h 0.3 h 1.7 s' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.1 h 0.2 h 0.3 h 1.7 s",
+    "as_string": "pandas"
+   },
+   "result": "2161s"
+  },
+  {
+   "label": "'0.1 h 0.2 h 0.3 h 1.7 s' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.1 h 0.2 h 0.3 h 1.7 s",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "2161 36 0 36 minutes 1 second"
+  },
+  {
+   "label": "'1 min 1 sec' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 min 1 sec",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 61,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 minute 1 second"
+   }
+  },
+  {
+   "label": "'1 min 1 sec' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 min 1 sec",
+    "as_string": true
+   },
+   "result": "PT1M1S"
+  },
+  {
+   "label": "'1 min 1 sec' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 min 1 sec",
+    "as_string": "human"
+   },
+   "result": "1 minute 1 second"
+  },
+  {
+   "label": "'1 min 1 sec' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 min 1 sec",
+    "as_string": "pandas"
+   },
+   "result": "61s"
+  },
+  {
+   "label": "'1 min 1 sec' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 min 1 sec",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "61 1 0 1 minute 1 second"
+  },
+  {
+   "label": "'2 Weeks' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 Weeks",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 14,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 weeks"
+   }
+  },
+  {
+   "label": "'2 Weeks' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 Weeks",
+    "as_string": true
+   },
+   "result": "P14D"
+  },
+  {
+   "label": "'2 Weeks' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 Weeks",
+    "as_string": "human"
+   },
+   "result": "2 weeks"
+  },
+  {
+   "label": "'2 Weeks' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 Weeks",
+    "as_string": "pandas"
+   },
+   "result": "336h"
+  },
+  {
+   "label": "'2 Weeks' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2 Weeks",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "1209600 20160 336 2 weeks"
+  },
+  {
+   "label": "'and' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "and",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'and'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'and' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "and",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'and'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'and' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "and",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'and'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'and' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "and",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'and'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'and' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "and",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'and'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'   ' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "   ",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'   ' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "   ",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'   ' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "   ",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'   ' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "   ",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'   ' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "   ",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format ''",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'+90' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+90",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 90,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 minute 30 seconds"
+   }
+  },
+  {
+   "label": "'+90' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+90",
+    "as_string": true
+   },
+   "result": "PT1M30S"
+  },
+  {
+   "label": "'+90' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+90",
+    "as_string": "human"
+   },
+   "result": "1 minute 30 seconds"
+  },
+  {
+   "label": "'+90' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+90",
+    "as_string": "pandas"
+   },
+   "result": "90s"
+  },
+  {
+   "label": "'+90' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+90",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "90 1 0 1 minute 30 seconds"
+  },
+  {
+   "label": "'-90' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -90,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-1 minute -30 seconds"
+   }
+  },
+  {
+   "label": "'-90' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90",
+    "as_string": true
+   },
+   "result": "P-1DT23H58M30S"
+  },
+  {
+   "label": "'-90' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90",
+    "as_string": "human"
+   },
+   "result": "-1 minute -30 seconds"
+  },
+  {
+   "label": "'-90' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (-90 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'-90' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "-90 -2 -1 -1 minute -30 seconds"
+  },
+  {
+   "label": "'-90.5' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90.5",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -90,
+    "microseconds": -500000,
+    "years": 0,
+    "months": 0,
+    "words": "-1 minute -30 seconds"
+   }
+  },
+  {
+   "label": "'-90.5' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90.5",
+    "as_string": true
+   },
+   "result": "P-1DT23H58M30S"
+  },
+  {
+   "label": "'-90.5' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90.5",
+    "as_string": "human"
+   },
+   "result": "-1 minute -30 seconds"
+  },
+  {
+   "label": "'-90.5' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90.5",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (-90 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'-90.5' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "-90.5",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "-90 -2 -1 -1 minute -30 seconds"
+  },
+  {
+   "label": "'+ 90' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+ 90",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '+ 90'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '+'"
+    }
+   }
+  },
+  {
+   "label": "'+ 90' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+ 90",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '+ 90'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '+'"
+    }
+   }
+  },
+  {
+   "label": "'+ 90' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+ 90",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '+ 90'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '+'"
+    }
+   }
+  },
+  {
+   "label": "'+ 90' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+ 90",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '+ 90'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '+'"
+    }
+   }
+  },
+  {
+   "label": "'+ 90' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "+ 90",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '+ 90'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '+'"
+    }
+   }
+  },
+  {
+   "label": "'90.' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "90.",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '90.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'90.' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "90.",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '90.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'90.' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "90.",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '90.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'90.' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "90.",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '90.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'90.' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "90.",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '90.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'.5 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ".5 hours",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '.5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'.5 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ".5 hours",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '.5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'.5 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ".5 hours",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '.5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'.5 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ".5 hours",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '.5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'.5 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ".5 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '.5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5. hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5. hours",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5. hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5. hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5. hours",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5. hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5. hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5. hours",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5. hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5. hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5. hours",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5. hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5. hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5. hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5. hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'1..5 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1..5 hours",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1..5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '1..5'"
+    }
+   }
+  },
+  {
+   "label": "'1..5 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1..5 hours",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1..5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '1..5'"
+    }
+   }
+  },
+  {
+   "label": "'1..5 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1..5 hours",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1..5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '1..5'"
+    }
+   }
+  },
+  {
+   "label": "'1..5 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1..5 hours",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1..5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '1..5'"
+    }
+   }
+  },
+  {
+   "label": "'1..5 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1..5 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1..5 hours'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '1..5'"
+    }
+   }
+  },
+  {
+   "label": "'5 hours.' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 hours.",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 hours.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5 hours.' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 hours.",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 hours.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5 hours.' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 hours.",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 hours.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5 hours.' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 hours.",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 hours.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'5 hours.' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 hours.",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 hours.'",
+    "cause": {
+     "type": "ValueError",
+     "message": "No duration"
+    }
+   }
+  },
+  {
+   "label": "'1 hour; 5 minutes' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour; 5 minutes",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour; 5 minutes'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: ';'"
+    }
+   }
+  },
+  {
+   "label": "'1 hour; 5 minutes' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour; 5 minutes",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour; 5 minutes'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: ';'"
+    }
+   }
+  },
+  {
+   "label": "'1 hour; 5 minutes' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour; 5 minutes",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour; 5 minutes'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: ';'"
+    }
+   }
+  },
+  {
+   "label": "'1 hour; 5 minutes' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour; 5 minutes",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour; 5 minutes'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: ';'"
+    }
+   }
+  },
+  {
+   "label": "'1 hour; 5 minutes' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour; 5 minutes",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour; 5 minutes'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: ';'"
+    }
+   }
+  },
+  {
+   "label": "'1 hour 5' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour 5",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "zip() argument 2 is shorter than argument 1"
+    }
+   }
+  },
+  {
+   "label": "'1 hour 5' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour 5",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "zip() argument 2 is shorter than argument 1"
+    }
+   }
+  },
+  {
+   "label": "'1 hour 5' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour 5",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "zip() argument 2 is shorter than argument 1"
+    }
+   }
+  },
+  {
+   "label": "'1 hour 5' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour 5",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "zip() argument 2 is shorter than argument 1"
+    }
+   }
+  },
+  {
+   "label": "'1 hour 5' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1 hour 5",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1 hour 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "zip() argument 2 is shorter than argument 1"
+    }
+   }
+  },
+  {
+   "label": "'hours 5' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "hours 5",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'hours 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'hours'"
+    }
+   }
+  },
+  {
+   "label": "'hours 5' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "hours 5",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'hours 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'hours'"
+    }
+   }
+  },
+  {
+   "label": "'hours 5' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "hours 5",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'hours 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'hours'"
+    }
+   }
+  },
+  {
+   "label": "'hours 5' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "hours 5",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'hours 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'hours'"
+    }
+   }
+  },
+  {
+   "label": "'hours 5' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "hours 5",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'hours 5'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'hours'"
+    }
+   }
+  },
+  {
+   "label": "'5 fortnights' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 fortnights",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 fortnights'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'fortnights'"
+    }
+   }
+  },
+  {
+   "label": "'5 fortnights' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 fortnights",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 fortnights'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'fortnights'"
+    }
+   }
+  },
+  {
+   "label": "'5 fortnights' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 fortnights",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 fortnights'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'fortnights'"
+    }
+   }
+  },
+  {
+   "label": "'5 fortnights' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 fortnights",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 fortnights'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'fortnights'"
+    }
+   }
+  },
+  {
+   "label": "'5 fortnights' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 fortnights",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 fortnights'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'fortnights'"
+    }
+   }
+  },
+  {
+   "label": "'5 h\u00bd' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 h\u00bd",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 h\u00bd'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'h\u00bd'"
+    }
+   }
+  },
+  {
+   "label": "'5 h\u00bd' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 h\u00bd",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 h\u00bd'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'h\u00bd'"
+    }
+   }
+  },
+  {
+   "label": "'5 h\u00bd' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 h\u00bd",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 h\u00bd'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'h\u00bd'"
+    }
+   }
+  },
+  {
+   "label": "'5 h\u00bd' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 h\u00bd",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 h\u00bd'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'h\u00bd'"
+    }
+   }
+  },
+  {
+   "label": "'5 h\u00bd' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "5 h\u00bd",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '5 h\u00bd'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'h\u00bd'"
+    }
+   }
+  },
+  {
+   "label": "'1_0 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1_0 hours",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1_0 hours'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'_'"
+    }
+   }
+  },
+  {
+   "label": "'1_0 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1_0 hours",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1_0 hours'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'_'"
+    }
+   }
+  },
+  {
+   "label": "'1_0 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1_0 hours",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1_0 hours'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'_'"
+    }
+   }
+  },
+  {
+   "label": "'1_0 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1_0 hours",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1_0 hours'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'_'"
+    }
+   }
+  },
+  {
+   "label": "'1_0 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1_0 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1_0 hours'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'_'"
+    }
+   }
+  },
+  {
+   "label": "'\u0663 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0663 hours",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 10800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "3 hours"
+   }
+  },
+  {
+   "label": "'\u0663 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0663 hours",
+    "as_string": true
+   },
+   "result": "PT3H"
+  },
+  {
+   "label": "'\u0663 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0663 hours",
+    "as_string": "human"
+   },
+   "result": "3 hours"
+  },
+  {
+   "label": "'\u0663 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0663 hours",
+    "as_string": "pandas"
+   },
+   "result": "3h"
+  },
+  {
+   "label": "'\u0663 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0663 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "10800 180 3 3 hours"
+  },
+  {
+   "label": "'T02:30' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T02:30",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 9000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours 30 minutes"
+   }
+  },
+  {
+   "label": "'T02:30' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T02:30",
+    "as_string": true
+   },
+   "result": "PT2H30M"
+  },
+  {
+   "label": "'T02:30' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T02:30",
+    "as_string": "human"
+   },
+   "result": "2 hours 30 minutes"
+  },
+  {
+   "label": "'T02:30' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T02:30",
+    "as_string": "pandas"
+   },
+   "result": "150min"
+  },
+  {
+   "label": "'T02:30' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T02:30",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "9000 150 2 2 hours 30 minutes"
+  },
+  {
+   "label": "'2:30' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2:30",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 9000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours 30 minutes"
+   }
+  },
+  {
+   "label": "'2:30' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2:30",
+    "as_string": true
+   },
+   "result": "PT2H30M"
+  },
+  {
+   "label": "'2:30' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2:30",
+    "as_string": "human"
+   },
+   "result": "2 hours 30 minutes"
+  },
+  {
+   "label": "'2:30' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2:30",
+    "as_string": "pandas"
+   },
+   "result": "150min"
+  },
+  {
+   "label": "'2:30' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2:30",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "9000 150 2 2 hours 30 minutes"
+  },
+  {
+   "label": "'123:30' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "123:30",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '123:30'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'123:30' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "123:30",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '123:30'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'123:30' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "123:30",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '123:30'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'123:30' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "123:30",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '123:30'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'123:30' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "123:30",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '123:30'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:60' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:60",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:60' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:60",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:60' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:60",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:60' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:60",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:60' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:60",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:30:15,25' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:15,25",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 9015,
+    "microseconds": 250000,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours 30 minutes 15 seconds"
+   }
+  },
+  {
+   "label": "'02:30:15,25' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:15,25",
+    "as_string": true
+   },
+   "result": "PT2H30M15S"
+  },
+  {
+   "label": "'02:30:15,25' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:15,25",
+    "as_string": "human"
+   },
+   "result": "2 hours 30 minutes 15 seconds"
+  },
+  {
+   "label": "'02:30:15,25' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:15,25",
+    "as_string": "pandas"
+   },
+   "result": "9015s"
+  },
+  {
+   "label": "'02:30:15,25' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:15,25",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "9015 150 2 2 hours 30 minutes 15 seconds"
+  },
+  {
+   "label": "'02:30:60' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:60",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:30:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:30:60' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:60",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:30:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:30:60' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:60",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:30:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:30:60' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:60",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:30:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'02:30:60' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "02:30:60",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '02:30:60'",
+    "cause": {
+     "type": "KeyError",
+     "message": "':'"
+    }
+   }
+  },
+  {
+   "label": "'\u0660\u0662:30' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0660\u0662:30",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 9000,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours 30 minutes"
+   }
+  },
+  {
+   "label": "'\u0660\u0662:30' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0660\u0662:30",
+    "as_string": true
+   },
+   "result": "PT2H30M"
+  },
+  {
+   "label": "'\u0660\u0662:30' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0660\u0662:30",
+    "as_string": "human"
+   },
+   "result": "2 hours 30 minutes"
+  },
+  {
+   "label": "'\u0660\u0662:30' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0660\u0662:30",
+    "as_string": "pandas"
+   },
+   "result": "150min"
+  },
+  {
+   "label": "'\u0660\u0662:30' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "\u0660\u0662:30",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "9000 150 2 2 hours 30 minutes"
+  },
+  {
+   "label": "'P1D/2024-01-01' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1D/2024-01-01",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1D/2024-01-01' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1D/2024-01-01",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1D/2024-01-01' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1D/2024-01-01",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1D/2024-01-01' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1D/2024-01-01",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1D/2024-01-01' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1D/2024-01-01",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'Pfoo' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "Pfoo",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'Pfoo'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [Pfoo]"
+    }
+   }
+  },
+  {
+   "label": "'Pfoo' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "Pfoo",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'Pfoo'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [Pfoo]"
+    }
+   }
+  },
+  {
+   "label": "'Pfoo' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "Pfoo",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'Pfoo'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [Pfoo]"
+    }
+   }
+  },
+  {
+   "label": "'Pfoo' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "Pfoo",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'Pfoo'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [Pfoo]"
+    }
+   }
+  },
+  {
+   "label": "'Pfoo' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "Pfoo",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'Pfoo'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [Pfoo]"
+    }
+   }
+  },
+  {
+   "label": "'p1d' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "p1d",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'p1d'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'p'"
+    }
+   }
+  },
+  {
+   "label": "'p1d' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "p1d",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'p1d'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'p'"
+    }
+   }
+  },
+  {
+   "label": "'p1d' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "p1d",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'p1d'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'p'"
+    }
+   }
+  },
+  {
+   "label": "'p1d' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "p1d",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'p1d'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'p'"
+    }
+   }
+  },
+  {
+   "label": "'p1d' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "p1d",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'p1d'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: 'p'"
+    }
+   }
+  },
+  {
+   "label": "'P' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'P'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [P]"
+    }
+   }
+  },
+  {
+   "label": "'P' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'P'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [P]"
+    }
+   }
+  },
+  {
+   "label": "'P' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'P'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [P]"
+    }
+   }
+  },
+  {
+   "label": "'P' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'P'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [P]"
+    }
+   }
+  },
+  {
+   "label": "'P' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'P'",
+    "cause": {
+     "type": "ParserError",
+     "message": "Unable to parse string [P]"
+    }
+   }
+  },
+  {
+   "label": "'PT' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "'PT' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT",
+    "as_string": true
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "'PT' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT",
+    "as_string": "human"
+   },
+   "result": "0 microseconds"
+  },
+  {
+   "label": "'PT' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (0 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'PT' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "0 0 0 0 microseconds"
+  },
+  {
    "label": "int 0 as None",
    "args": {
     "ctx": {

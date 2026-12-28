@@ -20,17 +20,19 @@ pub(crate) fn start(horizon: &Horizon) -> Result<&DateTime> {
 
 /// Publish a successful fetch and widen the fee window. An outage retains the old
 /// high-water mark, so the caller can still extrapolate from the existing records.
+/// Energy-Charts and SMARD (`market`) remember the market of the prices and pause the
+/// requests after an outage.
 pub(crate) fn accept(
     sequence: &mut DataSequence,
     state: &mut ProviderState,
     start: &DateTime,
     fetched: Result<PriceSeries>,
-    energy_charts: bool,
+    market: Option<&str>,
 ) -> Result<DateTime> {
     let store = || -> Result<DateTime> {
         let series = fetched?;
         let (Some(first), Some(last)) = (series.min_date(), series.max_date()) else {
-            return Err(DataError::value(if energy_charts {
+            return Err(DataError::value(if market.is_some() {
                 "No Energy-Charts feed-in tariff data available"
             } else {
                 "No Akkudoktor feed-in tariff data available"
@@ -43,8 +45,11 @@ pub(crate) fn accept(
             return Err(DataError::not_supported("sparse published tariff series"));
         }
         state.highest_orig_datetime = Some(last.clone());
+        if let Some(market) = market {
+            state.source.updated(market, true);
+        }
         Ok(
-            if energy_charts || instant_us(first)? < instant_us(start)? {
+            if market.is_some() || instant_us(first)? < instant_us(start)? {
                 first.clone()
             } else {
                 start.clone()
@@ -53,6 +58,9 @@ pub(crate) fn accept(
     };
     match store() {
         Err(e) if e.class != "NotSupported" && state.highest_orig_datetime.is_some() => {
+            if market.is_some() {
+                state.source.pause(&e);
+            }
             Ok(start.clone())
         }
         result => result,
@@ -92,7 +100,9 @@ pub(crate) fn finish(
     let delta = floor_div(last_us - instant_us(start(horizon)?)?, step);
     let covered = match market {
         Market::EnergyCharts(_) => delta,
-        _ => (delta + 1).max(0),
+        // Negative after an outage: the forecast also has to bridge the slots between the
+        // last known price and the start.
+        _ => delta + 1,
     };
     let hours = horizon.hours.ok_or_else(|| {
         DataError::type_error(match market {
@@ -144,15 +154,21 @@ mod tests {
             }
             Ok(rows)
         };
-        accept(&mut sequence, &mut state, &start, series(0), true)?;
-        accept(&mut sequence, &mut state, &start, series(450), true)?;
+        accept(&mut sequence, &mut state, &start, series(0), Some("DE-LU"))?;
+        accept(
+            &mut sequence,
+            &mut state,
+            &start,
+            series(450),
+            Some("DE-LU"),
+        )?;
         let previous = instant_us(state.highest_orig_datetime.as_ref().unwrap())?;
         let error = accept(
             &mut sequence,
             &mut state,
             &start,
             Err(DataError::not_supported("input too large")),
-            true,
+            Some("DE-LU"),
         )
         .expect_err("a provider limit must propagate");
         assert_eq!(error.class, "NotSupported");

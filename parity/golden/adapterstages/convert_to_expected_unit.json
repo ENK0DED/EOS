@@ -1,0 +1,2033 @@
+{
+ "format": "eos-golden/3",
+ "case": "adapterstages/convert_to_expected_unit",
+ "function": "akkudoktoreos.adapter.homeassistant:convert_to_expected_unit",
+ "description": "Readings of every unit in every unit EOS stores, and units that do not fit.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "0.0 None in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": null,
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 None in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": null,
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 None in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": null,
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 '' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'W' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "W",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'W' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "W",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 'W' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "W",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'kW' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'kW' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "40d5310000000000", "repr": "21700.0"}
+  },
+  {
+   "label": "-40.1 'kW' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "c0e3948000000000", "repr": "-40100.0"}
+  },
+  {
+   "label": "0.0 'MW' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'MW' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "4174b1da00000000", "repr": "21700000.0"}
+  },
+  {
+   "label": "-40.1 'MW' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MW",
+    "expected_unit": "W"
+   },
+   "result": {"$f64": "c1831f0500000000", "repr": "-40100000.0"}
+  },
+  {
+   "label": "0.0 'Wh' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "Wh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'Wh' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "Wh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'Wh' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "Wh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'kWh' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'kWh' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'kWh' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'MWh' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'MWh' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'MWh' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 '%' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "%",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 '%' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "%",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 '%' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "%",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'factor' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "factor",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'factor' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "factor",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'factor' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "factor",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0C' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0C",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0C' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0C",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0C' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0C",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0F' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0F",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0F' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0F",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0F' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0F",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'K' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "K",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'K' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "K",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'K' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "K",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'w' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "w",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'w' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "w",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'w' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "w",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 'GWh' in W",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "GWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "21.7 'GWh' in W",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "GWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "-40.1 'GWh' in W",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "GWh",
+    "expected_unit": "W"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'W'."
+   }
+  },
+  {
+   "label": "0.0 None in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": null,
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 None in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": null,
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 None in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": null,
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 '' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'W' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "W",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'W' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "W",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'W' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "W",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'kW' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'kW' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'kW' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'MW' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'MW' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'MW' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MW",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'Wh' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "Wh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'Wh' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "Wh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "3f963886594af4f1", "repr": "0.0217"}
+  },
+  {
+   "label": "-40.1 'Wh' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "Wh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "bfa487fcb923a29d", "repr": "-0.040100000000000004"}
+  },
+  {
+   "label": "0.0 'kWh' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'kWh' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 'kWh' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'MWh' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'MWh' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "40d5310000000000", "repr": "21700.0"}
+  },
+  {
+   "label": "-40.1 'MWh' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MWh",
+    "expected_unit": "kWh"
+   },
+   "result": {"$f64": "c0e3948000000000", "repr": "-40100.0"}
+  },
+  {
+   "label": "0.0 '%' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "%",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 '%' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "%",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 '%' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "%",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'factor' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "factor",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'factor' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "factor",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'factor' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "factor",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0C' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0C",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0C' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0C",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0C' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0C",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0F' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0F",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0F' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0F",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0F' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0F",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'K' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "K",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'K' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "K",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'K' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "K",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'w' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "w",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'w' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "w",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'w' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "w",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 'GWh' in kWh",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "GWh",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "21.7 'GWh' in kWh",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "GWh",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "-40.1 'GWh' in kWh",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "GWh",
+    "expected_unit": "kWh"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'kWh'."
+   }
+  },
+  {
+   "label": "0.0 None in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": null,
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 None in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": null,
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 None in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": null,
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 '' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'W' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "W",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'W' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "W",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'W' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "W",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'kW' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'kW' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'kW' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'MW' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'MW' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'MW' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MW",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'Wh' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "Wh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'Wh' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "Wh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'Wh' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "Wh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'kWh' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'kWh' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'kWh' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'MWh' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'MWh' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'MWh' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 '%' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "%",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 '%' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "%",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 '%' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "%",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '%' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'factor' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "factor",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'factor' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "factor",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'factor' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "factor",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'factor' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0C' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0C",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '\u00b0C' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0C",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 '\u00b0C' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0C",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '\u00b0F' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0F",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c031c71c71c71c72", "repr": "-17.77777777777778"}
+  },
+  {
+   "label": "21.7 '\u00b0F' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0F",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c016e38e38e38e39", "repr": "-5.722222222222222"}
+  },
+  {
+   "label": "-40.1 '\u00b0F' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0F",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c044071c71c71c72", "repr": "-40.05555555555556"}
+  },
+  {
+   "label": "0.0 'K' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "K",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c071126666666666", "repr": "-273.15"}
+  },
+  {
+   "label": "21.7 'K' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "K",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c06f6e6666666666", "repr": "-251.45"}
+  },
+  {
+   "label": "-40.1 'K' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "K",
+    "expected_unit": "degC"
+   },
+   "result": {"$f64": "c073940000000000", "repr": "-313.25"}
+  },
+  {
+   "label": "0.0 'w' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "w",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'w' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "w",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'w' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "w",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 'GWh' in degC",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "GWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "21.7 'GWh' in degC",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "GWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "-40.1 'GWh' in degC",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "GWh",
+    "expected_unit": "degC"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'degC'."
+   }
+  },
+  {
+   "label": "0.0 None in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": null,
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 None in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": null,
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 None in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": null,
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 '' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 'W' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "W",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'W' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "W",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'W' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "W",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'W' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'kW' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'kW' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'kW' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'MW' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'MW' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'MW' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MW",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MW' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'Wh' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "Wh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'Wh' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "Wh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'Wh' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "Wh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'Wh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'kWh' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "kWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'kWh' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "kWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'kWh' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "kWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'kWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'MWh' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "MWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'MWh' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "MWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'MWh' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "MWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'MWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 '%' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "%",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 '%' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "%",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "3fcbc6a7ef9db22d", "repr": "0.217"}
+  },
+  {
+   "label": "-40.1 '%' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "%",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "bfd9a9fbe76c8b44", "repr": "-0.401"}
+  },
+  {
+   "label": "0.0 'factor' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "factor",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "21.7 'factor' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "factor",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "4035b33333333333", "repr": "21.7"}
+  },
+  {
+   "label": "-40.1 'factor' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "factor",
+    "expected_unit": "factor"
+   },
+   "result": {"$f64": "c0440ccccccccccd", "repr": "-40.1"}
+  },
+  {
+   "label": "0.0 '\u00b0C' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0C",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0C' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0C",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0C' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0C",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0C' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 '\u00b0F' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "\u00b0F",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 '\u00b0F' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "\u00b0F",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 '\u00b0F' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "\u00b0F",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit '\u00b0F' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'K' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "K",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'K' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "K",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'K' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "K",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'K' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'w' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "w",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'w' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "w",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'w' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "w",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'w' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "0.0 'GWh' in factor",
+   "args": {
+    "value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unit": "GWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "21.7 'GWh' in factor",
+   "args": {
+    "value": {"$f64": "4035b33333333333", "repr": "21.7"},
+    "unit": "GWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'factor'."
+   }
+  },
+  {
+   "label": "-40.1 'GWh' in factor",
+   "args": {
+    "value": {"$f64": "c0440ccccccccccd", "repr": "-40.1"},
+    "unit": "GWh",
+    "expected_unit": "factor"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unit 'GWh' cannot be converted to 'factor'."
+   }
+  }
+ ]
+}

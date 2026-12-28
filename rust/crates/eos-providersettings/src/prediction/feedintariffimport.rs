@@ -19,7 +19,7 @@ pub fn feed_in_tariff_import_common_settings() -> Arc<ModelClass> {
         ),
         json: (
             "JSON string, dictionary of feed in tariff forecast value lists.",
-            r#"{"fead_in_tariff_wh": [0.000078, 0.000078, 0.000023]}"#,
+            r#"{"feed_in_tariff_wh": [0.000078, 0.000078, 0.000023]}"#,
         ),
         validator: "validate_feedintariffimport_file_path",
     })

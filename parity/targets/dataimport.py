@@ -2,7 +2,8 @@
 
 Every call runs a script on a fresh ``ParityImport`` (``parity/datastandin.py``): the
 operations of ``ops`` in order, one outcome per operation, then the records of the
-sequence (``to_dict``). ``setup`` and ``ctx`` are those of ``parity/targets/datasequence.py``.
+sequence (``to_dict``). ``setup`` and ``ctx`` are those of ``parity/targets/datasequence.py``;
+with ``setup["prediction"]`` the sequence is a ``ParityPredictionImport``.
 
 Operations (lists, the name first; dates ``{"dt": [iso, zone]}`` or ``None``, durations
 ``{"duration": value}``):
@@ -32,7 +33,14 @@ from pandas.api.types import is_datetime64_any_dtype
 
 from akkudoktoreos.core.pydantic import PydanticDateTimeData, PydanticDateTimeDataFrame
 from parity.case import Case
-from parity.datastandin import ParityImport, decode, encode, error, stand_ins
+from parity.datastandin import (
+    ParityImport,
+    ParityPredictionImport,
+    decode,
+    encode,
+    error,
+    stand_ins,
+)
 from parity.targets.datasequence import (
     BERLIN,
     FALL,
@@ -148,8 +156,8 @@ async def _apply(sequence: ParityImport, op: list[Any]) -> dict[str, Any]:
     return {"ok": None}
 
 
-async def _run(ops: list[list[Any]]) -> list[Any]:
-    sequence = ParityImport()
+async def _run(ops: list[list[Any]], prediction: bool) -> list[Any]:
+    sequence = ParityPredictionImport() if prediction else ParityImport()
     outcomes = [await _apply(sequence, op) for op in ops]
     outcomes.append({"state": encode(await sequence.to_dict_async())})
     return outcomes
@@ -159,7 +167,7 @@ def run(ctx: dict[str, Any], setup: dict[str, Any], ops: list[list[Any]]) -> lis
     """Run the import operations on a fresh sequence; the outcomes and the final records."""
     ops = copy.deepcopy(ops)
     with _context(ctx), stand_ins(setup):
-        return asyncio.run(_run(ops))
+        return asyncio.run(_run(ops, setup.get("prediction", False)))
 
 
 # --------------------------------------------------------------------------------------
@@ -278,7 +286,8 @@ def _frame_payload(rng: Rng, *, base: str, rows: int, step: float) -> dict[str, 
     if rng.random() < 0.7:
         payload["tz"] = pick(rng, [BERLIN, "UTC", None, "America/New_York", "Mars/X", ""])
     if rng.random() < 0.2:
-        payload["datetime_columns"] = pick(rng, [[], ["date_time"], ["power_w"]])
+        # Not a column of a typed field: its validation error shows the `Timestamp` of pandas.
+        payload["datetime_columns"] = pick(rng, [[], ["date_time"], ["load0_mr"]])
     return payload
 
 
@@ -474,7 +483,99 @@ def _file_case() -> Case:
     return case
 
 
+def _covered_ops(rng: Rng) -> list[list[Any]]:
+    """Imports of one key on several time grids around the current hour."""
+    key = pick(rng, ["power_w", "power_w", "power_w", "label"])
+    ops: list[list[Any]] = []
+    for number in range(int(rng.integers(2, 4))):
+        step = pick(rng, [300, 600, 900, 900, 1800, 3600, 3600])
+        start = 300 * int(rng.integers(-90, 60))
+        count = int(rng.integers(1, 5 if number else 20))
+        values = [
+            None if rng.random() < 0.08 else (f"n{number}" if key == "label" else number * 100.0 + i)
+            for i in range(count)
+        ]
+        if rng.random() < 0.6:
+            payload: dict[str, Any] = {
+                "start_datetime": _utc(FALL, start),
+                "interval": f"{step} seconds",
+                key: values,
+            }
+            if number == 0 and count < 8:
+                payload["price_wh"] = [0.0003] * count
+            ops.append(["dict", payload, "", None, None])
+        else:
+            shift = pick(rng, [0.0, 0.0, 0.25])
+            rows = {
+                _utc(FALL, start + step * i + shift): {key: value}
+                for i, value in enumerate(values)
+                if i == 0 or rng.random() < 0.85
+            }
+            ops.append(["json", json.dumps({"data": rows}), "", None, None])
+    return ops
+
+
+def _covered_case() -> Case:
+    case = Case(
+        "data/import/run_covered",
+        run,
+        "Imports of a forecast on another time grid than the stored values (15 minutes and an "
+        "hour, shifted, with gaps, None, text and fractions of a second), before and after the "
+        "current hour, over the end of daylight saving time in Berlin.",
+    )
+    rng = np.random.default_rng(SEED + 4)
+    for i in range(60):
+        setup = {"timezone": BERLIN, "prediction": True}
+        case.call(f"covered {i}", _ctx(), setup, fresh(_covered_ops(rng)))
+    return case
+
+
+def _location_case() -> Case:
+    case = Case(
+        "data/import/run_location",
+        run,
+        "Times without an offset are local times of the location, not of the host; data "
+        "without an importable key; a rejected import keeps all stored values.",
+    )
+    start = "2024-07-01 00:00:00"
+    rows = {start: {"power_w": 1.0}, "2024-07-01 01:00:00": {"power_w": 2.0}}
+    texts = [
+        {"start_datetime": start, "interval": "1 hour", "power_w": [1.0, 2.0], "price_wh": [None, None]},
+        {"data": rows, "dtypes": {"power_w": "float64"}},
+        {"data": rows, "tz": "America/New_York"},
+        {"start_datetime": "2024-07-01T00:00:00Z", "power_w": [3.0]},
+        # Autumn repeats this hour, spring skips it.
+        {"start_datetime": "2024-10-27 02:30:00", "power_w": [4.0]},
+        {"start_datetime": "2024-03-31 02:30:00", "power_w": [5.0]},
+        {"interval": "1 hour", "powr_w": [1.0]},
+        {"interval": "1 hour"},
+        {"data": {start: {"powr_w": 1.0}}},
+        {"start_datetime": start, "power_w": [7.0, 7.0], "price_wh": [0.1, "abc"]},
+        {"data": {start: {"power_w": 8.0, "label": 5}}},
+        {"start_datetime": start, "power_w": [None], "price_wh": [None]},
+        {
+            "data": {start: {"load0_mr": "2024-07-01 05:00"}, "2024-07-01 01:00:00": {"load0_mr": None}},
+            "datetime_columns": ["load0_mr"],
+        },
+    ]
+    for local, timezone in ((None, BERLIN), ("America/New_York", BERLIN), (BERLIN, None)):
+        ops: list[list[Any]] = [["json", json.dumps(text), "", None, None] for text in texts]
+        ops += [["data", json.dumps(text)] for text in texts[:1] + texts[4:8]]
+        ops += [["frame", json.dumps(text), "", None, None] for text in texts[1:3] + texts[-1:]]
+        ops += [["dict", texts[4], "", None, None], ["json", '{"load": [1]}', "power", None, None]]
+        setup = {"timezone": timezone, "configured": ["load0_mr"], "ems_start": [FALL, BERLIN]}
+        case.call(f"host {local}, location {timezone}", _ctx(local), setup, fresh(ops))
+    return case
+
+
 def record() -> list[Case]:
     """The cases."""
     with _bundled_zone_data(), _frozen_clock(), _quiet():
-        return [_dict_case(), _json_case(), _frame_case(), _file_case()]
+        return [
+            _dict_case(),
+            _json_case(),
+            _frame_case(),
+            _file_case(),
+            _covered_case(),
+            _location_case(),
+        ]

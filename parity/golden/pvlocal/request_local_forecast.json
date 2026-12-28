@@ -67,8 +67,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "keys": ["hourly"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -99,8 +99,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -131,9 +131,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -163,9 +163,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -195,8 +195,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -227,9 +227,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -259,9 +259,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -291,9 +291,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -304,7 +304,7 @@
     "fixtures": []
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
+    "raised": ["ValueError", "PVForecastAkkudoktorLocal needs general.latitude and general.longitude"],
     "outgoing": [],
     "sleeps": []
    }
@@ -334,8 +334,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["ValueError", "Open-Meteo response is missing the 'minutely_15' block: ['reason', 'error']"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -367,8 +367,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "keys": ["minutely_15", "hourly"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=7&models=icon_seamless%2Cgfs_seamless&hourly=snowfall%2Csnow_depth"],
     "sleeps": []
    }
   },
@@ -396,9 +396,9 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
-    "sleeps": []
+    "raised": ["RuntimeError", "Failed to fetch weather from Open-Meteo API"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=7&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=7&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=7&models=best_match"],
+    "sleeps": [2, 4]
    }
   },
   {
@@ -426,8 +426,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["JSONDecodeError", "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -456,8 +456,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["TypeError", "argument of type 'NoneType' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -486,8 +486,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["AttributeError", "'list' object has no attribute 'keys'"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -516,8 +516,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["TypeError", "argument of type 'bool' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   },
@@ -546,8 +546,8 @@
     ]
    },
    "result": {
-    "raised": ["AttributeError", "'_Local' object has no attribute '_fetch_open_meteo'"],
-    "outgoing": [],
+    "raised": ["TypeError", "argument of type 'int' is not iterable"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
     "sleeps": []
    }
   }

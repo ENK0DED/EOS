@@ -254,6 +254,7 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
     shown_root = str(root)
     package = str(Path(str(eos.__file__)).resolve().parents[1])
     exchanges = []
+    tags = fmt.EntityTags()
     with client:
         files = snapshot(root, scenario.watch)
         startup = {
@@ -264,7 +265,8 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
         for step in scenario.steps:
             content, headers = step.body()
             pin_backup_times(root, scenario.now)
-            response = client.request(step.method, step.target, content=content, headers=headers)
+            sent = [(name, tags.expanded(name, value)) for name, value in headers]
+            response = client.request(step.method, step.target, content=content, headers=sent)
             request = response.request
             stored_body = fmt.encode_bytes(response.content, shown_root, package)
             after = snapshot(root, scenario.watch)
@@ -275,15 +277,23 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
                         "method": request.method,
                         "target": request.url.raw_path.decode("ascii"),
                         "headers": [
-                            [name.decode("latin-1"), value.decode("latin-1")]
-                            for name, value in request.headers.raw
+                            [name, dict(headers).get(name, value)]
+                            for name, value in (
+                                (name.decode("latin-1"), value.decode("latin-1"))
+                                for name, value in request.headers.raw
+                            )
                         ],
                         "body": fmt.encode_bytes(content or b"", ""),
                     },
                     "response": {
                         "status": response.status_code,
                         "headers": _shown_headers(
-                            response.headers.raw, stored_body, step.method, shown_root, package
+                            response.headers.raw,
+                            stored_body,
+                            step.method,
+                            shown_root,
+                            package,
+                            tags,
                         ),
                         "body": stored_body,
                     },
@@ -328,11 +338,12 @@ def _shown_headers(
     method: str,
     root: str,
     package: str,
+    tags: fmt.EntityTags,
 ) -> list[list[str]]:
     """The response headers as a case holds them.
 
-    Transport headers are left out; the root and the package folder in a value become
-    their placeholders. ``content-length`` is the length of the body *as stored* (with
+    Transport headers are left out; the root and the package folder in a value and the tag
+    of a configuration value become their placeholders. ``content-length`` is the length of the body *as stored* (with
     the placeholders), not of the body sent: the real length depends on the length of the
     root folder, so on where the recording runs. The recorder checks that the real header
     is the length of the real body, and the replay checks the same of the server under
@@ -346,7 +357,7 @@ def _shown_headers(
         if name.lower() == "content-length" and method != "HEAD":
             value = str(len(fmt.decode_bytes(stored_body, fmt.ROOT_TOKEN)))
         else:
-            value = fmt.shown_text(value, root, package)
+            value = tags.shown(name, fmt.shown_text(value, root, package))
         headers.append([name, value])
     return headers
 

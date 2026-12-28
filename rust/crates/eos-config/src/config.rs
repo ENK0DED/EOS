@@ -13,10 +13,11 @@
 //! with that runtime installed (`eos_commonsettings::runtime::scoped`), its `config` being
 //! this configuration's `general` section.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Arc;
 
-use eos_commonsettings::runtime::{Runtime, SettingsConfig};
+use eos_commonsettings::runtime::Runtime;
 use eos_coremodel::pydantic::{DumpArgs, PrivateStore};
 use eos_devsettings::formersettings::{
     CurrentDevices, FORMER_IMPORT_LIMIT, convert_client_devices, convert_client_value,
@@ -26,18 +27,25 @@ use eos_pydantic::ext::PathObject;
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::serialize::DumpOptions;
-use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_eq};
+use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_eq, try_py_eq};
 use eos_settings::eosconfig;
 use eos_settings::settings::{self as settings_mod, InitArgs};
 
 use crate::base::computed;
 use crate::classes::{Classes, Sections, classes};
 use crate::configmigrate::{
-    Files, migrate_config_data, migrate_config_file, migrate_file_data, remove_empty,
-    settings_json_data, truthy,
+    Environment, Files, MIGRATION_ERROR, migrate_config_data, migrate_config_file,
+    migrate_file_data, remove_empty, settings_file_data, truthy,
 };
-use crate::error::{Error, from_core, from_former, from_settings, os_error, raised, value_error};
-use crate::general::Context;
+use crate::error::{
+    Error, class_of, from_core, from_former, from_settings, is_value_error, os_error, raised,
+    validation_text, value_error,
+};
+use crate::general::{Context, GeneralOf, Reference};
+use crate::groups::{
+    Groups, add_named_values, file_planning, former_import_limit, has_import_limit, import_limit,
+    inverters, replaced_groups, without_groups, without_overridden,
+};
 pub use crate::live::SystemHost;
 
 /// What the configuration reads from the process.
@@ -93,6 +101,10 @@ pub struct ConfigEos {
     store: PrivateStore,
     /// `_runtime_settings`.
     runtime_settings: Value,
+    /// `_runtime_groups`: the paths of the groups that were replaced at runtime. The runtime
+    /// settings hold them as a whole, the sources below must not add members to them. Also
+    /// the path of the import limit, if it replaces the former one of the inverters.
+    runtime_groups: Groups,
     /// `_source_settings`, by source name.
     source_settings: Vec<(String, Dict)>,
     /// `_built_settings_data`.
@@ -101,31 +113,22 @@ pub struct ConfigEos {
     load_error: Option<String>,
     /// `_planning_block`.
     planning_block: Option<String>,
+    /// `_config_file_in_use`: the settings of the configuration file are in use, from a load
+    /// that succeeded. If the file then becomes unreadable, that is an error instead of a
+    /// fall back to the defaults.
+    file_in_use: bool,
+    /// `_config_file_content`: the file as EOS last read or saved it, `None` if its settings
+    /// are not in use. The automatic save does not replace a file with another content.
+    file_content: Option<Vec<u8>>,
     /// `_config_autosave`.
     autosave: String,
+    /// `_config_not_saved`: the configuration the automatic save last left out, and the
+    /// edited file it kept instead.
+    not_saved: Option<(String, Vec<u8>)>,
+    /// `_initialized`: a setup succeeded.
+    initialized: bool,
     /// `_settings_generation`.
     generation: u64,
-}
-
-/// `SettingsBaseModel.config` as the models read it: the `general` section of the
-/// configuration.
-struct GeneralOf(Value);
-
-impl SettingsConfig for GeneralOf {
-    fn data_folder_path(&self) -> Option<std::path::PathBuf> {
-        crate::general::path_of(crate::base::attr(&self.0, "data_folder_path"))
-            .map(|path| path.text.into())
-    }
-
-    fn data_output_path(&self) -> Result<Value, PyErrorValue> {
-        match &self.0 {
-            Value::Model(general) => Ok(crate::general::data_output_path(general)),
-            _ => Err(PyErrorValue {
-                class: "AttributeError".into(),
-                message: "'ConfigEOS' object has no attribute 'general'".into(),
-            }),
-        }
-    }
 }
 
 /// The current device settings, `self.devices`.
@@ -169,7 +172,7 @@ fn is_settings_model(class: &ModelClass) -> bool {
     false
 }
 
-fn settings_model_of(value: &Value) -> Option<&ModelInstance> {
+pub(crate) fn settings_model_of(value: &Value) -> Option<&ModelInstance> {
     match value {
         Value::Model(instance) if is_settings_model(&instance.class) => Some(instance),
         _ => None,
@@ -331,8 +334,8 @@ impl ConfigEos {
     /// What the setup raises ([`ConfigEos::update`]): the `ValidationError` of the
     /// settings, the error of a source (e.g. a `SettingsError` of an environment value
     /// that is no JSON), the `RuntimeError` of a configuration file below the package.
-    /// A configuration file that can not be read is no error: the configuration falls back
-    /// to the defaults (see [`ConfigEos::load_error`]).
+    /// A configuration file that can not be read or that holds an invalid value is no
+    /// error: the configuration falls back to the defaults (see [`ConfigEos::load_error`]).
     pub fn new(
         inputs: Inputs,
         sections: Sections,
@@ -359,14 +362,19 @@ impl ConfigEos {
             instance: Value::None,
             store: PrivateStore::new(),
             runtime_settings: Value::Dict(Dict::new()),
+            runtime_groups: Groups::new(),
             source_settings: Vec::new(),
             built_settings_data: Value::None,
             load_error: None,
             planning_block: None,
+            file_in_use: false,
+            file_content: None,
             autosave: String::new(),
+            not_saved: None,
+            initialized: false,
             generation: 0,
         };
-        config.setup(init)?;
+        config.setup(init, false)?;
         Ok(config)
     }
 
@@ -462,6 +470,18 @@ impl ConfigEos {
         &self.runtime_settings
     }
 
+    /// `_runtime_groups`: the paths of the groups that were replaced at runtime.
+    #[must_use]
+    pub fn runtime_groups(&self) -> &Groups {
+        &self.runtime_groups
+    }
+
+    /// `_config_file_in_use`: whether the settings of the configuration file are in use.
+    #[must_use]
+    pub fn file_in_use(&self) -> bool {
+        self.file_in_use
+    }
+
     /// `_source_settings`: the settings of each source by name, of the last setup.
     #[must_use]
     pub fn source_settings(&self) -> &[(String, Dict)] {
@@ -488,136 +508,226 @@ impl ConfigEos {
             .map(|(_, settings)| settings)
     }
 
-    /// `_setup(**init)`: the settings built again from all sources.
-    fn setup(&mut self, init: &Dict) -> Result<(), Error> {
+    /// `_setup(**init)`: the settings built again from all sources. If that fails, the
+    /// previous settings stay in use, and so does what saving them depends on.
+    fn setup(&mut self, init: &Dict, require_valid_file: bool) -> Result<(), Error> {
         self.generation += 1;
-        let planning_block = self.planning_block.clone();
-        let load_error = self.load_error.clone();
-        let source_settings = self.source_settings.clone();
-        let built = self.scoped(|| self.build(init));
-        let built = match built {
+        let (built, state) = self.scoped(|| self.build(init, require_valid_file));
+        let (instance, remembered) = match built {
             Ok(built) => built,
-            Err((error, state)) => {
-                self.apply_file_state(state);
-                // `planning_block or ConfigEOS._planning_block`, the same of the load error.
-                if planning_block.as_deref().is_some_and(|b| !b.is_empty()) {
-                    self.planning_block = planning_block;
+            Err(error) => {
+                if self.load_error.as_deref().is_none_or(str::is_empty) {
+                    self.load_error = state.load_error;
                 }
-                if load_error.as_deref().is_some_and(|e| !e.is_empty()) {
-                    self.load_error = load_error;
-                }
-                self.source_settings = source_settings;
                 return Err(error);
             }
         };
-        self.apply_file_state(built.file_state);
-        for (name, settings) in built.remembered {
+        self.load_error = state.load_error;
+        self.planning_block = state.planning_block;
+        self.file_in_use = state.settings_loaded;
+        for (name, settings) in remembered {
             self.remember(&name, settings);
         }
-        self.instance = built.instance;
+        self.instance = instance;
         self.store = PrivateStore::new();
+        self.not_saved = None;
         self.built_settings_data = self.settings_data()?;
+        if self.file_content != state.content {
+            // The file does not hold the last save any more.
+            self.autosave.clear();
+            self.file_content = state.content;
+        }
+        self.initialized = true;
         Ok(())
     }
 
-    fn apply_file_state(&mut self, state: FileState) {
-        if let Some(error) = state.load_error {
-            self.load_error = error;
-        }
-        if let Some(block) = state.planning_block {
-            self.planning_block = block;
+    /// `_build_settings(**init)`: the settings of all sources, and what the setup knows of
+    /// the configuration file. At the start, a file with an invalid value is treated like a
+    /// file that can not be read: EOS runs without its settings and does not plan. Once a
+    /// file is in use, its settings are better than none, so the error is raised, as it is
+    /// with `require_valid_file`.
+    fn build(&self, init: &Dict, require_valid_file: bool) -> (Result<Built, Error>, FileState) {
+        let fall_back = !require_valid_file
+            && (!self.initialized
+                || (self.load_error.is_some()
+                    && self.source("file").is_none_or(Dict::is_empty)
+                    && !self.file_in_use));
+        let attempt = Attempt {
+            init,
+            runtime: &self.runtime_settings,
+            groups: &self.runtime_groups,
+            require_valid_file,
+            rejected: None,
+            is_trial: false,
+        };
+        let mut state = self.file_state();
+        let built = self.build_sources(attempt, &mut state);
+        let built = match built {
+            // Else the settings of the file are not the reason, they are not in use.
+            Err(Error::Validation(error)) if fall_back && state.load_error.is_none() => {
+                // Without the values: one may be a credential.
+                let rejected = validation_text(&error, "; ");
+                let attempt = Attempt {
+                    rejected: Some(&rejected),
+                    ..attempt
+                };
+                match self.build_sources(attempt, &mut state) {
+                    Err(Error::Validation(_)) => Err(Error::Validation(error)),
+                    built => built,
+                }
+            }
+            built => built,
+        };
+        (built, state)
+    }
+
+    fn file_state(&self) -> FileState {
+        FileState {
+            load_error: self.load_error.clone(),
+            planning_block: self.planning_block.clone(),
+            content: self.file_content.clone(),
+            settings_loaded: false,
         }
     }
 
     /// `lazy_file_settings()`: the settings of the configuration file, migrated first.
-    fn file_settings(&self, state: &mut FileState) -> Result<Dict, Error> {
-        state.load_error = Some(None);
+    /// `higher` are the settings of the environment (env, dotenv), which may name another
+    /// site that the device times in the file refer to.
+    fn file_settings(
+        &self,
+        attempt: Attempt<'_>,
+        higher: &[&Dict],
+        state: &mut FileState,
+    ) -> Result<Dict, Error> {
+        state.content = None;
+        state.load_error = None;
+        state.settings_loaded = false;
         let Some(config_file) = self.classes.context.config_file_path() else {
             return Err(raised("RuntimeError", "Config file path not set."));
         };
         let config_file = config_file.text;
         let mut settings = Dict::new();
-        let mut error: Option<String> = None;
-        let result = (|| -> Result<(), Error> {
-            let backup = with_suffix(&config_file, &format!(".{}", self.host.timestamp()))?;
-            if migrate_config_file(
-                &self.classes,
-                &self.files,
-                &config_file,
-                &backup,
-                &self.inputs.version,
-            )? {
-                // JsonConfigSettingsSource for the single, resolved file. Read it
-                // through the same bounded reader as migration and backup restore.
-                let class = &self.classes.config_eos;
-                let mut values = Dict::new();
-                eos_settings::json::dict_update(&mut values, self.files.read_json(&config_file)?)
-                    .map_err(from_settings)?;
-                let source = eos_settings::base::InitSettingsSource::new(
-                    &class.model,
-                    class.config.case_sensitive,
-                    &values,
-                    class.config.nested_model_default_partial_update,
-                )
-                .map_err(from_settings)?;
-                settings = source.call().map_err(from_settings)?.into_inner();
-                state.planning_block = Some(None);
-            } else {
-                error = Some("the file could not be read or migrated".into());
-                let config_data = self.files.read_json(&config_file)?;
-                state.planning_block = Some(Some(
-                    "The configuration file could not be migrated, see the log. EOS does not \
-                     plan and keeps the file. Correct the file and restart EOS."
-                        .into(),
-                ));
-                if let Value::Dict(migrated) =
-                    migrate_file_data(&self.classes, &config_data, &self.inputs.version)?
-                {
-                    settings = migrated;
-                }
-                state.planning_block = Some(None);
+        let result = self.load_file(attempt, &config_file, higher, state, &mut settings);
+        if let Err(error) = result {
+            if attempt.require_valid_file && class_of(&error) == MIGRATION_ERROR {
+                return Err(error);
             }
-            Ok(())
-        })();
-        if let Err(raised) = result {
-            error = Some(raised.to_string());
+            state.load_error = Some(error.to_string());
         }
-        if let Some(error) = &error {
-            eos_commonsettings::runtime::log(
-                "ERROR",
-                &format!("Error reading config file '{config_file}': {error}."),
-            );
+        let Some(error) = &state.load_error else {
+            return Ok(settings);
+        };
+        if settings.is_empty()
+            && !state.settings_loaded
+            && self.file_in_use
+            && attempt.rejected.is_none()
+        {
+            if attempt.is_trial {
+                return Ok(self.source("file").cloned().unwrap_or_default());
+            }
+            // The settings in use came from this file. Falling back to the defaults would
+            // silently drop them, so the running configuration is kept.
+            return Err(value_error(format!(
+                "Configuration file '{config_file}' could not be loaded: {}. The running \
+                 configuration is kept. Correct the file and reload it (POST /v1/config/reset \
+                 or restart EOS).",
+                error.trim_end_matches('.')
+            )));
         }
-        state.load_error = Some(error);
+        let fallback = if settings.is_empty() {
+            "default config"
+        } else {
+            "its migrated settings"
+        };
+        eos_commonsettings::runtime::log(
+            "ERROR",
+            &format!(
+                "Error reading config file '{config_file}' (falling back to {fallback}): \
+                 {error}. The configuration is not saved automatically until the file is \
+                 loaded, so the file is kept. Fix the file and reload it (POST \
+                 /v1/config/reset or restart EOS), or save the current configuration \
+                 explicitly (PUT /v1/config/file), which keeps a copy of the file."
+            ),
+        );
         Ok(settings)
     }
 
-    /// The settings of the sources and the instance validated from them.
-    fn build(&self, init: &Dict) -> Result<Built, (Error, FileState)> {
-        let mut state = FileState::default();
-        let result = self.build_sources(init, &mut state);
-        match result {
-            Ok((instance, remembered)) => Ok(Built {
-                instance,
-                remembered,
-                file_state: state,
-            }),
-            Err(error) => Err((error, state)),
+    /// The `try` block of `lazy_file_settings()`: what it reads goes into `settings`.
+    fn load_file(
+        &self,
+        attempt: Attempt<'_>,
+        config_file: &str,
+        higher: &[&Dict],
+        state: &mut FileState,
+        settings: &mut Dict,
+    ) -> Result<(), Error> {
+        if let Some(rejected) = attempt.rejected {
+            state.planning_block = Some(
+                "The configuration file holds an invalid value, see the log. EOS does not plan \
+                 and keeps the file. Correct the file and restart EOS."
+                    .into(),
+            );
+            return Err(value_error(rejected));
         }
+        let backup = with_suffix(config_file, &format!(".{}", self.host.timestamp()))?;
+        let version = &self.inputs.version;
+        if migrate_config_file(
+            &self.classes,
+            &self.files,
+            config_file,
+            &backup,
+            version,
+            higher,
+        )? {
+            // Read before the settings: an edit in between is then not taken as loaded.
+            state.content = Some(self.files.read_bytes(config_file)?);
+            // JsonConfigSettingsSource for the single, resolved file. Read it through the
+            // same bounded reader as migration and backup restore.
+            let class = &self.classes.config_eos;
+            let mut values = Dict::new();
+            eos_settings::json::dict_update(&mut values, self.files.read_json(config_file)?)
+                .map_err(from_settings)?;
+            let source = eos_settings::base::InitSettingsSource::new(
+                &class.model,
+                class.config.case_sensitive,
+                &values,
+                class.config.nested_model_default_partial_update,
+            )
+            .map_err(from_settings)?;
+            *settings = source.call().map_err(from_settings)?.into_inner();
+            state.settings_loaded = true;
+            // Not before: the file may be unreadable now.
+            state.planning_block = None;
+        } else {
+            state.load_error = Some("the file could not be read or migrated".into());
+            let config_data = self.files.read_json(config_file)?;
+            // The file can be read, so the migration failed.
+            state.planning_block = Some(
+                "The configuration file could not be migrated, see the log. EOS does not plan \
+                 and keeps the file. Correct the file and restart EOS."
+                    .into(),
+            );
+            if let Value::Dict(migrated) =
+                migrate_file_data(&self.classes, &config_data, version, higher)?
+            {
+                *settings = migrated;
+            }
+            state.settings_loaded = true;
+            // Only the migrated file could not be written.
+            state.planning_block = None;
+        }
+        Ok(())
     }
 
-    fn build_sources(
-        &self,
-        init: &Dict,
-        state: &mut FileState,
-    ) -> Result<(Value, Vec<(String, Dict)>), Error> {
+    /// The settings of the sources and the instance validated from them.
+    fn build_sources(&self, attempt: Attempt<'_>, state: &mut FileState) -> Result<Built, Error> {
         let class = &self.classes.config_eos;
         let inputs = settings_mod::Inputs {
             environ: &self.inputs.environ,
             cwd: &self.inputs.cwd,
         };
         let args = InitArgs {
-            values: init.clone(),
+            values: attempt.init.clone(),
             ..InitArgs::default()
         };
         let (builtin, init_kwargs) =
@@ -633,7 +743,7 @@ impl ConfigEos {
         };
         // `loaded_settings()`: each source once, in priority sequence.
         let cli = self.inputs.cli.clone();
-        let runtime = match &self.runtime_settings {
+        let runtime = match attempt.runtime {
             Value::Dict(settings) => settings.clone(),
             _ => Dict::new(),
         };
@@ -660,7 +770,7 @@ impl ConfigEos {
         )
         .map_err(from_settings)?;
         self.classes.context.set_config_file_path(Some(config_file));
-        let file = self.file_settings(state)?;
+        let file = self.file_settings(attempt, &[&env, &dotenv], state)?;
         let init_values = call(0)?;
         let data_folder = eosconfig::data_folder_path_settings(
             &self.inputs.environ,
@@ -683,31 +793,27 @@ impl ConfigEos {
         let section = eosconfig::former_section(&loaded);
         let mut values = Vec::new();
         let mut remembered = Vec::new();
-        for ((_, name), settings) in eosconfig::CONFIG_EOS_SOURCES.iter().zip(&loaded) {
-            let settings = eosconfig::loaded_source(settings, section)
+        for (position, (_, name)) in eosconfig::CONFIG_EOS_SOURCES.iter().enumerate() {
+            let settings = eosconfig::loaded_source(&loaded[position], section)
                 .map_err(from_settings)?
                 .into_inner();
             let settings = match name {
-                None => settings,
                 Some(name) => {
-                    let settings =
-                        eos_devsettings::formersettings::convert_former_source(&settings)
-                            .map_err(from_former)?;
-                    let mut kept = settings.clone();
-                    if let Some(Value::Dict(devices)) = settings.get_str("devices") {
-                        let devices =
-                            match eos_devsettings::formersettings::move_former_import_limit(devices)
-                            {
-                                Ok(Some(moved)) => moved,
-                                Ok(None) => devices.clone(),
-                                Err(error) if error.class == "ValueError" => devices.clone(),
-                                Err(error) => return Err(from_former(error)),
-                            };
-                        kept.insert(Value::from("devices"), Value::Dict(devices));
+                    let (settings, kept) = remembered_source(&settings)?;
+                    if *name == "cli" {
+                        // The only one above the runtime settings.
+                        remembered.push(((*name).to_owned(), kept));
+                        settings
+                    } else {
+                        remembered
+                            .push(((*name).to_owned(), without_groups(&kept, attempt.groups)));
+                        without_groups(&settings, attempt.groups)
                     }
-                    remembered.push(((*name).to_owned(), kept));
-                    settings
                 }
+                None if position == RUNTIME_SOURCE => {
+                    with_former_import_limit(settings, &loaded, attempt.groups)?
+                }
+                None => settings,
             };
             values.push(settings);
         }
@@ -726,7 +832,7 @@ impl ConfigEos {
     /// `_settings_data()`: the settings as JSON data, without computed fields, defaults and
     /// `None`; with an unsaved GENETIC0, also the SoC age.
     fn settings_data(&self) -> Result<Value, Error> {
-        let mut data = self.scoped(|| settings_json_data(&self.instance))?;
+        let mut data = self.scoped(|| settings_file_data(&self.instance))?;
         if self.unsaved_genetic0_source().is_some()
             && let Value::Dict(root) = &mut data
         {
@@ -882,8 +988,8 @@ impl ConfigEos {
     ///
     /// # Errors
     ///
-    /// `ValueError` of a planning block (the file could not be migrated), the `OSError` of
-    /// the copy or the write.
+    /// `ValueError` of a planning block (the file could not be migrated or holds an invalid
+    /// value), the `OSError` of the copy or the write.
     pub fn to_config_file(&mut self) -> Result<(), Error> {
         let Some(path) = self.config_file_path() else {
             return Err(value_error("Configuration file path unknown."));
@@ -894,7 +1000,10 @@ impl ConfigEos {
         let config_json = self.to_config_json()?;
         let path = path.text;
         crate::configmigrate::check_config_size(&path, config_json.len() as u64)?;
-        if self.load_error.is_some() && self.files.exists(&path)? {
+        if self.files.exists(&path)?
+            && (self.load_error.is_some() || self.has_unloaded_syntax_error(&path))
+        {
+            // The current configuration does not hold the content of the file: keep it.
             let (folder, name) = match path.rfind('/') {
                 Some(at) => (&path[..=at], &path[at + 1..]),
                 None => ("", path.as_str()),
@@ -904,21 +1013,63 @@ impl ConfigEos {
                 stem_of(name),
                 self.host.timestamp()
             );
-            self.files.copy2(&path, &unreadable)?;
+            let unreadable = self.files.back_up(&path, &unreadable)?;
+            self.scoped(|| {
+                eos_commonsettings::runtime::log(
+                    "WARNING",
+                    &format!(
+                        "Kept a copy of the configuration file that could not be loaded as \
+                         '{unreadable}'."
+                    ),
+                );
+            });
         }
-        eos_coremodel::persistence::replace(&self.files.on_disk(&path), config_json.as_bytes())
-            .map_err(|e| os_error(&e, &path))?;
+        self.files.write_config_file(&path, &config_json)?;
         self.load_error = None;
+        // The file now holds the running configuration.
+        self.file_in_use = true;
+        self.file_content = Some(config_json.as_bytes().to_vec());
+        self.autosave = config_json;
+        self.not_saved = None;
         Ok(())
     }
 
+    /// `_has_unloaded_syntax_error(config_file)`: whether the file was edited since EOS last
+    /// read or saved it and is no JSON object now. EOS has not tried to load such a file yet,
+    /// so there is no load error.
+    fn has_unloaded_syntax_error(&self, path: &str) -> bool {
+        // A file that can not be read can not be copied either, and an explicit save may
+        // still replace it.
+        self.files.read_bytes(path).is_ok_and(|content| {
+            self.file_content.as_ref() != Some(&content)
+                && !matches!(file_data(&content), Some(Value::Dict(_)))
+        })
+    }
+
+    /// `_is_new_minimum_file(config_file)`: whether the minimum file was created since EOS
+    /// last read or saved the file. EOS creates it if the file is missing, so it is no edit.
+    /// Only the exact text counts: a user may write the same data to go back to the defaults.
+    fn is_new_minimum_file(&self, path: &str) -> bool {
+        let Some(known) = &self.file_content else {
+            return false;
+        };
+        let minimum = eosconfig::config_minimum_content(&self.inputs.version).into_bytes();
+        minimum != *known
+            && self
+                .files
+                .read_bytes(path)
+                .is_ok_and(|content| content == minimum)
+    }
+
     /// `autosave()`: the configuration saved if the save mode is `AUTOMATIC` and it changed
-    /// since the last automatic save; never while the configuration file could not be
-    /// loaded.
+    /// since the last save. Never a file that could not be loaded, which the current
+    /// configuration would replace by the defaults, nor one that was edited since EOS last
+    /// read or saved it: the edit would be lost.
     ///
     /// # Errors
     ///
-    /// Those of [`ConfigEos::to_config_file`].
+    /// Those of [`ConfigEos::to_config_file`], the `OSError` of a configuration file that can
+    /// not be read, so an edit may be in it.
     pub fn autosave(&mut self) -> Result<(), Error> {
         let automatic = match self
             .section("general")
@@ -928,15 +1079,52 @@ impl ConfigEos {
             Some(Value::Str(text)) => text == "AUTOMATIC",
             _ => false,
         };
-        if !automatic || self.load_error.is_some() {
-            return Ok(());
+        if !automatic || (self.load_error.is_some() && self.file_content.is_none()) {
+            return Ok(()); // EOS runs without the file, which was logged
         }
         let config = self.to_config_json()?;
-        if config != self.autosave {
-            self.to_config_file()?;
-            self.autosave = config;
+        let Some(path) = self.config_file_path().map(|path| path.text) else {
+            return Err(value_error("Configuration file path unknown."));
+        };
+        let is_new_minimum = self.is_new_minimum_file(&path);
+        if config == self.autosave && !is_new_minimum {
+            return Ok(());
         }
-        Ok(())
+        if !is_new_minimum
+            && let Some(known) = &self.file_content
+            && self.files.exists(&path)?
+        {
+            let content = self.files.read_bytes(&path)?;
+            if content != *known && is_edit(&content, known)? {
+                let not_saved = Some((config, content));
+                if self.not_saved != not_saved {
+                    // Not at every interval.
+                    self.not_saved = not_saved;
+                    self.scoped(|| {
+                        eos_commonsettings::runtime::log(
+                            "WARNING",
+                            &format!(
+                                "The configuration file '{path}' was changed since EOS last \
+                                 read or saved it. The current configuration is not saved \
+                                 automatically, so the file is kept. Reload the file (POST \
+                                 /v1/config/reset or restart EOS), or replace it by the \
+                                 current configuration (PUT /v1/config/file)."
+                            ),
+                        );
+                    });
+                }
+                return Ok(());
+            }
+        }
+        if self.load_error.is_some() {
+            if !self.files.exists(&path)? {
+                return Ok(());
+            }
+            // The edit that could not be loaded was undone: the file holds the settings in
+            // use.
+            self.load_error = None;
+        }
+        self.to_config_file()
     }
 
     /// `update()`: all settings built again from their sources.
@@ -945,7 +1133,7 @@ impl ConfigEos {
     ///
     /// What the setup raises; the previous settings stay in use.
     pub fn update(&mut self) -> Result<(), Error> {
-        self.setup(&Dict::new())
+        self.setup(&Dict::new(), false)
     }
 
     /// `merge_settings(settings)`: the set fields of a `SettingsEOS` merged into the
@@ -1019,13 +1207,12 @@ impl ConfigEos {
         {
             fields.insert(Value::from("devices"), Value::Dict(converted));
         }
-        let previous = self.runtime_settings.clone();
-        self.runtime_settings = self.scoped(|| merge_runtime_settings(&previous, &data))?;
-        if let Err(error) = self.setup(&Dict::new()) {
-            self.runtime_settings = previous;
-            return Err(error);
+        let settings = self.scoped(|| merge_runtime_settings(&self.runtime_settings, &data))?;
+        let mut groups = self.runtime_groups.clone();
+        if groups.contains(&inverters()) && has_import_limit(&data) {
+            groups.insert(import_limit());
         }
-        Ok(())
+        self.replace_runtime_settings(settings, groups, false)
     }
 
     /// `reset_settings()`: the runtime settings dropped, the settings built again from the
@@ -1033,27 +1220,61 @@ impl ConfigEos {
     ///
     /// # Errors
     ///
-    /// What the setup raises; the runtime settings then stay in use.
+    /// What the setup raises, also for an invalid value in the configuration file or a file
+    /// that can not be migrated; the settings then stay as they are.
     pub fn reset_settings(&mut self) -> Result<(), Error> {
-        self.replace_runtime_settings(Value::Dict(Dict::new()))
+        self.replace_runtime_settings(Value::Dict(Dict::new()), Groups::new(), true)
     }
 
-    fn replace_runtime_settings(&mut self, settings: Value) -> Result<(), Error> {
+    /// `_replace_runtime_settings(settings, groups, require_valid_file)`. If the setup fails,
+    /// the settings provided before stay in use.
+    fn replace_runtime_settings(
+        &mut self,
+        settings: Value,
+        groups: Groups,
+        require_valid_file: bool,
+    ) -> Result<(), Error> {
         let previous = std::mem::replace(&mut self.runtime_settings, settings);
-        if let Err(error) = self.setup(&Dict::new()) {
+        let previous_groups = std::mem::replace(&mut self.runtime_groups, groups);
+        let result = self.setup(&Dict::new(), require_valid_file);
+        if result.is_err() {
             self.runtime_settings = previous;
-            return Err(error);
+            self.runtime_groups = previous_groups;
         }
-        Ok(())
+        result
+    }
+
+    /// The settings of the environment that override the configuration file, the highest
+    /// priority first.
+    fn environment_settings(&self) -> Vec<&Dict> {
+        ["env", "dotenv"]
+            .into_iter()
+            .filter_map(|name| self.source(name))
+            .collect()
+    }
+
+    /// The settings of a backup. An invalid value is an error.
+    fn backup_settings(&self, data: &Value) -> Result<Value, Error> {
+        let (settings, _) = migrate_config_data(
+            &self.classes,
+            data,
+            &self.inputs.version,
+            Environment::Supplies(&self.environment_settings()),
+            true,
+        )?;
+        Ok(settings)
     }
 
     /// `revert_settings(backup_id)`: the settings of the backup `<stem>.<backup_id>` of the
-    /// configuration file as runtime settings.
+    /// configuration file as runtime settings. Values the backup does not hold get their
+    /// default if the configuration file holds another one, and devices the backup does not
+    /// hold are removed. Values that only come from the environment stay.
     ///
     /// # Errors
     ///
-    /// `ValueError` of a backup that is not there or of an invalid id, what reading and
-    /// migrating it raises, what the setup raises.
+    /// `FileNotFoundError` of a backup that is not there, `ValueError` of an invalid id or an
+    /// invalid value in the backup, what reading it raises, what the setup raises; the
+    /// settings then stay as they are.
     pub fn revert_settings(&mut self, backup_id: &str) -> Result<(), Error> {
         let Some(path) = self.config_file_path() else {
             return Err(raised(
@@ -1063,23 +1284,104 @@ impl ConfigEos {
         };
         let backup = with_suffix(&path.text, &format!(".{backup_id}"))?;
         if !self.files.exists(&backup)? {
-            return Err(value_error(format!(
-                "Configuration backup `{backup_id}` not found."
-            )));
+            return Err(raised(
+                "FileNotFoundError",
+                format!("Configuration backup `{backup_id}` not found."),
+            ));
         }
         let data = self.files.read_json(&backup)?;
-        let settings = self.scoped(|| -> Result<Value, Error> {
-            let (settings, _) = migrate_config_data(&self.classes, &data, &self.inputs.version)?;
-            let options = DumpOptions {
-                exclude_none: true,
-                exclude_defaults: true,
-                exclude_computed_fields: true,
-                ..DumpOptions::default()
+        let (settings, groups) = self.scoped(|| self.reverted(&path.text, &data))?;
+        // The backup replaces the settings of the file, so an unreadable file must not stop
+        // it.
+        let file_in_use = std::mem::replace(&mut self.file_in_use, false);
+        let result = self.replace_runtime_settings(Value::Dict(settings), groups, false);
+        if result.is_err() {
+            self.file_in_use = file_in_use;
+        }
+        result
+    }
+
+    /// The runtime settings that take the configuration to a backup, and the groups they
+    /// replace.
+    fn reverted(&self, config_file: &str, data: &Value) -> Result<(Dict, Groups), Error> {
+        let backup = self.backup_settings(data)?;
+        let options = DumpOptions {
+            exclude_none: true,
+            exclude_defaults: true,
+            exclude_computed_fields: true,
+            ..DumpOptions::default()
+        };
+        let dumped = eos_pydantic::serialize::model_dump(&backup, &options)
+            .map_err(|e| raised(e.class, e.message))?;
+        let (Value::Dict(mut settings), Value::Model(backup), Value::Dict(data)) =
+            (dumped, &backup, data)
+        else {
+            return Err(raised(
+                "TypeError",
+                "the settings of the backup are no model",
+            ));
+        };
+        // Backup settings are runtime settings: they supersede environment and config file.
+        // So do the defaults the backup names, and those of values only the file holds.
+        add_named_values(&mut settings, backup, data, &[])?;
+        let higher = self.environment_settings();
+        let file = self.current_file_settings(config_file, &higher);
+        let mut effective = file.clone();
+        for source in &higher {
+            effective = without_overridden(&effective, source);
+        }
+        if file.get_str("optimization").is_some() {
+            effective.insert(
+                Value::from("optimization"),
+                Value::Dict(file_planning(&file, &higher)?),
+            );
+        }
+        let mut groups = add_named_values(&mut settings, backup, &effective, &[])?;
+        let settings = Value::Dict(settings);
+        if groups.contains(&inverters()) && has_import_limit(&settings) {
+            // Not the one of the inverters of the config file.
+            groups.insert(import_limit());
+        }
+        match settings {
+            Value::Dict(settings) => Ok((settings, groups)),
+            _ => Ok((Dict::new(), groups)),
+        }
+    }
+
+    /// `_current_file_settings(config_file)`: what a setup loads from the configuration file
+    /// as it is now, empty if the setup falls back to the defaults. The file can have been
+    /// saved or edited since the last setup.
+    fn current_file_settings(&self, config_file: &str, higher: &[&Dict]) -> Dict {
+        let load = || -> Result<Dict, Error> {
+            let version = &self.inputs.version;
+            let mut settings = self.files.read_json(config_file)?;
+            // Only a file of another version is migrated: the migration adds fields that the
+            // file does not name.
+            let is_current = crate::base::attr(&settings, "general")
+                .and_then(|general| crate::base::attr(general, "version"))
+                .is_some_and(|v| py_eq(v, &Value::from(version.as_str())));
+            if !is_current {
+                settings = migrate_file_data(&self.classes, &settings, version, higher)?;
+            }
+            let Value::Dict(settings) = settings else {
+                return Err(raised("AttributeError", "the settings are no object"));
             };
-            eos_pydantic::serialize::model_dump(&settings, &options)
-                .map_err(|e| raised(e.class, e.message))
-        })?;
-        self.replace_runtime_settings(settings)
+            let mut sources: Vec<Dict> = higher.iter().map(|&source| source.clone()).collect();
+            sources.push(settings);
+            let section = eosconfig::former_section(&sources);
+            let settings = sources.pop().unwrap_or_default();
+            let settings = eosconfig::loaded_source(&settings, section)
+                .map_err(from_settings)?
+                .into_inner();
+            eos_devsettings::formersettings::convert_former_source(&settings).map_err(from_former)
+        };
+        load().unwrap_or_else(|error| {
+            eos_commonsettings::runtime::log(
+                "DEBUG",
+                &format!("No settings of the configuration file '{config_file}': {error}"),
+            );
+            Dict::new()
+        })
     }
 
     /// `list_backups()`: the backups next to the configuration file by id (their suffix),
@@ -1149,7 +1451,7 @@ impl ConfigEos {
                             return Err(value_error("Invalid backup version"));
                         }
                     }
-                    self.scoped(|| migrate_config_data(&self.classes, &v, &self.inputs.version))?;
+                    self.scoped(|| self.backup_settings(&v))?;
                 }
                 Ok(v)
             }) {
@@ -1424,30 +1726,8 @@ impl ConfigEos {
             .next()
             .unwrap_or("")
             .to_owned();
-        let previous = self.section(&section).cloned();
-        let result = {
-            let runtime = self.scoped_runtime();
-            let instance = &mut self.instance;
-            let store = &mut self.store;
-            eos_commonsettings::runtime::scoped(runtime, || {
-                if detailed {
-                    eos_coremodel::pydantic::set_nested_value_detailed(
-                        instance, store, &path, &value,
-                    )
-                } else {
-                    eos_coremodel::pydantic::set_nested_value(instance, store, &path, &value)
-                        .map_err(|e| from_core(&e))
-                }
-            })
-        };
-        let result = result.and_then(|()| callback(self));
-        self.generation += 1;
-        if let Err(error) = result {
-            if let (Some(previous), Value::Model(instance)) = (previous, &mut self.instance) {
-                instance.set_dict(&section, previous);
-            }
-            return Err(error);
-        }
+        let previous = self.apply_nested_value(&path, &value, detailed, callback)?;
+        let runtime = (self.runtime_settings.clone(), self.runtime_groups.clone());
         if !matches!(import_limit_w, Value::None) {
             self.set_nested(
                 "devices/grid_connection/import_limit_w",
@@ -1456,14 +1736,95 @@ impl ConfigEos {
                 &|_| Ok(()),
             )?;
         }
-        self.remember_runtime_setting(&path)
+        let (setting, groups) = self.runtime_setting(&path)?;
+        if let Err(error) = self.remember_setting(&setting, groups) {
+            self.restore_section(&section, previous);
+            (self.runtime_settings, self.runtime_groups) = runtime;
+            return Err(error);
+        }
+        Ok(())
     }
 
-    /// The tail of `set_nested_value`: the setting at `path` remembered as runtime setting,
-    /// so that it survives the next setup.
-    fn remember_runtime_setting(&mut self, path: &str) -> Result<(), Error> {
+    /// `_apply_nested_value(path, value)`: a nested value set in the model and counted as a
+    /// settings change, without remembering it as runtime setting. Returns the changed
+    /// section as it was before; if the value is not valid, the section stays as it was.
+    fn apply_nested_value(
+        &mut self,
+        path: &str,
+        value: &Value,
+        detailed: bool,
+        callback: &dyn Fn(&mut Self) -> Result<(), Error>,
+    ) -> Result<Option<Value>, Error> {
+        let section = section_of(path);
+        let previous = self.section(section).cloned();
+        let runtime = self.scoped_runtime();
+        let instance = &mut self.instance;
+        let store = &mut self.store;
+        let result = eos_commonsettings::runtime::scoped(runtime, || {
+            if detailed {
+                eos_coremodel::pydantic::set_nested_value_detailed(instance, store, path, value)
+            } else {
+                eos_coremodel::pydantic::set_nested_value(instance, store, path, value)
+                    .map_err(|e| from_core(&e))
+            }
+        });
+        let result = result.and_then(|()| callback(self));
+        // Also after a partly applied change.
+        self.generation += 1;
+        match result {
+            Ok(()) => Ok(previous),
+            Err(error) => {
+                self.restore_section(section, previous);
+                Err(error)
+            }
+        }
+    }
+
+    fn restore_section(&mut self, section: &str, previous: Option<Value>) {
+        if let (Some(previous), Value::Model(instance)) = (previous, &mut self.instance) {
+            instance.set_dict(section, previous);
+        }
+    }
+
+    /// `add_to_nested_list(path, items)`: the items a configured list does not hold yet
+    /// appended to it, as one change. The list is not remembered as runtime setting: a later
+    /// change of it in a configuration source, e.g. the configuration file, still takes
+    /// effect, and the caller adds the items again if it still needs them. Whether items were
+    /// added.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the path and of the validation; the configuration then stays as it was.
+    pub fn add_to_nested_list(&mut self, path: &str, items: &[Value]) -> Result<bool, Error> {
+        let mut list = match self.get_nested_value(path)? {
+            Value::List(items) => items,
+            other if !truthy(&other) => Vec::new(),
+            other => {
+                return Err(raised(
+                    "TypeError",
+                    format!("'{}' object is not iterable", other.type_name()),
+                ));
+            }
+        };
+        let missing: Vec<Value> = items
+            .iter()
+            .filter(|item| !list.iter().any(|known| py_eq(known, item)))
+            .cloned()
+            .collect();
+        if missing.is_empty() {
+            return Ok(false);
+        }
+        list.extend(missing);
+        self.apply_nested_value(path, &Value::List(list), false, &|_| Ok(()))?;
+        Ok(true)
+    }
+
+    /// The setting at `path` as runtime settings, to survive the next setup, and the groups
+    /// it replaces.
+    fn runtime_setting(&self, path: &str) -> Result<(Value, Groups), Error> {
         let mut keys: Vec<String> = Vec::new();
         for key in path.trim_matches('/').split('/') {
+            // List indices can not be expressed by the settings: remember the whole list.
             if !key.is_empty() && key.chars().all(eos_time::pystr::is_digit) {
                 break;
             }
@@ -1509,10 +1870,103 @@ impl ConfigEos {
             runtime_setting =
                 Value::Dict(Dict::from_str_pairs(vec![(key.clone(), runtime_setting)]));
         }
-        self.runtime_settings =
-            eos_coremodel::pydantic::deep_merge(&self.runtime_settings, &runtime_setting)
-                .map_err(|e| from_core(&e))?;
+        let set = self
+            .scoped(|| eos_coremodel::pydantic::get_nested_value(&self.instance, path))
+            .map_err(|e| from_core(&e))?;
+        let parts: Vec<String> = path
+            .trim_matches('/')
+            .split('/')
+            .map(str::to_owned)
+            .collect();
+        let mut groups = replaced_groups(&set, &parts);
+        // None does not replace the limit of an inverter.
+        groups.remove(&import_limit());
+        if (self.runtime_groups.contains(&inverters()) || groups.contains(&inverters()))
+            && has_import_limit(&runtime_setting)
+        {
+            // Set with or after the inverters: replaces their former one.
+            groups.insert(import_limit());
+        }
+        Ok((runtime_setting, groups))
+    }
+
+    /// `_remember(setting, groups)`: a value that was set remembered as runtime setting.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of a later setup if other settings need a member that a replaced
+    /// group does not hold any more, e.g. a heat source its thermal zone.
+    fn remember_setting(&mut self, setting: &Value, groups: Groups) -> Result<(), Error> {
+        use eos_coremodel::pydantic::deep_merge;
+        let merged = deep_merge(&self.runtime_settings, setting).map_err(|e| from_core(&e))?;
+        if groups.is_empty() {
+            self.runtime_settings = merged;
+            return Ok(());
+        }
+        // The former members make the difference between both configurations.
+        let without = match &self.runtime_settings {
+            Value::Dict(settings) => Value::Dict(without_groups(settings, &groups)),
+            other => other.clone(),
+        };
+        let replaced = deep_merge(&without, setting).map_err(|e| from_core(&e))?;
+        let all_groups: Groups = self.runtime_groups.union(&groups).cloned().collect();
+        let before = self.settings_error(&merged, &self.runtime_groups)?;
+        if let Some((error, missing)) = self.settings_error(&replaced, &all_groups)? {
+            let new_reference = match &before {
+                None => true,
+                Some((_, known)) => !missing.is_subset(known),
+            };
+            if new_reference {
+                return Err(error);
+            }
+            // Otherwise not valid with the former members either: others may follow.
+        }
+        self.runtime_settings = replaced;
+        self.runtime_groups = all_groups;
         Ok(())
+    }
+
+    /// `_settings_error(runtime, groups)`: why a setup with other runtime settings would
+    /// fail, with the references without a member that made it fail; `None` if it would not.
+    ///
+    /// # Errors
+    ///
+    /// An error of the setup that is no `ValueError`.
+    fn settings_error(
+        &self,
+        runtime: &Value,
+        groups: &Groups,
+    ) -> Result<Option<(Error, BTreeSet<Reference>)>, Error> {
+        let config_file = self.config_file_path();
+        let empty = Dict::new();
+        let attempt = Attempt {
+            init: &empty,
+            runtime,
+            groups,
+            require_valid_file: false,
+            rejected: None,
+            // If the file is unreadable now, try with its settings in use: they need the
+            // members too.
+            is_trial: true,
+        };
+        let mut state = self.file_state();
+        let result = self.scoped(|| self.build_sources(attempt, &mut state));
+        self.classes.context.set_config_file_path(config_file);
+        match result {
+            Ok(_) => Ok(None),
+            Err(error) if is_value_error(&error) => {
+                let missing = match &error {
+                    Error::Validation(validation)
+                        if validation.errors.iter().any(is_thermal_reference_error) =>
+                    {
+                        self.classes.context.missing_references()
+                    }
+                    _ => BTreeSet::new(),
+                };
+                Ok(Some((error, missing)))
+            }
+            Err(error) => Err(error),
+        }
     }
 
     /// `jsonable_encoder(config)` before the secrets are masked: `model_dump(mode="json",
@@ -1596,18 +2050,113 @@ fn attribute(value: &Value, name: &str) -> Result<Value, Error> {
     }
 }
 
-/// The settings files and the file state the setup changes.
-#[derive(Debug, Default)]
+/// What a setup knows of the configuration file. It starts from what the configuration
+/// knows and takes its place only if the setup succeeds.
+#[derive(Debug, Clone)]
 struct FileState {
-    /// `Some(new)` where `_config_file_load_error` was set.
-    load_error: Option<Option<String>>,
-    /// `Some(new)` where `_planning_block` was set.
-    planning_block: Option<Option<String>>,
+    /// `_config_file_load_error`.
+    load_error: Option<String>,
+    /// `_planning_block`.
+    planning_block: Option<String>,
+    /// `_config_file_content`.
+    content: Option<Vec<u8>>,
+    /// `_file_settings_loaded`: the settings of the file are loaded.
+    settings_loaded: bool,
 }
 
-/// What a setup built.
-struct Built {
-    instance: Value,
-    remembered: Vec<(String, Dict)>,
-    file_state: FileState,
+/// What a setup builds the settings from, next to the sources of the process.
+#[derive(Clone, Copy)]
+struct Attempt<'a> {
+    /// The init settings.
+    init: &'a Dict,
+    /// `_runtime_settings`.
+    runtime: &'a Value,
+    /// `_runtime_groups`.
+    groups: &'a Groups,
+    /// `_require_valid_file`: a failed migration of the file is an error.
+    require_valid_file: bool,
+    /// `_rejected_file_error`: why the settings of the file are left out.
+    rejected: Option<&'a str>,
+    /// `_is_trial`: the settings are only tried.
+    is_trial: bool,
+}
+
+/// What a setup built: the instance and the settings of each source.
+type Built = (Value, Vec<(String, Dict)>);
+
+/// `_file_data(content)`: the data a configuration file holds, `None` if it can not be read.
+fn file_data(content: &[u8]) -> Option<Value> {
+    let text = eos_settings::json::decode_utf8(content).ok()?;
+    match eos_settings::pyjson::loads(&text) {
+        Ok(Value::None) | Err(_) => None,
+        Ok(data) => Some(data),
+    }
+}
+
+/// Whether another content of the configuration file is an edit: the same data is none, e.g.
+/// an editor added a line break at the end.
+fn is_edit(content: &[u8], known: &[u8]) -> Result<bool, Error> {
+    match (file_data(content), file_data(known)) {
+        (Some(data), Some(known)) => Ok(!try_py_eq(&data, &known).map_err(Error::Raised)?),
+        _ => Ok(true),
+    }
+}
+
+/// The section a path starts with.
+fn section_of(path: &str) -> &str {
+    path.trim_matches('/').split('/').next().unwrap_or("")
+}
+
+/// Whether the cause of a validation error is a `ThermalReferenceError`.
+fn is_thermal_reference_error(line: &eos_pydantic::errors::LineError) -> bool {
+    line.kind.ctx.iter().any(
+        |(_, value)| matches!(value, Value::Exception(e) if e.class == "ThermalReferenceError"),
+    )
+}
+
+/// The position of the runtime settings in `CONFIG_EOS_SOURCES`.
+const RUNTIME_SOURCE: usize = 1;
+
+/// `remembered(name, source)` without the groups: the settings of a source with its former
+/// fields converted, and as `_source_settings` keeps them, with the import limit where it
+/// applies.
+fn remembered_source(settings: &Dict) -> Result<(Dict, Dict), Error> {
+    use eos_devsettings::formersettings::{convert_former_source, move_former_import_limit};
+    // Each source on its own: its former fields take precedence like the new ones.
+    let settings = convert_former_source(settings).map_err(from_former)?;
+    let mut kept = settings.clone();
+    if let Some(Value::Dict(devices)) = settings.get_str("devices") {
+        let devices = match move_former_import_limit(devices) {
+            Ok(Some(moved)) => moved,
+            Ok(None) => devices.clone(),
+            // Another source may override it. The combined settings are checked.
+            Err(error) if error.class == "ValueError" => devices.clone(),
+            Err(error) => return Err(from_former(error)),
+        };
+        kept.insert(Value::from("devices"), Value::Dict(devices));
+    }
+    Ok((settings, kept))
+}
+
+/// `with_former_import_limit(source)`: the import limit of inverters that were replaced at
+/// runtime added to the runtime settings.
+fn with_former_import_limit(
+    settings: Dict,
+    loaded: &[Dict],
+    groups: &Groups,
+) -> Result<Dict, Error> {
+    if !groups.contains(&inverters()) || groups.contains(&import_limit()) {
+        return Ok(settings); // The inverters still have it, or it was replaced
+    }
+    let Some(limit) = former_import_limit(loaded)? else {
+        return Ok(settings);
+    };
+    let mut update = limit;
+    for key in import_limit().into_iter().rev() {
+        update = Value::Dict(Dict::from_str_pairs(vec![(key, update)]));
+    }
+    match merge_runtime_settings(&Value::Dict(settings), &update)? {
+        Value::Dict(settings) => Ok(settings),
+        _ => Ok(Dict::new()),
+    }
 }

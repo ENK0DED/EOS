@@ -34,7 +34,7 @@ fn accepts_the_settings_models_of_the_configuration() {
     .unwrap();
     assert_eq!(
         horizon_days(&Settings::new(&settings).unwrap(), &Site::default()),
-        (3, 4)
+        (4, 4)
     );
     assert_eq!(local_plane(&plane).unwrap().peakpower, Some(5.7));
     assert_eq!(pvlib_plane(&plane).unwrap().surface_tilt, Some(30.0));

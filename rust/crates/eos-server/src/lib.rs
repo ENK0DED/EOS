@@ -11,6 +11,8 @@ pub mod error;
 pub mod installation;
 pub mod launch;
 mod lifecycle;
+pub mod location;
+mod mdns;
 pub mod monitor;
 mod runtime;
 pub mod secrets;

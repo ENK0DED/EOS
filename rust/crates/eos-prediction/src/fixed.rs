@@ -2,7 +2,8 @@
 //! `elecfeefixed.py` and `feedintarifffixed.py`.
 
 use crate::{Prediction, Update};
-use eos_config::base::attr;
+use eos_cache::log::Level;
+use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
     series::{Column, Series},
@@ -11,8 +12,8 @@ use eos_data::{
 use eos_pricefeed::{elecpriceabc::KEYS, priceabc::store_gross_series};
 use eos_pydantic::value::Value;
 use eos_tarifffeed::{
-    common::{Horizon, duration_seconds},
-    elecfee::{ElecFeeFixedInputs, update_elecfeefixed},
+    common::{Horizon, datetime_at, duration_seconds},
+    elecfee::{ElecFeeFixedInputs, add_hours, update_elecfeefixed},
     feedintariff::{FeedInTariffFixedInputs, ProviderState, update_feedintarifffixed},
     timewindow_error,
 };
@@ -46,14 +47,27 @@ fn check_work(schedule: &Value, hours: Option<i64>) -> Result<()> {
 }
 
 fn windows(u: &Update<'_, '_>, section: &str, key: &str) -> Result<ValueTimeWindowSequence> {
-    let config = u.inputs.config;
+    fixed_schedule(u.inputs.config, section, key, u.window.hours)
+}
+
+/// The configured time windows of a fixed schedule (`config.<section>.<section>fixed.<key>`),
+/// checked for the work of `hours` in quarter hours.
+///
+/// # Errors
+/// Missing or invalid windows and a schedule with too many comparisons.
+pub fn fixed_schedule(
+    config: &ConfigEos,
+    section: &str,
+    key: &str,
+    hours: Option<i64>,
+) -> Result<ValueTimeWindowSequence> {
     let fixed = format!("{section}fixed");
     let field = |value| attr(value, &fixed).and_then(|v| attr(v, key));
     let schedule = config
         .section(section)
         .and_then(field)
         .ok_or_else(|| DataError::value(format!("Missing schedule for {key}")))?;
-    check_work(schedule, u.window.hours)?;
+    check_work(schedule, hours)?;
     let Value::Model(m) = schedule else {
         return Err(DataError::type_error(format!(
             "Expected a time window sequence for {key}"
@@ -86,11 +100,38 @@ fn tariff(u: &mut Update<'_, '_>) -> Result<()> {
     let mut state = ProviderState {
         highest_orig_datetime: u.highest_orig_datetime.clone(),
         update_datetime: u.base.update_datetime.clone(),
+        ..ProviderState::default()
     };
     let fees = u.others.selected_sequence(u.inputs.config, "elecfee");
     let result = update_feedintarifffixed(&mut u.base.sequence, &inputs, &mut state, fees);
     *u.highest_orig_datetime = state.highest_orig_datetime;
     result
+}
+
+/// The slots of a price of 0 that no window contains in the configured time zone.
+fn uncovered_slots(
+    windows: &ValueTimeWindowSequence,
+    index: &[i64],
+    values: &[f64],
+    zone: Option<&str>,
+) -> Result<Vec<i64>> {
+    let mut uncovered = Vec::new();
+    if windows.windows.is_empty() {
+        return Ok(uncovered);
+    }
+    for (&slot, _) in index.iter().zip(values).filter(|(_, v)| **v == 0.0) {
+        let local = datetime_at(slot, zone)?;
+        let mut contained = false;
+        for window in &windows.windows {
+            contained |= window
+                .contains(&local, None)
+                .map_err(|e| timewindow_error(&e))?;
+        }
+        if !contained {
+            uncovered.push(slot);
+        }
+    }
+    Ok(uncovered)
 }
 
 fn price(u: &mut Update<'_, '_>) -> Result<()> {
@@ -99,39 +140,43 @@ fn price(u: &mut Update<'_, '_>) -> Result<()> {
         DataError::new("AttributeError", "'NoneType' object has no attribute 'add'")
     })?;
     // Fixed schedules use elapsed hours, unlike the DST-corrected prediction end.
-    let end =
-        eos_tarifffeed::elecfee::add_hours(start, u.window.hours, !windows.windows.is_empty())?;
+    let end = add_hours(start, u.window.hours)?;
     let interval = duration_seconds(900)?;
-    let seq = &mut u.base.sequence;
-    let (first, last) = if windows.windows.is_empty() {
-        let last = start.plus_duration(&interval)?;
-        for date in [start, &last] {
-            seq.update_value(date, vec![(KEYS.raw.into(), Value::Float(0.0))])?;
-        }
-        (start.clone(), last)
-    } else {
-        let (dates, mut values) = windows
-            .to_series(start, &end, &interval, false, "context", true)
-            .map_err(|e| timewindow_error(&e))?;
-        let (Some(first), Some(last)) = (dates.first(), dates.last()) else {
-            return Err(DataError::type_error(
-                "'float' object cannot be interpreted as an integer",
-            ));
-        };
-        let index = dates.iter().map(instant_us).collect::<Result<Vec<_>>>()?;
-        for value in &mut values {
-            *value /= 1000.0;
-        }
-        seq.key_from_series(KEYS.raw, &Series::new(None, index, Column::Float(values)))?;
-        (first.clone(), last.clone())
+    let (dates, mut values) = windows
+        .to_series(start, &end, &interval, false, "context", true)
+        .map_err(|e| timewindow_error(&e))?;
+    let (Some(first), Some(last)) = (dates.first(), dates.last()) else {
+        return Err(DataError::type_error(
+            "'float' object cannot be interpreted as an integer",
+        ));
     };
+    let index = dates.iter().map(instant_us).collect::<Result<Vec<_>>>()?;
+    let zone = u.base.sequence.settings.timezone.as_deref();
+    let uncovered = uncovered_slots(&windows, &index, &values, zone)?;
+    if let Some(&first) = uncovered.first() {
+        u.inputs.cache.log(
+            Level::Warning,
+            format!(
+                "ElecPriceFixed: no time window for {} slots from {} on, their price is 0. \
+                 Windows defined by `duration` leave a gap on the day the clocks go back, \
+                 use `end_time` instead.",
+                uncovered.len(),
+                datetime_at(first, start.timezone_name().as_deref())?.str()?
+            ),
+        );
+    }
+    for value in &mut values {
+        *value /= 1000.0;
+    }
+    let seq = &mut u.base.sequence;
+    seq.key_from_series(KEYS.raw, &Series::new(None, index, Column::Float(values)))?;
     *u.highest_orig_datetime = Some(last.clone());
     let fees = u.others.selected_sequence(u.inputs.config, "elecfee");
     store_gross_series(
         seq,
         &KEYS,
         fees,
-        Some(&first),
+        Some(first),
         Some(&last.plus_duration(&duration_seconds(1)?)?),
     )
 }

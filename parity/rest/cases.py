@@ -10,10 +10,13 @@ from __future__ import annotations
 import functools
 import gzip
 import json
+import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from parity.rest import harness
+from parity.rest import format as fmt
+from parity.rest import harness, newendpoints
 from parity.rest.harness import Fixture
 from parity.rest.scenario import BUNDLED_PROFILES, NEW_PID, PID, Scenario, Step
 
@@ -25,6 +28,8 @@ END = "2026-09-17T00:00:00+02:00"
 # The provider URLs of the legacy endpoints (``elecpriceakkudoktor``, ``pvforecastakkudoktor``).
 AKKUDOKTOR_PRICES = "https://api.akkudoktor.net/prices"
 AKKUDOKTOR_FORECAST = "https://api.akkudoktor.net/forecast"
+# The weather of the local backend, the default of ``PVForecastAkkudoktor``.
+OPEN_METEO_FORECAST = "https://api.open-meteo.com/v1/forecast"
 NO_AKKUDOKTOR = (
     Fixture("GET", AKKUDOKTOR_PRICES, error="connection"),
     Fixture("GET", AKKUDOKTOR_FORECAST, error="connection"),
@@ -57,6 +62,36 @@ def packaged(relative: str) -> Any:
     import akkudoktoreos
 
     return json.loads((Path(akkudoktoreos.__file__).parent / "data" / relative).read_text("utf-8"))
+
+
+def _open_meteo(today: str) -> Fixture:
+    """Quarter-hourly Open-Meteo weather from two days before ``today`` to three days after."""
+    first = datetime.fromisoformat(today).replace(tzinfo=timezone.utc) - timedelta(days=2)
+    times = [first + timedelta(minutes=15 * i) for i in range(6 * 96)]
+    # Daylight from 7 to 17 o'clock UTC, brighter from day to day.
+    sun = [
+        max(0.0, math.sin((time.hour + time.minute / 60 - 7) / 10 * math.pi))
+        if 7 <= time.hour < 17
+        else 0.0
+        for time in times
+    ]
+    share = [0.5 + 0.1 * (i // 96) for i in range(len(times))]
+    columns = {
+        "temperature_2m": [round(6 + 8 * s, 1) for s in sun],
+        "relative_humidity_2m": [round(90 - 30 * s) for s in sun],
+        "wind_speed_10m": [round(2 + 3 * s, 2) for s in sun],
+        "shortwave_radiation": [round(400 * s * c, 1) for s, c in zip(sun, share)],
+        "diffuse_radiation": [round(120 * s, 1) for s in sun],
+        "direct_normal_irradiance": [round(600 * s * (c - 0.3), 1) for s, c in zip(sun, share)],
+    }
+    answer = {
+        "latitude": 52.52,
+        "longitude": 13.41,
+        "elevation": 38.0,
+        "timezone": "GMT",
+        "minutely_15": {"time": [f"{time:%Y-%m-%dT%H:%M}" for time in times], **columns},
+    }
+    return Fixture("GET", OPEN_METEO_FORECAST, body=json.dumps(answer).encode("utf-8"))
 
 
 def _get(label: str, target: str, **kwargs: Any) -> Step:
@@ -184,7 +219,7 @@ def _group_a() -> list[Scenario]:
             "a/config",
             "Every configuration operation once: read, read a value, write a value, write "
             "settings, save the file, list backups, reset, revert to a backup id that does not "
-            "exist (the save makes no backup with that id: 500).",
+            "exist (the save makes no backup with that id: 404).",
             (
                 _get("config", "/v1/config"),
                 _get("backups", "/v1/config/backup"),
@@ -205,24 +240,29 @@ def _group_a() -> list[Scenario]:
         Scenario(
             "a/logging_file",
             "GET /v1/logging/log on a log file of the case (file logging stays off, so the "
-            "server does not write to it): every filter once, a bad time.",
+            "server does not write to it): every filter once, a time without UTC offset (local "
+            "time at the site), a bad time.",
             (
                 _get("log", "/v1/logging/log"),
                 _get("limit", "/v1/logging/log?limit=2"),
                 _get("level", "/v1/logging/log?level=warning"),
                 _get("contains", "/v1/logging/log?contains=BATTERY"),
-                _get("regex", "/v1/logging/log?regex=%5Eplan%20%5Cd"),
+                _get("contains no regular expression", "/v1/logging/log?contains=%5Eplan%20%5Cd"),
                 _get(
                     "time window",
                     "/v1/logging/log?from_time=2026-09-16T08:00:30Z&to_time=2026-09-16T08:10:00Z",
                 ),
+                _get(
+                    "time window at the site",
+                    "/v1/logging/log?from_time=2026-09-16T10:00:30&to_time=2026-09-16T10:10:00",
+                ),
                 _get("tail", "/v1/logging/log?tail=true&limit=2"),
+                _get("tail with filters", "/v1/logging/log?tail=true&limit=1&level=info"),
                 _get("bad time", "/v1/logging/log?from_time=yesterday"),
                 _get(
                     "every filter",
-                    "/v1/logging/log?level=info&contains=plan&regex=ready%24&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
+                    "/v1/logging/log?level=info&contains=ready&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
                 ),
-                _get("malformed regex", "/v1/logging/log?regex=%28"),
                 _get("limit zero", "/v1/logging/log?limit=0"),
                 _get("negative limit", "/v1/logging/log?limit=-1"),
             ),
@@ -929,6 +969,34 @@ def _config_file(name: str) -> bytes:
     return (reference.source_checkout() / "tests" / "testdata" / name).read_bytes()
 
 
+def _tag(number: int) -> str:
+    """The entity tag that the server sent as the given one of the case."""
+    return f'"{fmt.ETAG_TOKEN.format(number)}"'
+
+
+def _if_match(label: str, path: str, value: Any, tags: str) -> Step:
+    """Set a configuration value if it still has one of the tags."""
+    return Step(label, "PUT", f"/v1/config/{path}", json=value, headers=(("if-match", tags),))
+
+
+def _current_file(settings: dict[str, Any]) -> bytes:
+    """Settings as a configuration file of the current version, which is not migrated."""
+    from akkudoktoreos.core.version import __version__
+
+    general = {"version": __version__, **settings.get("general", {})}
+    return json.dumps({**settings, "general": general}).encode()
+
+
+# A thermal zone with the heat source and the presence area it needs.
+HEAT_PUMP = {"device_id": "hp", "zone_ids": ["living"], "max_electric_power_w": 3000.0}
+HEATED_HOME = {
+    "general": {"latitude": 50.0, "longitude": 8.0},
+    "thermal": {"zones": {"living": {"zone_id": "living", "presence_area_id": "home"}}},
+    "presence": {"zones": {"home": {"measurement_key": "pir"}}},
+    "devices": {"heat_sources": {"hp": HEAT_PUMP}},
+}
+
+
 def _group_c() -> list[Scenario]:
     return [
         Scenario(
@@ -1027,6 +1095,136 @@ def _group_c() -> list[Scenario]:
             files=(("EOS.config.json", b'{"general": {"latitude": 50.0,'),),
         ),
         Scenario(
+            "c/invalid_file",
+            "A server started with a configuration file that holds invalid values: it runs "
+            "with the defaults, reports the settings and keeps the file, also at the "
+            "automatic save; reset is refused and saving keeps a copy of the file.",
+            (
+                _get("config", "/v1/config/general"),
+                _get("valid value of the file", "/v1/config/server/port"),
+                Step("reset refused", "POST", "/v1/config/reset"),
+                Step("change", "PUT", "/v1/config/general/latitude", json=51.0),
+                Step("automatic save", "POST", STEP),
+                Step("save", "PUT", "/v1/config/file"),
+                _get("latitude", "/v1/config/general/latitude"),
+            ),
+            environment=CONTROL,
+            files=(
+                (
+                    "EOS.config.json",
+                    _current_file(
+                        {
+                            "general": {"latitude": "north", "longitude": 500},
+                            "server": {"port": 8555},
+                        }
+                    ),
+                ),
+            ),
+        ),
+        Scenario(
+            "c/conditional",
+            "Changes on condition that a value is the one read (ETag, If-Match): accepted, "
+            "refused after another change, a list of tags, any value, no value, a secret, "
+            "and the tag of a former path.",
+            (
+                _get("value", "/v1/config/prediction/hours"),
+                _get("value again", "/v1/config/prediction/hours/"),
+                _get("same value elsewhere", "/v1/config/prediction/historic_hours"),
+                _if_match("change", "prediction/hours", 24, _tag(1)),
+                _if_match("changed meanwhile", "prediction/hours", 36, _tag(1)),
+                _get("new value", "/v1/config/prediction/hours"),
+                _if_match("one of two tags", "prediction/hours", 48, f'"x", {_tag(3)}'),
+                _get("former value", "/v1/config/prediction/hours"),
+                _if_match("any value", "prediction/hours", 72, "*"),
+                _if_match("empty condition", "prediction/hours", 24, ""),
+                _if_match("invalid value", "prediction/hours", "x", "*"),
+                _if_match("no value", "prediction/parity", 1, "*"),
+                _get("no secret", "/v1/config/elecprice/tibber/access_token"),
+                _if_match("secret", "elecprice/tibber/access_token", "example-credential", _tag(4)),
+                _get("secret set", "/v1/config/elecprice/tibber/access_token"),
+                _if_match("mask", "elecprice/tibber/access_token", "***", _tag(5)),
+                _get("secret kept", "/v1/config/elecprice/tibber/access_token"),
+                _get("section", "/v1/config/elecprice/tibber"),
+            ),
+        ),
+        Scenario(
+            "c/refused",
+            "Changes and backups the configuration refuses: the answer names the setting and "
+            "nothing changes. Then a backup that is accepted: what it does not hold is gone.",
+            (
+                Step(
+                    "two invalid settings",
+                    "PUT",
+                    "/v1/config",
+                    json={"prediction": {"hours": 60}, "general": {"latitude": 91, "x": 1}},
+                ),
+                Step("zones without presence", "PUT", "/v1/config/presence/zones", json={}),
+                Step(
+                    "battery with the id of another device",
+                    "PUT",
+                    "/v1/config",
+                    json={"devices": {"batteries": {"hp": {}}}, "prediction": {"hours": 60}},
+                ),
+                Step("remove the heat source", "PUT", "/v1/config/devices/heat_sources", json={}),
+                _get("horizon", "/v1/config/prediction/hours"),
+                Step("invalid backup", "PUT", "/v1/config/revert?backup_id=1"),
+                Step("backup that is no object", "PUT", "/v1/config/revert?backup_id=2"),
+                Step("backup that is no JSON", "PUT", "/v1/config/revert?backup_id=3"),
+                _get("latitude", "/v1/config/general/latitude"),
+                Step("backup", "PUT", "/v1/config/revert?backup_id=4"),
+                _get("zones", "/v1/config/thermal/zones"),
+                _get("latitude of the backup", "/v1/config/general/latitude"),
+                Step("save", "PUT", "/v1/config/file"),
+            ),
+            files=(
+                ("EOS.config.json", _current_file(HEATED_HOME)),
+                ("EOS.config.1", b'{"general": {"version": "0.4.0", "latitude": "north"}}'),
+                ("EOS.config.2", b"[]"),
+                ("EOS.config.3", b"{"),
+                ("EOS.config.4", b'{"general": {"version": "0.4.0", "longitude": 7.5}}'),
+            ),
+        ),
+        Scenario(
+            "c/groups",
+            "Devices replaced as a whole: the ones of the file do not come back, the former "
+            "import limit of a replaced inverter is kept, and the ids follow the keys.",
+            (
+                Step(
+                    "replace the batteries",
+                    "PUT",
+                    "/v1/config/devices/batteries",
+                    json={"new": {"min_soc_percentage": 10}},
+                ),
+                Step(
+                    "another setting",
+                    "PUT",
+                    "/v1/config",
+                    json={"devices": {"batteries": {"new": {"max_soc_percentage": 90}}}},
+                ),
+                _get("batteries", "/v1/config/devices/batteries/new/max_soc_percentage"),
+                _get("former battery", "/v1/config/devices/batteries/bat/device_id"),
+                Step(
+                    "replace the inverters",
+                    "PUT",
+                    "/v1/config/devices/inverters",
+                    json={"inv2": {}},
+                ),
+                _get("import limit", "/v1/config/devices/grid_connection/import_limit_w"),
+                Step("remove the batteries", "PUT", "/v1/config/devices/batteries", json=None),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("batteries after reset", "/v1/config/devices/batteries"),
+            ),
+            files=(
+                (
+                    "EOS.config.json",
+                    b'{"general": {"version": "0.4.0"}, "devices": {'
+                    b'"batteries": {"0": {"device_id": "bat"}}, "inverters": '
+                    b'{"inv": {"device_id": "inv", "max_grid_import_power_w": 7000.0}}}}',
+                ),
+            ),
+        ),
+        Scenario(
             "c/secrets",
             "Credentials: one from the environment, one written through the API; masked in "
             "every answer, kept when the mask is written back, and in the saved file.",
@@ -1058,6 +1256,59 @@ def _group_c() -> list[Scenario]:
             ),
             environment=(
                 ("EOS_ELECPRICE__TIBBER__ACCESS_TOKEN", "example-environment-credential"),
+            ),
+        ),
+        Scenario(
+            "c/adapter",
+            "The settings of the adapters: the login of the MQTT broker and the token of Home "
+            "Assistant masked in every answer and kept when the mask is written back, refused "
+            "values, and the saved file.",
+            (
+                _get("defaults", "/v1/config/adapter"),
+                Step(
+                    "login",
+                    "PUT",
+                    "/v1/config/adapter/mqtt",
+                    json={"host": "192.0.2.5", "username": "eos", "password": "example-password"},
+                ),
+                _get("password back", "/v1/config/adapter/mqtt/password"),
+                Step("password mask", "PUT", "/v1/config/adapter/mqtt/password", json="***"),
+                Step(
+                    "access",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "adapter": {
+                            "provider": ["MQTT"],
+                            "homeassistant": {
+                                "base_url": "http://192.0.2.6:8123/",
+                                "token": "example-token",
+                            },
+                        }
+                    },
+                ),
+                Step(
+                    "section with the mask",
+                    "PUT",
+                    "/v1/config/adapter/homeassistant",
+                    json={"base_url": "https://192.0.2.6/ha", "token": "***"},
+                ),
+                Step(
+                    "base URL without a scheme",
+                    "PUT",
+                    "/v1/config/adapter/homeassistant/base_url",
+                    json="192.0.2.6",
+                ),
+                Step(
+                    "topic with a wildcard",
+                    "PUT",
+                    "/v1/config/adapter/mqtt/base_topic",
+                    json="home/#",
+                ),
+                Step("port", "PUT", "/v1/config/adapter/mqtt/port", json=0),
+                Step("unknown adapter", "PUT", "/v1/config/adapter/provider", json=["Mqtt"]),
+                _get("adapters", "/v1/config/adapter"),
+                Step("save", "PUT", "/v1/config/file"),
             ),
         ),
         Scenario(
@@ -1138,6 +1389,257 @@ MEASUREMENT_SETTINGS = {
         "room_temp": {"quantity": "temperature", "unit": "degC"},
     },
 }
+
+
+def _naive_time_cases() -> list[Scenario]:
+    """Local times of the location, measurements that are text and rejected imports."""
+    value = "/v1/measurement/value?key=load0_emr&datetime="
+    series = "/v1/measurement/series?key=load0_emr"
+    hours = [f"2026-07-01T{hour:02}:00:00" for hour in (8, 9, 10)]
+    day = "start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00"
+    load = "/v1/prediction/import/LoadImport"
+    frame = "/v1/prediction/dataframe?keys=loadforecast_power_w"
+    forecast = "/v1/prediction/series?key=loadforecast_power_w"
+    listed = "/v1/prediction/list?key=loadforecast_power_w"
+    nowhere = Step(
+        "a location without a time zone",
+        "PUT",
+        "/v1/config/general",
+        json={"latitude": None, "longitude": None},
+    )
+
+    def put(label: str, path: str, body: Any) -> Step:
+        return Step(label, "PUT", f"/v1/measurement/{path}", json=body)
+
+    def put_series(label: str, values: list[Any], **fields: Any) -> Step:
+        return put(label, "series?key=load0_emr", {"data": dict(zip(hours, values)), **fields})
+
+    def put_frame(label: str, values: list[Any], **fields: Any) -> Step:
+        rows = {hour: {"load0_emr": value} for hour, value in zip(hours, values)}
+        return put(label, "dataframe", {"data": rows, **fields})
+
+    def put_forecast(label: str, body: Any) -> Step:
+        return Step(label, "PUT", load, json=body)
+
+    energy = [
+        {"date_time": f"2026-07-01T{time}:00Z", "key": "pv_energy", "value": 100.0}
+        for time in ("06:00", "07:00", "07:30", "08:30")
+    ]
+    return [
+        Scenario(
+            "d/measurement_times",
+            "Measurements with times without an offset, which are local times of the location "
+            "(Berlin, the host is in UTC): as value, series, data frame, data and bounds, in "
+            "the skipped and the repeated hour of the clock; numbers as text, other text, "
+            "null and a dtype that is ignored; intervals that do not fit into an hour; the "
+            "index as a key; overlapping energy; a location without a time zone, which is UTC.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config/measurement",
+                    json={
+                        **MEASUREMENT_SETTINGS,
+                        "channels": {
+                            **MEASUREMENT_SETTINGS["channels"],
+                            "pv_energy": {
+                                "quantity": "interval_energy",
+                                "unit": "Wh",
+                                "interval_seconds": 3600,
+                                "timestamp_reference": "start",
+                            },
+                        },
+                    },
+                ),
+                Step("a local time", "PUT", f"{value}2026-07-01T08:00:00&value=1"),
+                Step("a local time without seconds", "PUT", f"{value}2026-07-01%2009:00&value=2"),
+                Step("a time with offset", "PUT", f"{value}2026-07-01T12:00:00%2B02:00&value=3"),
+                Step("the skipped hour", "PUT", f"{value}2026-03-29T02:30:00&value=0.25"),
+                Step("the repeated hour", "PUT", f"{value}2026-10-25T02:30:00&value=4"),
+                Step("a date only", "PUT", f"{value}2026-07-02&value=3.5"),
+                Step("a bad time", "PUT", f"{value}noon&value=3.5"),
+                Step("text as value", "PUT", f"{value}2026-07-01T08:00:00&value=unavailable"),
+                Step(
+                    "the index as key",
+                    "PUT",
+                    "/v1/measurement/value?key=date_time&datetime=2026-07-01T08:00&value=1.5",
+                ),
+                _get("raw in local bounds", f"{series}&{day}"),
+                _get(
+                    "resampled in local bounds",
+                    f"{series}&processing=resampled&interval=30%20minutes&{day}",
+                ),
+                _get("the index", f"/v1/measurement/series?key=date_time&{day}"),
+                _get(
+                    "the index resampled",
+                    f"/v1/measurement/series?key=date_time&processing=resampled&{day}",
+                ),
+                Step(
+                    "delete in local bounds", "DELETE", f"/v1/measurement/range?key=load0_emr&{day}"
+                ),
+                Step(
+                    "delete with a bad start",
+                    "DELETE",
+                    "/v1/measurement/range?key=load0_emr&start_datetime=noon",
+                ),
+                put_series("series with text", ["10", "unavailable", 12.0], dtype="bool"),
+                put_series("series of text", ["unavailable", "nan"]),
+                put_series("series with null", [None, "unavailable", 12.5]),
+                put_series("series of a bool dtype", [10.5, 11.5], dtype="bool"),
+                put_series("series of an unknown dtype", [10.5], dtype="fathom", tz="Asia/Tokyo"),
+                put_series("series with true", [True, 7]),
+                put_series("series with a dict", [{"value": 1.0}]),
+                put(
+                    "series over the repeated hour",
+                    "series?key=load0_emr",
+                    {
+                        "data": {
+                            "2026-10-25T01:30:00": 5.0,
+                            "2026-10-25T02:30:00": 5.25,
+                            "2026-10-25T02:30:00+01:00": 5.5,
+                            "2026-10-25T03:30:00": 5.75,
+                        }
+                    },
+                ),
+                put_series("series without values", []),
+                put_frame(
+                    "data frame with text",
+                    ["20", "unknown", 22.0],
+                    dtypes={"load0_emr": "bool"},
+                ),
+                put_frame("data frame of text", ["unknown", "nan"]),
+                put_frame("data frame of numbers as bool", [20.5], dtypes={"load0_emr": "bool"}),
+                put_frame("data frame in another zone", [None, 21.5], tz="Asia/Tokyo"),
+                _get("raw after the data frames", series),
+                put(
+                    "data with text",
+                    "data",
+                    {"start_datetime": "2026-07-01 08:00:00", "load0_emr": ["30", "off", 32.0]},
+                ),
+                put(
+                    "data of text",
+                    "data",
+                    {"start_datetime": "2026-07-01 08:00:00", "load0_emr": ["off", "nan"]},
+                ),
+                _get("raw after the bodies", series),
+                put("data of 50 minutes", "data", {"interval": "50 minutes", "load0_emr": [1.0]}),
+                put(
+                    "data of 900 seconds",
+                    "data",
+                    {
+                        "start_datetime": "2026-07-03 08:00:00",
+                        "interval": "900",
+                        "load0_emr": [41.0, 42.0],
+                    },
+                ),
+                put("data of -900 seconds", "data", {"interval": "-900", "load0_emr": [1.0]}),
+                _get(
+                    "raw after 900 seconds",
+                    f"{series}&start_datetime=2026-07-03&end_datetime=2026-07-04",
+                ),
+                put("data of 22.5 s", "data", {"interval": "22.5 seconds", "load0_emr": [1.0]}),
+                put(
+                    "data without a known key",
+                    "data",
+                    {"start_datetime": "2026-07-01 00:00:00", "load9_emr": [1.0, 2.0]},
+                ),
+                put("overlapping energy", "samples", energy),
+                _get(
+                    "energy of the overlap",
+                    "/v1/measurement/energy?key=pv_energy&start=2026-07-01T05:00:00Z"
+                    "&end=2026-07-01T09:00:00Z&interval_seconds=1800",
+                ),
+                nowhere,
+                Step("a time in UTC", "PUT", f"{value}2026-08-01T08:00:00&value=6"),
+                put("series in UTC", "series?key=load0_emr", {"data": {"2026-08-01T09:00:00": 7}}),
+                put(
+                    "data in UTC", "data", {"start_datetime": "2026-08-01 10:00", "load0_emr": [8]}
+                ),
+                _get("raw in UTC", f"{series}&start_datetime=2026-08-01T09:00"),
+            ),
+        ),
+        Scenario(
+            "d/prediction_times",
+            "Imported forecasts with times without an offset, which are local times of the "
+            "location (Berlin, the host is in UTC), and reads and deletes with such bounds; "
+            "an import on another time grid; imports that are rejected; a location without a "
+            "time zone, which is UTC.",
+            (
+                Step("configure", "PUT", "/v1/config/load", json={"provider": "LoadImport"}),
+                put_forecast(
+                    "data frame",
+                    {"data": {time: {"loadforecast_power_w": 1.5} for time in hours}},
+                ),
+                put_forecast(
+                    "data",
+                    {
+                        "start_datetime": "2026-07-01 11:00:00",
+                        "interval": "30 minutes",
+                        "loadforecast_power_w": [1, "2.5", None, 4.0],
+                    },
+                ),
+                _get("raw in local bounds", f"{forecast}&{day}"),
+                _get(
+                    "resampled in local bounds",
+                    f"{forecast}&processing=resampled&interval=30%20minutes&{day}",
+                ),
+                _get("data frame in local bounds", f"{frame}&{day}"),
+                _get("list in local bounds", f"{listed}&{day}"),
+                _get("data frame of the index", f"{frame}&keys=date_time&{day}"),
+                _get("data frame without an interval", f"{frame}&interval=0%20minutes&{day}"),
+                _get("list without an interval", f"{listed}&interval=0%20minutes&{day}"),
+                put_forecast(
+                    "data on another grid",
+                    {"start_datetime": "2026-07-01 11:00:00", "loadforecast_power_w": [7.0, 8.0]},
+                ),
+                Step(
+                    "delete in local bounds",
+                    "DELETE",
+                    "/v1/prediction/range?key=loadforecast_power_w"
+                    "&start_datetime=2026-07-01T09:00&end_datetime=2026-07-01T10:00",
+                ),
+                put_forecast(
+                    "data frame of an unknown key",
+                    {"data": {"2026-07-01T08:00:00": {"unknown_key": 1.0}}},
+                ),
+                put_forecast(
+                    "data of an unknown key", {"start_datetime": "2026-07-01", "unknown_key": [1.0]}
+                ),
+                put_forecast(
+                    "data of 7 minutes", {"interval": "7 minutes", "loadforecast_power_w": [1.0]}
+                ),
+                put_forecast(
+                    "data of an unknown interval",
+                    {"interval": "often", "loadforecast_power_w": [1.0]},
+                ),
+                put_forecast("data of text", {"loadforecast_power_w": ["much"]}),
+                put_forecast(
+                    "data frame of text",
+                    {"data": {"2026-07-01T08:00:00": {"loadforecast_power_w": "much"}}},
+                ),
+                put_forecast(
+                    "data with an unknown key besides",
+                    {"loadforecast_power_w": [1.0], "loadforecastadjusted_power_w": [1.0, 2.0]},
+                ),
+                put_forecast("data of a number", {"loadforecast_power_w": 1.0}),
+                put_forecast("data with a bad start", {"start_datetime": "noon", "x": [1.0]}),
+                put_forecast("no data", {}),
+                put_forecast("null", None),
+                Step("no body", "PUT", load),
+                put_forecast("data frame without rows", {"data": {}}),
+                _get("raw after the rejected imports", f"{forecast}&{day}"),
+                nowhere,
+                put_forecast(
+                    "data in UTC",
+                    {"start_datetime": "2026-08-01 08:00", "loadforecast_power_w": [8.0, 9.0]},
+                ),
+                _get(
+                    "data frame in UTC",
+                    f"{frame}&start_datetime=2026-08-01T08:00&end_datetime=2026-08-01T10:00",
+                ),
+            ),
+        ),
+    ]
 
 
 def _group_d() -> list[Scenario]:
@@ -1681,7 +2183,8 @@ def _group_d() -> list[Scenario]:
         Scenario(
             "d/update",
             "Prediction updates with two enabled providers answered by fixtures (Akkudoktor "
-            "prices and PV forecast of tests/testdata, at the date of the prices): both update "
+            "prices of tests/testdata and the local PV forecast from generated weather, at the "
+            "date of the prices): both update "
             "paths, cached and forced, the data they store; imports to an unknown provider, to "
             "a provider without import, with a null body, to a disabled provider without and "
             "with force_enable; then the load import enabled, a valid import read back, a "
@@ -1768,14 +2271,46 @@ def _group_d() -> list[Scenario]:
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(
                 Fixture("GET", AKKUDOKTOR_PRICES, body=akkudoktor_prices),
-                Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
+                _open_meteo("2024-12-10"),
             ),
         ),
         Scenario(
+            "d/update_failure",
+            "Updates of an enabled provider without a network, of one provider and of all, of a "
+            "disabled provider and of one that is forced.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "elecprice": {"provider": "ElecPriceAkkudoktor"},
+                        "load": {
+                            "provider": "LoadAkkudoktor",
+                            "loadakkudoktor": {"loadakkudoktor_year_energy_kwh": 4000.0},
+                        },
+                    },
+                ),
+                Step("update", "POST", "/v1/prediction/update"),
+                _get("load", f"/v1/prediction/list?key=loadforecast_power_w&{update_day}"),
+                Step("failing provider", "POST", "/v1/prediction/update/ElecPriceAkkudoktor"),
+                Step("other provider", "POST", "/v1/prediction/update/LoadAkkudoktor"),
+                Step("disabled provider", "POST", "/v1/prediction/update/PVForecastAkkudoktor"),
+                Step(
+                    "disabled provider, forced",
+                    "POST",
+                    "/v1/prediction/update/LoadImport?force_enable=true",
+                ),
+            ),
+            now="2024-12-10T08:20:30.123456+00:00",
+            fixtures=NO_AKKUDOKTOR,
+        ),
+        Scenario(
             "d/update_pv",
-            "The Akkudoktor PV forecast updated on a date of its fixture (tests/testdata, "
-            "2024-10-06 to 2024-10-17): the update and the values it stores, read as a list "
-            "and as a raw series.",
+            "The Akkudoktor PV forecast on a date of its fixture (tests/testdata, 2024-10-06 to "
+            "2024-10-17), first of the local backend, the default, then of the remote service, "
+            "whose hours replace the quarter hours: the update and the values it stores, read "
+            "as a list and as a raw series.",
             (
                 Step(
                     "configure",
@@ -1788,9 +2323,26 @@ def _group_d() -> list[Scenario]:
                 _get("pv", f"/v1/prediction/list?key=pvforecast_ac_power&{pv_day}"),
                 _get("pv dc", f"/v1/prediction/list?key=pvforecast_dc_power&{pv_day}"),
                 _get("pv raw", f"/v1/prediction/series?key=pvforecast_ac_power&{pv_day}"),
+                Step(
+                    "remote backend",
+                    "PUT",
+                    "/v1/config/pvforecast/akkudoktor/backend",
+                    json="remote",
+                ),
+                Step(
+                    "remote update",
+                    "POST",
+                    "/v1/prediction/update/PVForecastAkkudoktor?force_update=true",
+                ),
+                _get("remote pv", f"/v1/prediction/list?key=pvforecast_ac_power&{pv_day}"),
+                _get("remote pv dc", f"/v1/prediction/list?key=pvforecast_dc_power&{pv_day}"),
+                _get("remote pv raw", f"/v1/prediction/series?key=pvforecast_ac_power&{pv_day}"),
             ),
             now="2024-10-08T08:20:30.123456+00:00",
-            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),),
+            fixtures=(
+                Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
+                _open_meteo("2024-10-08"),
+            ),
         ),
         Scenario(
             "d/prediction_reads",
@@ -2214,6 +2766,11 @@ def _group_f() -> list[Scenario]:
         {"time": f"2024-12-09T{hour:02d}:00:00+01:00", "Last": 0.25 + 0.125 * (hour % 5)}
         for hour in range(24)
     ]
+    # Local times of the location; the hour given twice counts with its last value.
+    local = [
+        {"time": f"2024-12-09T{hour:02d}:00:00", "Last": energy}
+        for hour, energy in ((22, 0.5), (23, 1.5), (23, 1.0))
+    ]
     hourly = testdata("genetic0/optimize_input_1.json")
     hourly2 = testdata("genetic0/optimize_input_2.json")
     plane = {
@@ -2222,34 +2779,64 @@ def _group_f() -> list[Scenario]:
         "surface_tilt": 30.0,
         "inverter_paco": 5000,
     }
+    fees = {
+        "provider": "ElecFeeFixed",
+        "elecfeefixed": {
+            "consumption_amt_kwh": {
+                "windows": [
+                    {"start_time": "00:00", "duration": "6 hours", "value": 0.1},
+                    {"start_time": "06:00", "duration": "90 minutes", "value": 0.25},
+                    {"start_time": "07:30", "duration": "4 hours", "value": None},
+                ]
+            },
+            "consumption_percent_amt": {
+                "windows": [{"start_time": "00:00", "duration": "24 hours", "value": 19.0}]
+            },
+        },
+    }
     return [
         Scenario(
             "f/strompreis",
             "GET /strompreis with the Akkudoktor price answer of "
-            "tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date.",
+            "tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date, then with fixed "
+            "fees that change within an hour and have a window without a value.",
             (
                 _get("strompreis", "/strompreis"),
                 _get("config after", "/v1/config/elecprice"),
                 _get("strompreis again", "/strompreis"),
+                Step("fixed fees", "PUT", "/v1/config/elecfee", json=fees),
+                _get("strompreis with fees", "/strompreis"),
             ),
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),
         ),
         Scenario(
             "f/pvforecast",
-            "GET /pvforecast with one configured plane and the Akkudoktor forecast answer of "
+            "GET /pvforecast with one configured plane, of the local backend with generated "
+            "weather, then of the remote service with the answer of "
             "tests/testdata/pv_forecast_input_1.json, at its date.",
             (
                 Step("configure", "PUT", "/v1/config/pvforecast", json={"planes": [plane]}),
                 _get("pvforecast", "/pvforecast"),
+                Step(
+                    "remote backend",
+                    "PUT",
+                    "/v1/config/pvforecast/akkudoktor/backend",
+                    json="remote",
+                ),
+                _get("remote pvforecast", "/pvforecast"),
             ),
             now="2024-10-08T08:20:30.123456+00:00",
-            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=pv),),
+            fixtures=(
+                Fixture("GET", AKKUDOKTOR_FORECAST, body=pv),
+                _open_meteo("2024-10-08"),
+            ),
         ),
         Scenario(
             "f/load",
             "The legacy load predictions: POST /gesamtlast with a day of measured hourly "
-            "energy and GET /gesamtlast_simple.",
+            "energy and GET /gesamtlast_simple, then POST /gesamtlast with its measurement key "
+            "in the configuration.",
             (
                 Step(
                     "gesamtlast",
@@ -2279,6 +2866,30 @@ def _group_f() -> list[Scenario]:
                         "hours": 48,
                     },
                 ),
+                Step(
+                    "measurement key",
+                    "PUT",
+                    "/v1/config/measurement/load_emr_keys",
+                    json=["gesamtlast_emr"],
+                ),
+                Step(
+                    "gesamtlast with the key",
+                    "POST",
+                    "/gesamtlast",
+                    json={"year_energy": 4000.0, "measured_data": local, "hours": 48},
+                ),
+                _get("stored measurement", "/v1/measurement/series?key=gesamtlast_emr"),
+                Step(
+                    "gesamtlast that is not finite",
+                    "POST",
+                    "/gesamtlast",
+                    json={
+                        "year_energy": 4000.0,
+                        "measured_data": [{"time": "2024-12-09T00:00:00", "Last": "inf"}],
+                        "hours": 48,
+                    },
+                ),
+                _get("measurement kept", "/v1/measurement/series?key=gesamtlast_emr"),
             ),
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),
@@ -2306,7 +2917,20 @@ def _group_f() -> list[Scenario]:
 @functools.cache
 def scenarios() -> tuple[Scenario, ...]:
     """All scenarios, in the order of their groups."""
-    found = [*_group_a(), *_group_b(), *_group_c(), *_group_d(), *_group_e(), *_group_f()]
+    found = [
+        *_group_a(),
+        *_group_b(),
+        *_group_c(),
+        newendpoints.readiness(),
+        newendpoints.reports(),
+        newendpoints.no_reports(),
+        *newendpoints.location(),
+        *newendpoints.overview(),
+        *_group_d(),
+        *_naive_time_cases(),
+        *_group_e(),
+        *_group_f(),
+    ]
     names = [scenario.name for scenario in found]
     if len(set(names)) != len(names):
         raise ValueError("a case name is used twice")

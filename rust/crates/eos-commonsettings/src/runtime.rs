@@ -69,6 +69,20 @@ pub trait SettingsConfig: Send + Sync {
     /// The exception of the attribute access (an `AttributeError` of a configuration that
     /// is not set up).
     fn data_output_path(&self) -> Result<Value, PyErrorValue>;
+
+    /// `config.general`: the general settings themselves, `None` where there are none.
+    fn general(&self) -> Option<Value> {
+        None
+    }
+
+    /// `config.general.timezone`: the zone of the site, `None` without coordinates.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of the location lookup.
+    fn timezone(&self) -> Result<Option<String>, PyErrorValue> {
+        Ok(None)
+    }
 }
 
 /// What the models ask the file system: `os.path.exists("/.dockerenv")` of
@@ -398,6 +412,50 @@ pub fn scoped<T>(runtime: Runtime, f: impl FnOnce() -> T) -> T {
     };
     let _restore = Restore(previous);
     f()
+}
+
+thread_local! {
+    /// `_validated_general` of `config/configabc.py`: the general settings of the
+    /// configuration being validated on this thread, the innermost last.
+    static VALIDATED_GENERAL: std::cell::RefCell<Vec<Option<Arc<dyn SettingsConfig>>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Takes the general settings of [`validating_with`] back, also after a panic.
+struct Validated;
+
+impl Drop for Validated {
+    fn drop(&mut self) {
+        VALIDATED_GENERAL.with_borrow_mut(|stack| {
+            stack.pop();
+        });
+    }
+}
+
+/// `validating_with(general)` of `config/configabc.py`: runs `f` while times without a zone
+/// are read in the zone of these general settings ([`site_timezone`]). The configuration in
+/// use still has the former ones.
+pub fn validating_with<T>(general: Option<Arc<dyn SettingsConfig>>, f: impl FnOnce() -> T) -> T {
+    VALIDATED_GENERAL.with_borrow_mut(|stack| stack.push(general));
+    let _validated = Validated;
+    f()
+}
+
+/// The zone `to_site_datetime` of `config/configabc.py` reads a time without a zone in: that
+/// of the general settings being validated, else of the configuration in use; `UTC` for a
+/// site without coordinates, `None` (the zone of the host) without any configuration.
+///
+/// # Errors
+///
+/// The `ValueError` of the location lookup.
+pub fn site_timezone() -> Result<Option<String>, PyErrorValue> {
+    let validated = VALIDATED_GENERAL.with_borrow(|stack| stack.last().cloned().flatten());
+    match validated.or_else(|| current().config.clone()) {
+        None => Ok(None),
+        Some(general) => general
+            .timezone()
+            .map(|zone| Some(zone.unwrap_or_else(|| "UTC".to_owned()))),
+    }
 }
 
 /// `logger.<level>(message)` on the sink of the current runtime.

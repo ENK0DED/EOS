@@ -1,0 +1,5434 @@
+{
+ "format": "eos-golden/3",
+ "case": "data/measurement/run_sensors",
+ "function": "parity.targets.measurementdata:run",
+ "description": "Overlapping interval readings, channels of sensors, text as value, unreadable files.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZuT8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4f+xRuB6F67E/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s1": {"$nd": {"dtype": "|b1", "shape": [12], "b64": "AAAAAAAAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZyT97FK5H4XrMP1yPwvUoXM8/H4XrUbge0T+PwvUoXI/SPwAAAAAAANQ/cT0K16Nw1T/hehSuR+HWP1K4HoXrUdg/w/UoXI/C2T8zMzMzMzPbP6RwPQrXo9w/"}}
+ },
+ "calls": [
+  {
+   "label": "overlaps, context 300 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "measurement": {
+      "energy_context_seconds": 300,
+      "channels": {
+       "start": {
+        "quantity": "interval_energy",
+        "unit": "Wh",
+        "interval_seconds": 900,
+        "timestamp_reference": "start"
+       },
+       "end": {
+        "quantity": "interval_energy",
+        "unit": "Wh",
+        "interval_seconds": 900,
+        "timestamp_reference": "end"
+       },
+       "watts": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 900
+       }
+      },
+      "household": {
+       "topology": "separate_ac",
+       "inputs": [
+        {
+         "key": "start",
+         "branch": "grid",
+         "role": "grid"
+        },
+        {
+         "key": "watts",
+         "branch": "pv",
+         "role": "pv"
+        }
+       ]
+      }
+     }
+    },
+    "ops": [
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4059000000000000", "repr": "100.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4069000000000000", "repr": "200.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:22:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4072c00000000000", "repr": "300.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4079000000000000", "repr": "400.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": null
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4056800000000000", "repr": "90.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4051800000000000", "repr": "70.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4049000000000000", "repr": "50.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "404e000000000000", "repr": "60.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4059000000000000", "repr": "100.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4069000000000000", "repr": "200.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4072c00000000000", "repr": "300.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4079000000000000", "repr": "400.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:07:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": null
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4056800000000000", "repr": "90.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4051800000000000", "repr": "70.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4049000000000000", "repr": "50.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "404e000000000000", "repr": "60.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4089000000000000", "repr": "800.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "408bd00000000000", "repr": "890.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "408ea00000000000", "repr": "980.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4090b80000000000", "repr": "1070.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4092200000000000", "repr": "1160.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4093880000000000", "repr": "1250.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4094f00000000000", "repr": "1340.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4096580000000000", "repr": "1430.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4097c00000000000", "repr": "1520.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4099280000000000", "repr": "1610.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409a900000000000", "repr": "1700.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409bf80000000000", "repr": "1790.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409d600000000000", "repr": "1880.0"}
+       }
+      ]
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:12:30+00:00", "Europe/Berlin"]
+      },
+      150
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-27T00:33:20+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:35:00+00:00", "Europe/Berlin"]
+      },
+      100
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+      },
+      1200
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+      },
+      2700
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:12:30+00:00", "Europe/Berlin"]
+      },
+      150
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-27T00:33:20+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:35:00+00:00", "Europe/Berlin"]
+      },
+      100
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+      },
+      1200
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+      },
+      2700
+     ],
+     [
+      "meters",
+      ["start", "end", "watts"],
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 900
+      }
+     ],
+     [
+      "meters",
+      ["start"],
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:20:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 300
+      }
+     ],
+     [
+      "balance",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "balance",
+      {
+       "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      1500
+     ],
+     ["warnings"]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["invalid_sample", "overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["invalid_sample", "overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+       {"$f64": "41d9c75a53800000", "repr": "1729980750.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75b0f000000", "repr": "1729981500.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c76294000000", "repr": "1729989200.0"},
+       {"$f64": "41d9c762ad000000", "repr": "1729989300.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       {"$f64": "41d9c76262000000", "repr": "1729989000.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c76181000000", "repr": "1729988100.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["invalid_sample", "overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["invalid_sample", "overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+       {"$f64": "41d9c75a53800000", "repr": "1729980750.0"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4062c00000000000", "repr": "150.0"},
+       "complete",
+       ["allocated_energy", "interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+         {"$f64": "41d9c75a53800000", "repr": "1729980750.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75b0f000000", "repr": "1729981500.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c76294000000", "repr": "1729989200.0"},
+       {"$f64": "41d9c762ad000000", "repr": "1729989300.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       {"$f64": "41d9c76262000000", "repr": "1729989000.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c76181000000", "repr": "1729988100.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "start",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s0"},
+         "none": {"$shared": "s1"}
+        }
+       ],
+       [
+        "end",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s0"},
+         "none": {"$shared": "s1"}
+        }
+       ],
+       [
+        "watts",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s2"},
+         "none": {"$shared": "s1"}
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "start",
+        {
+         "dtype": "float64",
+         "float": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
+         "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "ok": [
+      [
+       "site",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "household",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "base",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       "site",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "household",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "base",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": []
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4059000000000000", "repr": "100.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4089000000000000", "repr": "800.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4069000000000000", "repr": "200.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4059000000000000", "repr": "100.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "408bd00000000000", "repr": "890.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:22:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4072c00000000000", "repr": "300.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4069000000000000", "repr": "200.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "408ea00000000000", "repr": "980.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:37:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4079000000000000", "repr": "400.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4072c00000000000", "repr": "300.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4090b80000000000", "repr": "1070.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:52:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["start", null],
+              [
+               "end",
+               {"$f64": "4079000000000000", "repr": "400.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4056800000000000", "repr": "90.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4092200000000000", "repr": "1160.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:07:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["end", null]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4051800000000000", "repr": "70.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4056800000000000", "repr": "90.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4093880000000000", "repr": "1250.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4051800000000000", "repr": "70.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4094f00000000000", "repr": "1340.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4096580000000000", "repr": "1430.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4097c00000000000", "repr": "1520.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4099280000000000", "repr": "1610.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4049000000000000", "repr": "50.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "409a900000000000", "repr": "1700.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:37:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "404e000000000000", "repr": "60.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4049000000000000", "repr": "50.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "409bf80000000000", "repr": "1790.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:52:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "404e000000000000", "repr": "60.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "409d600000000000", "repr": "1880.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "overlaps, context 7200 s",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "measurement": {
+      "energy_context_seconds": 7200,
+      "channels": {
+       "start": {
+        "quantity": "interval_energy",
+        "unit": "Wh",
+        "interval_seconds": 900,
+        "timestamp_reference": "start"
+       },
+       "end": {
+        "quantity": "interval_energy",
+        "unit": "Wh",
+        "interval_seconds": 900,
+        "timestamp_reference": "end"
+       },
+       "watts": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 900
+       }
+      },
+      "household": {
+       "topology": "separate_ac",
+       "inputs": [
+        {
+         "key": "start",
+         "branch": "grid",
+         "role": "grid"
+        },
+        {
+         "key": "watts",
+         "branch": "pv",
+         "role": "pv"
+        }
+       ]
+      }
+     }
+    },
+    "ops": [
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4059000000000000", "repr": "100.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4069000000000000", "repr": "200.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:22:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4072c00000000000", "repr": "300.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4079000000000000", "repr": "400.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": null
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4056800000000000", "repr": "90.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4051800000000000", "repr": "70.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "4049000000000000", "repr": "50.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "start",
+        "value": {"$f64": "404e000000000000", "repr": "60.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4059000000000000", "repr": "100.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4069000000000000", "repr": "200.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:37:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4072c00000000000", "repr": "300.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4079000000000000", "repr": "400.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:07:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": null
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4056800000000000", "repr": "90.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4051800000000000", "repr": "70.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "4049000000000000", "repr": "50.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:52:30+00:00", "Europe/Berlin"]
+        },
+        "key": "end",
+        "value": {"$f64": "404e000000000000", "repr": "60.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4089000000000000", "repr": "800.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "408bd00000000000", "repr": "890.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "408ea00000000000", "repr": "980.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4090b80000000000", "repr": "1070.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4092200000000000", "repr": "1160.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4093880000000000", "repr": "1250.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4094f00000000000", "repr": "1340.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4096580000000000", "repr": "1430.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4097c00000000000", "repr": "1520.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "4099280000000000", "repr": "1610.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409a900000000000", "repr": "1700.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:45:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409bf80000000000", "repr": "1790.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "watts",
+        "value": {"$f64": "409d600000000000", "repr": "1880.0"}
+       }
+      ]
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:12:30+00:00", "Europe/Berlin"]
+      },
+      150
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-27T00:33:20+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:35:00+00:00", "Europe/Berlin"]
+      },
+      100
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+      },
+      1200
+     ],
+     [
+      "energy",
+      "start",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+      },
+      2700
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:12:30+00:00", "Europe/Berlin"]
+      },
+      150
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-27T00:33:20+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:35:00+00:00", "Europe/Berlin"]
+      },
+      100
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+      },
+      1200
+     ],
+     [
+      "energy",
+      "end",
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:15:00+00:00", "Europe/Berlin"]
+      },
+      2700
+     ],
+     [
+      "meters",
+      ["start", "end", "watts"],
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T01:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 900
+      }
+     ],
+     [
+      "meters",
+      ["start"],
+      {
+       "dt": ["2024-10-26T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T22:20:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 300
+      }
+     ],
+     [
+      "balance",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+      },
+      900
+     ],
+     [
+      "balance",
+      {
+       "dt": ["2024-10-26T22:15:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+      },
+      1500
+     ],
+     ["warnings"]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["invalid_sample", "overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["invalid_sample", "overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+       {"$f64": "41d9c75a53800000", "repr": "1729980750.0"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4062c00000000000", "repr": "150.0"},
+       "complete",
+       ["allocated_energy", "interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+         {"$f64": "41d9c75a53800000", "repr": "1729980750.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75b0f000000", "repr": "1729981500.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c76294000000", "repr": "1729989200.0"},
+       {"$f64": "41d9c762ad000000", "repr": "1729989300.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       {"$f64": "41d9c76262000000", "repr": "1729989000.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c76181000000", "repr": "1729988100.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "4059000000000000", "repr": "100.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       null,
+       {"$f64": "4069000000000000", "repr": "200.0"},
+       {"$f64": "407c200000000000", "repr": "450.0"},
+       "partial",
+       ["allocated_energy", "interval_energy"],
+       ["invalid_sample", "overlapping_samples"],
+       [
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["invalid_sample", "overlapping_samples"],
+       []
+      ],
+      [
+       {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "4051800000000000", "repr": "70.0"},
+       {"$f64": "408c200000000000", "repr": "900.0"},
+       "complete",
+       ["interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+       {"$f64": "41d9c75a53800000", "repr": "1729980750.0"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
+       {"$f64": "4062c00000000000", "repr": "150.0"},
+       "complete",
+       ["allocated_energy", "interval_energy"],
+       [],
+       [
+        [
+         {"$f64": "41d9c75a2e000000", "repr": "1729980600.0"},
+         {"$f64": "41d9c75a53800000", "repr": "1729980750.0"}
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75b0f000000", "repr": "1729981500.0"},
+       {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c76294000000", "repr": "1729989200.0"},
+       {"$f64": "41d9c762ad000000", "repr": "1729989300.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["overlapping_samples"],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c7600a000000", "repr": "1729986600.0"},
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9c76136000000", "repr": "1729987800.0"},
+       {"$f64": "41d9c76262000000", "repr": "1729989000.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+       {"$f64": "41d9c76181000000", "repr": "1729988100.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "start",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s0"},
+         "none": {"$shared": "s1"}
+        }
+       ],
+       [
+        "end",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s0"},
+         "none": {"$shared": "s1"}
+        }
+       ],
+       [
+        "watts",
+        {
+         "dtype": "float64",
+         "float": {"$shared": "s2"},
+         "none": {"$shared": "s1"}
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       [
+        "start",
+        {
+         "dtype": "float64",
+         "float": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ERERERERoT8AAAAAAAD4fw=="}},
+         "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "ok": [
+      [
+       "site",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "household",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "base",
+       [
+        [
+         {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "4072c00000000000", "repr": "300.0"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "complete",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         [],
+         [
+          [
+           {"$f64": "41d9c75998000000", "repr": "1729980000.0"},
+           {"$f64": "41d9c75a79000000", "repr": "1729980900.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         null,
+         null,
+         0,
+         "invalid",
+         ["ac_balance", "integrated_power"],
+         ["overlapping_samples"],
+         []
+        ],
+        [
+         {"$f64": "41d9c75b5a000000", "repr": "1729981800.0"},
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         null,
+         {"$f64": "4074280000000000", "repr": "322.5"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+         {"$f64": "41d9c75d1c000000", "repr": "1729983600.0"},
+         null,
+         {"$f64": "4074dc0000000000", "repr": "333.75"},
+         {"$f64": "407c200000000000", "repr": "450.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75c3b000000", "repr": "1729982700.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       "site",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "household",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "base",
+       [
+        [
+         {"$f64": "41d9c75a79000000", "repr": "1729980900.0"},
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         null,
+         {"$f64": "405ae00000000000", "repr": "107.5"},
+         {"$f64": "4062c00000000000", "repr": "150.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bca800000", "repr": "1729982250.0"},
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         null,
+         {"$f64": "4081260000000000", "repr": "548.75"},
+         {"$f64": "4087700000000000", "repr": "750.0"},
+         "partial",
+         ["ac_balance", "allocated_energy", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75bf0000000", "repr": "1729982400.0"},
+           {"$f64": "41d9c75cab800000", "repr": "1729983150.0"}
+          ]
+         ]
+        ],
+        [
+         {"$f64": "41d9c75d67000000", "repr": "1729983900.0"},
+         {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+         null,
+         {"$f64": "4077e80000000000", "repr": "382.5"},
+         {"$f64": "408c200000000000", "repr": "900.0"},
+         "partial",
+         ["ac_balance", "integrated_power", "interval_energy"],
+         ["invalid_sample", "overlapping_samples"],
+         [
+          [
+           {"$f64": "41d9c75dfd000000", "repr": "1729984500.0"},
+           {"$f64": "41d9c75ede000000", "repr": "1729985400.0"}
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "ok": []
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4059000000000000", "repr": "100.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4089000000000000", "repr": "800.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4069000000000000", "repr": "200.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4059000000000000", "repr": "100.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "408bd00000000000", "repr": "890.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:22:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4072c00000000000", "repr": "300.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4069000000000000", "repr": "200.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "408ea00000000000", "repr": "980.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:37:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4079000000000000", "repr": "400.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4072c00000000000", "repr": "300.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4090b80000000000", "repr": "1070.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:52:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["start", null],
+              [
+               "end",
+               {"$f64": "4079000000000000", "repr": "400.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4056800000000000", "repr": "90.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4092200000000000", "repr": "1160.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:07:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["end", null]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4051800000000000", "repr": "70.0"}
+              ],
+              [
+               "end",
+               {"$f64": "4056800000000000", "repr": "90.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4093880000000000", "repr": "1250.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4051800000000000", "repr": "70.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "4094f00000000000", "repr": "1340.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4096580000000000", "repr": "1430.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4097c00000000000", "repr": "1520.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:15:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "4099280000000000", "repr": "1610.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "4049000000000000", "repr": "50.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "409a900000000000", "repr": "1700.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:37:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "start",
+               {"$f64": "404e000000000000", "repr": "60.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "start",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "4049000000000000", "repr": "50.0"}
+              ],
+              [
+               "watts",
+               {"$f64": "409bf80000000000", "repr": "1790.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:52:30+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "end",
+               {"$f64": "404e000000000000", "repr": "60.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "end",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "watts",
+               {"$f64": "409d600000000000", "repr": "1880.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "watts",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "sensors and text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "data_folder": true,
+     "measurement_keys": ["soc", "meter"],
+     "sensors": {
+      "thermal": [
+       ["room", "temperature"],
+       ["presence", "presence"],
+       ["heat", "presence"]
+      ],
+      "heat_sources": [
+       ["power", "power"],
+       ["heat", "power"],
+       ["supply", "temperature"],
+       ["own", "power"],
+       ["meter", "power"]
+      ]
+     },
+     "measurement": {
+      "historic_hours": null,
+      "load_emr_keys": ["meter"],
+      "channels": {
+       "own": {
+        "quantity": "power",
+        "unit": "kW",
+        "integration_method": "linear",
+        "max_gap_seconds": 1200
+       }
+      }
+     }
+    },
+    "ops": [
+     ["keys"],
+     ["keep"],
+     ["channel", "room"],
+     ["channel", "presence"],
+     ["channel", "power"],
+     ["channel", "heat"],
+     ["channel", "supply"],
+     ["channel", "meter"],
+     ["channel", "own"],
+     ["channel", "soc"],
+     ["channel", "missing"],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "presence",
+        "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       }
+      ]
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "room",
+        "value": {"$f64": "4034800000000000", "repr": "20.5"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+        },
+        "key": "room",
+        "value": {"$f64": "4035800000000000", "repr": "21.5"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:15:00+00:00", "Europe/Berlin"]
+        },
+        "key": "room",
+        "value": {"$f64": "4058c00000000000", "repr": "99.0"},
+        "quality": {
+         "status": "invalid"
+        }
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:20:00+00:00", "Europe/Berlin"]
+        },
+        "key": "room",
+        "value": null
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "power",
+        "value": {"$f64": "407f400000000000", "repr": "500.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+        },
+        "key": "power",
+        "value": {"$f64": "4082c00000000000", "repr": "600.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:20:01+00:00", "Europe/Berlin"]
+        },
+        "key": "power",
+        "value": {"$f64": "4085e00000000000", "repr": "700.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "own",
+        "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+        },
+        "key": "own",
+        "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+       }
+      ]
+     ],
+     [
+      "energy",
+      "power",
+      {
+       "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-03-30T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "own",
+      {
+       "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-03-30T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "energy",
+      "room",
+      {
+       "dt": ["2024-03-30T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-03-30T22:30:00+00:00", "Europe/Berlin"]
+      },
+      300
+     ],
+     [
+      "latest",
+      "room",
+      {
+       "dt": ["2024-03-30T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 900
+      }
+     ],
+     [
+      "latest",
+      "room",
+      {
+       "dt": ["2024-03-30T22:25:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 899
+      }
+     ],
+     [
+      "latest",
+      "room",
+      {
+       "dt": ["2024-03-30T22:25:00.750000+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 900
+      }
+     ],
+     [
+      "latest",
+      "room",
+      {
+       "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 0
+      }
+     ],
+     [
+      "latest",
+      "room",
+      {
+       "dt": ["2024-03-30T22:09:59+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "latest",
+      "power",
+      {
+       "dt": ["2024-03-30T21:59:59+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "latest",
+      "soc",
+      {
+       "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "latest",
+      "missing",
+      {
+       "dt": ["2024-03-30T22:10:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     ["import", "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"interval\": \"15 minutes\", \"room\": [\"19.5\", 20, \"warm\", null, \" 1e1 \"], \"power\": [1, \"nan\", \"inf\", \"x\", \"1_0\"]}"],
+     ["warnings"],
+     ["import", "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"interval\": \"15 minutes\", \"room\": [\"19.75\", \"20\"], \"power\": [\"1\", \"2\"]}"],
+     ["warnings"],
+     ["import", "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"interval\": \"15 minutes\", \"room\": [\"off\", null, \"on\"], \"power\": [null, null, \"unavailableunavailableunavailableunavailableunavailableunavailable\"]}"],
+     ["import", "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"interval\": \"15 minutes\", \"room\": [\"off\", null], \"power\": [null, 7.0]}"],
+     ["import", "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"interval\": \"15 minutes\", \"room\": [true, \"off\"], \"soc\": [0.5, 1]}"],
+     [
+      "series",
+      "soc",
+      [
+       {
+        "dt": ["2024-03-31T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {
+        "dt": ["2024-03-31T00:15:00+00:00", "Europe/Berlin"]
+       },
+       {
+        "dt": ["2024-03-31T00:30:00+00:00", "Europe/Berlin"]
+       },
+       {
+        "dt": ["2024-03-31T00:45:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      ["0.25", "low", null, 1]
+     ],
+     ["warnings"],
+     [
+      "series",
+      "soc",
+      [
+       {
+        "dt": ["2024-03-31T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {
+        "dt": ["2024-03-31T00:15:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      ["high", "low"]
+     ],
+     [
+      "series",
+      "soc",
+      [
+       {
+        "dt": ["2024-03-31T00:00:00+00:00", "Europe/Berlin"]
+       },
+       {
+        "dt": ["2024-03-31T00:15:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      [
+       null,
+       {"$f64": "3fe8000000000000", "repr": "0.75"}
+      ]
+     ],
+     [
+      "series",
+      "missing",
+      [
+       {
+        "dt": ["2024-03-31T00:00:00+00:00", "Europe/Berlin"]
+       }
+      ],
+      ["high"]
+     ],
+     ["save"],
+     ["files"],
+     ["clear"],
+     ["restore"],
+     ["restore", "{"],
+     ["files"],
+     ["save"],
+     ["restore", "{\"records\": [{\"date_time\": \"bad\"}]}"],
+     ["files"],
+     ["restore"]
+    ]
+   },
+   "result": [
+    {
+     "ok": [
+      ["date_time", "meter", "own", "soc", "power", "heat", "supply", "room", "presence"],
+      ["date_time", "meter", "own", "soc", "power", "heat", "supply", "room", "presence"]
+     ]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "temperature"],
+       ["unit", "degC"],
+       ["integration_method", null],
+       ["max_gap_seconds", null],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "presence"],
+       ["unit", "1"],
+       ["integration_method", null],
+       ["max_gap_seconds", null],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "power"],
+       ["unit", "W"],
+       ["integration_method", "hold"],
+       ["max_gap_seconds", 600],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "presence"],
+       ["unit", "1"],
+       ["integration_method", null],
+       ["max_gap_seconds", null],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "temperature"],
+       ["unit", "degC"],
+       ["integration_method", null],
+       ["max_gap_seconds", null],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "cumulative_energy"],
+       ["unit", "kWh"],
+       ["integration_method", null],
+       ["max_gap_seconds", 10800],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dict": [
+       ["quantity", "power"],
+       ["unit", "kW"],
+       ["integration_method", "linear"],
+       ["max_gap_seconds", 1200],
+       ["interval_seconds", null],
+       ["timestamp_reference", null]
+      ]
+     }
+    },
+    {
+     "error": ["ValueError", "No measurement channel definition for 'soc'."]
+    },
+    {
+     "error": ["ValueError", "No measurement channel definition for 'missing'."]
+    },
+    {
+     "error": ["ValueError", "Presence samples require 0, 1 or null; unknown is not absence."]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d98222d8000000", "repr": "1711836000.0"},
+       {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+       {"$f64": "4044d55555555555", "repr": "41.666666666666664"},
+       {"$f64": "4044d55555555555", "repr": "41.666666666666664"},
+       {"$f64": "4072c00000000000", "repr": "300.0"},
+       "complete",
+       ["integrated_power"],
+       [],
+       [
+        [
+         {"$f64": "41d98222d8000000", "repr": "1711836000.0"},
+         {"$f64": "41d9822323000000", "repr": "1711836300.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+       {"$f64": "41d982236e000000", "repr": "1711836600.0"},
+       {"$f64": "4044d55555555555", "repr": "41.666666666666664"},
+       {"$f64": "4044d55555555555", "repr": "41.666666666666664"},
+       {"$f64": "4072c00000000000", "repr": "300.0"},
+       "complete",
+       ["integrated_power"],
+       [],
+       [
+        [
+         {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+         {"$f64": "41d982236e000000", "repr": "1711836600.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d982236e000000", "repr": "1711836600.0"},
+       {"$f64": "41d98223b9000000", "repr": "1711836900.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["gap_too_large"],
+       []
+      ],
+      [
+       {"$f64": "41d98223b9000000", "repr": "1711836900.0"},
+       {"$f64": "41d9822404000000", "repr": "1711837200.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["gap_too_large"],
+       []
+      ],
+      [
+       {"$f64": "41d9822404000000", "repr": "1711837200.0"},
+       {"$f64": "41d982244f000000", "repr": "1711837500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "invalid",
+       [],
+       ["gap_too_large"],
+       []
+      ],
+      [
+       {"$f64": "41d982244f000000", "repr": "1711837500.0"},
+       {"$f64": "41d982249a000000", "repr": "1711837800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "ok": [
+      [
+       {"$f64": "41d98222d8000000", "repr": "1711836000.0"},
+       {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+       {"$f64": "4046eaaaaaaaaaab", "repr": "45.833333333333336"},
+       {"$f64": "4046eaaaaaaaaaab", "repr": "45.833333333333336"},
+       {"$f64": "4072c00000000000", "repr": "300.0"},
+       "complete",
+       ["integrated_power"],
+       [],
+       [
+        [
+         {"$f64": "41d98222d8000000", "repr": "1711836000.0"},
+         {"$f64": "41d9822323000000", "repr": "1711836300.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+       {"$f64": "41d982236e000000", "repr": "1711836600.0"},
+       {"$f64": "404b155555555555", "repr": "54.166666666666664"},
+       {"$f64": "404b155555555555", "repr": "54.166666666666664"},
+       {"$f64": "4072c00000000000", "repr": "300.0"},
+       "complete",
+       ["integrated_power"],
+       [],
+       [
+        [
+         {"$f64": "41d9822323000000", "repr": "1711836300.0"},
+         {"$f64": "41d982236e000000", "repr": "1711836600.0"}
+        ]
+       ]
+      ],
+      [
+       {"$f64": "41d982236e000000", "repr": "1711836600.0"},
+       {"$f64": "41d98223b9000000", "repr": "1711836900.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d98223b9000000", "repr": "1711836900.0"},
+       {"$f64": "41d9822404000000", "repr": "1711837200.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d9822404000000", "repr": "1711837200.0"},
+       {"$f64": "41d982244f000000", "repr": "1711837500.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ],
+      [
+       {"$f64": "41d982244f000000", "repr": "1711837500.0"},
+       {"$f64": "41d982249a000000", "repr": "1711837800.0"},
+       null,
+       null,
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       "missing",
+       [],
+       [],
+       []
+      ]
+     ]
+    },
+    {
+     "error": ["ValueError", "Measurement channel 'room' does not represent power or energy."]
+    },
+    {
+     "ok": {"$f64": "4035800000000000", "repr": "21.5"}
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {"$f64": "4035800000000000", "repr": "21.5"}
+    },
+    {
+     "ok": {"$f64": "4035800000000000", "repr": "21.5"}
+    },
+    {
+     "ok": {"$f64": "4034800000000000", "repr": "20.5"}
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["KeyError", "\"Key 'missing' is not in record keys: ['date_time', 'meter', 'own', 'soc', 'power', 'heat', 'supply', 'room', 'presence']\""]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": ["text-value:power", "text-value:room"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": []
+    },
+    {
+     "error": ["ValueError", "No usable measurement value, text is no number: {'room': 'off', 'power': 'unavailableunavailableunavailableunavailableunavai'}"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": ["text-value:room", "text-value:soc"]
+    },
+    {
+     "error": ["ValueError", "No usable measurement value, text is no number: {'soc': 'high'}"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "error": ["ValueError", "No usable measurement value, text is no number: {'missing': 'high'}"]
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": ["measurement.json"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": ["measurement.json.invalid-20241026T220000"]
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": ["measurement.json.invalid-20241026T220000"]
+    },
+    {
+     "ok": false
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "room",
+               {"$f64": "3ff0000000000000", "repr": "1.0"}
+              ],
+              [
+               "power",
+               {"$f64": "3ff0000000000000", "repr": "1.0"}
+              ],
+              [
+               "own",
+               {"$f64": "3fe0000000000000", "repr": "0.5"}
+              ],
+              [
+               "soc",
+               {"$f64": "3fe0000000000000", "repr": "0.5"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "own",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:10:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "room",
+               {"$f64": "4035800000000000", "repr": "21.5"}
+              ],
+              [
+               "power",
+               {"$f64": "4082c00000000000", "repr": "600.0"}
+              ],
+              [
+               "own",
+               {"$f64": "3fe6666666666666", "repr": "0.7"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "room",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "power",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "own",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:15:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "room",
+               {"$f64": "4034000000000000", "repr": "20.0"}
+              ],
+              [
+               "power",
+               {"$f64": "401c000000000000", "repr": "7.0"}
+              ],
+              ["soc", 1]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:20:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["room", null]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "room",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-30T23:20:01+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "power",
+               {"$f64": "4085e00000000000", "repr": "700.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "power",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T00:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "room",
+               {"$f64": "4024000000000000", "repr": "10.0"}
+              ],
+              [
+               "power",
+               {"$f64": "4024000000000000", "repr": "10.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T01:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "soc",
+               {"$f64": "7ff8000000000000", "repr": "nan"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T01:15:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "soc",
+               {"$f64": "3fe8000000000000", "repr": "0.75"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T01:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "soc",
+               {"$f64": "7ff8000000000000", "repr": "nan"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T01:45:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "soc",
+               {"$f64": "3ff0000000000000", "repr": "1.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": []
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

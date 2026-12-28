@@ -17910,6 +17910,126 @@
    }
   },
   {
+   "label": "offset with seconds 1880-01-01T00:53:28+00:53:28",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "date_input": "1880-01-01T00:53:28+00:53:28",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1880, 1, 1, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": -2840140800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "offset with seconds 1880-01-01T00:53:28.5-00:53:28",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "date_input": "1880-01-01T00:53:28.5-00:53:28",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1880, 1, 1, 1, 46, 56, 500000],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": -2840134383500000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "offset with seconds 1880-01-01T00:53:28+23:59:59",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "date_input": "1880-01-01T00:53:28+23:59:59",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1879, 12, 31, 0, 53, 29, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": -2840223991000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "offset with seconds 1880-01-01T00:53:28+00:53:60",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "date_input": "1880-01-01T00:53:28+00:53:60",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string 1880-01-01T00:53:28+00:53:60 does not match any known formats."
+   }
+  },
+  {
+   "label": "offset with seconds 1880-01-01T00:53:28+24:00:00",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "date_input": "1880-01-01T00:53:28+24:00:00",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string 1880-01-01T00:53:28+24:00:00 does not match any known formats."
+   }
+  },
+  {
    "label": "as_string True 2024-10-13T15:30:00.5 in UTC",
    "args": {
     "ctx": {

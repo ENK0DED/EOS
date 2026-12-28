@@ -114,3 +114,54 @@ pub fn os_error2(error: &std::io::Error, source: &str, target: &str) -> Error {
         other @ Error::Validation(_) => other,
     }
 }
+
+/// Whether an error is a `ValueError`: the class itself or one of its subclasses that the
+/// configuration raises.
+#[must_use]
+pub fn is_value_error(error: &Error) -> bool {
+    matches!(
+        class_of(error),
+        "ValueError"
+            | "ValidationError"
+            | "MigrationError"
+            | "SettingsError"
+            | "ThermalReferenceError"
+            | "JSONDecodeError"
+            | "UnicodeError"
+            | "UnicodeDecodeError"
+            | "UnicodeEncodeError"
+    )
+}
+
+/// An item of the location of a validation error, as `str` gives it.
+#[must_use]
+pub fn loc_text(item: &eos_pydantic::errors::LocItem) -> String {
+    match item {
+        eos_pydantic::errors::LocItem::Str(name) => name.clone(),
+        eos_pydantic::errors::LocItem::Int(index) => index.to_string(),
+    }
+}
+
+/// `"; ".join(f"{loc}: {msg}")` of a validation error, without the values: one may be a
+/// credential.
+#[must_use]
+pub fn validation_text(error: &eos_pydantic::errors::ValidationError, separator: &str) -> String {
+    error
+        .errors
+        .iter()
+        .map(|line| {
+            let at: Vec<String> = line.loc.iter().map(loc_text).collect();
+            format!("{}: {}", at.join("."), line.kind.message(error.input_type))
+        })
+        .collect::<Vec<_>>()
+        .join(separator)
+}
+
+/// The text of an error for the log: a validation error without the values.
+#[must_use]
+pub fn text_without_values(error: &Error) -> String {
+    match error {
+        Error::Validation(validation) => validation_text(validation, "; "),
+        Error::Raised(raised) => raised.message.clone(),
+    }
+}

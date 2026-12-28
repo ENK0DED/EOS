@@ -36,7 +36,8 @@ pub fn str_dict(pairs: Vec<(&str, Value)>) -> Value {
     ))
 }
 
-/// Schema and default factory shared by fixed prices, tariffs and fees.
+/// Schema and default factory shared by fixed prices, tariffs and fees. The examples are
+/// `(start_time, end_time, value)`.
 pub(crate) fn fixed_schedule(
     builder: ModelBuilder,
     name: &str,
@@ -46,10 +47,10 @@ pub(crate) fn fixed_schedule(
     let sequence = &eos_timewindow_model::configabc::models().value_time_window_sequence;
     let windows = examples
         .iter()
-        .map(|&(start, duration, value)| {
+        .map(|&(start, end, value)| {
             str_dict(vec![
                 ("start_time", Value::from(start)),
-                ("duration", Value::from(duration)),
+                ("end_time", Value::from(end)),
                 ("value", Value::Float(value)),
             ])
         })
@@ -369,4 +370,31 @@ pub fn common_settings_tail(
             validate_provider(provider_ids, kind, texts.what),
         )
         .build()
+}
+
+/// `config/homeassistantaccess.py:HomeAssistantAccessSettings`: its fields, which the
+/// settings of the Home Assistant adapter and of the PV forecast from Home Assistant inherit
+/// as their first ones.
+#[must_use]
+pub fn home_assistant_access_fields(builder: ModelBuilder) -> ModelBuilder {
+    builder
+        .field(
+            "base_url",
+            Type::optional(Type::Str),
+            Field::default(Value::None).json_schema_extra(schema_extra(
+                "Base URL of the Home Assistant instance. Only required when EOS is not \
+                 running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), \
+                 e.g. with Home Assistant Container.",
+                Some(vec![Value::from("http://homeassistant.local:8123")]),
+            )),
+        )
+        .field(
+            "token",
+            Type::optional(Type::Str),
+            Field::default(Value::None).json_schema_extra(schema_extra(
+                "Long-lived access token for the Home Assistant instance. Only required \
+                 when EOS is not running as a Home Assistant add-on.",
+                Some(vec![Value::None]),
+            )),
+        )
 }

@@ -5,7 +5,7 @@ from typing import Any, ClassVar, Optional
 
 from pydantic import Field
 
-from akkudoktoreos.core.dataabc import DataContainer, DataProvider
+from akkudoktoreos.core.dataabc import DataContainer, DataProvider, DataRecord
 from parity.case import Case
 from parity.datastandin import ParityRecord, decode, encode, error, stand_ins
 from parity.targets.datasequence import FALL, _ctx, _quiet, dt
@@ -38,17 +38,40 @@ class Second(Source):
     """Second independent provider of the same keys."""
 
 
-class Group(DataContainer[Source]):
-    """Container with two sources."""
+class OtherRecord(DataRecord):
+    """A record without the keys of the other sources."""
 
-    providers: list[Source] = Field(default_factory=list)
+    other_w: Optional[float] = Field(default=None, description="Other power (W)")
+
+
+class Other(DataProvider[OtherRecord]):
+    """Source of another key, the last provider of the container."""
+
+    records: list[OtherRecord] = Field(default_factory=list)
+
+    def provider_id(self) -> str:
+        """Return the class name."""
+        return "Other"
+
+    def enabled(self) -> bool:
+        """Read the active provider list."""
+        return "Other" in Source.active
+
+    async def _update_data(self, force_update: Optional[bool] = False) -> None:
+        Source.calls.append(["Other", force_update])
+
+
+class Group(DataContainer[DataProvider]):
+    """Container with three sources."""
+
+    providers: list[DataProvider] = Field(default_factory=list)
 
 
 async def _exercise(force: bool) -> list[Any]:
-    for cls in (Source, Second, Group):
+    for cls in (Source, Second, Other, Group):
         cls.reset_instance()
-    group = Group(providers=[Source(), Second()])
-    for i, provider in enumerate(group.providers):
+    group = Group(providers=[Source(), Second(), Other()])
+    for i, provider in enumerate(group.providers[:2]):
         await provider.update_value(decode(dt(FALL)), "power_w", 4.5 + i)
     outcomes: list[Any] = []
     try:
@@ -100,7 +123,7 @@ def record() -> list[Case]:
     """Record the dispatch and update scenarios."""
     case = Case("data/container/run", run, "Dispatch, forced and failed updates and storage.")
     with _bundled_zone_data(), _frozen_clock(), _quiet():
-        for active in ([], ["Source"], ["Second"], ["Source", "Second"]):
+        for active in ([], ["Source"], ["Second"], ["Source", "Second"], ["Source", "Other"]):
             for force in (False, True):
                 case.call(f"{active} force {force}", _ctx(), active, ["Source", "Second"], force)
     return [case]

@@ -3,7 +3,8 @@
 The steps of the module (``config_initialized``, ``setup_eos_config``, ``get_config``,
 ``set_cache_folder``, ``singletons_init``, ``load_eos_state``, ``save_eos_state``,
 ``stop_eosdash``) and ``RetentionManager`` are replaced by stand-ins that note their
-calls, so the lifespan runs without the server. The manager notes its arguments with the
+calls, so the lifespan runs without the server. The announcement on the network, the log
+handlers of the start and the restart at the end do nothing here and are not noted. The manager notes its arguments with the
 defaults of the real ``RetentionManager`` filled in; its ``run`` calls the activation
 condition once and waits to be cancelled. ``lifespan`` runs the startup, notes
 ``serving``, lets the tasks run, and ends; a step named in ``failing`` raises
@@ -49,8 +50,13 @@ def lifespan(
         def path(self) -> Optional[Path]:
             return None if cache_path is None else Path(cache_path)
 
+    class General:
+        data_folder_path = None
+
     class Config:
         cache = Cache()
+        general = General()
+        server = None
 
         def get_nested_value(self, key: str) -> Any:
             return None
@@ -75,7 +81,8 @@ def lifespan(
             attr = kwargs.get("interval_attr", register_defaults["interval_attr"])
             fallback = kwargs.get("fallback_interval", register_defaults["fallback_interval"])
             hook = kwargs.get("on_exception", register_defaults["on_exception"])
-            note("register", name, func.__name__, attr, repr(fallback), repr(hook))
+            delay = kwargs.get("startup_delay_attr", register_defaults["startup_delay_attr"])
+            note("register", name, func.__name__, attr, repr(fallback), repr(hook), str(delay))
 
         async def run(self, **kwargs: Any) -> None:
             merged = {
@@ -91,6 +98,18 @@ def lifespan(
             except asyncio.CancelledError:
                 note("run cancelled")
                 raise
+
+    class Announcement:
+        """``MdnsAnnouncement`` without a network, not part of the recorded steps."""
+
+        def __init__(self, **kwargs: Any) -> None:
+            pass
+
+        def start(self) -> None:
+            pass
+
+        async def stop(self) -> None:
+            pass
 
     def sync_step(name: str) -> Any:
         def call(*args: Any) -> None:
@@ -110,6 +129,9 @@ def lifespan(
         "config_initialized": lambda: initialized,
         "get_config": get_config,
         "RetentionManager": Manager,
+        "MdnsAnnouncement": Announcement,
+        "logging_until_configured": lambda: None,
+        "restart_in_place": lambda: None,
         **{name: sync_step(name) for name in _STEPS},
         **{name: async_step(name) for name in _ASYNC_STEPS},
     }

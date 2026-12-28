@@ -39,6 +39,7 @@ from pydantic import BaseModel, ValidationError
 
 from akkudoktoreos.adapter.adapter import AdapterCommonSettings, adapter_providers
 from akkudoktoreos.adapter.homeassistant import HomeAssistantAdapterCommonSettings
+from akkudoktoreos.adapter.mqtt import MQTTAdapterCommonSettings
 from akkudoktoreos.adapter.nodered import NodeREDAdapterCommonSettings
 from akkudoktoreos.devices.profile.profilecurve import OutOfRangeBehavior
 from akkudoktoreos.core.dataabc import DataRecord
@@ -187,6 +188,7 @@ MEASUREMENT_MODELS: list[type[BaseModel]] = [
 ADAPTER_MODELS: list[type[BaseModel]] = [
     HomeAssistantAdapterCommonSettings,
     NodeREDAdapterCommonSettings,
+    MQTTAdapterCommonSettings,
     AdapterCommonSettings,
 ]
 
@@ -1626,6 +1628,25 @@ _HOSTS: list[str] = [
     " localhost",
 ]
 
+# Hosts the MQTT settings treat otherwise than the other settings do.
+_BROKER_HOSTS: list[str] = [
+    "core-mosquitto",
+    "mqtt://broker",
+    "broker:1883",
+    "broker/path",
+    "[::1]",
+    "a\u2003b",
+    "a\x1fb",
+    "a\u200bb.example",
+    "b\u00fccher.example",
+    "\u4ed6\u4eec\u4e3a\u4ec0\u4e48\u4e0d\u8bf4\u4e2d\u6587",
+    "\u00fc..a",
+    "\u00fc" * 200,
+    "a#b",
+]
+
+_TOPICS: list[str] = ["a", "a/b", "a/", "/", "", "a#", "a+b", "eos 2", "\u00fc", "a\n", "a/b/"]
+
 ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
     HomeAssistantAdapterCommonSettings: [
         ("empty", {}),
@@ -1646,6 +1667,9 @@ ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
             "meter ids",
             {"pv_production_emr_entity_ids": ["sensor.pv"], "grid_import_emr_entity_ids": []},
         ),
+        ("access", {"base_url": "http://ha.test:8123/", "token": "stand-in"}),
+        ("access empty", {"base_url": "", "token": ""}),
+        ("access int", {"base_url": 1, "token": 2}),
     ],
     NodeREDAdapterCommonSettings: [
         ("empty", {}),
@@ -1663,10 +1687,32 @@ ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
         ("port none", {"port": None}),
         ("host and port", {"host": "-x", "port": 1}),
     ],
+    MQTTAdapterCommonSettings: [
+        ("empty", {}),
+        *[(f"host {host!r}", {"host": host}) for host in _HOSTS + _BROKER_HOSTS],
+        ("host none", {"host": None}),
+        ("host int", {"host": 5}),
+        ("port", {"port": 1}),
+        ("port top", {"port": 65535}),
+        ("port low", {"port": 0}),
+        ("port high", {"port": 65536}),
+        ("port text", {"port": "1883"}),
+        ("login", {"host": "broker", "username": "user", "password": "stand-in"}),
+        ("password int", {"password": 5}),
+        *[
+            (f"{name} {topic!r}", {name: topic})
+            for name in ("discovery_prefix", "base_topic")
+            for topic in _TOPICS
+        ],
+        ("discovery off", {"homeassistant_discovery": False}),
+        ("discovery text", {"homeassistant_discovery": "maybe"}),
+        ("solution keys", {"solution_keys": ["costs_amt"], "device_ids": []}),
+        ("solution keys text", {"solution_keys": "costs_amt", "device_ids": [1]}),
+    ],
     AdapterCommonSettings: [
         ("empty", {}),
         ("provider", {"provider": ["HomeAssistant"]}),
-        ("providers", {"provider": ["HomeAssistant", "NodeRED"]}),
+        ("providers", {"provider": ["HomeAssistant", "NodeRED", "MQTT"]}),
         ("provider unknown", {"provider": ["HomeAssistant", "HA"]}),
         ("provider lower", {"provider": ["nodered"]}),
         ("provider empty", {"provider": []}),
@@ -1675,6 +1721,7 @@ ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
         ("nested", {"homeassistant": {"solution_entity_ids": ["x"]}, "nodered": {"port": 80}}),
         ("nested host", {"nodered": {"host": "localhost"}}),
         ("nested wrong", {"nodered": None}),
+        ("nested mqtt", {"mqtt": {"host": "a b", "port": 0}}),
     ],
 }
 
@@ -1704,6 +1751,10 @@ ADAPTER_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
     (NodeREDAdapterCommonSettings, {}, "host", EnergyChartsBiddingZones.AT),
     *[(NodeREDAdapterCommonSettings, {}, "host", host) for host in _ENUM_HOSTS],
     (NodeREDAdapterCommonSettings, {}, "port", 80),
+    (MQTTAdapterCommonSettings, {}, "host", "broker.example"),
+    (MQTTAdapterCommonSettings, {}, "host", "http://broker"),
+    (MQTTAdapterCommonSettings, {}, "port", 70000),
+    (MQTTAdapterCommonSettings, {}, "base_topic", "eos/#"),
     (AdapterCommonSettings, {}, "provider", ["NodeRED"]),
     (AdapterCommonSettings, {}, "provider", ["x"]),
     (AdapterCommonSettings, {}, "providers", []),
@@ -1745,6 +1796,8 @@ ADAPTER_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (HomeAssistantAdapterCommonSettings, {"solution_entity_ids": ["sensor.eos_x"]}),
     (NodeREDAdapterCommonSettings, {}),
     (NodeREDAdapterCommonSettings, {"host": "localhost", "port": None}),
+    (MQTTAdapterCommonSettings, {}),
+    (MQTTAdapterCommonSettings, {"host": "broker", "password": "stand-in", "device_ids": ["b"]}),
     (AdapterCommonSettings, {}),
     (AdapterCommonSettings, {"provider": ["NodeRED"]}),
 ]
@@ -1924,7 +1977,7 @@ def _adapter_field_values(cls: type[BaseModel]) -> list[Any]:
     """Return the values beyond ``FIELD_VALUES`` for the adapter settings."""
     fields = cls.model_fields
     if "host" in fields:
-        return ["127.0.0.1", "localhost", "::1", 1880, 49152]
+        return ["127.0.0.1", "localhost", "::1", 1880, 49152, "a b"]
     if "provider" in fields:
         return [["HomeAssistant"], ["x"], {"port": 1024}]
     return [["sensor.eos_a"], ["b"], {"a": "sensor.b"}]

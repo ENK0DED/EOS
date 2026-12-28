@@ -3,9 +3,11 @@
 //! configuration file (the class variable `ConfigEOS._config_file_path`), held by a
 //! [`Context`] the classes of one configuration share.
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use eos_commonsettings::runtime::SettingsConfig;
 use eos_pydantic::ext::{PathObject, PathType};
 use eos_pydantic::schema::{Field, FieldValidatorFn, ModelClass, Type};
 use eos_pydantic::validate::FnError;
@@ -14,6 +16,46 @@ use eos_settings::eosconfig::{self, PathArg};
 use eos_time::datetimeutil::{Formatted, Input, canonicalize_tz_name, to_timezone};
 
 use crate::base::{extra, settings_model};
+
+/// `Reference` of `config.py`: the referring setting and what it needs, e.g.
+/// `("heat source 'hp'", "thermal zone 'living'")`.
+pub type Reference = (String, String);
+
+/// The general settings that `GeneralSettings.timezone` is derived from.
+pub const ZONE_FIELDS: [&str; 3] = ["timezone_override", "latitude", "longitude"];
+
+/// `SettingsBaseModel.config.general` as the models read it.
+pub(crate) struct GeneralOf(pub Value);
+
+impl SettingsConfig for GeneralOf {
+    fn data_folder_path(&self) -> Option<PathBuf> {
+        path_of(crate::base::attr(&self.0, "data_folder_path")).map(|path| path.text.into())
+    }
+
+    fn data_output_path(&self) -> Result<Value, PyErrorValue> {
+        match &self.0 {
+            Value::Model(general) => Ok(data_output_path(general)),
+            _ => Err(PyErrorValue {
+                class: "AttributeError".into(),
+                message: "'ConfigEOS' object has no attribute 'general'".into(),
+            }),
+        }
+    }
+
+    fn general(&self) -> Option<Value> {
+        Some(self.0.clone())
+    }
+
+    fn timezone(&self) -> Result<Option<String>, PyErrorValue> {
+        match &self.0 {
+            Value::Model(general) => timezone(general).map(|zone| match zone {
+                Value::Str(name) if !name.is_empty() => Some(name),
+                _ => None,
+            }),
+            _ => Ok(None),
+        }
+    }
+}
 
 /// What the classes of one configuration read from outside the models.
 #[derive(Debug)]
@@ -26,6 +68,9 @@ pub struct Context {
     pub user_data_dir: String,
     /// `ConfigEOS._config_file_path`: set by the setup of the configuration.
     config_file_path: Mutex<Option<PathObject>>,
+    /// `references` of the last `ThermalReferenceError`: an exception here holds no more
+    /// than its class and its message.
+    missing_references: Mutex<BTreeSet<Reference>>,
 }
 
 impl Context {
@@ -37,7 +82,25 @@ impl Context {
             cwd,
             user_data_dir,
             config_file_path: Mutex::new(None),
+            missing_references: Mutex::new(BTreeSet::new()),
         }
+    }
+
+    /// `references` of the last `ThermalReferenceError` a validation raised.
+    #[must_use]
+    pub fn missing_references(&self) -> BTreeSet<Reference> {
+        self.missing_references
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Keeps the `references` of a `ThermalReferenceError`.
+    pub(crate) fn set_missing_references(&self, references: BTreeSet<Reference>) {
+        *self
+            .missing_references
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = references;
     }
 
     /// `ConfigEOS._config_file_path`.
@@ -150,17 +213,17 @@ fn validate_data_folder_path(context: &Context, value: &Value) -> Result<Value, 
     Ok(path.value())
 }
 
-/// `bool(value)` of an optional float.
-fn truthy_float(value: Option<&Value>) -> Option<f64> {
+/// The number an optional float field holds.
+fn number(value: Option<&Value>) -> Option<f64> {
     match value {
-        Some(Value::Float(f)) if *f != 0.0 => Some(*f),
-        Some(Value::Int(i)) if !i.is_zero() => i.to_f64(),
+        Some(Value::Float(f)) => Some(*f),
+        Some(Value::Int(i)) => i.to_f64(),
         _ => None,
     }
 }
 
 /// `GeneralSettings.timezone`: the override, else the zone of the location (where both
-/// coordinates are not zero), else `None`.
+/// coordinates are set, also to zero), else `None`.
 ///
 /// # Errors
 ///
@@ -170,8 +233,8 @@ pub fn timezone(model: &ModelInstance) -> Result<Value, PyErrorValue> {
         return Ok(Value::from(name.as_str()));
     }
     let (Some(latitude), Some(longitude)) = (
-        truthy_float(model.get("latitude")),
-        truthy_float(model.get("longitude")),
+        number(model.get("latitude")),
+        number(model.get("longitude")),
     ) else {
         return Ok(Value::None);
     };

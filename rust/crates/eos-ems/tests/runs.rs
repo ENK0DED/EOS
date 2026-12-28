@@ -12,8 +12,8 @@ use eos_data::{
     series::{Column, Series},
 };
 use eos_ems::{
-    EnergyManagement, Error, Mode, Published, Result, RunInputs, RunOptions, Schedule, Services,
-    Stage,
+    EnergyManagement, Error, Event, Mode, PREDICTION_UPDATE_ERROR, Published, Result, RunInputs,
+    RunOptions, Schedule, Services, Stage,
 };
 use eos_optimization::{
     forecast::{RawSeries, raw_series},
@@ -301,6 +301,7 @@ fn configured() {
 struct Hooks {
     events: Vec<&'static str>,
     reject: bool,
+    refuse: bool,
     fail_notify: bool,
     prediction_hours: Option<i64>,
     acquired_interval: Option<i64>,
@@ -313,10 +314,8 @@ impl Services for Hooks {
         start: &DateTime,
         observation: &DateTime,
         _: &mut Measurement,
-        force: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        assert!(force);
         assert!(start.timestamp()? < observation.timestamp()?);
         self.events.push(stage.as_str());
         if stage == Stage::DataAcquisition {
@@ -355,6 +354,9 @@ impl Services for Hooks {
     }
     fn before_planning(&mut self, _: &eos_optimization::task::PlanningTask<'_>) -> Result<()> {
         self.events.push("resolved");
+        if self.refuse {
+            return Err(Error::value("too many devices"));
+        }
         Ok(())
     }
     fn plan_committed(&mut self) {
@@ -398,8 +400,12 @@ fn acquisition_realigns_the_start_for_the_updated_grid() {
             acquired_interval: Some(900),
             ..Default::default()
         };
-        ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+        let e = ems
+            .run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+            .err()
             .unwrap();
+        assert_eq!(e.class, PREDICTION_UPDATE_ERROR);
+        assert!(!e.message.contains("offline"), "{e}");
         assert_eq!(
             ems.start_datetime().unwrap().timestamp().unwrap(),
             date("2026-09-16T08:30:00+02:00").timestamp().unwrap()
@@ -464,13 +470,137 @@ fn workload_checks_acquired_settings_before_refresh_and_keeps_the_last_plan() {
             completed
         );
         assert_eq!(json(&json_dump(ems.plan().unwrap()).unwrap()), old);
-        opts.mode = Some(Mode::Prediction);
-        ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
+        // A configured prediction run logs a failed provider, a requested one fails.
+        config
+            .assign("ems", "mode", Py::from("PREDICTION"))
             .unwrap();
-        assert_eq!(
-            hooks.events,
-            ["DATA_AQUISITION", "DATA_AQUISITION", "update"]
+        for mode in [None, Some(Mode::Prediction)] {
+            hooks.events.clear();
+            opts.mode = mode;
+            let run = ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts);
+            assert_eq!(run.is_err(), mode.is_some());
+            assert_eq!(hooks.events, ["DATA_AQUISITION", "update"]);
+            assert!(ems.log.iter().any(|s| s.contains("provider offline")));
+        }
+    });
+}
+
+#[test]
+fn predictions_are_updated_once_per_run_and_a_provider_alone() {
+    #[derive(Default)]
+    struct Updates {
+        origin: i64,
+        failures: usize,
+        calls: Vec<String>,
+        stages: Vec<Stage>,
+        times: Option<eos_ems::RunTimes>,
+    }
+    impl Updates {
+        fn update(&mut self, name: &str, start: &DateTime) -> Result<()> {
+            assert_eq!(start.int_timestamp()?, self.origin);
+            self.calls.push(name.into());
+            self.stages.push(self.times.as_ref().unwrap().stage());
+            if self.failures > 0 {
+                self.failures -= 1;
+                return Err(Error::value("token=secret"));
+            }
+            Ok(())
+        }
+    }
+    impl Services for Updates {
+        fn adapter(
+            &mut self,
+            _: Stage,
+            _: &DateTime,
+            _: &mut Measurement,
+            _: Option<&Published>,
+        ) -> Result<()> {
+            self.calls.push("adapter".into());
+            Ok(())
+        }
+        fn update_prediction(
+            &mut self,
+            start: &DateTime,
+            _: &mut Measurement,
+            _: bool,
+            _: bool,
+        ) -> Result<()> {
+            self.update("all", start)
+        }
+        fn update_provider(
+            &mut self,
+            _: &ConfigEos,
+            id: &str,
+            start: &DateTime,
+            _: &mut Measurement,
+            enable: bool,
+            update: bool,
+        ) -> Result<()> {
+            assert!(enable && !update);
+            self.update(id, start)
+        }
+        fn raw_series(&mut self, _: &str) -> Result<Option<RawSeries>> {
+            Ok(Some(RawSeries {
+                records: (0..4)
+                    .map(|i| ((self.origin + i * 3600) * 1_000_000_000, 500.))
+                    .collect(),
+            }))
+        }
+    }
+    let now = date("2026-09-16T00:12:34+02:00");
+    with_clock(&now, || {
+        let world = World::new("updates");
+        let (mut ems, config, mut measurement) = setup(
+            &world,
+            r#"{"general":{"latitude":52.52,"longitude":13.405},"prediction":{"hours":4},
+                "optimization":{"horizon_hours":2,"tail_horizon_hours":0,"interval_sec":3600},
+                "devices":{"inverters":{"inv1":{"profile_adjustment":{"nominal_power_w":8000}}}}}"#,
         );
+        let opts = options(
+            r#"{"forecasts":{"pv_forecast_wh":[0,0],
+            "electricity_price_per_wh":[0.0003,0.0003],"feed_in_tariff_per_wh":[0,0]}}"#,
+        );
+        for (failures, updates) in [(0, 1), (1, 2)] {
+            let mut services = Updates {
+                origin: date("2026-09-16T00:00:00+02:00").int_timestamp().unwrap(),
+                failures,
+                times: Some(ems.run_times()),
+                ..Default::default()
+            };
+            assert!(
+                ems.run(&config, &mut measurement, &mut services, &opts)
+                    .unwrap()
+                    .is_some()
+            );
+            let all = services.calls.iter().filter(|c| *c == "all").count();
+            assert_eq!(all, updates, "a failed update is tried once more");
+
+            services.calls.clear();
+            services.stages.clear();
+            services.failures = failures;
+            CacheEnergyManagementStore::setitem(&ems.cache, Py::from("cached"), Py::from(1))
+                .unwrap();
+            let result = ems.update_prediction_provider(
+                &config,
+                &mut measurement,
+                &mut services,
+                "LoadVrm",
+                true,
+                false,
+            );
+            assert_eq!(services.calls, ["LoadVrm"], "no adapter, no other provider");
+            assert_eq!(services.stages, [Stage::ForecastRetrieval]);
+            assert_eq!(ems.stage(), Stage::Idle);
+            assert_eq!(CacheEnergyManagementStore::len(&ems.cache), 0);
+            assert_eq!(result.is_err(), failures == 1);
+            if let Err(e) = result {
+                assert_eq!(e.class, PREDICTION_UPDATE_ERROR);
+                assert_eq!(
+                    e.message,
+                    "Prediction provider 'LoadVrm' failed, see the EOS log."
+                );
+            }
+        }
     });
 }
 
@@ -512,6 +642,7 @@ fn acquisition_publication_and_dispatch() {
             );
             assert_eq!(CacheEnergyManagementStore::len(&ems.cache), 0);
             assert_eq!(ems.log.iter().any(|s| s.contains("no receiver")), first);
+            assert!(ems.take_failure().is_none());
         }
         let old = json(&json_dump(ems.plan().unwrap()).unwrap());
         hooks.events.clear();
@@ -528,6 +659,27 @@ fn acquisition_publication_and_dispatch() {
             ["DATA_AQUISITION", "update", "resolved", "prepare"]
         );
         assert_eq!(ems.stage(), Stage::Idle);
+        let failure = ems.take_failure().unwrap();
+        assert!(ems.failure().is_none());
+        assert_eq!(failure.stage, Stage::Optimization);
+        assert_eq!(failure.error.message, "translation failed");
+        let events = [
+            Event::RunStarted,
+            Event::AcquisitionFailed,
+            Event::PredictionStarted,
+            Event::PredictionFailed,
+            Event::OptimizationStarted,
+            Event::TaskResolved,
+            Event::OptimizationFailed,
+        ];
+        assert_eq!(failure.events, events);
+        // An input the services refuse is no failure of the planning.
+        hooks.refuse = true;
+        let refused = ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts);
+        assert!(refused.is_err());
+        let failure = ems.take_failure().unwrap();
+        assert_eq!(failure.events, [&events[..5], &events[6..]].concat());
+        hooks.refuse = false;
         assert_eq!(old, json(&json_dump(ems.plan().unwrap()).unwrap()));
         hooks.reject = false;
         hooks.fail_notify = false;
@@ -537,11 +689,8 @@ fn acquisition_publication_and_dispatch() {
         for mode in [Mode::Disabled, Mode::Prediction] {
             hooks.events.clear();
             opts.mode = Some(mode);
-            assert!(
-                ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts)
-                    .unwrap()
-                    .is_none()
-            );
+            let run = ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts);
+            assert!(matches!(run, Ok(None)) == (mode == Mode::Disabled));
             assert_eq!(
                 hooks.events.len(),
                 if mode == Mode::Disabled { 0 } else { 2 }
@@ -557,15 +706,16 @@ fn scheduled_attempts_and_repeated_hour() {
         setup(&world, r#"{"ems":{"interval":60,"mode":"OPTIMIZATION"}}"#);
     let mut schedule = Schedule::default();
     config.assign("prediction", "hours", Py::from(6)).unwrap();
+    // The first run is due at once, whatever the uptime of the host.
+    assert!(
+        schedule
+            .tick(|| 0.5, &mut ems, &config, &mut measurement, &mut ())
+            .is_err()
+    );
     assert!(
         !schedule
             .tick(|| 59., &mut ems, &config, &mut measurement, &mut ())
             .unwrap()
-    );
-    assert!(
-        schedule
-            .tick(|| 60., &mut ems, &config, &mut measurement, &mut ())
-            .is_err()
     );
     assert!(
         ems.log
@@ -579,12 +729,12 @@ fn scheduled_attempts_and_repeated_hour() {
         .unwrap();
     assert!(
         !schedule
-            .tick(|| 120., &mut ems, &config, &mut measurement, &mut ())
+            .tick(|| 90., &mut ems, &config, &mut measurement, &mut ())
             .unwrap()
     );
     assert!(
         schedule
-            .tick_mut(|| 150., &mut ems, &mut config, &mut measurement, &mut ())
+            .tick_mut(|| 90.5, &mut ems, &mut config, &mut measurement, &mut ())
             .unwrap()
     );
     assert_eq!(schedule.run_count, 2);
@@ -828,6 +978,15 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
             vec!["presence_missing"],
             vec!["presence_stale", "presence_insufficient_history"],
         ] {
+            // The plan has to outlast the pause until the next run.
+            let short = expected.len() > 1;
+            let interval = if short { 1800. } else { 1799. };
+            config
+                .assign("ems", "interval", Py::Float(interval))
+                .unwrap();
+            config
+                .assign("thermal", "plan_ttl_seconds", Py::from(1800))
+                .unwrap();
             let run = ems
                 .run(&config, &mut measurement, &mut weather, &opts)
                 .unwrap()
@@ -848,6 +1007,9 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
                 run.task.thermal[0].presence_comfort_weight.as_deref(),
                 Some([1.0].as_slice())
             );
+            let warning = "The thermal plan is valid for 1800 s, but the next run starts after \
+                           1800 s at the earliest.";
+            assert_eq!(ems.log.iter().any(|line| line.starts_with(warning)), short);
             measurement
                 .sequence
                 .update_value(

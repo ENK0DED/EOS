@@ -56,6 +56,8 @@ stop() {
 
 start
 [[ $(request GET /) == *'./assets/'* ]]
+# The planning reads all three heat pump catalogs from the package folder.
+docker exec "$container" sh -c '[ "$(ls "$WATTWERK_PACKAGE_ROOT"/heatpump*presets.json | wc -l)" = 3 ]'
 path=/v1/config/optimization/interval_sec
 value=900
 if [[ $(request GET "$path") == 900 ]]; then value=3600; fi

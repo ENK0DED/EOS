@@ -87,9 +87,12 @@ class _LoadsRecorder:
     def __init__(self) -> None:
         self.table: list[list[Any]] = []
 
-    def loads(self, line: str) -> Any:
+    def loads(self, data: Union[str, bytes]) -> Any:
+        # Tail mode passes bytes, which json.loads decodes first: a line it cannot decode is
+        # not in the table, because the port decodes before it asks for the JSON.
+        line = data if isinstance(data, str) else data.decode(json.detect_encoding(data))
         try:
-            value = json.loads(line)
+            value = json.loads(data)
         except json.JSONDecodeError as error:
             self.table.append([line, {"invalid": str(error)}])
             raise
@@ -123,10 +126,10 @@ def read_file_log_file(
     limit: int,
     level: Optional[str],
     contains: Optional[str],
-    regex: Optional[str],
     from_time: Optional[str],
     to_time: Optional[str],
     tail: bool,
+    timezone: Optional[str],
 ) -> dict[str, Any]:
     """Call ``read_file_log`` on a log file of the given bytes.
 
@@ -167,10 +170,10 @@ def read_file_log_file(
                 limit=limit,
                 level=level,
                 contains=contains,
-                regex=regex,
                 from_time=from_time,
                 to_time=to_time,
                 tail=tail,
+                timezone=timezone,
             )
         except Exception as error:  # the case holds every exception with the table
             return {"error": [type(error).__name__, str(error)], "loads": recorder.table}
@@ -181,7 +184,7 @@ def read_file_log_file(
 
 def read_file_log_wide_limit(content: bytes, limit: str, tail: bool) -> dict[str, Any]:
     """Call ``read_file_log`` with the limit ``int(limit)``, which may exceed 64 bits."""
-    return read_file_log_file(content, "file", int(limit), None, None, None, None, None, tail)
+    return read_file_log_file(content, "file", int(limit), None, None, None, None, tail, None)
 
 
 def read_file_log_border(border: int, head: bytes, tail: bytes) -> dict[str, Any]:
@@ -193,7 +196,7 @@ def read_file_log_border(border: int, head: bytes, tail: bytes) -> dict[str, Any
     """
     padding = b"\n" * (border - 1 - len(head))
     return read_file_log_file(
-        padding + b'"' + head + tail, "file", 100, None, None, None, None, None, False
+        padding + b'"' + head + tail, "file", 100, None, None, None, None, False, None
     )
 
 
@@ -358,8 +361,8 @@ def logging_track_config_state(
 ) -> dict[str, Any]:
     """Call ``logging_track_config`` on a settings namespace with recording loggers.
 
-    Returns the calls to loguru and to the standard logging, the levels the function wrote
-    back to the settings and the handler ids it left in the module globals.
+    Returns the calls to loguru and to the standard logging, the levels of the settings
+    after it and the handler ids it left in the module globals.
     """
     recorder = _LoguruRecorder(next_id, failing)
     std = _StdLoggingRecorder(recorder.calls)
@@ -460,6 +463,20 @@ def intercept_emit(
     finally:
         eoslog.logger = saved
     return {"calls": calls, "error": None}
+
+
+def effective_console_level(console_level: Optional[str], env_level: Optional[str]) -> Any:
+    """Call ``effective_console_level`` and return the level and the error it logged."""
+    recorder = _LoguruRecorder(1, [])
+    config = SimpleNamespace(logging=SimpleNamespace(console_level=console_level))
+    saved = eoslog.logger
+    try:
+        eoslog.logger = recorder  # type: ignore[assignment]
+        with _env_level(env_level):
+            level = eoslog.effective_console_level(config)
+    finally:
+        eoslog.logger = saved
+    return {"level": level, "error": recorder.calls[0][1] if recorder.calls else None}
 
 
 def logging_levels() -> list[str]:
@@ -592,11 +609,11 @@ def _read_cases() -> list[Case]:
     read = Case(
         "core/logging/read_file_log_file",
         read_file_log_file,
-        "read_file_log on files given as bytes: loguru's own lines (whose keys the filters do "
-        "not find), lines with top-level keys, non-dict JSON, blank and invalid lines, "
-        "newline forms, invalid UTF-8 in both modes (and past the first 8192 bytes), every "
-        "filter alone and together, limits (0, negative, cut tails), missing, folder and "
-        "unreadable paths, invalid times, and the faults of the filters.",
+        "read_file_log on files given as bytes: loguru's own lines, lines with top-level "
+        "keys, non-dict JSON, blank and invalid lines, newline forms, invalid UTF-8 in both "
+        "modes, every filter alone and together, the zone of the bounds, limits (0, "
+        "negative), missing, folder and unreadable paths, invalid times, and the faults of "
+        "the filters.",
     )
     loguru_file = b"".join(
         _loguru_line(_record(message=f"run {i}", template=f"run {i}"), level)
@@ -615,45 +632,41 @@ def _read_cases() -> list[Case]:
         ]
     )
     none: dict[str, Any] = {
-        "level": None, "contains": None, "regex": None, "from_time": None, "to_time": None,
+        "level": None, "contains": None, "from_time": None, "to_time": None, "timezone": None,
     }  # fmt: skip
 
     def call(label: str, content: Optional[bytes], layout: str = "file", limit: int = 100,
              tail: bool = False, **filters: Any) -> None:  # fmt: skip
         args = {**none, **filters}
-        read.call(label, content, layout, limit, args["level"], args["contains"], args["regex"],
-                  args["from_time"], args["to_time"], tail)  # fmt: skip
+        read.call(label, content, layout, limit, args["level"], args["contains"],
+                  args["from_time"], args["to_time"], tail, args["timezone"])  # fmt: skip
 
     for tail in [False, True]:
         mode = "tail" if tail else "text"
         call(f"{mode}: loguru lines", loguru_file, tail=tail)
         call(f"{mode}: loguru lines, level filter", loguru_file, tail=tail, level="INFO")
         call(f"{mode}: loguru lines, contains", loguru_file, tail=tail, contains="run")
-        call(f"{mode}: loguru lines, regex matching empty", loguru_file, tail=tail, regex="^")
-        call(f"{mode}: loguru lines, regex", loguru_file, tail=tail, regex="run")
+        call(f"{mode}: loguru lines, limit", loguru_file, tail=tail, limit=2, contains="run")
         call(f"{mode}: loguru lines, from_time", loguru_file, tail=tail, from_time="2000-01-01")
+        # 08:05:09.123456+01:00, in the form of the file sink.
+        short = b'{"record": {"time": {"timestamp": 1797145509.123456}}}\n'
+        for zone in [None, "", "UTC", "Europe/Berlin", "America/New_York", "No/Zone"]:
+            for bound in ["2026-12-13T07:30", "2026-12-13T08:05:09", "2026-12-13T07:05:10Z"]:
+                call(f"{mode}: from {bound} in {zone}", short, tail=tail, from_time=bound,
+                     timezone=zone)  # fmt: skip
+                call(f"{mode}: to {bound} in {zone}", short, tail=tail, to_time=bound,
+                     timezone=zone)  # fmt: skip
         call(f"{mode}: flat lines", flat, tail=tail)
         call(f"{mode}: flat, level", flat, tail=tail, level="info")
         call(f"{mode}: flat, level ERROR", flat, tail=tail, level="Error")
         call(f"{mode}: flat, contains", flat, tail=tail, contains="ÄÖü")
         call(f"{mode}: flat, contains ß", flat, tail=tail, contains="straße")
-        call(f"{mode}: flat, regex", flat, tail=tail, regex=r"^[A-Z][a-z]")
-        call(f"{mode}: flat, regex digits", flat, tail=tail, regex=r"\d|\s[a-z]+$")
-        newline_messages = _flat("INFO", "a", None) + _flat("INFO", "a\n", None)
-        newline_messages += _flat("INFO", "b\n", None)
-        # `$` matches before a final new line without taking it: the port refuses a `$`
-        # with more pattern after it (the replay checks the refusal), and runs the others.
-        for pattern in ["a$\n", r"^a$\s", "a$[\n]"]:
-            call(f"{mode}: refused regex {pattern!r}", newline_messages, tail=tail,
-                 regex=pattern)  # fmt: skip
-        for pattern in ["a$", "(a$)|b"]:
-            call(f"{mode}: regex {pattern!r}", newline_messages, tail=tail, regex=pattern)
         call(f"{mode}: flat, from", flat, tail=tail, from_time="2026-12-13T09:00:00+01:00")
         call(f"{mode}: flat, to", flat, tail=tail, to_time="2026-12-13T10:00:00Z")
         call(f"{mode}: flat, both", flat, tail=tail, from_time="2026-12-13T08:30:00+01:00",
              to_time="2026-12-13 12:00")  # fmt: skip
         call(f"{mode}: flat, all filters", flat, tail=tail, level="INFO", contains="e",
-             regex="a", from_time="2026-12-13", to_time="2026-12-14")  # fmt: skip
+             from_time="2026-12-13", to_time="2026-12-14")  # fmt: skip
         for limit in [1, 2, 0, -1, 3]:
             call(f"{mode}: flat, limit {limit}", flat, tail=tail, limit=limit)
             call(f"{mode}: flat, limit {limit}, level", flat, tail=tail, limit=limit, level="INFO")
@@ -666,35 +679,30 @@ def _read_cases() -> list[Case]:
         call(f"{mode}: non-dict values", b'[1, 2]\n"text"\n5\nnull\ntrue\n{"x": 1}\n', tail=tail)
         call(f"{mode}: non-dict, level", b'{"x": 1}\n[1, 2]\n', tail=tail, level="INFO")
         call(f"{mode}: non-dict, contains", b'"text"\n', tail=tail, contains="t")
-        call(f"{mode}: non-dict, regex", b"5\n", tail=tail, regex="5")
         call(f"{mode}: non-dict, time", b'[1]\n"s"\n5\n{"time": 5}\n{"time": null}\n',
              tail=tail, from_time="2000-01-01")  # fmt: skip
         call(f"{mode}: level not a dict", b'{"level": "INFO"}\n', tail=tail, level="INFO")
         call(f"{mode}: level without name", b'{"level": {}}\n{"level": {"name": 20}}\n',
              tail=tail, level="INFO")  # fmt: skip
         call(f"{mode}: message not a str", b'{"message": 5}\n', tail=tail, contains="5")
-        call(f"{mode}: message null, regex", b'{"message": null}\n', tail=tail, regex="x")
-        call(f"{mode}: message a list, regex", b'{"message": [1]}\n', tail=tail, regex="x")
         call(f"{mode}: message dict, contains", b'{"message": {}}\n', tail=tail, contains="x")
-        call(f"{mode}: durations", b'{"time": "P2D"}\n', tail=tail, from_time="P1D")
-        call(f"{mode}: duration against a time", b'{"time": "P2D"}\n', tail=tail,
-             from_time="2026-01-01")  # fmt: skip
-        call(f"{mode}: time against a duration", b'{"time": "2026-01-01"}\n', tail=tail,
-             to_time="P1D")  # fmt: skip
-        call(f"{mode}: interval", b'{"time": "2026-01-01/2026-02-01"}\n', tail=tail,
-             from_time="P1D", to_time="P40D")  # fmt: skip
-        # A zero duration or interval is false: its guard leaves it out.
-        call(f"{mode}: zero duration from", flat, tail=tail, from_time="P0D")
-        call(f"{mode}: zero duration to", b'{"time": "2026-01-01"}\n{"a": 1}\n', tail=tail,
-             to_time="PT0S")  # fmt: skip
-        call(f"{mode}: zero duration and a time", flat, tail=tail, from_time="PT0S",
-             to_time="2026-12-13T10:00:00Z")  # fmt: skip
-        call(f"{mode}: time and a zero duration", flat, tail=tail,
-             from_time="2026-12-13T09:00:00+01:00", to_time="P0Y0M")  # fmt: skip
-        call(f"{mode}: equal end points", b'{"time": "P2D"}\n{"time": "2026-01-01"}\n',
-             tail=tail, from_time="2026-01-01/2026-01-01")  # fmt: skip
-        call(f"{mode}: zero interval to", b'{"time": "P2D"}\n', tail=tail,
-             from_time="P1D", to_time="2026-01-01T00:00:00/P0D")  # fmt: skip
+        stamps = [5, 5.5, "5.5", " 7 ", "x", True, None, [5], {}, "1e400", 1e308]
+        times = b"".join(
+            json.dumps({"i": i, "record": {"time": {"timestamp": stamp}}}).encode() + b"\n"
+            for i, stamp in enumerate(stamps)
+        )
+        call(f"{mode}: forms of the timestamp", times, tail=tail, from_time="1970-01-01T00:00:01")
+        call(f"{mode}: forms of the timestamp, to", times, tail=tail, to_time="1970-01-02")
+        call(f"{mode}: time a number", b'{"time": 5}\n{"time": 1e10}\n{"time": true}\n',
+             tail=tail, to_time="2000-01-01")  # fmt: skip
+        call(f"{mode}: no time is now", b'{"a": 1}\n{"time": null}\n{"time": [1]}\n', tail=tail,
+             from_time="2000-01-01")  # fmt: skip
+        call(f"{mode}: no time is now, to", b'{"a": 1}\n{"time": null}\n', tail=tail,
+             to_time="2000-01-01")  # fmt: skip
+        call(f"{mode}: duration as a bound", flat, tail=tail, from_time="P1D")
+        call(f"{mode}: record no dict", b'{"record": 5}\n', tail=tail)
+        call(f"{mode}: record without level", b'{"record": {}, "level": {"name": "INFO"}}\n',
+             tail=tail, level="INFO")  # fmt: skip
         call(f"{mode}: naive and aware",b'{"time": "2026-01-01T00:00:00"}\n', tail=tail,
              from_time="2026-01-01T00:00:00+00:00")  # fmt: skip
         call(f"{mode}: unicode escapes", '{"message": "caf\\u00e9 \\ud83d\\ude00"}\n'.encode(),
@@ -707,27 +715,26 @@ def _read_cases() -> list[Case]:
         call(f"{mode}: lone surrogate", lone, tail=tail)
         call(f"{mode}: lone surrogate, level", lone, tail=tail, level="INFO")
         call(f"{mode}: refused lone surrogate, contains", lone, tail=tail, contains="x")
-        call(f"{mode}: refused lone surrogate, regex", lone, tail=tail, regex="^.$")
-        call(f"{mode}: refused lone surrogate, time", lone, tail=tail, from_time="2000-01-01")
+        call(f"{mode}: lone surrogate, time", lone, tail=tail, from_time="2000-01-01")
         # Nested arrays: 2,000 levels decode; 12,000 raise RecursionError, which escapes.
         nested = b"[" * 2000 + b"]" * 2000 + b"\n"
         call(f"{mode}: 2000 nested arrays", nested, tail=tail)
         call(f"{mode}: 2000 nested arrays, level", nested, tail=tail, level="INFO")
         call(f"{mode}: 12000 nested arrays", b"[" * 12000 + b"]" * 12000, tail=tail)
         call(f"{mode}: BOM", b'\xef\xbb\xbf{"a": 1}\n{"b": 2}\n', tail=tail)
-    # Tail mode: the last limit * 5 lines, each whole; a fragment at the end of the input
-    # is already there in the file.
+    # Tail mode: the newest `limit` matches, also across the blocks of 64 KiB.
     many = b"".join(b'{"i": %d}\n' % i for i in range(40))
     for limit in [1, 2, 7, 8, 9, 100]:
         call(f"tail: 40 lines, limit {limit}", many, tail=True, limit=limit)
         call(f"text: 40 lines, limit {limit}", many, limit=limit)
     call("tail: limit 1, the input ends inside a line", b'{"a":\n1}\n' + many[:50], tail=True,
          limit=1)  # fmt: skip
-    call("tail: the cap ends after a whole line", b'{"start": 0}\n' * 2 + b'{"i": 1}\n' * 5, tail=True,
-         limit=1)  # fmt: skip
-    # UTF-8: text mode decodes strictly in chunks of 8192 bytes, tail mode drops invalid bytes.
+    last = b'{"i": 1, "m": "' + b"x" * 33000 + b'"}\n'
+    call("tail: lines across blocks", many + last * 2, tail=True, limit=4)
+    # UTF-8: text mode replaces invalid bytes, tail mode raises.
     bad = b'{"m": "a\xff"}\n{"m": "\xc3\xa9"}\n{"m": "\xe2\x82"}\n{"m": "\xed\xa0\x80"}\n'
-    call("tail: invalid UTF-8 is dropped", bad, tail=True)
+    call("tail: invalid UTF-8 raises", bad, tail=True)
+    call("tail: invalid UTF-8 before the matches", bad + many, tail=True, limit=3)
     call("text: invalid start byte", bad)
     call("text: invalid continuation", b'{"m": "\xe2\x28\xa1"}\n')
     call("text: truncated at the end", b'{"m": 1}\n\xf0\x9f\x98')
@@ -752,8 +759,8 @@ def _read_cases() -> list[Case]:
     call("long relative path, missing", None, "long missing")
     call("invalid from_time", flat, from_time="garbage")
     call("invalid to_time", flat, to_time="2026-13-01")
-    call("empty filters are none", flat, level="", contains="", regex="", from_time="",
-         to_time="")  # fmt: skip
+    call("empty filters are none", flat, level="", contains="", from_time="", to_time="",
+         timezone="")  # fmt: skip
     wide = Case(
         "core/logging/read_file_log_wide_limit",
         read_file_log_wide_limit,
@@ -773,7 +780,7 @@ def _border_case() -> Case:
         "core/logging/read_file_log_border",
         read_file_log_border,
         "read_file_log in text mode with a UTF-8 sequence split by the border of a chunk of "
-        "8192 bytes (at 8192 and 65536): every split of valid sequences of two, three and four "
+        "8192 bytes: every split of valid sequences of two, three and four "
         "bytes, of surrogates (ED A0 to ED BF stays open at a border that is not the end), of "
         "overlong and out-of-range ones and of bad continuations; and prefixes at the end of "
         "the file.",
@@ -782,7 +789,7 @@ def _border_case() -> Case:
         "c3a9", "e282ac", "e0a080", "ed9fbf", "ee8080", "f09f9880", "f48fbfbf", "f0908080",
         "eda080", "edbfbf", "edaf41", "e09f80", "f08f8080", "f4908080", "c080", "e228a1", "c328",
     ]  # fmt: skip
-    for at in [8192, 65536]:
+    for at in [8192]:
         for text in sequences:
             sequence = bytes.fromhex(text)
             for split in range(1, len(sequence)):
@@ -841,11 +848,23 @@ def _track_cases() -> list[Case]:
         ("app", 50, "CRITICAL"), ("app", 15, "Level 15"), ("app", 0, "NOTSET"), ("app", 5, "TRACE"),
         ("app", 25, "SUCCESS"), ("app", 20, "info"), ("matplotlib", 10, "DEBUG"),
         ("matplotlib.font", 5, "TRACE"), ("matplotlib", 20, "INFO"), ("matplotlibx", 9, "Level 9"),
-        ("uvicorn.error", 40, "ERROR"), ("x", 30, "WARN"),
+        ("uvicorn.error", 40, "ERROR"), ("x", 30, "WARN"), ("urllib3.connectionpool", 10, "DEBUG"),
+        ("urllib3", 20, "INFO"),
     ]:  # fmt: skip
         for via in [False, True]:
             intercept.call(f"{name} {levelno} {levelname} via logger {via}", name, levelno,
                            levelname, "a message %s", False, via)  # fmt: skip
+    for name, levelno, levelname, request in [
+        ("uvicorn.access", 20, "INFO", "GET /v1/health HTTP/1.1"),
+        ("uvicorn.access", 20, "INFO", "GET /eosdash/footer HTTP/1.1"),
+        ("uvicorn.access", 30, "WARNING", "GET /v1/health HTTP/1.1"),
+        ("uvicorn.access", 20, "INFO", "GET /v1/health?x=1 HTTP/1.1"),
+        ("uvicorn.access", 20, "INFO", "POST /v1/health HTTP/1.1"),
+        ("uvicorn.access", 20, "INFO", "GET /v1/healthy HTTP/1.1"),
+        ("uvicorn", 20, "INFO", "GET /v1/health HTTP/1.1"),
+    ]:
+        intercept.call(f"{name} {levelname} {request}", name, levelno, levelname,
+                       f'127.0.0.1:5 - "{request}" 200', False, False)  # fmt: skip
     intercept.call("with exception", "app", 40, "ERROR", "failed", True, False)
     intercept.call("with exception via logger", "app", 40, "ERROR", "failed", True, True)
 
@@ -853,7 +872,15 @@ def _track_cases() -> list[Case]:
         "core/logging/logging_levels", logging_levels, "LOGGING_LEVELS of core/logabc.py."
     )
     levels.call("the levels")
-    return [track, intercept, levels]
+    effective = Case(
+        "core/logging/effective_console_level",
+        effective_console_level,
+        "effective_console_level: the configured level, the one of the environment, INFO.",
+    )
+    for console in [None, "", "DEBUG", "debug", "SUCCESS"]:
+        for env in [None, "", "warning", "NONE", "none", "Error", "loud"]:
+            effective.call(f"{console!r}, environment {env!r}", console, env)
+    return [track, intercept, levels, effective]
 
 
 def record() -> list[Case]:

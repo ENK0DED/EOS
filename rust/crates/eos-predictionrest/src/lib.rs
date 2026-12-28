@@ -2,13 +2,16 @@
 //! registry and installation state for one request at a time.
 
 mod legacy;
+pub mod overview;
 mod query;
 
 use eos_config::{base::attr, config::ConfigEos};
 use eos_coremodel::{pydantic, pyjson};
 use eos_data::{
     DataError, Result as DataResult,
-    import::{ImportOptions, datetime_data_model, datetime_dataframe_model},
+    import::{
+        ImportOptions, datetime_data_model, datetime_dataframe_model, with_naive_input_timezone,
+    },
     measurement::Measurement,
 };
 use eos_http::{
@@ -35,9 +38,9 @@ pub trait Runtime {
     /// Resolve the lazy EMS slot start for range defaults and undated imports.
     fn start(&mut self, config: &ConfigEos) -> DataResult<DateTime>;
 
-    /// Run the EMS in prediction mode with the worker's normal acquisition services.
-    /// Return only client-safe errors here. Two legacy routes include the EMS error
-    /// in their 404 detail. The EMS logs provider failures and finishes the run.
+    /// Run the EMS in prediction mode with the worker's normal acquisition services. All
+    /// providers are updated. A failed one gives a `PredictionUpdateError`, whose message
+    /// goes to the client. The EMS logs the cause.
     fn update(
         &mut self,
         config: &mut ConfigEos,
@@ -47,12 +50,28 @@ pub trait Runtime {
         force_update: bool,
     ) -> DataResult<()>;
 
-    /// Apply changed measurement keys without losing history or storage settings.
-    fn refresh_measurement(
+    /// Update one provider, no other provider and no adapter. A failure is a
+    /// `PredictionUpdateError` as in [`Self::update`].
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "the same inputs as a full update"
+    )]
+    fn update_provider(
         &mut self,
         config: &ConfigEos,
         measurement: &mut Measurement,
+        prediction: &mut Prediction,
+        id: &str,
+        force_enable: bool,
+        force_update: bool,
     ) -> DataResult<()>;
+
+    /// What the overview shows besides the stored forecasts and measurements. It must not
+    /// store, create or download anything.
+    fn overview(&mut self, config: &ConfigEos, now: &DateTime) -> overview::Extras {
+        let _ = (config, now);
+        overview::Extras::default()
+    }
 }
 
 /// Worker-owned inputs to the prediction endpoints.
@@ -80,22 +99,27 @@ fn problem(status: u16, title: &str, detail: &str) -> Raised {
     EosProblem::new(status, title, detail).into()
 }
 
+/// `PredictionUpdateError` of the EMS: its message is made for the client.
+fn is_update_error(e: &DataError) -> bool {
+    e.class == "PredictionUpdateError"
+}
+
 fn data_problem(title: &str, e: DataError) -> Raised {
     if e.is_key_error() {
         problem(404, title, &e.py_str())
-    } else if e.is_type_error() || e.is_value_error() {
+    } else if e.is_type_error() || e.is_value_error() || e.class == "NotSupported" {
         problem(400, title, &e.py_str())
     } else {
         internal(e)
     }
 }
 
-fn timezone(config: &ConfigEos) -> Result<Option<String>, Raised> {
-    Ok(config
+/// `_location_timezone()`: the time zone of the location, UTC if it has none.
+fn location_timezone(config: &ConfigEos) -> Result<String, Raised> {
+    let zone = config
         .get_nested_value("general/timezone")
-        .map_err(internal)?
-        .as_str_like()
-        .map(str::to_owned))
+        .map_err(internal)?;
+    Ok(zone.as_str_like().unwrap_or("UTC").to_owned())
 }
 
 fn parameter(name: &str, ty: Type, default: DefaultArg) -> Result<Param, Raised> {
@@ -160,7 +184,8 @@ fn check_provider(state: &mut State<'_>, id: &str, title: &str) -> Result<(), Ra
 
 fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResult {
     const TITLE: &str = "Prediction import failed";
-    let args = Signature::new(row.1)
+    let zone = location_timezone(state.config)?;
+    let signature = Signature::new(row.1)
         .param(provider_param()?)
         .param(optional("force_enable", Type::Bool)?)
         .body(optional(
@@ -170,8 +195,9 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
                 Type::Model(datetime_data_model()),
                 Type::bare_dict(),
             ]),
-        )?)
-        .solve(request)?;
+        )?);
+    // Times without an offset in the body are local times of the location.
+    let args = with_naive_input_timezone(&zone, || signature.solve(request))?;
     let id = text(&args, "provider_id").ok_or_else(|| internal(()))?;
     check_provider(state, id, TITLE)?;
     if !flag(&args, "force_enable")
@@ -201,14 +227,12 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
     }
     let json = match body {
         Value::Model(model) if pydantic::is_base_model(&model.class) => {
-            pydantic::model_dump_json(body, &Default::default(), None)
-                .map_err(|e| problem(400, TITLE, &e.message))?
+            pydantic::model_dump_json(body, &Default::default(), None).map_err(internal)?
         }
-        Value::Model(_) => serialize::model_dump_json(body, &Default::default(), None)
-            .map_err(|e| problem(400, TITLE, &e.message))?,
-        _ => {
-            pyjson::dumps(body, &Default::default()).map_err(|e| problem(400, TITLE, &e.message))?
+        Value::Model(_) => {
+            serialize::model_dump_json(body, &Default::default(), None).map_err(internal)?
         }
+        _ => pyjson::dumps(body, &Default::default()).map_err(internal)?,
     };
     if !eos_prediction::supports_import(id) {
         return Err(problem(
@@ -234,6 +258,7 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         } else {
             Some(state.runtime.start(state.config).map_err(internal)?)
         },
+        replace_covered: true,
         ..Default::default()
     };
     let provider = state.prediction.provider_by_id(id).map_err(internal)?;
@@ -247,9 +272,18 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
     provider
         .sequence
         .import_from_json(&json, &options)
-        .map_err(internal)?;
-    let zone = timezone(state.config)?.map_or(TzArg::Local, TzArg::Name);
-    provider.update_datetime = Some(DateTime::now(&zone).map_err(internal)?);
+        .map_err(|e| {
+            if e.is_type_error()
+                || e.is_value_error()
+                || matches!(e.class.as_str(), "NotImplementedError" | "NotSupported")
+            {
+                // The message of a parser error repeats the whole data, its cause does not.
+                problem(400, TITLE, e.cause.as_deref().unwrap_or(&e.py_str()))
+            } else {
+                internal(e)
+            }
+        })?;
+    provider.update_datetime = Some(DateTime::now(&TzArg::Name(zone)).map_err(internal)?);
     Ok(empty())
 }
 
@@ -266,20 +300,34 @@ fn update(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         )?);
     }
     let args = signature.solve(request)?;
+    const TITLE: &str = "Prediction update failed";
+    let (force_enable, force_update) = (flag(&args, "force_enable"), flag(&args, "force_update"));
     if let Some(id) = text(&args, "provider_id") {
-        check_provider(state, id, "Prediction update failed")?;
-    }
-    // Even the provider-specific endpoint calls the full EMS after the ID check.
-    state
-        .runtime
-        .update(
+        check_provider(state, id, TITLE)?;
+        state.runtime.update_provider(
             state.config,
             state.measurement,
             state.prediction,
-            flag(&args, "force_enable"),
-            flag(&args, "force_update"),
+            id,
+            force_enable,
+            force_update,
         )
-        .map_err(internal)?;
+    } else {
+        state.runtime.update(
+            state.config,
+            state.measurement,
+            state.prediction,
+            force_enable,
+            force_update,
+        )
+    }
+    .map_err(|e| {
+        if is_update_error(&e) {
+            problem(503, TITLE, &e.message)
+        } else {
+            internal(e)
+        }
+    })?;
     Ok(empty())
 }
 
@@ -359,6 +407,7 @@ pub fn handle(row: &RouteRow, request: Request, state: &mut State<'_>) -> Handle
         }
         "fastapi_prediction_series_get" => query::read(row, &request, state, query::Read::Series),
         "fastapi_prediction_list_get" => query::read(row, &request, state, query::Read::List),
+        "fastapi_prediction_overview_get" => overview::stores::read(row, &request, state),
         "fastapi_prediction_dataframe_get" => query::read(row, &request, state, query::Read::Frame),
         "fastapi_prediction_range_delete" => query::delete(row, &request, state),
         "fastapi_prediction_import_provider" => import(row, &request, state),

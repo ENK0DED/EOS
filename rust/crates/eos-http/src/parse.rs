@@ -1,5 +1,5 @@
 //! The request parser of the reference: llhttp (httptools 0.8.0, strict mode) as uvicorn
-//! 0.54 calls it, and httptools' `parse_url`.
+//! 0.58 calls it, and httptools' `parse_url`.
 //!
 //! The rules are those that `parity/rest/wire.py` measured on the reference server (each
 //! probe there names one); what no probe measured follows the grammar of llhttp and is
@@ -518,8 +518,13 @@ fn head(cursor: &mut Cursor<'_>) -> Step<Head> {
         }
         _ => return Err(false),
     };
-    let headers = headers(cursor)?;
+    let mut headers = headers(cursor)?;
     let framing = framing(&headers).ok_or(false)?;
+    // uvicorn's `on_header`: llhttp keeps the white space after a value.
+    for (_, value) in &mut headers {
+        let end = value.iter().rposition(|byte| !matches!(byte, b' ' | b'\t'));
+        value.truncate(end.map_or(0, |last| last + 1));
+    }
     let mut head = Head {
         method,
         target,

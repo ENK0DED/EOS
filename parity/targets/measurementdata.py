@@ -2,9 +2,11 @@
 
 import asyncio
 import json
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from akkudoktoreos.measurement.energy import EnergyInterval
 from akkudoktoreos.measurement.measurement import (
@@ -13,6 +15,7 @@ from akkudoktoreos.measurement.measurement import (
     MeasurementDataRecord,
 )
 from akkudoktoreos.measurement.quality import MeasurementSample
+from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity.case import Case
 from parity.datastandin import decode, encode, error, stand_ins
 from parity.targets.datasequence import FALL, SPRING, _ctx, _quiet, _utc, dt, dur, fresh
@@ -36,7 +39,7 @@ def _rows(rows: list[EnergyInterval]) -> list[Any]:
     ]
 
 
-async def _apply(m: Measurement, op: list[Any]) -> Any:  # noqa: PLR0911, PLR0912
+async def _apply(m: Measurement, op: list[Any]) -> Any:  # noqa: PLR0911, PLR0912, PLR0915
     name, a = op[0], decode(op[1:])
     if name == "samples":
         return await m.import_samples([MeasurementSample.model_validate(s) for s in a[0]])
@@ -80,6 +83,16 @@ async def _apply(m: Measurement, op: list[Any]) -> Any:  # noqa: PLR0911, PLR091
         return await m.db_compact()
     if name == "import":
         return await m.import_from_json(a[0])
+    if name == "series":
+        index = pd.DatetimeIndex([to_datetime(d, in_timezone="UTC") for d in a[1]])
+        return await m.key_from_series(a[0], pd.Series(a[2], index=index))
+    if name == "latest":
+        return await m.latest_reading(*a)
+    if name == "channel":
+        return encode(m.measurement_channel(a[0]).model_dump())
+    if name == "files":
+        path = m._measurement_file_path()
+        return sorted(f.name for f in path.parent.iterdir()) if path else None
     raise ValueError(name)
 
 
@@ -99,9 +112,22 @@ async def _exercise(ops: list[list[Any]]) -> list[Any]:
         Measurement.reset_instance()
 
 
+def _with_sensors(setup: dict[str, Any]) -> dict[str, Any]:
+    """``config.thermal`` and ``config.devices.heat_sources`` of ``[key, quantity]`` lists."""
+    zones, sources = (dict(setup["sensors"][name]) for name in ("thermal", "heat_sources"))
+    return {
+        **setup,
+        "measurement_keys": [*setup.get("measurement_keys", []), *sources],
+        "thermal": SimpleNamespace(measurement_quantities=zones, measurement_keys=list(zones)),
+        "heat_sources": {"pump": SimpleNamespace(measurement_quantities=sources)},
+    }
+
+
 def run(ctx: dict[str, Any], setup: dict[str, Any], ops: list[list[Any]]) -> list[Any]:
     """Run a measurement script with actual validated settings."""
     settings = MeasurementCommonSettings.model_validate(setup["measurement"])
+    if "sensors" in setup:
+        setup = _with_sensors(setup)
     with _context(ctx), stand_ins(setup, settings):
         return asyncio.run(_exercise(ops))
 
@@ -250,6 +276,160 @@ def _script(base: str) -> list[list[Any]]:
     return ops
 
 
+def _overlap_script(base: str) -> list[list[Any]]:
+    """Interval readings that overlap, also with a reading outside the read context."""
+
+    def at(sec: float) -> dict[str, Any]:
+        return dt(_utc(base, sec))
+
+    samples = [
+        {"date_time": at(t), "key": key, "value": value}
+        for key, shift in (("start", 0), ("end", 900))
+        for t, value in (
+            (0, 100.0), (900, 200.0), (1350, 300.0), (2250, 400.0), (3150, None), (3600, 90.0),
+            (4500, 70.0), (9000, 50.0), (9450, 60.0),
+        )
+        for t in (t + shift,)
+    ] + [
+        {"date_time": at(t), "key": "watts", "value": 800.0 + t / 10} for t in range(0, 10801, 900)
+    ]  # fmt: skip
+    ops: list[list[Any]] = [["samples", samples]]
+    for key in ("start", "end"):
+        ops += [
+            ["energy", key, at(0), at(5400), 900],
+            ["energy", key, at(600), at(750), 150],
+            ["energy", key, at(1500), at(1800), 300],
+            ["energy", key, at(9200), at(9300), 100],
+            ["energy", key, at(5400), at(9000), 1200],
+            ["energy", key, at(5400), at(8100), 2700],
+        ]
+    ops += [
+        ["meters", ["start", "end", "watts"], at(0), at(10800), dur(900)],
+        ["meters", ["start"], at(600), at(1200), dur(300)],
+        ["balance", at(0), at(3600), 900],
+        ["balance", at(900), at(5400), 1500],
+        ["warnings"],
+    ]
+    return ops
+
+
+def _overlap_settings(context: int) -> dict[str, Any]:
+    interval = {"quantity": "interval_energy", "unit": "Wh", "interval_seconds": 900}
+    return {
+        "timezone": "Europe/Berlin",
+        "measurement": {
+            "energy_context_seconds": context,
+            "channels": {
+                "start": {**interval, "timestamp_reference": "start"},
+                "end": {**interval, "timestamp_reference": "end"},
+                "watts": {
+                    "quantity": "power",
+                    "unit": "W",
+                    "integration_method": "hold",
+                    "max_gap_seconds": 900,
+                },
+            },
+            "household": {
+                "topology": "separate_ac",
+                "inputs": [
+                    {"key": "start", "branch": "grid", "role": "grid"},
+                    {"key": "watts", "branch": "pv", "role": "pv"},
+                ],
+            },
+        },
+    }
+
+
+def _sensor_script(base: str) -> list[list[Any]]:
+    """Channels of sensors, latest readings, text as value and unreadable files."""
+
+    def at(sec: float) -> dict[str, Any]:
+        return dt(_utc(base, sec))
+
+    keys = ("room", "presence", "power", "heat", "supply", "meter", "own", "soc")
+
+    def imported(**values: list[Any]) -> list[Any]:
+        data = {"start_datetime": base, "interval": "15 minutes", **values}
+        return ["import", json.dumps(data)]
+
+    invalid = {"quality": {"status": "invalid"}}
+    ops: list[list[Any]] = [["keys"], ["keep"]]
+    ops += [["channel", key] for key in (*keys, "missing")]
+    ops += [
+        ["samples", [{"date_time": at(0), "key": "presence", "value": 0.5}]],
+        [
+            "samples",
+            [
+                {"date_time": at(t), "key": key, "value": value, **quality}
+                for t, key, value, quality in (
+                    (0, "room", 20.5, {}), (600, "room", 21.5, {}), (900, "room", 99.0, invalid),
+                    (1200, "room", None, {}), (0, "power", 500.0, {}), (600, "power", 600.0, {}),
+                    (1201, "power", 700.0, {}), (0, "own", 0.5, {}), (600, "own", 0.7, {}),
+                )
+            ],
+        ],
+        ["energy", "power", at(0), at(1800), 300],
+        ["energy", "own", at(0), at(1800), 300],
+        ["energy", "room", at(0), at(1800), 300],
+        ["latest", "room", at(1500), dur(900)],
+        ["latest", "room", at(1500), dur(899)],
+        ["latest", "room", at(1500.75), dur(900)],
+        ["latest", "room", at(600), dur(0)],
+        ["latest", "room", at(599), dur(3600)],
+        ["latest", "power", at(-1), dur(3600)],
+        ["latest", "soc", at(600), dur(3600)],
+        ["latest", "missing", at(600), dur(3600)],
+        # A number sent as text is a number, any other text is no value.
+        imported(room=["19.5", 20, "warm", None, " 1e1 "], power=[1, "nan", "inf", "x", "1_0"]),
+        ["warnings"],
+        imported(room=["19.75", "20"], power=["1", "2"]),
+        ["warnings"],
+        imported(room=["off", None, "on"], power=[None, None, "unavailable" * 6]),
+        imported(room=["off", None], power=[None, 7.0]),
+        imported(room=[True, "off"], soc=[0.5, 1]),
+        ["series", "soc", [at(7200), at(8100), at(9000), at(9900)], ["0.25", "low", None, 1]],
+        ["warnings"],
+        ["series", "soc", [at(7200), at(8100)], ["high", "low"]],
+        ["series", "soc", [at(7200), at(8100)], [None, 0.75]],
+        ["series", "missing", [at(7200)], ["high"]],
+        ["save"],
+        ["files"],
+        ["clear"],
+        ["restore"],
+        ["restore", "{"],
+        ["files"],
+        ["save"],
+        ["restore", '{"records": [{"date_time": "bad"}]}'],
+        ["files"],
+        ["restore"],
+    ]  # fmt: skip
+    return ops
+
+
+def _sensor_settings() -> dict[str, Any]:
+    own = {
+        "quantity": "power",
+        "unit": "kW",
+        "integration_method": "linear",
+        "max_gap_seconds": 1200,
+    }
+    return {
+        "timezone": "Europe/Berlin",
+        "data_folder": True,
+        "measurement_keys": ["soc", "meter"],
+        "sensors": {
+            "thermal": [["room", "temperature"], ["presence", "presence"], ["heat", "presence"]],
+            "heat_sources": [["power", "power"], ["heat", "power"], ["supply", "temperature"],
+                             ["own", "power"], ["meter", "power"]],
+        },
+        "measurement": {
+            "historic_hours": None,
+            "load_emr_keys": ["meter"],
+            "channels": {"own": own},
+        },
+    }  # fmt: skip
+
+
 def record() -> list[Case]:
     """Exercise sample quality and the two DST changes, and empty storage."""
     case = Case(
@@ -272,4 +452,17 @@ def record() -> list[Case]:
                 ]
             ),
         )
-    return [case]
+        more = Case(
+            "data/measurement/run_sensors",
+            run,
+            "Overlapping interval readings, channels of sensors, text as value, unreadable files.",
+        )
+        for context in (300, 7200):
+            more.call(
+                f"overlaps, context {context} s",
+                _ctx(),
+                _overlap_settings(context),
+                fresh(_overlap_script(FALL)),
+            )
+        more.call("sensors and text", _ctx(), _sensor_settings(), fresh(_sensor_script(SPRING)))
+    return [case, more]

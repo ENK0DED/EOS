@@ -829,10 +829,12 @@ const BASE_MODEL_ATTRIBUTES: [&str; 34] = [
 
 /// The methods of `PydanticModelNestedValueMixin`, which a model has when it is a
 /// `PydanticBaseModel` or registered with [`ClassInfo::mixin`].
-const MIXIN_ATTRIBUTES: [&str; 7] = [
+const MIXIN_ATTRIBUTES: [&str; 9] = [
     "_get_key_types",
     "_initialize_value",
+    "_report_tracked_value",
     "_set_nested_value",
+    "_tracked_paths",
     "_validate_path_structure",
     "get_nested_value",
     "set_nested_value",
@@ -863,6 +865,15 @@ fn is_class_attribute(class: &ModelClass, name: &str) -> bool {
         || class.field_validators.iter().any(|v| v.name == name)
         || class.model_validators.iter().any(|v| v.name == name)
         || class.field_serializers.iter().any(|s| s.name == name)
+}
+
+/// `key in type(model).model_fields or hasattr(type(model), key)`.
+fn is_declared(class: &ModelClass, key: &str) -> bool {
+    key == "__signature__"
+        || class.fields.iter().any(|field| field.name == key)
+        || class.computed.iter().any(|field| field.name == key)
+        || class.private.iter().any(|(private, _)| private == key)
+        || is_class_attribute(class, key)
 }
 
 fn no_attribute(model: &ModelInstance, name: &str) -> PyError {
@@ -1153,19 +1164,8 @@ impl Index {
 }
 
 /// The message of an index that is no int.
-fn invalid_index(
-    key: &str,
-    path: &str,
-    parent: &str,
-    parent_key: &[String],
-    model: &str,
-    error: &PyError,
-) -> PyError {
-    PyError::index(format!(
-        "Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{parent}', \
-         parent_key = '{}'; model = '{model}'; {error}",
-        keys_repr(parent_key),
-    ))
+fn invalid_index(key: &str, path: &str, error: &PyError) -> PyError {
+    PyError::index(format!("Invalid list index '{key}' at '{path}': {error}"))
 }
 
 /// How many items `_set_nested_value` appends to a list at most before it reports the
@@ -1213,15 +1213,6 @@ impl Node<'_> {
             Self::Held(value) => Some(value),
             Self::Made(value) => Some(value.get()),
             Self::Fields(_) => None,
-        }
-    }
-
-    /// `str(node)`.
-    fn str(&self) -> PyResult<String> {
-        match self {
-            Self::Held(value) => checked_str(value),
-            Self::Made(value) => checked_str(value.get()),
-            Self::Fields(model) => checked_str(&fields_dict(model)?),
         }
     }
 
@@ -1315,7 +1306,15 @@ fn choose<'a>(value: &'a Value, key: &str, path: &str) -> PyResult<Choice<'a>> {
                 PyError::key(key)
             ))),
         },
-        Value::Model(model) => attribute(model, key).map(Choice::Attribute),
+        Value::Model(model) => match attribute(model, key) {
+            Ok(found) => Ok(Choice::Attribute(found)),
+            // A key that the model does not declare is a missing key. A declared key whose
+            // value cannot be read keeps the AttributeError.
+            Err(error) if error.class == "AttributeError" && !is_declared(&model.class, key) => {
+                Err(PyError::key(&format!("Key '{key}' not found in model.")))
+            }
+            Err(error) => Err(error),
+        },
         _ => Err(PyError::key(&format!("Key '{key}' not found in model."))),
     }
 }
@@ -1456,8 +1455,8 @@ enum Taken {
 /// # Errors
 ///
 /// `IndexError` and `KeyError` of a list index or dict key that is not there,
-/// `AttributeError` of an attribute a model does not have, `KeyError` below a value that
-/// is no container, `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
+/// `KeyError` of a key a model does not declare and below a value that is no container,
+/// `AttributeError` of a declared key that cannot be read, `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
 pub fn get_nested_value(instance: &Value, path: &str) -> PyResult<Value> {
     walk(instance, path)?.into_value()
 }
@@ -1486,8 +1485,6 @@ fn walk<'a>(instance: &'a Value, path: &str) -> PyResult<Node<'a>> {
 pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
     let elements = segments(path);
     let mut model = Node::Held(instance);
-    // The last model on the way, for the message of an invalid list index.
-    let mut parent: Option<Node<'_>> = None;
     let mut parent_key: Vec<String> = Vec::new();
     let mut parent_key_types: Vec<Hint> = Vec::new();
     for (i, key) in elements.iter().enumerate() {
@@ -1515,7 +1512,7 @@ pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
                     .find(|(name, _)| name == key)
                     .map(|(_, value)| Node::Made(Owned::new(value.clone()))),
             };
-            let next = match field {
+            match field {
                 Some(found) if !matches!(found.value(), Some(Value::None)) => found,
                 _ => {
                     let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
@@ -1523,26 +1520,11 @@ pub fn validate_path_structure(instance: &Value, path: &str) -> PyResult<()> {
                         initialize_value(&next_type)?.unwrap_or(Value::None),
                     ))
                 }
-            };
-            parent = Some(model);
-            next
+            }
         } else if let Some(items) = node_list(&model) {
             let index = match parse_index(key) {
                 Ok(index) => index,
-                Err(error) => {
-                    let parent_text = match &parent {
-                        Some(parent) => parent.str()?,
-                        None => checked_str(instance)?,
-                    };
-                    return Err(invalid_index(
-                        key,
-                        path,
-                        &parent_text,
-                        &parent_key,
-                        &model.str()?,
-                        &error,
-                    ));
-                }
+                Err(error) => return Err(invalid_index(key, path, &error)),
             };
             type_at(&parent_key_types, parent_key.len() - 1)?;
             if !index.below_len(items.len()) {
@@ -1784,18 +1766,7 @@ fn set_core(
                 let len = items.len();
                 let index = match parse_index(key) {
                     Ok(index) => index,
-                    Err(error) => {
-                        let parent = resolve(root, &parent_steps).ok_or_else(lost)?;
-                        let model = resolve(root, &steps).ok_or_else(lost)?;
-                        return Err(invalid_index(
-                            key,
-                            path,
-                            &checked_str(parent)?,
-                            &parent_key,
-                            &checked_str(model)?,
-                            &error,
-                        ));
-                    }
+                    Err(error) => return Err(invalid_index(key, path, &error)),
                 };
                 let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
                 let position = if index.below_len(len) {
@@ -1855,15 +1826,20 @@ fn set_core(
                 let next_type = type_at(&parent_key_types, parent_key.len() - 1)?;
                 let wanted = Value::Str(key.to_owned());
                 if is_final_key {
-                    check_type(&next_type, key, path, value)?;
+                    // The field checks its members. Below a list nothing else does, and a
+                    // model, such as a device, is set by its group or its fields.
+                    let below_list = parent_key_types[..parent_key.len() - 1]
+                        .iter()
+                        .any(|hint| matches!(hint, Hint::Class(ClassRef::Builtin(Builtin::List))));
+                    if below_list || matches!(next_type, Hint::Class(ClassRef::Model(_))) {
+                        check_type(&next_type, key, path, value)?;
+                    }
                     check_depth(value, steps.len() + 1)?;
-                    with_mut(root, &steps, |target| {
-                        if let Value::Dict(dict) = target {
-                            dict.insert(wanted, value.clone());
-                        }
-                    })
-                    .ok_or_else(lost)?;
-                    return Ok(());
+                    let mut whole = dict.clone();
+                    whole.insert(wanted, value.clone());
+                    // Set the whole field: its validators check the member, too.
+                    let parent = elements[..i].join("/");
+                    return set_core(root, &parent, &Value::Dict(whole), validation);
                 }
                 if dict.get(&wanted).is_none() {
                     let Some(next_value) = initialize_value(&next_type)? else {

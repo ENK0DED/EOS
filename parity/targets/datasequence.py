@@ -298,6 +298,12 @@ def _edit_ops(base: str) -> list[list[Any]]:
         ["from_series", "power_w", [_utc(base, 3600 * 7), _utc(base, 3600 * 8)], [1.5, 2.5]],
         ["from_series", "load0_mr", [_utc(base, 3600 * 8), _utc(base, 3600 * 9)], [1.5, None]],
         ["key_delete", "power_w", at[3], at[5]],
+        ["insert", {"date_time": at[3], "power_w": None, "load0_mr": 5.0}],
+        ["insert", {"date_time": at[3], "price_wh": 0.0002, "grid_import_mr": 7.0}],
+        ["insert", {"date_time": at[3], "configured_data": {"load0_mr": None}, "label": None}],
+        ["dict", "load0_mr", None, None, False],
+        ["key_delete", "date_time", None, None],
+        ["from_lists", "date_time", [at[3]], [at[4]]],
         ["key_delete", "load0_mr", None, None],
         ["key_delete", "price_kwh", None, None],
         ["dict", "power_w", None, None, False],
@@ -331,7 +337,10 @@ def _edit_case() -> Case:
             case.call(
                 label,
                 _ctx(),
-                {"configured": configured, "timezone": BERLIN},
+                {
+                    "configured": configured and [*configured, "grid_import_mr"],
+                    "timezone": BERLIN,
+                },
                 fresh(_edit_ops(base)),
             )
     case.call("UTC process", _ctx("UTC"), {"configured": ["load0_mr"]}, fresh(_edit_ops(FALL)))
@@ -407,13 +416,47 @@ def _series_kwargs(rng: Rng, base: str, span: float) -> list[dict[str, Any]]:
     return out
 
 
+def _category_ops(rng: Rng) -> list[list[Any]]:
+    """Text, text with numbers and numbers as text, among records of other keys."""
+    ops: list[list[Any]] = [
+        ["update", dt(_utc(FALL, seconds)), values]
+        for seconds, values in (
+            (0, {"label": "rain", "load0_mr": "on", "power_w": 50.0, "grid_import_mr": "1.5"}),
+            (3000, {"power_w": 70.0}),
+            (7140, {"price_wh": 0.0003}),
+            (9000, {"label": "snow", "load0_mr": 4, "grid_import_mr": 2}),
+            (9600, {"label": "rain", "load0_mr": True}),
+            (18000, {"label": None, "power_w": 90.0, "load0_mr": None}),
+            (18060, {"price_wh": 0.0003}),
+            (25200, {"label": "sun", "load0_mr": 2.5, "grid_import_mr": "7"}),
+        )
+    ]
+    windows = [(None, None), (7200, 18000), (7200, 14400), (3600, 32400), (28800, 36000)]
+    for key in ("label", "load0_mr", "grid_import_mr", "power_w"):
+        for fill in (None, "ffill", "bfill", "linear", "none"):
+            start, end = pick(rng, windows)
+            kwargs = {
+                "start_datetime": None if start is None else dt(_utc(FALL, start)),
+                "end_datetime": None if end is None else dt(_utc(FALL, end)),
+                "fill_method": fill,
+                "resample_method": pick(rng, ["first", "mean", "interval_mean"]),
+                "boundary": pick(rng, ["context", "context", "strict"]),
+                "dropna": pick(rng, [True, True, False]),
+                "align_to_interval": pick(rng, [False, True]),
+            }
+            ops += [["series", key, kwargs], ["array", key, kwargs]]
+    turned = {"start_datetime": dt(_utc(FALL, 18000)), "end_datetime": dt(_utc(FALL, 3600))}
+    ops += [["series", "label", turned], ["array", "load0_mr", turned]]
+    return ops
+
+
 def _series_case() -> Case:
     case = Case(
         "data/sequence/run_series",
         run,
         "key_to_series and key_to_array with every fill method, resample method, boundary "
         "mode and alignment, intervals finer and coarser than the data, windows before, "
-        "inside and after the data, data ending before the end, no data and one record.",
+        "inside and after the data, reversed bounds, data ending before the end, no data and one record.",
     )
     rng = np.random.default_rng(SEED + 1)
     cases: list[tuple[str, str, int, float, dict[str, Any]]] = [
@@ -438,6 +481,13 @@ def _series_case() -> Case:
             ops.append(
                 ["array", keys[0], {**short, "interval": dur(1.5), "resample_method": method}]
             )
+        # Reversed bounds: the sample after the end precedes the one before the start.
+        turned = {
+            "start_datetime": dt(_utc(base, span * 0.6)),
+            "end_datetime": dt(_utc(base, span * 0.3)),
+        }
+        for method in ("first", "mean", "interval_mean"):
+            ops.append(["series", keys[0], {**turned, "resample_method": method}])
         configured = ["load0_mr"] if extra.get("configured") else None
         case.call(label, _ctx(), {"configured": configured}, fresh(ops))
     errors: list[list[Any]] = [
@@ -455,6 +505,12 @@ def _series_case() -> Case:
         _records(rng, FALL, 6, 3600.0) + [["update", dt(_utc(FALL, 600)), {"label": "a"}]] + errors
     )
     case.call("errors and text values", _ctx(), {}, fresh(ops))
+    case.call(
+        "categories and context",
+        _ctx(),
+        {"configured": ["load0_mr", "grid_import_mr"]},
+        fresh(_category_ops(rng)),
+    )
     return case
 
 
@@ -480,6 +536,7 @@ def _compact_case() -> Case:
         ("aligned", [0, 3600]),
         ("sparse", [90, 600, 7370]),
         ("dense", list(range(0, 10800, 900))),
+        ("dense text", list(range(0, 10800, 900))),
     ):
         ops: list[list[Any]] = [
             [
@@ -489,8 +546,13 @@ def _compact_case() -> Case:
             ]
             for i in [*offsets, 14400]
         ]
+        if name == "dense text":
+            ops[4][2]["label"] = "rain"
+            ops[9][2]["label"] = "snow"
         ops.extend([["compact", dur(3600), dur(3600)], ["compact", dur(3600), dur(3600)], ["len"]])
-        case.call(name, _ctx(), {"compact_count": len(offsets)}, fresh(ops))
+        # The age counts from now, the time of the last record.
+        now = _ctx(now=NOW_US + 14_400_000_000)
+        case.call(name, now, {"compact_count": len(offsets)}, fresh(ops))
     return case
 
 

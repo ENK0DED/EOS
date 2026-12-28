@@ -51,6 +51,73 @@ fn weather_failover_is_opt_in_ordered_and_bounded() {
     assert_eq!(reloaded.get_nested_value(age).unwrap().repr(), "3");
 }
 
+/// tests/test_measurement.py, class TestMeasurementSensorChannels.
+#[test]
+fn sensors_of_zones_and_heat_sources_are_measurement_channels() {
+    use eos_measurement::energy::{Quantity, Unit};
+    let world = World::new("sensors");
+    let settings = r#"{
+        "devices": {"heat_sources": {"pump": {
+            "kind": "heat_pump", "max_electric_power_w": 3000, "zone_ids": ["living"],
+            "electric_power_measurement_key": "pump_power_w",
+            "thermal_power_measurement_key": "pump_heat_w",
+            "heat_pump": {
+                "preset": "wolf_cha07",
+                "delivery_temperature_measurement_key": "pump_delivery_c",
+                "source_temperature_measurement_key": "pump_source_c"
+            }
+        }}},
+        "thermal": {"zones": {"living": {
+            "enabled": false,
+            "room_temperature_measurement_key": "room_c",
+            "presence_measurement_key": "presence",
+            "target_measurement_key": "room_c",
+            "distribution": {
+                "kind": "air", "air_capacity_j_per_k": 100000.0,
+                "air_temperature_bounds": {"min_temperature_c": 5.0, "max_temperature_c": 60.0},
+                "fan_levels": [{"level_id": "low", "conductance_w_per_k": 100.0}],
+                "default_fan_level_id": "low"
+            },
+            "distribution_measurements": {"air_temperature_measurement_key": "air_c"}
+        }}},
+        "measurement": {"channels": {"pump_heat_w": {
+            "quantity": "power", "unit": "kW", "integration_method": "linear",
+            "max_gap_seconds": 120
+        }}}
+    }"#;
+    let Value::Dict(settings) = loads(settings).unwrap() else {
+        panic!("settings");
+    };
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let common = eos_data::sequence::SequenceSettings::default();
+    let mut measurement = eos_config::measurement::create(&config, common.clone()).unwrap();
+    assert!(measurement.measurement_channel("room_c").is_err());
+    config.merge_settings_from_dict(&settings).unwrap();
+    eos_config::measurement::refresh(&config, &mut measurement, common).unwrap();
+    for (key, quantity, unit, gap) in [
+        ("room_c", Quantity::Temperature, Unit::DegC, None),
+        ("presence", Quantity::Presence, Unit::One, None),
+        ("air_c", Quantity::Temperature, Unit::DegC, None),
+        ("pump_power_w", Quantity::Power, Unit::W, Some(600_i64)),
+        ("pump_heat_w", Quantity::Power, Unit::KW, Some(120)),
+        ("pump_delivery_c", Quantity::Temperature, Unit::DegC, None),
+        ("pump_source_c", Quantity::Temperature, Unit::DegC, None),
+    ] {
+        let channel = measurement.measurement_channel(key).unwrap();
+        assert_eq!((channel.quantity, channel.unit), (quantity, unit), "{key}");
+        assert_eq!(
+            channel
+                .max_gap_seconds
+                .as_ref()
+                .and_then(|gap| gap.as_i64()),
+            gap,
+            "{key}"
+        );
+        let keys = measurement.sequence.record_keys();
+        assert_eq!(keys.iter().filter(|k| *k == key).count(), 1, "{key}");
+    }
+}
+
 #[test]
 fn price_history_options_survive_restart_and_can_be_reset() {
     let world = World::new("price-history");
@@ -98,11 +165,9 @@ fn live_settings_survive_a_restart_without_saving_environment_overrides() {
         &sections.thermal,
         eos_thermal::thermalsettings::thermal_common_settings()
     ));
-    assert!(
-        config
-            .scoped(|| sections.battery_profiles.get("generic-lfp"))
-            .is_ok()
-    );
+    config
+        .scoped(|| sections.battery_profiles.get("generic-lfp"))
+        .unwrap();
     assert_eq!(
         config
             .get_nested_value("cache/cleanup_interval")
@@ -247,19 +312,15 @@ fn invalid_current_file_is_rejected_without_overwriting_it() {
     let path = world.root.join("EOS.config.json");
     let input = r#"{"general":{"version":"VERSION"},"devices":{"batteries":{"b":{"capacity_estimate":{"end":"2026-03-20"}}}}}"#.replace("VERSION", support::VERSION);
     std::fs::write(&path, &input).unwrap();
-    let Err(Error::Validation(validation)) = ConfigEos::live(inputs(&world), &Dict::new()) else {
-        panic!("Expected invalid capacity estimate to stop startup")
-    };
+    // The server starts with its defaults, reports the setting and keeps the file.
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
     assert!(
-        validation
-            .errors
-            .iter()
-            .any(|error| error.kind.type_name == "timezone_aware"
-                && error.loc.ends_with(&[
-                    LocItem::Str("capacity_estimate".into()),
-                    LocItem::Str("end".into())
-                ]))
+        config
+            .load_error()
+            .unwrap()
+            .contains("devices.batteries.b.capacity_estimate.end: ")
     );
+    config.autosave().unwrap();
     assert_eq!(std::fs::read_to_string(path).unwrap(), input);
 }
 
@@ -336,4 +397,253 @@ fn shared_house_appearance_is_optional_validated_and_persistent() {
             .repr()
             .contains("#AB34EF")
     );
+}
+
+/// Collects the records of a level as the server log gets them.
+#[derive(Default)]
+struct Records(std::sync::Mutex<Vec<(String, String)>>);
+
+impl eos_commonsettings::runtime::LogSink for Records {
+    fn log(&self, level: &str, message: &str) {
+        if matches!(level, "WARNING" | "ERROR") {
+            let record = (level.to_owned(), message.to_owned());
+            self.0.lock().unwrap().push(record);
+        }
+    }
+}
+
+impl Records {
+    /// The number of records that hold a text.
+    fn count(&self, text: &str) -> usize {
+        let records = self.0.lock().unwrap();
+        records.iter().filter(|(_, m)| m.contains(text)).count()
+    }
+}
+
+/// A configuration with the fixed clock, whose log is collected.
+fn logged(world: &World, records: &Arc<Records>) -> ConfigEos {
+    let mut runtime = eos_commonsettings::runtime::Runtime::system();
+    runtime.log = records.clone();
+    let inputs = inputs(world);
+    let sections = eos_config::classes::Sections::live(&inputs);
+    let clock = Arc::new(support::FixedClock {
+        temporary: format!("{}/temporary", world.text),
+    });
+    ConfigEos::new(inputs, sections, clock, runtime, &Dict::new()).unwrap()
+}
+
+/// The names, modes and contents of the files in the folder, sorted.
+fn files(world: &World) -> Vec<(String, u32, String)> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut files: Vec<_> = std::fs::read_dir(&world.root)
+        .unwrap()
+        .flatten()
+        .filter(|entry| entry.metadata().unwrap().is_file())
+        .map(|entry| {
+            (
+                entry.file_name().into_string().unwrap(),
+                entry.metadata().unwrap().permissions().mode() & 0o777,
+                std::fs::read_to_string(entry.path()).unwrap(),
+            )
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+#[test]
+fn new_configuration_files_are_private_and_copies_never_replace_each_other() {
+    use std::os::unix::fs::PermissionsExt;
+    let world = World::new("private");
+    let path = world.root.join("EOS.config.json");
+    let records = Arc::new(Records::default());
+    let modes = |world: &World| -> Vec<(String, u32)> {
+        let files = files(world).into_iter();
+        files.map(|(name, mode, _)| (name, mode)).collect()
+    };
+    let mut config = logged(&world, &records);
+    assert_eq!(modes(&world), [("EOS.config.json".into(), 0o600)]);
+    std::fs::remove_file(&path).unwrap();
+    config.to_config_file().unwrap();
+    assert_eq!(modes(&world), [("EOS.config.json".into(), 0o600)]);
+
+    // Two broken files within one second: a copy of each, both private.
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    for broken in ["{ first", "{ second"] {
+        std::fs::write(&path, broken).unwrap();
+        config.to_config_file().unwrap();
+    }
+    let copies: Vec<_> = files(&world)
+        .into_iter()
+        .filter(|(name, ..)| name.contains(".unreadable."))
+        .collect();
+    let name = format!("EOS.config.unreadable.{}", support::STAMP);
+    assert_eq!(
+        copies,
+        [
+            (name.clone(), 0o600, "{ first".into()),
+            (format!("{name}-2"), 0o600, "{ second".into()),
+        ]
+    );
+    assert_eq!(records.count("Kept a copy of the configuration file"), 2);
+    // An existing file keeps its mode.
+    assert_eq!(modes(&world)[0], ("EOS.config.json".into(), 0o644));
+
+    // The same for the backups of two migrations.
+    for latitude in [10.5, 20.5] {
+        let old = format!(r#"{{"general":{{"version":"0.2.0","latitude":{latitude}}}}}"#);
+        std::fs::write(&path, old).unwrap();
+        config.reset_settings().unwrap();
+    }
+    let stamp = support::STAMP;
+    let mut backups: Vec<String> = config
+        .list_backups()
+        .unwrap()
+        .iter()
+        .map(|(id, _)| id.str())
+        .collect();
+    backups.sort();
+    backups.retain(|id| id.starts_with(stamp));
+    assert_eq!(backups, [stamp.to_owned(), format!("{stamp}-2")]);
+    assert!(
+        modes(&world)
+            .iter()
+            .all(|(name, mode)| { name == "EOS.config.json" && *mode == 0o644 || *mode == 0o600 })
+    );
+    config.revert_settings(&format!("{stamp}-2")).unwrap();
+    let latitude = config.get_nested_value("general/latitude").unwrap();
+    assert_eq!(latitude.repr(), "20.5");
+    config.revert_settings(stamp).unwrap();
+    let latitude = config.get_nested_value("general/latitude").unwrap();
+    assert_eq!(latitude.repr(), "10.5");
+}
+
+#[test]
+fn only_a_regular_file_is_opened_as_configuration() {
+    use std::os::unix::fs::{FileTypeExt, symlink};
+    // Runs in a thread: a pipe without another end would block for ever.
+    fn in_time(name: &str, run: impl FnOnce() + Send + 'static) {
+        let (done, wait) = std::sync::mpsc::channel();
+        let thread = std::thread::spawn(move || {
+            run();
+            let _ = done.send(());
+        });
+        match wait.recv_timeout(std::time::Duration::from_secs(20)) {
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => panic!("{name} blocks"),
+            _ => thread.join().unwrap(),
+        }
+    }
+    for (kind, message) in [
+        ("pipe", "Expected a regular configuration file"),
+        ("device", "Expected a regular configuration file"),
+        ("folder", "Is a directory"),
+    ] {
+        in_time(kind, move || {
+            let world = World::new("special");
+            let path = world.root.join("EOS.config.json");
+            let place = || match kind {
+                "pipe" => assert!(
+                    std::process::Command::new("mkfifo")
+                        .arg(&path)
+                        .status()
+                        .unwrap()
+                        .success()
+                ),
+                "device" => symlink("/dev/zero", &path).unwrap(),
+                _ => std::fs::create_dir(&path).unwrap(),
+            };
+            let kept = || {
+                let found = path.metadata().unwrap().file_type();
+                found.is_fifo() || found.is_char_device() || found.is_dir()
+            };
+            let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+            std::fs::remove_file(&path).unwrap();
+            place();
+            config
+                .set_nested_value("general/latitude", &Value::from(48.5))
+                .unwrap();
+            for error in [
+                config.autosave().unwrap_err(),
+                config.to_config_file().unwrap_err(),
+                config.reset_settings().unwrap_err(),
+            ] {
+                assert!(error.to_string().contains(message), "{kind}: {error}");
+            }
+            assert!(kept(), "{kind}");
+            // The start with such a file.
+            let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+            assert!(config.load_error().unwrap().contains(message), "{kind}");
+            config.autosave().unwrap();
+            assert!(config.to_config_file().is_err());
+            assert!(kept(), "{kind}");
+        });
+    }
+}
+
+#[test]
+fn revert_restores_the_defaults_of_the_settings_wattwerk_adds() {
+    let world = World::new("revert-native");
+    let path = world.root.join("EOS.config.json");
+    let version = support::VERSION;
+    let backup = format!(r#"{{"general":{{"version":"{version}"}}}}"#);
+    std::fs::write(world.root.join("EOS.config.old"), backup).unwrap();
+    let current = r##"{"general":{"version":"VERSION"},
+        "prediction":{"price_lookback_days":90,"keep_price_history":true,
+            "weather_fallback_providers":["BrightSky"],"weather_max_age_hours":3},
+        "eosdash":{"home":{"shape":"castle","cars":[{"vehicle_id":"ev1","paint":"#AB34EF"}]}}}"##
+        .replace("VERSION", version);
+    let shown = |config: &ConfigEos| -> Vec<String> {
+        [
+            "prediction/price_lookback_days",
+            "prediction/keep_price_history",
+            "prediction/weather_fallback_providers",
+            "prediction/weather_max_age_hours",
+            "eosdash/home",
+        ]
+        .map(|path| config.get_nested_value(path).unwrap().repr())
+        .to_vec()
+    };
+    let defaults = ["35", "False", "[]", "0", "None"];
+    // Set in the file, then the same at runtime.
+    for at_runtime in [false, true] {
+        std::fs::write(&path, &current).unwrap();
+        let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+        if at_runtime {
+            config
+                .set_nested_value("prediction/price_lookback_days", &Value::from(120_i64))
+                .unwrap();
+        }
+        assert_ne!(shown(&config)[..4], defaults[..4]);
+        config.revert_settings("old").unwrap();
+        assert_eq!(shown(&config), defaults);
+        config.to_config_file().unwrap();
+        let reloaded = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+        assert_eq!(shown(&reloaded), defaults);
+    }
+}
+
+#[test]
+fn warnings_of_the_migration_reach_the_log_without_values() {
+    let world = World::new("migration-log");
+    let old = r#"{"general":{"version":"0.2.0","latitude":"north-private"},
+        "devices":{"batteries":{"old":{"device_id":"b1","capacity_wh":8000}},
+            "inverters":[{"device_id":"inv1","max_power_w":5000}]},
+        "server":{"port":"port-private"},
+        "adapter":{"homeassistant":{"device_measurement_entity_ids":{
+            "old-soc-factor":"sensor.soc"},
+            "config_entity_ids":{"devices/inverters/7/max_power_w":"sensor.power"}}}}"#;
+    std::fs::write(world.root.join("EOS.config.json"), old).unwrap();
+    let records = Arc::new(Records::default());
+    let config = logged(&world, &records);
+    assert_eq!(config.load_error(), None);
+    for text in [
+        "devices/batteries: the entry 'old' has the device_id 'b1'",
+        "adapter/homeassistant/device_measurement_entity_ids: ['old-soc-factor'] start with",
+        "there is no device at list position 7",
+        "The value of 'server/port' in the configuration file is not valid any more",
+        "The value of 'general/latitude' in the configuration file is not valid any more",
+    ] {
+        assert!(records.count(text) > 0, "{text}: {:?}", records.0);
+    }
+    assert_eq!(records.count("-private"), 0);
 }

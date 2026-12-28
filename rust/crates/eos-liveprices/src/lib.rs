@@ -1,6 +1,8 @@
 //! Registry bindings for prediction/elecprice*.py and feedintariff*.py.
 //! All settings, fees and request services come from the current update.
-//! The model handle retains the residual-load engine and the last training window per feed.
+//! The model handle retains the residual-load engine, the last training window per feed
+//! and what each provider knows about its source: the market of its stored prices and the
+//! pause after an outage. Like the last published slots, that lasts as long as the registry.
 
 use eos_cache::log::Level;
 use eos_config::{base::attr, config::ConfigEos, general::path_of};
@@ -12,6 +14,7 @@ use eos_pricefeed::{
     RequestCache,
     elecpriceabc::{PriceInputs, State},
     elecpriceakkudoktor, elecpriceenergycharts, elecpricesmard, elecpricetibber,
+    priceabc::SourceState,
 };
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_residualload::{
@@ -45,6 +48,7 @@ pub struct PriceModels {
     engine: Rc<RefCell<Option<ResidualLoadEngine>>>,
     background: Option<Background>,
     training: Rc<RefCell<HashMap<String, Fit>>>,
+    sources: Rc<RefCell<HashMap<String, SourceState>>>,
 }
 
 impl PriceModels {
@@ -56,6 +60,22 @@ impl PriceModels {
             .get(provider)
             .filter(|fit| fit.generation == config.settings_generation())
             .map(|fit| fit.window)
+    }
+
+    /// The source state of a provider, the default before its first update.
+    fn source(&self, provider: &str) -> SourceState {
+        self.sources
+            .borrow()
+            .get(provider)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    /// Keep the source state, also of a failed update.
+    fn keep_source(&self, provider: &str, source: SourceState) {
+        self.sources
+            .borrow_mut()
+            .insert(provider.to_owned(), source);
     }
 
     fn update(
@@ -118,6 +138,7 @@ pub fn register_with_models(
     let models = PriceModels {
         engine: Rc::default(),
         training: Rc::default(),
+        sources: Rc::default(),
         background,
     };
     for (id, settings) in [
@@ -140,7 +161,9 @@ pub fn register_with_models(
         tibber::PROVIDER_ID,
     ] {
         let models = models.clone();
-        prediction.set_updater(id, move |u| models.update(u, tariff))?;
+        prediction.set_updater(id, move |u| {
+            models.update(u, |u, training| tariff(u, &models, training))
+        })?;
     }
     Ok(models)
 }
@@ -201,6 +224,7 @@ fn price(
     let mut state = State {
         highest_orig_datetime: u.highest_orig_datetime.clone(),
         update_datetime: u.base.update_datetime.clone(),
+        source: models.source(u.id),
     };
     let mut prices = PriceInputs {
         cache: Some(u.inputs.cache),
@@ -267,22 +291,48 @@ fn price(
     // A successful request may precede a failure parsing or storing its data.
     *u.highest_orig_datetime = state.highest_orig_datetime;
     u.base.update_datetime = state.update_datetime;
+    models.keep_source(u.id, state.source);
     result
 }
 
-fn tariff(u: &mut Update<'_, '_>, training: &mut Extrapolation) -> Result<()> {
+fn tariff(
+    u: &mut Update<'_, '_>,
+    models: &PriceModels,
+    training: &mut Extrapolation,
+) -> Result<()> {
     let mut state = ProviderState {
         highest_orig_datetime: u.highest_orig_datetime.clone(),
         update_datetime: u.base.update_datetime.clone(),
+        source: models.source(u.id),
     };
-    let result = update_tariff(u, &mut state, training);
+    let result = update_tariff(u, models, &mut state, training);
     *u.highest_orig_datetime = state.highest_orig_datetime;
     u.base.update_datetime = state.update_datetime;
+    models.keep_source(u.id, state.source);
     result
+}
+
+/// `elec_provider._holds_other_market(elec_provider._market())` of the active purchase
+/// price provider. Its prices are of another market until its next successful update.
+fn purchase_holds_other_market(config: &ConfigEos, models: &PriceModels) -> Result<bool> {
+    let provider = config
+        .section("elecprice")
+        .and_then(|v| attr(v, "provider"))
+        .and_then(Value::as_str_like);
+    let name = match provider {
+        Some(elecpriceenergycharts::PROVIDER_ID) => "energycharts",
+        Some(elecpricesmard::PROVIDER_ID | provider::PROVIDER_ID) => "smard",
+        _ => return Ok(false),
+    };
+    let market = elecpriceenergycharts::market(settings(config, "elecprice", name)?);
+    Ok(models
+        .source(provider.unwrap_or_default())
+        .holds_other(&market))
 }
 
 fn update_tariff(
     u: &mut Update<'_, '_>,
+    models: &PriceModels,
     state: &mut ProviderState,
     training: &mut Extrapolation,
 ) -> Result<()> {
@@ -291,10 +341,10 @@ fn update_tariff(
     let transport = u.inputs.transport;
     let wait = u.inputs.wait;
     let sleep = |seconds: i64| wait(seconds as u64);
-    let cache = |paths: &[&str]| -> Result<RequestCache<'_>> {
+    let cache = |paths: &[&str], force_update| -> Result<RequestCache<'_>> {
         Ok(RequestCache {
             registry: Some(u.inputs.cache),
-            force_update: u.force_update,
+            force_update,
             context: request_config_context(config, paths)?,
         })
     };
@@ -317,7 +367,7 @@ fn update_tariff(
                     state,
                     transport,
                     &sleep,
-                    cache(&["general/timezone", "prediction/hours"])?,
+                    cache(&["general/timezone", "prediction/hours"], u.force_update)?,
                 )
             },
             training,
@@ -338,7 +388,7 @@ fn update_tariff(
                 transport,
                 &sleep,
                 u.others.selected_sequence(config, "elecfee"),
-                cache(&["feedintariff/dvhubonline"])?,
+                cache(&["feedintariff/dvhubonline"], u.force_update)?,
             )
         }
         tibber::PROVIDER_ID => {
@@ -354,7 +404,7 @@ fn update_tariff(
                 state,
                 transport,
                 u.others.selected_sequence(config, "elecfee"),
-                cache(&["elecprice/tibber/access_token"])?,
+                cache(&["elecprice/tibber/access_token"], u.force_update)?,
                 training,
             )
         }
@@ -383,6 +433,12 @@ fn update_tariff(
                 )
                 .unwrap_or_default(),
                 smard_region: text(smard, "region").unwrap_or_default(),
+                smard_filter_id: match smard.get("filter_id") {
+                    Some(Value::Int(id)) => id.as_i64().unwrap_or_default(),
+                    _ => energycharts::SMARD_DAY_AHEAD_FILTER_ID,
+                },
+                smard: u.id == FEED_IN_SMARD,
+                purchase_holds_other_market: purchase_holds_other_market(config, models)?,
                 force_update: u.force_update,
             };
             let mirror = energycharts::mirror_prices(
@@ -397,14 +453,14 @@ fn update_tariff(
                     state,
                     fees,
                     mirror,
-                    |from, state| {
+                    |from, force, state| {
                         let values = energycharts::request_cached(
                             &inputs,
                             from,
                             state,
                             transport,
                             &sleep,
-                            cache(&["feedintariff/energycharts", "prediction/hours"])?,
+                            cache(&["feedintariff/energycharts", "prediction/hours"], force)?,
                         )?;
                         energycharts::parse_data(&values, &inputs.horizon)
                     },
@@ -420,14 +476,14 @@ fn update_tariff(
                 state,
                 fees,
                 mirror,
-                |from, _| {
+                |from, force, _| {
                     let mut prices = PriceInputs {
                         cache: Some(u.inputs.cache),
                         settings: smard,
                         timezone: inputs.horizon.timezone.as_deref().unwrap_or("UTC"),
                         start: u.inputs.start,
                         hours: inputs.horizon.hours,
-                        force_update: u.force_update,
+                        force_update: force,
                         fees: None,
                         state: &mut source,
                         wait,

@@ -11,7 +11,7 @@ use eos_http::{
     log::MemoryLog,
     parity::instant_us,
     response::Response,
-    retention::JobFn,
+    retention::{JobFn, JobFuture},
 };
 use serde_json::Value as Json;
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
@@ -191,6 +191,18 @@ async fn start_with_clock(
     (owner, app, settings)
 }
 
+/// The save after the server has stopped.
+fn exit_save(
+    owner: &Worker<Application>,
+    settings: watch::Receiver<Settings>,
+) -> Arc<dyn Fn() -> JobFuture + Send + Sync> {
+    let life = lifecycle::lifespan(owner, settings, Arc::new(Logger::new(None)));
+    let JobFn::Async(save) = life.save_eos_state else {
+        panic!("expected an asynchronous save")
+    };
+    save
+}
+
 async fn configure(app: &App, exchanges: &[Json]) -> Response {
     // Keep the recorded provider inputs but plan only one battery for an hour.
     let mut setup: Json = serde_json::from_slice(&recorded(&exchanges[0]).body).unwrap();
@@ -264,8 +276,8 @@ async fn reads_during_scheduled_planning_and_forecast_update() {
     assert_eq!(initial[CONFIG], config);
     let mut notifications = notified_plans(&owner).await;
     let (started, release) = block_provider(&owner).await;
-    let life = lifecycle::lifespan(&owner, settings);
-    let JobFn::Async(schedule) = &life.jobs[5] else {
+    let life = lifecycle::lifespan(&owner, settings, Arc::new(Logger::new(None)));
+    let JobFn::Async(schedule) = &life.jobs[6] else {
         panic!("expected scheduled EMS job")
     };
     let run = tokio::spawn(schedule());
@@ -464,8 +476,11 @@ async fn manual_weather_refresh_reports_exhausted_sources_and_recovers_on_reconf
     for path in ["/v1/prediction/update", "/v1/prediction/update/OpenMeteo"] {
         let result = app.handle(request("POST", path, "")).await;
         assert_eq!(result.status, 503);
-        assert_eq!(json(&result)["title"], "Weather forecast unavailable");
+        assert_eq!(json(&result)["title"], "Prediction update failed");
     }
+    // Another provider alone does not report the weather.
+    let other = "/v1/prediction/update/LoadImport?force_enable=true";
+    assert_eq!(app.handle(request("POST", other, "")).await.status, 200);
     let failed = json(&read(&app, "/v1/models").await);
     assert_eq!(failed["weather"]["state"], "error");
     assert!(failed["weather"]["reason"].is_string());
@@ -935,13 +950,13 @@ async fn observed_heat_is_compared_without_adopting_the_fit() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn restart_waits_for_active_work_and_a_successful_save() {
+async fn restart_answers_at_once_and_saves_after_the_accepted_work() {
     let trace: Json = serde_json::from_str(include_str!(
         "../../../../../parity/rest/golden/e/configured.json"
     ))
     .unwrap();
     let world = support::World::new("restart-fence");
-    let (owner, app, _) = start(
+    let (owner, app, settings) = start(
         &world,
         Pins::new(instant_us(trace["setup"]["now"].as_str().unwrap()).unwrap()),
     )
@@ -958,40 +973,68 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
         .await
         .unwrap()
         .unwrap();
-    let file = world.root.join("measurement.json");
-    std::fs::create_dir(&file).unwrap();
-    let restart = || request("POST", "/v1/admin/server/restart", "");
+    // Accepted behind the running update.
     let caller = app.clone();
-    let queued = tokio::spawn(async move { caller.handle(restart()).await });
+    let queued = tokio::spawn(async move {
+        let mut request = request("PUT", "/v1/config/ems/interval", "607");
+        request
+            .headers
+            .push((b"idempotency-key".to_vec(), b"accepted-1".to_vec()));
+        caller.handle(request).await
+    });
     tokio::task::yield_now().await;
-    assert!(!queued.is_finished());
-    assert_eq!(json(&read(&app, "/v1/runtime").await)["queued"], 1);
+    // The restart does not wait for the update.
+    let restart = || request("POST", "/v1/admin/server/restart", "");
+    let answer = tokio::time::timeout(Duration::from_secs(1), app.handle(restart()))
+        .await
+        .unwrap();
+    assert_eq!(json(&answer)["message"], "Restarting EOS...");
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["draining"], true);
+    assert_eq!(app.handle(restart()).await.status, 503);
+    let save = exit_save(&owner, settings);
+    // The save goes on without an operation that does not end in time.
+    tokio::time::pause();
+    save().await.unwrap();
+    tokio::time::resume();
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["save_failed"], true);
     release.send(()).unwrap();
     assert_eq!(update.await.unwrap().status, 200);
-    assert_eq!(queued.await.unwrap().status, 500);
-    let status = json(&read(&app, "/v1/runtime").await);
-    assert_eq!(status["draining"], false);
-    assert_eq!(status["save_failed"], true);
+    assert_eq!(queued.await.unwrap().status, 200);
+    let receipt = json(&read(&app, "/v1/operations/accepted-1").await);
+    assert_eq!(receipt["state"], "completed");
+    // A failing part neither prevents the others nor the restart.
+    let file = world.root.join("measurement.json");
+    if file.is_file() {
+        std::fs::remove_file(&file).unwrap();
+    }
+    std::fs::create_dir(&file).unwrap();
+    let index = world.root.join("cache/cachefilestore.json");
+    let _ = std::fs::remove_file(&index);
+    save().await.unwrap();
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["save_failed"], true);
+    assert!(index.is_file());
     std::fs::remove_dir(&file).unwrap();
-    assert_eq!(app.handle(restart()).await.status, 200);
+    save().await.unwrap();
+    assert_eq!(json(&read(&app, "/v1/runtime").await)["save_failed"], false);
     assert!(file.is_file());
-    assert_eq!(json(&read(&app, "/v1/runtime").await)["draining"], true);
-    assert_eq!(
-        app.handle(request("POST", "/v1/prediction/update", ""))
-            .await
-            .status,
-        503
-    );
+    let saved: Json =
+        serde_json::from_slice(&std::fs::read(world.root.join("EOS.config.json")).unwrap())
+            .unwrap();
+    assert_eq!(saved["ems"]["interval"], 607.0);
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn restart_saves_pending_automatic_settings_only() {
-    for mode in ["AUTOMATIC", "MANUAL", "untouched"] {
+async fn restart_saves_automatic_settings_only() {
+    for mode in ["AUTOMATIC", "MANUAL", "untouched", "refused"] {
         let world = support::World::new(mode);
-        let (_owner, app, _) = start_with_clock(&world, None).await;
+        let (owner, app, settings) = start_with_clock(&world, None).await;
         let file = world.root.join("EOS.config.json");
         let before = std::fs::read(&file).ok();
-        if mode != "untouched" {
+        if mode == "refused" {
+            // The remaining state is saved nevertheless.
+            std::fs::remove_file(&file).unwrap();
+            std::fs::create_dir(&file).unwrap();
+        } else if mode != "untouched" {
             let body =
                 serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
             let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
@@ -1003,13 +1046,73 @@ async fn restart_saves_pending_automatic_settings_only() {
                 .status,
             200
         );
-        if mode == "AUTOMATIC" {
-            let saved: Json = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
-            assert_eq!(saved["ems"]["interval"], 607.0);
-        } else {
-            assert_eq!(std::fs::read(file).ok(), before);
+        exit_save(&owner, settings)().await.unwrap();
+        let after = std::fs::read(&file).ok();
+        if mode == "refused" {
+            continue;
         }
+        if mode == "MANUAL" {
+            assert_eq!(after, before);
+            continue;
+        }
+        // The settings in use also replace the untouched minimum file of a first start.
+        let saved: Json = serde_json::from_slice(&after.unwrap()).unwrap();
+        assert_eq!(saved["cache"]["subpath"], "cache");
+        assert_eq!(
+            saved["ems"]["interval"],
+            if mode == "AUTOMATIC" {
+                607.0.into()
+            } else {
+                Json::Null
+            }
+        );
     }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn an_edited_file_is_kept_and_reported() {
+    let world = support::World::new("edited");
+    let file = world.root.join("EOS.config.json");
+    let document = |latitude: &str| {
+        format!(
+            r#"{{"general": {{"version": "{}", "latitude": {latitude}}}, "logging": {{"file_level": "INFO"}}}}"#,
+            crate::startup::EOS_VERSION
+        )
+    };
+    std::fs::write(&file, document("50.0")).unwrap();
+    let (owner, app, settings) = start_with_clock(&world, None).await;
+    let reports = |text: &str| {
+        std::fs::read_to_string(world.root.join("output/eos.log"))
+            .unwrap()
+            .lines()
+            .filter(|line| line.contains(text))
+            .count()
+    };
+    // Files that cannot be loaded: the settings in use and the file stay. The log names the
+    // mistake, but not a rejected value.
+    for edited in ["{".to_owned(), document(r#""north-private""#)] {
+        std::fs::write(&file, &edited).unwrap();
+        let reset = app.handle(request("POST", "/v1/config/reset", "")).await;
+        assert_eq!(reset.status, 400);
+        assert_eq!(reports("Failed to read configuration file"), 1);
+        assert_eq!(reports("line 1 column 2"), 1);
+        let latitude = app
+            .handle(request("GET", "/v1/config/general/latitude", ""))
+            .await;
+        assert_eq!(json(&latitude), 50.0);
+    }
+    let restart = app
+        .handle(request("POST", "/v1/admin/server/restart", ""))
+        .await;
+    assert_eq!(restart.status, 200);
+    exit_save(&owner, settings)().await.unwrap();
+    assert_eq!(reports("was changed since EOS last read or saved it."), 1);
+    assert_eq!(reports("north-private"), 0);
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("north-private")
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -1055,8 +1158,8 @@ async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
             assert!(receipt["finished_at"].is_string());
             assert_eq!(app.handle(update).await.status, 409);
         } else {
-            let life = lifecycle::lifespan(&owner, settings);
-            let JobFn::Async(schedule) = &life.jobs[5] else {
+            let life = lifecycle::lifespan(&owner, settings, Arc::new(Logger::new(None)));
+            let JobFn::Async(schedule) = &life.jobs[6] else {
                 panic!("expected scheduled EMS job")
             };
             assert!(schedule().await.is_err());
@@ -1070,4 +1173,93 @@ async fn provider_panic_finishes_the_receipt_and_clears_run_progress() {
         assert_eq!(app.handle(update).await.status, 200);
         assert_eq!(retried.try_recv(), Ok(()));
     }
+}
+
+/// Takes the place of the sockets of the announcement.
+struct Announced;
+
+static CALLS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn called(name: &str, service: &eos_mdns::Service) -> std::io::Result<()> {
+    let call = format!(
+        "{name} {} {:?} {:?}",
+        service.port, service.addresses, service.properties[3]
+    );
+    CALLS.lock().unwrap().push(call);
+    Ok(())
+}
+
+impl eos_mdns::Network for Announced {
+    fn open(_: &eos_mdns::Interfaces, _: eos_mdns::Versions) -> std::io::Result<Self> {
+        Ok(Self)
+    }
+
+    async fn register(&mut self, service: &mut eos_mdns::Service) -> std::io::Result<()> {
+        called("register", service)
+    }
+
+    async fn set_interfaces(
+        &mut self,
+        _: &eos_mdns::Interfaces,
+        _: eos_mdns::Versions,
+    ) -> std::io::Result<()> {
+        Ok(())
+    }
+
+    async fn update(&mut self, service: &eos_mdns::Service) -> std::io::Result<()> {
+        called("update", service)
+    }
+
+    async fn unregister(&mut self, service: &eos_mdns::Service) -> std::io::Result<()> {
+        called("unregister", service)
+    }
+
+    async fn serve(&mut self, time: Duration) {
+        tokio::time::sleep(time).await;
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_announcement_starts_and_ends_with_the_server() {
+    let world = support::World::new("mdns");
+    let (owner, app, settings) = start(&world, Pins::new(0)).await;
+    // The fixture process announces nothing.
+    assert!(settings.borrow().mdns.is_none());
+    let read = || owner.call(|state| crate::mdns::settings(&state.config));
+    let default = read().await.unwrap();
+    assert!(default.enabled);
+    assert_eq!(default.eosdash_port, None);
+    let body = serde_json::json!({"server": {
+        "port": 8600, "eosdash_port": 8700, "mdns_host": "192.0.2.1", "host": "127.0.0.1",
+    }});
+    let changed = app.handle(request("PUT", CONFIG, &body.to_string())).await;
+    assert_eq!(changed.status, 200);
+    let log = Arc::new(Logger::new(None));
+    let mut settings = read().await.unwrap();
+    settings.eosdash_port = Some(settings.port);
+    let folder = settings.data_folder.clone();
+    let disabled = eos_mdns::Settings {
+        enabled: false,
+        ..settings.clone()
+    };
+    assert!(crate::mdns::start::<Announced>(disabled, log.clone()).is_none());
+    let running = crate::mdns::start::<Announced>(settings, log).unwrap();
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while CALLS.lock().unwrap().is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    running.stop().await;
+    let calls = std::mem::take(&mut *CALLS.lock().unwrap());
+    let service = r#"8600 [192.0.2.1] ("eosdash_port", "8600")"#;
+    assert_eq!(
+        calls,
+        [
+            format!("register {service}"),
+            format!("unregister {service}")
+        ]
+    );
+    assert!(folder.join("instance_id").is_file());
 }

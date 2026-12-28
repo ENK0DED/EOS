@@ -97,10 +97,20 @@ pub fn datetime_in(us: i64, zone: &str) -> Result<DateTime> {
 ///
 /// What `to_datetime` raises for the text.
 pub fn parse_datetime(text: &str) -> Result<DateTime> {
+    parse_datetime_in(text, None)
+}
+
+/// `to_datetime(text, in_timezone=zone)`: a text without an offset is a local time of
+/// `zone`, of the process if it is `None`.
+///
+/// # Errors
+///
+/// What `to_datetime` raises for the text.
+pub fn parse_datetime_in(text: &str, zone: Option<&str>) -> Result<DateTime> {
     match to_datetime(
         &Input::Str(text.to_owned()),
         &Input::None,
-        &Input::None,
+        &zone.map_or(Input::None, |zone| Input::Str(zone.to_owned())),
         false,
         false,
     )? {

@@ -708,6 +708,10 @@ even where the bytes would parse. A placeholder in what a server sends (body, he
 value, watched file) is always a difference: it names no folder. The
 folder of the installed package is written as `@EOS_PARITY_PACKAGE@` and never replaced:
 the one answer that names it excludes it, on the recorded side only. The placeholders are also used in header values.
+The entity tag of a configuration value has a random key, so it is written as
+`@EOS_PARITY_ETAG_1@`, `..._2@` and so on, in the order in which the server first sent
+each one: equal numbers are equal tags. An `If-Match` header of a request names a tag the
+same way.
 A recorded `content-length` is the length of the body as stored, with the placeholders:
 the real length depends on the length of the root, so on where the recording runs. The
 recorder checks the real header against the real body, the replay the same of the server
@@ -760,7 +764,7 @@ The control is test-only; a server must not offer it without the variable.
   the next. It is a deterministic stand-in for the periodic jobs, not the real first
   tick (above): every job runs, however little time has passed. The jobs, with the
   setting of their interval: `autosave_config` (`general.config_save_interval_sec`),
-  `cache_clear` (`cache.cleanup_interval`), `save_eos_database`
+  `cache_clear` (`cache.cleanup_interval`), `save_measurements` and `save_predictions`
   (`database.autosave_interval_sec`), `compact_eos_database`
   (`database.compaction_interval_sec`), `manage_energy` (`ems.interval`). A job whose
   interval setting is `null` is skipped, and so is the supervision of EOSdash
@@ -790,7 +794,7 @@ What a server under test must do besides, as the Python server under
   in answers and in validation errors alike. The seed `20261216` of Python's `random`
   and of temporary names shows in no answer.
 - The version: `general.version` is the version string of the reference package,
-  `0.4.0rc7.dev2612111285354784` in the cases; only after a configuration file that is
+  `0.4.2.dev2612280362093933` in the cases; only after a configuration file that is
   no JSON (`c/unreadable`) is it `null`.
 - Fixtures: an entry with `"error": "connection"` fails the request as without a
   network; an entry answers every request with its method and URL (it is not used up);

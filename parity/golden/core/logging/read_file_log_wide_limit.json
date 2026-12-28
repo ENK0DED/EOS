@@ -48,8 +48,29 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -60,8 +81,29 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -72,8 +114,29 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -84,8 +147,29 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -96,8 +180,17 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
    }
   },
   {
@@ -108,8 +201,17 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
    }
   },
   {
@@ -120,8 +222,17 @@
     "tail": false
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
    }
   },
   {
@@ -132,8 +243,23 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -144,8 +270,23 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -156,8 +297,23 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -168,8 +324,23 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "error": ["AttributeError", "'list' object has no attribute 'get'"],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ]
+    ]
    }
   },
   {
@@ -180,8 +351,21 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
    }
   },
   {
@@ -192,8 +376,21 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
    }
   },
   {
@@ -204,8 +401,21 @@
     "tail": true
    },
    "result": {
-    "error": ["TypeError", "read_file_log() got an unexpected keyword argument 'regex'"],
-    "loads": []
+    "entries": [
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
    }
   }
  ]

@@ -28469,7 +28469,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":900,\"horizon_hours\":12,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":1},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":48,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -29406,7 +29409,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":2.5},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -32748,7 +32754,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":1},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40189,7 +40198,8 @@
      }
     },
     "logs": [
-     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."]
+     ["WARNING", "Configuration: optimization/algorithm is ignored. It has no effect, as OHMRAKEL42 is always used. See optimization/search for the settings of its search."],
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ],
     "ignored": ["algorithm"]
    }
@@ -40286,7 +40296,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":1},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40381,7 +40394,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":\"1\"},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40476,7 +40492,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":1.5},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40571,7 +40590,10 @@
      "dump_json": {
       "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"a\":1.0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
      }
-    }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40666,6 +40688,1029 @@
       "ok": "[{\"type\":\"float_type\",\"loc\":[\"penalties\",\"a\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"penalties\",\"a\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"penalties\",\"a\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "penalty 0",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": 0
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 0
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 0
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 0
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty -0.0",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "8000000000000000", "repr": "-0.0"}
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': -0.0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "8000000000000000", "repr": "-0.0"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "8000000000000000", "repr": "-0.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "8000000000000000", "repr": "-0.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":-0.0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty -1",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": -1
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got -1.",
+       "input": {
+        "ev_soc_miss": -1
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got -1."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got -1. [type=value_error, input_value={'ev_soc_miss': -1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got -1.\",\"input\":{\"ev_soc_miss\":-1},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got -1.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty -1e-300",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "81a56e1fc2f8f359", "repr": "-1e-300"}
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got -1e-300.",
+       "input": {
+        "ev_soc_miss": {"$f64": "81a56e1fc2f8f359", "repr": "-1e-300"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got -1e-300."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got -1e-300. [type=value_error, input_value={'ev_soc_miss': -1e-300}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got -1e-300.\",\"input\":{\"ev_soc_miss\":-1e-300},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got -1e-300.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty 1e+308",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 1e+308}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":1e+308},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty inf",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got inf.",
+       "input": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got inf."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got inf. [type=value_error, input_value={'ev_soc_miss': inf}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got inf.\",\"input\":{\"ev_soc_miss\":Infinity},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got inf.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty nan",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got nan.",
+       "input": {
+        "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got nan."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got nan. [type=value_error, input_value={'ev_soc_miss': nan}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got nan.\",\"input\":{\"ev_soc_miss\":NaN},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got nan.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": ["int", "89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608"]
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": ["int", "89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608"]
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": ["int", "89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608"]
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": ["int", "89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608"]
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty '3'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": "3"
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 3.0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4008000000000000", "repr": "3.0"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4008000000000000", "repr": "3.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4008000000000000", "repr": "3.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":3.0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty ' 2.5 '",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": " 2.5 "
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 2.5}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4004000000000000", "repr": "2.5"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4004000000000000", "repr": "2.5"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4004000000000000", "repr": "2.5"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":2.5},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty '-1'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": "-1"
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got '-1'.",
+       "input": {
+        "ev_soc_miss": "-1"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got '-1'."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got '-1'. [type=value_error, input_value={'ev_soc_miss': '-1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got '-1'.\",\"input\":{\"ev_soc_miss\":\"-1\"},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got '-1'.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty 'inf'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": "inf"
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got 'inf'.",
+       "input": {
+        "ev_soc_miss": "inf"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got 'inf'."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got 'inf'. [type=value_error, input_value={'ev_soc_miss': 'inf'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got 'inf'.\",\"input\":{\"ev_soc_miss\":\"inf\"},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got 'inf'.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty 'nan'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": "nan"
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be finite and at least 0, got 'nan'.",
+       "input": {
+        "ev_soc_miss": "nan"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be finite and at least 0, got 'nan'."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be finite and at least 0, got 'nan'. [type=value_error, input_value={'ev_soc_miss': 'nan'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be finite and at least 0, got 'nan'.\",\"input\":{\"ev_soc_miss\":\"nan\"},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be finite and at least 0, got 'nan'.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty 'abc'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": "abc"
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be a finite number, got 'abc'.",
+       "input": {
+        "ev_soc_miss": "abc"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be a finite number, got 'abc'."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be a finite number, got 'abc'. [type=value_error, input_value={'ev_soc_miss': 'abc'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be a finite number, got 'abc'.\",\"input\":{\"ev_soc_miss\":\"abc\"},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be a finite number, got 'abc'.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalty ''",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "ev_soc_miss": ""
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "penalties"],
+       "msg": "Value error, penalties.ev_soc_miss must be a finite number, got ''.",
+       "input": {
+        "ev_soc_miss": ""
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "penalties.ev_soc_miss must be a finite number, got ''."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\npenalties\n  Value error, penalties.ev_soc_miss must be a finite number, got ''. [type=value_error, input_value={'ev_soc_miss': ''}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"penalties\"],\"msg\":\"Value error, penalties.ev_soc_miss must be a finite number, got ''.\",\"input\":{\"ev_soc_miss\":\"\"},\"ctx\":{\"error\":\"penalties.ev_soc_miss must be a finite number, got ''.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalties unknown names",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalties": {
+      "former": -1,
+      "ev_soc_miss": "5",
+      "older": "x",
+      "battery_reserve_miss": 0
+     }
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=900, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'former': -1, 'ev_soc_miss': 5.0, 'older': 'x', 'battery_reserve_miss': 0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["penalties"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "former": -1,
+        "ev_soc_miss": {"$f64": "4014000000000000", "repr": "5.0"},
+        "older": "x",
+        "battery_reserve_miss": 0
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["penalties"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "former": -1,
+        "ev_soc_miss": {"$f64": "4014000000000000", "repr": "5.0"},
+        "older": "x",
+        "battery_reserve_miss": 0
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 900,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "former": -1,
+        "ev_soc_miss": {"$f64": "4014000000000000", "repr": "5.0"},
+        "older": "x",
+        "battery_reserve_miss": 0
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"former\":-1,\"ev_soc_miss\":5.0,\"older\":\"x\",\"battery_reserve_miss\":0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    },
+    "logs": [
+     ["WARNING", "optimization.penalties: 'former' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
+     ["WARNING", "optimization.penalties: 'older' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
+    ]
    }
   },
   {
@@ -40798,6 +41843,7 @@
      }
     },
     "logs": [
+     ["WARNING", "optimization.penalties: 'a' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
      ["WARNING", "optimization.penalties: 'b' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."],
      ["WARNING", "optimization.penalties: 'c' is unknown and has no effect. Known are: ev_soc_miss, ac_charge_break_even, battery_full_charge_miss, battery_reserve_miss."]
     ]

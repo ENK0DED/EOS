@@ -127,7 +127,13 @@ def _columns(intervals: list[en.EnergyInterval]) -> dict[str, Any]:
 
 
 def energy_intervals(
-    samples: Any, channel: Any, start: Any, end: Any, interval_seconds: Any, quality: Any
+    samples: Any,
+    channel: Any,
+    start: Any,
+    end: Any,
+    interval_seconds: Any,
+    quality: Any,
+    overlapping: Any = (),
 ) -> dict[str, Any]:
     """``energy_intervals`` of a history, a channel and a window, as columns."""
     intervals = en.energy_intervals(
@@ -137,8 +143,18 @@ def energy_intervals(
         decode(end, {}),
         decode(interval_seconds, {}),
         _quality(quality),
+        frozenset(overlapping),
     )
     return _columns(intervals)
+
+
+def overlapping_readings(timestamps: Any, channel: Any) -> list[float]:
+    """``overlapping_readings`` of a channel, sorted."""
+    return sorted(
+        en.overlapping_readings(
+            timestamps, MeasurementChannelSettings.model_construct(**decode(channel, {}))
+        )
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -354,6 +370,29 @@ def _hourly_case() -> Case:
     return case
 
 
+def _overlapping_case() -> Case:
+    case = Case(
+        "measurement/energy/overlapping_readings",
+        overlapping_readings,
+        "Readings less than the duration of a source interval apart, with fractions of a "
+        "second, runs of them, and the channels without source intervals.",
+    )
+    t = 1_700_000_000.0
+    mixed = [t, t + 900, t + 1500, t + 1800, t + 2700, t + 3599.999999, t + 4500, t + 9000]
+    for label, channel in (
+        ("start", INTERVAL_START), ("end", INTERVAL_END),
+        ("300 s", {**INTERVAL_START, "interval_seconds": 300}),
+        ("2**70 s", {**INTERVAL_START, "interval_seconds": 2**70}),
+        ("0 s", {**INTERVAL_START, "interval_seconds": 0}),
+        ("no duration", {**INTERVAL_START, "interval_seconds": None}),
+        ("meter", {**METER_WH, "interval_seconds": 900}), ("power", POWER_HOLD),
+    ):  # fmt: skip
+        case.call(label, mixed, encode(channel))
+    case.call("none", [], encode(INTERVAL_START))
+    case.call("one", [t], encode(INTERVAL_START))
+    return case
+
+
 def _energy_case() -> Case:  # noqa: PLR0915
     case = Case(
         "measurement/energy/energy_intervals",
@@ -369,8 +408,8 @@ def _energy_case() -> Case:  # noqa: PLR0915
                       (1800, None), (2400, 700.0), (3700, 800.0))))  # fmt: skip
 
     def call(label: str, samples: Any, channel: Any, start: Any = w0, end: Any = w1,
-             interval: Any = 900, quality: Any = None) -> None:  # fmt: skip
-        case.call(label, samples, encode(channel), start, end, encode(interval), quality)
+             interval: Any = 900, quality: Any = None, **more: Any) -> None:  # fmt: skip
+        case.call(label, samples, encode(channel), start, end, encode(interval), quality, **more)
 
     # Refusals, in the order the reference checks them.
     for quantity, unit in (("temperature", "degC"), ("presence", "1")):
@@ -469,6 +508,18 @@ def _energy_case() -> Case:  # noqa: PLR0915
     call("source intervals one microsecond overlapping", tight, INTERVAL_START)
     call("source intervals touching", _table(np.array([t, t + 900]) * US, [5.0, 6.0]), INTERVAL_END)
 
+    # Overlapping source intervals are left out in full, by the times given too.
+    five = np.arange(-1, 6) * 900 + np.array([0, 0, 0, -300, 0, 0, 0])
+    some = _table((t + five) * US, 10.0 + np.arange(7) * 0.37, [i == 3 for i in range(7)])
+    given = [t - 900.0, t + 3600.0, t + 1.0]
+    for label, channel in (("start", INTERVAL_START), ("end", INTERVAL_END)):
+        for window in (900, 600, 3600):
+            call(f"one reading out of place, {label}, {window} s", some, channel, interval=window)
+        call(f"overlaps of the caller, {label}", some, channel, end=_dt(t + 5400),
+             quality=_qtable([(t * US, 1, False, None), ((t + 1500) * US, 2, False, None)]),
+             overlapping=given)  # fmt: skip
+    call("overlaps of the caller, power", steady, POWER_LINEAR, overlapping=[float(t)])
+
     # Readings of every kind and qualities with resets and generations.
     kinds = _pairs(*((EPOCH + datetime.timedelta(seconds=t + 300 * i), v) for i, v in
                      enumerate((100, 2**70, True, "1.0", float("nan"), 250.0, float("inf"),
@@ -532,4 +583,5 @@ def _energy_case() -> Case:  # noqa: PLR0915
 
 def record() -> list[Case]:
     """Record the cases of ``measurement/energy.py``."""
-    return [_valid_reading_case(), _valid_reading_each_case(), _hourly_case(), _energy_case()]
+    return [_valid_reading_case(), _valid_reading_each_case(), _hourly_case(), _overlapping_case(),
+            _energy_case()]  # fmt: skip

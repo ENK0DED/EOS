@@ -9,6 +9,7 @@ pub const ID: &str = "PVForecastPVNode";
 pub const CACHE_PATHS: &[&str] = &[
     "general/latitude",
     "general/longitude",
+    "general/timezone",
     "pvforecast/planes",
     "pvforecast/pvnode",
 ];
@@ -91,31 +92,16 @@ pub fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime,
     }
     Ok(values)
 }
-/// Fetch one site forecast. Disabled providers leave the update time unchanged.
-pub fn update(
-    seq: &mut DataSequence,
-    i: &PlaneInputs<'_>,
-    t: &dyn Transport,
-) -> Result<Option<DateTime>> {
-    if !enabled(i.settings, ID) {
-        return Ok(None);
-    }
+/// Fetch one site forecast.
+pub fn update(seq: &mut DataSequence, i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<DateTime> {
     let body = forecast(i, t)?;
     apply(seq, &body, i.zone)?;
-    Ok(Some(datetime(Input::None, i.zone)?))
+    datetime(Input::None, i.zone)
 }
 
-/// Fetch an inline or saved site, returning the cacheable JSON response.
+/// Fetch an inline or saved site, returning the cacheable JSON response. An answer
+/// without values is an error, so that it is not cached.
 pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
-    forecast_tracked(i, t, &mut None)
-}
-
-/// Report the HTTP receipt before decoding the cacheable response.
-pub fn forecast_tracked(
-    i: &PlaneInputs<'_>,
-    t: &dyn Transport,
-    received: &mut Option<DateTime>,
-) -> Result<Value> {
     let settings = section(i.settings, "pvnode")?;
     let key = text(settings, "api_key");
     if key.is_empty() {
@@ -145,8 +131,13 @@ pub fn forecast_tracked(
         body,
         Some("Failed to fetch pvforecast from pvnode API"),
     )?;
-    *received = Some(datetime(Input::None, i.zone)?);
-    response.json().map_err(http_error)
+    let answer = response.json().map_err(http_error)?;
+    if extract_values(&answer, i.zone)?.is_empty() {
+        return Err(DataError::value(
+            "The answer of the pvnode API holds no PV forecast values.",
+        ));
+    }
+    Ok(answer)
 }
 
 /// Apply a cached or freshly fetched site response.

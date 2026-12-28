@@ -23,7 +23,7 @@ pub fn elec_fee_fixed_common_settings() -> Arc<ModelClass> {
          for consumed energy, accumulating all applicable fixed per-kWh charges (e.g. \
          network charge, metering fee, concession fee) into a single amount [amount/kWh]. \
          If not provided, no fixed per-kWh consumption fee is applied.",
-        &[("00:00", "8 hours", 0.00288), ("08:00", "16 hours", 0.0034)],
+        &[("00:00", "08:00", 0.00288), ("08:00", "00:00", 0.0034)],
     );
     let builder = fixed_schedule(
         builder,
@@ -34,18 +34,18 @@ pub fn elec_fee_fixed_common_settings() -> Arc<ModelClass> {
          tax) into a single percentage [%]. This is a percentage of the fee amount, not a \
          per-kWh rate. If not provided, no percentage-based consumption surcharge is \
          applied.",
-        &[("00:00", "24 hours", 19.0)],
+        &[("00:00", "00:00", 19.0)],
     );
     let builder = fixed_schedule(
         builder,
         "feedin_amt_kwh",
-        "Sequence of time windows defining the total deduction from feed-in energy per Wh \
-         [amount/Wh]. This is the accumulation of all fixed per-Wh charges deducted from \
+        "Sequence of time windows defining the total deduction from feed-in energy per kWh \
+         [amount/kWh]. This is the accumulation of all fixed per-kWh charges deducted from \
          feed-in energy - such as metering fees or grid-operator handling charges - into \
          a single amount. Applied after the percentage-based deduction, i.e. it reduces \
-         the price by a flat amount per Wh rather than by a share of the raw price. If \
+         the price by a flat amount per kWh rather than by a share of the raw price. If \
          not provided, no fixed per-kWh feed-in fee is applied.",
-        &[("00:00", "8 hours", 0.00288), ("08:00", "16 hours", 0.0034)],
+        &[("00:00", "08:00", 0.00288), ("08:00", "00:00", 0.0034)],
     );
     let builder = fixed_schedule(
         builder,
@@ -57,7 +57,7 @@ pub fn elec_fee_fixed_common_settings() -> Arc<ModelClass> {
          `raw_price * (100 - percent) / 100`, i.e. it scales down the raw price rather \
          than adding a surcharge to it. If not provided, no percentage-based feed-in \
          deduction is applied.",
-        &[("00:00", "24 hours", 19.0)],
+        &[("00:00", "00:00", 19.0)],
     );
     builder.build()
 }

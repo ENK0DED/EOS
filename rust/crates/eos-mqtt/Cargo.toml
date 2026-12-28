@@ -1,0 +1,21 @@
+[package]
+name = "eos-mqtt"
+description = "The part of an MQTT 3.1.1 client the MQTT adapter needs: retained QoS 1 messages over a background connection"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The client identifier for a broker that refuses an empty one.
+getrandom.workspace = true
+# One network thread per connection: sockets, timers and the wake-up of the sender.
+tokio.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

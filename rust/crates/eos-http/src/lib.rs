@@ -1,5 +1,5 @@
-//! The HTTP layer of the EOS server, below the handlers: uvicorn 0.54 (httptools), Starlette
-//! 1.7 and FastAPI 0.162 as `akkudoktoreos.server.eos` uses them, `server/rest/error.py`,
+//! The HTTP layer of the EOS server, below the handlers: uvicorn 0.58 (httptools), Starlette
+//! 1.7 and FastAPI 0.168 as `akkudoktoreos.server.eos` uses them, `server/rest/error.py`,
 //! the retention manager, the command line and the container health check.
 //!
 //! See `rust/PORTING.md`, "The HTTP layer (`eos-http`)", for the rules and the cases that

@@ -2,7 +2,7 @@
 
 ``rust/crates/eos-pydantic-schema`` re-declares the twelve models of
 ``parity/targets/pydanticmodels.py`` and replays ``model_json_schema`` of each in both
-modes, ``models_json_schema`` over all of them, and FastAPI 0.162.0's ``get_definitions``
+modes, ``models_json_schema`` over all of them, and FastAPI 0.168.4's ``get_definitions``
 over all of them as FastAPI calls it for an OpenAPI document: one ``ModelField`` per
 model and mode, with ``separate_input_output_schemas``. The results are recorded as
 ``parity/targets/pydanticschemafeatures.py`` records them.

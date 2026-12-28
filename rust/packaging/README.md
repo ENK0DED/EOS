@@ -10,7 +10,7 @@ Use a Linux checkout with Git, Bash, GNU coreutils and tar. Start with the
 workspace Rust toolchain (1.99.1) and a populated Cargo cache for the entire
 lockfile, including other targets. The external Python 3.13 environment must
 already contain the locked project and dev dependencies, including pvlib
-0.16.1, h5py, PyYAML and pytest. Use Bun 1.5.0 with dependencies installed in
+0.16.2, h5py, PyYAML and pytest. Use Bun 1.5.0 with dependencies installed in
 `web/` from `bun.lock` using `bun install --frozen-lockfile`. The build uses a temporary copy of tracked web files and resolves
 the frozen lockfile from the local Bun cache. Run from the repository root
 as an ordinary user.
@@ -80,6 +80,23 @@ volume while stopped, including `/data/config/EOS.config.json`, user profiles
 and databases. Keep the data path under `/data` when importing settings.
 The probe runs `wattwerk --healthcheck` using the port the server writes to
 `/data/health-port`. The app uses one listener on container port 8503.
+
+### Announce the server on the local network
+
+The server announces itself via mDNS as `_akkudoktor-eos._tcp` (`server.mdns_enabled`, on by
+default). A Docker bridge does not forward multicast, so with the command above clients on the
+local network do not find it. On Linux, run the container in the network of the host instead:
+
+```fish
+docker run -d --name wattwerk --restart unless-stopped --stop-timeout 60 \
+    --network host -v wattwerk-data:/data wattwerk:local --host 0.0.0.0 --port 8513
+```
+
+The server then listens on port 8513 of **all** addresses of the host, without a login. Use this
+only in a network you trust. There is no port mapping, and the port must be free. Anyone in
+the network can see the version and the port. Set `EOS_SERVER__MDNS_ENABLED=false` to turn the
+announcement off. It works the same on both networks otherwise, see
+[Network Discovery](../../docs/akkudoktoreos/integration.md).
 
 ## Storage and EOS import
 

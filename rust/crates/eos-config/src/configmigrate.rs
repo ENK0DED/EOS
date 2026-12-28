@@ -13,23 +13,32 @@
 //! with `PYTHONHASHSEED=0` (see `eos_devsettings::formersettings`).
 
 use std::ffi::OsStr;
+use std::fs::OpenOptions;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use eos_coremodel::pydantic::{PrivateStore, set_nested_value};
+use eos_coremodel::pydantic::{PrivateStore, set_nested_value_detailed};
 use eos_devsettings::formersettings::{
     FORMER_GROUPS, PROFILE_KEYS, convert_former_device, has_former_fields, is_former_version,
     move_former_import_limit, uses_direct_marketing,
 };
 use eos_pydantic::model;
 use eos_pydantic::schema::{ModelClass, Type};
-use eos_pydantic::value::{Dict, Value, py_eq};
+use eos_pydantic::value::{CompareOp, Dict, Value, py_eq, try_py_compare};
 
 use crate::base::new_instance;
 use crate::classes::Classes;
+use crate::devices::DEVICE_COLLECTIONS;
 use crate::error::{
-    Error, from_core, from_fn, from_former, from_settings, os_error, os_error2, raised, value_error,
+    Error, from_fn, from_former, from_settings, os_error, os_error2, raised, text_without_values,
+    value_error,
 };
+use crate::general::{GeneralOf, ZONE_FIELDS};
+
+/// `class MigrationError(ValueError)`: the content of a configuration file can be read, but
+/// not be migrated.
+pub const MIGRATION_ERROR: &str = "MigrationError";
 
 /// `_DEVICE_KEY_PREFIXES`: the device collections that were lists, with the prefix of the
 /// key of a device without `device_id`.
@@ -303,6 +312,22 @@ fn migrate_inverter_item(item: &mut Dict) {
         .into_iter()
         .filter(|name| item.get_str(name).is_some())
         .collect();
+    let device_id = item
+        .get_str("device_id")
+        .map_or_else(|| "None".to_owned(), Value::str);
+    if matches!(
+        item.get_str("ac_charge_limits_total_charge"),
+        Some(Value::Bool(true))
+    ) {
+        log(
+            "WARNING",
+            &format!(
+                "Inverter '{device_id}': 'ac_charge_limits_total_charge' is a property of the \
+                 inverter profile now. The default profile does not limit PV charging by the \
+                 AC charge power; select an inverter profile that does."
+            ),
+        );
+    }
     for name in &dropped {
         pop(item, name);
     }
@@ -310,11 +335,11 @@ fn migrate_inverter_item(item: &mut Dict) {
         log(
             "ERROR",
             &format!(
-                "Inverter '{}': dropped {}; the values of the inverter profile apply. Adapt \
-                 the inverter profile if needed.",
-                item.get_str("device_id")
-                    .map_or_else(|| "None".to_owned(), Value::str),
-                dropped.join(", ")
+                "Inverter '{device_id}': dropped {}; the values of inverter profile '{}' \
+                 apply. Adapt the inverter profile if needed.",
+                dropped.join(", "),
+                item.get_str("inverter_profile")
+                    .map_or_else(|| "generic-hybrid".to_owned(), Value::str),
             ),
         );
     }
@@ -480,6 +505,20 @@ fn migrate_config_entity_device_positions(config_data: Dict) -> Dict {
         by_position.insert(Value::Str(new_parts.join("/")), entity_id.clone());
     }
     for (path, entity_id) in by_position.into_pairs() {
+        if let Some(replaced) = result.get(&path)
+            && !py_eq(replaced, &entity_id)
+        {
+            log(
+                "WARNING",
+                &format!(
+                    "Home Assistant config entity '{}' for '{}' is replaced by '{}', which \
+                     addressed the device by its list position.",
+                    replaced.str(),
+                    path.str(),
+                    entity_id.str()
+                ),
+            );
+        }
         result.insert(path, entity_id);
     }
     let mut config_data = config_data;
@@ -587,6 +626,147 @@ fn convert_devices_before_profiles(config_data: Dict) -> Result<Dict, Error> {
     Ok(config_data)
 }
 
+/// A map entry that moved: section, map name, old key and new key.
+struct Renamed {
+    section: &'static str,
+    map: &'static str,
+    old: Value,
+    new: Value,
+}
+
+/// `_key_maps_by_id(config_data)`: the device maps and the thermal zones keyed by the id of
+/// their entries. An entry whose key differs from its `device_id` (`zone_id`) moves to the
+/// key of its id: the id is what other settings refer to. Home Assistant config paths that
+/// name the old key follow the entry. Entries without an id keep their key.
+///
+/// # Errors
+///
+/// `ValueError` where two entries of a map would get the same key.
+fn key_maps_by_id(mut config_data: Dict) -> Result<Dict, Error> {
+    let maps = DEVICE_COLLECTIONS
+        .into_iter()
+        .map(|group| ("devices", group, "device_id"))
+        .chain([("thermal", "zones", "zone_id")]);
+    let mut renamed: Vec<Renamed> = Vec::new();
+    for (section, map, id_field) in maps {
+        let Some(Value::Dict(container)) = config_data.get_mut(&key(section)) else {
+            continue;
+        };
+        let Some(Value::Dict(entries)) = container.get_str(map) else {
+            continue;
+        };
+        let mut keyed = Dict::new();
+        let mut old_key_of = Dict::new();
+        let before = renamed.len();
+        for (old, entry) in entries.iter() {
+            let new = match entry {
+                Value::Dict(fields) => match fields.get_str(id_field) {
+                    Some(Value::Str(id)) if !id.is_empty() => Value::Str(id.clone()),
+                    _ => old.clone(),
+                },
+                _ => old.clone(),
+            };
+            if let Some(first) = old_key_of.get(&new) {
+                return Err(value_error(format!(
+                    "{section}/{map}: the entries {} and {} both have the {id_field} {}. Give \
+                     every entry its own {id_field}.",
+                    first.repr(),
+                    old.repr(),
+                    new.repr()
+                )));
+            }
+            keyed.insert(new.clone(), entry.clone());
+            old_key_of.insert(new.clone(), old.clone());
+            if !py_eq(&new, old) {
+                log(
+                    "WARNING",
+                    &format!(
+                        "{section}/{map}: the entry {} has the {id_field} {new}. It is stored \
+                         under {new}, as other settings refer to the {id_field}.",
+                        old.repr(),
+                        new = new.repr()
+                    ),
+                );
+                renamed.push(Renamed {
+                    section,
+                    map,
+                    old: old.clone(),
+                    new,
+                });
+            }
+        }
+        if renamed.len() > before {
+            container.insert(key(map), Value::Dict(keyed));
+        }
+    }
+    if !renamed.is_empty() {
+        follow_renamed_keys(&mut config_data, &renamed);
+    }
+    Ok(config_data)
+}
+
+/// `_follow_renamed_keys(config_data, renamed)`: the old keys of moved entries renamed in
+/// the config paths of the Home Assistant adapter. A path with the old key addressed the
+/// entry, so it wins over a path that has the new key already. Measurement keys are not
+/// renamed, as a key that starts with the old key may belong to another device: a warning
+/// names them.
+fn follow_renamed_keys(config_data: &mut Dict, renamed: &[Renamed]) {
+    let Some(Value::Dict(adapter)) = config_data.get_mut(&key("adapter")) else {
+        return;
+    };
+    let Some(Value::Dict(homeassistant)) = adapter.get_mut(&key("homeassistant")) else {
+        return;
+    };
+    if let Some(Value::Dict(entity_ids)) = homeassistant.get_mut(&key("config_entity_ids")) {
+        let mut kept = Dict::new();
+        let mut moved = Vec::new();
+        for (path, entity_id) in entity_ids.iter() {
+            let parts = parts_of(path);
+            let new = renamed.iter().find(|entry| {
+                parts.len() >= 3
+                    && parts[0] == entry.section
+                    && parts[1] == entry.map
+                    && entry.old.as_str_like() == Some(&parts[2])
+            });
+            match new {
+                None => kept.insert(path.clone(), entity_id.clone()),
+                Some(entry) => {
+                    let mut path = vec![parts[0].clone(), parts[1].clone(), entry.new.str()];
+                    path.extend(parts[3..].iter().cloned());
+                    moved.push((Value::Str(path.join("/")), entity_id.clone()));
+                }
+            }
+        }
+        for (path, entity_id) in moved {
+            kept.insert(path, entity_id);
+        }
+        *entity_ids = kept;
+    }
+    if let Some(Value::Dict(ids)) = homeassistant.get_str("device_measurement_entity_ids") {
+        for entry in renamed.iter().filter(|entry| entry.section == "devices") {
+            let prefix = format!("{}-", entry.old.str());
+            let stale: Vec<Value> = ids
+                .iter()
+                .filter(|(id, _)| id.as_str_like().is_some_and(|id| id.starts_with(&prefix)))
+                .map(|(id, _)| id.clone())
+                .collect();
+            if !stale.is_empty() {
+                log(
+                    "WARNING",
+                    &format!(
+                        "adapter/homeassistant/device_measurement_entity_ids: {} start with the \
+                         old key {} of a device, its measurement keys start with {}. Change \
+                         them by hand.",
+                        Value::List(stale).repr(),
+                        entry.old.repr(),
+                        entry.new.repr()
+                    ),
+                );
+            }
+        }
+    }
+}
+
 /// A transformation of `MIGRATION_MAP`.
 #[derive(Debug, Clone, Copy)]
 enum Transform {
@@ -598,7 +778,7 @@ enum Transform {
     Devices(&'static str, ItemMigration),
     /// The fixed feed-in tariff as one time window of 24 hours.
     FeedInTariff,
-    /// `lambda v: [x / 100 for x in v]`.
+    /// The charge rates in percent as fractions.
     Percent,
 }
 
@@ -883,7 +1063,8 @@ fn float_of(value: &Value) -> Result<f64, Error> {
     }
 }
 
-/// `[x / 100 for x in v]`.
+/// `[x / 100 for x in v] if max(v, default=0) > 1 else v`: the defaults of 0.1.0 were
+/// fractions already, despite the name.
 fn percent_of(value: &Value) -> Result<Value, Error> {
     let items: Vec<Value> = match value {
         Value::List(items) | Value::Tuple(items) => items.clone(),
@@ -896,6 +1077,17 @@ fn percent_of(value: &Value) -> Result<Value, Error> {
             ));
         }
     };
+    let greater = |a: &Value, b: &Value| try_py_compare(a, b, CompareOp::Gt).map_err(Error::Raised);
+    let mut highest = None;
+    for item in &items {
+        highest = match highest {
+            Some(highest) if !greater(item, highest)? => Some(highest),
+            _ => Some(item),
+        };
+    }
+    if !greater(highest.unwrap_or(&Value::from(0)), &Value::from(1))? {
+        return Ok(value.clone());
+    }
     items
         .iter()
         .map(|item| match item {
@@ -934,10 +1126,51 @@ pub fn get_json_nested_value<'a>(data: &'a Dict, path: &str) -> Option<&'a Value
     Some(current)
 }
 
-/// `remove_empty(obj)`: empty settings pruned, except the battery rates, where an empty
-/// list controls the plan. The levels are walked with a stack of their own.
+/// `_MEANINGFUL_EMPTY_LISTS`: the battery rates, where an empty list controls the plan.
+const MEANINGFUL_EMPTY_LISTS: [&str; 2] = ["discharge_rates", "grid_export_rates"];
+
+/// `_MEANINGFUL_EMPTY_WINDOWS`: an empty sequence of time windows never allows a run, a
+/// missing one always does. Without its default, the empty list of windows, the sequence is
+/// an empty dict.
+const MEANINGFUL_EMPTY_WINDOWS: [&str; 3] = [
+    "time_windows",
+    "cycle_time_windows",
+    "reserve_soc_time_windows",
+];
+
+/// `_SWITCHED_OFF_BY_NULL`: the settings (section, field) whose null switches something off
+/// that is on by default.
+const SWITCHED_OFF_BY_NULL: [(&str, &str); 5] = [
+    ("database", "autosave_interval_sec"),
+    ("database", "compaction_interval_sec"),
+    ("measurement", "emr_max_gap_seconds"),
+    ("thermal", "electric_power_block_seconds"),
+    ("measurement", "historic_hours"),
+];
+
+/// `_is_meaningful(path, value)`: whether an empty value of the setting at a path, the
+/// `prefix` and its key, differs from a missing one.
+fn is_meaningful(prefix: Option<&str>, key: &str, value: &Value) -> bool {
+    let name = key.rsplit('/').next().unwrap_or(key);
+    match value {
+        Value::None => prefix.is_some_and(|prefix| {
+            format!("{prefix}{key}")
+                .split_once('/')
+                .is_some_and(|setting| SWITCHED_OFF_BY_NULL.contains(&setting))
+        }),
+        Value::List(items) if items.is_empty() => MEANINGFUL_EMPTY_LISTS.contains(&name),
+        Value::Dict(items) if items.is_empty() => MEANINGFUL_EMPTY_WINDOWS.contains(&name),
+        _ => true,
+    }
+}
+
+/// `remove_empty(obj)` of all settings: the empty ones pruned, except those where empty
+/// differs from missing. The levels are walked with a stack of their own.
 #[must_use]
 pub fn remove_empty(obj: Value) -> Value {
+    /// `path` ends with a `/` unless it is empty, as in Python; the items of a list have the
+    /// path of the list. `None` is a path longer than the ones [`is_meaningful`] looks for.
+    type Prefix = Option<String>;
     enum Level {
         Dict(std::vec::IntoIter<(Value, Value)>, Dict, Option<Value>),
         List(std::vec::IntoIter<Value>, Vec<Value>),
@@ -950,34 +1183,37 @@ pub fn remove_empty(obj: Value) -> Value {
             _ => false,
         }
     }
-    let mut stack: Vec<Level> = Vec::new();
-    let mut next = Some(obj);
+    let longest = SWITCHED_OFF_BY_NULL
+        .iter()
+        .map(|(section, name)| section.len() + 1 + name.len())
+        .max()
+        .unwrap_or(0);
+    let mut stack: Vec<(Level, Prefix)> = Vec::new();
+    let mut next = Some((obj, Some(String::new())));
     let mut done: Option<Value> = None;
     loop {
-        if let Some(value) = next.take() {
+        if let Some((value, path)) = next.take() {
             match value {
-                Value::Dict(dict) => stack.push(Level::Dict(
-                    dict.into_pairs().into_iter(),
-                    Dict::new(),
-                    None,
+                Value::Dict(dict) => stack.push((
+                    Level::Dict(dict.into_pairs().into_iter(), Dict::new(), None),
+                    path,
                 )),
-                Value::List(items) => stack.push(Level::List(items.into_iter(), Vec::new())),
+                Value::List(items) => {
+                    stack.push((Level::List(items.into_iter(), Vec::new()), path));
+                }
                 other => done = Some(other),
             }
         }
-        let Some(level) = stack.last_mut() else {
+        let Some((level, path)) = stack.last_mut() else {
             return done.unwrap_or(Value::None);
         };
         if let Some(value) = done.take() {
             match level {
                 Level::Dict(_, out, pending) => {
-                    if let Some(k) = pending.take() {
-                        let kept_rates = matches!(&k, Value::Str(name)
-                            if name == "discharge_rates" || name == "grid_export_rates")
-                            && matches!(&value, Value::List(items) if items.is_empty());
-                        if !empty(&value) || kept_rates {
-                            out.insert(k, value);
-                        }
+                    if let Some(k) = pending.take()
+                        && is_meaningful(path.as_deref(), &k.str(), &value)
+                    {
+                        out.insert(k, value);
                     }
                 }
                 Level::List(_, out) => {
@@ -990,21 +1226,22 @@ pub fn remove_empty(obj: Value) -> Value {
         match level {
             Level::Dict(items, _, pending) => {
                 if let Some((k, v)) = items.next() {
+                    let path = path.as_ref().map(|path| format!("{path}{}/", k.str()));
+                    next = Some((v, path.filter(|path| path.len() <= longest)));
                     *pending = Some(k);
-                    next = Some(v);
                     continue;
                 }
             }
             Level::List(items, _) => {
                 if let Some(v) = items.next() {
-                    next = Some(v);
+                    next = Some((v, path.clone()));
                     continue;
                 }
             }
         }
         done = match stack.pop() {
-            Some(Level::Dict(_, out, _)) => Some(Value::Dict(out)),
-            Some(Level::List(_, out)) => Some(Value::List(out)),
+            Some((Level::Dict(_, out, _), _)) => Some(Value::Dict(out)),
+            Some((Level::List(_, out), _)) => Some(Value::List(out)),
             None => None,
         };
     }
@@ -1110,46 +1347,6 @@ pub fn field_model(class: &ModelClass, name: &str) -> Option<Arc<ModelClass>> {
         .and_then(|f| unwrap_model_type(&f.annotation))
 }
 
-/// `dict(config_data)`.
-fn dict_of(config_data: &Value) -> Result<Dict, Error> {
-    let items = match config_data {
-        Value::Dict(dict) => return Ok(dict.clone()),
-        Value::List(items) | Value::Tuple(items) => items.clone(),
-        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
-        other => {
-            return Err(raised(
-                "TypeError",
-                format!("'{}' object is not iterable", other.type_name()),
-            ));
-        }
-    };
-    let mut result = Dict::new();
-    for (position, item) in items.iter().enumerate() {
-        let pair: Vec<Value> = match item {
-            Value::List(items) | Value::Tuple(items) => items.clone(),
-            Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
-            Value::Dict(dict) => dict.iter().map(|(k, _)| k.clone()).collect(),
-            _ => {
-                return Err(raised(
-                    "TypeError",
-                    format!(
-                        "cannot convert dictionary update sequence element #{position} to a \
-                         sequence"
-                    ),
-                ));
-            }
-        };
-        let [k, v] = <[Value; 2]>::try_from(pair).map_err(|pair| {
-            value_error(format!(
-                "dictionary update sequence element #{position} has length {}; 2 is required",
-                pair.len()
-            ))
-        })?;
-        result.try_insert(k, v).map_err(Error::Raised)?;
-    }
-    Ok(result)
-}
-
 /// What a migration did besides its result, which Python logs.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Migration {
@@ -1170,8 +1367,7 @@ struct Target<'a> {
 
 impl Target<'_> {
     fn set(&mut self, path: &str, value: &Value) -> Result<(), Error> {
-        set_nested_value(&mut self.instance, &mut self.store, path, value)
-            .map_err(|e| from_core(&e))
+        set_nested_value_detailed(&mut self.instance, &mut self.store, path, value)
     }
 
     fn get(&self, path: &str) -> Option<Value> {
@@ -1214,22 +1410,139 @@ fn migrate_matching_fields(
     count
 }
 
-/// `migrate_config_data(config_data)`: the settings of the current version, a
-/// `SettingsEOSDefaults`, and what the migration did. `version` is `__version__`.
+/// `_validation_errors(error, section)`: the setting and the message of each validation
+/// error, without the values: one may be a credential. Empty for another error.
+fn validation_errors(error: &Error, section: &str) -> Vec<(String, String)> {
+    let Error::Validation(validation) = error else {
+        return Vec::new();
+    };
+    validation
+        .errors
+        .iter()
+        .map(|line| {
+            let name: Vec<String> = section
+                .split('/')
+                .filter(|part| !part.is_empty())
+                .map(str::to_owned)
+                .chain(line.loc.iter().map(crate::error::loc_text))
+                .collect();
+            (name.join("."), line.kind.message(validation.input_type))
+        })
+        .collect()
+}
+
+/// `_validating_section(section)`: a validation error as `ValueError` that names the
+/// settings with their section, any other error as it is.
+fn in_section(error: Error, section: &str) -> Error {
+    let errors = validation_errors(&error, section);
+    if errors.is_empty() {
+        return error;
+    }
+    let lines: Vec<String> = errors
+        .into_iter()
+        .map(|(name, message)| format!("{name}: {message}"))
+        .collect();
+    value_error(lines.join("\n"))
+}
+
+/// The settings of the environment (env, dotenv), the highest priority first, next to the
+/// data to migrate: they may name another site (`overrides` of `migrate_config_data`).
+#[derive(Debug, Clone, Copy)]
+pub enum Environment<'a> {
+    /// They override the data, as they do those of the configuration file.
+    Overrides(&'a [&'a Dict]),
+    /// The data overrides them, as a backup does: they only supply a missing site.
+    Supplies(&'a [&'a Dict]),
+}
+
+/// `_site_settings(config_data, overrides)`: general settings with the site (time zone)
+/// that applies to the migrated data.
+fn site_settings(
+    classes: &Classes,
+    config_data: &Dict,
+    environment: Environment<'_>,
+) -> Result<Value, Error> {
+    let sources: Vec<&Dict> = match environment {
+        Environment::Overrides(above) => above.iter().copied().chain([config_data]).collect(),
+        Environment::Supplies(below) => [config_data]
+            .into_iter()
+            .chain(below.iter().copied())
+            .collect(),
+    };
+    let mut general = new_instance(&classes.general).map_err(Error::Raised)?;
+    for name in ZONE_FIELDS {
+        let value = sources
+            .iter()
+            .find_map(|source| match source.get_str("general") {
+                Some(Value::Dict(site)) => site.get_str(name),
+                _ => None,
+            });
+        let Some(value) = value else { continue };
+        match model::setattr(&mut general, name, value.clone()) {
+            Ok(()) => {}
+            // The migration skips such a value as well: the default applies.
+            Err(error) if crate::error::is_value_error(&error) => {
+                let messages: Vec<String> = validation_errors(&error, "")
+                    .into_iter()
+                    .map(|(_, message)| message)
+                    .collect();
+                log(
+                    "WARNING",
+                    &format!(
+                        "Invalid value of 'general/{name}' ignored: {}",
+                        messages.join("; ")
+                    ),
+                );
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(general)
+}
+
+/// `migrate_config_data(config_data, overrides, reject_invalid)`: the settings of the
+/// current version, a `SettingsEOSDefaults`, and what the migration did. `version` is
+/// `__version__`. Device times without a zone are local time at the site of the migrated
+/// settings. An invalid value of a setting is left out with a warning, or an error with
+/// `reject_invalid`; keys that are no settings are always left out.
 ///
 /// # Errors
 ///
-/// The `ValidationError` of the optimization or of the local PV forecast settings, the
-/// `ValueError` of a device collection that can not be migrated, what the final validation
-/// raises.
+/// `AttributeError` for data that is no object, the `ValueError` of planning settings,
+/// devices or (with `reject_invalid`) other values that are not valid, what the final
+/// validation raises.
 pub fn migrate_config_data(
     classes: &Classes,
     config_data: &Value,
     version: &str,
+    environment: Environment<'_>,
+    reject_invalid: bool,
+) -> Result<(Value, Migration), Error> {
+    let Value::Dict(data) = config_data else {
+        return Err(raised(
+            "AttributeError",
+            format!(
+                "'{}' object has no attribute 'get'",
+                config_data.type_name()
+            ),
+        ));
+    };
+    let site = Arc::new(GeneralOf(site_settings(classes, data, environment)?));
+    eos_commonsettings::runtime::validating_with(Some(site), || {
+        migrate_at_site(classes, data.clone(), version, reject_invalid)
+    })
+}
+
+/// `_migrate_config_data(config_data, reject_invalid)`: the migration within the context of
+/// its site.
+fn migrate_at_site(
+    classes: &Classes,
+    mut data: Dict,
+    version: &str,
+    reject_invalid: bool,
 ) -> Result<(Value, Migration), Error> {
     let mut migrated: Vec<String> = Vec::new();
     let mut stats = Migration::default();
-    let mut data = dict_of(config_data)?;
     let pv_settings =
         eos_providersettings::prediction::pvforecastakkudoktorlocal::normalize_akkudoktor_settings(
             data.get_str("pvforecast").unwrap_or(&Value::None),
@@ -1240,6 +1553,7 @@ pub fn migrate_config_data(
     }
     let data = migrate_config_entity_device_positions(data);
     let data = convert_devices_before_profiles(data)?;
+    let data = key_maps_by_id(data)?;
 
     let mut target = Target {
         instance: new_instance(&classes.settings_eos_defaults).map_err(Error::Raised)?,
@@ -1265,7 +1579,8 @@ pub fn migrate_config_data(
             eos_commonsettings::optimization::optimization_common_settings(),
             &Value::Dict(optimization.clone()),
             None,
-        )?;
+        )
+        .map_err(|e| in_section(e, "optimization"))?;
         target.set("optimization", &planning)?;
         migrated.push("optimization".into());
         stats.mapped_count += 1;
@@ -1277,7 +1592,8 @@ pub fn migrate_config_data(
             .section("pvforecast")
             .and_then(|pvforecast| field_model(pvforecast, "akkudoktor"))
             .ok_or_else(|| raised("AttributeError", "PVForecastCommonSettings.akkudoktor"))?;
-        let local = model::model_validate(&class, akkudoktor, None)?;
+        let local = model::model_validate(&class, akkudoktor, None)
+            .map_err(|e| in_section(e, "pvforecast/akkudoktor"))?;
         target.set("pvforecast/akkudoktor", &local)?;
         migrated.push("pvforecast/akkudoktor".into());
         stats.mapped_count += 1;
@@ -1291,7 +1607,10 @@ pub fn migrate_config_data(
         if let Some(value) = get_json_nested_value(&data, path)
             && !matches!(value, Value::None)
         {
-            target.set(path, value)?;
+            let section = path.split('/').next().unwrap_or(path);
+            target
+                .set(path, value)
+                .map_err(|e| in_section(e, section))?;
             migrated.push(path.into());
             stats.mapped_count += 1;
         }
@@ -1326,11 +1645,28 @@ pub fn migrate_config_data(
                     .iter()
                     .any(|(group, _)| old_path == format!("devices/{group}"))
                 {
-                    return Err(error);
+                    // Never lose the limits of the devices: no migration at all.
+                    return Err(in_section(error, "devices"));
+                }
+                // The message of another error may hold the value, which may be a credential.
+                let messages: Vec<String> = validation_errors(&error, "")
+                    .into_iter()
+                    .map(|(_, message)| message)
+                    .collect();
+                let reason = if messages.is_empty() {
+                    "The value is not valid.".to_owned()
+                } else {
+                    messages.join("; ")
+                };
+                if reject_invalid {
+                    return Err(value_error(format!(
+                        "{}: {reason}",
+                        old_path.replace('/', ".")
+                    )));
                 }
                 log(
                     "WARNING",
-                    &format!("Failed mapped migration '{old_path}' -> '{new_path}': {error}"),
+                    &format!("Failed mapped migration '{old_path}' -> '{new_path}': {reason}"),
                 );
             }
         }
@@ -1338,20 +1674,91 @@ pub fn migrate_config_data(
 
     stats.auto_count +=
         migrate_matching_fields(&data, &mut target, &migrated, &mut stats.skipped_paths);
+    // A path that is no setting of this version: nothing is lost with it.
+    let mut rejected: Vec<&String> = stats
+        .skipped_paths
+        .iter()
+        .filter(|path| {
+            eos_coremodel::pydantic::validate_path_structure(&target.instance, path).is_ok()
+        })
+        .collect();
+    if reject_invalid && !rejected.is_empty() {
+        target.instance = with_rejected_values(classes, &target.instance, &data, &rejected)?;
+        rejected.clear();
+    }
+    model::model_validate(&classes.settings_eos_defaults, &target.instance, None)?;
+    if let Err(error) = target.set("general/version", &Value::from(version)) {
+        log(
+            "WARNING",
+            &format!(
+                "Could not set version on new configuration model: {}",
+                text_without_values(&error)
+            ),
+        );
+    }
     if !stats.skipped_paths.is_empty() {
         log(
             "DEBUG",
             &format!("Skipped paths: {}", stats.skipped_paths.join(", ")),
         );
     }
-    model::model_validate(&classes.settings_eos_defaults, &target.instance, None)?;
-    if let Err(error) = target.set("general/version", &Value::from(version)) {
+    for path in rejected {
+        // Without the value: it may be a credential.
         log(
             "WARNING",
-            &format!("Could not set version on new configuration model: {error}"),
+            &format!(
+                "The value of '{path}' in the configuration file is not valid any more and was \
+                 left out. Set it again."
+            ),
         );
     }
     Ok((target.instance, stats))
+}
+
+/// `_with_rejected_values(settings, config_data, paths)`: the migrated settings with the
+/// values that could not be set one by one. Some values are only valid together, e.g. a
+/// switch and what it needs, so all of them are validated at once.
+///
+/// # Errors
+///
+/// The `ValidationError` of the settings with the values.
+fn with_rejected_values(
+    classes: &Classes,
+    settings: &Value,
+    config_data: &Dict,
+    paths: &[&String],
+) -> Result<Value, Error> {
+    let options = eos_pydantic::serialize::DumpOptions {
+        exclude_defaults: true,
+        exclude_computed_fields: true,
+        ..eos_pydantic::serialize::DumpOptions::default()
+    };
+    let mut data = eos_pydantic::serialize::model_dump(settings, &options)
+        .map_err(|e| raised(e.class, e.message))?;
+    for path in paths {
+        let Some(value) = get_json_nested_value(config_data, path) else {
+            continue;
+        };
+        if matches!(value, Value::None) {
+            continue; // Not set, the default applies
+        }
+        let mut section = &mut data;
+        let (parents, name) = path.rsplit_once('/').unwrap_or(("", path.as_str()));
+        for parent in parents.split('/').filter(|parent| !parent.is_empty()) {
+            let Value::Dict(fields) = section else { break };
+            if !matches!(fields.get_str(parent), Some(Value::Dict(_))) {
+                fields.insert(key(parent), Value::Dict(Dict::new()));
+            }
+            section = match fields.get_mut(&key(parent)) {
+                Some(member) => member,
+                None => return Err(raised("KeyError", parent)),
+            };
+        }
+        if let Value::Dict(fields) = section {
+            fields.insert(key(name), value.clone());
+        }
+    }
+    model::model_validate(&classes.settings_eos_defaults, &data, None)
 }
 
 /// One entry of `MIGRATION_MAP` with a value.
@@ -1375,7 +1782,7 @@ fn apply_mapping(
         Some(Transform::FeedInTariff) => {
             let window = Dict::from_str_pairs(vec![
                 ("start_time".into(), Value::from("00:00")),
-                ("duration".into(), Value::from("24 hours")),
+                ("end_time".into(), Value::from("00:00")),
                 ("value".into(), Value::Float(float_of(old_value)?)),
             ]);
             Value::Dict(Dict::from_str_pairs(vec![(
@@ -1433,20 +1840,62 @@ fn set_attribute(
     model::setattr(&mut target.instance, section, section_value)
 }
 
-/// `migrate_file_data(config_data)`: the content of a configuration file, migrated, as the
-/// JSON data of the settings without computed fields, defaults and `None`.
+/// `migrate_file_data(config_data, overrides)`: the content of a configuration file,
+/// migrated, as the JSON data of the settings without computed fields, defaults and `None`.
+/// `overrides` override the file when it is loaded (environment, dotenv), the highest
+/// priority first.
 ///
 /// # Errors
 ///
-/// What [`migrate_config_data`] raises, and the errors of the dump.
+/// `MigrationError` with what [`migrate_config_data`] or the dump raised.
 pub fn migrate_file_data(
     classes: &Classes,
     config_data: &Value,
     version: &str,
+    overrides: &[&Dict],
 ) -> Result<Value, Error> {
     let stripped = strip_computed_fields(config_data, &classes.settings_eos_defaults);
-    let (settings, _) = migrate_config_data(classes, &stripped, version)?;
-    Ok(remove_empty(settings_json_data(&settings)?))
+    migrate_config_data(
+        classes,
+        &stripped,
+        version,
+        Environment::Overrides(overrides),
+        false,
+    )
+    .and_then(|(settings, _)| Ok(remove_empty(settings_file_data(&settings)?)))
+    .map_err(|error| {
+        raised(
+            MIGRATION_ERROR,
+            format!(
+                "The configuration file could not be migrated: {}",
+                text_without_values(&error)
+            ),
+        )
+    })
+}
+
+/// `settings_file_data(settings)`: settings as JSON data for a configuration file, without
+/// computed fields, defaults and `None`, except for a `None` that switches something off
+/// that is on by default.
+///
+/// # Errors
+///
+/// The `PydanticSerializationError` of the dump.
+pub fn settings_file_data(settings: &Value) -> Result<Value, Error> {
+    let mut data = settings_json_data(settings)?;
+    if let Value::Dict(root) = &mut data {
+        for (section, name) in SWITCHED_OFF_BY_NULL {
+            let value =
+                crate::base::attr(settings, section).and_then(|s| crate::base::attr(s, name));
+            if matches!(value, Some(Value::None)) {
+                setdefault(root, section, Value::Dict(Dict::new()));
+                if let Some(Value::Dict(fields)) = root.get_mut(&key(section)) {
+                    fields.insert(key(name), Value::None);
+                }
+            }
+        }
+    }
+    Ok(data)
 }
 
 /// `json.loads(model.model_dump_json(exclude_computed_fields=True, exclude_defaults=True,
@@ -1505,23 +1954,7 @@ impl Files {
     /// The `OSError` of `open` and `read`, `UnicodeDecodeError`, or a `ValueError` for
     /// a stream or a file larger than [`MAX_CONFIG_BYTES`].
     pub fn read_text(&self, path: &str) -> Result<String, Error> {
-        use std::io::Read;
-        let on_disk = self.on_disk(path);
-        let metadata = std::fs::metadata(&on_disk).map_err(|e| os_error(&e, path))?;
-        // Opening a pipe can block even before the first read. Keep the usual
-        // IsADirectoryError for a directory.
-        if !metadata.is_file() && !metadata.is_dir() {
-            return Err(value_error(format!(
-                "Expected a regular configuration file: {path}"
-            )));
-        }
-        check_config_size(path, metadata.len())?;
-        // A file can grow between stat and read. Never allocate from its reported size.
-        let mut bytes = Vec::new();
-        std::fs::File::open(on_disk)
-            .and_then(|file| file.take(MAX_CONFIG_BYTES + 1).read_to_end(&mut bytes))
-            .map_err(|e| os_error(&e, path))?;
-        check_config_size(path, bytes.len() as u64)?;
+        let bytes = self.read_bytes(path)?;
         let text = eos_settings::json::decode_utf8(&bytes).map_err(from_settings)?;
         Ok(eos_settings::json::universal_newlines(&text))
     }
@@ -1556,43 +1989,81 @@ impl Files {
         eos_settings::fs::exists(&self.on_disk(path), OsStr::new(path)).map_err(from_settings)
     }
 
-    /// `shutil.copy2(source, target)`: the content, the permission bits and the times.
+    /// `shutil.copy2(source, target)` for a backup: the content and the times. Unlike there,
+    /// the copy is readable for its owner only, as it can hold credentials, and never replaces
+    /// a file: a taken name gets a number (`target-2`). Returns the name of the copy.
     ///
     /// # Errors
     ///
-    /// The `OSError` of a step.
-    pub fn copy2(&self, source: &str, target: &str) -> Result<(), Error> {
-        let from = self.on_disk(source);
-        let to = self.on_disk(target);
-        if std::fs::canonicalize(&from)
-            .ok()
-            .is_some_and(|f| std::fs::canonicalize(&to).ok() == Some(f))
-        {
-            return Err(raised(
-                "SameFileError",
-                format!(
-                    "{} and {} are the same file",
-                    eos_time::pystr::repr(source),
-                    eos_time::pystr::repr(target)
-                ),
-            ));
+    /// The `OSError` of a step; what was copied until then is removed.
+    pub fn back_up(&self, source: &str, target: &str) -> Result<String, Error> {
+        let mut input = self.open(OpenOptions::new().read(true), source)?;
+        let mut name = target.to_owned();
+        let mut number = 1;
+        let mut output = loop {
+            let created = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(self.on_disk(&name));
+            match created {
+                Ok(file) => break file,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && number < 1000 => {
+                    number += 1;
+                    name = format!("{target}-{number}");
+                }
+                Err(e) => return Err(os_error(&e, &name)),
+            }
+        };
+        let copied = std::io::copy(&mut input, &mut output).and_then(|_| {
+            let metadata = input.metadata()?;
+            output.set_times(
+                std::fs::FileTimes::new()
+                    .set_accessed(metadata.accessed()?)
+                    .set_modified(metadata.modified()?),
+            )
+        });
+        if let Err(error) = copied {
+            let _ = std::fs::remove_file(self.on_disk(&name));
+            return Err(os_error2(&error, source, &name));
         }
-        std::fs::copy(&from, &to).map_err(|e| os_error2(&e, source, target))?;
-        let metadata = std::fs::metadata(&from).map_err(|e| os_error(&e, source))?;
-        let times = std::fs::FileTimes::new()
-            .set_accessed(metadata.accessed().map_err(|e| os_error(&e, source))?)
-            .set_modified(metadata.modified().map_err(|e| os_error(&e, source))?);
-        let file = std::fs::OpenOptions::new()
-            .write(true)
-            .open(&to)
-            .map_err(|e| os_error(&e, target))?;
-        file.set_times(times).map_err(|e| os_error(&e, target))?;
-        Ok(())
+        Ok(name)
+    }
+
+    /// Opens a file of the configuration, which must be a regular one.
+    fn open(&self, options: &mut OpenOptions, path: &str) -> Result<std::fs::File, Error> {
+        open_regular(options, &self.on_disk(path), path)
+    }
+
+    /// `open(path, "rb").read()`, bounded by [`MAX_CONFIG_BYTES`].
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of `open` and `read`, a `ValueError` for a larger file and one that is
+    /// no regular file.
+    pub fn read_bytes(&self, path: &str) -> Result<Vec<u8>, Error> {
+        use std::io::Read;
+        let mut bytes = Vec::new();
+        // A file can grow meanwhile. Never allocate from its reported size.
+        self.open(OpenOptions::new().read(true), path)?
+            .take(MAX_CONFIG_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| os_error(&e, path))?;
+        check_config_size(path, bytes.len() as u64)?;
+        Ok(bytes)
+    }
+
+    /// `path.resolve()`: the file a symbolic link points to.
+    fn resolved(&self, path: &str) -> Result<PathBuf, Error> {
+        eos_settings::eosconfig::realpath(path, &self.cwd).map_err(from_settings)
     }
 
     /// `_replace_config_file(config_file, content, backup_file)`: the content written to a
-    /// temporary file next to the configuration file, which then replaces it; in place where
-    /// it can not be replaced and there is a backup, restored from the backup if that fails.
+    /// temporary file next to the configuration file, which then replaces it. The new file
+    /// keeps the permission bits of the old one, and its owner where possible. A symbolic
+    /// link is kept, the file it points to is replaced. A file that can not be replaced (a
+    /// single-file bind mount of a container, a read-only folder) is written in place, but
+    /// only where there is a backup, from which it is restored if that fails.
     ///
     /// # Errors
     ///
@@ -1601,12 +2072,30 @@ impl Files {
         &self,
         config_file: &str,
         content: &str,
-        backup_file: Option<&str>,
+        backup_file: Option<&Path>,
     ) -> Result<(), Error> {
         use std::io::Write;
-        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
         check_config_size(config_file, content.len() as u64)?;
-        let on_disk = self.on_disk(config_file);
+        let on_disk = self.resolved(config_file)?;
+        let write_in_place = |reason: Error| -> Result<(), Error> {
+            let Some(backup) = backup_file else {
+                return Err(reason);
+            };
+            log(
+                "DEBUG",
+                &format!("Could not replace '{config_file}' ({reason}), writing it in place."),
+            );
+            let mut file = open_regular(OpenOptions::new().write(true), &on_disk, config_file)?;
+            if let Err(error) = file
+                .set_len(0)
+                .and_then(|()| file.write_all(content.as_bytes()))
+            {
+                copy_content(backup, &backup.to_string_lossy(), &on_disk, config_file)?;
+                return Err(os_error(&error, config_file));
+            }
+            Ok(())
+        };
         let parent = on_disk
             .parent()
             .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
@@ -1614,7 +2103,18 @@ impl Files {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let (tmp, mut file) = temporary_file(&parent, &name)?;
+        // A pipe or a device is no configuration file to replace.
+        open_regular(OpenOptions::new().read(true), &on_disk, config_file)?;
+        let (tmp, mut file) = match temporary_file(&parent, &name) {
+            Ok(created) => created,
+            Err((error, reason)) => {
+                return match error.kind() {
+                    std::io::ErrorKind::PermissionDenied
+                    | std::io::ErrorKind::ReadOnlyFilesystem => write_in_place(reason),
+                    _ => Err(reason),
+                };
+            }
+        };
         let shown = tmp.to_string_lossy().into_owned();
         let result = (|| -> Result<(), Error> {
             file.write_all(content.as_bytes())
@@ -1622,29 +2122,18 @@ impl Files {
                 .and_then(|()| file.sync_all())
                 .map_err(|e| crate::error::os_error_unnamed(&e))?;
             drop(file);
-            let mode = std::fs::metadata(&on_disk)
-                .map_err(|e| os_error(&e, config_file))?
-                .permissions()
-                .mode()
-                & 0o7777;
+            let status = std::fs::metadata(&on_disk).map_err(|e| os_error(&e, config_file))?;
+            // Only root may give a file away.
+            let _ = std::os::unix::fs::chown(&tmp, Some(status.uid()), Some(status.gid()));
+            let mode = status.permissions().mode() & 0o7777;
             std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(mode))
                 .map_err(|e| os_error(&e, &shown))?;
             if let Err(error) = std::fs::rename(&tmp, &on_disk) {
-                let Some(backup) = backup_file else {
-                    return Err(os_error2(&error, &shown, config_file));
-                };
-                let written = std::fs::OpenOptions::new()
-                    .write(true)
-                    .truncate(true)
-                    .create(true)
-                    .mode(0o666)
-                    .open(&on_disk)
-                    .and_then(|mut f| f.write_all(content.as_bytes()));
-                if let Err(error) = written {
-                    std::fs::copy(self.on_disk(backup), &on_disk)
-                        .map_err(|e| os_error2(&e, backup, config_file))?;
-                    return Err(os_error(&error, config_file));
-                }
+                return write_in_place(os_error2(&error, &shown, config_file));
+            }
+            // The new name survives a power failure, as far as the file system can tell.
+            if let Ok(folder) = std::fs::File::open(&parent) {
+                let _ = folder.sync_all();
             }
             Ok(())
         })();
@@ -1655,20 +2144,135 @@ impl Files {
             _ => result,
         }
     }
+
+    /// `write_config_file(config_file, content)`: the configuration file written, created if
+    /// it does not exist. If that fails, the previous content is kept.
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of writing the content.
+    pub fn write_config_file(&self, config_file: &str, content: &str) -> Result<(), Error> {
+        check_config_size(config_file, content.len() as u64)?;
+        if !self.exists(config_file)? {
+            // Only its owner may read it, as it can hold credentials.
+            let options = &mut OpenOptions::new();
+            let mut file = self.open(options.write(true).create(true).mode(0o600), config_file)?;
+            let written = file
+                .set_len(0)
+                .and_then(|()| std::io::Write::write_all(&mut file, content.as_bytes()));
+            if let Err(error) = written {
+                // The part that was written is no configuration. A symbolic link is kept.
+                match std::fs::remove_file(self.resolved(config_file)?) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                        return Err(os_error(&e, config_file));
+                    }
+                    _ => return Err(os_error(&error, config_file)),
+                }
+            }
+            return Ok(());
+        }
+        // Without a writable folder for temporary files, e.g. a container with a read-only
+        // root file system: the copy is only needed to write the file in place.
+        let folder = TemporaryFolder::new(&self.cwd);
+        let backup = folder.as_ref().and_then(|folder| {
+            let copy = folder.0.join("config");
+            let shown = copy.to_string_lossy().into_owned();
+            match copy_content(&self.on_disk(config_file), config_file, &copy, &shown) {
+                Ok(()) => Some(copy),
+                Err(error) => {
+                    log(
+                        "DEBUG",
+                        &format!("No temporary copy of '{config_file}': {error}"),
+                    );
+                    None
+                }
+            }
+        });
+        self.replace_config_file(config_file, content, backup.as_deref())
+    }
+}
+
+/// [`eos_settings::fs::open_regular`] with the errors of the configuration.
+fn open_regular(
+    options: &mut OpenOptions,
+    path: &Path,
+    shown: &str,
+) -> Result<std::fs::File, Error> {
+    eos_settings::fs::open_regular(options, path).map_err(|e| match e.raw_os_error() {
+        Some(_) => os_error(&e, shown),
+        None => value_error(format!("Expected a regular configuration file: {shown}")),
+    })
+}
+
+/// `shutil.copyfile(source, target)`: the content only.
+///
+/// # Errors
+///
+/// The `OSError` with the name of the file that could not be opened, with both names if the
+/// copy itself fails.
+fn copy_content(from: &Path, source: &str, to: &Path, target: &str) -> Result<(), Error> {
+    let mut input = open_regular(OpenOptions::new().read(true), from, source)?;
+    let options = &mut OpenOptions::new();
+    let mut output = open_regular(options.write(true).create(true).mode(0o600), to, target)?;
+    output
+        .set_len(0)
+        .and_then(|()| std::io::copy(&mut input, &mut output))
+        .map(|_| ())
+        .map_err(|e| os_error2(&e, source, target))
+}
+
+/// `tempfile.TemporaryDirectory()`: a new folder of mode 0700, removed when dropped.
+struct TemporaryFolder(PathBuf);
+
+impl TemporaryFolder {
+    /// A folder in the first folder for temporary files that is writable (`TMPDIR`, else the
+    /// folders `tempfile` tries), `None` without one.
+    fn new(cwd: &Path) -> Option<Self> {
+        use std::os::unix::fs::DirBuilderExt;
+        let folders = [
+            std::env::temp_dir(),
+            PathBuf::from("/tmp"),
+            PathBuf::from("/var/tmp"),
+            PathBuf::from("/usr/tmp"),
+            cwd.to_path_buf(),
+        ];
+        folders.iter().find_map(|folder| {
+            (0..10).find_map(|attempt| {
+                let path = folder.join(format!("eos-config-{}", random_name(attempt)));
+                std::fs::DirBuilder::new()
+                    .mode(0o700)
+                    .create(&path)
+                    .ok()
+                    .map(|()| Self(path))
+            })
+        })
+    }
+}
+
+impl Drop for TemporaryFolder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Eight characters no other call gives.
+fn random_name(attempt: u32) -> String {
+    use std::hash::{BuildHasher, Hasher};
+    let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+    hasher.write_u32(attempt);
+    hasher.write_u32(std::process::id());
+    format!("{:016x}", hasher.finish())[..8].to_owned()
 }
 
 /// `tempfile.mkstemp(dir=parent, prefix=f".{name}.", suffix=".tmp")`: a new file of mode
 /// 0600 with a name no other file has.
-fn temporary_file(parent: &Path, name: &str) -> Result<(PathBuf, std::fs::File), Error> {
-    use std::hash::{BuildHasher, Hasher};
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut last = None;
-    for attempt in 0..100u32 {
-        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
-        hasher.write_u32(attempt);
-        hasher.write_u32(std::process::id());
-        let random = format!("{:016x}", hasher.finish());
-        let path = parent.join(format!(".{name}.{}.tmp", &random[..8]));
+fn temporary_file(
+    parent: &Path,
+    name: &str,
+) -> Result<(PathBuf, std::fs::File), (std::io::Error, Error)> {
+    let mut attempt = 0;
+    loop {
+        let path = parent.join(format!(".{name}.{}.tmp", random_name(attempt)));
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -1676,17 +2280,20 @@ fn temporary_file(parent: &Path, name: &str) -> Result<(PathBuf, std::fs::File),
             .open(&path)
         {
             Ok(file) => return Ok((path, file)),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => last = Some(error),
-            Err(error) => return Err(os_error(&error, &path.to_string_lossy())),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists && attempt < 100 => {
+                attempt += 1;
+            }
+            Err(error) => {
+                let shown = os_error(&error, &path.to_string_lossy());
+                return Err((error, shown));
+            }
         }
     }
-    let error = last.unwrap_or_else(|| std::io::Error::from(std::io::ErrorKind::AlreadyExists));
-    Err(os_error(&error, &parent.to_string_lossy()))
 }
 
-/// `migrate_config_file(config_file, backup_file)`: whether the file is up to date or was
+/// `migrate_config_file(config_file, backup_file, overrides)`: whether the file is up to date or was
 /// migrated. Only a successful migration replaces the file; the old file is copied to the
-/// backup file right before.
+/// backup file right before. `overrides` are those of [`migrate_file_data`].
 ///
 /// # Errors
 ///
@@ -1699,6 +2306,7 @@ pub fn migrate_config_file(
     config_file: &str,
     backup_file: &str,
     version: &str,
+    overrides: &[&Dict],
 ) -> Result<bool, Error> {
     let config_data = match files.read_json(config_file) {
         Ok(data) => data,
@@ -1723,7 +2331,7 @@ pub fn migrate_config_file(
     {
         return Ok(true);
     }
-    let migrated = match migrate_file_data(classes, &config_data, version) {
+    let migrated = match migrate_file_data(classes, &config_data, version, overrides) {
         Ok(migrated) => migrated,
         Err(error) => {
             log(
@@ -1748,8 +2356,8 @@ pub fn migrate_config_file(
             return Ok(false);
         }
     };
-    let backed_up = match files.copy2(config_file, backup_file) {
-        Ok(()) => Some(backup_file),
+    let backed_up = match files.back_up(config_file, backup_file) {
+        Ok(name) => Some(files.on_disk(&name)),
         Err(error) => {
             log(
                 "WARNING",
@@ -1758,7 +2366,7 @@ pub fn migrate_config_file(
             None
         }
     };
-    if let Err(error) = files.replace_config_file(config_file, &json_str, backed_up) {
+    if let Err(error) = files.replace_config_file(config_file, &json_str, backed_up.as_deref()) {
         log(
             "ERROR",
             &format!("Failed to write migrated configuration to '{config_file}': {error}"),

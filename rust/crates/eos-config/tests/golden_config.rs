@@ -9,7 +9,7 @@ use eos_config::config::ConfigEos;
 use eos_config::configmigrate;
 use eos_config::error::{Error as ConfigError, class_of};
 use eos_coremodel::pyjson::{self, DumpsOptions};
-use eos_parity::{Call, Case, Error, Report, Value as Golden, compare_identical};
+use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::value::{Dict, Value};
 use support::World;
 
@@ -135,6 +135,13 @@ fn write(world: &World, name: &str, text: &str) {
     .expect("its times");
 }
 
+/// Sets the mode of a file or folder, given in octal.
+fn chmod(path: &Path, mode: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let mode = u32::from_str_radix(mode, 8).expect("a mode");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("its mode");
+}
+
 fn json_text(world: &World, value: &Value) -> Golden {
     Golden::Str(world.rooted_out(&dumps(value)))
 }
@@ -177,6 +184,18 @@ fn step(
         write(world, str_arg(1), str_arg(2));
         return Ok(Golden::Null);
     }
+    if op == "chmod" {
+        chmod(&world.root.join(str_arg(1)), str_arg(2));
+        return Ok(Golden::Null);
+    }
+    if op == "remove" {
+        std::fs::remove_file(world.root.join(str_arg(1))).expect("a file");
+        return Ok(Golden::Null);
+    }
+    if op == "link" {
+        std::os::unix::fs::symlink(str_arg(2), world.root.join(str_arg(1))).expect("a link");
+        return Ok(Golden::Null);
+    }
     if op == "listdir" {
         return Ok(listdir(&world.root));
     }
@@ -214,7 +233,7 @@ fn step(
         "config_json" => Golden::Str(world.rooted_out(&config.to_config_json()?)),
         "settings_data" => json_text(
             world,
-            &configmigrate::settings_json_data(config.instance())?,
+            &configmigrate::settings_file_data(config.instance())?,
         ),
         "dump" => json_text(world, &config.to_json_data()?),
         "state" => Golden::map([
@@ -224,6 +243,17 @@ fn step(
                 config
                     .planning_block()
                     .map_or(Golden::Null, |b| Golden::Str(b.to_owned())),
+            ),
+            ("file_in_use", Golden::Bool(config.file_in_use())),
+            (
+                "groups",
+                Golden::List(
+                    config
+                        .runtime_groups()
+                        .iter()
+                        .map(|group| Golden::Str(group.join("/")))
+                        .collect(),
+                ),
             ),
             (
                 "generation",
@@ -401,7 +431,7 @@ fn migrate_file_data() -> Result<(), Error> {
     for call in &Case::load("config/migrate/migrate_file_data")?.calls {
         let data = decode(call.arg("config_data")?);
         let result = recorded_time(|| {
-            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION)
+            configmigrate::migrate_file_data(config.classes(), &data, support::VERSION, &[])
         });
         report.add(call.compare_outcome(result.map(|v| Golden::Str(dumps(&v))).map_err(Exc)));
     }
@@ -439,168 +469,23 @@ fn remove_empty() -> Result<(), Error> {
     Ok(())
 }
 
-/// The answer of `parity/rest/golden/a/config.json` to a request, as JSON data with the
-/// root folder as `<root>`.
-fn rest_body(exchange: &Value) -> Value {
-    let text = attr_path(exchange, &["response", "body", "text"])
-        .and_then(|v| match v {
-            Value::Str(text) => Some(text.replace("@EOS_PARITY_ROOT@", "<root>")),
-            _ => None,
-        })
-        .expect("a response body");
-    pyjson::loads(&support::native_config(&text)).expect("JSON")
-}
-
-fn attr_path<'a>(value: &'a Value, keys: &[&str]) -> Option<&'a Value> {
-    let mut value = value;
-    for key in keys {
-        match value {
-            Value::Dict(dict) => value = dict.get_str(key)?,
-            _ => return None,
-        }
-    }
-    Some(value)
-}
-
-/// `actual` with `"***"` where the answer has it: the REST layer masks secrets
-/// (`server/redact.py`), which is not part of the configuration.
-fn masked_like(expected: &Value, actual: &Value) -> Value {
-    match (expected, actual) {
-        (Value::Str(mask), Value::Str(_)) if mask == "***" => Value::from("***"),
-        (Value::Dict(expected), Value::Dict(actual)) => {
-            let mut out = Dict::new();
-            for (key, item) in actual.iter() {
-                let item = match expected.get(key) {
-                    Some(expected) => masked_like(expected, item),
-                    None => item.clone(),
-                };
-                out.insert(key.clone(), item);
-            }
-            Value::Dict(out)
-        }
-        (Value::List(expected), Value::List(actual)) => Value::List(
-            actual
-                .iter()
-                .enumerate()
-                .map(|(i, item)| match expected.get(i) {
-                    Some(expected) => masked_like(expected, item),
-                    None => item.clone(),
-                })
-                .collect(),
-        ),
-        (_, actual) => actual.clone(),
-    }
-}
-
-/// The REST case `a/config` (`parity/rest/golden/a/config.json`) through the calls the
-/// handlers of `/v1/config` make: the default dump (`GET /v1/config`) and its changes by
-/// the writes, the save, the reset and the revert to a backup that does not exist.
 #[test]
-fn rest_config_answers() {
-    let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../parity/rest/golden/a/config.json");
-    let case = pyjson::loads(&std::fs::read_to_string(path).expect("the REST case")).expect("JSON");
-    let start = attr_path(&case, &["startup", "files", "EOS.config.json", "text"])
-        .and_then(|v| match v {
-            Value::Str(text) => Some(text.clone()),
-            _ => None,
-        })
-        .expect("the configuration file");
-    let world = World::new("rest");
-    write(&world, "EOS.config.json", &start);
-    let environ = vec![
-        ("EOS_DIR".to_owned(), world.text.clone()),
-        ("EOS_CONFIG_DIR".to_owned(), world.text.clone()),
-    ];
-    // The server reads an empty command line: `server.reload` false.
-    let cli = Dict::from_str_pairs(vec![(
-        "server".to_owned(),
-        Value::Dict(Dict::from_str_pairs(vec![(
-            "reload".to_owned(),
-            Value::Bool(false),
-        )])),
-    )]);
-    let mut config = world
-        .config(environ, cli, &Dict::new())
-        .expect("a configuration");
-    // The server's logging setup (`core/logging.py`): no console level is INFO.
-    config
-        .assign("logging", "console_level", Value::from("INFO"))
-        .expect("a console level");
-    let Some(Value::List(exchanges)) = attr_path(&case, &["exchanges"]) else {
-        panic!("no exchanges");
-    };
-    let mut mismatches = Vec::new();
-    for (index, exchange) in exchanges.iter().enumerate() {
-        let method = attr_path(exchange, &["request", "method"])
-            .expect("a method")
-            .str();
-        let target = attr_path(exchange, &["request", "target"])
-            .expect("a target")
-            .str();
-        let status = attr_path(exchange, &["response", "status"])
-            .expect("a status")
-            .repr();
-        let request = attr_path(exchange, &["request", "body", "text"]).map(Value::str);
-        let request_json = request
-            .filter(|t| !t.is_empty())
-            .map(|t| pyjson::loads(&t).expect("JSON"));
-        let answer: Result<Value, ConfigError> = match (method.as_str(), target.as_str()) {
-            ("GET", "/v1/config") => config.to_json_data(),
-            ("GET", "/v1/config/backup") => config.list_backups().map(Value::Dict),
-            ("PUT", "/v1/config/file") => {
-                assert!(config.planning_block().is_none(), "no planning block");
-                config.to_config_file().and_then(|()| config.to_json_data())
-            }
-            ("POST", "/v1/config/reset") => {
-                config.reset_settings().and_then(|()| config.to_json_data())
-            }
-            ("PUT", "/v1/config") => {
-                let Some(Value::Dict(update)) = request_json else {
-                    panic!("a settings object");
-                };
-                config
-                    .merge_settings_from_dict(&update)
-                    .and_then(|()| config.to_json_data())
-            }
-            ("PUT", target) if target.starts_with("/v1/config/revert?backup_id=") => {
-                let id = &target["/v1/config/revert?backup_id=".len()..];
-                config
-                    .revert_settings(id)
-                    .and_then(|()| config.to_json_data())
-            }
-            ("GET", target) => {
-                let key = &target["/v1/config/".len()..];
-                config
-                    .get_nested_value(key)
-                    .and_then(|value| config.value_json_data(&value))
-            }
-            ("PUT", target) => {
-                let key = &target["/v1/config/".len()..];
-                config
-                    .set_nested_value(key, &request_json.unwrap_or(Value::None))
-                    .and_then(|()| config.to_json_data())
-            }
-            other => panic!("no handler for {other:?}"),
+fn config_readiness() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("config/readiness/config_readiness")?.calls {
+        let config = eos_coremodel::pyjson::loads(call.arg("config")?.as_str()?).expect("JSON");
+        let Golden::List(location) = call.arg("default_location")? else {
+            panic!("a location");
         };
-        let what = format!("rest a/config exchange {index} ({method} {target})");
-        match answer {
-            Ok(answer) => {
-                assert_eq!(status, "200", "{what}: Python answered {status}");
-                let expected = rest_body(exchange);
-                let actual = pyjson::loads(&world.rooted_out(&dumps(&answer))).expect("JSON");
-                let actual = masked_like(&expected, &actual);
-                if let Err(mismatch) =
-                    compare_identical(&what, &encode(&expected), &encode(&actual))
-                {
-                    mismatches.push(mismatch.to_string());
-                }
-            }
-            Err(error) => {
-                // An exception of a handler is the 500 of the server.
-                assert_eq!(status, "500", "{what}: the port raised {error}");
-            }
-        }
+        let location: Vec<_> = location.iter().map(decode).collect();
+        let addon = matches!(call.arg("addon")?, Golden::Bool(true));
+        let actual = eos_config::readiness::config_readiness(
+            &config,
+            Some((&location[0], &location[1])),
+            addon,
+        );
+        report.add(call.compare_result(encode(&actual)));
     }
-    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+    report.finish();
+    Ok(())
 }

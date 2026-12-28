@@ -1,5 +1,6 @@
 //! prediction/pvforecasthomeassistant.py. Entity state to AC power.
 use super::*;
+use eos_data::timestamp::instant_us;
 use eos_numeric::py;
 use eos_requests::Transport;
 /// PVForecastHomeAssistant.provider_id.
@@ -123,6 +124,11 @@ pub fn update(
     let end = hours(start, i.hours)?;
     let shift = (end.offset()?.unwrap_or_default() - start.offset()?.unwrap_or_default()) / 3600;
     let end = hours(&end, -shift)?;
+    let times = parsed
+        .iter()
+        .map(|(dt, _)| instant_us(dt))
+        .collect::<Result<Vec<_>>>()?;
+    records::drop_off_grid_records(seq, &times)?;
     seq.key_delete_by_datetime(AC, Some(start), Some(&end))?;
     for (dt, w) in parsed {
         seq.update_value(&dt, vec![(AC.into(), w.into())])?

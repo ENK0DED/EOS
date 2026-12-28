@@ -58,7 +58,7 @@ const ACTIONS: [Action; 7] = [
         help: "Port for the EOS server (default: value from config)",
     },
     Action {
-        options: &["--log_level"],
+        options: &["--log_level", "--log-level"],
         dest: "log_level",
         kind: Kind::Str,
         help: "Log level for the server console. Options: \"critical\", \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default: \"none\")",
@@ -67,7 +67,7 @@ const ACTIONS: [Action; 7] = [
         options: &["--reload"],
         dest: "reload",
         kind: Kind::Bool,
-        help: "Enable or disable auto-reload. Useful for development. Options: True or False (default: False)",
+        help: "Enable or disable auto-reload. Useful for development. Options: True or False (default: value from config)",
     },
     Action {
         options: &["--startup_eosdash"],
@@ -118,8 +118,8 @@ pub struct CliArgs {
     pub port: Option<BigInt>,
     /// `--log_level` (default `"none"`).
     pub log_level: String,
-    /// `--reload` (default `False`).
-    pub reload: bool,
+    /// `--reload` (default `None`).
+    pub reload: Option<bool>,
     /// `--startup_eosdash` (default `None`).
     pub startup_eosdash: Option<bool>,
     /// `--run_as_user` (default `None`).
@@ -138,7 +138,7 @@ impl CliArgs {
                 self.port.clone().map_or(CliValue::None, CliValue::Int),
             ),
             ("log_level", CliValue::Str(self.log_level.clone())),
-            ("reload", CliValue::Bool(self.reload)),
+            ("reload", self.reload.map_or(CliValue::None, CliValue::Bool)),
             (
                 "startup_eosdash",
                 self.startup_eosdash.map_or(CliValue::None, CliValue::Bool),
@@ -446,7 +446,9 @@ impl Parse {
             "host" => self.args.host = Some(argument.clone()),
             "port" => self.args.port = Some(py_int(argument).ok_or_else(|| invalid("int"))?),
             "log_level" => self.args.log_level = argument.clone(),
-            "reload" => self.args.reload = str2bool(argument).ok_or_else(|| invalid("str2bool"))?,
+            "reload" => {
+                self.args.reload = Some(str2bool(argument).ok_or_else(|| invalid("str2bool"))?);
+            }
             "startup_eosdash" => {
                 self.args.startup_eosdash =
                     Some(str2bool(argument).ok_or_else(|| invalid("str2bool"))?);
@@ -577,7 +579,7 @@ fn parse_known(arguments: &[String]) -> Result<(CliArgs, Vec<String>), Stop> {
             host: None,
             port: None,
             log_level: "none".to_owned(),
-            reload: false,
+            reload: None,
             startup_eosdash: None,
             run_as_user: None,
         },
