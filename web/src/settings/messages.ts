@@ -420,6 +420,14 @@ const settings: Copy = {
       "Wattwerk computes the forecast from Open-Meteo weather. The service api.akkudoktor.net is often overloaded and refuses some orientations.",
       "Wattwerk berechnet die Prognose aus dem Wetter von Open-Meteo. Der Dienst api.akkudoktor.net ist oft überlastet und lehnt manche Ausrichtungen ab.",
     ],
+    pvforecast_pvforecastimport_import_json: [
+      "Without solar panels, enter {'{'}\"pvforecast_ac_power\": [0, 0, 0]{'}'} with one zero for each hour of the forecast.",
+      "Ohne Solaranlage trägst du {'{'}\"pvforecast_ac_power\": [0, 0, 0]{'}'} ein, mit einer Null für jede Stunde der Prognose.",
+    ],
+    inverter_profile: [
+      "generic-hybrid counts 13 W for standby. If your consumption forecast already includes that, use a copy of the profile with standby_power_w set to 0.",
+      "generic-hybrid rechnet mit 13 W im Standby. Sind sie schon in deiner Verbrauchsprognose, nutze eine Kopie des Profils mit standby_power_w 0.",
+    ],
     weather_fallback_providers: [
       "If the primary provider fails, Wattwerk tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
       "Fällt der Hauptanbieter aus, versucht Wattwerk die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",

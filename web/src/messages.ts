@@ -361,12 +361,12 @@ const copy: Record<string, [string, string]> = {
   reports: ["Failed runs", "Fehlgeschlagene Planungen"],
   report: ["Report", "Bericht"],
   noReports: [
-    "No reports. Recent runs did not fail.",
-    "Keine Berichte. Zuletzt ist keine Planung fehlgeschlagen.",
+    "No reports. Wattwerk writes one when a run fails for an unexpected reason.",
+    "Keine Berichte. Wattwerk schreibt einen, wenn eine Planung unerwartet scheitert.",
   ],
   reportsHint: [
-    "Wattwerk keeps a report of a failed run. It helps others to find the cause.",
-    "Wattwerk legt zu einer fehlgeschlagenen Planung einen Bericht an. Er hilft anderen, die Ursache zu finden.",
+    "Wattwerk writes a report when a run fails for an unexpected reason. It helps others to find the cause.",
+    "Wattwerk schreibt einen Bericht, wenn eine Planung unerwartet scheitert. Er hilft anderen, die Ursache zu finden.",
   ],
   reportPrivacy: [
     "The report contains settings and readings of your home. Read all of it before you share it.",
