@@ -247,7 +247,7 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
 }
 
 #[test]
-fn vrm_and_invalid_paid_response_preserve_receipt_time() -> Result<()> {
+fn vrm_updates_and_an_unusable_solcast_answer_leaves_no_receipt_time() -> Result<()> {
     let w = World::new("receipt");
     let mut c = config(&w);
     merge(
@@ -276,7 +276,7 @@ fn vrm_and_invalid_paid_response_preserve_receipt_time() -> Result<()> {
         p.update_provider(solcast::ID, &mut inputs, false, false)
             .is_err()
     );
-    assert!(p.provider_by_id(solcast::ID)?.update_datetime.is_some());
+    assert!(p.provider_by_id(solcast::ID)?.update_datetime.is_none());
     assert!(t.unanswered().is_empty());
     Ok(())
 }

@@ -7,7 +7,7 @@ import socket
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, AsyncIterator, Callable, Iterator
+from typing import Any, AsyncIterator, Callable, Iterator, Optional
 from unittest.mock import patch
 
 import numpy as np
@@ -74,13 +74,33 @@ def calibration(variant: int, step: int) -> dict[str, Any]:
         history = history.iloc[:0]
     elif variant == 6:
         history.index = history.index + pd.Timedelta(minutes=1)
-    model = pv.AdaptivePVModel(interval_minutes=step, allow_partial_days=variant == 1).fit(
-        history, NOW
-    )
+    elif variant >= 7:
+        day = i * step // 1440
+        # Low output on three of the days and little sun on one of them.
+        history.loc[day == 5, "raw_power"] /= 10
+        history.loc[np.isin(day, [2, 3, 5]), "measured_power"] = history["raw_power"] * 0.3
+    model = pv.AdaptivePVModel(
+        interval_minutes=step,
+        allow_partial_days=variant == 1,
+        outage_threshold=0 if variant == 8 else 0.55,
+        min_days=7 if variant == 9 else 4,
+    ).fit(history, NOW)
     predicted = model.predict(
         pd.Series(raw[:32], index=index[:32]), capacity_w=630, resolution_minutes=step
     )
     return _result([model.gain, model.trained_days, model.shape.tolist(), predicted.tolist()])
+
+
+def request_days(hours: int, days: Optional[int]) -> list[int]:
+    """Days of weather that the adaptive provider asks for."""
+    provider = SimpleNamespace(
+        _settings=pv.PVForecastAdaptiveAkkudoktorCommonSettings(forecast_days=days),
+        config=SimpleNamespace(prediction=SimpleNamespace(hours=hours, historic_hours=48)),
+        _calibration_lookback_days=lambda: 30,
+    )
+    base = pv.PVForecastAkkudoktorLocal._horizon_days
+    with patch.object(pv, "super", lambda: SimpleNamespace(_horizon_days=lambda: base(provider)), create=True):
+        return list(pv.PVForecastAdaptiveAkkudoktor._horizon_days(provider))
 
 
 def nowcast(variant: int, interval: int) -> dict[str, Any]:
@@ -340,7 +360,9 @@ class _Provider:
         )
 
 
-def _history(store: archive.PVLearningStore, signature: str, outage: bool) -> None:
+def _history(
+    store: archive.PVLearningStore, signature: str, outage: bool, failed: bool
+) -> None:
     """Five days of prior issues and measurements across the 23-hour local day."""
     from akkudoktoreos.prediction.pvakkuadapttrend import FEATURES
 
@@ -356,7 +378,7 @@ def _history(store: archive.PVLearningStore, signature: str, outage: bool) -> No
                     MeasurementSample(
                         key="micro",
                         date_time=(t + pd.Timedelta(minutes=minute)).to_pydatetime(),
-                        value=power,
+                        value=power * 0.1 if failed and 110 <= i < 206 else power,
                     )
                 )
         features = {key: (i * (j + 1) % 17 - 8) / 30 for j, key in enumerate(FEATURES)}
@@ -403,8 +425,9 @@ def update_data(settings: str, fixture: str, samples: str, history: str) -> dict
                 )
 
         provider.measurement.db_iterate_records = readings
-        if history in ("trained", "outage"):
-            _history(store, provider._signature(), history == "outage")
+        failed = history in ("failed", "unfiltered")
+        if failed or history in ("trained", "outage"):
+            _history(store, provider._signature(), history == "outage", failed)
         asyncio.run(provider._update_data(True))
         sig = provider._signature()
         return _result(
@@ -414,6 +437,7 @@ def update_data(settings: str, fixture: str, samples: str, history: str) -> dict
                 store.latest(int(NOW.timestamp() * 1000)),
                 store.long_rows(sig, NOW, NOW + pd.Timedelta(days=1)),
                 store.counts(),
+                store.metadata("daily_models")["fit_parameters"],
             ]
         )
 
@@ -426,6 +450,7 @@ def _provider_args(variant: str) -> tuple[str, str, str]:
         correction_mode="local",
         total_measurement_key="plant" if total else None,
         max_ac_power_w=450 if variant == "limit" else 0,
+        calibration_outage_filter_enabled=variant != "unfiltered",
     )
     plane = PVForecastPlaneSetting(
         peakpower=1.0,
@@ -489,7 +514,11 @@ def record() -> list[Case]:
     """Build deterministic calls against local fixtures only."""
     cases = []
     calls: list[tuple[Callable[..., Any], list[tuple[Any, ...]]]] = [
-        (calibration, [(v, s) for s in (15, 60) for v in range(7)] + [(0, 5)]),
+        (calibration, [(v, s) for s in (15, 60) for v in range(10)] + [(0, 5)]),
+        (
+            request_days,
+            [(h, None) for h in (0, 1, 22, 23, 46, 47, 48, 336, 360, 400)] + [(48, 5)],
+        ),
         (nowcast, [(v, s) for s in (5, 15) for v in range(11)] + [(0, 10)]),
         (
             train_trend,
@@ -526,6 +555,8 @@ def record() -> list[Case]:
         for variant in (
             "trained",
             "outage",
+            "failed",
+            "unfiltered",
             "hybrid",
             "cold",
             "local",

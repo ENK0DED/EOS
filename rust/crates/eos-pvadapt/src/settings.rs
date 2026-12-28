@@ -130,6 +130,7 @@ pub struct Config {
     pub(crate) validation: Validation,
     pub(crate) days: i64,
     pub(crate) min_days: i64,
+    pub(crate) outage: f64,
     pub(crate) diagnostic_days: i64,
     pub(crate) delay: i64,
     pub(crate) retention: i64,
@@ -383,6 +384,11 @@ impl Config {
             },
             days: int("learning_days", 21, 30),
             min_days: int("min_training_days", 5, 14),
+            outage: if a["calibration_outage_filter_enabled"] == false {
+                0.
+            } else {
+                a["calibration_outage_threshold"].as_f64().unwrap_or(0.55)
+            },
             diagnostic_days: int("diagnostics_days", 7, 30),
             delay: int("training_delay_minutes", 15, 120),
             retention: int("archive_retention_days", 60, 365),

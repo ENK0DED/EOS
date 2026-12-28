@@ -20,6 +20,7 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 eos-measurement.workspace = true
 eos-numeric.workspace = true
 eos-pvlib.workspace = true
+eos-pvlocal.workspace = true
 eos-pydantic.workspace = true
 eos-thermal.workspace = true
 eos-time.workspace = true

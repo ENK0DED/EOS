@@ -77,15 +77,8 @@ pub fn record_class() -> RecordClass {
     )
 }
 
-/// Whether this is the configured PV forecast provider.
-pub fn enabled(provider: Option<&str>) -> bool {
-    provider == Some(PROVIDER_ID)
-}
-
 /// Inputs read outside the provider. Keep a single store on its owning worker.
 pub struct AdaptiveInputs<'a> {
-    /// Configured provider.
-    pub provider: Option<&'a str>,
     /// Validated settings and measurement channels.
     pub config: &'a Config,
     /// Start of the energy management run.
@@ -559,15 +552,12 @@ struct Snapshots {
 }
 
 /// Update a sequence and its learning store. Return the new update time, or None
-/// for disabled runs and weather failures covered by a usable previous forecast.
+/// for weather failures covered by a usable previous forecast.
 pub fn update(
     sequence: &mut DataSequence,
     inputs: &AdaptiveInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<Option<Us>> {
-    if !enabled(inputs.provider) {
-        return Ok(None);
-    }
     let live = LiveInputs {
         issue_us: now_us(),
         config: inputs.config,

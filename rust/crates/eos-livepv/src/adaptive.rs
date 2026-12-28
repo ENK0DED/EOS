@@ -26,14 +26,12 @@ use std::{
     rc::Rc,
 };
 
-// _request_local_forecast is inherited from the local provider, including
-// the decorator's dependency on akkudoktor rather than adaptive settings.
 const PATHS: &[&str] = &[
     "general/latitude",
     "general/longitude",
     "prediction/hours",
     "prediction/historic_hours",
-    "pvforecast/akkudoktor",
+    "pvforecast/adaptive",
 ];
 
 fn data_error(e: Error) -> DataError {
@@ -218,11 +216,6 @@ pub(super) fn update(
     sky: &impl Fn(f64, f64) -> Result<[u8; 12]>,
 ) -> Result<()> {
     let config = u.inputs.config;
-    let pv = settings(config, "pvforecast")?;
-    let selected = section(pv, "provider")?.as_str_like();
-    if !provider::enabled(selected) {
-        return Ok(());
-    }
     let timezone = u.base.sequence.settings.timezone.clone();
     let zone = timezone.as_deref().unwrap_or("UTC");
     let keys = Keys::new(config)?;

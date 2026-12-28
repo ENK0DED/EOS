@@ -890,6 +890,7 @@ dependencies = [
  "eos-numeric",
  "eos-parity",
  "eos-pvlib",
+ "eos-pvlocal",
  "eos-pydantic",
  "eos-requests",
  "eos-thermal",
