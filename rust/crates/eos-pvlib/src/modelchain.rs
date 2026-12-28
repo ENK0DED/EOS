@@ -51,7 +51,7 @@ pub struct PvSystem {
 ///
 /// The weather frame itself, which the provider builds and `ModelChain.run_model` checks,
 /// is not ported: the provider port will build it. With the frame, the reference
-/// (pvlib 0.16.1, pandas 3.1.1) gives these outcomes, which this struct cannot express:
+/// (pvlib 0.16.2, pandas 3.1.2) gives these outcomes, which this struct cannot express:
 ///
 /// - a wind speed of NaN gives DC and AC power 0 at that time, as `wind_speed` with NaN
 ///   does here; a frame without the column is the same as wind speed 0;

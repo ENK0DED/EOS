@@ -10,7 +10,7 @@ Use a Linux checkout with Git, Bash, GNU coreutils and tar. Start with the
 workspace Rust toolchain (1.99.1) and a populated Cargo cache for the entire
 lockfile, including other targets. The external Python 3.13 environment must
 already contain the locked project and dev dependencies, including pvlib
-0.16.1, h5py, PyYAML and pytest. Use Bun 1.5.0 with dependencies installed in
+0.16.2, h5py, PyYAML and pytest. Use Bun 1.5.0 with dependencies installed in
 `web/` from `bun.lock` using `bun install --frozen-lockfile`. The build uses a temporary copy of tracked web files and resolves
 the frozen lockfile from the local Bun cache. Run from the repository root
 as an ordinary user.

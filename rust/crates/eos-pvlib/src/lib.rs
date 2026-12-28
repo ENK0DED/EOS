@@ -1,6 +1,6 @@
 //! The pvlib functions that EOS uses for PV and weather predictions, ported by hand.
 //!
-//! The Python reference computes PV forecasts and irradiance values with pvlib 0.16.1.
+//! The Python reference computes PV forecasts and irradiance values with pvlib 0.16.2.
 //! This crate ports the code paths the reference takes, one Rust module per pvlib module,
 //! and on top of them the computations of the EOS call sites.
 //!
