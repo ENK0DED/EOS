@@ -10972,7 +10972,7 @@ sets. Nonempty datetime columns other than date_time and
 mixed timestamp text shapes are unsupported. To bound expansion the port limits
 series and meter grids to two million slots, the text of a resampled series or data
 frame to 64 MiB (`resample::MAX_TEXT_BYTES`, as a text fills every slot up to the
-next; a request beyond it is answered with 400), import frames and household inputs
+next), both answered with 400 beyond, import frames and household inputs
 to two million cells, output frames
 and multi-meter grids to ten million cells and regular input files to 128 MiB.
 

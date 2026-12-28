@@ -85,7 +85,7 @@ fn problem(status: u16, title: &str, detail: &str) -> Raised {
 fn data_problem(title: &str, e: DataError) -> Raised {
     if e.is_key_error() {
         problem(404, title, &e.py_str())
-    } else if e.is_type_error() || e.is_value_error() {
+    } else if e.is_type_error() || e.is_value_error() || e.class == "NotSupported" {
         problem(400, title, &e.py_str())
     } else {
         internal(e)
