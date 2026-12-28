@@ -160,11 +160,15 @@ class _Measurement:
     ``start <= t < end``. ``meter_energy_kwh`` gives per slot of ``[start, end)`` (a last
     partial slot extended) the difference of the meter interpolated linearly at the slot
     bounds, NaN where a bound is outside the readings; ``fail`` makes it raise that
-    ``ValueError``. Every question is noted in ``calls``.
+    ``ValueError``, as a pair ``[us, text]`` only for the period that starts then. Every
+    question is noted in ``calls``.
     """
 
     def __init__(
-        self, meters: dict[str, list[list[float]]], fail: Optional[str], zone: str = "UTC"
+        self,
+        meters: dict[str, list[list[float]]],
+        fail: Optional[str | list[Any]],
+        zone: str = "UTC",
     ) -> None:
         self.meters = meters
         self.fail = fail
@@ -209,8 +213,9 @@ class _Measurement:
         start, end = _datetime_us(start_datetime), _datetime_us(end_datetime)
         step = int(round(interval.total_seconds())) * US
         self.calls.append(["meter_energy_kwh", list(keys), start, end, step])
-        if self.fail is not None:
-            raise ValueError(self.fail)
+        failing, text = self.fail if isinstance(self.fail, list) else (start, self.fail)
+        if text is not None and failing == start:
+            raise ValueError(text)
         count = -(-(end - start) // step)
         bounds = start + step * np.arange(count + 1, dtype=np.int64)
         result: dict[str, np.ndarray] = {}
@@ -545,7 +550,7 @@ def forecast_frame(
     ems_start_us: int,
     meters: dict[str, list[list[float]]],
     keys: Optional[list[str]],
-    fail: Optional[str],
+    fail: Optional[str | list[Any]],
     calibrate: bool,
 ) -> dict[str, Any]:
     """``_forecast_frame(data, calibrate)``: the frame and what the store was asked."""
@@ -1126,6 +1131,21 @@ def record() -> list[Case]:
                 fail,
                 calibrate,
             )
+        if season == "feb":
+            # The longer period is the one of the calibration, the other one of the snow.
+            for label, first in (("calibration", 1771023600), ("snow", 1771052400)):
+                forecast.call(
+                    f"{season} conversion for the {label} only",
+                    dict(winter, **fit),
+                    PLANES,
+                    place,
+                    json.dumps(answer),
+                    start,
+                    meters,
+                    keys,
+                    [first * US, "bad readings"],
+                    True,
+                )
         update.call(
             season,
             dict(winter, **fit),

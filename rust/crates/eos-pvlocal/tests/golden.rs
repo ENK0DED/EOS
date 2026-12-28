@@ -313,10 +313,13 @@ fn local_call(
             meters: &meters,
             notify: &|e| calls.borrow_mut().push(event(e, &keys)),
             convert: &|meters, w| {
-                if let Some(G::Str(msg)) = c.args().get("fail") {
-                    Err(DataError::value(msg))
-                } else {
-                    calibration::meter_totals(meters, w)
+                // The failure of every period, or of the one that starts at a time.
+                match c.args().get("fail") {
+                    Some(G::Str(msg)) => Err(DataError::value(msg)),
+                    Some(G::List(pair)) if int(&pair[0]) == w.start => {
+                        Err(DataError::value(text(&pair[1])))
+                    }
+                    _ => calibration::meter_totals(meters, w),
                 }
             },
         },

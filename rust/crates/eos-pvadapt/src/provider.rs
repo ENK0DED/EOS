@@ -532,6 +532,8 @@ impl Run<'_> {
                 days as f64,
                 f64::from(short.active[i]),
             ];
+            // All forecasts and diagnostics are complete here. What is left is arithmetic on
+            // equally long curves, so only the record store can fail, as in upstream's loop.
             sequence.update_value(
                 &datetime_utc(time)?,
                 FIELDS
