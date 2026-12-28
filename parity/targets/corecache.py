@@ -1022,7 +1022,7 @@ def _file_case() -> Case:
         ],
     )
     case.call(
-        "ttl: create keeps an expired entry, set replaces it",
+        "ttl: create renews an expired entry, set replaces it",
         "path",
         [
             ["create", "t", {"with_ttl": "1 hour"}],
@@ -1031,6 +1031,8 @@ def _file_case() -> Case:
             ["get", "t", {"ttl_duration": "1 hour"}],
             ["create", "t", {"with_ttl": "1 hour"}],
             ["set", "t", {"bytes_io": "02"}, {"with_ttl": "1 hour"}],
+            ["at", FILE_NOW + 4 * H],
+            ["set", "t", {"bytes_io": "03"}, {"with_ttl": "1 hour"}],
             ["set", "t", {"bytes_io": "03"}, {"with_ttl": "1 hour"}],
             ["get", "t", {"ttl_duration": "1 hour"}],
             ["set", "u", {"bytes_io": "04"}, {}],
@@ -1041,7 +1043,7 @@ def _file_case() -> Case:
         ],
     )
     case.call(
-        "delete: by key, by before_datetime, until (raises), in-memory and gone files",
+        "delete: by key, by before_datetime, by until, in-memory and gone files",
         "path",
         [
             ["create", "d1", {}],
@@ -1050,8 +1052,11 @@ def _file_case() -> Case:
             ["closed", 0],
             ["get", "d1", {}],
             ["create", "d2", {"until_datetime": TODAY_NOON}],
-            ["delete", "d2", {"until_datetime": TODAY_NOON}],
             ["delete", "d2", {"until_date": "2024-06-15"}],
+            ["delete", "d2", {"until_datetime": TODAY_NOON}],
+            ["create", "d2", {"until_date": "2024-06-15"}],
+            ["delete", "d2", {"until_date": "2024-06-15", "before_datetime": "2024-06-01"}],
+            ["create", "d2", {"until_datetime": TODAY_NOON}],
             ["delete", "d2", {"before_datetime": "2024-06-15T11:00:00+00:00"}],
             ["delete", "d2", {"before_datetime": "2024-06-15T13:00:00+00:00"}],
             ["set", "m", {"bytes_io": "41"}, {}],
@@ -1059,7 +1064,7 @@ def _file_case() -> Case:
             ["create", "d3", {"delete": True}],
             ["delete", "d3", {}],
             ["create", "d4", {}],
-            ["unlink_file", 4],
+            ["unlink_file", 6],
             ["delete", "d4", {}],
             ["create", "d5", {"until_date": "2024-06-20"}],
             ["delete", "d5", {}],
@@ -1353,7 +1358,7 @@ def _file_case() -> Case:
         ],
     )
     case.call(
-        "text and binary modes, the search log reads the file",
+        "text and binary modes, the search reads no file",
         "path",
         [
             ["create", "x", {"mode": "w+", "suffix": ".txt"}],

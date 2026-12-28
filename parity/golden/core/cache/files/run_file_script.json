@@ -551,7 +551,7 @@
    ]
   },
   {
-   "label": "ttl: create keeps an expired entry, set replaces it",
+   "label": "ttl: create renews an expired entry, set replaces it",
    "args": {
     "config": "path",
     "ops": [
@@ -589,6 +589,17 @@
       "t",
       {
        "bytes_io": "02"
+      },
+      {
+       "with_ttl": "1 hour"
+      }
+     ],
+     ["at", 1718461230123456],
+     [
+      "set",
+      "t",
+      {
+       "bytes_io": "03"
       },
       {
        "with_ttl": "1 hour"
@@ -681,19 +692,31 @@
      "logs": []
     },
     {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 4,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False"]
+     ]
+    },
+    {
      "raises": ["ValueError", "Key already in store: `t`."],
      "reads": 2,
      "logs": []
     },
     {
      "result": {
-      "file": 0,
-      "name": "{dir}/cache/{tmp0}",
-      "mode": "rb+"
+      "file": 2,
+      "name": null,
+      "mode": null
      },
      "reads": 2,
      "logs": [
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True"]
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 14:20:30.123456+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -728,7 +751,7 @@
    ]
   },
   {
-   "label": "delete: by key, by before_datetime, until (raises), in-memory and gone files",
+   "label": "delete: by key, by before_datetime, by until, in-memory and gone files",
    "args": {
     "config": "path",
     "ops": [
@@ -766,14 +789,36 @@
       "delete",
       "d2",
       {
-       "until_datetime": "2024-06-15T12:00:00+00:00"
+       "until_date": "2024-06-15"
       }
      ],
      [
       "delete",
       "d2",
       {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
+      }
+     ],
+     [
+      "create",
+      "d2",
+      {
        "until_date": "2024-06-15"
+      }
+     ],
+     [
+      "delete",
+      "d2",
+      {
+       "until_date": "2024-06-15",
+       "before_datetime": "2024-06-01"
+      }
+     ],
+     [
+      "create",
+      "d2",
+      {
+       "until_datetime": "2024-06-15T12:00:00+00:00"
       }
      ],
      [
@@ -820,7 +865,7 @@
       "d4",
       {}
      ],
-     ["unlink_file", 4],
+     ["unlink_file", 6],
      [
       "delete",
       "d4",
@@ -891,6 +936,11 @@
     },
     {
      "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
      "reads": 0,
      "logs": [
       ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True"],
@@ -898,12 +948,28 @@
      ]
     },
     {
-     "result": null,
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "rb+"
+     },
      "reads": 1,
      "logs": []
     },
     {
      "result": null,
+     "reads": 2,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 23:59:59.999999+00:00, at:None, before:2024-06-01 00:00:00+00:00 -> hit: True"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp2}"]
+     ]
+    },
+    {
+     "result": {
+      "file": 3,
+      "name": "{dir}/cache/{tmp3}",
+      "mode": "rb+"
+     },
      "reads": 0,
      "logs": []
     },
@@ -911,6 +977,14 @@
      "result": null,
      "reads": 0,
      "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-15 13:00:00+00:00 -> hit: True"],
+      ["DEBUG", "Deleted cache file: {dir}/cache/{tmp3}"]
+     ]
     },
     {
      "result": null,
@@ -927,8 +1001,8 @@
     },
     {
      "result": {
-      "file": 3,
-      "name": "{dir}/cache/{tmp2}",
+      "file": 5,
+      "name": "{dir}/cache/{tmp4}",
       "mode": "rb+"
      },
      "reads": 1,
@@ -943,8 +1017,8 @@
     },
     {
      "result": {
-      "file": 4,
-      "name": "{dir}/cache/{tmp3}",
+      "file": 6,
+      "name": "{dir}/cache/{tmp5}",
       "mode": "rb+"
      },
      "reads": 1,
@@ -964,8 +1038,8 @@
     },
     {
      "result": {
-      "file": 5,
-      "name": "{dir}/cache/{tmp4}",
+      "file": 7,
+      "name": "{dir}/cache/{tmp6}",
       "mode": "rb+"
      },
      "reads": 1,
@@ -984,7 +1058,7 @@
     {
      "result": {
       "3f298af0fb343f0bad20de0df683c91ef86a78a3004a552694f9780c4d1b7234": {
-       "cache_file": "{dir}/cache/{tmp4}",
+       "cache_file": "{dir}/cache/{tmp6}",
        "mode": "rb+",
        "until_datetime": "2024-06-20T23:59:59.999999Z",
        "ttl_duration": null
@@ -996,7 +1070,7 @@
     {
      "result": [
       ["cache", "dir"],
-      ["cache/{tmp4}", "text", ""],
+      ["cache/{tmp6}", "text", ""],
       ["tmp", "dir"]
      ],
      "reads": 0,
@@ -6530,7 +6604,7 @@
    ]
   },
   {
-   "label": "text and binary modes, the search log reads the file",
+   "label": "text and binary modes, the search reads no file",
    "args": {
     "config": "path",
     "ops": [
