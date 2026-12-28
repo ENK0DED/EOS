@@ -7,7 +7,7 @@ use eos_data::{
 };
 use eos_pydantic::schema::Type;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
-use eos_time::{datetime::DateTime, datetimeutil::Input};
+use eos_time::datetime::DateTime;
 use std::collections::BTreeMap;
 
 /// Provider id in the prediction registry.
@@ -46,8 +46,8 @@ pub fn validate_data(body: &[u8]) -> Result<eos_pydantic::value::Value> {
 pub fn parse_data(response: &eos_pydantic::value::Value, zone: &str) -> Result<(Series, DateTime)> {
     let mut highest: Option<DateTime> = None;
     let mut points = BTreeMap::new();
-    for row in list(field(response, "values")) {
-        let dt = date(Input::Str(field(row, "start").str()), zone)?;
+    for (index, row) in list(field(response, "values")).iter().enumerate() {
+        let dt = stamp(row, "start", index, zone)?;
         if match &highest {
             None => true,
             Some(previous) => dt.py_cmp(previous)?.is_gt(),

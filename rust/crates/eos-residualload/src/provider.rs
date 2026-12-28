@@ -147,8 +147,8 @@ pub fn request_forecast(
         let (stamps, prices) = (other.unix_seconds.len(), other.price.len());
         if other.unit.split_whitespace().collect::<String>() != "EUR/MWh" {
             Err(DataError::value(format!(
-                "Unexpected Energy-Charts price unit: {}",
-                other.unit
+                "Unexpected Energy-Charts price unit ({} characters)",
+                other.unit.chars().count()
             )))
         } else if stamps != prices {
             Err(DataError::value(format!(
@@ -165,7 +165,7 @@ pub fn request_forecast(
             eos_log::warning!(
                 MODULE,
                 "ElecPriceResidualLoad: Energy-Charts fallback failed ({})",
-                e.log_str()
+                e.py_str()
             );
             fallback.state.source.pause(&e);
             return primary;

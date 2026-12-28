@@ -6,6 +6,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use eos_config::config::ConfigEos;
+use eos_data::foreign::{kind, plain};
 use eos_data::measurement::Measurement;
 use eos_loadfeed::support::{Failure, check_body, field, http_error, list, request_logged};
 use eos_optimization::solution::OptimizationSolution;
@@ -50,8 +51,14 @@ pub fn convert_to_expected_unit(value: f64, unit: Option<&str>, expected: &str) 
         ("kWh", "Wh") => value * 0.001,
         ("factor", "%") => value * 0.01,
         _ => {
+            // A unit is short: anything else is no unit, and is not quoted.
+            let unit = if unit.chars().count() <= 12 {
+                format!("'{unit}'")
+            } else {
+                format!("({})", kind(&unit.into()))
+            };
             return Err(Error::value(format!(
-                "Unit '{unit}' cannot be converted to '{expected}'."
+                "Unit {unit} cannot be converted to '{expected}'."
             )));
         }
     })
@@ -85,7 +92,7 @@ fn request_error(error: eos_requests::Error) -> Error {
     if cannot_connect(&error) {
         Error::new(
             UNREACHABLE,
-            format!("Home Assistant is not reachable: {error}"),
+            format!("Home Assistant is not reachable: {}", error.told()),
         )
     } else {
         http_error(error)
@@ -138,6 +145,16 @@ impl<'a> HomeAssistant<'a> {
         Ok((api, args))
     }
 
+    /// The plain words of an answer that is an error, without the tokens.
+    fn explanation(&self, response: &Response) -> Result<String> {
+        let tokens: Vec<_> = self
+            .token
+            .into_iter()
+            .chain(self.supervisor_token)
+            .collect();
+        Ok(plain(&response.text().map_err(http_error)?, &tokens))
+    }
+
     fn read(&self, entity: Option<&str>) -> Result<Response> {
         let (api, args) = self.arguments()?;
         let mut url = format!("{api}/states");
@@ -150,7 +167,7 @@ impl<'a> HomeAssistant<'a> {
             let name = entity.unwrap_or("entity states");
             return Err(Error::value(format!(
                 "Failed to read {name}: {}",
-                response.text().map_err(http_error)?
+                self.explanation(&response)?
             )));
         }
         Ok(response)
@@ -165,8 +182,16 @@ impl<'a> HomeAssistant<'a> {
             entity_id: String,
         }
         let response = self.read(None)?;
-        let states: Vec<Entity> = serde_json::from_slice(&response.content)
-            .map_err(|e| Error::new("JSONDecodeError", e.to_string()))?;
+        let states: Vec<Entity> = serde_json::from_slice(&response.content).map_err(|e| {
+            Error::new(
+                "JSONDecodeError",
+                format!(
+                    "No list of entities: line {} column {}",
+                    e.line(),
+                    e.column()
+                ),
+            )
+        })?;
         let mut ids: Vec<_> = states
             .into_iter()
             .map(|state| state.entity_id)
@@ -243,7 +268,7 @@ impl<'a> HomeAssistant<'a> {
         if !matches!(response.status_code, 200 | 201) {
             return Err(Error::value(format!(
                 "Failed to update {entity_id}: {}",
-                response.text().map_err(http_error)?
+                self.explanation(&response)?
             )));
         }
         Ok(())
@@ -266,7 +291,8 @@ impl<'a> HomeAssistant<'a> {
             Value::Float(value) => value,
             _ => {
                 return Err(Error::value(format!(
-                    "State '{state}' of entity '{entity_id}' is not a number."
+                    "State of entity '{entity_id}' is not a number ({}).",
+                    kind(&state.into())
                 )));
             }
         };

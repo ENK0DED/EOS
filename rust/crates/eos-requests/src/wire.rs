@@ -1535,11 +1535,18 @@ pub(crate) fn send(
     )?;
     let reused = pools.take(&key);
     let address = &key as *const PoolKey as usize;
-    let max_retries = |reason: String| {
-        format!(
-            "{}: Max retries exceeded with url: {target} (Caused by {reason})",
-            key.describe()
+    let max_retries = |class: Class, reason: String| {
+        let pool = key.describe();
+        // The names a certificate is valid for are those of the server.
+        let known = reason
+            .split("; certificate is only")
+            .next()
+            .unwrap_or_default();
+        Error::new(
+            class,
+            format!("{pool}: Max retries exceeded with url: {target} (Caused by {reason})"),
         )
+        .telling(format!("{pool}: Max retries exceeded (Caused by {known})"))
     };
     let mut stream = match reused {
         Some(stream) => stream,
@@ -1570,9 +1577,9 @@ pub(crate) fn send(
                                 ));
                             }
                             Err(SockError::Tls(text)) => {
-                                return Err(Error::new(
+                                return Err(max_retries(
                                     Class::SslError,
-                                    max_retries(format!("SSLError({})", pystr::repr(&text))),
+                                    format!("SSLError({})", pystr::repr(&text)),
                                 ));
                             }
                             Err(error) => {
@@ -1591,13 +1598,13 @@ pub(crate) fn send(
                         key.host,
                         timeout.connect.map_or("None".to_owned(), Seconds::repr)
                     );
-                    return Err(Error::new(
+                    return Err(max_retries(
                         Class::ConnectTimeout,
-                        max_retries(format!(
+                        format!(
                             "ConnectTimeoutError({}, {})",
                             key.connection_repr(address),
                             pystr::repr(&message)
-                        )),
+                        ),
                     ));
                 }
                 Err(ConnectError::Sock(error)) => {
@@ -1606,9 +1613,9 @@ pub(crate) fn send(
                         key.connection_str(),
                         error.text()?
                     );
-                    return Err(Error::new(
+                    return Err(max_retries(
                         Class::ConnectionError,
-                        max_retries(format!("NewConnectionError({})", pystr::repr(&message))),
+                        format!("NewConnectionError({})", pystr::repr(&message)),
                     ));
                 }
                 Err(ConnectError::Resolve(text)) => {
@@ -1617,9 +1624,9 @@ pub(crate) fn send(
                         key.connection_str(),
                         key.host
                     );
-                    return Err(Error::new(
+                    return Err(max_retries(
                         Class::ConnectionError,
-                        max_retries(format!("NameResolutionError({})", pystr::repr(&message))),
+                        format!("NameResolutionError({})", pystr::repr(&message)),
                     ));
                 }
                 Err(ConnectError::NoAddress) => {
@@ -1628,9 +1635,9 @@ pub(crate) fn send(
                          empty list",
                         key.connection_str()
                     );
-                    return Err(Error::new(
+                    return Err(max_retries(
                         Class::ConnectionError,
-                        max_retries(format!("NewConnectionError({})", pystr::repr(&message))),
+                        format!("NewConnectionError({})", pystr::repr(&message)),
                     ));
                 }
             }
@@ -1668,8 +1675,10 @@ pub(crate) fn send(
             ));
         }
         Err(HeadError::Sock(error)) => return Err(aborted(error.repr()?)),
+        // The message is what the server sent instead of a status line.
         Err(HeadError::Http(class, message)) => {
-            return Err(aborted(HeadError::http_repr(class, &message)));
+            return Err(aborted(HeadError::http_repr(class, &message))
+                .telling(format!("('Connection aborted.', {class})")));
         }
     };
     let head_request = request.method == "HEAD";

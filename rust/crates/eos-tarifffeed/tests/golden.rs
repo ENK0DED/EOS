@@ -382,7 +382,11 @@ fn dvhubonline() -> Result<(), Error> {
 }
 #[test]
 fn akkudoktor() -> Result<(), Error> {
-    check("tarifffeed/akkudoktor/update_data", &[])
+    let own = [(
+        "Date string bad does not match any known formats.",
+        Some("`start` cannot be read (str of size 3)"),
+    )];
+    check("tarifffeed/akkudoktor/update_data", &own)
 }
 #[test]
 fn tibber() -> Result<(), Error> {

@@ -6,10 +6,10 @@ use eos_cache::digest::Md5;
 use eos_cache::filestore::Validity;
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pyjson;
-use eos_data::record::DataRecord;
+use eos_data::record::{DataRecord, RecordClass};
 use eos_data::sequence::DataSequence;
 use eos_data::timestamp::instant_us;
-use eos_data::{DataError, Result};
+use eos_data::{DataError, Result, foreign};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Params, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
@@ -64,7 +64,7 @@ impl Source {
 }
 
 fn http(error: eos_requests::Error) -> PyError {
-    PyError::new(error.class().name(), error.message())
+    PyError::new(error.class().name(), error.told())
 }
 
 // The provider itself, with its records, is not part of the key.
@@ -334,8 +334,9 @@ pub(crate) fn decode(source: Source, bytes: &[u8]) -> PyResult<Value> {
             .remove(&Value::from(key))
             .ok_or_else(|| PyError::value("Missing weather data")),
         Value::Dict(_) | Value::List(_) | Value::Str(_) => {
-            eos_log::error!(module, "{message}: {}.", eos_data::foreign::kind(&data));
-            Err(PyError::value(format!("{message}: {}.", data.repr())))
+            let text = format!("{message}: {}.", foreign::kind(&data));
+            eos_log::error!(module, "{text}");
+            Err(PyError::value(text))
         }
         _ => Err(PyError::type_error(format!(
             "argument of type '{}' is not iterable",
@@ -362,6 +363,18 @@ pub(crate) fn object(value: &Value) -> Result<&Dict> {
 
 /// Apply the correction before the assignment validator. A factor of 1 in
 /// Python preserves numeric strings, but a float factor rejects strings.
+/// Sets a field of a record to a value of the answer, which its error does not quote.
+pub(crate) fn set(
+    class: &RecordClass,
+    record: &mut DataRecord,
+    key: &str,
+    value: Value,
+) -> Result<()> {
+    class
+        .set(record, key, value.clone())
+        .map_err(|e| foreign::unread(format_args!("`{key}`"), &value, e))
+}
+
 pub(crate) fn scaled(value: &Value, factor: f64) -> Result<Value> {
     if matches!(value, Value::None) || factor == 1.0 {
         return Ok(value.clone());

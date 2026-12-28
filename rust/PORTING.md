@@ -12569,19 +12569,31 @@ class. Do not collect messages in a list or a registry.
 - **Lasting conditions.** Where the reference logs once and then at DEBUG until the
   condition clears, keep that state beside the provider and log the repeat with `debug!`.
   Other DEBUG messages are not ported.
-- **Private values.** The sink of the server replaces them (see "Live logging"), so a
-  message needs no care of its own, with one exception: do not quote an answer of a
-  service or a file. Name the damaged part by its place, kind and size
-  (`eos_data::foreign::{kind, reason}`), which the filter cannot do. The own error text of
-  Tibber stays, cut to 200 characters. The request URL, headers and status that
-  `pvforecastakkudoktor.py` logs at INFO are left out. The reference shows all of this.
+- **Private values.** The sink of the server replaces those of the configuration (see
+  "Live logging"). It cannot recognise them in what others write, so a foreign text never
+  gets into a message, nor into an error that a provider returns, because its callers log
+  it. The reference quotes all of this:
+
+  | What came from outside | What the message or the error says |
+  |---|---|
+  | a value that cannot be read | place, kind and size (`eos_data::foreign::{unread, kind, reason}`) |
+  | an answer with another schema | field, reason and type of each error (`foreign::places`) |
+  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…` |
+  | a failed request | `eos_requests::Error::told`: class, status and address, without path, header and the lines of the server. `message()` is still the text of requests |
+  | a URL | scheme, host and port (`eos_log::address`) |
+
+  The request URL, headers and status that `pvforecastakkudoktor.py` logs at INFO are left
+  out. An error about a value that a user sends to the API still quotes it.
 - **Damaged entries.** `foreign::Skipped` names the first five by position, then writes
-  one message with their number. The reference writes one message per entry.
+  one message with their number, once per answer. The reference writes one message per
+  entry, and Solcast and PVnode read an answer twice there.
 - **Tests.** In the recorder `parity/logcapture.py` (`messages`), in the replay
   `eos_log::capture`: both give level, module and text from INFO up. `LEFT_OUT` lists what
   the port does not write. `Case::own_messages` takes a table of the recorded texts this
   port words differently, each with its own text or `None`, and fails on a row that fits no
-  message. Never copy a recorded message into the observed ones.
+  message. A row also stands for the text of a recorded error, and a row that ends with `…`
+  for every text with that start. The texts of failed requests are changed by one rule, that
+  of `told`, and need no row. Never copy a recorded message into the observed ones.
 
 State that is a class attribute upstream is kept per provider or registry
 (`_zone_warning_logged`, `_warned_features`). A PV meter that has been silent for longer
@@ -12600,23 +12612,25 @@ events use safe summaries. The sinks write synchronously to stderr and UTF-8
 Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks are omitted.
 
 Unlike upstream, `privacy::Known` cleans every message once, before any output takes it.
-It runs on the whole text, and the cut to the longest message comes after it.
+It is made for our own messages: the values of the configuration as they are written there,
+and the forms below. A message over 16 KiB is cut after a word first, and ends with
+`... (cut: N of M bytes)`; the longest one of the reference has 546 characters.
 
 | In a message | In the log |
 |---|---|
-| a URL, also as urllib3 writes it (`with url: /...`) | scheme, host and port |
-| a host of the configuration (Home Assistant, MQTT, Node-RED, the server, mDNS, an own base URL), with and without a scheme, also in its IDNA form | `<host>`; hosts of public services stay |
-| the value of a secret setting (`eos_config::secretnames`) from 4 characters on, also URL-encoded, and what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name | `***` |
+| a URL, up to the next white space | scheme, host and port; `***` if its host is in doubt |
+| a host of the configuration (Home Assistant, MQTT, Node-RED, the server, mDNS, an own base URL), with and without a scheme, in any form of the same host (percent-encoded, IDNA, long or short IPv6) | `<host>`; hosts of public services stay |
+| the value of a secret setting (`eos_config::secretnames`) from 4 characters on, and what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name | `***` |
 | the coordinates of the settings, and what follows `latitude=`, `lat=`, `longitude=` or `lon=` | `***` |
-| the data, config, cache and home folders | `<data>`, `<config>`, `<cache>`, `<home>`; the file name stays |
-| `input_value=` of a validation error | left out; place and reason stay |
+| the data, config, cache and home folders, as configured (also relative) and as absolute paths | `<data>`, `<config>`, `<cache>`, `<home>`; the file name stays |
+| `input_value=` of a validation error, and the value in our own errors about dates and numbers | `***`; place and reason stay |
 
-`Logger::update` reads these values from the live configuration, and former ones stay
-replaced until a restart. Names of devices, meters and entities stay, because they are
+`Logger::update` reads these values from the live configuration. The last 256 former ones of
+each kind stay replaced until a restart, older ones do not. Names of devices, meters and entities stay, because they are
 needed to find a fault. The filter does not know: an address that is not configured (such
 as the one a host name resolves to), a login name that stands alone, one coordinate with
-few digits (`52.5`), folders outside the four above, free text a service wrote about its
-own error, and lines written before. It changes neither the diagnostic reports nor the
+few digits (`52.5`), folders outside the four above, another encoding of a secret, a private
+name among the plain words a service wrote about its own error, and lines written before. It changes neither the diagnostic reports nor the
 answers of the API. See `eos-logging/src/privacy/tests.rs` and
 `no_output_shows_what_the_configuration_holds`.
 

@@ -10,7 +10,7 @@ use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
 
 use crate::answers::{TibberPricePoint, TibberResponse, TibberSubscription, validate_tibber};
-use crate::common::{Horizon, PriceSeries, Result, datetime_of, now_in, request_error};
+use crate::common::{Horizon, PriceSeries, Result, now_in, request_error, stamp};
 use crate::feedintariff::ProviderState;
 use crate::forecast::{self, Market, Source};
 
@@ -102,7 +102,7 @@ pub fn request_cached(
             response.raise_for_status().map_err(|e| request_error(&e))?;
             Ok(response.content)
         },
-        validate_tibber,
+        |body| validate_tibber(body, inputs.access_token.as_deref().unwrap_or_default()),
     )?;
     if fresh {
         state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
@@ -150,8 +150,9 @@ pub fn check_resolution(response: &TibberResponse, home_id: Option<&str>) -> Res
         let index = points
             .iter()
             .map(|point| {
-                instant_us(&datetime_of(
-                    &Input::Str(point.starts_at.clone()),
+                instant_us(&stamp(
+                    &point.starts_at,
+                    "startsAt",
                     &Input::Str("UTC".into()),
                 )?)
             })
@@ -202,7 +203,7 @@ pub fn parse_data(response: &TibberResponse, inputs: &TibberInputs) -> Result<Pr
         let energy = point.energy.ok_or_else(|| {
             DataError::value("Tibber response does not contain the energy price component")
         })?;
-        let dt = datetime_of(&Input::Str(point.starts_at.clone()), &zone)?;
+        let dt = stamp(&point.starts_at, "startsAt", &zone)?;
         series.set(dt, energy / 1000.0)?;
     }
     if series.is_empty() {

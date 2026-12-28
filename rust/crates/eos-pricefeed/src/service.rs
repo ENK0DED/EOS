@@ -1,17 +1,16 @@
 //! Bounded request and response operations common to the price services.
 use crate::{DataError, Result};
-use eos_pydantic::errors::ValidationError;
+use eos_data::foreign;
 use eos_pydantic::model::{self, Error};
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::Value;
 use eos_requests::{Arguments, Transport};
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_datetime};
-use std::fmt::Write;
 use std::sync::Arc;
 
 pub(crate) fn http(e: eos_requests::Error) -> DataError {
-    DataError::new(e.class().name(), e.message())
+    DataError::new(e.class().name(), e.told())
 }
 
 /// Request with three attempts. `failed` logs an attempt the service did not answer.
@@ -113,60 +112,21 @@ pub(crate) enum Service {
     Tibber,
 }
 
-/// The places and reasons of the errors, without the rejected values.
-fn places(validation: &ValidationError) -> String {
-    let mut text = String::new();
-    for line in &validation.errors {
-        let path = line
-            .loc
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join(" -> ");
-        let _ = writeln!(
-            text,
-            "Field: {path}\nError: {}\nType: {}",
-            line.kind.message(validation.input_type),
-            line.kind.type_name
-        );
-    }
-    text
-}
-
-/// The error holds the text of pydantic with the rejected values, as in the reference. The
-/// reference logs the same text; the log of this port names places and reasons only.
-fn smard_error(kind: &str, mut error: Error, body: &[u8]) -> DataError {
-    if let Error::Validation(validation) = &mut error {
-        // The provider validates bytes. A JSON syntax error retains its original input.
-        for line in &mut validation.errors {
-            if line.kind.type_name == "json_invalid" {
-                line.input = Value::Bytes(body.to_vec());
-            }
-        }
-        eos_log::error!(
-            "prediction.elecpricesmard",
-            "SMARD {kind} schema change: {}",
-            places(validation)
-        );
-    } else {
-        eos_log::error!("prediction.elecpricesmard", "SMARD {kind} schema change");
-    }
-    DataError::value(format!("SMARD {kind} schema change: {error}"))
-}
-
 pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -> Result<Value> {
     model::model_validate_json(class, bounded(body)?, None).map_err(|e| {
-        if let Service::Smard(kind) = service {
-            return smard_error(kind, e, body);
-        }
         let Error::Validation(validation) = e else {
             return DataError::from_model(e);
         };
-        let text = places(&validation);
+        let text = foreign::places(&validation);
         let (module, name) = match service {
             Service::Tibber => ("prediction.elecpricetibber", "Tibber"),
             Service::Akkudoktor => ("prediction.elecpriceakkudoktor", "Akkudoktor"),
-            _ => ("prediction.elecpriceenergycharts", "Energy-Charts"),
+            Service::Smard(kind) => {
+                let text = format!("SMARD {kind} schema change: {text}");
+                eos_log::error!("prediction.elecpricesmard", "{text}");
+                return DataError::value(text);
+            }
+            Service::EnergyCharts => ("prediction.elecpriceenergycharts", "Energy-Charts"),
         };
         eos_log::error!(module, "{name} schema change: {text}");
         DataError::value(text)
@@ -205,6 +165,13 @@ pub(crate) fn integer(value: &Value) -> Result<i64> {
     Err(DataError::not_supported("integer outside signed 64 bits"))
 }
 
+/// [`date`] of the time stamp `key` in the row at `index` of an answer.
+pub(crate) fn stamp(row: &Value, key: &str, index: usize, zone: &str) -> Result<DateTime> {
+    let value = field(row, key);
+    date(Input::Str(value.str()), zone)
+        .map_err(|e| foreign::unread(format_args!("`{key}` at index {index}"), value, e))
+}
+
 pub(crate) fn date(input: Input, zone: &str) -> Result<DateTime> {
     if matches!(&input,Input::Str(s) if s.len()>128) {
         return Err(DataError::not_supported("timestamp too long"));
@@ -224,7 +191,7 @@ pub(crate) fn cached<T>(
     start_date: Option<&str>,
     context: String,
     fetch: impl FnOnce(&mut crate::elecpriceabc::PriceInputs<'_>) -> Result<Vec<u8>>,
-    validate: fn(&[u8]) -> Result<T>,
+    validate: impl Fn(&[u8]) -> Result<T>,
 ) -> Result<T> {
     let cache = RequestCache {
         registry: inputs.cache,
@@ -258,7 +225,7 @@ impl RequestCache<'_> {
         provider: &str,
         arguments: Option<&str>,
         fetch: impl FnOnce() -> Result<Vec<u8>>,
-        validate: fn(&[u8]) -> Result<T>,
+        validate: impl Fn(&[u8]) -> Result<T>,
     ) -> Result<(T, bool)> {
         let mut fresh = None;
         let result = self.value(provider, arguments, || {

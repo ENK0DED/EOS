@@ -172,7 +172,9 @@ pub(crate) fn datetime(value: &Value, zone: Option<&str>) -> Result<DateTime> {
         &zone.map_or(Input::None, |z| Input::Str(z.into())),
         false,
         false,
-    )? {
+    )
+    .map_err(|e| eos_data::foreign::unread("The time", value, e))?
+    {
         Formatted::Value(dt) => Ok(dt),
         _ => Err(DataError::runtime("to_datetime returned text")),
     }

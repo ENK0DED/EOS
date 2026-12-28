@@ -433,7 +433,7 @@ impl Health {
                 // The log says why. The health only names the kind.
                 Err(e) => {
                     let reason = format!("{source} request or response failed");
-                    eos_log::warning!(MODULE, "{reason}: {}", e.log_str());
+                    eos_log::warning!(MODULE, "{reason}: {}", e.py_str());
                     failures.push(reason);
                 }
             }

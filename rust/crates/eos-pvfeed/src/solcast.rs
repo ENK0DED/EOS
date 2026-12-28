@@ -78,17 +78,20 @@ fn parse_row(index: usize, row: &Value, skipped: &mut Skipped) -> Result<Option<
     };
     Ok(Some((dt, py::round_digits(power(estimate)? * 1000., 1))))
 }
+/// The damaged entries of one answer.
+fn skipped() -> Skipped {
+    Skipped::new(
+        eos_log::Level::Warning,
+        MODULE,
+        "Solcast: skipping unparseable period_end",
+    )
+}
 /// _extract_values: the start and the mean power of each forecast entry.
-pub fn extract_values(body: &Value) -> Result<Vec<(DateTime, f64)>> {
+fn extract_values(body: &Value, mut skipped: Skipped) -> Result<Vec<(DateTime, f64)>> {
     let entries = field(body, "forecasts");
     if !truth(entries) {
         return Ok(vec![]);
     }
-    let mut skipped = Skipped::new(
-        eos_log::Level::Warning,
-        MODULE,
-        "Solcast: skipping unparseable period_end",
-    );
     rows(entries)?
         .iter()
         .enumerate()
@@ -136,7 +139,7 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
         },
     )?;
     let answer = response.json().map_err(http_error)?;
-    if extract_values(&answer)?.is_empty() {
+    if extract_values(&answer, skipped())?.is_empty() {
         return Err(DataError::value(
             "The answer of the Solcast API holds no PV forecast values.",
         ));
@@ -144,9 +147,9 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
     Ok(answer)
 }
 
-/// Apply a cached or freshly fetched response. A failed conversion writes nothing.
+/// Apply a cached or freshly fetched response, whose damaged entries [`forecast`] named. A failed conversion writes nothing.
 pub fn apply(seq: &mut DataSequence, body: &Value) -> Result<()> {
-    for (dt, w) in extract_values(body)? {
+    for (dt, w) in extract_values(body, skipped().read_before())? {
         write(seq, &dt, w, w)?
     }
     Ok(())

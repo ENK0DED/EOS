@@ -16,6 +16,7 @@ eos-cache.workspace = true
 eos-config.workspace = true
 eos-data.workspace = true
 eos-devsettings.workspace = true
+eos-log.workspace = true
 eos-numeric.workspace = true
 eos-optimization.workspace = true
 eos-profile.workspace = true

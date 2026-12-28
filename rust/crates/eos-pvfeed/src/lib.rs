@@ -8,7 +8,12 @@ pub mod records;
 pub mod solcast;
 pub mod vrm;
 
-use eos_data::{DataError, Result, record::RecordClass, sequence::DataSequence};
+use eos_data::{
+    DataError, Result,
+    foreign::{kind, unread},
+    record::RecordClass,
+    sequence::DataSequence,
+};
 use eos_loadfeed::support::*;
 use eos_pydantic::{
     schema::{Field, Type},
@@ -73,7 +78,7 @@ fn text<'a>(obj: &'a Value, k: &str) -> &'a str {
 }
 fn power(v: &Value) -> Result<f64> {
     if let Value::Str(s) = v {
-        return Ok(pystr::float(s)?);
+        return pystr::float(s).map_err(|e| unread("A number", v, e));
     }
     number(v).ok_or_else(|| {
         DataError::type_error(format!(
@@ -126,7 +131,7 @@ fn date(v: &Value, zone: Option<&str>) -> Result<DateTime> {
             )));
         }
     };
-    datetime(input, zone)
+    datetime(input, zone).map_err(|e| unread("A time", v, e))
 }
 /// _to_utc_datetime in PVNode and Forecast.Solar. Explicit offsets take precedence.
 fn wall_time(stamp: &Value, zone: &TzArg) -> Result<DateTime> {
@@ -153,7 +158,7 @@ fn wall_time(stamp: &Value, zone: &TzArg) -> Result<DateTime> {
     else {
         return Err(DataError::value(format!(
             "Expected a datetime, got {}",
-            stamp.repr()
+            kind(stamp)
         )));
     };
     datetime(Input::Str(dt.isoformat('T')?), None)

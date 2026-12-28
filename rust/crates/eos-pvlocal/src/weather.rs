@@ -1,7 +1,7 @@
 //! Open-Meteo request and UTC weather columns of `pvforecastakkudoktorlocal.py`.
 
 use crate::{MODULE, Settings, bounds, settings::number};
-use eos_data::{DataError, Result, timestamp::instant_us};
+use eos_data::{DataError, Result, foreign, timestamp::instant_us};
 use eos_numeric::{np, py};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, ParamValue, Params, Response, Seconds, Timeout, Transport};
@@ -124,15 +124,14 @@ pub fn request_local_forecast(
     }
     let data = response
         .json()
-        .map_err(|e| DataError::new(e.class().name(), e.message()))?;
+        .map_err(|e| DataError::new(e.class().name(), e.told()))?;
     match &data {
         Value::Dict(d) if d.get_str(block).is_some() => Ok(data),
         Value::Dict(d) => {
             check_fields(d)?;
-            let keys = Value::List(d.iter().map(|(key, _)| key.clone()).collect());
             Err(DataError::value(format!(
                 "Open-Meteo response is missing the '{block}' block: {}",
-                keys.repr()
+                foreign::kind(&data)
             )))
         }
         Value::List(_) | Value::Str(_) => Err(DataError::new(
@@ -163,14 +162,14 @@ pub fn fetch(transport: &dyn Transport, args: &Arguments, delay: &dyn Fn(u64)) -
             eos_log::error!(
                 MODULE,
                 "Failed to fetch weather for local pvforecast: {}",
-                error.message()
+                error.told()
             );
             break;
         }
         eos_log::warning!(
             MODULE,
             "Open-Meteo request attempt {attempt}/3 failed for local pvforecast: {}",
-            error.message()
+            error.told()
         );
         delay(2 * attempt);
     }
@@ -215,7 +214,9 @@ fn times(raw: &Dict) -> Result<Vec<i64>> {
             Value::None | Value::Bool(_) | Value::Float(_) | Value::Int(_) => stamp.str(),
             _ => return Err(DataError::value("Invalid Open-Meteo timestamp")),
         };
-        let parsing::Value::DateTime(dt) = parsing::parse(&text, &Default::default())? else {
+        let parsed = parsing::parse(&text, &Default::default())
+            .map_err(|e| foreign::unread("A time of Open-Meteo", stamp, e))?;
+        let parsing::Value::DateTime(dt) = parsed else {
             return Err(DataError::value("Expected a time, got a duration"));
         };
         let zone = dt.offset()?;

@@ -3,12 +3,10 @@
 use eos_data::sequence::DataSequence;
 use eos_pricefeed::RequestCache;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
-use eos_time::datetimeutil::Input;
 
 use crate::answers::{AkkudoktorValue, validate_akkudoktor};
 use crate::common::{
-    Horizon, PriceSeries, Result, Sleep, date_text, datetime_of, duration_text, get_with_retries,
-    now_in,
+    Horizon, PriceSeries, Result, Sleep, date_text, duration_text, get_with_retries, now_in, stamp,
 };
 use crate::feedintariff::ProviderState;
 use crate::forecast::{self, Market, Source};
@@ -77,7 +75,7 @@ pub fn parse_data(values: &[AkkudoktorValue], inputs: &Horizon) -> Result<PriceS
     let mut series = PriceSeries::default();
     let zone = inputs.zone_input();
     for point in values {
-        let date = datetime_of(&Input::Str(point.start.clone()), &zone)?;
+        let date = stamp(&point.start, "start", &zone)?;
         series.set(date, point.marketprice / 1_000_000.0)?;
     }
     Ok(series)

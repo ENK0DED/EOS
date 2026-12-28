@@ -123,7 +123,7 @@ const FORECASTSOLAR: [(&str, Option<&str>); 13] = [
 ];
 
 /// As [`own::HOMEASSISTANT`].
-const PVNODE: [(&str, Option<&str>); 2] = [
+const PVNODE: [(&str, Option<&str>); 5] = [
     (
         "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
         Some("pvnode: skipping unparseable timestamp at index 8 (str of size 7): ParserError"),
@@ -132,13 +132,35 @@ const PVNODE: [(&str, Option<&str>); 2] = [
         "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
         Some("pvnode: skipping unparseable timestamp at index 9 (int): ParserError"),
     ),
+    (
+        "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
+        None,
+    ),
+    (
+        "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
+        None,
+    ),
+    (
+        "could not convert string to float: 'x'",
+        Some("A number cannot be read (str of size 1)"),
+    ),
 ];
 
 /// As [`own::HOMEASSISTANT`].
-const SOLCAST: [(&str, Option<&str>); 1] = [(
-    "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
-    Some("Solcast: skipping unparseable period_end at index 4 (str of size 7): ValueError"),
-)];
+const SOLCAST: [(&str, Option<&str>); 3] = [
+    (
+        "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
+        Some("Solcast: skipping unparseable period_end at index 4 (str of size 7): ValueError"),
+    ),
+    (
+        "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
+        None,
+    ),
+    (
+        "could not convert string to float: 'x'",
+        Some("A number cannot be read (str of size 1)"),
+    ),
+];
 
 fn updates(name: &str, own: &[(&str, Option<&str>)]) {
     let class = class();
@@ -243,7 +265,25 @@ fn updates(name: &str, own: &[(&str, Option<&str>)]) {
 }
 #[test]
 fn akkudoktor_updates() {
-    updates("pvfeed/akkudoktor/update_data", &[])
+    let own = [
+        (
+            "Date string garbage does not match any known formats.",
+            Some("A time cannot be read (str of size 7)"),
+        ),
+        (
+            "The forecast must cover at least 2 hours, but only 0 hours starting from 2024-10-06 00:00:00+02:00 were predicted.\n…",
+            Some(
+                "The forecast must cover at least 2 hours, but only 0 hours starting from 2024-10-06 00:00:00+02:00 were predicted.",
+            ),
+        ),
+        (
+            "The forecast must cover at least 72 hours, but only 69 hours starting from 2024-10-06 00:00:00+02:00 were predicted.\n…",
+            Some(
+                "The forecast must cover at least 72 hours, but only 69 hours starting from 2024-10-06 00:00:00+02:00 were predicted.",
+            ),
+        ),
+    ];
+    updates("pvfeed/akkudoktor/update_data", &own)
 }
 #[test]
 fn solar_updates() {

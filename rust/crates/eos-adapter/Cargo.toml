@@ -18,6 +18,7 @@ eos-coremodel.workspace = true
 eos-data.workspace = true
 eos-emplan.workspace = true
 eos-loadfeed.workspace = true
+eos-log.workspace = true
 eos-mqtt.workspace = true
 eos-optimization.workspace = true
 eos-providersettings.workspace = true
@@ -29,6 +30,5 @@ serde_json.workspace = true
 
 [dev-dependencies]
 eos-ems.workspace = true
-eos-log.workspace = true
 eos-parity.workspace = true
 eos-pvfeed.workspace = true

@@ -226,7 +226,29 @@ fn update(name: &str, config: &Json, transport: &Fixtures) -> G {
 }
 
 /// The reference logs the rejected values, this port places and reasons.
-const SMARD: [(&str, Option<&str>); 7] = [
+const AKKUDOKTOR: [(&str, Option<&str>); 1] = [(
+    "Date string invalid does not match any known formats.",
+    Some("`start` at index 0 cannot be read (str of size 7)"),
+)];
+const SMARD: [(&str, Option<&str>); 10] = [
+    (
+        "SMARD request attempt 1/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de",
+        Some(
+            "SMARD request attempt 1/3 failed for https://www.smard.de: EOS parity: fixture fails GET https://www.smard.de",
+        ),
+    ),
+    (
+        "SMARD request attempt 2/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de",
+        Some(
+            "SMARD request attempt 2/3 failed for https://www.smard.de: EOS parity: fixture fails GET https://www.smard.de",
+        ),
+    ),
+    (
+        "SMARD request attempt 3/3 failed for https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json: EOS parity: fixture fails GET https://www.smard.de",
+        Some(
+            "SMARD request attempt 3/3 failed for https://www.smard.de: EOS parity: fixture fails GET https://www.smard.de",
+        ),
+    ),
     (
         "SMARD price schema change: 1 validation error for SmardChunk\nmeta_data\n  Field required [type=missing, input_value={'series': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
         Some("SMARD price schema change: Field: meta_data\nError: Field required\nType: missing\n"),
@@ -270,7 +292,7 @@ const SMARD: [(&str, Option<&str>); 7] = [
 ];
 
 /// The reference logs the start of the answer, this port the errors in it.
-const TIBBER: [(&str, Option<&str>); 3] = [
+const TIBBER: [(&str, Option<&str>); 4] = [
     (
         "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): {\"errors\":[{\"message\":\"one\"},{\"message\":\"two\"}]} - falling back to hourly today/tomorrow prices.",
         Some(
@@ -289,13 +311,17 @@ const TIBBER: [(&str, Option<&str>); 3] = [
             "Tibber rejected the quarter-hourly priceInfo query (HTTP 503): an answer of 355 bytes without an error message - falling back to hourly today/tomorrow prices.",
         ),
     ),
+    (
+        "Date string invalid does not match any known formats.",
+        Some("`startsAt` at index 0 cannot be read (str of size 7)"),
+    ),
 ];
 
 #[test]
 fn providers() -> Result<(), Error> {
     let mut report = Report::new();
     for (case, own) in [
-        ("pricefeed/update_akkudoktor", &[][..]),
+        ("pricefeed/update_akkudoktor", &AKKUDOKTOR[..]),
         ("pricefeed/update_energycharts", &[]),
         ("pricefeed/update_smard", &SMARD),
         ("pricefeed/update_tibber", &TIBBER),
@@ -400,10 +426,19 @@ fn cache_hits_and_forced_refresh() {
 fn bounds_and_coverage() {
     let nested = b"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[";
     assert!(matches!(ec::validate_data(nested),Err(e) if e.class=="NotSupported"));
-    assert!(matches!(tb::validate_data(&[0xff]),Err(e) if e.class=="ValueError"));
+    assert!(matches!(tb::validate_data(&[0xff], ""),Err(e) if e.class=="ValueError"));
     assert!(
         matches!(sm::validate_index(br#"{"timestamps":[999999999999999999999999999]}"#),Err(e) if e.class=="NotSupported")
     );
+    // Neither the error nor the message about it quotes the answer.
+    let (error, logged) = eos_log::capture(eos_log::Level::Debug, || {
+        sm::validate_index(br#"{"timestamps":["A, input_type=str] 17 Bright Avenue"]}"#)
+            .unwrap_err()
+    });
+    let refusal = "SMARD index schema change: Field: timestamps -> 0\nError: Input should be a valid integer, unable to parse \
+                 string as an integer\nType: int_parsing\n";
+    assert_eq!(error.message, refusal);
+    assert_eq!(logged.last().unwrap().message, refusal);
     assert_eq!(
         sm::chunk_timestamps(&[10, 0, 10, 20, 30], 10, 20),
         vec![10, 20]

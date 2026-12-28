@@ -220,7 +220,10 @@ fn replay(steps: &[Json]) -> G {
 #[test]
 fn price_sequence() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pricesequence/price_sequence")?.calls {
+    for call in &Case::load("pricesequence/price_sequence")?
+        .own_messages(&[])?
+        .calls
+    {
         let steps: Vec<Json> = serde_json::from_str(call.arg("steps")?.as_str()?).unwrap();
         // Every update sets the clock of its step.
         let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(0));

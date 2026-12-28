@@ -184,7 +184,7 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
 }
 
 /// The reference quotes the answer, this port names its kind and size.
-const BRIGHTSKY: [(&str, Option<&str>); 2] = [
+const BRIGHTSKY: [(&str, Option<&str>); 14] = [
     (
         "BrightSky schema change. `wheather`expected to be part of BrightSky data: {}.",
         Some(
@@ -197,10 +197,58 @@ const BRIGHTSKY: [(&str, Option<&str>); 2] = [
             "BrightSky schema change. `wheather`expected to be part of BrightSky data: list of size 0.",
         ),
     ),
+    (
+        "Date string bad does not match any known formats.",
+        Some("The time cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_precip_amt\n…",
+        Some("`weather_precip_amt` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_pressure\n…",
+        Some("`weather_pressure` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_temp_air\n…",
+        Some("`weather_temp_air` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_wind_direction\n…",
+        Some("`weather_wind_direction` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_wind_speed\n…",
+        Some("`weather_wind_speed` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_total_clouds\n…",
+        Some("`weather_total_clouds` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_dew_point\n…",
+        Some("`weather_dew_point` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_relative_humidity\n…",
+        Some("`weather_relative_humidity` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_visibility\n…",
+        Some("`weather_visibility` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_precip_prob\n…",
+        Some("`weather_precip_prob` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_ghi\n…",
+        Some("`weather_ghi` cannot be read (str of size 3000)"),
+    ),
 ];
 
 /// As [`BRIGHTSKY`].
-const OPENMETEO: [(&str, Option<&str>); 2] = [
+const OPENMETEO: [(&str, Option<&str>); 14] = [
     (
         "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: {}.",
         Some(
@@ -213,10 +261,58 @@ const OPENMETEO: [(&str, Option<&str>); 2] = [
             "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: list of size 0.",
         ),
     ),
+    (
+        "Date string bad does not match any known formats.",
+        Some("The time cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_temp_air\n…",
+        Some("`weather_temp_air` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_relative_humidity\n…",
+        Some("`weather_relative_humidity` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_precip_amt\n…",
+        Some("`weather_precip_amt` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_total_clouds\n…",
+        Some("`weather_total_clouds` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_pressure\n…",
+        Some("`weather_pressure` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_wind_speed\n…",
+        Some("`weather_wind_speed` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_wind_direction\n…",
+        Some("`weather_wind_direction` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_dew_point\n…",
+        Some("`weather_dew_point` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_feels_like\n…",
+        Some("`weather_feels_like` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_precip_prob\n…",
+        Some("`weather_precip_prob` cannot be read (str of size 3)"),
+    ),
+    (
+        "1 validation error for WeatherDataRecord\nweather_visibility\n…",
+        Some("`weather_visibility` cannot be read (str of size 3)"),
+    ),
 ];
 
 /// As [`BRIGHTSKY`].
-const CLEAROUTSIDE: [(&str, Option<&str>); 7] = [
+const CLEAROUTSIDE: [(&str, Option<&str>); 8] = [
     (
         "Clearoutside schema change. Could not get '<h2>Generated:', got None from b''.",
         Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 0 bytes."),
@@ -246,6 +342,10 @@ const CLEAROUTSIDE: [(&str, Option<&str>); 7] = [
     (
         "Clearoutside schema change. Could not get '<h2>Generated:', got None from b'<html>maintenance</html>'.",
         Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 24 bytes."),
+    ),
+    (
+        "'Satellite'",
+        Some("'unexpected detail at index 4 (9 characters)'"),
     ),
 ];
 

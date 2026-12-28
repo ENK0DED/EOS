@@ -80,7 +80,32 @@ fn raised(e: &DataError) -> G {
 
 fn replay(name: &str, run: impl Fn(&Call) -> Result<G>) {
     let mut report = Report::new();
-    for c in &Case::load(name).unwrap().calls {
+    // The port does not quote the time stamps and the keys of an answer.
+    let request = [(
+        "Open-Meteo response is missing the 'minutely_15' block: ['reason', 'error']",
+        Some("Open-Meteo response is missing the 'minutely_15' block: dict of size 2"),
+    )];
+    let update = [(
+        "Open-Meteo response is missing the 'hourly' block: []",
+        Some("Open-Meteo response is missing the 'hourly' block: dict of size 0"),
+    )];
+    let frame = [
+        (
+            "Unable to parse string [bad]",
+            Some("A time of Open-Meteo cannot be read (str of size 3)"),
+        ),
+        (
+            "Unable to parse string [None]",
+            Some("A time of Open-Meteo cannot be read (NoneType)"),
+        ),
+    ];
+    let own = match name {
+        "pvlocal/request_local_forecast" => &request[..],
+        "pvlocal/update_local_data" => &update,
+        "pvlocal/weather_frame" => &frame,
+        _ => &[],
+    };
+    for c in &Case::load(name).unwrap().own_messages(own).unwrap().calls {
         let now = c.args().get("now_us").map_or(0, int);
         let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
         let result = context::with_context(ctx, || run(c)).map_err(|e| {

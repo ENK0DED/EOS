@@ -292,7 +292,7 @@ impl Prediction {
                 eos_log::error!(
                     "core.ems",
                     "Prediction provider {id} update failed:\n{}",
-                    e.log_str()
+                    e.py_str()
                 );
             })
     }

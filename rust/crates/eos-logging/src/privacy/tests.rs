@@ -2,11 +2,11 @@ use super::*;
 
 /// The filter of an installation in Berlin. The values are made up.
 fn known() -> Known {
-    let mut found = Found::default();
+    let mut found = Known::default();
     for secret in [
         "eyJ0b2tlbg.abc-DEF_123",
         "two lines\nof token",
-        "p/w é&1",
+        "correct horse battery",
         "cat4",
     ] {
         found.secret(secret);
@@ -14,7 +14,9 @@ fn known() -> Known {
     found.credentials("http://eos:pa%20ss@dvhub.local/x?apikey=k3yk3y&format=json");
     for (name, value) in [
         ("base_url", "http://Home.Mueller.example:8123"),
-        ("notify_url", "https://eos:pw@[fd00::5]:1880/x"),
+        ("notify_url", "https://eos:pw@[fd00:0:0::5]:1880/x"),
+        ("base_url", "http://%68ouse.private:8123/ken's path"),
+        ("base_url", "http://ken:pa/ss@slash.example/x"),
         ("host", "192.168.7.5"),
         ("mdns_host", "mueller-pi"),
         ("host", "mosquitto"),
@@ -27,15 +29,18 @@ fn known() -> Known {
     }
     found.number("latitude", 52.520_008);
     found.number("longitude", 13.404_954);
-    found.folders = vec![
-        ("/srv/eos/cache".into(), "<cache>"),
-        ("/srv/eos".into(), "<data>"),
-        ("/data".into(), "<data>"),
-        ("/home/ken/.config/eos".into(), "<config>"),
-    ];
-    let mut known = Known::default();
-    known.learn(found);
-    known
+    found.folders = [
+        ("/srv/eos", "<data>"),
+        ("/srv/eos/cache", "<cache>"),
+        ("/data", "<data>"),
+        ("/home/ken/.config/eos", "<config>"),
+        ("PrivateInstallation", "<data>"),
+        ("data", "<data>"),
+        ("data/cache", "<cache>"),
+    ]
+    .map(|(folder, name)| (folder.to_owned(), name))
+    .into();
+    found
 }
 
 #[track_caller]
@@ -50,27 +55,16 @@ fn check(cases: &[(&str, &str)]) {
 }
 
 #[test]
-fn secrets_in_every_form() {
+fn secrets_as_they_are() {
     check(&[
         ("sent eyJ0b2tlbg.abc-DEF_123.", "sent ***."),
-        ("sent eyJ0b2tlbg%2Eabc%2ddef", "sent eyJ0b2tlbg%2Eabc%2ddef"),
-        ("sent eyJ0b2tlbg%2Eabc%2dDEF%5F123", "sent ***"),
-        // Raw, and as `repr` and JSON escape the line break.
+        // Whole, and one line of it.
         ("x two lines\nof token y", "x *** y"),
-        (r"x 'two lines\nof token' y", "x '***' y"),
-        (r"x two lines\u000Aof token y", "x *** y"),
-        ("q=p%2Fw+%C3%A9%261", "q=***"),
-        (r"q=p/w \xe9&1 or p\/w \u00e9&1", "q=*** or ***"),
+        ("x two lines\\nof token y", "x ***\\n*** y"),
         // Of a configured URL, encoded and not.
         (
             "login pa ss or pa%20ss, key k3yk3y as json",
             "login *** or ***, key *** as json",
-        ),
-        // Cut in the middle.
-        ("the server said eyJ0b2tlbg.ab", "the server said ***"),
-        (
-            "the server said eyJ0b... (900 bytes)",
-            "the server said ***... (900 bytes)",
         ),
         // A short one is a word, not a part of one.
         ("cat4 concat4 cat42", "*** concat4 cat42"),
@@ -95,10 +89,6 @@ fn headers_and_pairs() {
         (
             "Basic ZW9zOnB3 refused, Token 12ab refused",
             "Basic *** refused, Token *** refused",
-        ),
-        (
-            r"Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'Bearer ab\ncd'",
-            "Invalid leading whitespace, reserved character(s), or return character(s) in header value: ***",
         ),
         (
             "dsn host=db password=hunter22 user=eos",
@@ -132,34 +122,26 @@ fn headers_and_pairs() {
 fn urls_keep_scheme_host_and_port() {
     check(&[
         (
-            "404 Client Error: Not Found for url: http://ha.local:8123/api/states/sensor.pv?x=1",
-            "404 Client Error: Not Found for url: http://ha.local:8123",
+            "failed for http://ha.local:8123/api/states/sensor.pv?x=1",
+            "failed for http://ha.local:8123",
         ),
         (
             "mqtt://user:p@ss@[::1]:1883/x), next",
             "mqtt://[::1]:1883), next",
         ),
         ("'https://ken@api.example/v1'", "'https://api.example'"),
-        ("http://user:pa/ss@host/x", "http://***"),
-        ("http://user/ss@host/x", "http://***"),
         ("http://h/p?mail=a@b.c", "http://h"),
         ("See https://example.org.", "See https://example.org."),
+        // A URL ends at white space only.
+        ("http://h/ken's/secret'more next", "http://h next"),
         (
-            "HTTPConnectionPool(host='10.0.0.5', port=80): Max retries exceeded with url: /a/b?key=1 (Caused by X)",
-            "HTTPConnectionPool(host='10.0.0.5', port=80): Max retries exceeded with url: *** (Caused by X)",
+            r#"{"url":"http://h/a","key":"b"} x"#,
+            r#"{"url":"http://h"} x"#,
         ),
-        (
-            "Invalid URL 'dvhub/secret/x': No scheme supplied. Perhaps you meant https://dvhub/secret/x?",
-            "Invalid URL ***: No scheme supplied. Perhaps you meant https://dvhub",
-        ),
-        ("Failed to parse: ken:x@y:z/secret", "Failed to parse: ***"),
-        ("eos:geheim@dvhub:80/x", "***dvhub:80***"),
-        ("dvhub:80/geheim and dvhub/x?k=v", "dvhub:80*** and ***"),
-        (
-            "500 Server Error: Ken Miller\nHome for url: https://x.de/",
-            "500 Server Error: Internal Server Error for url: https://x.de",
-        ),
-        ("HTTP Error 404: no Ken here", "HTTP Error 404: Not Found"),
+        // In doubt all of it goes.
+        ("http://user:pa/ss@host/x y", "http://*** y"),
+        ("http://user/ss@host/x", "http://***"),
+        ("http://h','http://i/x y", "http://*** y"),
         ("file:///home/ken/x.json", "file://***"),
     ]);
 }
@@ -168,26 +150,33 @@ fn urls_keep_scheme_host_and_port() {
 fn configured_hosts_and_no_others() {
     check(&[
         (
-            "401 Client Error: Unauthorized for url: http://home.mueller.example:8123/api/x",
-            "401 Client Error: Unauthorized for url: http://<host>:8123",
+            "401 Client Error for url: http://home.mueller.example:8123/api/x",
+            "401 Client Error for url: http://<host>:8123",
         ),
         (
-            "HTTPConnectionPool(host='home.mueller.example', port=8123): Max retries exceeded \
-             with url: /api/x (Caused by NameResolutionError(\"Failed to resolve \
-             'home.mueller.example' ([Errno -2] Name or service not known)\"))",
-            "HTTPConnectionPool(host='<host>', port=8123): Max retries exceeded \
-             with url: *** (Caused by NameResolutionError(\"Failed to resolve \
-             '<host>' ([Errno -2] Name or service not known)\"))",
+            "HTTPConnectionPool(host='home.mueller.example', port=8123): (Caused by \
+             NameResolutionError(\"Failed to resolve 'home.mueller.example' ([Errno -2])\"))",
+            "HTTPConnectionPool(host='<host>', port=8123): (Caused by \
+             NameResolutionError(\"Failed to resolve '<host>' ([Errno -2])\"))",
         ),
+        // However it is written, here and in the settings.
+        (
+            "http://%68ouse.private:8123, http://house.private:8123, HOUSE.%70rivate.",
+            "http://<host>:8123, http://<host>:8123, <host>.",
+        ),
+        (
+            "mqtt://[fd00::5]:1883, fd00::5: refused, [FD00:0000:0::0005]",
+            "mqtt://[<host>]:1883, <host>: refused, [<host>]",
+        ),
+        ("http://[fd00::5%25eth0]/x", "http://[<host>]"),
+        ("::ffff:192.168.7.5, fd00::50", "<host>, fd00::50"),
         ("HOME.MUELLER.EXAMPLE:80, 192.168.7.5", "<host>:80, <host>"),
+        ("https://slash.example", "https://<host>"),
         (
             "192.168.7.50 and 1192.168.7.5",
             "192.168.7.50 and 1192.168.7.5",
         ),
-        (
-            "mqtt://[fd00::5]:1883 or fd00::5",
-            "mqtt://[<host>]:1883 or <host>",
-        ),
+        ("cam.home.mueller.example", "<host>"),
         ("no route to mueller-pi.", "no route to <host>."),
         (
             "adapter.mosquitto.port at mosquitto:1883",
@@ -206,7 +195,7 @@ fn configured_hosts_and_no_others() {
             "https://api.open-meteo.com/v1?x=1",
             "https://api.open-meteo.com",
         ),
-        ("sensor.pv", "sensor.pv"),
+        ("sensor.pv at 12:30:45", "sensor.pv at 12:30:45"),
     ]);
 }
 
@@ -236,6 +225,15 @@ fn places_and_folders() {
             "/srv/eos-old/a /mnt/data/b /database",
             "/srv/eos-old/a /mnt/data/b /database",
         ),
+        // Relative folders, as they are configured.
+        (
+            "PrivateInstallation/db/x, './PrivateInstallation', MyPrivateInstallation",
+            "<data>/db/x, './<data>', MyPrivateInstallation",
+        ),
+        (
+            "data/cache/x and data/db; the data of data.py, no metadata/x",
+            "<cache>/x and <data>/db; the data of data.py, no metadata/x",
+        ),
         (
             "/home/ken/.config/eos/EOS.config.json",
             "<config>/EOS.config.json",
@@ -248,71 +246,118 @@ fn places_and_folders() {
 }
 
 #[test]
+fn a_folder_is_known_as_configured_and_where_it_is() {
+    let mut found = Known::default();
+    found.folder("./PrivateInstallation/", "<data>");
+    let absolute = std::env::current_dir().unwrap().join("PrivateInstallation");
+    for folder in ["PrivateInstallation", absolute.to_str().unwrap()] {
+        assert_eq!(
+            found.clean(&format!("{folder}/db/sqlitedatabase")),
+            "<data>/db/sqlitedatabase"
+        );
+    }
+    let mut found = Known::default();
+    found.folder("/", "<data>");
+    assert_eq!(found.clean("a / b"), "a / b");
+}
+
+#[test]
 fn rejected_input_goes_and_its_reason_stays() {
     check(&[
         (
-            "Date string Main St 1 does not match any known formats.",
-            "Date string *** does not match any known formats.",
+            "port\n  Input should be a valid integer [type=int_parsing, input_value='A, \
+             input_type=str] 1', input_type=str]\n    For further information",
+            "port\n  Input should be a valid integer [type=int_parsing, input_value=***\n    For \
+             further information",
         ),
         (
-            "Provider W fails: Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: {'a': 'Main St'}.",
-            "Provider W fails: Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: ***",
+            "Date string Main St 1\nBerlin does not match any known formats.",
+            "Date string ***",
         ),
         (
-            "Clearoutside schema change. Could not get '<h2>Generated:', got None from b'<html>'.",
-            "Clearoutside schema change. Could not get '<h2>Generated:', got None from ***",
-        ),
-        (
-            "1 validation error for Prices\nprices.3.value\n  Input should be a valid number \
-             [type=float_type, input_value={'street': 'A, 1', input_t'}, input_type=dict]\n    \
-             For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-            "1 validation error for Prices\nprices.3.value\n  Input should be a valid number \
-             [type=float_type, input_type=dict]\n    \
-             For further information visit https://errors.pydantic.dev",
-        ),
-        ("[type=x, input_value='cut", "[type=x, "),
-        (
-            "Unable to parse string [Main St 1]",
-            "Unable to parse string [***]",
-        ),
-        (
-            "Invalid isoformat string: 'Main St' at 3",
-            "Invalid isoformat string: *** at 3",
+            "Unable to parse string [Main St 1] x",
+            "Unable to parse string ***",
         ),
         (
             "could not convert string to float: 'Main St'",
             "could not convert string to float: ***",
         ),
         (
-            "('Connection aborted.', BadStatusLine('Main St'))",
-            "('Connection aborted.', BadStatusLine(***))",
+            "invalid literal for int() with base 10: 'Main St'",
+            "invalid literal for int() with base 10: ***",
         ),
     ]);
 }
 
 #[test]
-fn the_message_of_a_service_is_cut_after_the_filter() {
-    let text = |tail: &str| format!("Tibber GraphQL error: {}{tail}", "a ".repeat(98));
-    assert_eq!(known().clean(&text("bcde")), text("bcde"));
-    assert_eq!(known().clean(&text("bcdef")), text("bcde..."));
-    // The token crosses the limit: none of it is left.
-    assert_eq!(
-        known().clean(&text("eyJ0b2tlbg.abc-DEF_123 x")),
-        text("***")
-    );
+fn a_long_message_is_cut_after_a_word_and_before_the_filter() {
+    let known = known();
+    let filler = "word ".repeat(LONGEST / 5);
+    let cut = |text: String| {
+        let clean = known.clean(&text);
+        let (start, note) = clean.split_once(" ... (cut: ").unwrap();
+        assert!(note.ends_with(&format!(" of {} bytes)", text.len())));
+        start.to_owned()
+    };
+    assert_eq!(cut(format!("{filler}words and more")), filler.trim_end());
+    // Neither the beginning of a word nor of a secret with several words is left.
+    for secret in ["eyJ0b2tlbg.abc-DEF_123", "correct horse battery"] {
+        for end in 1..secret.len() {
+            let start = &filler[..filler.len() - 5 * end.div_ceil(5)];
+            let text = format!("{start}{secret} {filler}");
+            let clean = cut(text);
+            assert!(
+                clean.trim_end_matches("***").trim_end().ends_with("word"),
+                "{end}: {}",
+                &clean[clean.len() - 40..]
+            );
+        }
+    }
+    assert_eq!(cut("x".repeat(2 * LONGEST)), "");
 }
 
 #[test]
-fn former_values_stay_known_within_a_bound() {
+fn the_time_grows_with_the_length_only_up_to_the_limit() {
     let mut known = known();
-    let mut found = Found::default();
-    found.secret("replacement");
-    known.learn(found);
-    assert_eq!(known.clean("eyJ0b2tlbg.abc-DEF_123 replacement"), "*** ***");
-    for n in 0..2 * FORMER {
-        let mut found = Found::default();
-        found.secret(&format!("secret number {n}"));
-        known.learn(found);
+    for n in 0..FORMER {
+        known.secret(&format!("secret number {n}"));
+        known.host("host", &format!("host{n}.example"));
     }
-    assert!(known.secrets.len() <= FORMER + 1);
+    for part in [
+        "http://a.example/x?token=abc ",
+        "token=a:b@c ",
+        "a.",
+        "fd00::5:",
+        "%41",
+        "52.52/",
+        "'",
+        "a://",
+    ] {
+        let text = part.repeat(1_200_000 / part.len());
+        let started = std::time::Instant::now();
+        let clean = known.clean(&text);
+        assert!(started.elapsed().as_secs() < 2, "{part}");
+        // A line of the log file with this message is one that the endpoint reads.
+        assert!(clean.len() * 18 < 1 << 20, "{part}: {}", clean.len());
+    }
+}
+
+#[test]
+fn the_last_former_values_stay_known() {
+    let mut known = known();
+    let learn = |known: &mut Known, secret: &str| {
+        let mut found = Known::default();
+        found.secret(secret);
+        known.learn(found);
+    };
+    learn(&mut known, "replacement");
+    assert_eq!(known.clean("eyJ0b2tlbg.abc-DEF_123 replacement"), "*** ***");
+    for n in 0..=FORMER {
+        learn(&mut known, &format!("secret number {n}!"));
+    }
+    assert_eq!(known.secrets.len(), FORMER + 1);
+    assert_eq!(
+        known.clean("replacement secret number 0! secret number 256!"),
+        "replacement *** ***"
+    );
 }

@@ -325,7 +325,7 @@ fn no_output_shows_what_the_configuration_holds() {
     set(&mut config, "pvforecast/homeassistant/base_url", base_url);
     // The settings of the log are the same: the new values count all the same.
     logger.update(&config).unwrap();
-    write("one: first-line\nsecond-line, 'first-line\\nsecond-line', first-line%0Asecond-line");
+    write("one: first-line\nsecond-line, 'first-line\\nsecond-line'");
     write("two: https://eos:pw@ha.local:8123/api?key=1 at 48.1372, 11.5761");
     write(&format!("three: {}/measurement.json", world.text));
     set(&mut config, "adapter/homeassistant/token", "another-token");
@@ -334,14 +334,10 @@ fn no_output_shows_what_the_configuration_holds() {
     // What the request for the PV entity logs without a connection.
     write(
         "six: HTTPConnectionPool(host='house.example.org', port=8123): Max retries exceeded \
-         with url: /api/states/sensor.pv (Caused by NameResolutionError(\"Failed to resolve \
-         'house.example.org'\"))",
+         (Caused by NameResolutionError(\"Failed to resolve 'house.example.org'\"))",
     );
-    // The end of a long message is cut after the filter, not before.
-    write(&format!(
-        "five: {}another-token",
-        "x ".repeat(16 * 1024 - 8)
-    ));
+    // A long message is cut, and says so.
+    write(&format!("five: {}another-token", "x ".repeat(600_000)));
 
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let returned = String::from_utf8(get(&config, "/v1/logging/log").body).unwrap();
@@ -360,11 +356,12 @@ fn no_output_shows_what_the_configuration_holds() {
             assert!(!text.contains(private), "{private}");
         }
         for kept in [
-            "one: ***, '***', ***",
+            "one: ***, '***",
             "two: https://ha.local:8123 at ***, ***",
             "three: <data>/measurement.json",
             "four: *** ***",
             "five: x x",
+            "x ... (cut: ",
             "six: HTTPConnectionPool(host='<host>', port=8123)",
         ] {
             assert!(text.contains(kept), "{kept}");

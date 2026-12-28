@@ -95,23 +95,10 @@ pub(crate) fn level_name(level: Level) -> &'static str {
     }
 }
 
-/// The longest message that is written, in bytes. A line of the log file holds a message
-/// three times, and a byte takes at most six in JSON: the log endpoint reads lines up to
-/// `logread::MAX_LINE` (1 MiB).
-pub(crate) const MAX_MESSAGE: usize = 32 * 1024;
-
 /// The record as the outputs get it: without what is private, and of a bounded length.
-///
-/// Cut last, or a cut could leave a part of a secret that no rule knows.
 pub(crate) fn for_outputs(mut record: Record, known: &Known) -> Record {
-    let mut text = known.clean(&record.message).into_owned();
-    if text.len() > MAX_MESSAGE {
-        let length = text.len();
-        text.truncate(text.floor_char_boundary(MAX_MESSAGE));
-        text.push_str(&format!("... ({length} bytes)"));
-    }
-    record.template.clone_from(&text);
-    record.message = text;
+    record.message = known.clean(&record.message);
+    record.template.clone_from(&record.message);
     record
 }
 

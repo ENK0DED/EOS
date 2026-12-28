@@ -47,8 +47,20 @@ pub fn inline_body(i: &PlaneInputs<'_>) -> Result<Value> {
         ("strings".into(), Value::List(strings)),
     ])))
 }
+/// The damaged entries of one answer.
+fn skipped() -> Skipped {
+    Skipped::new(
+        eos_log::Level::Warning,
+        MODULE,
+        "pvnode: skipping unparseable timestamp",
+    )
+}
 /// _extract_values. PVNode converts missing night readings to zero.
-pub fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime, f64)>> {
+fn extract_values(
+    body: &Value,
+    zone: Option<&str>,
+    mut skipped: Skipped,
+) -> Result<Vec<(DateTime, f64)>> {
     let tz = text(body, "timezone");
     if tz.len() > 256 {
         return Err(limit());
@@ -74,11 +86,6 @@ pub fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime,
         v
     };
     let mut values = vec![];
-    let mut skipped = Skipped::new(
-        eos_log::Level::Warning,
-        MODULE,
-        "pvnode: skipping unparseable timestamp",
-    );
     for (index, row) in rows(array)?.iter().enumerate() {
         let stamp = ["timestamp", "time", "ts", "ts_utc"]
             .iter()
@@ -144,7 +151,7 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
         },
     )?;
     let answer = response.json().map_err(http_error)?;
-    if extract_values(&answer, i.zone)?.is_empty() {
+    if extract_values(&answer, i.zone, skipped())?.is_empty() {
         return Err(DataError::value(
             "The answer of the pvnode API holds no PV forecast values.",
         ));
@@ -152,9 +159,9 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
     Ok(answer)
 }
 
-/// Apply a cached or freshly fetched site response.
+/// Apply a cached or freshly fetched site response, whose damaged entries [`forecast`] named.
 pub fn apply(seq: &mut DataSequence, body: &Value, zone: Option<&str>) -> Result<()> {
-    for (dt, w) in extract_values(body, zone)? {
+    for (dt, w) in extract_values(body, zone, skipped().read_before())? {
         write(seq, &dt, w, w)?
     }
     Ok(())
