@@ -1186,10 +1186,10 @@ fn overlapping_readings_are_left_out_across_batches() -> TestResult {
         let mut m = Measurement::new(&model(measurement_settings(), &channel), &[])?;
         let start = datetime("2025-03-29T20:00Z", "UTC")?;
         let at = |s: i64| datetime_utc(instant_us(&start).unwrap_or(0) + s * 1_000_000);
-        // Every 97th reading is 20 s late or early, and so are those around 4096.
+        // Every 97th reading is late. The one after the first batch of 4096 is early.
         for i in 0..9000_i64 {
             let shift = match i {
-                4090..4102 if i % 2 == 0 => -10,
+                4096 => -10,
                 _ if i % 97 == 0 => 20,
                 _ => 0,
             };

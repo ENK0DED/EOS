@@ -4399,6 +4399,46 @@
    }
   },
   {
+   "label": "declared field without value",
+   "args": {
+    "model": "Address",
+    "data": [
+     "model",
+     "Address",
+     {
+      "zip_code": null
+     },
+     [],
+     null
+    ],
+    "path": "city"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Address' object has no attribute 'city'"
+   }
+  },
+  {
+   "label": "undeclared field without value",
+   "args": {
+    "model": "Address",
+    "data": [
+     "model",
+     "Address",
+     {
+      "zip_code": null
+     },
+     [],
+     null
+    ],
+    "path": "street"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"Key 'street' not found in model.\""
+   }
+  },
+  {
    "label": "mixin on plain model",
    "args": {
     "model": "PlainMixin",

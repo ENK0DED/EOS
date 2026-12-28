@@ -6794,7 +6794,7 @@ type), and `hint::register_model` records the hints of the fields whose spelling
 the Tibber and forecast models). `_get_key_types` takes a type variable as its
 `__bound__`, else `Any` (`Boxed`, a generic model left open). An enum class has no
 module in `eos-pydantic`: `hint::register_enum` records it (marked `WAITING
-(eos-pydantic)`), else `__main__`. Case `nested/get_key_types` (146 calls, one per field
+(eos-pydantic)`), else `__main__`. Case `nested/get_key_types` (149 calls, one per field
 of 20 classes; the separator of
 `X | None` changed fails calls 4 and 13, `initialize_value` call 3, `track_nested_value`
 call 4, `validate_path_structure` calls 3 to 6 and 23 and `set_nested_value` calls 12, 13
@@ -6805,23 +6805,26 @@ and 43).
   `int()` of the segment (white space, underscores, `+`, Unicode digits, 4301 digits with
   the `ValueError` of the digit limit, huge numbers with `cannot fit 'int' into an
   index-sized integer`), negative indices, dict keys as strings, extra attributes,
-  private attributes and computed fields through `getattr`, a name that does not exist
+  private attributes and computed fields through `getattr`, a name the model does not
+  declare as `KeyError("Key '...' not found in model.")`, a declared one without a value
   with Python's `AttributeError`, `__signature__` with the `AttributeError` of pydantic's
   `LazyClassAttribute` (`'__signature__' attribute of 'Settings' is class-only`). Cases
-  `get_nested_value` (70), `validate_path_structure` (42).
+  `get_nested_value` (72), `validate_path_structure` (42).
 - **`set_nested_value`**: assignment with validation at the final key, `ValueError
   ("Error updating model: ...")` from the `ValidationError`; `None` on the way
   initialized from the first type of `_get_key_types` (`model_construct()` for a model,
   `[]`, `{}`), `X | None` and `Annotated` refused with `Unsupported type hint`; lists
   extended with initialized items up to an index (the first item initialized before the
-  bound on the count of items is checked, as Python fails on the first item); raw assignment into lists and dicts
+  bound on the count of items is checked, as Python fails on the first item); raw assignment into lists
   after an `isinstance` check of the item type (`bool` is an `int`, `typing.Any` raises
-  `TypeError: typing.Any cannot be used with isinstance()`); a root model refused at the
+  `TypeError: typing.Any cannot be used with isinstance()`); a member of a dict sets the
+  whole field, whose validation checks the member too, with the `isinstance` check only
+  for a model and below a list; a root model refused at the
   final key (`'Tags' object has no attribute 'validate_and_set'`); a type variable taken
   as its bound (a model initialized) or `Any`. Then the callbacks of
   the set path and its parents in the order of registration, each function once per
   path; the error of a callback is passed on after the assignment. Case
-  `set_nested_value` (116; the registry walked in reverse fails calls 72 and 77, a callback
+  `set_nested_value` (125; the registry walked in reverse fails calls 72 and 77, a callback
   error ignored fails calls 80 and 81; "extension of enum refused" asks for index
   1,048,577 of a list of one item, one beyond the bound below, and gets the `TypeError`
   of the enum's initialization). Before the walk, `set_nested_value` reads the old value

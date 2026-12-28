@@ -253,12 +253,12 @@ fn deeper_values_raise_recursion_error() {
         let class_k = core::pydantic_base_model("K")
             .field(
                 "table",
-                Type::dict(Type::Str, Type::list(Type::Int)),
+                Type::dict(Type::Str, Type::Any),
                 Field::default(Value::Dict(Dict::new())),
             )
             .field(
                 "tables",
-                Type::dict(Type::Str, Type::dict(Type::Str, Type::list(Type::Int))),
+                Type::dict(Type::Str, Type::dict(Type::Str, Type::Any)),
                 Field::default(Value::Dict(Dict::new())),
             )
             .build();

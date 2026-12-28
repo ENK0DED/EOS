@@ -279,6 +279,24 @@ fn build_registry() -> Registry {
             Type::list(Type::Int),
             Field::factory("list", empty_list),
         )
+        .field(
+            "prices",
+            Type::dict(
+                Type::Str,
+                Type::Union(vec![Type::Float, Type::Int, Type::Str]),
+            ),
+            Field::factory("dict", empty_dict),
+        )
+        .field(
+            "groups",
+            Type::dict(Type::Str, Type::dict(Type::Str, Type::Int)),
+            Field::factory("dict", empty_dict),
+        )
+        .field(
+            "rows",
+            Type::list(Type::dict(Type::Str, Type::Int)),
+            Field::factory("list", empty_list),
+        )
         .build();
     register_mixin(&plain_mixin, SMALL);
     add(&plain_mixin);
