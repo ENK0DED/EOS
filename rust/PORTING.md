@@ -2366,7 +2366,7 @@ nothing is written to disk unless the line says so.
 |---|---|---|---|
 | Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save job writes it too (`c/first_step`, run by the step of the control); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
 | Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
-| Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load; load calls `cache_save` as well (`eos.py:394`) |
+| Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load |
 | Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
 | Logging | `GET /v1/logging/log` | `output/eos.log` (JSON lines) | nothing |
 | Resources | `/v1/resource/status` | the resource registry (memory) | the status of a resource and actuator (memory); an older status replaces a newer one (`d/measurement_reads`) |
@@ -2434,7 +2434,7 @@ them; add a case before relying on them.
   modification times, a backup with a version and a malformed one, revert and reset
   between them (`src/akkudoktoreos/server/eos.py:614`, `:624`).
 - The cache and the databases with content: a store that is not empty, an enabled
-  database, clear against expiry, save and load, stats, vacuum and their 400 paths
+  database, clear against expiry, save and load, stats, vacuum and their 500 paths
   (`src/akkudoktoreos/server/eos.py:336`–`470`).
 - The files outside the watched configuration (`measurement.json`,
   `cache/cachefilestore.json`, the CEC databases, `presence-absences.json`) and a
@@ -2476,8 +2476,8 @@ them; add a case before relying on them.
 - Updates: `force_enable=true` on an update, a cache reuse that shows in an answer, and
   a failing update.
 - Measurement reads: raw interval behaviour, an invalid resampling interval, a failing
-  merge and a failing conversion told apart, a DST gap, fractional, epoch and local
-  naive inputs.
+  merge and a failing conversion told apart, fractional and epoch
+  inputs.
 - Samples and capacity: other invalid bounds of a sample read, a meter reset or a
   generation change, overlapping upserts, a correction of both original `bat1_soc`
   seeds.
@@ -2501,21 +2501,30 @@ them; add a case before relying on them.
 
 The cases record these as the reference answers them; a port answers the same.
 
-- A 500 where a 400 would be expected: `GET /v1/prediction/dataframe` with a malformed
-  start or end (the parsing is outside its `try`, `d/prediction_reads`; the list and the
-  series answer 400), a failing import
-  (`"many"` as data) and an import of `null` (`d/update`), a malformed regex of the log
+- A 500 where a 400 would be expected: a malformed regex of the log
   (`a/logging_file`), the log without a file (`a/logging`), revert to a backup id that
   does not exist, also right after a save (`a/config`), `/strompreis` without network
   (`a/legacy`).
 - An import with `force_enable=true` to a disabled provider answers 200, and the key
   is still unknown to `GET /v1/prediction/list` afterwards (404, `d/update`).
-- A failing import (500) keeps the values the provider held (`d/update`). An import of
+- A failing import (400 with the message of the cause, which does not repeat the data)
+  keeps the values the provider held (`d/prediction_times`). An import of
   `null` over a stored point keeps the point. `DELETE /v1/prediction/range` removes from
   the start (inclusive) to the end (exclusive) and answers the series that is left
   (`d/prediction_reads`).
 - A data frame with a column of no configured key answers 200 `null` and stores the
   other columns (`d/measurement_reads`); a data frame import answers `null`.
+- Times without an offset, in queries and in bodies, are local times of the location
+  (`general.timezone`, UTC without one), never of the host: `d/measurement_times`,
+  `d/prediction_times`. The models of a body read them in `naive_input_timezone`
+  (`eos_data::import::with_naive_input_timezone` around the validation).
+- A measurement is a number: `PUT /v1/measurement/series` and `/dataframe` ignore the
+  dtypes of the request, numbers as text are converted, other text is left out, and a
+  request with only such text is 400 (`d/measurement_times`). One list as the only value
+  of a series (`[[1.0, 2.0]]`) is 400 in Wattwerk; pandas stores the list as a
+  measurement.
+- A failure of `/v1/admin/cache*` and `/v1/admin/database/*` is a 500, as these routes
+  take no input. For measurements that were not saved the reason is only in the log.
 - A failed run (422) keeps the last plan, solution and report, but moves
   `start_datetime` of health to its own start; `last_run_datetime` stays at the last
   successful run (`e/sequence`).
@@ -2524,7 +2533,7 @@ The cases record these as the reference answers them; a port answers the same.
 - An invalid key in a request masks its parameter errors: `b/prediction` sends
   `key=x` and gets 404 before any parameter is checked; `d/prediction_reads` checks
   the parameters with a known key.
-- `POST /v1/admin/cache/load` saves the cache as well; `/strompreis`, `/pvforecast`,
+- `/strompreis`, `/pvforecast`,
   `/gesamtlast` and `/gesamtlast_simple` change the provider settings for the rest of
   the process.
 - Reads depend on earlier requests of the process: the last plan, the hourly

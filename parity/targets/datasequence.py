@@ -445,6 +445,8 @@ def _category_ops(rng: Rng) -> list[list[Any]]:
                 "align_to_interval": pick(rng, [False, True]),
             }
             ops += [["series", key, kwargs], ["array", key, kwargs]]
+    turned = {"start_datetime": dt(_utc(FALL, 18000)), "end_datetime": dt(_utc(FALL, 3600))}
+    ops += [["series", "label", turned], ["array", "load0_mr", turned]]
     return ops
 
 
@@ -454,7 +456,7 @@ def _series_case() -> Case:
         run,
         "key_to_series and key_to_array with every fill method, resample method, boundary "
         "mode and alignment, intervals finer and coarser than the data, windows before, "
-        "inside and after the data, data ending before the end, no data and one record.",
+        "inside and after the data, reversed bounds, data ending before the end, no data and one record.",
     )
     rng = np.random.default_rng(SEED + 1)
     cases: list[tuple[str, str, int, float, dict[str, Any]]] = [
@@ -479,6 +481,13 @@ def _series_case() -> Case:
             ops.append(
                 ["array", keys[0], {**short, "interval": dur(1.5), "resample_method": method}]
             )
+        # Reversed bounds: the sample after the end precedes the one before the start.
+        turned = {
+            "start_datetime": dt(_utc(base, span * 0.6)),
+            "end_datetime": dt(_utc(base, span * 0.3)),
+        }
+        for method in ("first", "mean", "interval_mean"):
+            ops.append(["series", keys[0], {**turned, "resample_method": method}])
         configured = ["load0_mr"] if extra.get("configured") else None
         case.call(label, _ctx(), {"configured": configured}, fresh(ops))
     errors: list[list[Any]] = [

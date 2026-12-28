@@ -23,11 +23,13 @@ use crate::{State, argument, defaulted, required, respond, schema_error, text};
 
 const SAMPLE_LIMIT: usize = 10_000;
 
-fn failure(error: DataError) -> Raised {
-    if error.is_value_error() || error.class == "NotSupported" {
-        EosProblem::new(422, "HTTP Error", &error.py_str()).into()
-    } else {
-        Raised::other(&error.class, &error.py_str())
+fn failure(title: &'static str) -> impl Fn(DataError) -> Raised {
+    move |error| {
+        if error.is_value_error() || error.class == "NotSupported" {
+            EosProblem::new(422, title, &error.py_str()).into()
+        } else {
+            Raised::other(&error.class, &error.py_str())
+        }
     }
 }
 
@@ -160,7 +162,7 @@ fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResu
         let samples = state
             .measurement
             .get_samples(text(&args, "key")?, start, end, SAMPLE_LIMIT as i64)
-            .map_err(failure)?;
+            .map_err(failure("Measurement sample retrieval failed"))?;
         let content = samples
             .iter()
             .map(MeasurementSample::to_instance)
@@ -181,7 +183,7 @@ fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResu
         let groups = state
             .measurement
             .household_intervals(start, end, seconds)
-            .map_err(failure)?;
+            .map_err(failure("Household energy retrieval failed"))?;
         Value::Dict(Dict::from_str_pairs(
             groups
                 .into_iter()
@@ -193,7 +195,7 @@ fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResu
             state
                 .measurement
                 .energy_intervals(text(&args, "key")?, start, end, seconds)
-                .map_err(failure)?,
+                .map_err(failure("Measurement energy retrieval failed"))?,
         )
     };
     respond(row, value, Type::Any)
@@ -218,7 +220,7 @@ pub(super) fn handle(row: &RouteRow, request: &Request, state: &mut State<'_>) -
                 text(&args, "battery_id")?,
                 argument(&args, "request")?,
             )
-            .map_err(failure)?;
+            .map_err(failure("Battery capacity estimation failed"))?;
             respond(
                 row,
                 estimate,
@@ -231,6 +233,7 @@ pub(super) fn handle(row: &RouteRow, request: &Request, state: &mut State<'_>) -
                 vec![Meta::MaxLen(SAMPLE_LIMIT)],
             );
             let args = sig.body(required("samples", ty)?).solve(request)?;
+            let failure = failure("Measurement sample merge failed");
             let Value::List(items) = argument(&args, "samples")? else {
                 return Err(Raised::other("TypeError", "Expected samples"));
             };
@@ -242,7 +245,7 @@ pub(super) fn handle(row: &RouteRow, request: &Request, state: &mut State<'_>) -
             state
                 .measurement
                 .import_samples(&samples)
-                .map_err(failure)?;
+                .map_err(&failure)?;
             Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![(
                 "updated".into(),
                 Value::from(samples.len() as i64),

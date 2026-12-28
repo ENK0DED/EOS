@@ -1,0 +1,1426 @@
+{
+ "format": "eos-rest/1",
+ "case": "d/measurement_times",
+ "description": "Measurements with times without an offset, which are local times of the location (Berlin, the host is in UTC): as value, series, data frame, data and bounds, in the skipped and the repeated hour of the clock; numbers as text, other text, null and a dtype that is ignored; intervals that do not fit into an hour; the index as a key; overlapping energy; a location without a time zone, which is UTC.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "configure",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/config/measurement",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "347"]
+    ],
+    "body": {
+     "text": "{\"load_emr_keys\":[\"load0_emr\"],\"grid_import_emr_keys\":[\"grid_import_emr\"],\"channels\":{\"grid_power_w\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":3600},\"room_temp\":{\"quantity\":\"temperature\",\"unit\":\"degC\"},\"pv_energy\":{\"quantity\":\"interval_energy\",\"unit\":\"Wh\",\"interval_seconds\":3600,\"timestamp_reference\":\"start\"}}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "9710"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"general\":{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.2.dev2612280362093933\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":52.52,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Berlin\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"},\"cache\":{\"subpath\":\"cache\",\"cleanup_interval\":300.0},\"database\":{\"provider\":null,\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]},\"ems\":{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]},\"logging\":{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":\"@EOS_PARITY_ROOT@/output/eos.log\"},\"devices\":{\"batteries\":null,\"max_batteries\":null,\"electric_vehicles\":null,\"max_electric_vehicles\":null,\"inverters\":null,\"max_inverters\":null,\"home_appliances\":{},\"max_home_appliances\":null,\"heat_sources\":{},\"grid_connection\":{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0},\"measurement_keys\":[]},\"thermal\":{\"mode\":\"off\",\"zones\":{},\"tracking\":{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800},\"planning_time_limit_seconds\":60.0,\"electric_power_block_seconds\":1800,\"solver_process_memory_limit_mb\":1024,\"solver_process_grace_seconds\":5.0,\"pattern_polish_seconds\":0.0,\"plan_ttl_seconds\":1800,\"absence_delay_seconds\":1800,\"measurement_max_age_seconds\":600,\"presence_max_age_seconds\":90},\"measurement\":{\"historic_hours\":17520,\"channels\":{\"grid_power_w\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":3600,\"interval_seconds\":null,\"timestamp_reference\":null},\"room_temp\":{\"quantity\":\"temperature\",\"unit\":\"degC\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null},\"pv_energy\":{\"quantity\":\"interval_energy\",\"unit\":\"Wh\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":3600,\"timestamp_reference\":\"start\"}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"load0_emr\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":[\"grid_import_emr\"],\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"grid_import_emr\",\"grid_power_w\",\"load0_emr\",\"pv_energy\",\"room_temp\"]},\"optimization\":{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]},\"prediction\":{\"hours\":48,\"historic_hours\":48},\"presence\":{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120},\"elecfee\":{\"provider\":null,\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[]},\"consumption_percent_amt\":{\"windows\":[]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]},\"elecprice\":{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]},\"feedintariff\":{\"direct_marketing_enabled\":false,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]},\"load\":{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]},\"pvforecast\":{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]},\"weather\":{\"provider\":null,\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]},\"server\":{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false},\"utils\":{},\"adapter\":{\"provider\":null,\"homeassistant\":{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"mqtt\":{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null},\"providers\":[\"HomeAssistant\",\"NodeRED\",\"MQTT\"]},\"eosdash\":{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a local time",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-07-01T08:00:00&value=1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "66"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a local time without seconds",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-07-01%2009:00&value=2",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "93"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a time with offset",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-07-01T12:00:00%2B02:00&value=3",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "120"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0,\"2026-07-01T10:00:00Z\":3.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "the skipped hour",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-03-29T02:30:00&value=0.25",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0,\"2026-07-01T10:00:00Z\":3.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "the repeated hour",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-10-25T02:30:00&value=4",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "175"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a date only",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-07-02&value=3.5",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "202"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a bad time",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=noon&value=3.5",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value merge failed\",\"status\":400,\"detail\":\"Invalid datetime 'noon'\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "text as value",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-07-01T08:00:00&value=unavailable",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "171"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value merge failed\",\"status\":400,\"detail\":\"Value 'unavailable' cannot be converted to float\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "the index as key",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=date_time&datetime=2026-07-01T08:00&value=1.5",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "192"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value merge failed\",\"status\":400,\"detail\":\"\\\"Key 'date_time' is the index of the records, not a writable value\\\"\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw in local bounds",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "93"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":2.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled in local bounds",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=30%20minutes&start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "314"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T06:30:00Z\":1.5,\"2026-07-01T07:00:00Z\":2.0,\"2026-07-01T07:30:00Z\":2.1666666666666665,\"2026-07-01T08:00:00Z\":2.3333333333333335,\"2026-07-01T08:30:00Z\":2.5,\"2026-07-01T09:00:00Z\":2.6666666666666665,\"2026-07-01T09:30:00Z\":2.833333333333333},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "the index",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T06:00:00Z\":\"2026-07-01T06:00:00Z\",\"2026-07-01T07:00:00Z\":\"2026-07-01T07:00:00Z\"},\"dtype\":\"datetime64[us, UTC]\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete in local bounds",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/measurement/range?key=load0_emr&start_datetime=2026-07-01T08:00&end_datetime=2026-07-01%2012:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete with a bad start",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/measurement/range?key=load0_emr&start_datetime=noon",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "159"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value delete range failed\",\"status\":400,\"detail\":\"Invalid start datetime 'noon'\",\"instance\":\"/v1/measurement/range\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "115"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":\"10\",\"2026-07-01T09:00:00\":\"unavailable\",\"2026-07-01T10:00:00\":12.0},\"dtype\":\"bool\"}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "204"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":10.0,\"2026-07-01T08:00:00Z\":12.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series of text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "74"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":\"unavailable\",\"2026-07-01T09:00:00\":\"nan\"}}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "193"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement series merge failed\",\"status\":400,\"detail\":\"No usable measurement value, text is no number: {'load0_emr': 'nan'}\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with null",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "100"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":null,\"2026-07-01T09:00:00\":\"unavailable\",\"2026-07-01T10:00:00\":12.5}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "176"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series of a bool dtype",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "79"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":10.5,\"2026-07-01T09:00:00\":11.5},\"dtype\":\"bool\"}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "232"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":10.5,\"2026-07-01T07:00:00Z\":11.5,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series of an unknown dtype",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":10.5},\"dtype\":\"fathom\",\"tz\":\"Asia/Tokyo\"}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "232"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":10.5,\"2026-07-01T07:00:00Z\":11.5,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with true",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "61"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":true,\"2026-07-01T09:00:00\":7}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "230"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":7.0,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-25T01:30:00Z\":4.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a dict",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "46"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":{\"value\":1.0}}}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "187"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement series merge failed\",\"status\":400,\"detail\":\"float() argument must be a string or a real number, not 'dict'\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series over the repeated hour",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "122"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-10-25T01:30:00\":5.0,\"2026-10-25T02:30:00\":5.25,\"2026-10-25T02:30:00+01:00\":5.5,\"2026-10-25T03:30:00\":5.75}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "285"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":7.0,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series without values",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"data\":{}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "285"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":1.0,\"2026-07-01T07:00:00Z\":7.0,\"2026-07-01T08:00:00Z\":12.5,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data frame with text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "168"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":{\"load0_emr\":\"20\"},\"2026-07-01T09:00:00\":{\"load0_emr\":\"unknown\"},\"2026-07-01T10:00:00\":{\"load0_emr\":22.0}},\"dtypes\":{\"load0_emr\":\"bool\"}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data frame of text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "98"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":{\"load0_emr\":\"unknown\"},\"2026-07-01T09:00:00\":{\"load0_emr\":\"nan\"}}}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "199"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement dataframe merge failed\",\"status\":400,\"detail\":\"No usable measurement value, text is no number: {'load0_emr': 'nan'}\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data frame of numbers as bool",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "81"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":{\"load0_emr\":20.5}},\"dtypes\":{\"load0_emr\":\"bool\"}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data frame in another zone",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "110"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-07-01T08:00:00\":{\"load0_emr\":null},\"2026-07-01T09:00:00\":{\"load0_emr\":21.5}},\"tz\":\"Asia/Tokyo\"}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data with text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "70"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-07-01 08:00:00\",\"load0_emr\":[\"30\",\"off\",32.0]}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data of text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "66"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-07-01 08:00:00\",\"load0_emr\":[\"off\",\"nan\"]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "189"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"No usable measurement value, text is no number: {'load0_emr': 'nan'}\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw after the bodies",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "287"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data of 50 minutes",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "43"]
+    ],
+    "body": {
+     "text": "{\"interval\":\"50 minutes\",\"load0_emr\":[1.0]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "183"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"Interval 3000 seconds does not fit into hour in whole seconds.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data of -900 seconds",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "37"]
+    ],
+    "body": {
+     "text": "{\"interval\":\"-900\",\"load0_emr\":[1.0]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "183"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"Interval -900 seconds does not fit into hour in whole seconds.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data of 22.5 s",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "45"]
+    ],
+    "body": {
+     "text": "{\"interval\":\"22.5 seconds\",\"load0_emr\":[1.0]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "183"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"Interval 22.5 seconds does not fit into hour in whole seconds.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data without a known key",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "62"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-07-01 00:00:00\",\"load9_emr\":[1.0,2.0]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "263"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement data merge failed\",\"status\":400,\"detail\":\"No key of the import data can be imported: load9_emr. Allowed keys: date_time, grid_import_emr, grid_power_w, load0_emr, pv_energy, room_temp.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "overlapping energy",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "277"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-07-01T06:00:00Z\",\"key\":\"pv_energy\",\"value\":100.0},{\"date_time\":\"2026-07-01T07:00:00Z\",\"key\":\"pv_energy\",\"value\":100.0},{\"date_time\":\"2026-07-01T07:30:00Z\",\"key\":\"pv_energy\",\"value\":100.0},{\"date_time\":\"2026-07-01T08:30:00Z\",\"key\":\"pv_energy\",\"value\":100.0}]"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "13"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"updated\":4}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "energy of the overlap",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/energy?key=pv_energy&start=2026-07-01T05:00:00Z&end=2026-07-01T09:00:00Z&interval_seconds=1800",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "1933"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"start\":\"2026-07-01T05:00:00Z\",\"end\":\"2026-07-01T05:30:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"missing\",\"methods\":[],\"flags\":[],\"coverage_ranges\":[]},{\"start\":\"2026-07-01T05:30:00Z\",\"end\":\"2026-07-01T06:00:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"missing\",\"methods\":[],\"flags\":[],\"coverage_ranges\":[]},{\"start\":\"2026-07-01T06:00:00Z\",\"end\":\"2026-07-01T06:30:00Z\",\"energy_wh\":50.0,\"observed_energy_wh\":50.0,\"coverage_seconds\":1800.0,\"coverage_status\":\"complete\",\"methods\":[\"allocated_energy\",\"interval_energy\"],\"flags\":[],\"coverage_ranges\":[[\"2026-07-01T06:00:00Z\",\"2026-07-01T06:30:00Z\"]]},{\"start\":\"2026-07-01T06:30:00Z\",\"end\":\"2026-07-01T07:00:00Z\",\"energy_wh\":50.0,\"observed_energy_wh\":50.0,\"coverage_seconds\":1800.0,\"coverage_status\":\"complete\",\"methods\":[\"allocated_energy\",\"interval_energy\"],\"flags\":[],\"coverage_ranges\":[[\"2026-07-01T06:30:00Z\",\"2026-07-01T07:00:00Z\"]]},{\"start\":\"2026-07-01T07:00:00Z\",\"end\":\"2026-07-01T07:30:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"invalid\",\"methods\":[],\"flags\":[\"overlapping_samples\"],\"coverage_ranges\":[]},{\"start\":\"2026-07-01T07:30:00Z\",\"end\":\"2026-07-01T08:00:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"invalid\",\"methods\":[],\"flags\":[\"overlapping_samples\"],\"coverage_ranges\":[]},{\"start\":\"2026-07-01T08:00:00Z\",\"end\":\"2026-07-01T08:30:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"invalid\",\"methods\":[],\"flags\":[\"overlapping_samples\"],\"coverage_ranges\":[]},{\"start\":\"2026-07-01T08:30:00Z\",\"end\":\"2026-07-01T09:00:00Z\",\"energy_wh\":50.0,\"observed_energy_wh\":50.0,\"coverage_seconds\":1800.0,\"coverage_status\":\"complete\",\"methods\":[\"allocated_energy\",\"interval_energy\"],\"flags\":[],\"coverage_ranges\":[[\"2026-07-01T08:30:00Z\",\"2026-07-01T09:00:00Z\"]]}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a location without a time zone",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/config/general",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "34"]
+    ],
+    "body": {
+     "text": "{\"latitude\":null,\"longitude\":null}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "9673"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"general\":{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":null,\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":null,\"longitude\":null,\"timezone_override\":null,\"timezone\":null,\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"},\"cache\":{\"subpath\":\"cache\",\"cleanup_interval\":300.0},\"database\":{\"provider\":null,\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]},\"ems\":{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]},\"logging\":{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":\"@EOS_PARITY_ROOT@/output/eos.log\"},\"devices\":{\"batteries\":null,\"max_batteries\":null,\"electric_vehicles\":null,\"max_electric_vehicles\":null,\"inverters\":null,\"max_inverters\":null,\"home_appliances\":{},\"max_home_appliances\":null,\"heat_sources\":{},\"grid_connection\":{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0},\"measurement_keys\":[]},\"thermal\":{\"mode\":\"off\",\"zones\":{},\"tracking\":{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800},\"planning_time_limit_seconds\":60.0,\"electric_power_block_seconds\":1800,\"solver_process_memory_limit_mb\":1024,\"solver_process_grace_seconds\":5.0,\"pattern_polish_seconds\":0.0,\"plan_ttl_seconds\":1800,\"absence_delay_seconds\":1800,\"measurement_max_age_seconds\":600,\"presence_max_age_seconds\":90},\"measurement\":{\"historic_hours\":17520,\"channels\":{\"grid_power_w\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":3600,\"interval_seconds\":null,\"timestamp_reference\":null},\"room_temp\":{\"quantity\":\"temperature\",\"unit\":\"degC\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null},\"pv_energy\":{\"quantity\":\"interval_energy\",\"unit\":\"Wh\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":3600,\"timestamp_reference\":\"start\"}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"load0_emr\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":[\"grid_import_emr\"],\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"grid_import_emr\",\"grid_power_w\",\"load0_emr\",\"pv_energy\",\"room_temp\"]},\"optimization\":{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":900,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]},\"prediction\":{\"hours\":48,\"historic_hours\":48},\"presence\":{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120},\"elecfee\":{\"provider\":null,\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[]},\"consumption_percent_amt\":{\"windows\":[]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]},\"elecprice\":{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]},\"feedintariff\":{\"direct_marketing_enabled\":false,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]},\"load\":{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]},\"pvforecast\":{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]},\"weather\":{\"provider\":null,\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]},\"server\":{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false},\"utils\":{},\"adapter\":{\"provider\":null,\"homeassistant\":{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"mqtt\":{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null},\"providers\":[\"HomeAssistant\",\"NodeRED\",\"MQTT\"]},\"eosdash\":{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "a time in UTC",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?key=load0_emr&datetime=2026-08-01T08:00:00&value=6",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "314"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-08-01T08:00:00Z\":6.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series in UTC",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "34"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-08-01T09:00:00\":7}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "341"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-03-29T01:30:00Z\":0.25,\"2026-07-01T06:00:00Z\":30.0,\"2026-07-01T07:00:00Z\":21.5,\"2026-07-01T08:00:00Z\":32.0,\"2026-07-01T10:00:00Z\":3.0,\"2026-07-01T22:00:00Z\":3.5,\"2026-08-01T08:00:00Z\":6.0,\"2026-08-01T09:00:00Z\":7.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data in UTC",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "53"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-08-01 10:00\",\"load0_emr\":[8]}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw in UTC",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&start_datetime=2026-08-01T09:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "175"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-08-01T09:00:00Z\":7.0,\"2026-08-01T10:00:00Z\":8.0,\"2026-10-24T23:30:00Z\":5.0,\"2026-10-25T01:30:00Z\":5.5,\"2026-10-25T02:30:00Z\":5.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"measurement\": {\n        \"channels\": {\n            \"grid_power_w\": {\n                \"integration_method\": \"hold\",\n                \"max_gap_seconds\": 3600,\n                \"quantity\": \"power\",\n                \"unit\": \"W\"\n            },\n            \"pv_energy\": {\n                \"interval_seconds\": 3600,\n                \"quantity\": \"interval_energy\",\n                \"timestamp_reference\": \"start\",\n                \"unit\": \"Wh\"\n            },\n            \"room_temp\": {\n                \"quantity\": \"temperature\",\n                \"unit\": \"degC\"\n            }\n        },\n        \"grid_import_emr_keys\": [\n            \"grid_import_emr\"\n        ],\n        \"load_emr_keys\": [\n            \"load0_emr\"\n        ]\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   }
+  },
+  "outgoing": []
+ }
+}

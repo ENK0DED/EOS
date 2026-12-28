@@ -11,6 +11,7 @@ use eos_http::{
     encode::render_reply,
     eosroutes::ROUTES,
     parity::{Pins, instant_us},
+    problem::Raised,
 };
 use eos_prediction::Prediction;
 use eos_pydantic::value::Dict;
@@ -69,6 +70,46 @@ fn management() {
     stores.compact().unwrap();
     stores.save().unwrap();
     assert!(world.root.join("measurement.json").is_file());
+}
+
+/// The routes take no input from the client: a failure is one of the server.
+#[test]
+fn measurements_that_are_not_saved_are_reported() {
+    let world = support::World::new("adminsave");
+    let environ = vec![
+        ("EOS_DIR".into(), world.text.clone()),
+        ("EOS_CONFIG_DIR".into(), world.text.clone()),
+    ];
+    let config = world.config(environ, Dict::new(), &Dict::new()).unwrap();
+    let mut prediction = Prediction::new(&config).unwrap();
+    let mut measurement = Measurement::new(config.section("measurement").unwrap(), &[]).unwrap();
+    let registry = Registry::new();
+    set_tempdir(&registry, Some(world.root.clone()));
+    let missing = PyPath::new(world.root.join("missing").to_str().unwrap().as_bytes());
+    let mut stores = Stores {
+        cache: &registry,
+        measurement: &mut measurement,
+        prediction: &mut prediction,
+        fs: &Fs::new(&world.root),
+        folder: Some(&missing),
+    };
+    let mut save = || match stores.handle("fastapi_admin_database_save_post") {
+        Err(Raised::Problem(problem)) => problem,
+        _ => panic!("expected a problem"),
+    };
+    let problem = save();
+    assert_eq!(problem.status, 500);
+    assert_eq!(problem.title, "Error on database save");
+    assert_eq!(
+        problem.detail,
+        "The measurements could not be saved, see the log."
+    );
+    // The reason goes to the log only.
+    let reason = problem.cause.unwrap().message;
+    assert!(
+        reason.starts_with("Measurement snapshot failed"),
+        "{reason}"
+    );
 }
 
 #[test]

@@ -31,9 +31,11 @@ impl Drop for Root {
     }
 }
 
-fn settings() -> SequenceSettings {
+/// The settings of the server's sequences, see eos-server's `installation.rs`.
+fn settings(config: &ConfigEos) -> SequenceSettings {
+    let zone = config.get_nested_value("general/timezone").unwrap();
     SequenceSettings {
-        timezone: Some("Europe/Berlin".into()),
+        timezone: zone.as_str_like().map(str::to_owned),
         ..SequenceSettings::default()
     }
 }
@@ -64,7 +66,7 @@ fn worker(now: &str, run: impl FnOnce(&mut State<'_>, &Inputs)) {
     };
     with_context(Pins::new(instant_us(now).unwrap()).context(), || {
         let mut config = ConfigEos::live(inputs.clone(), &Dict::new()).unwrap();
-        let mut measurement = create(&config, settings()).unwrap();
+        let mut measurement = create(&config, settings(&config)).unwrap();
         let mut ems = EnergyManagement::default();
         run(
             &mut State {
@@ -143,19 +145,24 @@ fn replay(case: &str, count: usize) {
                 let body = || input["body"]["text"].as_str().unwrap();
                 // The configuration routes belong to the server. Apply their input
                 // to the live settings and read back the stored estimate through it.
-                let response = if matches!(target, "/v1/config/measurement" | "/v1/config") {
+                let response = if matches!(
+                    target,
+                    "/v1/config/measurement" | "/v1/config/general" | "/v1/config"
+                ) {
                     let value = loads(body()).unwrap();
                     let result = if target == "/v1/config" {
                         let Value::Dict(update) = value else { panic!() };
                         state.config.merge_settings_from_dict(&update)
                     } else {
-                        state.config.set_nested_value("measurement", &value)
+                        let path = target.strip_prefix("/v1/config/").unwrap();
+                        state.config.set_nested_value(path, &value)
                     };
                     if expected["status"] == 400 {
                         result.unwrap_err();
                     } else {
                         result.unwrap();
-                        refresh(state.config, state.measurement, settings()).unwrap();
+                        let common = settings(state.config);
+                        refresh(state.config, state.measurement, common).unwrap();
                     }
                     continue;
                 } else if target.strip_prefix("/v1/config/") == Some(ESTIMATE) {
@@ -240,6 +247,10 @@ fn writes_reads_and_deletes() {
     replay("d/measurement", 23);
 }
 #[test]
+fn local_times_of_the_location_and_text() {
+    replay("d/measurement_times", 40);
+}
+#[test]
 fn sparse_series_dst_and_energy() {
     replay("d/measurement_reads", 26);
 }
@@ -297,7 +308,8 @@ fn configure(state: &mut State<'_>, json: &str) {
         panic!()
     };
     state.config.merge_settings_from_dict(&update).unwrap();
-    refresh(state.config, state.measurement, settings()).unwrap();
+    let common = settings(state.config);
+    refresh(state.config, state.measurement, common).unwrap();
 }
 
 fn call(state: &mut State<'_>, method: &str, target: &str, body: &str, status: u16) -> Json {
@@ -423,14 +435,14 @@ fn series_errors_and_limits_preserve_existing_readings() {
         );
         assert_eq!(
             initial["data"],
-            serde_json::json!({"2026-09-16T08:00:00Z":2})
+            serde_json::json!({"2026-09-16T08:00:00Z":2.0})
         );
         for (body, status) in [
             (r#"{"data":{"not-a-date":1}}"#, 422),
             (r#"{"data":{},"tz":"Mars/Olympus"}"#, 422),
-            (r#"{"data":{},"dtype":"bad"}"#, 400),
+            (r#"{"data":{"2026-09-16T08:00:00Z":"bad"}}"#, 400),
             (
-                r#"{"data":{"2026-09-16T08:00:00Z":3,"2026-09-16T09:00:00Z":"bad"}}"#,
+                r#"{"data":{"2026-09-16T08:00:00Z":3,"2026-09-16T09:00:00Z":{}}}"#,
                 400,
             ),
         ] {

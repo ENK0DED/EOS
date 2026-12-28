@@ -1381,6 +1381,13 @@ impl DataSequence {
                 }
             }
         }
+        if let (Some(s), Some(e)) = (&start, &end)
+            && instant_us(s)? > instant_us(e)?
+        {
+            // Reversed bounds: the sample after the end may precede the one before the start.
+            // pandas sorts them, and the truncated result is empty.
+            ranges.sort_by_cached_key(|(from, _)| from.as_ref().and_then(|dt| instant_us(dt).ok()));
+        }
         let request = Resampling {
             key,
             query,

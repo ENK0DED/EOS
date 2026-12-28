@@ -725,6 +725,20 @@ fn to_bool_column(column: &Column) -> Column {
 /// errors of `to_datetime`; `NotSupported` for a `datetime64` dtype of a column other
 /// than `date_time` that holds values, and for values `pd.to_datetime` is not ported for.
 pub fn to_dataframe(instance: &Value) -> Result<Frame> {
+    frame_of(instance, true)
+}
+
+/// [`to_dataframe`] with `dtypes` set to `{}`: measurements are numbers, a dtype such as
+/// `bool` would lose them.
+///
+/// # Errors
+///
+/// Those of [`to_dataframe`] that do not come from `dtypes`.
+pub fn to_measurement_dataframe(instance: &Value) -> Result<Frame> {
+    frame_of(instance, false)
+}
+
+fn frame_of(instance: &Value, with_dtypes: bool) -> Result<Frame> {
     let Value::Model(model) = instance else {
         return Err(DataError::type_error("not a PydanticDateTimeDataFrame"));
     };
@@ -808,7 +822,7 @@ pub fn to_dataframe(instance: &Value) -> Result<Frame> {
             datetime: index.is_some(),
         });
     }
-    if let Some(Value::Dict(dtypes)) = model.get("dtypes") {
+    if with_dtypes && let Some(Value::Dict(dtypes)) = model.get("dtypes") {
         for (name, dtype) in dtypes.iter() {
             let (Some(name), Some(dtype)) = (name.as_str_like(), dtype.as_str_like()) else {
                 continue;
@@ -920,6 +934,7 @@ fn processing_error(key: &str, error: DataError) -> DataError {
         "Error processing values for key '{key}': {}",
         error.py_str()
     ))
+    .caused_by(&error)
 }
 
 impl DataSequence {
@@ -1215,7 +1230,8 @@ impl DataSequence {
             Err(e) => Err(DataError::value(format!(
                 "Invalid JSON string '{text}': {}",
                 e.py_str()
-            ))),
+            ))
+            .caused_by(&e)),
             Ok(()) => Ok(()),
         }
     }

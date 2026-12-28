@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "data/sequence/run_series",
  "function": "parity.targets.datasequence:run",
- "description": "key_to_series and key_to_array with every fill method, resample method, boundary mode and alignment, intervals finer and coarser than the data, windows before, inside and after the data, data ending before the end, no data and one record.",
+ "description": "key_to_series and key_to_array with every fill method, resample method, boundary mode and alignment, intervals finer and coarser than the data, windows before, inside and after the data, reversed bounds, data ending before the end, no data and one record.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -1764,6 +1764,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T16:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T16:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T16:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -2445,6 +2484,33 @@
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA3SQGgRVOoUDdJAaBFU6hQN0kBoEVTqFA"}},
       "none": {"$shared": "s4"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -5216,6 +5282,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-03-31T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-03-31T02:30:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-03-31T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-03-31T02:30:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-03-31T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-03-31T02:30:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -5987,6 +6092,33 @@
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "jZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFAjZduEoM0oUCNl24SgzShQI2XbhKDNKFA"}},
       "none": {"$shared": "s4"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -9245,6 +9377,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T11:20:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T04:40:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T11:20:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T04:40:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T11:20:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T04:40:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -9910,6 +10081,33 @@
       "dtype": "float64",
       "float": {"$shared": "s63"},
       "none": {"$shared": "s4"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -12106,6 +12304,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T12:24:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T05:12:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T12:24:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T05:12:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T12:24:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T05:12:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -12785,6 +13022,33 @@
       "dtype": "float64",
       "float": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "L90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBAL90kBgHVkEAv3SQGAdWQQC/dJAYB1ZBA"}},
       "none": {"$shared": "s4"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -14924,6 +15188,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -15534,6 +15837,33 @@
       "dtype": "float64",
       "float": {"$shared": "s93"},
       "none": {"$shared": "s4"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -16879,6 +17209,45 @@
        },
        "resample_method": "interval_mean"
       }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "first"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "mean"
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T22:36:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T22:18:00+00:00", "Europe/Berlin"]
+       },
+       "resample_method": "interval_mean"
+      }
      ]
     ]
    },
@@ -17492,6 +17861,33 @@
       "dtype": "object",
       "float": {"$shared": "s94"},
       "none": {"$shared": "s95"}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {
@@ -18654,6 +19050,30 @@
        "dropna": false,
        "align_to_interval": false
       }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       }
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       }
+      }
      ]
     ]
    },
@@ -19024,6 +19444,22 @@
       "dtype": "object",
       "float": {"$shared": "s40"},
       "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+      "name": "label",
+      "dtype": "str",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
     {

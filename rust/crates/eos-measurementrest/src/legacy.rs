@@ -2,7 +2,7 @@
 
 use eos_data::import::{self, ImportOptions};
 use eos_data::sequence::{DataSequence, SeriesQuery};
-use eos_data::timestamp::parse_datetime;
+use eos_data::timestamp::parse_datetime_in;
 use eos_data::{DataError, Result};
 use eos_http::app::{HandlerResult, Reply};
 use eos_http::eosroutes::RouteRow;
@@ -16,7 +16,7 @@ use eos_time::datetimeutil::{Formatted, Input, to_duration};
 use eos_time::duration::Duration;
 use eos_time::pystr;
 
-use crate::{State, argument, defaulted, required, respond, series, text};
+use crate::{State, argument, defaulted, location_timezone, required, respond, series, text};
 
 const GET: &str = "Measurement series retrieval failed";
 const PUT: &str = "Measurement series merge failed";
@@ -32,6 +32,7 @@ fn failure(title: &str, error: DataError) -> Raised {
         || error.is_value_error()
         || error.is_type_error()
         || error.class == "NotSupported"
+        || (title == DATA && error.class == "NotImplementedError")
     {
         400
     } else {
@@ -77,7 +78,12 @@ fn duration(input: &str) -> Result<Duration> {
     }
 }
 
-fn read(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> HandlerResult {
+fn read(
+    row: &RouteRow,
+    request: &Request,
+    sequence: &mut DataSequence,
+    zone: &str,
+) -> HandlerResult {
     let literal =
         |choices: &[&str]| Type::Literal(choices.iter().copied().map(Value::from).collect());
     let processing = Type::Enum(EnumClass::new(
@@ -116,7 +122,7 @@ fn read(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Handl
     let flag = |name| matches!(args.get(name), Some(Value::Bool(true)));
     let parsed = |name| {
         optional(name)
-            .map(parse_datetime)
+            .map(|text| parse_datetime_in(text, Some(zone)))
             .transpose()
             .map_err(|e| failure(GET, e))
     };
@@ -154,12 +160,13 @@ fn delete_bound(
     args: &Arguments,
     name: &str,
     which: &str,
+    zone: &str,
 ) -> std::result::Result<Option<DateTime>, Raised> {
     args.get(name)
         .and_then(Value::as_str_like)
         .filter(|s| !s.is_empty())
         .map(|s| {
-            parse_datetime(s).map_err(|_| {
+            parse_datetime_in(s, Some(zone)).map_err(|_| {
                 EosProblem::new(400, DELETE, &format!("Invalid {which} datetime '{s}'")).into()
             })
         })
@@ -181,7 +188,12 @@ fn check_import_size(columns: impl Iterator<Item = (usize, usize)>) -> Result<()
     Ok(())
 }
 
-fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> HandlerResult {
+fn change(
+    row: &RouteRow,
+    request: &Request,
+    sequence: &mut DataSequence,
+    zone: &str,
+) -> HandlerResult {
     let sig = Signature::new(row.1);
     let (args, title) = match row.2 {
         "fastapi_measurement_value_put" => (
@@ -194,12 +206,13 @@ fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Han
                 .solve(request)?,
             VALUE,
         ),
-        "fastapi_measurement_series_put" => (
-            sig.param(required("key", Type::Str)?)
-                .body(required("series", series::model())?)
-                .solve(request)?,
-            PUT,
-        ),
+        "fastapi_measurement_series_put" => {
+            let sig = sig
+                .param(required("key", Type::Str)?)
+                .body(required("series", series::model())?);
+            let args = import::with_naive_input_timezone(zone, || sig.solve(request))?;
+            (args, PUT)
+        }
         _ => (bounds(sig)?.solve(request)?, DELETE),
     };
     let key = text(&args, "key")?;
@@ -218,7 +231,7 @@ fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Han
             };
             check_key(sequence, key, title)?;
             let raw = text(&args, "datetime")?;
-            let dt = parse_datetime(raw)
+            let dt = parse_datetime_in(raw, Some(zone))
                 .map_err(|_| EosProblem::new(400, VALUE, &format!("Invalid datetime '{raw}'")))?;
             sequence.update_value(&dt, vec![(key.into(), Value::Float(value))])
         }
@@ -231,8 +244,8 @@ fn change(row: &RouteRow, request: &Request, sequence: &mut DataSequence) -> Han
         }
         _ => {
             check_key(sequence, key, title)?;
-            let start = delete_bound(&args, "start_datetime", "start")?;
-            let end = delete_bound(&args, "end_datetime", "end")?;
+            let start = delete_bound(&args, "start_datetime", "start", zone)?;
+            let end = delete_bound(&args, "end_datetime", "end", zone)?;
             let reply = eos_http::exchange::deletion(
                 request,
                 DELETE,
@@ -277,16 +290,15 @@ fn options(state: &mut State<'_>, needs_start: bool) -> Result<ImportOptions> {
     Ok(options)
 }
 
-fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResult {
+fn import(row: &RouteRow, request: &Request, state: &mut State<'_>, zone: &str) -> HandlerResult {
     let frame = row.2 == "fastapi_measurement_dataframe_put";
     let (title, model) = if frame {
         (FRAME, import::datetime_dataframe_model())
     } else {
         (DATA, import::datetime_data_model())
     };
-    let args = Signature::new(row.1)
-        .body(required("data", Type::Model(model))?)
-        .solve(request)?;
+    let sig = Signature::new(row.1).body(required("data", Type::Model(model))?);
+    let args = import::with_naive_input_timezone(zone, || sig.solve(request))?;
     let data = argument(&args, "data")?;
     let conversion = |e: DataError| EosProblem::new(400, title, &e.py_str());
     let result = if frame {
@@ -307,7 +319,7 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
                 .iter()
                 .any(|key| key == column)
         })?;
-        let df = import::to_dataframe(data).map_err(conversion)?;
+        let df = import::to_measurement_dataframe(data).map_err(conversion)?;
         let options = options(state, df.index.is_none()).map_err(|e| failure(title, e))?;
         state
             .measurement
@@ -331,6 +343,7 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
 }
 
 pub(super) fn handle(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerResult {
+    let zone = location_timezone(state.config)?;
     match row.2 {
         "fastapi_measurement_keys_get" => {
             let mut keys = state.measurement.sequence.record_keys();
@@ -339,14 +352,16 @@ pub(super) fn handle(row: &RouteRow, request: &Request, state: &mut State<'_>) -
                 keys.into_iter().map(Value::Str).collect(),
             )))
         }
-        "fastapi_measurement_series_get" => read(row, request, &mut state.measurement.sequence),
+        "fastapi_measurement_series_get" => {
+            read(row, request, &mut state.measurement.sequence, &zone)
+        }
         "fastapi_measurement_value_put"
         | "fastapi_measurement_series_put"
         | "fastapi_measurement_range_delete" => {
-            change(row, request, &mut state.measurement.sequence)
+            change(row, request, &mut state.measurement.sequence, &zone)
         }
         "fastapi_measurement_dataframe_put" | "fastapi_measurement_data_put" => {
-            import(row, request, state)
+            import(row, request, state, &zone)
         }
         _ => Err(Raised::other("RuntimeError", "Unknown measurement route")),
     }
