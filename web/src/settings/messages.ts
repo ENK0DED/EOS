@@ -204,6 +204,21 @@ const field: Record<string, Pair> = {
   load_emr_keys: ["Consumption meter keys", "Schlüssel der Verbrauchszähler"],
   pv_production_emr_keys: ["Solar meter keys", "Schlüssel der Solarzähler"],
   provider: ["Provider", "Anbieter"],
+  mqtt: ["MQTT", "MQTT"],
+  username: ["User name", "Benutzername"],
+  password: ["Password", "Passwort"],
+  homeassistant_discovery: ["Announce to Home Assistant", "Bei Home Assistant anmelden"],
+  discovery_prefix: ["Discovery prefix", "Discovery-Präfix"],
+  base_topic: ["Base topic", "Basis-Topic"],
+  solution_keys: ["Published plan results", "Veröffentlichte Planergebnisse"],
+  device_ids: ["Published devices", "Veröffentlichte Geräte"],
+  mdns_enabled: ["Announce in the network (mDNS)", "Im Netzwerk bekannt machen (mDNS)"],
+  mdns_host: ["Announced address", "Bekannt gemachte Adresse"],
+  adapter_supports_pv_charge_limit: [
+    "Connection applies the solar charge limit",
+    "Anbindung setzt das Solar-Ladelimit um",
+  ],
+  reserve_mode: ["Use of the reserve", "Umgang mit der Reserve"],
 };
 
 const option: Record<string, Pair> = {
@@ -218,6 +233,10 @@ const option: Record<string, Pair> = {
   STRICT: ["Strictly", "Verbindlich"],
   electric_room: ["Electric heater", "Elektroheizung"],
   heat_pump: ["Heat pump", "Wärmepumpe"],
+  window: ["Keep it in the battery", "Im Speicher halten"],
+  load_margin: ["Plan it as extra consumption", "Als Mehrverbrauch einplanen"],
+  local: ["Computed by Wattwerk", "Von Wattwerk berechnet"],
+  remote: ["Service api.akkudoktor.net", "Dienst api.akkudoktor.net"],
 };
 
 const group: Record<string, Pair> = {
@@ -238,6 +257,11 @@ const group: Record<string, Pair> = {
   prediction: ["Forecasts", "Prognosen"],
   adapter_nodered: ["Node-RED", "Node-RED"],
   adapter_homeassistant: ["Home Assistant", "Home Assistant"],
+  adapter_mqtt: ["MQTT", "MQTT"],
+  adapter_mqttHint: [
+    "Publishes the plan to an MQTT broker once MQTT is chosen above.",
+    "Veröffentlicht den Plan über einen MQTT-Broker, sobald oben MQTT gewählt ist.",
+  ],
   pvforecast: ["Solar forecast", "Solarprognose"],
   load: ["Consumption forecast", "Verbrauchsprognose"],
   elecprice: ["Electricity price", "Strompreis"],
@@ -336,7 +360,98 @@ const settings: Copy = {
   part,
   partLabel: ["Part of the configuration", "Teil der Konfiguration"],
   field,
+  /** By key, or by path with underscores where a key means something else elsewhere. */
   hint: {
+    adapter_homeassistant_base_url: [
+      "For example http://homeassistant.local:8123. Leave it empty in the Home Assistant app.",
+      "Zum Beispiel http://homeassistant.local:8123. In der Home-Assistant-App leer lassen.",
+    ],
+    adapter_homeassistant_token: [
+      "A long-lived access token from your Home Assistant profile. Leave it empty in the Home Assistant app.",
+      "Ein langlebiges Zugriffstoken aus deinem Home-Assistant-Profil. In der Home-Assistant-App leer lassen.",
+    ],
+    adapter_mqtt_host: [
+      "Name or address of the broker, without mqtt://. Leave it empty in the Home Assistant app to use its broker and login.",
+      "Name oder Adresse des Brokers, ohne mqtt://. In der Home-Assistant-App leer lassen, um deren Broker und Anmeldung zu nutzen.",
+    ],
+    adapter_mqtt_port: [
+      "Usually 1883. Used only with a host.",
+      "Meist 1883. Gilt nur mit einem Host.",
+    ],
+    adapter_mqtt_username: ["Used only with a host.", "Gilt nur mit einem Host."],
+    adapter_mqtt_password: ["Used only with a host.", "Gilt nur mit einem Host."],
+    homeassistant_discovery: [
+      "Home Assistant then creates the entities by itself. Turn it off for a broker Home Assistant does not use.",
+      "Home Assistant legt die Entitäten dann selbst an. Schalte es aus, wenn Home Assistant diesen Broker nicht nutzt.",
+    ],
+    discovery_prefix: [
+      "The topic Home Assistant listens on for new devices.",
+      "Das Topic, auf dem Home Assistant neue Geräte erwartet.",
+    ],
+    base_topic: [
+      "Give every Wattwerk server on the same broker its own topic.",
+      "Gib jedem Wattwerk-Server am selben Broker ein eigenes Topic.",
+    ],
+    solution_keys: [
+      "For example costs_amt. Leave the list unset to publish all results.",
+      "Zum Beispiel costs_amt. Ohne Liste werden alle Ergebnisse veröffentlicht.",
+    ],
+    device_ids: [
+      "Leave the list unset to publish the instructions of all devices.",
+      "Ohne Liste werden die Anweisungen aller Geräte veröffentlicht.",
+    ],
+    mdns_enabled: [
+      "Home Assistant and other clients then find this server by themselves. Takes effect after a restart.",
+      "Home Assistant und andere Programme finden diesen Server dann von selbst. Gilt nach einem Neustart.",
+    ],
+    mdns_host: [
+      "Set it only if this server is reached at another address than its own, for example behind a proxy. Takes effect after a restart.",
+      "Nur nötig, wenn dieser Server unter einer anderen als der eigenen Adresse erreichbar ist, etwa hinter einem Proxy. Gilt nach einem Neustart.",
+    ],
+    adapter_supports_pv_charge_limit: [
+      "Turn it on only if your automation limits solar charging to pv_charge_limit_w. With an export limit, the plan can then feed in first and charge from the rest.",
+      "Nur einschalten, wenn deine Automation das Laden mit Solarstrom auf pv_charge_limit_w begrenzt. Mit einer Einspeisegrenze kann der Plan dann zuerst einspeisen und mit dem Rest laden.",
+    ],
+    reserve_mode: [
+      "Either planned discharge stops at the reserve, or the reserve is added to the expected consumption of the coming time windows.",
+      "Entweder endet die geplante Entladung bei der Reserve, oder die Reserve zählt als zusätzlicher Verbrauch der kommenden Zeitfenster.",
+    ],
+    pvforecast_akkudoktor_backend: [
+      "Wattwerk computes the forecast from Open-Meteo weather. The service api.akkudoktor.net is often overloaded and refuses some orientations.",
+      "Wattwerk berechnet die Prognose aus dem Wetter von Open-Meteo. Der Dienst api.akkudoktor.net ist oft überlastet und lehnt manche Ausrichtungen ab.",
+    ],
+    pvforecast_pvforecastimport_import_json: [
+      "Without solar panels, enter {'{'}\"pvforecast_ac_power\": [0, 0, 0]{'}'} with one zero for each hour of the forecast.",
+      "Ohne Solaranlage trägst du {'{'}\"pvforecast_ac_power\": [0, 0, 0]{'}'} ein, mit einer Null für jede Stunde der Prognose.",
+    ],
+    inverter_profile: [
+      "generic-hybrid counts 13 W for standby. If your consumption forecast already includes that, use a copy of the profile with standby_power_w set to 0.",
+      "generic-hybrid rechnet mit 13 W im Standby. Sind sie schon in deiner Verbrauchsprognose, nutze eine Kopie des Profils mit standby_power_w 0.",
+    ],
+    ems_interval: [
+      "Time between two plans. With a heat pump, the validity of the heating plan must be longer.",
+      "Zeit zwischen zwei Planungen. Mit Wärmepumpe muss der Heizplan länger gelten.",
+    ],
+    plan_ttl_seconds: [
+      "Counts from the start of a run. Make it longer than the planning interval plus two runs, or there is no valid heating plan at times.",
+      "Zählt ab dem Start einer Planung. Wähle mehr als das Planungsintervall plus zwei Durchläufe, sonst fehlt zeitweise ein gültiger Heizplan.",
+    ],
+    thermal_measurement_max_age_seconds: [
+      "Choose more than the time between two readings. Adapters read once per planning interval.",
+      "Wähle mehr als die Zeit zwischen zwei Messwerten. Adapter lesen einmal je Planungsintervall.",
+    ],
+    optimization_measurement_max_age_seconds: [
+      "Choose more than twice the planning interval, so that one failed reading does no harm. Without a usable charge level, the plan starts at 0 %.",
+      "Wähle mehr als das doppelte Planungsintervall, damit ein ausgefallener Messwert nicht schadet. Ohne brauchbaren Ladestand beginnt der Plan bei 0 %.",
+    ],
+    presence_sample_max_age_seconds: [
+      "Adapters read once per planning interval. To lower the heating during an absence, choose more than that here and for the presence age under Heating.",
+      "Adapter lesen einmal je Planungsintervall. Damit die Heizung bei Abwesenheit absenkt, wähle hier und beim Alter der Anwesenheit unter Heizung mehr als das.",
+    ],
+    min_soc_max_duration_h: [
+      "Starts again with every plan, so automatic planning can keep putting off the charging. Use the fixed deadline there.",
+      "Beginnt mit jeder Planung neu. Beim automatischen Planen kann sich das Laden so immer weiter verschieben. Nutze dort den festen Zeitpunkt.",
+    ],
     weather_fallback_providers: [
       "If the primary provider fails, Wattwerk tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
       "Fällt der Hauptanbieter aus, versucht Wattwerk die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",
@@ -410,6 +525,26 @@ const settings: Copy = {
     "{path} changed on the server after you marked it for removal. Review this change before applying.",
     "{path} wurde auf dem Server geändert, nachdem du den Eintrag zum Entfernen vorgemerkt hast. Prüfe die Änderung vor dem Übernehmen.",
   ],
+  editConflict: [
+    "{path} changed on the server after you edited it. Choose which value to use.",
+    "{path} wurde auf dem Server geändert, nachdem du den Wert bearbeitet hast. Wähle, welcher Wert gelten soll.",
+  ],
+  keepEdit: ["Keep my change", "Meine Änderung behalten"],
+  useServer: ["Use the new value", "Neuen Wert verwenden"],
+  refusal: {
+    stale: [
+      "The value changed on the server meanwhile. Your change was not written.",
+      "Der Wert wurde inzwischen auf dem Server geändert. Deine Änderung wurde nicht geschrieben.",
+    ],
+    unsent: [
+      "Wattwerk does not answer. Your change was not written.",
+      "Wattwerk antwortet nicht. Deine Änderung wurde nicht geschrieben.",
+    ],
+    unanswered: [
+      "Wattwerk did not confirm the change. It may be in effect. Check the value before you try again.",
+      "Wattwerk hat die Änderung nicht bestätigt. Vielleicht gilt sie schon. Prüfe den Wert, bevor du es noch einmal versuchst.",
+    ],
+  },
   keepEntry: ["Keep {name}", "{name} behalten"],
   confirmRemoval: ["Confirm removal of {name}", "Entfernen von {name} bestätigen"],
   apply: ["Apply", "Übernehmen"],
@@ -466,10 +601,172 @@ const settings: Copy = {
     removeShort: ["Remove", "Entfernen"],
     removeItem: ["Remove entry {n}", "Eintrag {n} entfernen"],
     invalid: [
-      "Use letters, digits, dots, hyphens and underscores only.",
-      "Nur Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+      "Use letters, digits, dots, slashes, hyphens and underscores only.",
+      "Nur Buchstaben, Ziffern, Punkte, Schräg-, Binde- und Unterstriche.",
+    ],
+    invalidId: [
+      "Use letters, digits, hyphens and underscores only.",
+      "Nur Buchstaben, Ziffern, Binde- und Unterstriche.",
     ],
     taken: ["This id exists already.", "Diese ID gibt es schon."],
+  },
+  place: {
+    title: ["Find your location", "Standort finden"],
+    label: ["Place or postal code", "Ort oder Postleitzahl"],
+    example: ["e.g. 10115 or Berlin", "z. B. 10115 oder Berlin"],
+    hint: [
+      "When you search, your browser sends this text to Open-Meteo. Wattwerk does not store it.",
+      "Beim Suchen schickt dein Browser diesen Text an Open-Meteo. Wattwerk speichert ihn nicht.",
+    ],
+    search: ["Search", "Suchen"],
+    searching: ["Searching …", "Suche läuft …"],
+    fromHome: ["Ask Home Assistant", "Home Assistant fragen"],
+    asking: ["Asking …", "Frage läuft …"],
+    results: ["Places found", "Gefundene Orte"],
+    use: ["Use", "Verwenden"],
+    useNamed: ["Use {name}", "{name} verwenden"],
+    used: [
+      "Coordinates filled in below. They count once you apply them.",
+      "Koordinaten unten eingetragen. Sie gelten, sobald du sie übernimmst.",
+    ],
+    none: [
+      "No places found. Try another name.",
+      "Keine Orte gefunden. Versuch es mit einem anderen Namen.",
+    ],
+    unavailable: [
+      "The search is not available. Try again or enter the coordinates yourself.",
+      "Die Suche ist nicht verfügbar. Versuch es noch einmal oder gib die Koordinaten selbst ein.",
+    ],
+    homeAccess: [
+      "Wattwerk has no access to Home Assistant. Set it up under Connections, or enter the coordinates yourself.",
+      "Wattwerk hat keinen Zugriff auf Home Assistant. Richte ihn unter Anbindungen ein oder gib die Koordinaten selbst ein.",
+    ],
+    homeFailed: [
+      "Home Assistant gave no usable location. Try again or enter the coordinates yourself.",
+      "Home Assistant liefert keinen brauchbaren Standort. Versuch es noch einmal oder gib die Koordinaten selbst ein.",
+    ],
+    credit: ["Location data: {0} via {1} (CC BY 4.0)", "Standortdaten: {0} über {1} (CC BY 4.0)"],
+  },
+  modules: {
+    open: ["Calculate from the modules", "Aus den Modulen berechnen"],
+    count: ["Number of modules", "Anzahl der Module"],
+    watts: ["Power of one module (Wp)", "Leistung eines Moduls (Wp)"],
+    use: ["Use", "Übernehmen"],
+    usePower: ["Use {power} kWp", "{power} kWp übernehmen"],
+  },
+  readiness: {
+    addonAccess: [
+      "Wattwerk runs as an add-on and reaches Home Assistant by itself. Remove the address and the token in {path}.",
+      "Wattwerk läuft als Add-on und erreicht Home Assistant von selbst. Entferne Adresse und Token in {path}.",
+    ],
+    access: [
+      "Enter the address of Home Assistant and a token in {path}.",
+      "Gib die Adresse von Home Assistant und ein Token in {path} an.",
+    ],
+    noLocation: ["Enter the location of your home.", "Gib den Standort deines Zuhauses ein."],
+    defaultLocation: [
+      "The location is still the preset one ({latitude}, {longitude}). Enter that of your home.",
+      "Es gilt noch der voreingestellte Standort ({latitude}, {longitude}). Gib den deines Zuhauses ein.",
+    ],
+    noTimezone: [
+      "No time zone is known for this location. Check the coordinates or set the time zone yourself.",
+      "Für diesen Standort ist keine Zeitzone bekannt. Prüfe die Koordinaten oder wähle die Zeitzone selbst.",
+    ],
+    horizon: [
+      "The forecasts cover {hours} h, but the plan covers {horizon} h. Planning fails until the forecasts reach at least as far.",
+      "Die Prognosen reichen {hours} h weit, der Plan aber {horizon} h. Die Planung schlägt fehl, bis die Prognosen mindestens so weit reichen.",
+    ],
+    disabled: [
+      "Wattwerk plans only on request. Choose “Plan automatically” for regular plans.",
+      "Wattwerk plant nur auf Anforderung. Wähle „Automatisch planen“ für regelmäßige Pläne.",
+    ],
+    noSolar: [
+      "Choose a solar forecast. Without solar panels, choose PVForecastImport and import a forecast of zeros.",
+      "Wähle eine Solarprognose. Ohne Solaranlage wählst du PVForecastImport und importierst eine Prognose mit Nullen.",
+    ],
+    planes: [
+      "{provider} needs at least one solar panel surface.",
+      "{provider} braucht mindestens eine Modulfläche.",
+    ],
+    planePower: [
+      "{provider} needs at least one solar panel surface with a peak power.",
+      "{provider} braucht mindestens eine Modulfläche mit Spitzenleistung.",
+    ],
+    planeFields: [
+      "Missing in panel surface {number}: {labels}.",
+      "Bei Modulfläche {number} fehlt: {labels}.",
+    ],
+    adaptiveKey: [
+      "The learning solar forecast needs a measurement: one for the whole system, or one for each panel surface.",
+      "Die lernende Solarprognose braucht eine Messung: eine für die ganze Anlage oder eine je Modulfläche.",
+    ],
+    adaptiveDistinct: [
+      "Each panel surface and the whole system need a measurement of their own. At least two use the same one.",
+      "Jede Modulfläche und die ganze Anlage brauchen eine eigene Messung. Mindestens zwei nutzen dieselbe.",
+    ],
+    pvnode: [
+      "PVForecastPVNode needs a site ID, or a panel surface with peak power, tilt and orientation.",
+      "PVForecastPVNode braucht eine Anlagen-ID oder eine Modulfläche mit Spitzenleistung, Neigung und Ausrichtung.",
+    ],
+    noWeather: ["Choose a weather forecast.", "Wähle eine Wetterprognose."],
+    noPrice: ["Choose a source for the grid price.", "Wähle eine Quelle für den Strompreis."],
+    noFee: [
+      "ElecFeeFixed is chosen, but no fee is entered.",
+      "ElecFeeFixed ist gewählt, aber es ist kein Entgelt eingetragen.",
+    ],
+    noTariff: [
+      "Without a feed-in tariff, Wattwerk plans as if exported energy earns nothing. Choose one if you are paid for it.",
+      "Ohne Einspeisetarif plant Wattwerk so, als brächte eingespeister Strom nichts ein. Wähle einen, wenn du dafür Geld bekommst.",
+    ],
+    noLoad: [
+      "Choose a forecast for your consumption.",
+      "Wähle eine Prognose für deinen Verbrauch.",
+    ],
+    noDevices: [
+      "Add a battery, an electric car or an appliance. Without one there is nothing to plan.",
+      "Füge einen Speicher, ein Elektroauto oder ein Haushaltsgerät hinzu. Sonst gibt es nichts zu planen.",
+    ],
+    deviceSize: [
+      "{label} is missing for {device}. Enter it, or choose a profile that includes it.",
+      "Bei {device} fehlt: {label}. Trag den Wert ein oder wähle ein Profil, das ihn enthält.",
+    ],
+    noInverter: [
+      "Add an inverter. The plan needs one for solar, battery and grid.",
+      "Füge einen Wechselrichter hinzu. Der Plan braucht ihn für Solar, Speicher und Netz.",
+    ],
+    unknownBattery: [
+      "{inverter} refers to the battery {battery}, which does not exist.",
+      "{inverter} verweist auf den Speicher {battery}, den es nicht gibt.",
+    ],
+    noBatteryInverter: [
+      "Choose the inverter that {battery} is connected to.",
+      "Wähle den Wechselrichter, an dem {battery} angeschlossen ist.",
+    ],
+    manyInverters: [
+      "{battery} is connected to several inverters ({inverters}). Keep only one.",
+      "{battery} ist an mehreren Wechselrichtern angeschlossen ({inverters}). Lass nur einen übrig.",
+    ],
+    noAdapterFor: [
+      "No source is known for the charge level of {devices}. Connect a system, unless your own one sends the readings to Wattwerk.",
+      "Für den Ladestand von {devices} ist keine Quelle bekannt. Binde ein System an, außer dein eigenes schickt die Messwerte an Wattwerk.",
+    ],
+    noAdapter: [
+      "No source is known for charge levels. Connect a system, unless your own one sends the readings to Wattwerk.",
+      "Für Ladestände ist keine Quelle bekannt. Binde ein System an, außer dein eigenes schickt die Messwerte an Wattwerk.",
+    ],
+    noEntity: [
+      "Choose the Home Assistant entity for the charge level of {device} ({key}).",
+      "Gib die Home-Assistant-Entität für den Ladestand von {device} an ({key}).",
+    ],
+    noInstructions: [
+      "No entities are set for the instructions. Your automations in Home Assistant get nothing to act on.",
+      "Für die Anweisungen sind keine Entitäten angegeben. Deine Automationen in Home Assistant bekommen nichts, worauf sie reagieren können.",
+    ],
+    notSet: ["{label} is missing ({path}).", "{label} fehlt ({path})."],
+    example: [
+      "{label} still has the example value ({path}).",
+      "{label} hat noch den Beispielwert ({path}).",
+    ],
   },
   problem: {
     required: ["Enter a value.", "Gib einen Wert ein."],
@@ -494,6 +791,11 @@ const settings: Copy = {
       "Enter the position of your home. Solar and weather forecasts are computed for it.",
       "Gib die Lage deines Zuhauses ein. Solar- und Wetterprognosen werden dafür berechnet.",
     ],
+    weather: ["Weather", "Wetter"],
+    weatherHint: [
+      "Choose where the weather forecast comes from. Solar and heating forecasts can use it.",
+      "Wähle die Quelle der Wetterprognose. Solar- und Heizprognosen können sie nutzen.",
+    ],
     solar: ["Solar", "Solar"],
     solarHint: [
       "Choose where the solar forecast comes from. Most providers need your panels.",
@@ -515,6 +817,7 @@ const settings: Copy = {
       "Lass Wattwerk in festen Abständen selbst planen oder nur auf Anforderung.",
     ],
     missing: ["Needed for planning", "Für die Planung nötig"],
+    elsewhere: ["Also still open", "Außerdem noch offen"],
     gap: {
       provider: ["Choose a provider for the {section}.", "Wähle einen Anbieter für {section}."],
       planes: ["Add at least one solar panel surface.", "Füge mindestens eine Modulfläche hinzu."],

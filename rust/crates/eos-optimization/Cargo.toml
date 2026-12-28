@@ -21,6 +21,7 @@ eos-devsettings.workspace = true
 eos-emplan.workspace = true
 eos-heatpump.workspace = true
 eos-kernel.workspace = true
+eos-log.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
 eos-objective.workspace = true

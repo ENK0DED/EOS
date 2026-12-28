@@ -273,7 +273,32 @@ pub fn plan_heat(
     prices: &HeatPrices,
     time_limit_s: Option<f64>,
 ) -> Result<Option<(Vec<f64>, usize)>, Error> {
-    solve_heat(unit, levels, counts, curve, prices, time_limit_s).map(HeatOutcome::into_plan)
+    let outcome = solve_heat(unit, levels, counts, curve, prices, time_limit_s)?;
+    const MODULE: &str = "optimization.search.heatplan";
+    match &outcome {
+        HeatOutcome::NotFinite => eos_log::warning!(
+            MODULE,
+            "The heat plan of {} could not be computed (non-finite input); the plan is kept.",
+            unit.name()
+        ),
+        HeatOutcome::SolverError { class, message } => eos_log::warning!(
+            MODULE,
+            "The heat plan of {} could not be computed ({class}: {message}); the plan is kept.",
+            unit.name()
+        ),
+        HeatOutcome::Solved {
+            status,
+            message,
+            plan: None,
+        } => eos_log::warning!(
+            MODULE,
+            "The heat plan of {} could not be computed (solver status {status}: {message}); \
+             the plan is kept.",
+            unit.name()
+        ),
+        _ => {}
+    }
+    Ok(outcome.into_plan())
 }
 
 /// Returns Python's `TypeError` of `float(x)` for a numpy array with dimensions.

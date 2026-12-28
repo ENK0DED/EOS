@@ -96,6 +96,17 @@ fn number(value: Value) -> Result<G, Error> {
     }
 }
 
+/// Messages as the recorder keeps them: level, module and text.
+fn messages(entries: Vec<eos_log::Entry>) -> G {
+    G::list(entries.into_iter().map(|e| {
+        G::list([
+            G::from(e.level.name()),
+            G::from(e.module),
+            G::Str(e.message),
+        ])
+    }))
+}
+
 fn replay(call: &Call, config: &G) -> Result<G, Error> {
     let name = call.arg("name")?.as_str()?;
     let transport = Fixtures::from_json(call.arg("fixtures")?.as_str()?).map_err(invalid)?;
@@ -141,88 +152,95 @@ fn replay(call: &Call, config: &G) -> Result<G, Error> {
         sequence(records::feed_in_tariff_record())
     };
     seed(&mut seq, RAW_KEY, config.get("prior")?)?;
-    let fees = enabled_fees.then_some(&mut fees);
     let zone = config.get("zone")?.as_str()?.to_owned();
-    let (id, history, result) = match name {
-        "fee" => (
-            elecfee::ELEC_FEE_FIXED,
-            elecfee::HISTORIC_HOURS_MIN,
-            elecfee::update_elecfeefixed(&mut seq, &fee_inputs),
-        ),
-        "fixed" => {
-            let inputs = feedintariff::FeedInTariffFixedInputs {
-                horizon: horizon.clone(),
-                windows: windows(config.get("windows")?)?,
-            };
-            (
-                feedintariff::FEED_IN_TARIFF_FIXED,
-                feedintariff::HISTORIC_HOURS_MIN,
-                feedintariff::update_feedintarifffixed(&mut seq, &inputs, &mut state, fees),
-            )
-        }
-        "dvhubonline" => {
-            let inputs = dvhubonline::DvhubOnlineInputs {
-                base_url: "https://dvhub.online".into(),
-                zone,
-                horizon: horizon.clone(),
-            };
-            (
-                dvhubonline::PROVIDER_ID,
-                dvhubonline::HISTORIC_HOURS_MIN,
-                dvhubonline::update_dvhubonline(
-                    &mut seq, &inputs, &mut state, &transport, &sleep, fees,
-                ),
-            )
-        }
-        "akkudoktor" => (
-            akkudoktor::PROVIDER_ID,
-            akkudoktor::HISTORIC_HOURS_MIN,
-            akkudoktor::update_akkudoktor(&mut seq, &horizon, &mut state, &transport, &sleep, fees),
-        ),
-        "tibber" => {
-            let inputs = tibber::TibberInputs {
-                access_token: optional(config.get("token")?)?,
-                home_id: optional(config.get("home")?)?,
-                horizon: horizon.clone(),
-            };
-            (
-                tibber::PROVIDER_ID,
-                tibber::HISTORIC_HOURS_MIN,
-                tibber::update_tibber(&mut seq, &inputs, &mut state, &transport, fees),
-            )
-        }
-        "energycharts" => {
-            let inputs = energycharts::EnergyChartsInputs {
-                horizon: horizon.clone(),
-                bidding_zone: Some(zone),
-                direct_marketing_enabled: config.get("direct")?.as_bool()?,
-                elecprice_provider: optional(config.get("purchase")?)?,
-                elecprice_zone: config.get("purchase_zone")?.as_str()?.into(),
-                smard_region: config.get("region")?.as_str()?.into(),
-                smard_filter_id: config.get("filter_id")?.as_i64()?,
-                smard: false,
-                purchase_holds_other_market: false,
-                force_update: config.get("force")?.as_bool()?,
-            };
-            let mut purchase = sequence(RecordClass::new("Purchase", None, &[], |b| {
-                b.field(
-                    PURCHASE,
-                    Type::Optional(Box::new(Type::Float)),
-                    Field::default(Value::None),
+    let mut last = None;
+    for _ in 0..config.get("updates")?.as_i64()? {
+        let fees = enabled_fees.then_some(&mut fees);
+        let zone = zone.clone();
+        last = Some(match name {
+            "fee" => (
+                elecfee::ELEC_FEE_FIXED,
+                elecfee::HISTORIC_HOURS_MIN,
+                elecfee::update_elecfeefixed(&mut seq, &fee_inputs),
+            ),
+            "fixed" => {
+                let inputs = feedintariff::FeedInTariffFixedInputs {
+                    horizon: horizon.clone(),
+                    windows: windows(config.get("windows")?)?,
+                };
+                (
+                    feedintariff::FEED_IN_TARIFF_FIXED,
+                    feedintariff::HISTORIC_HOURS_MIN,
+                    feedintariff::update_feedintarifffixed(&mut seq, &inputs, &mut state, fees),
                 )
-            }));
-            seed(&mut purchase, PURCHASE, config.get("mirror")?)?;
-            let active = (!purchase.is_empty()).then_some(&mut purchase);
-            (
-                energycharts::PROVIDER_ID,
-                energycharts::HISTORIC_HOURS_MIN,
-                energycharts::update_energycharts(
-                    &mut seq, &inputs, &mut state, &transport, &sleep, fees, active,
+            }
+            "dvhubonline" => {
+                let inputs = dvhubonline::DvhubOnlineInputs {
+                    base_url: "https://dvhub.online".into(),
+                    zone,
+                    horizon: horizon.clone(),
+                };
+                (
+                    dvhubonline::PROVIDER_ID,
+                    dvhubonline::HISTORIC_HOURS_MIN,
+                    dvhubonline::update_dvhubonline(
+                        &mut seq, &inputs, &mut state, &transport, &sleep, fees,
+                    ),
+                )
+            }
+            "akkudoktor" => (
+                akkudoktor::PROVIDER_ID,
+                akkudoktor::HISTORIC_HOURS_MIN,
+                akkudoktor::update_akkudoktor(
+                    &mut seq, &horizon, &mut state, &transport, &sleep, fees,
                 ),
-            )
-        }
-        _ => return Err(invalid(name)),
-    };
+            ),
+            "tibber" => {
+                let inputs = tibber::TibberInputs {
+                    access_token: optional(config.get("token")?)?,
+                    home_id: optional(config.get("home")?)?,
+                    horizon: horizon.clone(),
+                };
+                (
+                    tibber::PROVIDER_ID,
+                    tibber::HISTORIC_HOURS_MIN,
+                    tibber::update_tibber(&mut seq, &inputs, &mut state, &transport, fees),
+                )
+            }
+            "energycharts" => {
+                let inputs = energycharts::EnergyChartsInputs {
+                    horizon: horizon.clone(),
+                    bidding_zone: Some(zone),
+                    direct_marketing_enabled: config.get("direct")?.as_bool()?,
+                    elecprice_provider: optional(config.get("purchase")?)?,
+                    elecprice_zone: config.get("purchase_zone")?.as_str()?.into(),
+                    smard_region: config.get("region")?.as_str()?.into(),
+                    smard_filter_id: config.get("filter_id")?.as_i64()?,
+                    smard: false,
+                    purchase_holds_other_market: false,
+                    force_update: config.get("force")?.as_bool()?,
+                };
+                let mut purchase = sequence(RecordClass::new("Purchase", None, &[], |b| {
+                    b.field(
+                        PURCHASE,
+                        Type::Optional(Box::new(Type::Float)),
+                        Field::default(Value::None),
+                    )
+                }));
+                seed(&mut purchase, PURCHASE, config.get("mirror")?)?;
+                let active = (!purchase.is_empty()).then_some(&mut purchase);
+                (
+                    energycharts::PROVIDER_ID,
+                    energycharts::HISTORIC_HOURS_MIN,
+                    energycharts::update_energycharts(
+                        &mut seq, &inputs, &mut state, &transport, &sleep, fees, active,
+                    ),
+                )
+            }
+            _ => return Err(invalid(name)),
+        });
+    }
+    let (id, history, result) = last.ok_or_else(|| invalid("no update"))?;
     let keys: Vec<_> = seq
         .record_keys()
         .into_iter()
@@ -301,8 +319,14 @@ fn check(path: &str) -> Result<(), Error> {
         let setup = call.arg("setup")?;
         let clock = Clock::Frozen(setup.get("now")?.as_i64()? * 1_000_000);
         let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), clock);
-        let actual = with_context(ctx, || replay(call, setup))?;
-        report.add(call.compare_result(actual));
+        let (actual, logged) = eos_log::capture(eos_log::Level::Info, || {
+            with_context(ctx, || replay(call, setup))
+        });
+        let G::Map(mut actual) = actual? else {
+            return Err(invalid("result"));
+        };
+        actual.insert("messages", messages(logged));
+        report.add(call.compare_result(G::Map(actual)));
     }
     report.finish();
     Ok(())

@@ -220,7 +220,6 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "private".into(),
     ]);
     log.ems_error("private");
-    app.log.provider_failure("ElecPriceFixed", true);
     app.log.log(LogRecord::loguru(
         Level::Error,
         "Selected prediction provider failed",
@@ -229,8 +228,18 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         Level::Warning,
         "Forced update of disabled prediction provider failed",
     ));
-    log.configuration("DEBUG", "private");
-    log.configuration("WARNING", "The entity ids of 'old' have to be changed");
+    eos_log::with_sink(Some(log.clone()), || {
+        eos_log::debug!("config.config", "private");
+        eos_log::info!("config.config", "private");
+        eos_log::warning!(
+            "config.configmigrate",
+            "The entity ids of 'old' have to be changed"
+        );
+        eos_log::error!(
+            "core.dataabc",
+            "Provider ElecPriceFixed fails on update - enabled=True"
+        );
+    });
     log.event(Level::Info, "café 🦀");
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let response = get(&config, "/v1/logging/log");

@@ -639,15 +639,13 @@ impl ConfigEos {
         } else {
             "its migrated settings"
         };
-        eos_commonsettings::runtime::log(
-            "ERROR",
-            &format!(
-                "Error reading config file '{config_file}' (falling back to {fallback}): \
+        eos_log::error!(
+            "config.config",
+            "Error reading config file '{config_file}' (falling back to {fallback}): \
                  {error}. The configuration is not saved automatically until the file is \
                  loaded, so the file is kept. Fix the file and reload it (POST \
                  /v1/config/reset or restart EOS), or save the current configuration \
                  explicitly (PUT /v1/config/file), which keeps a copy of the file."
-            ),
         );
         Ok(settings)
     }
@@ -1015,23 +1013,25 @@ impl ConfigEos {
             );
             let unreadable = self.files.back_up(&path, &unreadable)?;
             self.scoped(|| {
-                eos_commonsettings::runtime::log(
-                    "WARNING",
-                    &format!(
-                        "Kept a copy of the configuration file that could not be loaded as \
+                eos_log::warning!(
+                    "config.config",
+                    "Kept a copy of the configuration file that could not be loaded as \
                          '{unreadable}'."
-                    ),
                 );
             });
         }
         self.files.write_config_file(&path, &config_json)?;
+        self.saved(config_json);
+        Ok(())
+    }
+
+    /// The file now holds the running configuration.
+    fn saved(&mut self, config_json: String) {
         self.load_error = None;
-        // The file now holds the running configuration.
         self.file_in_use = true;
         self.file_content = Some(config_json.as_bytes().to_vec());
         self.autosave = config_json;
         self.not_saved = None;
-        Ok(())
     }
 
     /// `_has_unloaded_syntax_error(config_file)`: whether the file was edited since EOS last
@@ -1071,6 +1071,80 @@ impl ConfigEos {
     /// Those of [`ConfigEos::to_config_file`], the `OSError` of a configuration file that can
     /// not be read, so an edit may be in it.
     pub fn autosave(&mut self) -> Result<(), Error> {
+        match self.autosave_due()? {
+            Due::Nothing => Ok(()),
+            Due::Edited {
+                path,
+                json,
+                content,
+            } => {
+                let not_saved = Some((json, content));
+                if self.not_saved != not_saved {
+                    // Not at every interval.
+                    self.not_saved = not_saved;
+                    self.scoped(|| {
+                        eos_log::warning!(
+                            "config.config",
+                            "The configuration file '{path}' was changed since EOS last \
+                                 read or saved it. The current configuration is not saved \
+                                 automatically, so the file is kept. Reload the file (POST \
+                                 /v1/config/reset or restart EOS), or replace it by the \
+                                 current configuration (PUT /v1/config/file)."
+                        );
+                    });
+                }
+                Ok(())
+            }
+            Due::Save { .. } => {
+                // An edit that could not be loaded was undone: the file holds the settings in
+                // use.
+                self.load_error = None;
+                self.to_config_file()
+            }
+        }
+    }
+
+    /// What [`ConfigEos::autosave`] would do now, for a save on another thread while the
+    /// configuration is in use. Changes and reports nothing. Tell a successful save with
+    /// [`ConfigEos::autosaved`].
+    ///
+    /// # Errors
+    ///
+    /// Those of [`ConfigEos::autosave`] except for the write.
+    pub fn pending_autosave(&self) -> Result<Pending, Error> {
+        let (path, json) = match self.autosave_due()? {
+            Due::Nothing => return Ok(Pending::Nothing),
+            Due::Edited { .. } => return Ok(Pending::Edited),
+            Due::Save { path, json } => (path, json),
+        };
+        if let Some(block) = &self.planning_block {
+            return Err(value_error(block.clone()));
+        }
+        if self.has_unloaded_syntax_error(&path) {
+            return Err(value_error("The configuration file is not valid JSON."));
+        }
+        crate::configmigrate::check_config_size(&path, json.len() as u64)?;
+        let found = content_of(&self.files, &path)?;
+        Ok(Pending::Save(PendingSave {
+            files: self.files.clone(),
+            path,
+            json,
+            found,
+        }))
+    }
+
+    /// Notes that a pending save was written. Without it the file would count as edited.
+    pub fn autosaved(&mut self, save: PendingSave) {
+        if self
+            .config_file_path()
+            .is_some_and(|path| path.text == save.path)
+        {
+            self.saved(save.json);
+        }
+    }
+
+    /// The decision of `autosave()`.
+    fn autosave_due(&self) -> Result<Due, Error> {
         let automatic = match self
             .section("general")
             .and_then(|g| crate::base::attr(g, "config_save_mode"))
@@ -1080,15 +1154,15 @@ impl ConfigEos {
             _ => false,
         };
         if !automatic || (self.load_error.is_some() && self.file_content.is_none()) {
-            return Ok(()); // EOS runs without the file, which was logged
+            return Ok(Due::Nothing); // EOS runs without the file, which was logged
         }
-        let config = self.to_config_json()?;
+        let json = self.to_config_json()?;
         let Some(path) = self.config_file_path().map(|path| path.text) else {
             return Err(value_error("Configuration file path unknown."));
         };
         let is_new_minimum = self.is_new_minimum_file(&path);
-        if config == self.autosave && !is_new_minimum {
-            return Ok(());
+        if json == self.autosave && !is_new_minimum {
+            return Ok(Due::Nothing);
         }
         if !is_new_minimum
             && let Some(known) = &self.file_content
@@ -1096,35 +1170,17 @@ impl ConfigEos {
         {
             let content = self.files.read_bytes(&path)?;
             if content != *known && is_edit(&content, known)? {
-                let not_saved = Some((config, content));
-                if self.not_saved != not_saved {
-                    // Not at every interval.
-                    self.not_saved = not_saved;
-                    self.scoped(|| {
-                        eos_commonsettings::runtime::log(
-                            "WARNING",
-                            &format!(
-                                "The configuration file '{path}' was changed since EOS last \
-                                 read or saved it. The current configuration is not saved \
-                                 automatically, so the file is kept. Reload the file (POST \
-                                 /v1/config/reset or restart EOS), or replace it by the \
-                                 current configuration (PUT /v1/config/file)."
-                            ),
-                        );
-                    });
-                }
-                return Ok(());
+                return Ok(Due::Edited {
+                    path,
+                    json,
+                    content,
+                });
             }
         }
-        if self.load_error.is_some() {
-            if !self.files.exists(&path)? {
-                return Ok(());
-            }
-            // The edit that could not be loaded was undone: the file holds the settings in
-            // use.
-            self.load_error = None;
+        if self.load_error.is_some() && !self.files.exists(&path)? {
+            return Ok(Due::Nothing);
         }
-        self.to_config_file()
+        Ok(Due::Save { path, json })
     }
 
     /// `update()`: all settings built again from their sources.
@@ -1376,9 +1432,9 @@ impl ConfigEos {
             eos_devsettings::formersettings::convert_former_source(&settings).map_err(from_former)
         };
         load().unwrap_or_else(|error| {
-            eos_commonsettings::runtime::log(
-                "DEBUG",
-                &format!("No settings of the configuration file '{config_file}': {error}"),
+            eos_log::debug!(
+                "config.config",
+                "No settings of the configuration file '{config_file}': {error}"
             );
             Dict::new()
         })
@@ -2090,6 +2146,63 @@ fn file_data(content: &[u8]) -> Option<Value> {
     match eos_settings::pyjson::loads(&text) {
         Ok(Value::None) | Err(_) => None,
         Ok(data) => Some(data),
+    }
+}
+
+/// The bytes of a file, `None` where there is none.
+fn content_of(files: &Files, path: &str) -> Result<Option<Vec<u8>>, Error> {
+    if !files.exists(path)? {
+        return Ok(None);
+    }
+    files.read_bytes(path).map(Some)
+}
+
+/// The decision of an automatic save.
+enum Due {
+    Nothing,
+    /// The file was edited since EOS last read or saved it.
+    Edited {
+        path: String,
+        json: String,
+        content: Vec<u8>,
+    },
+    Save {
+        path: String,
+        json: String,
+    },
+}
+
+/// What an automatic save would do, see [`ConfigEos::pending_autosave`].
+pub enum Pending {
+    /// Everything is saved, or the configuration is not saved automatically.
+    Nothing,
+    /// The file was edited and is kept.
+    Edited,
+    /// The save.
+    Save(PendingSave),
+}
+
+/// A save of the configuration file that needs no [`ConfigEos`].
+pub struct PendingSave {
+    files: Files,
+    path: String,
+    json: String,
+    /// The file at the moment of the decision to save.
+    found: Option<Vec<u8>>,
+}
+
+impl PendingSave {
+    /// Writes the file. One that was changed since the decision is kept: `false`.
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of a step.
+    pub fn write(&self) -> Result<bool, Error> {
+        if content_of(&self.files, &self.path)? != self.found {
+            return Ok(false);
+        }
+        self.files.write_config_file(&self.path, &self.json)?;
+        Ok(true)
     }
 }
 

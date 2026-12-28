@@ -102,6 +102,14 @@ impl DatabaseStore {
         }
         db.open(Some(namespace))?;
         metadata(&mut db, namespace)?;
+        let autosave = db.config.database.autosave_interval_sec;
+        // The bracket without a partner is the reference's.
+        eos_log::info!(
+            "core.databaseabc",
+            "Initialized Database:{namespace} storage at {} autosave_interval_sec={})",
+            db.storage_path_text(),
+            autosave.map_or_else(|| "None".to_owned(), |s| s.to_string())
+        );
         Ok(Some(Box::new(Handle(self.0.clone()))))
     }
 

@@ -118,13 +118,20 @@ fn date(v: &Value, zone: Option<&str>) -> Result<DateTime> {
         Value::Float(f) => Input::Float(*f),
         Value::Str(s) if s.len() <= 256 => Input::Str(s.clone()),
         Value::Bool(b) => Input::Bool(*b),
-        _ => return Err(DataError::value("Invalid date")),
+        Value::Str(_) => return Err(limit()),
+        other => {
+            return Err(DataError::value(format!(
+                "Unsupported date input type: <class '{}'>",
+                other.type_name()
+            )));
+        }
     };
     datetime(input, zone)
 }
 /// _to_utc_datetime in PVNode and Forecast.Solar. Explicit offsets take precedence.
-fn wall_time(stamp: &str, zone: &TzArg) -> Result<DateTime> {
-    let s = pystr::strip(stamp);
+fn wall_time(stamp: &Value, zone: &TzArg) -> Result<DateTime> {
+    let text = stamp.str();
+    let s = pystr::strip(&text);
     if s.len() > 256 {
         return Err(limit());
     }
@@ -144,7 +151,10 @@ fn wall_time(stamp: &str, zone: &TzArg) -> Result<DateTime> {
         },
     )?
     else {
-        return Err(DataError::value("Expected datetime"));
+        return Err(DataError::value(format!(
+            "Expected a datetime, got {}",
+            stamp.repr()
+        )));
     };
     datetime(Input::Str(dt.isoformat('T')?), None)
 }

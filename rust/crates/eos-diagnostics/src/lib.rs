@@ -60,12 +60,14 @@ fn window_value(window: &CoverageWindow) -> Value {
     ])
 }
 
-/// `PLANNING_REJECTIONS` and `PredictionUpdateError`: the answer tells the user what to
-/// change, a report would add nothing.
-const EXPECTED: [&str; 4] = [
+/// `PLANNING_REJECTIONS` and `PredictionUpdateError` with their subclasses, which `except`
+/// catches too: the answer tells the user what to change, a report would add nothing. The
+/// golden case `diagnose` has every subclass of the reference.
+const EXPECTED: [&str; 5] = [
     "PlanningRejection",
     "LegacyRepresentationError",
     "BatteryResolutionError",
+    "BatterySocRangeError",
     eos_ems::PREDICTION_UPDATE_ERROR,
 ];
 

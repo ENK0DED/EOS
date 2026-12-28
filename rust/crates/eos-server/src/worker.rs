@@ -7,20 +7,25 @@
 use crate::monitor::Monitor;
 use std::io;
 use std::path::Path;
-use std::sync::Arc;
+use std::pin::Pin;
+use std::sync::{Arc, OnceLock};
 use std::thread;
 
-use eos_http::app::{App, Handler, HandlerResult};
+use eos_http::app::{App, Handler, HandlerResult, Reply};
 use eos_http::eosredirect::SettingsSource;
 use eos_http::eosroutes::RouteRow;
 use eos_http::log::LogSink;
 use eos_http::problem::{HttpException, Raised};
 use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
+use eos_pydantic::value::Value;
 use tokio::sync::{mpsc, oneshot};
 
 /// Answer without queuing a worker job.
 pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
+
+/// The rest of a read that waits for another system and needs the live state no more.
+pub type Outside = Box<dyn FnOnce() -> HandlerResult + Send>;
 
 /// The stateful operations between the documentation and redirect routes.
 pub trait Service {
@@ -38,6 +43,12 @@ pub trait Service {
         Vec::new()
     }
 
+    /// Take what a GET needs from the live state and return the rest of it, which then runs
+    /// without the owner. `None` for operations that [`Service::handle`] answers.
+    fn outside(&mut self, _row: &'static RouteRow) -> Option<Outside> {
+        None
+    }
+
     /// Dispatch an operation. The request has the path parameters of the
     /// matched row and the body of operations that read one.
     ///
@@ -49,11 +60,19 @@ pub trait Service {
 
 type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
+/// Work after an accepted request and before its answer.
+pub(crate) type Completion =
+    Arc<dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+
+/// The operation that is answered only when its [`Completion`] has ended.
+const RESTART: &str = "fastapi_admin_server_restart_post";
+
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
     pub(crate) monitor: Monitor,
     queue: mpsc::Sender<Job<S>>,
     probes: Arc<[(&'static str, Probe)]>,
+    pub(crate) restart: Arc<OnceLock<Completion>>,
 }
 
 impl<S> Clone for Worker<S> {
@@ -62,6 +81,7 @@ impl<S> Clone for Worker<S> {
             monitor: self.monitor.clone(),
             queue: self.queue.clone(),
             probes: self.probes.clone(),
+            restart: self.restart.clone(),
         }
     }
 }
@@ -121,6 +141,7 @@ impl<S: Service + 'static> Worker<S> {
             queue,
             monitor,
             probes: probes.into(),
+            restart: Arc::default(),
         })
     }
 
@@ -134,9 +155,29 @@ impl<S: Service + 'static> Worker<S> {
         &self,
         operation: impl FnOnce(&mut S) -> R + Send + 'static,
     ) -> Result<R, Raised> {
+        self.submit(operation, false).await
+    }
+
+    /// [`Worker::call`] for an operation that is of no use without the caller: it is left out
+    /// if the result is no longer awaited when its turn comes.
+    pub(crate) async fn call_while_awaited<R: Send + 'static>(
+        &self,
+        operation: impl FnOnce(&mut S) -> R + Send + 'static,
+    ) -> Result<R, Raised> {
+        self.submit(operation, true).await
+    }
+
+    async fn submit<R: Send + 'static>(
+        &self,
+        operation: impl FnOnce(&mut S) -> R + Send + 'static,
+        while_awaited: bool,
+    ) -> Result<R, Raised> {
         let (answer, result) = oneshot::channel();
         self.queue
             .send(Box::new(move |state| {
+                if while_awaited && answer.is_closed() {
+                    return;
+                }
                 let result =
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| operation(state)))
                         .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
@@ -185,7 +226,14 @@ impl<S: Service + 'static> Worker<S> {
                             return Err(HttpException::new(503, "EOS service stopped").into());
                         }
                         if row.0 != "GET" {
-                            return worker.monitor.begin(row, &request)?.run(|| probe());
+                            let reply = worker.monitor.begin(row, &request)?.run(|| probe());
+                            if reply.is_ok()
+                                && row.2 == RESTART
+                                && let Some(completion) = worker.restart.get()
+                            {
+                                completion().await;
+                            }
+                            return reply;
                         }
                         return probe();
                     }
@@ -213,11 +261,25 @@ impl<S: Service + 'static> Worker<S> {
                         if read && tx.is_closed() {
                             return;
                         }
-                        let result = operation.run(|| state.handle(row, request));
-                        let _ = tx.send(result);
+                        let mut outside = None;
+                        let result = operation.run(|| {
+                            outside = if read { state.outside(row) } else { None };
+                            if outside.is_some() {
+                                return Ok(Reply::Content(Value::None));
+                            }
+                            state.handle(row, request)
+                        });
+                        let _ = tx.send((result, outside));
                     }));
-                    rx.await
-                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?
+                    let (result, outside) = rx
+                        .await
+                        .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
+                    match outside {
+                        Some(work) => tokio::task::spawn_blocking(work)
+                            .await
+                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?,
+                        None => result,
+                    }
                 }
             });
             let mut route = eosroutes::route(row, handler).map_err(io::Error::other)?;

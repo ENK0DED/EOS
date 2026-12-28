@@ -32,6 +32,8 @@ use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 
 /// Provider ID of the adaptive forecast.
 pub const PROVIDER_ID: &str = "PVForecastAdaptiveAkkudoktor";
+/// Module of the messages, below `akkudoktoreos`.
+const MODULE: &str = "prediction.pvakkuadapt";
 /// Fields written at each interval start, in update order.
 pub const FIELDS: [&str; 14] = [
     "pvforecast_ac_power",
@@ -635,7 +637,13 @@ pub fn update_with<'a>(
     };
     let (input, physical, future, linke) = match fetch() {
         Ok(value) => value,
-        Err(_) if usable(sequence, inputs.ems_start)? => return Ok(None),
+        Err(_) if usable(sequence, inputs.ems_start)? => {
+            eos_log::warning!(
+                MODULE,
+                "Adaptive PV weather update failed; preserving usable previous forecast."
+            );
+            return Ok(None);
+        }
         Err(e) => return Err(e),
     };
     let models = learning::models(&mut store, c, &sig, &issue)?;
@@ -664,5 +672,12 @@ pub fn update_with<'a>(
     let snapshots = run.publish(sequence, &status, &short, &long, &input.digest)?;
     store.remember(&sig, now_us(), &snapshots.short, &c.zone)?;
     store.remember_long(&sig, now_us(), &snapshots.long)?;
+    eos_log::info!(
+        MODULE,
+        "Adaptive PV: {}; {} training days; {} trained leads",
+        status["state"].as_str().unwrap_or_default(),
+        status["training_days"],
+        status["trained_leads"]
+    );
     Ok(Some(issue.us))
 }

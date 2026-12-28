@@ -520,16 +520,14 @@ fn replay_forecasts(call: &Call) -> Result<OptResult<Value>, Error> {
             .collect::<Result<Vec<_>, _>>()?;
         provider.series.push((key.clone(), held));
     }
-    // The log is not compared: the message of a missing feed-in tariff provider is logged
-    // once per process (`without_remuneration_warns_once` of the crate checks it).
-    let mut log = Vec::new();
+    // The log is not compared: the message of a missing feed-in tariff provider is a
+    // warning once per process (`without_remuneration_warns_once` of the crate checks it).
     let read = forecasts(
         &g,
         &mut provider,
         &runtime,
         call.arg("predictions_updated")?.as_bool()?,
         !call.arg("provider")?.is_null(),
-        &mut log,
     );
     Ok(match read {
         Ok((f, found)) => Ok(Value::map([

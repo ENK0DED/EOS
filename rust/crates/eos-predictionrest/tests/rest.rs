@@ -6,6 +6,7 @@ mod support;
 
 use base64::Engine;
 use config::World;
+use eos_config::base::attr;
 use eos_coremodel::pyjson;
 use eos_data::{
     measurement::Measurement,
@@ -22,7 +23,10 @@ use eos_http::{
 };
 use eos_prediction::Prediction;
 use eos_predictionrest::{State, handle};
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::{
+    serialize::{DumpOptions, model_dump_json_mode},
+    value::{Dict, Value},
+};
 use eos_time::context::with_context;
 use serde_json::{Value as Json, json};
 use std::path::Path;
@@ -76,6 +80,52 @@ fn run_worker(fixtures: &Json, fail_run: bool, test: impl FnOnce(&mut State<'_>)
         inverters: || Ok(databases().inverters.names()),
     });
     runtime.updates
+}
+
+/// `TestProviderRequirements`: a new provider needs a decision on what it requires.
+#[test]
+fn every_provider_is_in_the_readiness_table() {
+    use std::collections::BTreeSet;
+    // Presence is optional and needs no setup.
+    const NOT_CHECKED: &str = "PresenceHistory";
+    run(&json!([]), |state| {
+        let table = eos_config::readiness::PROVIDER_REQUIREMENTS;
+        let listed: BTreeSet<_> = table
+            .iter()
+            .flat_map(|(_, providers)| providers.iter().map(|(id, _)| *id))
+            .collect();
+        let mut registered: BTreeSet<_> = state.prediction.provider_ids().into_iter().collect();
+        assert!(registered.remove(NOT_CHECKED));
+        assert_eq!(registered, listed);
+
+        // The adapters have checks of their own, the database is no setup.
+        let settings = state.config.scoped(|| {
+            model_dump_json_mode(state.config.instance(), &DumpOptions::default()).unwrap()
+        });
+        let mut sections = BTreeSet::new();
+        for (section, _) in &state.config.classes().sections {
+            let Some(Value::List(ids)) = attr(attr(&settings, section).unwrap(), "providers")
+            else {
+                continue;
+            };
+            if ["adapter", "database"].contains(&section.as_str()) {
+                continue;
+            }
+            sections.insert(section.as_str());
+            let (_, providers) = table.iter().find(|(name, _)| name == section).unwrap();
+            let offered: BTreeSet<_> = ids.iter().map(Value::str).collect();
+            let listed: BTreeSet<_> = providers.iter().map(|(id, _)| (*id).to_owned()).collect();
+            assert_eq!(offered, listed, "{section}");
+            // A renamed setting must not drop out of the checks.
+            for name in providers.iter().flat_map(|(_, names)| *names) {
+                let mut value = &settings;
+                for part in name.split('.') {
+                    value = attr(value, part).unwrap_or_else(|| panic!("{name}: no {part}"));
+                }
+            }
+        }
+        assert_eq!(sections, table.iter().map(|(name, _)| *name).collect());
+    });
 }
 
 fn send(

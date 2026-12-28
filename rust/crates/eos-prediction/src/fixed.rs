@@ -2,7 +2,6 @@
 //! `elecfeefixed.py` and `feedintarifffixed.py`.
 
 use crate::{Prediction, Update};
-use eos_cache::log::Level;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
@@ -141,6 +140,13 @@ fn price(u: &mut Update<'_, '_>) -> Result<()> {
     })?;
     // Fixed schedules use elapsed hours, unlike the DST-corrected prediction end.
     let end = add_hours(start, u.window.hours)?;
+    if windows.windows.is_empty() {
+        eos_log::warning!(
+            "prediction.elecpricefixed",
+            "No time windows configured for `{}`, defaulting to 0.",
+            KEYS.raw
+        );
+    }
     let interval = duration_seconds(900)?;
     let (dates, mut values) = windows
         .to_series(start, &end, &interval, false, "context", true)
@@ -154,15 +160,13 @@ fn price(u: &mut Update<'_, '_>) -> Result<()> {
     let zone = u.base.sequence.settings.timezone.as_deref();
     let uncovered = uncovered_slots(&windows, &index, &values, zone)?;
     if let Some(&first) = uncovered.first() {
-        u.inputs.cache.log(
-            Level::Warning,
-            format!(
-                "ElecPriceFixed: no time window for {} slots from {} on, their price is 0. \
-                 Windows defined by `duration` leave a gap on the day the clocks go back, \
-                 use `end_time` instead.",
-                uncovered.len(),
-                datetime_at(first, start.timezone_name().as_deref())?.str()?
-            ),
+        eos_log::warning!(
+            "prediction.elecpricefixed",
+            "ElecPriceFixed: no time window for {} slots from {} on, their price is 0. \
+             Windows defined by `duration` leave a gap on the day the clocks go back, \
+             use `end_time` instead.",
+            uncovered.len(),
+            datetime_at(first, start.timezone_name().as_deref())?.str()?
         );
     }
     for value in &mut values {

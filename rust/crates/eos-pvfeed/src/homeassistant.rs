@@ -1,10 +1,16 @@
 //! prediction/pvforecasthomeassistant.py. Entity state to AC power.
 use super::*;
-use eos_data::timestamp::instant_us;
+use eos_data::{pyjson, timestamp::instant_us};
 use eos_numeric::py;
 use eos_requests::Transport;
 /// PVForecastHomeAssistant.provider_id.
 pub const ID: &str = "PVForecastHomeAssistant";
+const MODULE: &str = "prediction.pvforecasthomeassistant";
+/// An error of the settings or the entity, logged and raised with the same text.
+fn unusable(text: String) -> DataError {
+    eos_log::error!(MODULE, "{text}");
+    DataError::value(text)
+}
 /// Inputs for a Home Assistant refresh.
 pub struct HomeAssistantInputs<'a> {
     /// Validated PVForecastCommonSettings.
@@ -41,21 +47,18 @@ fn fetch(i: &HomeAssistantInputs<'_>, settings: &Value, t: &dyn Transport) -> Re
     }
     let entity = text(settings, "entity_id");
     let url = format!("{api}/states/{entity}");
-    request(
-        t,
-        &url,
-        &[
-            ("Authorization", &format!("Bearer {token}")),
-            ("Content-Type", "application/json"),
-        ],
-        30,
-        None,
-        Some(&format!(
-            "Failed to fetch pvforecast entity '{entity}' from Home Assistant"
-        )),
-    )?
-    .json()
-    .map_err(http_error)
+    let headers = [
+        ("Authorization", &*format!("Bearer {token}")),
+        ("Content-Type", "application/json"),
+    ];
+    let failure = Failure {
+        module: MODULE,
+        message: &format!("Failed to fetch pvforecast entity '{entity}'"),
+        error: &format!("Failed to fetch pvforecast entity '{entity}' from Home Assistant"),
+    };
+    request_logged(t, &url, &headers, 30, None, &failure)?
+        .json()
+        .map_err(http_error)
 }
 /// Read all usable entries before deleting any old values.
 pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(DateTime, f64)>> {
@@ -69,7 +72,7 @@ pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(
         &Value::None
     };
     if !truth(forecast) {
-        return Err(DataError::value(format!(
+        return Err(unusable(format!(
             "Entity '{entity}' has no '{attr}' attribute or it is empty."
         )));
     }
@@ -79,24 +82,38 @@ pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(
         1.
     };
     let mut parsed = vec![];
-    let time_key = Value::from(text(settings, "datetime_key"));
-    let power_key = Value::from(text(settings, "value_key"));
-    for entry in rows(forecast)? {
-        let Value::Dict(row) = entry else { continue };
-        let (Some(stamp), Some(raw)) = (row.get(&time_key), row.get(&power_key)) else {
-            continue;
-        };
-        let dt = match date(stamp, zone) {
-            Ok(dt) => dt,
-            Err(e) if e.is_value_error() || e.is_type_error() => continue,
+    let time_key = text(settings, "datetime_key");
+    let power_key = text(settings, "value_key");
+    let row = |entry| -> Result<(DateTime, f64)> {
+        let dt = date(pyjson::item(entry, time_key)?, zone)?;
+        let watts = pyjson::float(pyjson::item(entry, power_key)?)?;
+        Ok((dt, py::round_digits(watts * factor, 2)))
+    };
+    // Python iterates the keys of an object and the characters of a text.
+    let parts: Vec<Value> = match forecast {
+        Value::Dict(object) => object.iter().map(|(key, _)| key.clone()).collect(),
+        Value::Str(text) => text.chars().map(|c| c.to_string().into()).collect(),
+        _ => vec![],
+    };
+    if parts.len() > MAX_ROWS {
+        return Err(limit());
+    }
+    for entry in rows(forecast)?.iter().chain(&parts) {
+        match row(entry) {
+            Ok(values) => parsed.push(values),
+            Err(e) if e.is_value_error() || e.is_type_error() || e.is_key_error() => {
+                eos_log::error!(
+                    MODULE,
+                    "Skipping malformed forecast entry {}: {}",
+                    entry.repr(),
+                    e.py_str()
+                );
+            }
             Err(e) => return Err(e),
-        };
-        if let Ok(p) = power(raw) {
-            parsed.push((dt, py::round_digits(p * factor, 2)))
         }
     }
     if parsed.is_empty() {
-        return Err(DataError::value(format!(
+        return Err(unusable(format!(
             "Entity '{entity}' attribute '{attr}' contained no usable forecast entries."
         )));
     }

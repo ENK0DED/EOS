@@ -5,11 +5,12 @@ use crate::quality::{
     sample_quality,
 };
 use crate::record::{CONFIGURED_DATA, DataRecord, RecordClass};
-use crate::sequence::{DataSequence, SequenceSettings};
+use crate::sequence::{DataSequence, SequenceSettings, py_list};
 use crate::settings::{Settings, field};
-use crate::timestamp::{Bound, DbTimestamp, duration_us, instant_us, now, to_local};
+use crate::timestamp::{Bound, DbTimestamp, datetime_utc, duration_us, instant_us, now, to_local};
 use crate::{DataError, Result};
 use eos_core::pathlib::{Fs, PyPath};
+use eos_log::Level;
 use eos_measurement::energy::{
     self, EnergyInterval, IntegrationMethod, MeasurementChannelSettings, Quantity,
     TimestampReference, Unit,
@@ -24,8 +25,11 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+
+/// The module of the reference that logs here.
+const MODULE: &str = "measurement.measurement";
 
 /// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
 #[must_use]
@@ -58,6 +62,25 @@ pub struct MeterPeriod {
     pub last_key: String,
 }
 
+/// The complete text of a measurement file, see [`Measurement::snapshot`].
+pub struct Snapshot {
+    path: PathBuf,
+    json: String,
+}
+
+impl Snapshot {
+    /// Replaces the file.
+    ///
+    /// # Errors
+    ///
+    /// The kind of the first failed step. The former file stays complete.
+    pub fn write(&self) -> Result<()> {
+        eos_coremodel::persistence::replace(&self.path, self.json.as_bytes())
+            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))
+            .map_err(|e| DataError::runtime(format!("Measurement snapshot failed: {}", e.kind())))
+    }
+}
+
 /// Measurement, owned by the caller. Imports and ordinary lookups use the sequence.
 #[derive(Debug)]
 pub struct Measurement {
@@ -65,7 +88,6 @@ pub struct Measurement {
     pub sequence: DataSequence,
     pub(crate) settings: Settings,
     sensors: BTreeMap<String, MeasurementChannelSettings>,
-    file_set_aside: bool,
 }
 
 /// `SENSOR_POWER_MAX_GAP_SECONDS`: the longest gap over which the reading of a heat source
@@ -165,9 +187,9 @@ fn meter_readings(
     })
 }
 
-/// Renames a file to `name`, or to `<name>-1`, `<name>-2`, ... if that exists: two files can
-/// be set aside within a second.
-fn set_aside(path: &Path, name: &Path) -> std::io::Result<()> {
+/// `name`, or `<name>-1`, `<name>-2`, ... if that exists: two files can be set aside within a
+/// second.
+fn free_name(name: &Path) -> PathBuf {
     let mut free = name.to_path_buf();
     let mut n = 0u32;
     while free.symlink_metadata().is_ok() {
@@ -176,7 +198,18 @@ fn set_aside(path: &Path, name: &Path) -> std::io::Result<()> {
         next.push(format!("-{n}"));
         free = next.into();
     }
-    std::fs::rename(path, free)
+    free
+}
+
+/// `Measurement._measurement_file_path`.
+fn measurement_file(folder: Option<&PyPath>) -> Option<PyPath> {
+    if folder.is_none() {
+        eos_log::error!(
+            MODULE,
+            "Path for measurements is missing. Please configure data folder path or database!"
+        );
+    }
+    folder.map(|p| p.join("measurement.json"))
 }
 
 impl Measurement {
@@ -218,7 +251,6 @@ impl Measurement {
             sequence,
             settings,
             sensors: BTreeMap::new(),
-            file_set_aside: false,
         })
     }
 
@@ -584,17 +616,22 @@ impl Measurement {
             return Ok(None);
         };
         let firsts = self.edge(keys, range.clone(), false)?;
-        let mut silent = false;
-        for key in keys {
-            let topic = format!("meter-silent:{consumer}:{key}");
-            if firsts.contains_key(key) {
-                self.sequence.warnings.remove(&topic);
-            } else {
-                silent = true;
-                self.sequence.warnings.insert(topic);
-            }
+        let topic = |key: &str| format!("meter-silent:{consumer}:{key}");
+        for key in firsts.keys() {
+            self.sequence.warnings.remove(&topic(key));
         }
-        if silent {
+        let mut silent = distinct_keys(keys);
+        silent.retain(|key| !firsts.contains_key(key));
+        if !silent.is_empty() {
+            self.sequence.warn_once(
+                Level::Warning,
+                silent.iter().map(|key| topic(key)).collect(),
+                format_args!(
+                    "{consumer}: meter(s) {} have no valid readings (check the keys) - waiting \
+                     for them.",
+                    py_list(&silent)
+                ),
+            );
             return Ok(None);
         }
         let lasts = self.edge(keys, range, true)?;
@@ -617,9 +654,17 @@ impl Measurement {
         }
         let overlap = instant_us(first)? < instant_us(last)?;
         if !overlap && first_key != last_key {
-            self.sequence
-                .warnings
-                .insert(format!("meter-no-period:{consumer}:{last_key}"));
+            // Two meters that do not report together, e.g. a replaced meter.
+            self.sequence.warn_once(
+                Level::Warning,
+                vec![format!("meter-no-period:{consumer}:{last_key}")],
+                format_args!(
+                    "{consumer}: meter '{last_key}' last reported at {}, before meter \
+                     '{first_key}' started at {} - the meters share no period.",
+                    last.str()?,
+                    first.str()?
+                ),
+            );
             return Ok(None);
         }
         for key in keys {
@@ -629,7 +674,16 @@ impl Measurement {
         }
         let topic = format!("meter-waiting:{consumer}");
         if !overlap {
-            self.sequence.warnings.insert(topic);
+            // One meter with a single reading so far.
+            self.sequence.warn_once(
+                Level::Info,
+                vec![topic],
+                format_args!(
+                    "{consumer}: the meters {} have no period yet ({}) - waiting.",
+                    py_list(&distinct_keys(keys)),
+                    first.str()?
+                ),
+            );
             return Ok(None);
         }
         self.sequence.warnings.remove(&topic);
@@ -640,11 +694,14 @@ impl Measurement {
         }))
     }
 
-    /// Measurement.report_conversion_failure. True on the first failure of a streak.
-    pub fn report_conversion_failure(&mut self, consumer: &str) -> bool {
-        self.sequence
-            .warnings
-            .insert(format!("conversion-failed:{consumer}"))
+    /// Measurement.report_conversion_failure: log a failed meter energy conversion once per
+    /// failure streak. True on the first failure of a streak.
+    pub fn report_conversion_failure(&mut self, consumer: &str, message: &str) -> bool {
+        self.sequence.warn_once(
+            Level::Error,
+            vec![format!("conversion-failed:{consumer}")],
+            format_args!("{message}"),
+        )
     }
     /// Measurement.clear_conversion_failure.
     pub fn clear_conversion_failure(&mut self, consumer: &str) {
@@ -652,7 +709,7 @@ impl Measurement {
             .warnings
             .remove(&format!("conversion-failed:{consumer}"));
     }
-    /// Measurement._reported_warnings for the caller's logger.
+    /// Measurement._reported_warnings: the conditions that are in the log and last.
     #[must_use]
     pub fn reported_warnings(&self) -> &BTreeSet<String> {
         &self.sequence.warnings
@@ -687,9 +744,34 @@ impl Measurement {
             self.sequence.save()?;
             return Ok(true);
         }
-        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+        let Some(snapshot) = self.snapshot(fs, folder)? else {
             return Ok(false);
         };
+        snapshot.write()?;
+        self.sequence.snapshot_saved();
+        Ok(true)
+    }
+
+    /// The measurement file as [`Measurement::save`] writes it without a database, for a save
+    /// on another thread while the measurements are in use. `None` without a data folder.
+    ///
+    /// # Errors
+    ///
+    /// Invalid records, and more data than the file may hold.
+    pub fn snapshot(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Snapshot>> {
+        let Some(path) = measurement_file(folder) else {
+            return Ok(None);
+        };
+        let json = self
+            .file_text()
+            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))?;
+        Ok(Some(Snapshot {
+            path: fs.os_path(&path),
+            json,
+        }))
+    }
+
+    fn file_text(&mut self) -> Result<String> {
         use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
         let options = DumpsOptions {
             indent: Some(Indent::Width(4)),
@@ -714,11 +796,7 @@ impl Measurement {
                 "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
             ));
         }
-        eos_coremodel::persistence::replace(&fs.os_path(&path), json.as_bytes()).map_err(|e| {
-            DataError::runtime(format!("Measurement snapshot failed: {}", e.kind()))
-        })?;
-        self.sequence.snapshot_saved();
-        Ok(true)
+        Ok(json)
     }
 
     /// Warm the recent database window. Without a database, validate
@@ -731,7 +809,7 @@ impl Measurement {
         if self.sequence.db_enabled() {
             return self.sequence.load();
         }
-        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+        let Some(path) = measurement_file(folder) else {
             return Ok(false);
         };
         if !fs.exists(&path)? {
@@ -747,19 +825,21 @@ impl Measurement {
                 let kept = path
                     .parent()
                     .join(format!("measurement.json.invalid-{stamp}"));
+                let kept = free_name(&fs.os_path(&kept));
+                eos_log::error!(
+                    MODULE,
+                    "Cannot load measurements, keeping the file as '{}'",
+                    kept.display()
+                );
                 // The next save fails or replaces the file, as in the reference.
-                self.file_set_aside = set_aside(&fs.os_path(&path), &fs.os_path(&kept)).is_ok();
+                if std::fs::rename(fs.os_path(&path), kept).is_err() {
+                    eos_log::error!(MODULE, "Cannot rename '{}'", path.text());
+                }
             }
             return Ok(false);
         }
         self.sequence.snapshot_saved();
         Ok(true)
-    }
-
-    /// Whether [`Self::load`] kept a file it could not read under another name since the
-    /// last call.
-    pub fn take_file_set_aside(&mut self) -> bool {
-        std::mem::take(&mut self.file_set_aside)
     }
 
     /// File-validation part of Measurement.load.
@@ -795,20 +875,33 @@ impl Measurement {
 pub(crate) struct History {
     channel: MeasurementChannelSettings,
     context: Range<DbTimestamp>,
+    window: Range<f64>,
     last: Option<f64>,
     overlapping: Vec<f64>,
+    // Overlapping readings whose source interval touches the window: how many, start of the
+    // first interval and end of the last one.
+    excluded: Option<(usize, Range<f64>)>,
     stamps: Vec<f64>,
     samples: Vec<(DateTime, Value)>,
     quality: Vec<(f64, SampleQuality)>,
 }
 
 impl History {
-    fn new(channel: MeasurementChannelSettings, context: Range<DbTimestamp>) -> Self {
+    /// The history of a channel for the window from `left` to `right`, in UTC microseconds.
+    fn new(
+        channel: MeasurementChannelSettings,
+        context: Range<DbTimestamp>,
+        (left, right): (i64, i64),
+    ) -> Self {
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = |us: i64| us as f64 / 1e6;
         Self {
             channel,
             context,
+            window: seconds(left)..seconds(right),
             last: None,
             overlapping: Vec::new(),
+            excluded: None,
             stamps: Vec::new(),
             samples: Vec::new(),
             quality: Vec::new(),
@@ -821,6 +914,7 @@ impl History {
             for time in energy::overlapping_readings(&[last, stamp], &self.channel) {
                 if self.overlapping.last() != Some(&time) {
                     self.overlapping.push(time);
+                    self.exclude(time);
                 }
             }
         }
@@ -830,6 +924,47 @@ impl History {
         self.stamps.push(stamp);
         self.samples.push((dt.clone(), value.clone()));
         self.quality.push((stamp, quality(row, key)?));
+        Ok(())
+    }
+
+    /// Count an overlapping reading for [`Self::warn_overlapping`].
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+    fn exclude(&mut self, time: f64) {
+        let Some((duration, end)) = source_interval(&self.channel) else {
+            return;
+        };
+        let duration = duration as f64;
+        let from = if end { time - duration } else { time };
+        let until = from + duration;
+        if from >= self.window.end
+            || until <= self.window.start
+            || !self.context.contains(&DbTimestamp(time.floor() as i64))
+        {
+            return;
+        }
+        let (count, span) = self.excluded.get_or_insert((0, from..until));
+        *count += 1;
+        span.end = until;
+    }
+
+    /// `Measurement._warn_overlapping_readings`, after all readings of the window.
+    #[allow(clippy::cast_possible_truncation)]
+    fn warn_overlapping(&self, key: &str) -> Result<()> {
+        let Some((count, span)) = &self.excluded else {
+            return Ok(());
+        };
+        let date = |seconds: f64| -> Result<String> {
+            Ok(datetime_utc((seconds * 1e6).round_ties_even() as i64)?.str()?)
+        };
+        eos_log::warning!(
+            MODULE,
+            "Overlapping source energy intervals for {}: {count} reading{} between {} and {} \
+             excluded; the affected intervals are flagged 'overlapping_samples'.",
+            Value::from(key).repr(),
+            if *count == 1 { "" } else { "s" },
+            date(span.start)?,
+            date(span.end)?
+        );
         Ok(())
     }
 
@@ -917,7 +1052,7 @@ impl Meter {
         let mut left = instant_us(&self.next)?;
         while until - left >= step {
             let slots = ((until - left) / step).min(METER_BATCH as i64);
-            let stop = crate::timestamp::datetime_utc(left + slots * step)?;
+            let stop = datetime_utc(left + slots * step)?;
             let rows = self.history.convert(&self.next, &stop, step / 1_000_000)?;
             self.values.extend(
                 rows.into_iter()
@@ -1010,6 +1145,7 @@ impl Measurement {
             let history = History::new(
                 self.energy_channel(key)?.clone(),
                 self.energy_bounds(left, right, &[])?,
+                (left, right),
             );
             data.insert(key.clone(), history);
         }
@@ -1026,6 +1162,11 @@ impl Measurement {
                 }
                 Ok(())
             })?;
+        for key in distinct_keys(keys) {
+            if let Some(history) = data.get(&key) {
+                history.warn_overlapping(&key)?;
+            }
+        }
         Ok(data)
     }
 
@@ -1103,6 +1244,7 @@ impl Measurement {
             let history = History::new(
                 self.energy_channel(key)?.clone(),
                 self.energy_bounds(left, right, &[])?,
+                (left, right),
             );
             meters.push(Meter {
                 history,
@@ -1131,6 +1273,9 @@ impl Measurement {
                 Ok(())
             },
         )?;
+        for (key, meter) in keys.iter().zip(&meters) {
+            meter.history.warn_overlapping(key)?;
+        }
         keys.into_iter()
             .zip(meters)
             .map(|(key, mut meter)| {
@@ -1187,7 +1332,18 @@ impl Measurement {
         {
             let topic = format!("meter-unusable:{key}");
             if values.iter().all(|v| v.is_nan()) {
-                self.sequence.warnings.insert(topic);
+                self.sequence.warn_once(
+                    Level::Warning,
+                    vec![topic],
+                    format_args!(
+                        "Load meter '{key}' gives no usable energy for {} .. {} (no readings, \
+                         resets or gaps longer than its gap limit, \
+                         measurement.emr_max_gap_seconds or its channel's max_gap_seconds): the \
+                         total load of this period is unknown.",
+                        first.str()?,
+                        last.str()?
+                    ),
+                );
             } else {
                 self.sequence.warnings.remove(&topic);
             }

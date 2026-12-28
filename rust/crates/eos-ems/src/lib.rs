@@ -29,6 +29,8 @@ pub use eos_optimization::{
 };
 use eos_profile::profilestore::ProfileStore;
 use eos_pydantic::value::Value;
+pub use eos_search::search::Stop;
+use eos_search::search::{Clock, PerfCounter, StepClock, StoppableClock};
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::from_timestamp;
 use eos_time::timedelta::Num;
@@ -247,8 +249,23 @@ pub trait Services {
     fn notify(&mut self, _url: &str, _event: &serde_json::Value) -> Result<()> {
         Ok(())
     }
+    /// Tells whether the server ends this run, also from another thread. The run then fails
+    /// with [`CANCELLED_ERROR`] at the next step, without a plan or a control command.
+    fn stop(&self) -> Option<Stop> {
+        None
+    }
 }
 impl Services for () {}
+
+/// Class of the error of a run that the server has ended (`asyncio.CancelledError`).
+pub const CANCELLED_ERROR: &str = "CancelledError";
+
+fn check_stop(services: &dyn Services) -> Result<()> {
+    if services.stop().is_some_and(|stop| stop()) {
+        return Err(Error::new(CANCELLED_ERROR, "The server is stopping."));
+    }
+    Ok(())
+}
 
 enum Access<'a> {
     Read(&'a ConfigEos),
@@ -600,8 +617,13 @@ impl EnergyManagement {
             let _active = ActiveRun(self.times.clone());
             self.events.push(Event::RunStarted);
             self.times.set_stage(Stage::DataAcquisition);
-            let result = self.execute(access, measurement, services, options, mode);
-            if let Err(error) = &result {
+            let result = self
+                .execute(access, measurement, services, options, mode)
+                // A step that fails because the server refuses its requests is cancelled, too.
+                .or_else(|error| check_stop(services).and(Err(error)));
+            if let Err(error) = &result
+                && error.class != CANCELLED_ERROR
+            {
                 let stage = self.stage();
                 if stage == Stage::Optimization {
                     self.events.push(Event::OptimizationFailed);
@@ -614,7 +636,9 @@ impl EnergyManagement {
             }
             result
         };
-        if let Err(error) = &result {
+        if let Err(error) = &result
+            && error.class != CANCELLED_ERROR
+        {
             self.log
                 .push(format!("Energy management run failed: {error}"));
         }
@@ -641,7 +665,9 @@ impl EnergyManagement {
         let interval = integer(section(config, "optimization")?, "interval_sec")?;
         let mut start = self.set_start_datetime(observation.clone(), interval)?;
         CacheEnergyManagementStore::clear(&self.cache);
-        self.adapter(&mut access, services, &start, &observation, measurement);
+        check_stop(services)?;
+        self.adapter(&mut access, services, &start, &observation, measurement)?;
+        check_stop(services)?;
         let config = access.config();
         let acquired_interval = integer(section(config, "optimization")?, "interval_sec")?;
         if acquired_interval != interval {
@@ -683,6 +709,7 @@ impl EnergyManagement {
                 self.stage().as_str()
             ));
         }
+        check_stop(services)?;
         let Some(settings) = settings else {
             if update.is_err() && options.mode == Some(Mode::Prediction) {
                 return Err(Error::new(
@@ -768,22 +795,28 @@ impl EnergyManagement {
             // The update above may have failed: planning tries once more.
             predictions_updated: false,
         };
-        let mut clock = eos_search::search::StepClock::new(0.0, 0.0);
+        let mut frozen = StepClock::new(0.0, 0.0);
+        let mut stoppable = prediction
+            .services
+            .stop()
+            .map(|stop| StoppableClock::new(PerfCounter::new(), stop));
         let run = PlanningRun {
             previous: self.previous.as_ref(),
             changed_devices: &inputs.changed_devices,
             plan_ttl_seconds: settings.plan_ttl_seconds,
             clock: if self.frozen_search {
-                Some(&mut clock)
+                Some(&mut frozen)
             } else {
-                None
+                stoppable.as_mut().map(|clock| clock as &mut dyn Clock)
             },
         };
         let task = request.resolve(&mut prediction, &mut self.log)?;
         services.before_planning(&task)?;
+        check_stop(services)?;
         // After the last check of the inputs: what fails from here on is not the user's error.
         self.events.push(Event::TaskResolved);
         let outcome = run_planning(task, run)?;
+        check_stop(services)?;
         self.log.extend(outcome.task.warnings.iter().map(|warning| {
             if warning.code == "thermal_not_planned" {
                 format!(
@@ -834,8 +867,9 @@ impl EnergyManagement {
             }
             self.notify_failing = result.is_err();
         }
+        check_stop(services)?;
         self.times.set_stage(Stage::ControlDispatch);
-        self.adapter(&mut access, services, &start, &observation, measurement);
+        self.adapter(&mut access, services, &start, &observation, measurement)?;
         self.last_run = Some(DateTime::now(&TzArg::Local)?);
         self.times
             .0
@@ -846,6 +880,8 @@ impl EnergyManagement {
         Ok(true)
     }
 
+    /// Runs the adapters of the stage. Their failures are noted and do not end the run, only
+    /// the stop of the server does.
     fn adapter(
         &mut self,
         access: &mut Access<'_>,
@@ -853,7 +889,7 @@ impl EnergyManagement {
         start: &DateTime,
         observation: &DateTime,
         measurement: &mut Measurement,
-    ) {
+    ) -> Result<()> {
         let result = match access {
             Access::Read(_) => {
                 services.adapter(self.stage(), start, measurement, self.published.as_ref())
@@ -868,6 +904,9 @@ impl EnergyManagement {
             ),
         };
         if let Err(e) = result {
+            if e.class == CANCELLED_ERROR {
+                return Err(e);
+            }
             self.events.push(match self.stage() {
                 Stage::ControlDispatch => Event::DispatchFailed,
                 _ => Event::AcquisitionFailed,
@@ -877,6 +916,7 @@ impl EnergyManagement {
                 self.stage().as_str()
             ));
         }
+        Ok(())
     }
 }
 

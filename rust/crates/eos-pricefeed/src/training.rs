@@ -36,8 +36,24 @@ pub struct TrainingWindow {
 pub enum Market {
     /// Standard seasonal thresholds.
     Exchange,
-    /// Tibber filters non-finite prices and needs longer seasons.
-    Tibber,
+    /// Tibber filters non-finite prices and needs longer seasons. The purchase provider
+    /// logs how many prices the answer has: history, today and tomorrow.
+    Tibber(Option<[usize; 3]>),
+}
+
+impl Market {
+    /// The Python module that predicts the prices of this market.
+    fn module(self) -> &'static str {
+        match self {
+            Self::Exchange => "prediction.priceabc",
+            Self::Tibber(_) => "prediction.elecpricetibber",
+        }
+    }
+
+    fn no_data(self) -> DataError {
+        eos_log::error!(self.module(), "No data available for prediction");
+        DataError::value("No data available")
+    }
 }
 
 /// Per-update training policy and diagnostics, independent of history retention.
@@ -110,7 +126,7 @@ impl Extrapolation {
                 .db_next_timestamp(cursor)?
                 .filter(|t| t.instant() < end)
             else {
-                return Err(DataError::value("No data available"));
+                return Err(market.no_data());
             };
             if !eos_data::sequence::is_na(&sequence.key_to_value(key, &t.to_datetime()?, None)?) {
                 break t.instant();
@@ -122,7 +138,7 @@ impl Extrapolation {
         }
         // The stored Tibber prices may start within a slot of the forecast.
         let from = match market {
-            Market::Tibber => floor_div(first, step) * step,
+            Market::Tibber(_) => floor_div(first, step) * step,
             Market::Exchange => first,
         };
         let query = SeriesQuery {
@@ -134,7 +150,16 @@ impl Extrapolation {
             ..SeriesQuery::default()
         };
         let mut history = sequence.key_to_series(key, &query)?.values.as_floats();
-        if matches!(market, Market::Tibber) {
+        if let Market::Tibber(answer) = market {
+            if let Some([past, today, tomorrow]) = answer {
+                eos_log::info!(
+                    market.module(),
+                    "Tibber electricity price input: api_history={past}, api_today={today}, \
+                     api_tomorrow={tomorrow}, resolution_seconds={seconds}, \
+                     combined_history_slots={}, needed_forecast_slots={slots}.",
+                    history.len()
+                );
+            }
             history.retain(|v| v.is_finite());
         }
         let fit = estimate(
@@ -175,7 +200,8 @@ pub(crate) fn estimate(
 ) -> Result<Forecast> {
     let count = history.len() as i128;
     let rate = i128::from(rate);
-    let period = if matches!(market, Market::Tibber) {
+    let tibber = matches!(market, Market::Tibber(_));
+    let period = if tibber {
         // A strict > 840 hours would never learn weekday/weekend differences
         // at the five-week cap. Unbounded reference calls remain strict.
         if count > 840 * rate || (five_week_cap && count == 840 * rate) {
@@ -202,6 +228,18 @@ pub(crate) fn estimate(
         .transpose()
         .map_err(|e| DataError::not_supported(e.to_string()))?;
     let (values, squared_error) = if let Some(period) = period {
+        if tibber {
+            eos_log::info!(
+                market.module(),
+                "Using {} seasonal ETS forecast for Tibber electricity prices with {count} \
+                 historical values.",
+                if i128::from(period) == 168 * rate {
+                    "weekly"
+                } else {
+                    "daily"
+                }
+            );
+        }
         let model = fit_ets(history, period).map_err(|e| holtwinters_error(&e))?;
         let optimum = &model.details.optimum;
         (
@@ -209,8 +247,20 @@ pub(crate) fn estimate(
             optimum.success.then_some(optimum.fun),
         )
     } else if history.is_empty() {
-        return Err(DataError::value("No data available"));
+        return Err(market.no_data());
     } else {
+        if tibber {
+            eos_log::warning!(
+                market.module(),
+                "Using median fallback for Tibber electricity prices because only {count} \
+                 historical values are available."
+            );
+        } else {
+            eos_log::warning!(
+                market.module(),
+                "Using median fallback to predict prices with only {count} values."
+            );
+        }
         let slots = usize::try_from(slots)
             .map_err(|_| DataError::value("negative dimensions are not allowed"))?;
         let clean = cap_outliers(history, 2);
@@ -284,7 +334,7 @@ mod tests {
         );
         seq.key_from_series(KEYS.raw, &raw)?;
         let mut training = Extrapolation::default();
-        let forecast = training.forecast(&mut seq, KEYS.raw, 0, 900, 672, Market::Tibber)?;
+        let forecast = training.forecast(&mut seq, KEYS.raw, 0, 900, 672, Market::Tibber(None))?;
         let fit = training.window().unwrap();
         assert_eq!(fit.samples, 35 * 96);
         assert_eq!(fit.seasonal_period, Some(672));

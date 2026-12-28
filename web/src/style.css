@@ -27,6 +27,7 @@
   --color-destructive: var(--danger);
   --color-ring: var(--ring);
   --color-success: var(--good);
+  --color-tariff: var(--tariff);
   --color-warning: var(--sun);
   --color-warning-foreground: var(--on-sun);
   --text-caption: 0.8125rem;

@@ -59,7 +59,9 @@ impl Sections {
             thermal: crate::waiting::thermal_common_settings(),
             battery_profiles: profiles.clone(),
             inverter_profiles: profiles,
-            heat_source_warnings: Arc::new(|message| runtime::log("WARNING", &message)),
+            heat_source_warnings: Arc::new(|message| {
+                eos_log::warning!("devices.settings.heatsourcesettings", "{message}")
+            }),
             providers: Seams {
                 prediction_provider_ids: Arc::new(ProviderIds),
                 record_attributes: Arc::new(eos_data::settings::DataRecordAttributes),

@@ -22,8 +22,31 @@ pub struct VrmInputs<'a> {
     /// Location zone.
     pub zone: Option<&'a str>,
 }
+/// What tells the two VRM providers apart.
+pub struct VrmSeries {
+    /// The module of their messages below `akkudoktoreos`.
+    pub module: &'static str,
+    /// The records of the answer.
+    pub key: &'static str,
+    /// The start of the message of an update.
+    pub updating: &'static str,
+    /// The start of the message of a failed request.
+    pub failed: &'static str,
+    /// The error of a failed request.
+    pub error: &'static str,
+    /// The start of the message of an answer that is not valid.
+    pub invalid: &'static str,
+}
+const LOAD: VrmSeries = VrmSeries {
+    module: "prediction.loadvrm",
+    key: "vrm_consumption_fc",
+    updating: "Updating Load forecast from VRM",
+    failed: "Error during VRM API request",
+    error: "Failed to fetch load forecast from VRM API",
+    invalid: "VRM-API schema validation failed",
+};
 /// Validate both mandatory series before returning the requested one.
-pub fn parse(body: &[u8], key: &str) -> Result<Vec<(i64, f64)>> {
+pub fn parse(body: &[u8], kind: &VrmSeries) -> Result<Vec<(i64, f64)>> {
     let series = Type::list(Type::Tuple(vec![Type::Int, Type::Float]));
     let records = ModelBuilder::new("VrmForecastRecords")
         .field("vrm_consumption_fc", series.clone(), Field::required())
@@ -38,8 +61,10 @@ pub fn parse(body: &[u8], key: &str) -> Result<Vec<(i64, f64)>> {
             Field::required(),
         )
         .build();
-    let model = validate(&schema, body, false)?;
-    let values = list(field(field(&model, "records"), key));
+    let model = validate(&schema, body, false).inspect_err(|e| {
+        eos_log::error!(kind.module, "{}:\n{}", kind.invalid, e.message);
+    })?;
+    let values = list(field(field(&model, "records"), kind.key));
     if values.len() > MAX_ROWS {
         return Err(limit());
     }
@@ -55,33 +80,31 @@ pub fn parse(body: &[u8], key: &str) -> Result<Vec<(i64, f64)>> {
         })
         .collect()
 }
-/// Request the statistics from local midnight to EMS start plus the horizon.
-pub fn forecast(
-    i: &VrmInputs<'_>,
-    t: &dyn Transport,
-    key: &str,
-    failure: &str,
-) -> Result<Vec<(i64, f64)>> {
-    forecast_tracked(i, t, key, failure, &mut None)
-}
-
-/// Shared VRM request with a timestamp before parsing the returned series.
+/// Request the statistics from local midnight to EMS start plus the horizon, with a
+/// timestamp before parsing the returned series.
 pub fn forecast_tracked(
     i: &VrmInputs<'_>,
     t: &dyn Transport,
-    key: &str,
-    failure: &str,
+    kind: &VrmSeries,
     received: &mut Option<DateTime>,
 ) -> Result<Vec<(i64, f64)>> {
     let vrm = section(i.settings, "vrm")?;
     let site = field(vrm, "site_id").str();
     let token = field(vrm, "token").str();
-    let start = i.start.start_of("day")?.timestamp()? as i64;
-    let end = hours(i.start, i.hours)?.timestamp()? as i64;
+    let start = i.start.start_of("day")?;
+    let end = hours(i.start, i.hours)?;
+    eos_log::info!(
+        kind.module,
+        "{}: {} to {}",
+        kind.updating,
+        start.str()?,
+        end.str()?
+    );
+    let (start, end) = (start.timestamp()? as i64, end.timestamp()? as i64);
     let url = format!(
         "https://vrmapi.victronenergy.com/v2/installations/{site}/stats?type=forecast&start={start}&end={end}&interval=hours"
     );
-    let r = request(
+    let r = request_logged(
         t,
         &url,
         &[
@@ -90,10 +113,14 @@ pub fn forecast_tracked(
         ],
         30,
         None,
-        Some(failure),
+        &Failure {
+            module: kind.module,
+            message: kind.failed,
+            error: kind.error,
+        },
     )?;
     *received = Some(datetime(Input::None, i.zone)?);
-    parse(&r.content, key)
+    parse(&r.content, kind)
 }
 /// _ts_to_datetime from milliseconds.
 pub fn timestamp(ms: i64, zone: Option<&str>) -> Result<DateTime> {
@@ -111,13 +138,7 @@ pub fn update_tracked(
     t: &dyn Transport,
     received: &mut Option<DateTime>,
 ) -> Result<DateTime> {
-    for (ms, power) in forecast_tracked(
-        i,
-        t,
-        "vrm_consumption_fc",
-        "Failed to fetch load forecast from VRM API",
-        received,
-    )? {
+    for (ms, power) in forecast_tracked(i, t, &LOAD, received)? {
         seq.update_value(
             &timestamp(ms, i.zone)?,
             vec![(crate::POWER.into(), py::round_digits(power, 2).into())],

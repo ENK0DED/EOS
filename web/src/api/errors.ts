@@ -35,6 +35,8 @@ export class ProblemError extends Data.TaggedError("ProblemError")<{
   readonly title: string;
   readonly detail: string | null;
   readonly instance: string | null;
+  /** Diagnostic report of a failed run (`GET /v1/energy-management/reports/{id}`). */
+  readonly reportId: string | null;
   readonly method: string;
   readonly url: string;
 }> {}
@@ -124,6 +126,11 @@ export function isApiError(value: unknown): value is ApiError {
  */
 export function isNotFound(error: ApiError): boolean {
   return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 404;
+}
+
+/** Tell whether a conditional write was refused because the value changed meanwhile. */
+export function isStale(error: ApiError): boolean {
+  return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 412;
 }
 
 /**

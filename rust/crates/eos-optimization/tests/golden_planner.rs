@@ -441,15 +441,32 @@ fn replay_run(search: &mut Search, call: &Call) -> Result<OptResult<Value>, Erro
     let mut clock = StepClock::new(clock[0], clock[1]);
     with_context(ctx, || {
         with_counted_uuids(|| {
-            let outcome = run_planning(
-                task,
-                PlanningRun {
-                    previous: previous.as_ref(),
-                    changed_devices: &changed,
-                    plan_ttl_seconds: ttl,
-                    clock: Some(&mut clock),
-                },
-            );
+            let (outcome, messages) = eos_log::capture(eos_log::Level::Info, || {
+                run_planning(
+                    task,
+                    PlanningRun {
+                        previous: previous.as_ref(),
+                        changed_devices: &changed,
+                        plan_ttl_seconds: ttl,
+                        clock: Some(&mut clock),
+                    },
+                )
+            });
+            // The messages of the reference are not recorded. A plan of other devices or
+            // another grid is named as ignored, like there.
+            let other = call.arg("previous").is_ok_and(|previous| {
+                previous
+                    .get("same")
+                    .and_then(Value::as_bool)
+                    .is_ok_and(|same| !same)
+            });
+            let ignored = messages.iter().any(|entry| {
+                entry.module == "optimization.planner"
+                    && entry.level == eos_log::Level::Info
+                    && entry.message
+                        == "Warm start ignored: the devices, horizon or slot duration changed."
+            });
+            assert_eq!(ignored, other && outcome.is_ok(), "{}", call.label);
             match outcome {
                 Ok(outcome) => outcome_value(&outcome),
                 Err(error) => Ok(Err(error)),

@@ -4,9 +4,11 @@
 //! the greeting, then the messages in the order they were handed over, at most
 //! [`MAX_INFLIGHT`] of them without a confirmation. After a lost connection it connects
 //! again with growing delays and sends the messages without a confirmation once more, marked
-//! as repeated. A refused login ends it.
+//! as repeated. A refused login ends it. A stop sends no message that waits for a
+//! confirmation of others, and the farewell only if it does not have to wait either.
 
 use std::collections::VecDeque;
+use std::io::ErrorKind;
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::JoinHandle;
@@ -57,12 +59,12 @@ impl Default for Timing {
 /// A message that has no confirmation yet.
 struct Waiting {
     id: u16,
-    message: Message,
+    packet: Vec<u8>,
     delivery: Delivery,
     /// Sent on the current connection.
     sent: bool,
-    /// Sent on a former connection.
-    again: bool,
+    /// Told by the client itself after a login, not handed over.
+    greeting: bool,
 }
 
 #[derive(Default)]
@@ -75,20 +77,57 @@ struct Outbox {
 
 impl Outbox {
     /// An identifier no waiting message has (`_mid_generate` of paho: 1 to 65535).
-    fn next_id(&mut self) -> u16 {
+    fn free_id(&self) -> u16 {
+        let mut id = self.last_id;
         loop {
-            self.last_id = self.last_id.checked_add(1).unwrap_or(1);
-            if self.waiting.iter().all(|w| w.id != self.last_id) {
-                return self.last_id;
+            id = id.checked_add(1).unwrap_or(1);
+            if self.waiting.iter().all(|waiting| waiting.id != id) {
+                return id;
             }
         }
+    }
+
+    /// Put a message behind the others.
+    fn push(&mut self, message: &Message, greeting: bool) -> Result<Delivery, PublishError> {
+        let id = self.free_id();
+        let packet = packet::publish(message, id)?;
+        self.last_id = id;
+        let delivery = Delivery::default();
+        self.waiting.push_back(Waiting {
+            id,
+            packet,
+            delivery: delivery.clone(),
+            sent: false,
+            greeting,
+        });
+        Ok(delivery)
+    }
+
+    /// How many more messages may be sent before the next confirmation.
+    fn window(&self) -> usize {
+        MAX_INFLIGHT.saturating_sub(self.waiting.iter().filter(|w| w.sent).count())
+    }
+
+    /// The messages that may be sent now, as bytes.
+    fn due(&mut self) -> Vec<u8> {
+        let window = self.window();
+        let mut packets = Vec::new();
+        for waiting in self.waiting.iter_mut().filter(|w| !w.sent).take(window) {
+            packets.extend(&waiting.packet);
+            waiting.sent = true;
+        }
+        packets
     }
 }
 
 #[derive(Default)]
 struct Shared {
     outbox: Mutex<Outbox>,
+    /// A message waits, or `stop` was called.
     changed: Notify,
+    /// `stop` was called. Its own signal: a wait for the stop during a write must not take
+    /// the one of a message.
+    closed: Notify,
 }
 
 impl Shared {
@@ -103,11 +142,11 @@ impl Shared {
     /// Returns once `stop` was called.
     async fn stopped(&self) -> Instant {
         loop {
-            let changed = self.changed.notified();
+            let closed = self.closed.notified();
             if let Some(end) = self.closing() {
                 return end;
             }
-            changed.await;
+            closed.await;
         }
     }
 }
@@ -124,8 +163,13 @@ impl Client {
     ///
     /// # Errors
     ///
-    /// The thread or its event loop cannot be created.
+    /// A login, greeting or farewell MQTT cannot carry. The thread or its event loop cannot
+    /// be created.
     pub fn start(options: Options, timing: Timing, listener: Listener) -> std::io::Result<Self> {
+        packet::connect(&options, Protocol::V311, "")
+            .and_then(|_| packet::publish(&options.greeting, 1))
+            .and_then(|_| packet::publish(&options.farewell, 1))
+            .map_err(|error| std::io::Error::new(ErrorKind::InvalidInput, error))?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?;
@@ -158,22 +202,13 @@ impl Client {
 
 impl Connection for Client {
     fn publish(&self, message: Message) -> Result<Delivery, PublishError> {
-        packet::check(&message)?;
-        let delivery = Delivery::default();
-        {
+        let delivery = {
             let mut outbox = self.shared.outbox();
             if outbox.waiting.len() >= MAX_QUEUED {
                 return Err(PublishError("Too many messages wait for the broker."));
             }
-            let id = outbox.next_id();
-            outbox.waiting.push_back(Waiting {
-                id,
-                message,
-                delivery: delivery.clone(),
-                sent: false,
-                again: false,
-            });
-        }
+            outbox.push(&message, false)?
+        };
         self.shared.changed.notify_one();
         Ok(delivery)
     }
@@ -184,6 +219,7 @@ impl Connection for Client {
         };
         self.shared.outbox().closing = Some(Instant::now() + self.stop);
         self.shared.changed.notify_one();
+        self.shared.closed.notify_one();
         // The thread keeps the same limit; the margin is for its last steps.
         if end
             .recv_timeout(self.stop + Duration::from_millis(500))
@@ -261,23 +297,27 @@ impl Network {
     /// One connection, from `CONNECT` to its end.
     async fn session(&mut self, mut stream: TcpStream, delay: &mut Option<Duration>) -> End {
         let _ = stream.set_nodelay(true);
-        let hello = packet::connect(&self.options, self.protocol, &self.client_id);
+        let Ok(hello) = packet::connect(&self.options, self.protocol, &self.client_id) else {
+            return LOST; // checked by `Client::start`
+        };
         if !self.write(&mut stream, &hello).await {
             return LOST;
         }
         let mut buffer = Vec::new();
         let mut connected = false;
+        let mut greeting = Vec::new();
         let mut pinged = false;
         let (mut last_out, mut last_in) = (Instant::now(), Instant::now());
         loop {
             if let Some(end) = self.shared.closing() {
                 if connected {
-                    self.leave(&mut stream, end).await;
+                    self.leave(&mut stream, greeting, end).await;
                 }
                 return End::Stopped;
             }
             if connected {
-                let packets = self.due();
+                let mut packets = std::mem::take(&mut greeting);
+                packets.extend(self.shared.outbox().due());
                 if !packets.is_empty() {
                     if !self.write(&mut stream, &packets).await {
                         return self.lost();
@@ -312,18 +352,21 @@ impl Network {
             loop {
                 match packet::take(&mut buffer) {
                     Ok(None) => break,
-                    Ok(Some(Incoming::ConnAck(code))) if !connected => match self.answer(code) {
+                    Ok(Some(Incoming::ConnAck(code))) => match self.answer(code) {
                         None => {
                             connected = true;
                             *delay = None;
-                            self.greet();
+                            greeting.extend(self.greet());
                         }
-                        Some(end) => return end,
+                        Some(end) => {
+                            self.lost();
+                            return end;
+                        }
                     },
                     Ok(Some(Incoming::PubAck(id))) => self.confirm(id),
                     Ok(Some(Incoming::PingResp)) => pinged = false,
-                    Ok(Some(Incoming::Other)) if connected => {}
-                    Ok(Some(_)) | Err(packet::Malformed) => {
+                    Ok(Some(Incoming::Other)) => {}
+                    Err(packet::Malformed) => {
                         self.lost();
                         return End::Lost("Protocol error");
                     }
@@ -353,40 +396,33 @@ impl Network {
         }
     }
 
-    /// Tell the listener, and put the greeting before the messages that wait. A greeting of a
-    /// former connection that was never confirmed is dropped for it.
-    fn greet(&mut self) {
+    /// Tell the listener and queue the greeting: its packet, which goes out before the
+    /// messages that wait. A greeting of a former connection without a confirmation stays
+    /// among them, as paho repeats it.
+    fn greet(&mut self) -> Vec<u8> {
         (self.listener)(Event::Connected);
         let mut outbox = self.shared.outbox();
-        outbox
-            .waiting
-            .retain(|waiting| waiting.message != self.options.greeting);
-        let id = outbox.next_id();
-        outbox.waiting.push_front(Waiting {
-            id,
-            message: self.options.greeting.clone(),
-            delivery: Delivery::default(),
-            sent: false,
-            again: false,
-        });
-    }
-
-    /// The messages that may be sent now, as bytes.
-    fn due(&self) -> Vec<u8> {
-        let mut outbox = self.shared.outbox();
-        let mut packets = Vec::new();
-        for waiting in outbox.waiting.iter_mut().take(MAX_INFLIGHT) {
-            if !waiting.sent {
-                packets.extend(packet::publish(&waiting.message, waiting.id, waiting.again));
-                waiting.sent = true;
-            }
+        // The queue has a limit also if no connection lasts until a confirmation.
+        if outbox.waiting.len() >= MAX_QUEUED
+            && let Some(oldest) = outbox.waiting.iter().position(|w| w.greeting)
+        {
+            outbox.waiting.remove(oldest);
         }
-        packets
+        let window = outbox.window();
+        let _ = outbox.push(&self.options.greeting, true); // checked by `Client::start`
+        match outbox.waiting.back_mut() {
+            Some(waiting) if waiting.greeting && window > 0 => {
+                waiting.sent = true;
+                waiting.packet.clone()
+            }
+            _ => vec![],
+        }
     }
 
+    /// `_handle_pubackcomp`: a confirmation of an unknown message is ignored.
     fn confirm(&self, id: u16) {
         let mut outbox = self.shared.outbox();
-        if let Some(position) = outbox.waiting.iter().position(|w| w.sent && w.id == id)
+        if let Some(position) = outbox.waiting.iter().position(|w| w.id == id)
             && let Some(waiting) = outbox.waiting.remove(position)
         {
             waiting.delivery.confirm();
@@ -397,7 +433,8 @@ impl Network {
     fn lost(&self) -> End {
         for waiting in &mut self.shared.outbox().waiting {
             if waiting.sent {
-                (waiting.sent, waiting.again) = (false, true);
+                waiting.sent = false;
+                packet::repeat(&mut waiting.packet);
             }
         }
         LOST
@@ -417,16 +454,15 @@ impl Network {
         matches!(written, Ok(Ok(())))
     }
 
-    /// Send what is left, the farewell and `DISCONNECT`, and wait until the broker closes.
-    async fn leave(&self, stream: &mut TcpStream, end: Instant) {
-        let mut packets = Vec::new();
+    /// Send what may go out without a further confirmation, the farewell as the last one,
+    /// then `DISCONNECT`, and wait until the broker closes. As with paho, neither a message
+    /// behind [`MAX_INFLIGHT`] others is sent, which would be outdated, nor the farewell
+    /// behind them: the broker then keeps the greeting.
+    async fn leave(&self, stream: &mut TcpStream, mut packets: Vec<u8>, end: Instant) {
         {
             let mut outbox = self.shared.outbox();
-            for waiting in outbox.waiting.iter().filter(|waiting| !waiting.sent) {
-                packets.extend(packet::publish(&waiting.message, waiting.id, waiting.again));
-            }
-            let id = outbox.next_id();
-            packets.extend(packet::publish(&self.options.farewell, id, false));
+            let _ = outbox.push(&self.options.farewell, false); // checked by `Client::start`
+            packets.extend(outbox.due());
         }
         packets.extend(packet::DISCONNECT);
         let _ = timeout_at(end, async {

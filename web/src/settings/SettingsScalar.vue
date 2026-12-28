@@ -16,6 +16,7 @@ import {
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deepEqual } from "./draft";
 import { isMasked, isSecretKey } from "./secrets";
@@ -133,8 +134,12 @@ function editJson(text: string) {
     <template v-if="kind === 'boolean'">
       <div class="grow">
         <FieldLabel class="label"
-          >{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')"
-        /></FieldLabel>
+          >{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
+            v-if="resolved.unused"
+            variant="secondary"
+            >{{ t("settings.unused") }}</Badge
+          ></FieldLabel
+        >
         <FieldDescription v-if="hint" class="hint">{{ hint }}</FieldDescription>
       </div>
       <Switch :checked="value === true" @checked-change="(next: boolean) => update(next)"
@@ -149,7 +154,11 @@ function editJson(text: string) {
           :stroke-width="2"
           aria-hidden="true"
           class="lock"
-        />{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')" />
+        />{{ label }}<span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
+          v-if="resolved.unused"
+          variant="secondary"
+          >{{ t("settings.unused") }}</Badge
+        >
       </FieldLabel>
       <Select
         v-if="kind === 'enum' || kind === 'choices'"

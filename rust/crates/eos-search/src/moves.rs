@@ -23,6 +23,9 @@ use crate::error::{Error, tuple_item};
 use crate::heatplan::{self, HeatPrices};
 use crate::settings::SearchSettings;
 
+/// The module of the reference that logs the messages of this file.
+const MODULE: &str = "optimization.search.moves";
+
 /// Geometry column of a storage in a pair move: the lowest state \[Wh\].
 pub const G_LOW: usize = 0;
 /// Geometry column: the width of a cell \[Wh\].
@@ -502,6 +505,10 @@ impl<'a> MoveContext<'a> {
         let unit = tuple_item(&problem.thermal, device)?;
         let (levels, counts) = heatplan::heat_levels(unit)?;
         let Some(thermal) = &sim.thermal else {
+            eos_log::warning!(
+                MODULE,
+                "The heat plan of device {device} has no simulation to plan against."
+            );
             return Ok(None); // no thermal result to plan against: no candidate
         };
         let storages = sim.soc_wh.shape()[0];
@@ -540,6 +547,10 @@ impl<'a> MoveContext<'a> {
             .iter()
             .any(|&unsupported| unsupported)
         {
+            eos_log::warning!(
+                MODULE,
+                "The heat plan of device {device} is not finite or above the table."
+            );
             return Ok(None); // the simulation cannot take it: no candidate
         }
         let mut candidate = plan.copy();

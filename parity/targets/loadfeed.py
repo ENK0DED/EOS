@@ -1,12 +1,16 @@
 """Offline load profiles, meter adjustments, VRM and the bundled probability table."""
 
+import asyncio
+import contextlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import numpy as np
 
+from akkudoktoreos.core import coreabc
 from akkudoktoreos.prediction.interpolator import SelfConsumptionProbabilityInterpolator
 from akkudoktoreos.prediction.load import LoadCommonSettings
 from akkudoktoreos.prediction.loadakkudoktor import LoadAkkudoktor, LoadAkkudoktorAdjusted
@@ -14,7 +18,9 @@ from akkudoktoreos.prediction.loadvrm import LoadVrm
 from parity import reference
 from parity.case import Case
 from parity.datastandin import decode, stand_ins
-from parity.feedharness import body_array, reply, run_update
+from parity.feedharness import body_array, configure, reply, run_update
+from parity.logcapture import messages
+from parity.targets.datetimeutil import _context, frozen_process
 from parity.targets.pvfeed import BERLIN, VRM, _ctx, _setup, vrm_variants
 
 POWER = "loadforecast_power_w"
@@ -102,6 +108,37 @@ def update_data(
     )
     result["events"] = source.events
     return result
+
+
+def stale_adjustment(
+    ctx: dict[str, Any], setup: dict[str, Any], ends: list[str], energy: float
+) -> list[list[list[str]]]:
+    """The messages of each update of one provider, the load meters ending at ``ends``.
+
+    The repeated warning is kept at its DEBUG level.
+    """
+    source = _Meter({})
+    logged = []
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(frozen_process(ctx["now"]))
+        stack.enter_context(_context(ctx))
+        config = stack.enter_context(
+            stand_ins({"timezone": setup["timezone"], "ems_start": setup["ems_start"]})
+        )
+        configure(config, setup)
+        config.load = _settings(True, energy)
+        config.package_root_path = _package()
+        config.measurement = SimpleNamespace(load_emr_keys=["meter"])
+        stack.enter_context(patch.object(coreabc, "get_measurement", return_value=source))
+        LoadAkkudoktorAdjusted.reset_instance()
+        stack.callback(LoadAkkudoktorAdjusted.reset_instance)
+        provider = LoadAkkudoktorAdjusted()
+        for end in ends:
+            source.meter = {"first": "2024-12-01T00:00:00", "last": end, "values": np.zeros(180)}
+            with messages(debug=("LoadAkkudoktorAdjusted: ",)) as kept:
+                asyncio.run(provider._update_data())
+            logged.append(kept)
+    return logged
 
 
 def update_data_vrm(
@@ -193,6 +230,19 @@ def record() -> list[Case]:
             4200.0,
             {"first": "2024-03-01T00:00:00", "last": start, "values": values},
         )
+    stale = Case(
+        "loadfeed/akkudoktor/stale_adjustment",
+        stale_adjustment,
+        "The warning about old load meters: once per end of their readings, then as debug.",
+    )
+    old, older = "2024-12-20T10:00:00", "2024-12-19T10:00:00"
+    stale.call(
+        "outage, repeats, another end, recovery, the outage again",
+        _ctx(),
+        setup,
+        [old, old, old, older, older, "2025-01-03T12:00:00", older, old],
+        4200.0,
+    )
     vrm = Case(
         "loadfeed/vrm/update_data_vrm",
         update_data_vrm,
@@ -226,4 +276,4 @@ def record() -> list[Case]:
             np.r_[[-1.0, 0.0, 1.0, 100.0, 1e6, 500.0, 500.0], rng.uniform(1, 6000, 128)],
             np.r_[[3.0, 100.0, 0.0, 49.99, 1e6, -1.0, 50.0], rng.uniform(0, 6500, 128)],
         )
-    return [profiles, forecast, vrm, grid]
+    return [profiles, forecast, stale, vrm, grid]

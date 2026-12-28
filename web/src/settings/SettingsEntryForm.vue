@@ -7,14 +7,20 @@ import { Field, FieldLabel, FieldError } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { Button } from "@/components/ui/button";
 
-const props = defineProps<{ entries: readonly string[]; disabled: boolean }>();
+const props = defineProps<{
+  entries: readonly string[];
+  /** The names are ids of devices, which become part of data keys. */
+  ids?: boolean;
+  disabled: boolean;
+}>();
 const emit = defineEmits<{ add: [name: string] }>();
 const { t } = useI18n();
 const newKey = shallowRef("");
 const keyProblem = computed(() => {
   const text = newKey.value.trim();
   if (text === "") return null;
-  if (!/^[A-Za-z0-9_.-]+$/.test(text)) return t("settings.entry.invalid");
+  if (props.ids && !/^[A-Za-z0-9_-]+$/.test(text)) return t("settings.entry.invalidId");
+  if (!/^[A-Za-z0-9_./-]+$/.test(text)) return t("settings.entry.invalid");
   if (props.entries.includes(text)) return t("settings.entry.taken");
   return null;
 });

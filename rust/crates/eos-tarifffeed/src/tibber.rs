@@ -12,7 +12,7 @@ use eos_time::datetimeutil::Input;
 use crate::answers::{TibberPricePoint, TibberResponse, TibberSubscription, validate_tibber};
 use crate::common::{Horizon, PriceSeries, Result, datetime_of, now_in, request_error};
 use crate::feedintariff::ProviderState;
-use crate::forecast::{self, Market};
+use crate::forecast::{self, Market, Source};
 
 /// Provider id.
 pub const PROVIDER_ID: &str = "FeedInTariffTibber";
@@ -184,6 +184,12 @@ pub fn price_points<'a>(
     if let Some((today, tomorrow)) = &subscription.price_info {
         points.extend(today);
         points.extend(tomorrow);
+        if tomorrow.is_empty() {
+            eos_log::warning!(
+                "prediction.feedintarifftibber",
+                "Tibber tomorrow prices not available yet"
+            );
+        }
     }
     Ok(points)
 }
@@ -282,7 +288,7 @@ pub fn update_with_training(
         native_resolution(&series.index)?;
         Ok(series)
     });
-    let first = forecast::accept(sequence, state, start, fetched, None)?;
+    let first = forecast::accept(sequence, state, start, fetched, Source::Tibber)?;
     forecast::finish(
         sequence,
         fees,

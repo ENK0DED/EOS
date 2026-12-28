@@ -79,6 +79,11 @@ const blankEntry = {
   temperature: null,
 } as const;
 
+function solarLimit(value: unknown): Pick<Entry, "solarLimit"> {
+  const limit = finite(value);
+  return limit === null ? {} : { solarLimit: limit / 1000 };
+}
+
 /** Entries of plan instructions: each lasts until the next instruction of its resource. */
 function instructionEntries(
   plan: Wire | null,
@@ -101,7 +106,14 @@ function instructionEntries(
         : type.startsWith("PEBC")
           ? "PEBC_ENVELOPE"
           : type.toUpperCase() || "UNKNOWN");
-    return [{ start, mode, factor: finite(item["operation_mode_factor"]) }];
+    return [
+      {
+        start,
+        mode,
+        factor: finite(item["operation_mode_factor"]),
+        solarLimit: solarLimit(item["pv_charge_limit_w"]),
+      },
+    ];
   });
   const sorted = Arr.sort(
     items,
@@ -119,6 +131,7 @@ function instructionEntries(
       mode: item.mode,
       code: modeCode(kind, item.mode),
       factor: item.factor,
+      ...item.solarLimit,
     };
   });
 }
@@ -147,6 +160,7 @@ function electricEntry(
       factor: found?.factor ?? null,
       soc: soc === null ? null : soc * 100,
       power: kw(energyWh, hours),
+      ...solarLimit(row[`${id}_pv_charge_limit_w`]),
       energy: energyWh === null ? null : energyWh / 1000,
     },
   ];

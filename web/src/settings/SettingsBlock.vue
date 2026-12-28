@@ -29,7 +29,6 @@ const provider = computed(() => {
     node,
     options: Array.isArray(available) ? available.map(String) : [],
     settings: activeSettings(props.draft, section),
-    static: section === "adapter" ? ["homeassistant"] : [],
   };
 });
 const planes = computed(() => {
@@ -41,6 +40,10 @@ const planes = computed(() => {
     present: Array.isArray(list) && list.length > 0,
   };
 });
+/** An older server does not report the settings of a newer adapter and would refuse them. */
+const known = computed(
+  () => props.block.kind !== "fields" || getAt(props.draft, props.block.path) !== undefined,
+);
 const titleKey = computed(() => {
   switch (props.block.kind) {
     case "fields":
@@ -56,7 +59,7 @@ const titleKey = computed(() => {
 </script>
 
 <template>
-  <section class="block">
+  <section v-if="known" class="block">
     <header>
       <h2>{{ text(titleKey) }}</h2>
       <p v-if="te(`${titleKey}Hint`)" class="muted">{{ t(`${titleKey}Hint`) }}</p>
@@ -99,14 +102,7 @@ const titleKey = computed(() => {
         :disabled="disabled"
         @update="(path, value) => emit('update', path, value)"
       />
-      <div
-        v-for="path in [
-          ...provider.settings,
-          ...provider.static.map((key) => [provider!.section, key]),
-        ]"
-        :key="path.join('/')"
-        class="nested"
-      >
+      <div v-for="path in provider.settings" :key="path.join('/')" class="nested">
         <SettingsField
           :node="nodeAt(path)!"
           :path="path"
@@ -122,7 +118,6 @@ const titleKey = computed(() => {
         v-if="
           provider.options.length > 0 &&
           provider.settings.length === 0 &&
-          provider.static.length === 0 &&
           at([provider.section, 'provider']).value
         "
         class="muted"

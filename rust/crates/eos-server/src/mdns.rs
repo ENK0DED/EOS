@@ -25,7 +25,7 @@ pub(crate) fn settings(config: &ConfigEos) -> Settings {
             Ok(Value::Bool(true))
         ),
         host: text(config, "server/host").unwrap_or_default(),
-        mdns_host: text(config, "server/mdns_host").and_then(|host| host.parse().ok()),
+        mdns_host: text(config, "server/mdns_host"),
         port: port(config, "server/port").unwrap_or_default(),
         eosdash_port: None,
         version: EOS_VERSION.to_owned(),

@@ -125,4 +125,8 @@ impl Services for Publishing<'_> {
     fn notify(&mut self, url: &str, event: &serde_json::Value) -> Result<()> {
         self.services.notify(url, event)
     }
+
+    fn stop(&self) -> Option<eos_ems::Stop> {
+        self.services.stop()
+    }
 }

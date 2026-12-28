@@ -217,6 +217,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -468,6 +471,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -647,6 +653,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -898,6 +907,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1127,6 +1139,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1428,6 +1443,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1607,6 +1625,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1858,6 +1879,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2037,6 +2061,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2288,6 +2315,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2517,6 +2547,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2818,6 +2851,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2997,6 +3033,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3248,6 +3287,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3427,6 +3469,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3678,6 +3723,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3907,6 +3955,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4208,6 +4259,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4387,6 +4441,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4638,6 +4695,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4817,6 +4877,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5068,6 +5131,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5297,6 +5363,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5598,6 +5667,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5777,6 +5849,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6028,6 +6103,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6207,6 +6285,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6458,6 +6539,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6687,6 +6771,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6988,6 +7075,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -7184,6 +7274,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -7381,6 +7474,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -7600,6 +7696,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -7796,6 +7895,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -7993,6 +8095,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -8212,6 +8317,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -8550,6 +8658,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -8769,6 +8880,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -8992,6 +9106,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -9123,6 +9240,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -9430,6 +9550,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -9765,6 +9888,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -10072,6 +10198,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -10407,6 +10536,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -10708,6 +10840,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11033,6 +11168,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11334,6 +11472,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11649,6 +11790,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   }

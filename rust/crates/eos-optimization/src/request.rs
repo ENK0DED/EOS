@@ -564,6 +564,9 @@ pub struct RuntimeForecasts {
     pub feed_in_tariff_per_wh: Option<Vec<f64>>,
 }
 
+/// The module of the reference that logs the messages of this file.
+const MODULE: &str = "optimization.request.request";
+
 /// The message of the planning without a feed-in tariff provider (`_without_remuneration`).
 pub const NO_FEED_IN_PROVIDER: &str = "No feed-in tariff provider is configured \
     (feedintariff.provider): planning with a feed-in tariff of 0. Set a provider to plan \
@@ -578,14 +581,15 @@ static FEED_IN_DEFAULT_WARNED: std::sync::atomic::AtomicBool =
 /// for a system without a feed-in tariff provider. Values that the prediction holds stay.
 ///
 /// The first run of the process that needs the zeros logs [`NO_FEED_IN_PROVIDER`] as a
-/// warning (`log`); the reference logs later ones as debug messages, which the log of the
-/// request does not hold.
-pub fn without_remuneration(tariffs: &mut [f64], log: &mut Vec<String>) {
+/// warning, later ones as a debug message.
+pub fn without_remuneration(tariffs: &mut [f64]) {
     if !tariffs.iter().any(|value| value.is_nan()) {
         return;
     }
-    if !FEED_IN_DEFAULT_WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
-        log.push(NO_FEED_IN_PROVIDER.to_owned());
+    if FEED_IN_DEFAULT_WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        eos_log::debug!(MODULE, "{NO_FEED_IN_PROVIDER}");
+    } else {
+        eos_log::warning!(MODULE, "{NO_FEED_IN_PROVIDER}");
     }
     for value in tariffs.iter_mut().filter(|value| value.is_nan()) {
         *value = 0.0;
@@ -607,7 +611,7 @@ fn cause_of(error: &Error) -> String {
 /// The providers are updated once if a series is read, unless the energy management has
 /// updated them in this run (`predictions_updated`). A failing provider does not stop the
 /// planning: it plans with the data held and notes the failure (a warning
-/// `prediction_update_failed` and a line of `log`); series that still miss values in the
+/// `prediction_update_failed` and a line of the log); series that still miss values in the
 /// control horizon stop it in `slice_forecasts`. Without a feed-in tariff provider
 /// (`feed_in_tariff_provider`) the feed-in tariff is 0 where the prediction holds no value.
 ///
@@ -619,7 +623,6 @@ pub fn forecasts(
     supplied: &RuntimeForecasts,
     predictions_updated: bool,
     feed_in_tariff_provider: bool,
-    log: &mut Vec<String>,
 ) -> Result<(Forecasts, Vec<PlanningWarning>)> {
     let given = [
         &supplied.pv_forecast_wh,
@@ -633,9 +636,12 @@ pub fn forecasts(
         && let Err(error) = prediction.update_data()
     {
         let cause = cause_of(&error);
-        log.push(format!(
-            "Prediction update failed, planning with the data held: {cause}"
-        ));
+        // The reference adds the cause, which can quote the answer or the address of a
+        // provider. It stays in the warning of the plan.
+        eos_log::warning!(
+            MODULE,
+            "Prediction update failed, planning with the data held."
+        );
         warnings.push(PlanningWarning::new(
             "prediction_update_failed",
             format!("The predictions could not be updated; planned with the data held. {cause}"),
@@ -654,7 +660,7 @@ pub fn forecasts(
     )?;
     let mut tariffs = read(&supplied.feed_in_tariff_per_wh, "feed_in_tariff_wh", false)?;
     if supplied.feed_in_tariff_per_wh.is_none() && !feed_in_tariff_provider {
-        without_remuneration(&mut tariffs, log);
+        without_remuneration(&mut tariffs);
     }
     Ok((
         crate::grid::slice_forecasts(grid, &pv, &load, &prices, &tariffs)?,
@@ -709,10 +715,13 @@ impl<'a> PlanningRequest<'a, '_> {
             self.supplied,
             self.predictions_updated,
             self.settings.feed_in_tariff_provider,
-            log,
         )?;
         if series.tail_slots() < grid.requested_tail_slots {
-            log.push(crate::grid::tail_shortened_message(&grid, &series));
+            eos_log::warning!(
+                "optimization.request.grid",
+                "{}",
+                crate::grid::tail_shortened_message(&grid, &series)
+            );
         }
         let ids = self
             .thermal
@@ -764,16 +773,29 @@ mod tests {
     /// series without a gap never does.
     #[test]
     fn without_remuneration_warns_once() {
-        let mut log = Vec::new();
+        use eos_log::{Level, capture};
         let mut complete = [0.1, 0.2];
-        without_remuneration(&mut complete, &mut log);
-        assert_eq!((complete, log.len()), ([0.1, 0.2], 0));
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut complete));
+        assert_eq!((complete, messages.len()), ([0.1, 0.2], 0));
         let mut gaps = [0.1, f64::NAN, f64::INFINITY];
-        without_remuneration(&mut gaps, &mut log);
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut gaps));
         assert_eq!(gaps, [0.1, 0.0, f64::INFINITY]);
-        assert_eq!(log, [NO_FEED_IN_PROVIDER]);
+        let levels = |messages: &[eos_log::Entry]| -> Vec<(Level, String)> {
+            messages
+                .iter()
+                .map(|entry| (entry.level, entry.message.clone()))
+                .collect()
+        };
+        assert_eq!(
+            levels(&messages),
+            [(Level::Warning, NO_FEED_IN_PROVIDER.to_owned())]
+        );
         let mut again = [f64::NAN];
-        without_remuneration(&mut again, &mut log);
-        assert_eq!((again, log.len()), ([0.0], 1));
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut again));
+        assert_eq!(again, [0.0]);
+        assert_eq!(
+            levels(&messages),
+            [(Level::Debug, NO_FEED_IN_PROVIDER.to_owned())]
+        );
     }
 }

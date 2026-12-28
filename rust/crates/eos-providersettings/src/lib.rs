@@ -18,6 +18,7 @@
 
 pub mod adapter;
 pub mod base;
+pub mod idna;
 pub mod measurement;
 pub mod prediction;
 pub mod seams;

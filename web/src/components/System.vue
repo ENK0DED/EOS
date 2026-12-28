@@ -10,8 +10,10 @@ import SelectOptions from "@/components/SelectOptions.vue";
 import { Input } from "@ui-sdk/vue/input";
 import { Badge } from "./ui/badge";
 import ExchangePanel from "./ExchangePanel.vue";
+import ReportsPanel from "./ReportsPanel.vue";
 import RuntimePanel from "./RuntimePanel.vue";
-import { api } from "@/api";
+import { useRoute } from "vue-router";
+import { api, isNotFound } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import { Button } from "./ui/button";
@@ -72,6 +74,7 @@ const reports = () =>
       providers: Effect.result(Effect.all([api.providers(), api.providers(true)])),
       cache: Effect.result(api.cache()),
       database: Effect.result(api.database()),
+      failures: Effect.result(api.failureReports()),
     },
     { concurrency: 2 },
   );
@@ -86,6 +89,14 @@ const providers = computed(() => {
   return all
     .map((id) => ({ id, on: enabled.includes(id) }))
     .sort((a, b) => Number(b.on) - Number(a.on));
+});
+const route = useRoute();
+/** Undefined on a server without reports. */
+const failures = computed(() => {
+  const answer = data.value?.failures;
+  if (!answer) return;
+  if (answer._tag === "Success") return answer.success;
+  return isNotFound(answer.failure) ? undefined : null;
 });
 const storage = ["cache", "database"] as const;
 const disabled = computed(() => !!busy.value || offline.value || loading.value || restarting.value);
@@ -237,6 +248,11 @@ async function restart() {
         >{{ t(key === "cache" ? "ui.clear" : "ui.saveDb") }}</Button
       >
     </section>
+    <ReportsPanel
+      v-if="failures !== undefined"
+      :reports="failures"
+      :initial="typeof route.query.report === 'string' ? route.query.report : undefined"
+    />
     <ExchangePanel />
     <section class="panel logs" :aria-busy="!logResult">
       <h2>{{ t("ui.log") }}</h2>

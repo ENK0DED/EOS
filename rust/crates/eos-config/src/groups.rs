@@ -298,9 +298,9 @@ fn effective_planning(sources: &[&Dict]) -> Result<Dict, Error> {
         Ok(planning) => planning,
         Err(error) if is_value_error(&error) || class_of(&error) == "TypeError" => {
             // Without the file another former section can count. The next setup checks it.
-            eos_commonsettings::runtime::log(
-                "DEBUG",
-                &format!("Former planning settings can not be converted: {error}"),
+            eos_log::debug!(
+                "config.configmigrate",
+                "Former planning settings can not be converted: {error}"
             );
             let mut planning = merged_planning(sources, "")?;
             for section in ["genetic", "genetic0"] {

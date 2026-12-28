@@ -94,6 +94,32 @@ pub(crate) fn level_name(level: Level) -> &'static str {
     }
 }
 
+/// The longest message of a library crate that is written, in bytes. A line of the log file
+/// holds a message three times, and a byte takes at most six in JSON: the log endpoint reads
+/// lines up to `logread::MAX_LINE` (1 MiB).
+pub(crate) const MAX_MESSAGE: usize = 32 * 1024;
+
+/// The record of a message of a library crate, with the module names of the reference.
+pub(crate) fn library(started: Instant, message: &eos_log::Record<'_>) -> Result<Record, Error> {
+    let mut text = Cow::Borrowed(message.message);
+    if text.len() > MAX_MESSAGE {
+        let end = text.floor_char_boundary(MAX_MESSAGE);
+        text = format!("{}... ({} bytes)", &text[..end], text.len()).into();
+    }
+    let mut record = build_at(
+        started,
+        message.level.name(),
+        message.module,
+        &text,
+        message.location,
+    )?;
+    let module = message.module.rsplit('.').next().unwrap_or(message.module);
+    record.name = Some(format!("akkudoktoreos.{}", message.module));
+    record.function = module.into();
+    record.module = module.into();
+    Ok(record)
+}
+
 #[track_caller]
 pub(crate) fn build(
     started: Instant,
@@ -101,12 +127,21 @@ pub(crate) fn build(
     source: &'static str,
     message: &str,
 ) -> Result<Record, Error> {
+    build_at(started, level, source, message, Location::caller())
+}
+
+fn build_at(
+    started: Instant,
+    level: &'static str,
+    source: &'static str,
+    message: &str,
+    caller: &Location<'_>,
+) -> Result<Record, Error> {
     let mut extra = Vec::new();
     if matches!(source, "uvicorn.access" | "uvicorn.error" | "asyncio") {
         let (key, value) = INTERCEPT_EXTRA;
         extra.push((key.into(), ExtraValue::Str(value.into())));
     }
-    let caller = Location::caller();
     let file = Path::new(caller.file())
         .file_name()
         .and_then(|s| s.to_str())

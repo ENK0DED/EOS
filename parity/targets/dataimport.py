@@ -41,6 +41,7 @@ from parity.datastandin import (
     error,
     stand_ins,
 )
+from parity.logcapture import messages
 from parity.targets.datasequence import (
     BERLIN,
     FALL,
@@ -164,10 +165,10 @@ async def _run(ops: list[list[Any]], prediction: bool) -> list[Any]:
 
 
 def run(ctx: dict[str, Any], setup: dict[str, Any], ops: list[list[Any]]) -> list[Any]:
-    """Run the import operations on a fresh sequence; the outcomes and the final records."""
+    """Run the import operations on a fresh sequence; the outcomes, the final records, the log."""
     ops = copy.deepcopy(ops)
-    with _context(ctx), stand_ins(setup):
-        return asyncio.run(_run(ops, setup.get("prediction", False)))
+    with _context(ctx), stand_ins(setup), messages() as logged:
+        return [*asyncio.run(_run(ops, setup.get("prediction", False))), logged]
 
 
 # --------------------------------------------------------------------------------------

@@ -24,7 +24,6 @@ use eos_time::pystr;
 use eos_time::timedelta::Num;
 
 use crate::coreabc::{ConfigInit, Handle, Instance, Registry, Singleton, object_init};
-use crate::log::Level;
 use crate::pyfile::{self, PyFile};
 
 // ---------------------------------------------------------------- the folder
@@ -631,9 +630,9 @@ impl CacheFileStore {
         if let Some(path) = path {
             return Some(pyfile::pathlib_normalize(&path.join("cachefilestore.json")));
         }
-        registry.log(
-            Level::Error,
-            "Path for cache files missing. Please configure!".to_owned(),
+        eos_log::error!(
+            "core.cache",
+            "Path for cache files missing. Please configure!"
         );
         None
     }
@@ -693,7 +692,6 @@ impl CacheFileStore {
 
     /// `_search`: the first record of `key` that the filters let through, with its key.
     fn search(
-        registry: &Registry,
         records: &[(String, CacheFileRecord)],
         key: &str,
         until: When,
@@ -754,13 +752,11 @@ impl CacheFileStore {
             let (generated, _, _) = Self::file_key(key, &validity)?;
             let ttl_text = ttl_duration.str()?;
             let hit = generated == *file_key;
-            registry.log(
-                Level::Debug,
-                format!(
-                    "Search: ttl:{ttl_text}, until:{until_s}, at:{}, before:{before_s} -> hit: {}",
-                    shown(at.as_ref())?,
-                    if hit { "True" } else { "False" },
-                ),
+            eos_log::debug!(
+                "core.cache",
+                "Search: ttl:{ttl_text}, until:{until_s}, at:{}, before:{before_s} -> hit: {}",
+                shown(at.as_ref())?,
+                if hit { "True" } else { "False" }
             );
             if hit {
                 return Ok(Some((file_key.clone(), record.clone())));
@@ -823,13 +819,7 @@ impl CacheFileStore {
     ///
     /// `ValueError: Key already in store: `<key>`.` unless the entry has a ttl and is
     /// expired; the errors of the dates.
-    pub fn set(
-        &self,
-        registry: &Registry,
-        key: &str,
-        file: Arc<PyFile>,
-        validity: &Validity,
-    ) -> PyResult<()> {
+    pub fn set(&self, key: &str, file: Arc<PyFile>, validity: &Validity) -> PyResult<()> {
         let (file_key, until, ttl) = Self::file_key(key, validity)?;
         let _held = self.store_lock.acquire();
         let mut records = self.records();
@@ -842,7 +832,7 @@ impl CacheFileStore {
             }
             // `self.delete(key=cache_file_key)`: the hashed key, which is never found.
             let (until, before) = Self::delete_filter(&Input::None, &Input::None, &Input::None)?;
-            Self::delete_locked(registry, &mut records, &file_key, until, before)?;
+            Self::delete_locked(&mut records, &file_key, until, before)?;
         }
         let record = CacheFileRecord::new(file, &until, ttl.as_ref())?;
         match records.iter().position(|(k, _)| *k == file_key) {
@@ -859,12 +849,7 @@ impl CacheFileStore {
     ///
     /// The errors of the dates, `NotImplementedError` for `ttl_duration` with a date
     /// filter.
-    pub fn get(
-        &self,
-        registry: &Registry,
-        key: &str,
-        filter: &Filter,
-    ) -> PyResult<Option<Arc<PyFile>>> {
+    pub fn get(&self, key: &str, filter: &Filter) -> PyResult<Option<Arc<PyFile>>> {
         let until = if filter.until_datetime.truthy() || filter.until_date.truthy() {
             let validity = Validity {
                 until_datetime: filter.until_datetime.clone(),
@@ -878,7 +863,6 @@ impl CacheFileStore {
         let _held = self.store_lock.acquire();
         let records = self.records();
         let found = Self::search(
-            registry,
             &records,
             key,
             until,
@@ -920,30 +904,19 @@ impl CacheFileStore {
 
     /// The search and removal of `delete` under the lock.
     fn delete_locked(
-        registry: &Registry,
         records: &mut Vec<(String, CacheFileRecord)>,
         key: &str,
         until: When,
         before: When,
     ) -> PyResult<()> {
-        let found = Self::search(
-            registry,
-            records,
-            key,
-            until,
-            When::None,
-            before,
-            &Input::None,
-        )?;
+        let found = Self::search(records, key, until, When::None, before, &Input::None)?;
         let Some((file_key, record)) = found else {
             return Ok(());
         };
         let Some(path) = record.cache_file.name().map(Path::to_path_buf) else {
-            registry.log(
-                Level::Warning,
-                format!(
-                    "The cache file with key '{file_key}' is an in memory file object. Will only delete store entry but not file."
-                ),
+            eos_log::warning!(
+                "core.cache",
+                "The cache file with key '{file_key}' is an in memory file object. Will only delete store entry but not file."
             );
             records.retain(|(k, _)| *k != file_key);
             return Ok(());
@@ -954,20 +927,19 @@ impl CacheFileStore {
             if !is_os_error(&e) {
                 return Err(e);
             }
-            registry.log(
-                Level::Error,
-                format!("Error closing cache file {shown}: {}", e.message),
+            eos_log::error!(
+                "core.cache",
+                "Error closing cache file {shown}: {}",
+                e.message
             );
         }
         if !shown.is_empty() && pyfile::os_path_exists(&path) {
             match std::fs::remove_file(&path) {
-                Ok(()) => registry.log(Level::Debug, format!("Deleted cache file: {shown}")),
-                Err(e) => registry.log(
-                    Level::Error,
-                    format!(
-                        "Error deleting cache file {shown}: {}",
-                        pyfile::os_error(&e, &path).message
-                    ),
+                Ok(()) => eos_log::debug!("core.cache", "Deleted cache file: {shown}"),
+                Err(e) => eos_log::error!(
+                    "core.cache",
+                    "Error deleting cache file {shown}: {}",
+                    pyfile::os_error(&e, &path).message
                 ),
             }
         }
@@ -982,7 +954,6 @@ impl CacheFileStore {
     /// The errors of the dates and of the search.
     pub fn delete(
         &self,
-        registry: &Registry,
         key: &str,
         until_date: &Input,
         until_datetime: &Input,
@@ -991,7 +962,7 @@ impl CacheFileStore {
         let (until, before) = Self::delete_filter(until_date, until_datetime, before_datetime)?;
         let _held = self.store_lock.acquire();
         let mut records = self.records();
-        Self::delete_locked(registry, &mut records, key, until, before)
+        Self::delete_locked(&mut records, key, until, before)
     }
 
     /// `clear(clear_all, before_datetime)`: removes all records, or those valid only
@@ -1031,11 +1002,9 @@ impl CacheFileStore {
             }
             delete_keys.push(file_key.clone());
             let Some(path) = record.cache_file.name().map(Path::to_path_buf) else {
-                registry.log(
-                    Level::Warning,
-                    format!(
-                        "The cache file with key '{file_key}' is an in memory file object. Will only delete store entry but not file."
-                    ),
+                eos_log::warning!(
+                    "core.cache",
+                    "The cache file with key '{file_key}' is an in memory file object. Will only delete store entry but not file."
                 );
                 continue;
             };
@@ -1044,26 +1013,25 @@ impl CacheFileStore {
                 if !is_os_error(&e) {
                     return Err(e);
                 }
-                registry.log(
-                    Level::Error,
-                    format!("Error closing cache file {shown}: {}", e.message),
+                eos_log::error!(
+                    "core.cache",
+                    "Error closing cache file {shown}: {}",
+                    e.message
                 );
             }
             if !pyfile::os_path_exists(&path) {
-                registry.log(
-                    Level::Debug,
-                    format!("The cache file '{shown}' was already deleted."),
+                eos_log::debug!(
+                    "core.cache",
+                    "The cache file '{shown}' was already deleted."
                 );
                 continue;
             }
             match std::fs::remove_file(&path) {
-                Ok(()) => registry.log(Level::Debug, format!("Deleted cache file: {shown}")),
-                Err(e) => registry.log(
-                    Level::Error,
-                    format!(
-                        "Error deleting cache file {shown}: {}",
-                        pyfile::os_error(&e, &path).message
-                    ),
+                Ok(()) => eos_log::debug!("core.cache", "Deleted cache file: {shown}"),
+                Err(e) => eos_log::error!(
+                    "core.cache",
+                    "Error deleting cache file {shown}: {}",
+                    pyfile::os_error(&e, &path).message
                 ),
             }
         }
@@ -1161,7 +1129,7 @@ impl CacheFileStore {
                 file.write_all(text.as_bytes())
                     .map_err(|e| pyfile::os_error(&e, &store_file))?;
             }
-            Err(e) => registry.log(Level::Error, format!("Error saving cache file store: {e}")),
+            Err(e) => eos_log::error!("core.cache", "Error saving cache file store: {e}"),
         }
         Ok(current)
     }
@@ -1210,12 +1178,10 @@ impl CacheFileStore {
         let to_load = match parsed {
             Ok(value) => value,
             Err(e) => {
-                registry.log(
-                    Level::Error,
-                    format!(
-                        "Error loading cache file store: {}\nDeleting the store file {shown}.",
-                        e.message
-                    ),
+                eos_log::error!(
+                    "core.cache",
+                    "Error loading cache file store: {}\nDeleting the store file {shown}.",
+                    e.message
                 );
                 std::fs::remove_file(&store_file).map_err(|e| pyfile::os_error(&e, &store_file))?;
                 return Ok(Value::Dict(loaded));
@@ -1245,13 +1211,11 @@ impl CacheFileStore {
                 Ok(file) => Arc::new(file),
                 Err(e) => {
                     let cache_file = subscript(record, "cache_file")?;
-                    registry.log(
-                        Level::Warning,
-                        format!(
-                            "Can not open cache file '{}': {}",
-                            str_of(&cache_file),
-                            e.message
-                        ),
+                    eos_log::warning!(
+                        "core.cache",
+                        "Can not open cache file '{}': {}",
+                        str_of(&cache_file),
+                        e.message
                     );
                     continue;
                 }

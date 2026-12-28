@@ -14,21 +14,21 @@ const withSection = (base: Config, section: string, patch: Record<string, unknow
   });
 
 describe("needsSetup", () => {
-  it("asks for every forecast provider on a fresh server (recorded a/config)", () => {
+  it("asks for every forecast a plan needs on a fresh server (recorded a/config)", () => {
     const config = decode(fresh);
     expect(needsSetup(config)).toBe(true);
     expect(setupGaps(config).map((gap) => gap.section)).toEqual([
       "pvforecast",
       "load",
       "elecprice",
-      "feedintariff",
     ]);
   });
 
-  it("is done when the four forecasts have providers (recorded e/configured)", () => {
+  it("is done when the forecasts have providers (recorded e/configured)", () => {
     const config = decode(configured);
     expect(needsSetup(config)).toBe(false);
     expect(setupGaps(config)).toEqual([]);
+    expect(needsSetup(withSection(config, "feedintariff", { provider: null }))).toBe(false);
   });
 
   it("asks for panels when the solar provider computes from planes", () => {

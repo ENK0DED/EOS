@@ -1,0 +1,117 @@
+<script setup lang="ts">
+/** The cheapest and dearest hour of each day, and the range of a price that is not set yet. */
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import type { Overview } from "@/api";
+import { useFormat } from "@/format";
+import { ChartContainer } from "./ui/chart";
+import { outlookChart } from "./outlook";
+
+const props = defineProps<{ price: NonNullable<Overview["price"]> }>();
+const { t } = useI18n();
+const { num, shortDate, stamp, time } = useFormat();
+const chart = computed(() =>
+  outlookChart(
+    props.price,
+    props.price.daily.map(({ day }) => day),
+  ),
+);
+const legend = [
+  { key: "price", look: "h-0.5 bg-tariff" },
+  { key: "narrow", look: "h-3 bg-tariff/45" },
+  { key: "wide", look: "h-3 bg-tariff/20" },
+] as const;
+</script>
+
+<template>
+  <section class="panel grid min-w-0 gap-4">
+    <div class="grid gap-1">
+      <h2>{{ t("ui.priceOutlook") }}</h2>
+      <p class="muted">{{ t("ui.priceOutlookHint", { unit: price.unit }) }}</p>
+    </div>
+    <figure v-if="chart" class="grid min-w-0 gap-3">
+      <div class="h-48 ps-10 pb-6">
+        <ChartContainer
+          :config="{ price: { label: t('ui.price'), color: 'var(--tariff)' } }"
+          class="relative aspect-auto"
+        >
+          <div
+            v-for="tick in chart.ticks"
+            :key="tick.value"
+            class="absolute w-full border-t border-dashed"
+            :style="{ bottom: tick.at + '%' }"
+          >
+            <span class="absolute end-full -translate-y-1/2 pe-2 tabular-nums">{{
+              num(tick.value, 0)
+            }}</span>
+          </div>
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            class="absolute inset-0 size-full text-tariff"
+          >
+            <path :d="chart.wide" fill="currentColor" fill-opacity=".2" />
+            <path :d="chart.narrow" fill="currentColor" fill-opacity=".3" />
+            <path
+              v-for="part in ['known', 'estimated'] as const"
+              :key="part"
+              :d="chart[part]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              :stroke-dasharray="part === 'estimated' ? '5 3' : undefined"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <span
+            v-for="{ day, at } in chart.days"
+            :key="day"
+            class="absolute top-full border-s ps-1 pt-1 whitespace-nowrap"
+            :style="{ left: at + '%' }"
+            >{{ shortDate(day) }}</span
+          >
+        </ChartContainer>
+      </div>
+      <figcaption class="grid gap-2">
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+          <li v-for="{ key, look } in legend" :key="key" class="hint flex items-center gap-1.5">
+            <i aria-hidden="true" class="w-4 rounded-sm" :class="look" />{{
+              t(`ui.outlook_${key}`)
+            }}
+          </li>
+        </ul>
+        <p v-if="price.estimated_from" class="hint">
+          {{ t("ui.outlookFrom", { time: stamp(price.estimated_from) }) }}
+        </p>
+      </figcaption>
+    </figure>
+    <div v-if="price.daily.length" class="overflow-x-auto" tabindex="0">
+      <table class="data-table whitespace-nowrap">
+        <caption class="sr-only">
+          {{ t("ui.priceOutlook") }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ t("ui.day") }}</th>
+            <th scope="col" class="num">{{ t("ui.lowest") }}</th>
+            <th scope="col" class="num">{{ t("ui.highest") }}</th>
+            <th scope="col" class="num">{{ t("ui.average") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in price.daily" :key="row.day">
+            <th scope="row">{{ shortDate(row.day) }}</th>
+            <td class="num">
+              {{ num(row.lowest, 1) }} <small class="hint">{{ time(row.lowest_at) }}</small>
+            </td>
+            <td class="num">
+              {{ num(row.highest, 1) }} <small class="hint">{{ time(row.highest_at) }}</small>
+            </td>
+            <td class="num">{{ num(row.mean, 1) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</template>

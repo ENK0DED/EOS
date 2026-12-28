@@ -371,6 +371,37 @@ export const ConfigBackups = Schema.Record(
 );
 export type ConfigBackups = typeof ConfigBackups.Type;
 
+const SentencesByArea = Schema.Record(Schema.String, Strings);
+
+/** `GET /v1/config/readiness`: what is still to do before EOS can plan, by area. */
+export const Readiness = open({
+  ready: Schema.Boolean,
+  areas: SentencesByArea,
+  /** Advice for optional settings. */
+  hints: Schema.optionalKey(SentencesByArea),
+});
+export type Readiness = typeof Readiness.Type;
+
+/** `GET /v1/homeassistant/location`. */
+export const HomeLocation = open({
+  latitude: Schema.Finite.check(Schema.isBetween({ minimum: -90, maximum: 90 })),
+  longitude: Schema.Finite.check(Schema.isBetween({ minimum: -180, maximum: 180 })),
+});
+export type HomeLocation = typeof HomeLocation.Type;
+
+// ---------------------------------------------------------------------------------------------
+// Failed runs
+
+/** `GET /v1/energy-management/reports`: the saved reports, newest first. */
+export const FailureReports = Schema.Array(
+  open({ report_id: Schema.String, timestamp: DateTimeString }),
+);
+export type FailureReports = typeof FailureReports.Type;
+
+/** `GET /v1/energy-management/reports/{id}`: free-form, kept as sent. */
+export const FailureReport = Rest;
+export type FailureReport = typeof FailureReport.Type;
+
 // ---------------------------------------------------------------------------------------------
 // Energy management plan
 
@@ -389,6 +420,8 @@ const FRBCInstruction = open({
   operation_mode_id: Schema.String,
   operation_mode_factor: Schema.Number,
   peak_shaving_threshold_w: maybe(Schema.Number),
+  /** Highest power the battery takes from solar surplus; the rated power means no limit. */
+  pv_charge_limit_w: maybe(Schema.Number),
 });
 
 /** Demand driven control. */
@@ -703,6 +736,70 @@ export type Series = typeof Series.Type;
 /** `GET /v1/measurement/keys`, `GET /v1/prediction/keys`, `GET /v1/prediction/providers`. */
 export const Keys = Strings;
 export type Keys = typeof Keys.Type;
+
+/** Times of the overview are unix milliseconds, series are `[time, value]` pairs. */
+const Milliseconds = Schema.Finite;
+const Points = Schema.Array(Schema.Tuple([Milliseconds, Schema.Finite]));
+
+/** Forecast against measurement of the hours of one day that have both. */
+const DayEnergy = open({
+  forecast_kwh: Schema.Finite,
+  measured_kwh: Schema.Finite,
+  mean_abs_error_w: Schema.Finite,
+  bias_w: Schema.Finite,
+  samples: Schema.Finite,
+});
+const DayTemperature = open({
+  mean_abs_error_k: Schema.Finite,
+  bias_k: Schema.Finite,
+  samples: Schema.Finite,
+});
+
+/** The parts of `GET /v1/prediction/overview` the pages use. */
+export const Overview = open({
+  timezone: Schema.String,
+  today: Milliseconds,
+  price: maybe(
+    open({
+      /** Always ct/kWh, including fees. */
+      unit: Schema.String,
+      price: Points,
+      band: maybe(
+        Schema.Array(
+          open({
+            time: Milliseconds,
+            p10: Schema.Finite,
+            p25: Schema.Finite,
+            p50: Schema.Finite,
+            p75: Schema.Finite,
+            p90: Schema.Finite,
+          }),
+        ),
+      ),
+      estimated_from: maybe(Milliseconds),
+      daily: Schema.Array(
+        open({
+          day: Milliseconds,
+          lowest: Schema.Finite,
+          lowest_at: Milliseconds,
+          highest: Schema.Finite,
+          highest_at: Milliseconds,
+          mean: Schema.Finite,
+        }),
+      ),
+    }),
+  ),
+  days: Schema.Array(
+    open({
+      day: Milliseconds,
+      pv: maybe(DayEnergy),
+      load: maybe(DayEnergy),
+      temperature: maybe(DayTemperature),
+    }),
+  ),
+  notes: Schema.optionalKey(Schema.Array(open({ section: Schema.String, code: Schema.String }))),
+});
+export type Overview = typeof Overview.Type;
 
 // ---------------------------------------------------------------------------------------------
 // Logging and administration

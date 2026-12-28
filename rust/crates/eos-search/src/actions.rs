@@ -665,9 +665,13 @@ pub fn release_pv_limit(
     }
     plan.validate(problem)?;
     let slots = problem.slots();
-    let out_of_time = |clock: &mut dyn Clock| match deadline {
-        Some(deadline) => clock.perf_counter() >= deadline,
-        None => false,
+    // A stop from outside ends the tries like the deadline (`Clock::stopped`).
+    let out_of_time = |clock: &mut dyn Clock| {
+        clock.stopped()
+            || match deadline {
+                Some(deadline) => clock.perf_counter() >= deadline,
+                None => false,
+            }
     };
     let total = |plan: &Plan, result: &SimulationResult| -> Result<f64, Error> {
         Ok(objective.evaluate(plan, result, None)?.total_eur)

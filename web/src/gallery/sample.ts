@@ -11,8 +11,12 @@ import type {
   Health,
   Model,
   Models,
+  FailureReports,
+  HomeLocation,
   Ohmrakel42Solution,
+  Overview,
   Plan,
+  Readiness,
   Series,
   Solution,
   Status,
@@ -107,6 +111,7 @@ const solution: Solution = {
           costs_amt: Math.max(0, slot.grid) * HOURS * slot.price,
           revenue_amt: Math.max(0, -slot.grid) * HOURS * 0.0786,
           bat1_soc_factor: slot.bat1.soc,
+          bat1_pv_charge_limit_w: 2000,
           ...active("bat1", slot.bat1.mode),
           ev1_soc_factor: slot.ev1.soc,
           ev1_energy_wh: wh(slot.ev1.power),
@@ -599,6 +604,92 @@ const workload: Workload = {
   errors: [],
 };
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+/** The price model estimates everything after the first day and a half. */
+const estimatedFrom = START + 36 * HOUR;
+const outlook = Array.from({ length: 96 }, (_, index): [number, number] => {
+  const hour = index % 24;
+  return [START + index * HOUR, 31 + 8 * bell(hour, 19, 2.5) - 9 * bell(hour, 13, 3)];
+});
+const energy = (forecast_kwh: number, measured_kwh: number) => ({
+  forecast_kwh,
+  measured_kwh,
+  mean_abs_error_w: 140,
+  bias_w: 60,
+  samples: 24,
+});
+export const overview: Overview = {
+  timezone: "Europe/Berlin",
+  today: START,
+  price: {
+    unit: "ct/kWh",
+    price: outlook,
+    estimated_from: estimatedFrom,
+    band: outlook
+      .filter(([at]) => at >= estimatedFrom)
+      .map(([time, p50]) => ({
+        time,
+        p10: p50 - 9,
+        p25: p50 - 4,
+        p50,
+        p75: p50 + 5,
+        p90: p50 + 11,
+      })),
+    daily: Array.from({ length: 4 }, (_, index) => ({
+      day: START + index * DAY,
+      lowest: 22 + index / 2,
+      lowest_at: START + index * DAY + 13 * HOUR,
+      highest: 39 + index / 3,
+      highest_at: START + index * DAY + 19 * HOUR,
+      mean: 31.2,
+    })),
+  },
+  days: [
+    { day: START - 2 * DAY, pv: energy(38.4, 34.9), load: energy(12.1, 12.8) },
+    {
+      day: START - DAY,
+      pv: energy(41.2, 38.7),
+      load: energy(11.8, 12.2),
+      temperature: { mean_abs_error_k: 1.3, bias_k: 0.4, samples: 24 },
+    },
+    { day: START, pv: energy(14.6, 13.1), load: null },
+  ],
+};
+
+export const readiness: Readiness = {
+  ready: false,
+  areas: {
+    location: [],
+    horizon: [],
+    pv: ["Plane 0 of pvforecast.planes has no peakpower."],
+    weather: ["No weather provider is selected."],
+    prices: ["elecprice.tibber.access_token is not set."],
+    load: [],
+    devices: ["bat1 has no inverter: set battery_id of an inverter to it."],
+    measurements: [],
+    homeassistant: ["A sentence this page does not know yet."],
+  },
+  hints: {
+    prices: [
+      "No feed-in tariff provider is selected, so EOS plans with a feed-in tariff of 0. Select one if you are paid for the energy you feed into the grid.",
+    ],
+  },
+};
+const failed = "00000000-0000-4000-8000-000000000001";
+export const reports: FailureReports = [
+  { report_id: failed, timestamp: iso(NOW - 5 * HOUR) },
+  { report_id: "00000000-0000-4000-8000-000000000002", timestamp: iso(NOW - 30 * HOUR) },
+];
+const home: HomeLocation = { latitude: 52.5, longitude: 13.4 };
+/** What the place search finds in the gallery, for every text. */
+const places = {
+  results: [
+    { name: "Musterstadt", admin1: "Hessen", country: "Germany", latitude: 51.25, longitude: 9.5 },
+    { name: "Musterdorf", country: "Germany", latitude: 50.1, longitude: 8.2 },
+  ],
+};
+
 const enabled = ["PVForecastImport", "ElecPriceImport", "LoadImport", "OpenMeteo"];
 const answers: Record<string, unknown> = {
   runtime,
@@ -609,6 +700,15 @@ const answers: Record<string, unknown> = {
     weather,
     price_forecast: prices,
   } satisfies Models,
+  "config/readiness": readiness,
+  "homeassistant/location": home,
+  "prediction/overview": overview,
+  "energy-management/reports": reports,
+  [`energy-management/reports/${failed}`]: {
+    report_id: failed,
+    error: "ValueError",
+    message: "Missing or invalid PV forecast",
+  },
   "energy-management/plan": plan,
   "energy-management/run": plan,
   "energy-management/workload": workload,
@@ -662,6 +762,7 @@ export function install() {
   const network = globalThis.fetch;
   globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
+    if (url.startsWith("https://geocoding-api.")) return Promise.resolve(Response.json(places));
     return /(^|\/)v1\//.test(url) ? sampleFetch(url) : network(input, init);
   };
   // Practically still, but no two calls agree: Vue drops an event as old as its listener.

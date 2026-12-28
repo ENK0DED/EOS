@@ -32,6 +32,33 @@ pub struct Connections {
     pub wait: fn(u64),
 }
 
+/// Sends no request any more for an operation that the server has ended.
+pub(crate) struct Stoppable {
+    pub(crate) transport: Arc<dyn Transport + Send + Sync>,
+    pub(crate) monitor: crate::monitor::Monitor,
+}
+
+impl Transport for Stoppable {
+    fn check_environment(&self) -> eos_requests::Result<()> {
+        self.transport.check_environment()
+    }
+
+    fn send(
+        &self,
+        pools: &mut eos_requests::Pools,
+        request: &eos_requests::PreparedRequest,
+        timeout: &eos_requests::Timeout,
+    ) -> eos_requests::Result<eos_requests::Reply> {
+        if self.monitor.cancelled() {
+            return Err(eos_requests::Error::new(
+                eos_requests::Class::ConnectionError,
+                "The server is stopping.",
+            ));
+        }
+        self.transport.send(pools, request, timeout)
+    }
+}
+
 /// The messages of the MQTT adapter about its connection. They name no login and no host.
 pub(crate) fn broker_log(log: &Arc<impl LogSink + 'static>) -> eos_adapter::Log {
     let log = Arc::clone(log);
@@ -127,7 +154,48 @@ pub struct Run<'a> {
     pub connections: &'a mut Connections,
 }
 
+/// Drops the messages of an operation that the server has ended: a provider whose requests
+/// are refused then did not fail.
+struct Quiet {
+    sink: eos_log::SharedSink,
+    monitor: crate::monitor::Monitor,
+}
+
+impl eos_log::Sink for Quiet {
+    fn enabled(&self, level: eos_log::Level) -> bool {
+        !self.monitor.cancelled() && self.sink.enabled(level)
+    }
+
+    fn write(&self, record: &eos_log::Record<'_>) {
+        self.sink.write(record);
+    }
+}
+
+fn quiet_when_cancelled<R>(monitor: &crate::monitor::Monitor, update: impl FnOnce() -> R) -> R {
+    let sink = eos_log::current().map(|sink| {
+        Arc::new(Quiet {
+            sink,
+            monitor: monitor.clone(),
+        }) as eos_log::SharedSink
+    });
+    eos_log::with_sink(sink, update)
+}
+
+/// The delay between two attempts of a provider, none after the server has ended the run.
+fn retry_delay(connections: &Connections) -> impl Fn(u64) + '_ {
+    |seconds| {
+        if !connections.monitor.cancelled() {
+            (connections.wait)(seconds);
+        }
+    }
+}
+
 impl Services for Run<'_> {
+    fn stop(&self) -> Option<eos_ems::Stop> {
+        let monitor = self.connections.monitor.clone();
+        Some(Arc::new(move || monitor.cancelled()))
+    }
+
     fn update_provider(
         &mut self,
         config: &ConfigEos,
@@ -145,16 +213,13 @@ impl Services for Run<'_> {
             &c.cache,
             c.transport.as_ref(),
         );
-        inputs.wait = &c.wait;
-        self.prediction
-            .update_provider(id, &mut inputs, force_enable, force_update)
-            .map_err(|error| {
-                if let Some(name) = eos_prediction::provider_name(id) {
-                    let enabled = self.prediction.enabled_provider_ids(config).contains(&name);
-                    c.log.provider_failure(name, enabled);
-                }
-                Error::of(&error)
-            })
+        let wait = retry_delay(c);
+        inputs.wait = &wait;
+        let prediction = &mut self.prediction;
+        quiet_when_cancelled(&c.monitor, || {
+            prediction.update_provider(id, &mut inputs, force_enable, force_update)
+        })
+        .map_err(|error| Error::of(&error))
     }
 
     fn update_prediction_with_config(
@@ -173,12 +238,13 @@ impl Services for Run<'_> {
             &c.cache,
             c.transport.as_ref(),
         );
-        inputs.wait = &c.wait;
-        self.prediction
-            .update_reporting(&mut inputs, force_enable, force_update, |id, enabled| {
-                c.log.provider_failure(id, enabled);
-            })
-            .map_err(|error| Error::of(&error))
+        let wait = retry_delay(c);
+        inputs.wait = &wait;
+        let prediction = &mut self.prediction;
+        quiet_when_cancelled(&c.monitor, || {
+            prediction.update_data(&mut inputs, force_enable, force_update)
+        })
+        .map_err(|error| Error::of(&error))
     }
 
     fn raw_series_with_config(
@@ -223,6 +289,17 @@ impl Services for Run<'_> {
         if stage == Stage::DataAcquisition {
             self.changes.adapter_settings |=
                 c.adapter.meter_keys_changed() || generation != config.settings_generation();
+            // The run goes on to the network. What was read just now can be saved meanwhile.
+            c.monitor.checkpoint.refresh(config, measurement);
+        }
+        let failed = |note: &eos_adapter::Diagnostic| note.kind.is_error();
+        if c.monitor.cancelled() && (result.is_err() || c.adapter.diagnostics().iter().any(failed))
+        {
+            // Refused by `Stoppable` or not sent at all. That is no failure of an adapter.
+            return Err(Error::new(
+                eos_ems::CANCELLED_ERROR,
+                "The server is stopping.",
+            ));
         }
         if enabled {
             let failures = c.adapter.diagnostics().iter();

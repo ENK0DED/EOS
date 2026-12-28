@@ -79,15 +79,14 @@ fn refresh_and_read_share_the_public_registry() {
         .unwrap();
     let mut changes = RunChanges::default();
     let mut run = changes.track(&mut prediction, &mut connections);
-    run.update_prediction_with_config(&config, &start, &mut measurement, false, false)
-        .unwrap_err();
-    let entries = log.take();
+    let (result, entries) = eos_log::capture(eos_log::Level::Warning, || {
+        run.update_prediction_with_config(&config, &start, &mut measurement, false, false)
+    });
+    result.unwrap_err();
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].level, Level::Error);
-    assert_eq!(
-        entries[0].message,
-        "Provider ElecPriceFixed fails on update"
-    );
+    assert_eq!(entries[0].level, eos_log::Level::Error);
+    let failure = "Provider ElecPriceFixed fails on update";
+    assert!(entries[0].message.starts_with(failure));
     config
         .set_nested_value("elecprice/provider", &Value::None)
         .unwrap();
@@ -103,13 +102,17 @@ fn refresh_and_read_share_the_public_registry() {
             run.prediction.set_updater(&id, |_| Ok(())).unwrap();
         }
     }
-    run.update_prediction_with_config(&config, &start, &mut measurement, true, true)
-        .unwrap();
-    let entries = log.take();
+    let (result, entries) = eos_log::capture(eos_log::Level::Warning, || {
+        run.update_prediction_with_config(&config, &start, &mut measurement, true, true)
+    });
+    result.unwrap();
     assert!(!entries.is_empty());
-    assert!(entries.iter().all(
-        |e| e.level == Level::Warning && e.message == "Provider ElecPriceFixed fails on update"
-    ));
+    assert!(
+        entries
+            .iter()
+            .all(|e| e.level == eos_log::Level::Warning && e.message.starts_with(failure))
+    );
+    assert!(log.take().is_empty());
 }
 
 #[test]

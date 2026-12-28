@@ -34,6 +34,7 @@ from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity import reference
 from parity.case import Case
 from parity.datastandin import stand_ins
+from parity.logcapture import messages
 from parity.rest import harness
 from parity.targets.datasequence import _quiet
 from parity.targets.tarifffeed import BERLIN, URLS, _stamp
@@ -100,10 +101,11 @@ async def _step(step: dict[str, Any], container: Any) -> list[Any]:
         if not provider.enabled():
             continue
         error = None
-        try:
-            await provider._update_data(force_update=step.get("force", False))
-        except Exception as exc:  # noqa: BLE001 - record failures including partial writes
-            error = [type(exc).__name__, str(exc)]
+        with messages() as logged:
+            try:
+                await provider._update_data(force_update=step.get("force", False))
+            except Exception as exc:  # noqa: BLE001 - record failures including partial writes
+                error = [type(exc).__name__, str(exc)]
         if isinstance(provider, ElecFeeFixed):
             continue
         section = _section(provider)
@@ -116,6 +118,7 @@ async def _step(step: dict[str, Any], container: Any) -> list[Any]:
             {
                 "provider": provider.provider_id(),
                 "error": error,
+                "messages": logged,
                 "outgoing": harness.PINS.take_outgoing(),
                 "highest": _stamp(getattr(provider, "highest_orig_datetime", None)),
                 "records": len(provider.records),
@@ -140,6 +143,9 @@ def price_sequence(steps: str) -> list[Any]:
             (socket.socket, "connect_ex"),
         ):
             stack.enter_context(patch.object(obj, attr, getattr(obj, attr)))
+        # Logged once per process.
+        for zoned in (FeedInTariffEnergyCharts, FeedInTariffSMARD):
+            stack.enter_context(patch.object(zoned, "_zone_warning_logged", False, create=True))
         send = requests.adapters.HTTPAdapter.send
         for cls in CLASSES:
             if cls in (ElecFeeFixed, FeedInTariffSMARD):

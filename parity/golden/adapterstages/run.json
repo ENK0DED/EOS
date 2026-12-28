@@ -3407,6 +3407,178 @@
    ]
   },
   {
+   "label": "no plan",
+   "args": {
+    "scenario": {
+     "token": "supervisor-stand-in",
+     "settings": {
+      "adapter": {
+       "provider": ["HomeAssistant", "NodeRED", "MQTT"],
+       "homeassistant": {
+        "solution_entity_ids": ["sensor.eos_costs_amt", "sensor.eos_battery1_pv_charge_limit_w", "sensor.eos_date_time", "sensor.eos_missing", "sensor.eos_comfort_factor", "sensor.eos_revenue_amt", "sensor.eos_pump_power_w", "sensor.eos_missing"],
+        "device_instruction_entity_ids": ["sensor.eos_site@garage", "sensor.eos_battery1", "sensor.eos_other", "sensor.eos_later", "sensor.eos_pump"]
+       },
+       "mqtt": {
+        "host": "broker.test",
+        "username": "user",
+        "password": "stand-in"
+       }
+      }
+     },
+     "readings": [],
+     "steps": [
+      {
+       "stage": "CONTROL_DISPATCH",
+       "now": 1735689723456789,
+       "solution": {
+        "index": [1735688700000000, 1735689600000000, 1735690500000000],
+        "zone": "Europe/Berlin",
+        "valid_until": 1735691400000000,
+        "columns": {
+         "load_energy_wh": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "406f400000000000", "repr": "250.0"},
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "costs_amt": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fbf9add3739635f", "repr": "0.123456789"},
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "battery1_soc_factor": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "battery1_idle_op_mode": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"},
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "battery1_pv_charge_limit_w": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "4092c00000000000", "repr": "1200.0"},
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "revenue_amt": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "nan",
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "pump_power_w": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          "inf",
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ],
+         "comfort_factor": [
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          null,
+          {"$f64": "4023000000000000", "repr": "9.5"}
+         ]
+        }
+       },
+       "plan": null,
+       "fixtures": {
+        "POST http://supervisor/core/api/states/sensor.eos_costs_amt": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_battery1_pv_charge_limit_w": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_date_time": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_missing": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_comfort_factor": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_revenue_amt": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_pump_power_w": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_site@garage": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_battery1": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_other": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_later": [200, "answer"],
+        "POST http://supervisor/core/api/states/sensor.eos_pump": [200, "answer"]
+       }
+      },
+      {
+       "stage": "CONTROL_DISPATCH",
+       "now": 1735689723456789,
+       "solution": null,
+       "plan": null
+      }
+     ]
+    }
+   },
+   "result": [
+    {
+     "outcome": ["RuntimeError", "Adapter NodeRED fails on update:\n'NoneType' object has no attribute 'get_active_instructions'\n"],
+     "requests": [
+      [
+       "POST",
+       "http://supervisor/core/api/states/sensor.eos_date_time",
+       {
+        "Authorization": "Bearer supervisor-stand-in",
+        "Content-Type": "application/json"
+       },
+       {
+        "state": "2025-01-01T00:00:00+00:00",
+        "attributes": {}
+       },
+       10
+      ]
+     ],
+     "mqtt": [
+      [
+       "connect",
+       {
+        "username": "user",
+        "password": "stand-in",
+        "will": ["eos/status", "offline", 1, true],
+        "delays": [1, 30],
+        "host": "broker.test",
+        "port": 1883
+       }
+      ],
+      ["publish", "homeassistant/sensor/eos/eos_load_energy_wh/config", "{\"unique_id\": \"akkudoktor_eos_eos_load_energy_wh\", \"default_entity_id\": \"sensor.eos_load_energy_wh\", \"name\": \"load energy wh\", \"state_topic\": \"eos/eos_load_energy_wh/state\", \"json_attributes_topic\": \"eos/eos_load_energy_wh/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"unit_of_measurement\": \"Wh\", \"state_class\": \"measurement\", \"suggested_display_precision\": 0}", 1, true],
+      ["publish", "eos/eos_load_energy_wh/state", "250.0", 1, true],
+      ["publish", "eos/eos_load_energy_wh/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_costs_amt/config", "{\"unique_id\": \"akkudoktor_eos_eos_costs_amt\", \"default_entity_id\": \"sensor.eos_costs_amt\", \"name\": \"costs amt\", \"state_topic\": \"eos/eos_costs_amt/state\", \"json_attributes_topic\": \"eos/eos_costs_amt/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"state_class\": \"measurement\", \"suggested_display_precision\": 2}", 1, true],
+      ["publish", "eos/eos_costs_amt/state", "0.123456789", 1, true],
+      ["publish", "eos/eos_costs_amt/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_battery1_soc_factor/config", "{\"unique_id\": \"akkudoktor_eos_eos_battery1_soc_factor\", \"default_entity_id\": \"sensor.eos_battery1_soc_factor\", \"name\": \"battery1 soc factor\", \"state_topic\": \"eos/eos_battery1_soc_factor/state\", \"json_attributes_topic\": \"eos/eos_battery1_soc_factor/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"state_class\": \"measurement\"}", 1, true],
+      ["publish", "eos/eos_battery1_soc_factor/state", "1e-07", 1, true],
+      ["publish", "eos/eos_battery1_soc_factor/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_battery1_idle_op_mode/config", "{\"unique_id\": \"akkudoktor_eos_eos_battery1_idle_op_mode\", \"default_entity_id\": \"sensor.eos_battery1_idle_op_mode\", \"name\": \"battery1 idle op mode\", \"state_topic\": \"eos/eos_battery1_idle_op_mode/state\", \"json_attributes_topic\": \"eos/eos_battery1_idle_op_mode/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}}", 1, true],
+      ["publish", "eos/eos_battery1_idle_op_mode/state", "1.0", 1, true],
+      ["publish", "eos/eos_battery1_idle_op_mode/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_battery1_pv_charge_limit_w/config", "{\"unique_id\": \"akkudoktor_eos_eos_battery1_pv_charge_limit_w\", \"default_entity_id\": \"sensor.eos_battery1_pv_charge_limit_w\", \"name\": \"battery1 pv charge limit w\", \"state_topic\": \"eos/eos_battery1_pv_charge_limit_w/state\", \"json_attributes_topic\": \"eos/eos_battery1_pv_charge_limit_w/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}}", 1, true],
+      ["publish", "eos/eos_battery1_pv_charge_limit_w/state", "1200.0", 1, true],
+      ["publish", "eos/eos_battery1_pv_charge_limit_w/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_revenue_amt/config", "{\"unique_id\": \"akkudoktor_eos_eos_revenue_amt\", \"default_entity_id\": \"sensor.eos_revenue_amt\", \"name\": \"revenue amt\", \"state_topic\": \"eos/eos_revenue_amt/state\", \"json_attributes_topic\": \"eos/eos_revenue_amt/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"state_class\": \"measurement\", \"suggested_display_precision\": 2}", 1, true],
+      ["publish", "eos/eos_revenue_amt/state", "None", 1, true],
+      ["publish", "eos/eos_revenue_amt/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_pump_power_w/config", "{\"unique_id\": \"akkudoktor_eos_eos_pump_power_w\", \"default_entity_id\": \"sensor.eos_pump_power_w\", \"name\": \"pump power w\", \"state_topic\": \"eos/eos_pump_power_w/state\", \"json_attributes_topic\": \"eos/eos_pump_power_w/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}}", 1, true],
+      ["publish", "eos/eos_pump_power_w/state", "None", 1, true],
+      ["publish", "eos/eos_pump_power_w/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_comfort_factor/config", "{\"unique_id\": \"akkudoktor_eos_eos_comfort_factor\", \"default_entity_id\": \"sensor.eos_comfort_factor\", \"name\": \"comfort factor\", \"state_topic\": \"eos/eos_comfort_factor/state\", \"json_attributes_topic\": \"eos/eos_comfort_factor/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"state_class\": \"measurement\"}", 1, true],
+      ["publish", "eos/eos_comfort_factor/state", "None", 1, true],
+      ["publish", "eos/eos_comfort_factor/attributes", "{}", 1, true],
+      ["publish", "homeassistant/sensor/eos/eos_last_update/config", "{\"unique_id\": \"akkudoktor_eos_eos_last_update\", \"default_entity_id\": \"sensor.eos_last_update\", \"name\": \"last update\", \"state_topic\": \"eos/eos_last_update/state\", \"json_attributes_topic\": \"eos/eos_last_update/attributes\", \"device\": {\"identifiers\": [\"akkudoktor_eos\"], \"name\": \"Akkudoktor EOS\", \"manufacturer\": \"Akkudoktor\"}, \"device_class\": \"timestamp\"}", 1, true],
+      ["publish", "eos/eos_last_update/state", "2025-01-01T00:02:03.456789Z", 1, true],
+      ["publish", "eos/eos_last_update/attributes", "{}", 1, true]
+     ],
+     "logged": [],
+     "connection": [],
+     "readings": [],
+     "updated": [],
+     "watched": {}
+    },
+    {
+     "outcome": ["RuntimeError", "Adapter NodeRED fails on update:\n'NoneType' object has no attribute 'get_active_instructions'\n"],
+     "requests": [],
+     "mqtt": [],
+     "logged": [],
+     "connection": [],
+     "readings": [],
+     "updated": [],
+     "watched": {}
+    }
+   ]
+  },
+  {
    "label": "forced",
    "args": {
     "scenario": {

@@ -4,9 +4,8 @@
 //!
 //! The implicit inputs of the reference are inputs here: the file operations ([`Fs`] of
 //! `eos-core`, relative names relative to the working folder of the process), the clock
-//! (`to_datetime(in_timezone="UTC")` reads the clock of the `eos-time` context), the id
-//! source (`uuid.uuid4()`: [`StoreIo::uuid4`]) and the log (`logger.error`:
-//! [`StoreIo::log_error`]).
+//! (`to_datetime(in_timezone="UTC")` reads the clock of the `eos-time` context), and the id
+//! source (`uuid.uuid4()`: [`StoreIo::uuid4`]).
 
 use std::cmp::Ordering;
 use std::fs;
@@ -15,6 +14,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_core::pathlib::{Fs, PyPath, os_error};
 use eos_core::pytext;
+use eos_pydantic::errors::LocItem;
 use eos_pydantic::model::{model_copy, model_validate};
 use eos_pydantic::schema::{Config, Extra, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::serialize::{DumpOptions, model_dump_json};
@@ -247,8 +247,6 @@ pub fn active_at(record: &Value, now: &DateTime) -> Result<bool> {
 pub struct StoreIo {
     /// `uuid.uuid4()`: the 16 bytes of a new id (the store keeps the first 12 hex digits).
     pub uuid4: Box<dyn FnMut() -> [u8; 16] + Send>,
-    /// `logger.error(message)`.
-    pub log_error: Box<dyn FnMut(&str) + Send>,
 }
 
 /// `AbsenceStore`: the thread-safe JSON store; every change is written before it is
@@ -344,6 +342,44 @@ fn validate_rows(value: &Value) -> Result<Vec<Value>> {
     }
 }
 
+/// What is wrong with the file, without its content: who is away when is private. The text
+/// of a `ValidationError` quotes the rejected values and unknown keys. Here it is the fields
+/// and the types of the errors, at most five. The other errors name positions and types.
+fn damage(error: &Error) -> String {
+    const SHOWN: usize = 5;
+    let Error::Validation(error) = error else {
+        return error.to_string();
+    };
+    let known = |name: &str| absence_record().fields.iter().any(|f| f.name == name);
+    let errors: Vec<_> = error
+        .errors
+        .iter()
+        .take(SHOWN)
+        .map(|line| {
+            let field: Vec<_> = line
+                .loc
+                .iter()
+                .map(|item| match item {
+                    LocItem::Str(name) if !known(name) => "unknown field".to_owned(),
+                    item => item.to_string(),
+                })
+                .collect();
+            let kind = &line.kind.type_name;
+            if field.is_empty() {
+                kind.clone()
+            } else {
+                format!("{}: {kind}", field.join("."))
+            }
+        })
+        .collect();
+    let more = if error.errors.len() > SHOWN {
+        ", ..."
+    } else {
+        ""
+    };
+    format!("invalid absence, {}{more}", errors.join(", "))
+}
+
 /// `json.loads(record.model_dump_json())`.
 fn record_json(record: &Value) -> Result<Value> {
     let text =
@@ -414,7 +450,7 @@ impl AbsenceStore {
 
     /// `_read()`: the stored records; a file that cannot be read or holds no valid records
     /// is moved to `<name>.damaged-<epoch seconds>` and an error logged.
-    fn read(&self, io: &mut StoreIo) -> Result<Vec<Value>> {
+    fn read(&self) -> Result<Vec<Value>> {
         if !self.fs.exists(&self.path)? {
             return Ok(Vec::new());
         }
@@ -427,10 +463,12 @@ impl AbsenceStore {
                 name.extend_from_slice(format!(".damaged-{stamp}").as_bytes());
                 let backup = with_name(&self.path, &name)?;
                 os_replace(&self.fs, &self.path, &backup)?;
-                (io.log_error)(&format!(
-                    "Absence store unreadable ({error}); moved to {}, starting empty",
+                eos_log::error!(
+                    "thermal.thermalabsences",
+                    "Absence store unreadable ({}); moved to {}, starting empty",
+                    damage(&error),
                     pytext::fs_text(backup.name())
-                ));
+                );
                 Ok(Vec::new())
             }
         }
@@ -502,8 +540,8 @@ impl AbsenceStore {
         )
     }
 
-    fn sorted_entries(&self, io: &mut StoreIo) -> Result<Vec<Value>> {
-        let rows = self.read(io)?;
+    fn sorted_entries(&self) -> Result<Vec<Value>> {
+        let rows = self.read()?;
         let mut keyed = Vec::with_capacity(rows.len());
         for row in rows {
             let key = instant(&record_datetime(&row, "start")?)?;
@@ -529,8 +567,8 @@ impl AbsenceStore {
     /// The errors of reading the file that are no damage (`OSError` of `exists`, of moving
     /// a damaged file, [`LONE_SURROGATE`]).
     pub fn entries(&self) -> Result<Vec<Value>> {
-        let mut io = self.io();
-        self.sorted_entries(&mut io)
+        let _locked = self.io();
+        self.sorted_entries()
     }
 
     /// `planning_absences()`: the entries as `PresenceAbsence` instances.
@@ -553,7 +591,7 @@ impl AbsenceStore {
     pub fn add(&self, body: &Value, now: Option<&DateTime>) -> Result<Value> {
         let now = now_or_clock(now)?;
         let mut io = self.io();
-        let mut rows = self.read(&mut io)?;
+        let mut rows = self.read()?;
         let bytes = (io.uuid4)();
         let ident: String = bytes[..6].iter().map(|b| format!("{b:02x}")).collect();
         let record = self.record(body, &now, &ident)?;
@@ -569,9 +607,9 @@ impl AbsenceStore {
     /// As [`AbsenceStore::add`].
     pub fn replace(&self, ident: &str, body: &Value, now: Option<&DateTime>) -> Result<Value> {
         let now = now_or_clock(now)?;
-        let mut io = self.io();
+        let _locked = self.io();
         let mut rows = Vec::new();
-        for row in self.read(&mut io)? {
+        for row in self.read()? {
             if attribute(&row, "id")?.as_str_like() != Some(ident) {
                 rows.push(row);
             }
@@ -592,8 +630,8 @@ impl AbsenceStore {
     pub fn revoke(&self, ident: &str, now: Option<&DateTime>) -> Result<Option<Value>> {
         let now = now_or_clock(now)?;
         let now_instant = instant(&now)?;
-        let mut io = self.io();
-        let mut rows = self.read(&mut io)?;
+        let _locked = self.io();
+        let mut rows = self.read()?;
         let mut found = None;
         for (index, row) in rows.iter().enumerate() {
             if attribute(row, "id")?.as_str_like() == Some(ident) {

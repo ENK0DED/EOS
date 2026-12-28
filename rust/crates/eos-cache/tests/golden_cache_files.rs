@@ -127,7 +127,6 @@ impl Script {
             }),
         );
         set_tempdir(&registry, Some(folder.0.join("tmp")));
-        registry.take_logs();
         Ok(Self {
             registry,
             folder,
@@ -368,12 +367,12 @@ impl Script {
                 self.number(&file);
                 let validity = validity(&op[3])?;
                 store()
-                    .and_then(|s| s.set(&r, &key, file, &validity))
+                    .and_then(|s| s.set(&key, file, &validity))
                     .map(|()| Value::Null)
             }
             "get" => {
                 let filter = filter(&op[2])?;
-                match store().and_then(|s| s.get(&r, &key, &filter)) {
+                match store().and_then(|s| s.get(&key, &filter)) {
                     Ok(Some(file)) => Ok(self.file_value(&file)),
                     Ok(None) => Ok(Value::Null),
                     Err(e) => Err(e),
@@ -388,7 +387,7 @@ impl Script {
                     arg("before_datetime")?,
                 );
                 store()
-                    .and_then(|s| s.delete(&r, &key, &until_date, &until_datetime, &before))
+                    .and_then(|s| s.delete(&key, &until_date, &until_datetime, &before))
                     .map(|()| Value::Null)
             }
             "clear" => {
@@ -419,8 +418,6 @@ impl Script {
             }
             "reset" => {
                 r.reset_instance::<CacheFileStore>();
-                // The recorder keeps the records of `akkudoktoreos.core.cache` only.
-                r.take_logs();
                 Ok(Value::Null)
             }
             "release" => {
@@ -469,16 +466,14 @@ impl Script {
             "calls" => {
                 let before = self.calls;
                 let first = op[2].as_usize()?;
-                let mut outcome = Ok(());
-                for x in first..first + op[3].as_usize()? {
-                    if let Err(e) =
-                        self.cached_call(op[1].as_str()?, &[int(x)], &[], &Control::default())
-                    {
-                        outcome = Err(e);
-                        break;
-                    }
-                }
-                self.registry.take_logs();
+                let (name, last) = (op[1].as_str()?, first + op[3].as_usize()?);
+                // The recorder drops the records of this loop.
+                let outcome = eos_log::with_sink(None, || {
+                    (first..last).try_for_each(|x| {
+                        self.cached_call(name, &[int(x)], &[], &Control::default())
+                            .map(drop)
+                    })
+                });
                 outcome.map(|()| Value::Int(i64::try_from(self.calls - before).unwrap_or(i64::MAX)))
             }
             "context" => {
@@ -662,7 +657,10 @@ fn run_script_with(
         .same_process(&script.base);
         let reads = script.base.clock_reads();
         let op = op.as_list()?;
-        let outcome = with_context(context, || script.operation(op))?;
+        let (outcome, logs) = eos_log::capture(eos_log::Level::Trace, || {
+            with_context(context, || script.operation(op))
+        });
+        let outcome = outcome?;
         let mut entries = Vec::new();
         match outcome {
             Ok(result) => entries.push(("result".to_owned(), result)),
@@ -678,17 +676,11 @@ fn run_script_with(
             "reads".to_owned(),
             Value::Int(script.base.clock_reads() - reads),
         ));
-        let logs: Vec<Value> = script
-            .registry
-            .take_logs()
+        let logs: Vec<Value> = logs
             .into_iter()
             // The recorder keeps the records of `akkudoktoreos.core.cache`; the reset of
             // a singleton is one of `coreabc` (a body that resets the store).
-            .filter(|record| {
-                !record
-                    .message
-                    .ends_with(" singleton instance has been reset.")
-            })
+            .filter(|record| record.module == "core.cache")
             .map(|record| {
                 let message = script.text(&record.message);
                 Value::list([record.level.name(), message.as_str()])

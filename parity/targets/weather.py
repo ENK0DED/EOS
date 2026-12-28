@@ -25,6 +25,7 @@ from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity import reference
 from parity.case import Case
 from parity.datastandin import _ClosedDatabase
+from parity.logcapture import messages
 from parity.rest import harness
 from parity.targets.pvlibmodel import _altitude_raw, _turbidity_raw
 
@@ -67,6 +68,17 @@ def _records(provider: WeatherProvider) -> dict[str, Any]:
             result[key + "_nulls"] = [i for i, v in enumerate(values) if v is None]
         result[key] = present if isinstance(present[0], str) else np.array(present, dtype="float64")
     return result
+
+
+def _short(msg: str) -> str:
+    """The message without the tables and the page that BeautifulSoup renders in it."""
+    if "Can't extract direction angle from" in msg:
+        return msg.split(" from `")[0] + " for detail `Wind Direction (°)`."
+    if "Table is" in msg:
+        return msg.split("Table is")[0]
+    if "of 'ul'" in msg:
+        return msg.split("of 'ul'")[-1]
+    return msg
 
 
 def update_data(
@@ -134,21 +146,16 @@ def update_data(
         for row in json.loads(seed.tobytes()):
             asyncio.run(provider.insert_by_datetime(WeatherDataRecord(**row)))
         errors: list[list[str] | None] = []
+        logged: list[list[list[str]]] = []
         for force in forces:
-            try:
-                asyncio.run(provider._update_data(force_update=force))
-            except Exception as exc:  # noqa: BLE001 - response and schema failures are outcomes
-                # BeautifulSoup renders the entire table in these messages.
-                msg = str(exc)
-                if "Can't extract direction angle from" in msg:
-                    msg = msg.split(" from `")[0] + " for detail `Wind Direction (°)`."
-                elif "Table is" in msg:
-                    msg = msg.split("Table is")[0]
-                elif "of 'ul'" in msg:
-                    msg = msg.split("of 'ul'")[-1]
-                errors.append([type(exc).__name__, msg])
-            else:
-                errors.append(None)
+            with messages() as kept:
+                try:
+                    asyncio.run(provider._update_data(force_update=force))
+                except Exception as exc:  # noqa: BLE001 - response and schema failures are outcomes
+                    errors.append([type(exc).__name__, _short(str(exc))])
+                else:
+                    errors.append(None)
+            logged.append([[level, module, _short(text)] for level, module, text in kept])
         if harness.PINS.unanswered:
             raise RuntimeError(harness.PINS.unanswered)
         return {
@@ -156,6 +163,7 @@ def update_data(
             "enabled": provider.enabled(),
             "outgoing": harness.PINS.take_outgoing(),
             "errors": errors,
+            "messages": logged,
             "updated": provider.update_datetime is not None,
             "records": _records(provider),
         }

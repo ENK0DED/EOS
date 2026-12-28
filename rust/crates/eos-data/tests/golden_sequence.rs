@@ -5,7 +5,7 @@ mod common;
 
 use common::{
     columns, configured, context, date_arg, decode, duration_arg, encode, encode_datetime,
-    encode_series, error, first_difference, ok, parity_record, parity_sequence, setup,
+    encode_series, error, first_difference, logged, ok, parity_record, parity_sequence, setup,
 };
 use eos_data::error::DataError;
 use eos_data::sequence::{DataSequence, SeriesQuery};
@@ -337,7 +337,9 @@ fn replay(name: &str) -> Result<(), Error> {
     let case = Case::load(name)?;
     let mut report = Report::new();
     for call in &case.calls {
-        let outcomes = with_context(context(call)?, || run(call))?;
+        let (outcomes, messages) = logged(|| with_context(context(call)?, || run(call)));
+        let mut outcomes = outcomes?;
+        outcomes.push(messages);
         if let Some(difference) = first_difference(call, &outcomes) {
             eprintln!("{difference}");
         }

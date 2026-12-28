@@ -253,7 +253,7 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
             vec![("meter".into(), Value::Float(kwh))],
         )?;
     }
-    m.report_conversion_failure(load::ADJUSTED_ID);
+    m.report_conversion_failure(load::ADJUSTED_ID, "failed");
     run(&mut p, &mut m, load::ADJUSTED_ID, false)?;
     assert!(m.reported_warnings().is_empty());
     let mut powers = |id| {
@@ -272,6 +272,22 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
     assert_eq!(adjusted[11], 2250.);
     assert_eq!(plain[10], adjusted[10]);
     assert!(t.outgoing().is_empty());
+
+    // Silent for more than a week: warned about once, then a debug message.
+    let later = datetime_in(NOW + 8 * 24 * HOUR, "Europe/Berlin")?;
+    let mut inputs = Inputs::new(&c, &mut m, Some(&later), &cache, &t);
+    let ((), entries) = eos_log::capture(eos_log::Level::Debug, || {
+        for _ in 0..2 {
+            p.update_provider(load::ADJUSTED_ID, &mut inputs, false, false)
+                .unwrap();
+        }
+    });
+    let levels: Vec<_> = entries
+        .iter()
+        .filter(|e| e.message.contains("load meter 'meter' last reported at"))
+        .map(|e| e.level.name())
+        .collect();
+    assert_eq!(levels, ["WARNING", "DEBUG"]);
     Ok(())
 }
 
@@ -596,6 +612,34 @@ fn adaptive_learning_merges_samples_and_survives_restart() -> Result<()> {
     merge(&mut c, json!({"database":{"provider":"NoDB"}}));
     assert_eq!(rest(&c, &reopened, "status", Json::Null), status);
     assert_eq!(rest(&c, &delayed, "status", Json::Null), status);
+    // Reading the status alone leaves the archive as it is, also an empty one.
+    let folder = w.root.join("output/adaptive-pv");
+    let archive = folder.join("rust-sqlite.sqlite3");
+    let files = || {
+        let read = |entry: std::io::Result<std::fs::DirEntry>| {
+            let path = entry.unwrap().path();
+            (path.clone(), std::fs::read(path).unwrap())
+        };
+        let files = std::fs::read_dir(&folder).unwrap().map(read);
+        files.collect::<std::collections::BTreeMap<_, _>>()
+    };
+    merge(&mut c, json!({"database":{"provider":"SQLite"}}));
+    drop((reopened, delayed));
+    let before = files();
+    assert_eq!(before.len(), 1);
+    let read = Archive::default();
+    assert!(read.stored_status()?.is_none(), "no storage chosen");
+    read.bind_storage(&c)?;
+    assert_eq!(read.stored_status()?.unwrap()["state"], status["state"]);
+    assert_eq!(files(), before);
+    let content = std::fs::read(&archive).unwrap();
+    std::fs::write(&archive, "").unwrap();
+    assert!(read.stored_status()?.is_none());
+    assert_eq!(files(), [(archive.clone(), vec![])].into());
+    std::fs::write(&archive, content).unwrap();
+    let reopened = Archive::default();
+    reopened.bind_storage(&c)?;
+    merge(&mut c, json!({"database":{"provider":"NoDB"}}));
     let memory = Archive::default();
     assert_eq!(
         rest(&c, &memory, "status", Json::Null)["state"],

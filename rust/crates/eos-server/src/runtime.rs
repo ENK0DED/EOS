@@ -1,10 +1,12 @@
 //! The shared owner of the EOS endpoints and periodic operations.
 use crate::lifecycle::{Exit, Settings};
 use crate::{
-    admin, configrest,
+    admin,
+    checkpoint::{Open, Scope},
+    configrest,
     installation::{Installation, integer, text},
-    services::{Connections, Notifications, RunChanges},
-    worker::{Probe, Service},
+    services::{Connections, Notifications, RunChanges, Stoppable},
+    worker::{Outside, Probe, Service},
 };
 use eos_adapter::{Adapter, HomeAssistant};
 use eos_commonsettings::runtime::{FixedEnvironment, HostLookup, Runtime};
@@ -103,19 +105,23 @@ fn planning_workload(config: &ConfigEos) -> HandlerResult {
     )))
 }
 
-/// Forwards the warnings and errors of the configuration to the log.
+/// Notes the import of a former storage while the configuration is read, and passes on.
 struct ConfigurationLog {
     log: Arc<Logger>,
     storage_imported: std::sync::atomic::AtomicBool,
 }
 
-impl eos_commonsettings::runtime::LogSink for ConfigurationLog {
-    fn log(&self, level: &str, message: &str) {
-        if message == eos_config::configmigrate::STORAGE_UPGRADE {
+impl eos_log::Sink for ConfigurationLog {
+    fn enabled(&self, level: eos_log::Level) -> bool {
+        level >= eos_log::Level::Warning
+    }
+
+    fn write(&self, record: &eos_log::Record<'_>) {
+        if record.message == eos_config::configmigrate::STORAGE_UPGRADE {
             self.storage_imported
                 .store(true, std::sync::atomic::Ordering::Relaxed);
         }
-        self.log.configuration(level, message);
+        eos_log::Sink::write(self.log.as_ref(), record);
     }
 }
 
@@ -220,13 +226,20 @@ impl Application {
         } else {
             Arc::new(Network::new())
         };
+        let monitor = crate::monitor::Monitor::default();
+        let transport: Arc<dyn Transport + Send + Sync> = Arc::new(Stoppable {
+            transport,
+            monitor: monitor.clone(),
+        });
         let supervisor_token = token.clone();
         let broker: Arc<dyn eos_mqtt::Connect> = if offline {
             Arc::new(eos_mqtt::Unreachable::default())
         } else {
             Arc::new(eos_mqtt::Network::default())
         };
-        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log));
+        let running = monitor.clone();
+        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log))
+            .stopped_by(Arc::new(move || running.cancelled()));
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
         sections.providers.homeassistant = adapter.runtime(transport.clone());
@@ -237,7 +250,6 @@ impl Application {
             log: log.clone(),
             storage_imported: false.into(),
         });
-        runtime.log = reports.clone();
         runtime.ems = Some(adapter.ems_runtime());
         runtime.environment = Arc::new(FixedEnvironment(
             inputs
@@ -249,13 +261,15 @@ impl Application {
         if offline {
             runtime.hosts = Arc::new(Localhost);
         }
-        let mut config = ConfigEos::new(
-            inputs,
-            sections,
-            Arc::new(SystemHost),
-            runtime,
-            &Dict::new(),
-        )
+        let mut config = eos_log::with_sink(Some(reports.clone()), || {
+            ConfigEos::new(
+                inputs,
+                sections,
+                Arc::new(SystemHost),
+                runtime,
+                &Dict::new(),
+            )
+        })
         .map_err(io_error)?;
         if !offline && let Some(user) = text(&config, "server/run_as_user") {
             crate::launch::check_account(&user)?;
@@ -296,7 +310,13 @@ impl Application {
         if offline {
             eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
         }
-        let monitor = crate::monitor::Monitor::default();
+        let (cache, frozen) = (data.cache.clone(), pins.clone());
+        data.saves_without_owner(&monitor.checkpoint, move || {
+            let context = frozen.as_ref().map(Pins::context).unwrap_or_default();
+            eos_time::context::with_context(context, || {
+                eos_cache::filestore::cache_save(&cache).is_ok()
+            })
+        });
         let connections = Connections {
             monitor: monitor.clone(),
             adapter,
@@ -389,7 +409,8 @@ impl Application {
     }
 
     /// The restart or shutdown endpoint. It answers without the owner, which can be busy with
-    /// a run. The state is saved when the server has stopped, see [`crate::lifecycle`]: a new
+    /// a run. A restart saves the state before the answer and stops the server after a pause,
+    /// see [`crate::lifecycle`]. Every stop saves the state once more at its end: a new
     /// process starts only after this one.
     fn control(&self, name: &'static str) -> (&'static str, Probe) {
         let restart = name == "fastapi_admin_server_restart_post";
@@ -411,6 +432,9 @@ impl Application {
             }) {
                 return Err(HttpException::new(503, "Server stopping").into());
             }
+            if !restart {
+                monitor.restart_now();
+            }
             monitor.drain();
             log.event(Level::Info, name);
             Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
@@ -426,6 +450,14 @@ impl Application {
             ]))))
         });
         (name, probe)
+    }
+
+    /// Offers the unsaved state to the jobs that save it, for the time of an operation that
+    /// can take long.
+    pub(crate) fn offer(&mut self, scope: Scope) -> Open {
+        self.monitor
+            .checkpoint
+            .open(scope, &mut self.config, &mut self.data.measurement)
     }
 
     fn dispatch(
@@ -449,13 +481,6 @@ impl Application {
         }
         if path.starts_with("/v1/energy-management/reports") {
             return self.reports(row, &request);
-        }
-        if path == "/v1/homeassistant/location" {
-            return crate::location::handle(
-                &self.config,
-                self.connections.transport.as_ref(),
-                self.supervisor_token.as_deref(),
-            );
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
@@ -538,6 +563,7 @@ impl Application {
             },
         );
         if result.is_err()
+            && !self.monitor.cancelled()
             && row.0 == "POST"
             && matches!(
                 path,
@@ -563,7 +589,7 @@ impl Application {
             .map(drop);
         // The services hold parts of the application until here.
         drop(services);
-        if result.is_err() {
+        if result.is_err() && !self.monitor.cancelled() {
             self.log.ems_error(failed_stage(&self.ems));
         }
         self.report_run(true);
@@ -577,37 +603,11 @@ impl Application {
     ) {
         let settings_changed = self.config.settings_generation() != self.settings_generation;
         self.refresh(settings_changed);
-        self.report_unreadable();
         self.commit(publication::Outcome::Finished {
             settings_changed,
             changes,
             response,
         });
-    }
-
-    /// Reports each stored record that could not be read once (`_db_load_records` of
-    /// `core/databaseabc.py`), and a measurement file (`Measurement.load`). The log takes
-    /// fixed texts only, so it names no keys or paths.
-    fn report_unreadable(&mut self) {
-        let measurement = &mut self.data.measurement;
-        if measurement.take_file_set_aside() {
-            self.log.event(
-                Level::Error,
-                "Cannot load measurement.json, it is kept as measurement.json.invalid-<time>.",
-            );
-        }
-        if measurement.sequence.take_unreadable_report().is_some() {
-            self.log.event(
-                Level::Error,
-                "Skipped unreadable measurement records, they stay in the database.",
-            );
-        }
-        if self.data.prediction.take_unreadable() {
-            self.log.event(
-                Level::Error,
-                "Skipped unreadable prediction records, they stay in the database.",
-            );
-        }
     }
 
     fn refresh(&mut self, changed: bool) {
@@ -665,11 +665,24 @@ impl Service for Application {
         probes.push(self.control("fastapi_admin_server_shutdown_post"));
         probes
     }
+    fn outside(&mut self, row: &'static RouteRow) -> Option<Outside> {
+        if row.1 != "/v1/homeassistant/location" {
+            return None;
+        }
+        let access =
+            eos_adapter::adapter_access(&self.config, self.supervisor_token.as_deref()).ok();
+        let transport = self.connections.transport.clone();
+        Some(Box::new(move || {
+            crate::location::handle(access, transport.as_ref())
+        }))
+    }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
+            let offer = self.offer(scope(row));
             let reply = self.dispatch(row, request, &mut changes);
+            drop(offer);
             let reply = self.diagnose(reply);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.
@@ -691,6 +704,29 @@ impl Service for Application {
             self.finish(changes, Some((row, &reply)));
             reply
         })
+    }
+}
+
+/// What another thread can save during a request. Requests that do not wait for the network
+/// and compute little are named here, every other one offers everything.
+fn scope(row: &RouteRow) -> Scope {
+    let (method, path) = (row.0, row.1);
+    let below = |prefixes: &[&str]| prefixes.iter().any(|prefix| path.starts_with(prefix));
+    let local = [
+        "/v1/measurement/",
+        "/v1/logging/",
+        "/v1/admin/",
+        "/v1/profile",
+    ];
+    let local_reads = ["/v1/prediction/", "/v1/energy-management/"];
+    if below(&local) || method == "GET" && below(&local_reads) {
+        return Scope::Nothing;
+    }
+    match path {
+        "/v1/config/file" | "/v1/config/reset" | "/v1/config/revert" | "/v1/config/backup" => {
+            Scope::Measurements
+        }
+        _ => Scope::Everything,
     }
 }
 
@@ -741,8 +777,14 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             .update_prediction_provider(c, m, &mut run, id, force_enable, force_update)
             .map_err(|error| DataError::new(error.class, error.message))
     }
-    fn overview(&mut self, c: &ConfigEos, now: &DateTime) -> eos_predictionrest::overview::Extras {
-        overview::extras(self.ems, self.archive, c, now)
+    fn plan(&mut self) -> Option<eos_predictionrest::overview::Plan> {
+        overview::plan(self.ems)
+    }
+    fn pv_learning(&mut self) -> Option<Value> {
+        overview::learning(self.archive)
+    }
+    fn absences(&mut self, c: &ConfigEos, now: &DateTime) -> Option<Value> {
+        overview::absences(&self.ems.presence, c, now)
     }
 }
 
@@ -804,10 +846,12 @@ mod settings_tests {
         env.push(("EOS_DIR".into(), world.text.clone()));
         env.push(("EOS_CONFIG_DIR".into(), world.text.clone()));
         let inputs = world.inputs(env, Dict::new());
+        let log = Arc::new(Logger::new(None));
+        eos_log::attach(log.clone());
         Application::open(
             inputs,
             Some(Pins::new(instant_us("2026-09-16T08:20:30Z").unwrap())),
-            Arc::new(Logger::new(None)),
+            log,
             watch::channel(Settings::initial()).0,
             watch::channel(None).0,
         )
@@ -926,35 +970,76 @@ mod settings_tests {
                     files(&path, found);
                     found.push((path, vec![]));
                 } else {
-                    let content = fs::read(&path).unwrap();
+                    // SQLite notes its readers in the shared memory of an open database.
+                    let memory = path.extension().is_some_and(|name| name == "db-shm");
+                    let content = if memory {
+                        vec![]
+                    } else {
+                        fs::read(&path).unwrap()
+                    };
                     found.push((path, content));
                 }
             }
             found.sort();
         }
         let world = support::World::new("overview-read-only");
-        let mut app = application(&world);
+        let mut app = with_environment(
+            &world,
+            vec![
+                ("EOS_DATABASE__PROVIDER".into(), "SQLite".into()),
+                ("EOS_LOGGING__FILE_LEVEL".into(), "INFO".into()),
+            ],
+        );
         let update = r#"{"pvforecast":{"provider":"PVForecastAdaptiveAkkudoktor"},
             "presence":{"provider":"PresenceHistory","zones":{"home":{"measurement_key":"away"}}},
             "measurement":{"channels":{"away":{"quantity":"presence","unit":"1"}}}}"#;
         success(config(&mut app, "PUT", "", update));
-        let row = ROUTES
-            .iter()
-            .find(|row| row.1 == "/v1/prediction/overview")
-            .unwrap();
-        let (mut before, mut after) = (vec![], vec![]);
-        files(&world.root, &mut before);
-        let answer = success(app.handle(
-            row,
-            Request {
+        let archive = world.root.join("output/adaptive-pv/rust-sqlite.sqlite3");
+        fs::create_dir_all(archive.parent().unwrap()).unwrap();
+        fs::write(archive, "").unwrap();
+        let stored = world.root.join("presence-absences.json");
+        let damaged = r#"{"absences":[{"id":"a","start":"2026-12-24T12:00:00Z","label":["Clinic"],
+            "Clinic":1}]}"#;
+        fs::write(&stored, damaged).unwrap();
+        let overview = |app: &mut Application| {
+            let row = ROUTES
+                .iter()
+                .find(|row| row.1 == "/v1/prediction/overview")
+                .unwrap();
+            let request = Request {
                 method: "GET".into(),
                 path: row.1.into(),
                 ..Request::default()
-            },
-        ));
+            };
+            success(app.handle(row, request))
+        };
+        let (mut before, mut after) = (vec![], vec![]);
+        files(&world.root, &mut before);
+        let answer = overview(&mut app);
         assert_eq!(answer["notes"][0]["code"], "no_data", "{answer}");
         files(&world.root, &mut after);
         assert_eq!(before, after);
+
+        // With heat the absences are asked for. Then the store moves a damaged file, as for
+        // every other reader, and the log says why without its content.
+        let heat = r#"{"devices":{"heat_sources":{"pump":{"kind":"heat_pump","max_electric_power_w":2000,
+            "zone_ids":["home"],"heat_pump":{"preset":"aira_8"}}}},"thermal":{"zones":{"home":{}}}}"#;
+        success(config(&mut app, "PUT", "", heat));
+        assert!(stored.is_file());
+        let answer = overview(&mut app);
+        assert_eq!(
+            answer["heat"]["absences"],
+            serde_json::json!({"active":null,"next":null}),
+            "{answer}"
+        );
+        assert!(!stored.exists());
+        let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+        assert!(log.contains("Absence store unreadable"), "{log}");
+        assert!(
+            log.contains("label: string_type, unknown field: extra_forbidden"),
+            "{log}"
+        );
+        assert!(!log.contains("Clinic"), "{log}");
     }
 
     #[test]
@@ -1139,17 +1224,16 @@ mod settings_tests {
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
         assert_eq!(
             log.lines()
-                .filter(|line| line.contains("Database open failed"))
+                .filter(|line| line.contains("Database open failed") && !line.contains(&world.text))
                 .count(),
             1
         );
         assert_eq!(
             log.lines()
-                .filter(|line| line.contains("Cannot load measurement.json"))
+                .filter(|line| line.contains("Cannot load measurements, keeping the file as"))
                 .count(),
             1
         );
-        assert!(!log.contains(&world.text));
     }
 
     #[test]
@@ -1181,10 +1265,10 @@ mod settings_tests {
             app.finish(RunChanges::default(), None);
         }
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
-        for records in ["measurement", "prediction"] {
-            let text = format!("Skipped unreadable {records} records");
+        for namespace in ["Measurement", "LoadImport"] {
+            let text = format!("Skipped 1 unreadable records of database '{namespace}'");
             let lines = log.lines().filter(|line| line.contains(&text));
-            assert_eq!(lines.count(), 1, "{records}: {log}");
+            assert_eq!(lines.count(), 1, "{namespace}: {log}");
         }
     }
 

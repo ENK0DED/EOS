@@ -1058,10 +1058,12 @@ impl DataSequence {
         };
         let total = interval.total_seconds();
         if total < 1.0 || total % 1.0 != 0.0 || 3600.0 % total != 0.0 {
-            return Err(DataError::not_implemented(format!(
+            let text = format!(
                 "Interval {} seconds does not fit into hour in whole seconds.",
                 seconds_text(total)
-            )));
+            );
+            eos_log::error!("core.dataabc", "{text}");
+            return Err(DataError::not_implemented(text));
         }
         let Value::Dict(dict) = data else {
             return Err(DataError::new(

@@ -1,68 +1,54 @@
 //! What the energy management, the adaptive PV forecast and the presence forecast add to
 //! `GET /v1/prediction/overview`. Reading it stores and creates nothing.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Mutex};
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{DataError, Result};
 use eos_ems::EnergyManagement;
 use eos_livepv::Archive;
 use eos_optimization::solution::{Column, Frame, OptimizationSolution};
-use eos_predictionrest::overview::{
-    ADAPTIVE_PV_PROVIDER, Extras, HeatInterval, HeatPlan, PRESENCE_PROVIDER, Plan, Slots, stamp,
-};
+use eos_predictionrest::overview::{HeatInterval, HeatPlan, Plan, Slots, stamp};
 use eos_pydantic::value::Value;
 use eos_pydantic_time::objects::as_datetime;
+use eos_thermal::presencehistory::PresenceHistory;
 use eos_time::datetime::DateTime;
 
-pub(super) fn extras(
-    ems: &EnergyManagement,
-    archive: &Archive,
+/// A part that cannot be read is left out of the answer. The log says which one and why, but
+/// not with the message of the error, which can quote what is stored.
+fn shown<T>(what: &str, part: Result<Option<T>>) -> Option<T> {
+    part.unwrap_or_else(|error| {
+        eos_log::warning!(
+            "server.rest.predictionoverview",
+            "Prediction overview: {what} not readable ({})",
+            error.class
+        );
+        None
+    })
+}
+
+pub(super) fn plan(ems: &EnergyManagement) -> Option<Plan> {
+    let solution = ems.optimization_solution()?;
+    shown("the plan is", plan_of(ems, solution).map(Some))
+}
+
+pub(super) fn learning(archive: &Archive) -> Option<Value> {
+    let status = archive.stored_status().and_then(|status| {
+        status
+            .map(|status| eos_coremodel::pyjson::loads(&status.to_string()))
+            .transpose()
+            .map_err(DataError::from_core)
+    });
+    shown("adaptive PV status is", status)
+}
+
+pub(super) fn absences(
+    presence: &Mutex<PresenceHistory>,
     config: &ConfigEos,
     now: &DateTime,
-) -> Extras {
-    let selected = |section: &str, provider: &str| {
-        config
-            .section(section)
-            .and_then(|section| attr(section, "provider"))
-            .and_then(Value::as_str_like)
-            == Some(provider)
-    };
-    // A part that cannot be read is left out of the answer; the log says why.
-    fn shown<T>(config: &ConfigEos, what: &str, part: Result<Option<T>>) -> Option<T> {
-        part.unwrap_or_else(|error| {
-            let log = config.scoped(|| runtime::current().log.clone());
-            log.log(
-                "WARNING",
-                &format!(
-                    "Prediction overview: {what} not readable ({})",
-                    error.py_str()
-                ),
-            );
-            None
-        })
-    }
-    let mut extras = Extras {
-        plan: ems
-            .optimization_solution()
-            .and_then(|solution| shown(config, "the plan is", plan(ems, solution).map(Some))),
-        ..Extras::default()
-    };
-    if selected("pvforecast", ADAPTIVE_PV_PROVIDER) {
-        let status = archive.stored_status(config).and_then(|status| {
-            status
-                .map(|status| eos_coremodel::pyjson::loads(&status.to_string()))
-                .transpose()
-                .map_err(DataError::from_core)
-        });
-        extras.learning = shown(config, "adaptive PV status is", status);
-    }
-    if selected("presence", PRESENCE_PROVIDER) {
-        let summary = eos_presencerest::absence_summary(config, &ems.presence, now);
-        extras.absences = shown(config, "stored absences are", summary.map(Some));
-    }
-    extras
+) -> Option<Value> {
+    let summary = eos_presencerest::absence_summary(config, presence, now);
+    shown("stored absences are", summary.map(Some))
 }
 
 fn slots(frame: &Frame) -> Result<Slots> {
@@ -79,7 +65,7 @@ fn slots(frame: &Frame) -> Result<Slots> {
     })
 }
 
-fn plan(ems: &EnergyManagement, solution: &OptimizationSolution) -> Result<Plan> {
+fn plan_of(ems: &EnergyManagement, solution: &OptimizationSolution) -> Result<Plan> {
     let warnings = ems
         .ohmrakel42_solution()
         .and_then(|solution| attr(solution, "warnings"));

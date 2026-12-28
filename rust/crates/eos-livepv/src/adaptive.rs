@@ -34,6 +34,9 @@ const PATHS: &[&str] = &[
     "pvforecast/adaptive",
 ];
 
+/// The archive in its folder.
+const FILE: &str = "rust-sqlite.sqlite3";
+
 fn data_error(e: Error) -> DataError {
     DataError::new(e.class, e.message)
 }
@@ -82,7 +85,7 @@ impl Archive {
         let path = if let Some(Some(directory)) = self.0.path.get() {
             std::fs::create_dir_all(directory)
                 .map_err(|_| DataError::runtime("Cannot create adaptive PV archive folder"))?;
-            Some(directory.join("rust-sqlite.sqlite3"))
+            Some(directory.join(FILE))
         } else {
             None
         };
@@ -96,26 +99,32 @@ impl Archive {
 }
 
 impl Archive {
-    /// The stored status of the learning, without creating an archive: `None` before the
-    /// first forecast.
+    /// The stored status of the learning, `None` before the first forecast. An archive that
+    /// no update has opened yet is opened to read it alone and closed again: no file, schema
+    /// or storage choice comes from this.
     ///
     /// # Errors
     /// An archive that cannot be read.
-    pub fn stored_status(&self, config: &ConfigEos) -> Result<Option<serde_json::Value>> {
-        self.bind_storage(config)?;
-        let stored = match self.0.path.get() {
-            Some(Some(directory)) => directory.join("rust-sqlite.sqlite3").is_file(),
-            _ => false,
+    pub fn stored_status(&self) -> Result<Option<serde_json::Value>> {
+        let status = |store: &mut Store| store.metadata("status", None).map_err(data_error);
+        let status = if let Some(store) = self.0.store.get() {
+            let mut store = store
+                .try_borrow_mut()
+                .map_err(|_| DataError::runtime("The adaptive PV archive is in use"))?;
+            status(&mut store)?
+        } else {
+            let Some(Some(directory)) = self.0.path.get() else {
+                return Ok(None);
+            };
+            let path = directory.join(FILE);
+            if !path.is_file() {
+                return Ok(None);
+            }
+            let Some(mut store) = Store::open_read_only(&path).map_err(data_error)? else {
+                return Ok(None);
+            };
+            status(&mut store)?
         };
-        if self.0.store.get().is_none() && !stored {
-            return Ok(None);
-        }
-        let store = self.store(config)?;
-        let status = store
-            .try_borrow_mut()
-            .map_err(|_| DataError::runtime("The adaptive PV archive is in use"))?
-            .metadata("status", None)
-            .map_err(data_error)?;
         Ok(Some(status).filter(|status| !status.is_null()))
     }
 }

@@ -1,8 +1,8 @@
 //! Stepwise NREL coverage and measurement feedback of `pvforecastakkudoktorlocal.py`.
 
 use crate::{
-    HOUR, MAX_CELLS, MINUTE, Settings, bounds,
-    calibration::{MeterSource, Period, Sum, samples},
+    HOUR, MAX_CELLS, MINUTE, MODULE, Settings, bounds,
+    calibration::{Common, Consumer, Sum, samples},
     local::Frame,
     weather::Snow,
 };
@@ -156,18 +156,17 @@ pub fn simulate_snow_coverage(
 }
 
 pub(crate) fn observations(
-    s: &Settings,
+    consumer: &Consumer<'_>,
     frame: &Frame,
-    meters: &dyn MeterSource,
-    period: Period,
+    period: Option<&Common>,
     peak: f64,
-    zone: &str,
 ) -> Result<Vec<Observation>> {
-    if !s.feedback || period.is_none() || frame.times.is_empty() {
+    let s = consumer.settings;
+    let Some(period) = period.filter(|_| s.feedback && !frame.times.is_empty()) else {
         return Ok(Vec::new());
-    }
+    };
     let starts = frame.starts(s)?;
-    let Some((grid, energy)) = samples(meters, s, period, starts[0], true, zone)? else {
+    let Some((grid, energy)) = samples(consumer, period, starts[0], true)? else {
         return Ok(Vec::new());
     };
     let ceiling = 1.1 * peak / 1000.0 * (grid.step as f64 / HOUR as f64);
@@ -218,7 +217,15 @@ pub(crate) fn assume_usual_sun(frame: &Frame, planes: &mut [Plane]) {
     }
 }
 
-pub(crate) fn apply(frame: &mut Frame, planes: &[Plane], coverage: Coverage) {
+/// Reduce the power by the coverage. `start` is the run start and `observed` the number of
+/// measured intervals, for the log.
+pub(crate) fn apply(
+    frame: &mut Frame,
+    planes: &[Plane],
+    coverage: Coverage,
+    start: i64,
+    observed: usize,
+) {
     let mut plant = Vec::with_capacity(frame.times.len());
     for (row, (dc, ac)) in frame.dc.iter_mut().zip(&mut frame.ac).enumerate() {
         let mut total = 0.0;
@@ -237,6 +244,16 @@ pub(crate) fn apply(frame: &mut Frame, planes: &[Plane], coverage: Coverage) {
         *dc *= 1.0 - loss;
         *ac *= 1.0 - loss;
         plant.push(loss);
+    }
+    if coverage.corrections > 0 || plant.iter().any(|&v| v > 0.0) {
+        let row = frame.times.partition_point(|&t| t < start);
+        eos_log::info!(
+            MODULE,
+            "PVForecastAkkudoktorLocal snow: coverage {:.0}% at run start, {} correction(s) from \
+             {observed} measured interval(s).",
+            plant[row.min(plant.len() - 1)] * 100.0,
+            coverage.corrections
+        );
     }
     frame.coverage = Some(plant);
 }

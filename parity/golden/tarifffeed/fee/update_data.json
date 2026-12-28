@@ -62,7 +62,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -207,7 +208,13 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."],
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -243,7 +250,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -258,7 +266,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -294,7 +303,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -309,7 +319,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -334,7 +345,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -349,7 +361,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -412,7 +427,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -501,7 +517,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -575,7 +594,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -720,7 +740,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -794,7 +815,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -995,7 +1017,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1058,7 +1081,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -1324,7 +1348,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -1398,7 +1425,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -1711,7 +1739,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1785,7 +1814,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -1874,7 +1904,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1937,7 +1968,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -2082,7 +2114,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -2156,7 +2191,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -2366,7 +2402,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2440,7 +2477,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -2697,7 +2735,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2760,7 +2799,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -3073,7 +3113,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -3147,7 +3190,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -3236,7 +3280,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3310,7 +3355,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -3464,7 +3510,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3527,7 +3574,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -3728,7 +3776,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -3802,7 +3853,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -4059,7 +4111,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4133,7 +4186,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -4446,7 +4500,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4509,7 +4564,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -4607,7 +4663,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -4681,7 +4740,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -4826,7 +4886,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4900,7 +4961,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -5101,7 +5163,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5164,7 +5227,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -5421,7 +5485,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -5495,7 +5562,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -5817,7 +5885,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5891,7 +5960,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -5980,7 +6050,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6043,7 +6114,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -6188,7 +6260,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -6262,7 +6337,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -6463,7 +6539,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6537,7 +6614,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -6803,7 +6881,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6866,7 +6945,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -7179,7 +7259,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -7253,7 +7336,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -7342,7 +7426,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7416,7 +7501,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -7561,7 +7647,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7624,7 +7711,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -7834,7 +7922,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -7908,7 +7999,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -8165,7 +8257,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8239,7 +8332,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -8552,7 +8646,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8615,7 +8710,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -8704,7 +8800,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -8778,7 +8877,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -8932,7 +9032,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9006,7 +9107,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -9207,7 +9309,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9270,7 +9373,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -9527,7 +9631,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -9601,7 +9708,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -9914,7 +10022,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9988,7 +10097,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -10086,7 +10196,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10149,7 +10260,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -10294,7 +10406,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -10368,7 +10483,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -10569,7 +10685,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10643,7 +10760,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -10900,7 +11018,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10963,7 +11082,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -11285,7 +11405,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -11359,7 +11482,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -11448,7 +11572,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11522,7 +11647,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -11667,7 +11793,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11730,7 +11857,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -11931,7 +12059,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -12005,7 +12136,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -12271,7 +12403,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -12345,7 +12478,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -12658,7 +12792,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -12721,7 +12856,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -12810,7 +12946,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -12884,7 +13023,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -13029,7 +13169,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13103,7 +13244,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -13313,7 +13455,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13376,7 +13519,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -13633,7 +13777,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -13707,7 +13854,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -14020,7 +14168,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -14094,7 +14243,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -14183,7 +14333,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -14246,7 +14397,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -14400,7 +14552,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -14474,7 +14629,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -14675,7 +14831,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -14749,7 +14906,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -15006,7 +15164,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -15069,7 +15228,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -15382,7 +15542,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -15456,7 +15619,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -15554,7 +15718,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -15628,7 +15793,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -15773,7 +15939,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -15836,7 +16003,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -16037,7 +16205,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -16111,7 +16282,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -16368,7 +16540,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -16442,7 +16615,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -16764,7 +16938,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -16827,7 +17002,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -16916,7 +17092,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -16990,7 +17169,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -17135,7 +17315,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -17209,7 +17390,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -17410,7 +17592,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -17473,7 +17656,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -17739,7 +17923,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -17813,7 +18000,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -18126,7 +18314,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -18200,7 +18389,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -18289,7 +18479,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -18352,7 +18543,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -18497,7 +18689,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -18571,7 +18766,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -18781,7 +18977,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -18855,7 +19052,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -19112,7 +19310,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -19175,7 +19374,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -19488,7 +19688,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -19562,7 +19765,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -19651,7 +19855,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -19725,7 +19930,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -19879,7 +20085,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -19942,7 +20149,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -20143,7 +20351,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -20217,7 +20428,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -20474,7 +20686,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -20548,7 +20761,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -20861,7 +21075,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -20924,7 +21139,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -21022,7 +21238,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -21096,7 +21315,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -21241,7 +21461,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -21315,7 +21536,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -21516,7 +21738,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -21579,7 +21802,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -21836,7 +22060,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -21910,7 +22137,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -22232,7 +22460,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -22306,7 +22535,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -22395,7 +22625,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -22458,7 +22689,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -22603,7 +22835,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -22677,7 +22912,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -22878,7 +23114,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -22952,7 +23189,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -23218,7 +23456,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -23281,7 +23520,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -23594,7 +23834,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -23668,7 +23911,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -23757,7 +24001,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -23831,7 +24076,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -23976,7 +24222,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -24039,7 +24286,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -24249,7 +24497,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -24323,7 +24574,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -24580,7 +24832,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -24654,7 +24907,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -24967,7 +25221,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -25030,7 +25285,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -25119,7 +25375,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_feedin_amt_wh`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -25193,7 +25452,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -25347,7 +25607,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -25421,7 +25682,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -25622,7 +25884,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -25685,7 +25948,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -25942,7 +26206,10 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecfeefixed", "No time windows configured for `elecfee_consumption_percent_amt`, defaulting to 0."]
+    ]
    }
   },
   {
@@ -26016,7 +26283,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -26329,7 +26597,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -26403,7 +26672,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -26501,7 +26771,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -26581,7 +26852,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[]"
    },
@@ -26596,7 +26868,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   }
  ]

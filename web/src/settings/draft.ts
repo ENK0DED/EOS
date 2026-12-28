@@ -1,6 +1,14 @@
 /** Compare local configuration edits with the server and prepare writable changes. */
 import { Array as Arr } from "effect";
-import { kindOf, resolve, schema, type CompactSchema, type Path, type SchemaNode } from "./schema";
+import {
+  kindOf,
+  nodeAt,
+  resolve,
+  schema,
+  type CompactSchema,
+  type Path,
+  type SchemaNode,
+} from "./schema";
 import { isMasked, isSecretKey, stripMasked } from "./secrets";
 
 /** One write of the configuration: `PUT /v1/config/{path}` with the value. */
@@ -82,11 +90,15 @@ export function writable(
   );
 }
 
+/** Names of map entries that cannot be a segment of `v1/config/{path}`. */
+const unaddressable = /\/|^\.{0,2}$/;
+
 /**
  * The writes that turn `base` into `draft`, as few and as deep as the schema allows.
  *
  * Read-only fields are never written and a masked secret is left as it is. A removed map
- * entry replaces the whole map, a changed list the whole list.
+ * entry replaces the whole map, a changed list the whole list, and so does a change below a name
+ * that has no path of its own.
  */
 export function changes(
   node: SchemaNode | undefined,
@@ -115,7 +127,8 @@ export function changes(
         ? changes(resolved?.map, base[name], draft[name], [...path, name], from)
         : [{ path: [...path, name], value: writable(resolved?.map, draft[name], from) }],
     );
-    if (!removed.length) return edits;
+    const named = edits.every((edit) => !unaddressable.test(edit.path[path.length]!));
+    if (!removed.length && named) return edits;
     return [{ path, value: writable(resolved, draft, from), map: { removed, edits } }];
   }
   return [{ path, value: writable(resolved, draft, from) }];
@@ -148,6 +161,36 @@ function mergeOver(current: unknown, value: unknown): unknown {
   const merged: Json = { ...current };
   for (const [key, item] of Object.entries(value)) merged[key] = mergeOver(current[key], item);
   return merged;
+}
+
+/**
+ * The open edits whose value somebody else changed between two answers of the server. The path
+ * of an entry that is gone ends at the entry.
+ */
+export function overtaken(before: unknown, after: unknown, open: readonly Change[]): Path[] {
+  return open.flatMap((change): Path[] => {
+    if (change.map) return overtaken(before, after, change.map.edits);
+    const node = nodeAt(change.path);
+    const [was, is] = [before, after].map(
+      (config) => writable(node, getAt(config, change.path)) ?? null,
+    );
+    // The server may have the edit already, with the defaults of the fields left out.
+    if (deepEqual(was, is) || deepEqual(mergeOver(is, change.value), is)) return [];
+    const gone = change.path.findIndex(
+      (_, index) => getAt(after, change.path.slice(0, index + 1)) === undefined,
+    );
+    return [gone < 0 ? change.path : change.path.slice(0, gone + 1)];
+  });
+}
+
+/** The draft with the server's value at the path, or without the path if the server has none. */
+export function takeOver<T>(draft: T, server: unknown, path: Path): T {
+  const value = getAt(server, path);
+  if (value !== undefined) return setAt(draft, path, value);
+  const parent = path.slice(0, -1);
+  const { [path.at(-1)!]: _gone, ...rest } = (getAt(draft, parent) ?? {}) as Json;
+  const empty = Object.keys(rest).length === 0 && getAt(server, parent) == null;
+  return setAt(draft, parent, empty ? null : rest);
 }
 
 /** Join path segments for the configuration API. */

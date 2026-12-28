@@ -56,8 +56,9 @@ pub struct Settings {
     pub enabled: bool,
     /// `server.host`: the address the server listens on.
     pub host: String,
-    /// `server.mdns_host`: the address to announce instead.
-    pub mdns_host: Option<IpAddr>,
+    /// `server.mdns_host`: the address to announce instead. One that can not be announced
+    /// is a problem that is told, no reason to announce others.
+    pub mdns_host: Option<String>,
     /// `server.port`.
     pub port: u16,
     /// `server.eosdash_port`, if `server.startup_eosdash` is set.
@@ -104,6 +105,14 @@ fn joined(addresses: &[IpAddr]) -> String {
 /// Same addresses in any order.
 fn same_set(a: &[IpAddr], b: &[IpAddr]) -> bool {
     a.iter().all(|address| b.contains(address)) && b.iter().all(|address| a.contains(address))
+}
+
+/// The addresses of a service. One with a zone (`2001:db8::1%eth0`) can not be announced;
+/// the error is that of `socket.inet_pton`, which zeroconf calls.
+fn parsed(addresses: &[String]) -> io::Result<Vec<IpAddr>> {
+    let parsed = addresses.iter().map(|address| address.parse());
+    let parsed: Result<_, _> = parsed.collect();
+    parsed.map_err(|_| io::Error::other("illegal IP address string passed to inet_pton"))
 }
 
 /// The announcement of the server while it runs.
@@ -172,8 +181,9 @@ impl<N: Network> Announcement<N> {
     async fn refreshes(&mut self) {
         loop {
             let host = self.settings.host.clone();
-            let mdns_host = self.settings.mdns_host;
-            let mut search = tokio::task::spawn_blocking(move || detect(&System, &host, mdns_host));
+            let mdns_host = self.settings.mdns_host.clone();
+            let mut search =
+                tokio::task::spawn_blocking(move || detect(&System, &host, mdns_host.as_deref()));
             // Other hosts still get answers while a name server is slow.
             let found = loop {
                 tokio::select! {
@@ -241,7 +251,7 @@ impl<N: Network> Announcement<N> {
     }
 
     /// `_refresh`: announce the service or its changed addresses; the time to the next check.
-    pub async fn refresh(&mut self, addresses: Vec<IpAddr>, interfaces: Interfaces) -> Duration {
+    pub async fn refresh(&mut self, addresses: Vec<String>, interfaces: Interfaces) -> Duration {
         if addresses.is_empty() {
             let text = if self.service.is_none() {
                 "EOS has no network address to announce yet via mDNS, it tries again every 30 s."
@@ -252,12 +262,12 @@ impl<N: Network> Announcement<N> {
             self.report(text.to_owned(), text);
             return RETRY_INTERVAL;
         }
-        let done = match &self.service {
-            None => self.register(addresses, interfaces).await,
-            Some(service) if !same_set(&addresses, &service.addresses) => {
+        let done = match (&self.service, parsed(&addresses)) {
+            (None, _) => self.register(&addresses, interfaces).await,
+            (Some(service), Ok(addresses)) if !same_set(&addresses, &service.addresses) => {
                 self.update(addresses, interfaces).await
             }
-            Some(_) => Ok(()),
+            (Some(_), parsed) => parsed.map(drop),
         };
         match done {
             Ok(()) => self.problem = None,
@@ -296,8 +306,9 @@ impl<N: Network> Announcement<N> {
         Ok(names)
     }
 
-    async fn register(&mut self, addresses: Vec<IpAddr>, interfaces: Interfaces) -> io::Result<()> {
+    async fn register(&mut self, addresses: &[String], interfaces: Interfaces) -> io::Result<()> {
         let (id, hostname) = self.names().await?;
+        let addresses = parsed(addresses)?;
         let versions = Versions::of(&addresses);
         let mut service = service(&self.settings, &id, addresses, &hostname);
         // Kept here, so that a stop while it registers closes the sockets too.

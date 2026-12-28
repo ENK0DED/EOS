@@ -165,6 +165,9 @@ impl<'a> ElectricDevices<'a> {
     }
 }
 
+/// The module of the reference that logs the messages of the resolver.
+const MODULE: &str = "optimization.request.devices";
+
 use crate::forecast::MAX_FORECAST_SLOTS;
 use crate::grid::{TimeGrid, add_seconds};
 use crate::{Error, Result};
@@ -561,6 +564,14 @@ impl DeviceResolver<'_> {
             .unwrap_or_else(|| now.clone());
         let held = (now.timestamp()? - began.timestamp()?) / 3600.0;
         if held >= s.max_hold_hours {
+            eos_log::error!(
+                MODULE,
+                "Full charge of {} held for {held:.1} h without an increase of {}; no longer \
+                 holding it (full_charge_max_hold_hours = {} h).",
+                s.id(),
+                s.counter.as_deref().unwrap_or_default(),
+                float_repr(s.max_hold_hours)
+            );
             return Ok((None, None));
         }
         let limit = add_seconds(&began, seconds(s.max_hold_hours)?)?;
@@ -599,7 +610,15 @@ impl DeviceResolver<'_> {
             let samples = self.samples(key, &since(1.0)?)?;
             match fullcharge::completion_counter_deadline(&samples, now, interval)? {
                 Some(dt) => Some(dt),
-                None => fullcharge::full_charge_deadline(&history, now, interval, Num::Int(101))?,
+                None => {
+                    eos_log::warning!(
+                        MODULE,
+                        "No readings of the full charge completion counter {key} of {}; \
+                         counting the interval from the oldest state of charge sample.",
+                        s.id()
+                    );
+                    fullcharge::full_charge_deadline(&history, now, interval, Num::Int(101))?
+                }
             }
         } else {
             fullcharge::full_charge_deadline(
@@ -610,6 +629,11 @@ impl DeviceResolver<'_> {
             )?
         };
         let Some(deadline) = deadline else {
+            eos_log::warning!(
+                MODULE,
+                "No state of charge history for {}; cannot schedule its periodic full charge.",
+                s.id()
+            );
             return Ok(None);
         };
         if deadline.timestamp()? > grid.slot_start(grid.control_slots)?.timestamp()? {
@@ -617,10 +641,26 @@ impl DeviceResolver<'_> {
         }
         let target = policy.soc_percentage as f64;
         unit.max_soc_pct = py::max(unit.max_soc_pct, target);
+        let text = |moment: &DateTime| moment.str().map_err(|e| Error::of(&e));
         if !s.allow_grid {
+            eos_log::info!(
+                MODULE,
+                "Periodic full charge of {} to {}% due by {}; PV surplus only.",
+                s.id(),
+                policy.soc_percentage,
+                text(&deadline)?
+            );
             return Ok(None);
         }
         let enforced = fullcharge::enforced_full_charge_deadline(&deadline, now)?;
+        eos_log::info!(
+            MODULE,
+            "Periodic full charge of {} to {}% due by {}; enforced by {}.",
+            s.id(),
+            policy.soc_percentage,
+            text(&deadline)?,
+            text(&enforced)?
+        );
         let mut full = FullChargeTarget::new(
             target,
             grid.slot_of(&enforced, false)?.clamp(0, grid.control_slots),
@@ -634,6 +674,14 @@ impl DeviceResolver<'_> {
             };
             full.hold_slots = slots(remaining.unwrap_or(0.0) * 3600.0);
             if let Some(end) = until {
+                eos_log::info!(
+                    MODULE,
+                    "Holding the full charge of {} until {} at the earliest; waiting for {} to \
+                     increase.",
+                    s.id(),
+                    text(&end)?,
+                    s.counter.as_deref().unwrap_or_default()
+                );
                 unit.full_charge_hold_slots =
                     slots(end.timestamp()? - grid.start.timestamp()?).max(1);
             }

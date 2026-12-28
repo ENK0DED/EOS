@@ -5,6 +5,7 @@ use eos_data::sequence::DataSequence;
 use eos_loadfeed::{
     interpolator::Interpolator, loadakkudoktor::*, loadvrm, record_class, support::datetime,
 };
+use eos_log::Level;
 use eos_parity::{Array, Value as G};
 use eos_providersettings::{prediction::*, seams::PredictionProviderIds};
 use eos_pydantic::{
@@ -100,11 +101,19 @@ fn updates() {
         let mut seq = DataSequence::new(record_class(true), id);
         let t = Fixtures::new(vec![]);
         assert!(eos_loadfeed::enabled(&model, id));
-        let outcome = if id == ADJUSTED_ID {
-            update_adjusted(&mut seq, &i, &t)
-        } else {
-            update(&mut seq, &i, &t)
-        };
+        let (outcome, messages) = logged(Level::Info, || {
+            let outcome = if id == ADJUSTED_ID {
+                update_adjusted(&mut seq, &i, &t)
+            } else {
+                update(&mut seq, &i, &t)
+            };
+            if let (Ok((_, status)), Some(last)) = (&outcome, &last)
+                && status.stale
+            {
+                report_stale(&mut None, "meter", last).unwrap();
+            }
+            outcome
+        });
         let mut events = vec![];
         if let Ok((_, s)) = &outcome {
             if s.queried {
@@ -126,7 +135,34 @@ fn updates() {
                 events.push(G::List(row))
             }
         }
-        result(&mut seq, &t, outcome.err(), Some(events))
+        result(&mut seq, &t, (outcome.err(), messages), Some(events))
+    })
+}
+#[test]
+fn stale_meters_warn_once_per_end() {
+    replay("loadfeed/akkudoktor/stale_adjustment", |c| {
+        let start = date(c.arg("setup").unwrap().get("ems_start").unwrap());
+        let mut reported = None;
+        G::list(c.arg("ends").unwrap().as_list().unwrap().iter().map(|end| {
+            let last = datetime(
+                Input::Str(end.as_str().unwrap().into()),
+                Some("Europe/Berlin"),
+            )
+            .unwrap();
+            // The first reading is old enough for a full week in every step.
+            let first = &last
+                .subtract(&eos_time::datetime::Units {
+                    days: eos_time::timedelta::Num::Int(10),
+                    ..Default::default()
+                })
+                .unwrap();
+            logged(Level::Debug, || {
+                if measurement_window(&start, first, &last).unwrap().is_none() {
+                    report_stale(&mut reported, "meter", &last).unwrap();
+                }
+            })
+            .1
+        }))
     })
 }
 #[test]
@@ -161,7 +197,7 @@ fn vrm() {
             zone: setup.get("timezone").unwrap().as_str().ok(),
         };
         let mut seq = DataSequence::new(record_class(false), loadvrm::ID);
-        let error = loadvrm::update(&mut seq, &i, &t).err();
+        let error = logged(Level::Info, || loadvrm::update(&mut seq, &i, &t).err());
         result(&mut seq, &t, error, None)
     })
 }

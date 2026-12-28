@@ -33,6 +33,8 @@ use crate::numpyarray::{ArrayError, FloatArray, all_finite, array_f64, array_of_
 use crate::numpyprint::NdArrayObject;
 use crate::profile::{BATTERY_PROFILE_KIND, BatteryProfile, BatteryProfileStore, ProfileError};
 
+const MODULE: &str = "devices.settings.batterysettings";
+
 /// BatteryCapacityEstimate. All output fields are required, including warnings.
 pub fn battery_capacity_estimate() -> &'static Arc<ModelClass> {
     static MODEL: OnceLock<Arc<ModelClass>> = OnceLock::new();
@@ -884,9 +886,13 @@ impl BatteryDevice {
                     curves = Some(found);
                     scales = profile.scale_efficiency_curves();
                 }
-                Err(error) if error.is_resolution_error() => errors.push(format!(
-                    "{error} Using the powers at the operating point without power tables."
-                )),
+                Err(error) if error.is_resolution_error() => {
+                    let message = format!(
+                        "{error} Using the powers at the operating point without power tables."
+                    );
+                    eos_log::error!(MODULE, "{message}");
+                    errors.push(message);
+                }
                 Err(error) => return Err(error),
             }
         }
@@ -1049,7 +1055,7 @@ impl BatteryDevice {
 
     /// `resolve_operating_parameters_or_defaults`: the parameters for the optimization, with
     /// defaults for configuration errors; `(parameters, use_profile_tables)`. With `report`,
-    /// the message Python logs with `logger.error` is appended to `errors`.
+    /// the message Python logs with `logger.error` is logged and appended to `errors`.
     ///
     /// # Errors
     ///
@@ -1119,11 +1125,13 @@ impl BatteryDevice {
             }
         };
         if !problems.is_empty() && report {
-            errors.push(format!(
+            let message = format!(
                 "{} Using defaults for the optimization: {}.",
                 problems.join(" "),
                 defaults.join(", ")
-            ));
+            );
+            eos_log::error!(MODULE, "{message}");
+            errors.push(message);
         }
         Ok((parameters, use_profile_tables))
     }

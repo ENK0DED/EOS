@@ -33,6 +33,7 @@ import requests
 import requests.adapters
 
 from parity.datastandin import decode, stand_ins
+from parity.logcapture import messages
 from parity.rest import harness
 from parity.targets.datetimeutil import _context, frozen_process
 
@@ -210,7 +211,8 @@ def run_update(  # noqa: PLR0913
 
     Returns:
         ``outcome``: ``None`` or the exception; ``records``: the records afterwards;
-        ``outgoing``: the outgoing requests.
+        ``outgoing``: the outgoing requests; ``messages``: what the update logged
+        (``parity/logcapture.py``).
     """
     from akkudoktoreos.core import coreabc
 
@@ -237,13 +239,18 @@ def run_update(  # noqa: PLR0913
             for date, values in before:
                 await provider.update_value(decode({"dt": date}), values)
             outcome: Optional[list[str]] = None
-            with network(fixtures) as pins:
+            with network(fixtures) as pins, messages() as logged:
                 try:
                     await provider._update_data()
                 except Exception as exception:  # noqa: BLE001 - every exception is an outcome
                     outcome = error(exception)
                 outgoing = list(pins.outgoing)
             dumped = (await provider.to_dict_async())["records"]
-            return {"outcome": outcome, "records": records(dumped, keys), "outgoing": outgoing}
+            return {
+                "outcome": outcome,
+                "records": records(dumped, keys),
+                "outgoing": outgoing,
+                "messages": logged,
+            }
 
         return asyncio.run(run())

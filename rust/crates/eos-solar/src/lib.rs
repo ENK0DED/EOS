@@ -19,7 +19,7 @@ use eos_pvlib::{
     prediction::pvforecastpvlib::PvWeather,
     times::{DatetimeIndex, Unit},
 };
-use eos_pvlocal::{pvlib, pvlib_plane, weather::Site};
+use eos_pvlocal::{calibration::Reported, pvlib, pvlib_plane, weather::Site};
 use eos_pydantic::value::Value;
 use eos_time::{duration::Duration, timedelta::Num};
 
@@ -34,9 +34,10 @@ pub fn register_akkudoktor(
     prediction: &mut Prediction,
     mut remote: impl FnMut(&mut Update<'_, '_>) -> Result<()> + 'static,
 ) -> Result<()> {
+    let reported = Reported::default();
     prediction.set_updater(eos_pvlocal::local::PROVIDER_ID, move |u| {
         if is_local(u.inputs.config) {
-            update_local(u)
+            update_local(u, &reported)
         } else {
             remote(u)
         }
@@ -50,15 +51,18 @@ fn field<'a>(config: &'a ConfigEos, section: &str, name: &str) -> &'a Value {
         .unwrap_or(&Value::None)
 }
 
-fn planes(config: &ConfigEos) -> Result<&[Value]> {
+/// The configured planes. `module` logs that there are none.
+fn planes<'a>(config: &'a ConfigEos, module: &'static str) -> Result<&'a [Value]> {
     match field(config, "pvforecast", "planes") {
         Value::List(items) if items.len() > 256 => {
             Err(DataError::not_supported("Too many PV planes"))
         }
         Value::List(items) if !items.is_empty() => Ok(items),
-        _ => Err(DataError::value(
-            "Requested PV forecast, but no planes configured.",
-        )),
+        _ => {
+            let text = "Requested PV forecast, but no planes configured.";
+            eos_log::error!(module, "Configuration error: {text}");
+            Err(DataError::value(text))
+        }
     }
 }
 
@@ -88,9 +92,9 @@ fn site(u: &Update<'_, '_>) -> Result<Site> {
 // prediction/pvforecastpvlib.py:PVForecastPVLib._update_data. The weather
 // provider already ran in registry order. Use the same keys, boundaries and
 // quarter-hour grid as the Python call, including the three unused columns.
-fn update_pvlib(u: &mut Update<'_, '_>) -> Result<()> {
+fn update_pvlib(u: &mut Update<'_, '_>, reported: &mut pvlib::Reported) -> Result<()> {
     let c = u.inputs.config;
-    let planes = planes(c)?
+    let planes = planes(c, "prediction.pvforecastpvlib")?
         .iter()
         .map(pvlib_plane)
         .collect::<Result<Vec<_>>>()?;
@@ -188,5 +192,5 @@ fn update_pvlib(u: &mut Update<'_, '_>) -> Result<()> {
         zone: site.timezone.as_deref().unwrap_or("UTC"),
     };
     // This provider does not set update_datetime.
-    pvlib::update(&mut u.base.sequence, &inputs, u.inputs.transport)
+    pvlib::update(&mut u.base.sequence, &inputs, reported, u.inputs.transport)
 }

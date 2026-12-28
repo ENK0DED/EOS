@@ -667,6 +667,49 @@
      "waits": null
     }
    ]
+  },
+  {
+   "label": "an address with a zone",
+   "args": {
+    "settings": {
+     "port": 8503,
+     "startup_eosdash": true,
+     "eosdash_port": 8504,
+     "host": "0.0.0.0",
+     "mdns_host": null
+    },
+    "steps": [
+     {
+      "addresses": ["2001:db8::1%eth0"],
+      "interfaces": "all"
+     },
+     {
+      "addresses": ["2001:db8::1%eth0"],
+      "interfaces": "all"
+     }
+    ]
+   },
+   "result": [
+    {
+     "calls": [],
+     "logged": [
+      ["WARNING", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: illegal IP address string passed to inet_pton"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [
+      ["DEBUG", "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s: illegal IP address string passed to inet_pton"]
+     ],
+     "waits": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    {
+     "calls": [],
+     "logged": [],
+     "waits": null
+    }
+   ]
   }
  ]
 }

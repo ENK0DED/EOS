@@ -125,6 +125,45 @@ impl Connection {
             return Err(DbError::value("embedded null byte"));
         }
         let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE;
+        Self::open(path, flags)
+    }
+
+    /// Open an existing file that only this process writes, and that it does not write now.
+    /// A closed database is read without locks, so nothing is created beside it. After a
+    /// crash its write-ahead log is read too, for which SQLite needs its shared memory file.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` on an embedded NUL or the exception from SQLite.
+    pub fn connect_read_only(path: &[u8]) -> DbResult<Self> {
+        if path.contains(&0) {
+            return Err(DbError::value("embedded null byte"));
+        }
+        // An empty authority, so that no part of the path is taken for one.
+        let mut uri = if path.starts_with(b"/") {
+            b"file://".to_vec()
+        } else {
+            b"file:".to_vec()
+        };
+        for &byte in path {
+            if byte.is_ascii_alphanumeric() || b"/-_.".contains(&byte) {
+                uri.push(byte);
+            } else {
+                uri.extend(format!("%{byte:02X}").bytes());
+            }
+        }
+        let left = |suffix: &[u8]| {
+            let log = [path, suffix].concat();
+            std::fs::metadata(OsStr::from_bytes(&log)).is_ok_and(|log| log.len() > 0)
+        };
+        if !left(b"-wal") && !left(b"-journal") {
+            uri.extend(b"?immutable=1");
+        }
+        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI;
+        Self::open(&uri, flags)
+    }
+
+    fn open(path: &[u8], flags: OpenFlags) -> DbResult<Self> {
         // rusqlite installs the same five-second busy timeout as sqlite3.connect.
         let db = rusqlite::Connection::open_with_flags(OsStr::from_bytes(path), flags).map_err(
             |error| {
