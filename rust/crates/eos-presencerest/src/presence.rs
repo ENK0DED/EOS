@@ -7,7 +7,6 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_coremodel::pydantic::{model_dump, uuid4};
@@ -55,19 +54,17 @@ fn invalid(e: Error) -> Raised {
     }
 }
 
-fn store_io(config: &ConfigEos) -> StoreIo {
-    let log = config.scoped(|| runtime::current().log.clone());
+fn store_io() -> StoreIo {
     StoreIo {
         uuid4: Box::new(|| {
             u128::from_str_radix(&uuid4().replace('-', ""), 16)
                 .unwrap_or_default()
                 .to_be_bytes()
         }),
-        log_error: Box::new(move |message| log.log("ERROR", message)),
     }
 }
 
-fn fixture_io(config: &ConfigEos) -> StoreIo {
+fn fixture_io() -> StoreIo {
     let mut counter = 0u64;
     StoreIo {
         uuid4: Box::new(move || {
@@ -79,7 +76,6 @@ fn fixture_io(config: &ConfigEos) -> StoreIo {
             id[8] = (id[8] & 63) | 128;
             id
         }),
-        ..store_io(config)
     }
 }
 
@@ -159,7 +155,7 @@ pub fn open_fixture_store(config: &ConfigEos, history: &Mutex<PresenceHistory>) 
     let mut history = history
         .lock()
         .map_err(|_| DataError::runtime("Presence history unavailable"))?;
-    open(config, &mut history, &|| fixture_io(config)).map(drop)
+    open(config, &mut history, &fixture_io).map(drop)
 }
 
 /// Register the real PresenceHistory on the caller's registry, sharing the EMS
@@ -248,7 +244,7 @@ fn update(
         store: &measurement,
         error: &failed,
     };
-    let io = || store_io(config);
+    let io = store_io;
     let inputs = settings.inputs(start, u.window.hours, &samples, &io);
     let mut history = history
         .lock()
@@ -339,7 +335,7 @@ pub(crate) fn handle(endpoint: &str, args: &Arguments, state: &State<'_>) -> Res
         .ok_or_else(unavailable)?
         .lock()
         .map_err(|_| unavailable())?;
-    let store = open(state.config, &mut history, &|| store_io(state.config))
+    let store = open(state.config, &mut history, &store_io)
         .map_err(|e| Raised::other(&e.class, &e.message))?;
     let record = match endpoint {
         "get_absences" => return store.summary(None).map_err(unexpected),

@@ -434,7 +434,7 @@ impl RegistryCache for &eos_cache::coreabc::Registry {
     fn read(&self, key: &str) -> Result<Option<String>> {
         use eos_cache::filestore::CacheFileStore;
         let store = CacheFileStore::new(self)?;
-        let Some(file) = store.get(self, key, &Default::default())? else {
+        let Some(file) = store.get(key, &Default::default())? else {
             return Ok(None);
         };
         file.seek(0)?;

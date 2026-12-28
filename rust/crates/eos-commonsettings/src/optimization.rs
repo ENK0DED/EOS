@@ -199,12 +199,10 @@ pub fn ignore_former_search_setting(path: &str, value: &Value) -> Result<(), Err
             return Ok(());
         }
     }
-    runtime::log(
-        "WARNING",
-        &format!(
-            "Configuration: optimization/{path} is ignored. It has no effect, as OHMRAKEL42 is \
+    eos_log::warning!(
+        "optimization.optimization",
+        "Configuration: optimization/{path} is ignored. It has no effect, as OHMRAKEL42 is \
              always used. See optimization/search for the settings of its search."
-        ),
     );
     Ok(())
 }
@@ -634,13 +632,11 @@ fn validate_penalties(value: &Value) -> Result<Value, FnError> {
                 .insert(name.clone());
             if new {
                 let names: Vec<String> = known.iter().map(|(name, _)| name.str()).collect();
-                runtime::log(
-                    "WARNING",
-                    &format!(
-                        "optimization.penalties: '{name}' is unknown and has no effect. Known \
+                eos_log::warning!(
+                    "optimization.optimization",
+                    "optimization.penalties: '{name}' is unknown and has no effect. Known \
                          are: {}.",
-                        names.join(", ")
-                    ),
+                    names.join(", ")
                 );
             }
             prices.insert(key.clone(), price.clone());

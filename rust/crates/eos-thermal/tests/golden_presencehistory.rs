@@ -205,7 +205,6 @@ fn provider(call: &Call, folder: &Path) -> Result<eos_thermal::Result<Golden>, E
         data_folder: &path,
         store_io: &|| StoreIo {
             uuid4: Box::new(|| [0; 16]),
-            log_error: Box::new(|msg| panic!("{msg}")),
         },
     };
     for body in corrections {

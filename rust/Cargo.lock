@@ -284,6 +284,7 @@ name = "eos-cache"
 version = "0.0.0"
 dependencies = [
  "eos-coremodel",
+ "eos-log",
  "eos-parity",
  "eos-pydantic",
  "eos-time",
@@ -296,6 +297,7 @@ name = "eos-commonsettings"
 version = "0.0.0"
 dependencies = [
  "eos-coremodel",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",
@@ -314,6 +316,7 @@ dependencies = [
  "eos-data",
  "eos-database",
  "eos-devsettings",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -357,6 +360,7 @@ dependencies = [
  "eos-coremodel",
  "eos-database",
  "eos-devsettings",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -568,6 +572,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-devsettings",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-prediction",
@@ -622,6 +627,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-log"
+version = "0.0.0"
+
+[[package]]
 name = "eos-logging"
 version = "0.0.0"
 dependencies = [
@@ -630,6 +639,7 @@ dependencies = [
  "eos-core",
  "eos-coremodel",
  "eos-http",
+ "eos-log",
  "eos-providersettings",
  "eos-pydantic",
  "eos-time",
@@ -768,6 +778,7 @@ dependencies = [
  "eos-data",
  "eos-devsettings",
  "eos-loadfeed",
+ "eos-log",
  "eos-parity",
  "eos-pricefeed",
  "eos-profile",
@@ -825,6 +836,7 @@ dependencies = [
  "eos-devsettings",
  "eos-ems",
  "eos-http",
+ "eos-log",
  "eos-numeric",
  "eos-prediction",
  "eos-profile",
@@ -847,6 +859,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-holtwinters",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -1065,6 +1078,7 @@ dependencies = [
  "eos-legacy",
  "eos-liveprices",
  "eos-livepv",
+ "eos-log",
  "eos-logging",
  "eos-measurement",
  "eos-measurementrest",
@@ -1133,6 +1147,7 @@ name = "eos-tarifffeed"
 version = "0.0.0"
 dependencies = [
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pricefeed",
@@ -1149,6 +1164,7 @@ version = "0.0.0"
 dependencies = [
  "eos-core",
  "eos-heatpump",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-parity",

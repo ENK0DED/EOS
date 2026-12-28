@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-log.workspace = true
 eos-coremodel.workspace = true
 eos-pydantic.workspace = true
 # Python's `str` methods, `int(str)`, `float(str)` and `repr(str)`.

@@ -13,6 +13,7 @@ use std::io::{self, IsTerminal, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Instant;
 
 use eos_commonsettings::logsettings;
@@ -107,6 +108,8 @@ impl Outputs {
 pub struct Logger {
     fallback: Option<String>,
     started: Instant,
+    /// The lowest level a sink takes, to be read without waiting for a write.
+    lowest: AtomicI64,
     outputs: Mutex<Outputs>,
 }
 
@@ -125,6 +128,7 @@ impl Logger {
         Self {
             fallback,
             started: Instant::now(),
+            lowest: AtomicI64::new(20),
             outputs: Mutex::new(Outputs {
                 settings: None,
                 console,
@@ -151,6 +155,19 @@ impl Logger {
         if output.settings.as_ref() == Some(&settings) {
             return Ok(());
         }
+        let result = self.replace(&mut output, settings, actions);
+        let file = output.file.as_ref().map(|(_, level)| *level);
+        let lowest = file.map_or(output.console_level, |file| file.min(output.console_level));
+        self.lowest.store(lowest, Ordering::Relaxed);
+        result
+    }
+
+    fn replace(
+        &self,
+        output: &mut Outputs,
+        settings: TrackedLogging,
+        actions: Vec<TrackAction>,
+    ) -> Result<(), Error> {
         output.settings = None;
         output.file = None;
         let level_no =
@@ -189,7 +206,11 @@ impl Logger {
 
     #[track_caller]
     fn emit(&self, level: &'static str, source: &'static str, message: &str) {
-        let result = record::build(self.started, level, source, message).and_then(|record| {
+        self.write_record(record::build(self.started, level, source, message));
+    }
+
+    fn write_record(&self, record: Result<Record, Error>) {
+        let result = record.and_then(|record| {
             self.outputs
                 .lock()
                 .map_err(|_| Error::Write)?
@@ -217,19 +238,6 @@ impl Logger {
     #[track_caller]
     pub fn critical(&self, message: &'static str) {
         self.emit("CRITICAL", "server", message);
-    }
-
-    /// A record of the configuration, if it is a warning or an error: the user may have to
-    /// act on it. These records name settings, devices and entities. The messages of pydantic
-    /// leave out the rejected value, which may be a credential. The other records are for
-    /// developers and can hold any value.
-    pub fn configuration(&self, level: &str, message: &str) {
-        let level = match level {
-            "WARNING" => "WARNING",
-            "ERROR" => "ERROR",
-            _ => return,
-        };
-        self.emit(level, "config", message);
     }
 
     /// Record the most recent `EnergyManagement.log`. Diagnostic details can
@@ -260,6 +268,23 @@ impl Logger {
     }
 }
 
+/// The messages of the library crates. They have the text and the module of the reference.
+impl eos_log::Sink for Logger {
+    fn enabled(&self, level: eos_log::Level) -> bool {
+        level.no() >= self.lowest.load(Ordering::Relaxed)
+    }
+
+    fn write(&self, message: &eos_log::Record<'_>) {
+        // The records of the configuration below WARNING are for developers and can hold any
+        // value. The others name settings, devices and entities. The messages of pydantic
+        // leave out the rejected value, which may be a credential.
+        if message.module.starts_with("config.") && message.level < eos_log::Level::Warning {
+            return;
+        }
+        self.write_record(record::library(self.started, message));
+    }
+}
+
 impl LogSink for Logger {
     fn log(&self, record: LogRecord) {
         let (source, message) = record::http_summary(&record);
@@ -275,15 +300,8 @@ impl LogSink for Logger {
         self.emit(record::level_name(level), source, &message);
     }
 
-    fn provider_failure(&self, id: &'static str, enabled: bool) {
-        // The integration recognizes this phrase. Never include the request or error text.
-        let level = if enabled { "ERROR" } else { "WARNING" };
-        self.emit(
-            level,
-            "prediction",
-            &format!("Provider {id} fails on update"),
-        );
-    }
+    // `eos-prediction` logs the failure itself, with its reason.
+    fn provider_failure(&self, _id: &'static str, _enabled: bool) {}
 
     fn exception(&self, class: &str, _message: &str) {
         self.emit("ERROR", "loguru", record::exception_summary(class));
