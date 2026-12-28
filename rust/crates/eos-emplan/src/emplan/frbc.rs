@@ -434,14 +434,16 @@ model_class!(
         )
 );
 
-const PEAK_SHAVING: &str = "Grid import power [W] the site should not exceed while this instruction is active. Charging from the grid is reduced to stay within it, and where the operation mode holds the battery, the battery still discharges to cover the import above it (threshold peak shaving). Where the mode already discharges for the local load, it changes nothing. None means no threshold.";
+const PEAK_SHAVING: &str = "Grid import power [W] the site should not exceed while this instruction is active: the grid import limit, or inside a reserve window of the battery the import the plan expects (not while the plan charges it from the grid or holds a full charge), whichever is lower. Charging from the grid is reduced to stay within it, and where the operation mode holds the battery, the battery still discharges to cover the import above it (threshold peak shaving). Where the mode already discharges for the local load, it changes nothing. None means no threshold.";
 
-/// `FRBCInstruction._reject_bool_threshold`: a boolean is no power (`False` would read as a
+const PV_CHARGE_LIMIT: &str = "Power [W] the battery charges with from PV surplus at most while this instruction is active; the rest of the surplus is fed in. The rated charge power means no limit. None means that the adapter of the battery applies no limit.";
+
+/// `FRBCInstruction._reject_bool_power`: a boolean is no power (`False` would read as a
 /// limit of 0 W).
-fn reject_bool_threshold(value: &Value, _info: &Info) -> Result<Value, FnError> {
+fn reject_bool_power(value: &Value, _info: &Info) -> Result<Value, FnError> {
     if matches!(value, Value::Bool(_)) {
         return Err(FnError::Value(
-            "The peak shaving threshold is a power in watts, not a boolean.".to_owned(),
+            "The limit is a power in watts, not a boolean.".to_owned(),
         ));
     }
     Ok(value.clone())
@@ -484,10 +486,21 @@ model_class!(
                     ("examples", Value::List(vec![Value::None, Value::from(8000_i64)])),
                 ])),
         )
+        .field(
+            "pv_charge_limit_w",
+            Type::optional(Type::Float),
+            Field::default(Value::None)
+                .ge(0_i64)
+                .allow_inf_nan(false)
+                .json_schema_extra(schema_extra(vec![
+                    ("description", Value::from(PV_CHARGE_LIMIT)),
+                    ("examples", Value::List(vec![Value::None, Value::from(2500_i64)])),
+                ])),
+        )
         .field_validator(
-            &["peak_shaving_threshold_w"],
-            "_reject_bool_threshold",
-            FieldValidatorFn::Before(Arc::new(reject_bool_threshold)),
+            &["peak_shaving_threshold_w", "pv_charge_limit_w"],
+            "_reject_bool_power",
+            FieldValidatorFn::Before(Arc::new(reject_bool_power)),
         )
 );
 
