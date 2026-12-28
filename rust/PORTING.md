@@ -10879,7 +10879,7 @@ neighbours of a window for `context` skip records without the key. `run_compact`
 dense means and sparse floor snapping. The import models try frame then dated data
 before plain JSON. An import checks all values before it stores the first.
 
-`validity` holds `validity_seconds` of `optimization/forecast.py` and
+`validity` holds `validity_seconds` of `optimization/forecast.py`. `covered` holds
 `PredictionImportProvider._drop_covered_values`: `ImportOptions::replace_covered` turns
 it on for predictions (`data/import/run_covered`). Naive date-times of an import are
 local times of the location. `import::with_naive_input_timezone` replaces the ContextVar

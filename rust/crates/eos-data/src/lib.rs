@@ -10,6 +10,7 @@
 
 pub mod batterycapacity;
 pub mod container;
+mod covered;
 mod database;
 pub mod difflib;
 pub mod error;
