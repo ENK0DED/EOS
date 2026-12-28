@@ -114,6 +114,7 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     let (publish, settings) = watch::channel(Settings::initial());
     let (stop, mut stopping) = watch::channel(None);
     let log = Arc::new(Logger::new(env::var("EOS_LOGGING__LEVEL").ok()));
+    eos_log::install(log.clone());
     let init_log = log.clone();
     let frozen = pins.clone();
     let owner = Worker::start_inner(
