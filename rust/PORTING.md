@@ -12015,7 +12015,9 @@ operation runs to completion even if its caller disconnects, until a stop ends i
 `GET /v1/homeassistant/location` reads its settings on the worker and asks Home Assistant
 in a thread of its own (`Service::outside`).
 
-A save does not wait for a long operation of the worker (`eos_server::checkpoint`). Before
+A save does not wait for a long operation of the worker: not for a provider, not for an
+adapter that is read or written (Home Assistant, Node-RED, the MQTT service of the
+Supervisor), not for the planning (`eos_server::checkpoint`). Before
 an operation that can wait for the network or plan, the worker offers the unsaved
 configuration and measurements of that moment, again after the adapters have read new
 values and before it publishes changed settings. With SQLite it writes the changed rows
@@ -12026,6 +12028,10 @@ operation: an older state never replaces a newer one. A new route gets an offer 
 `runtime::scope` names it as local. The lock of the offer, the one of the cache and the one
 of the runtime observations are never held together. See
 `runtime/tests/stop.rs` `periodic_saves_do_not_wait_for_a_prediction_update`.
+
+Requests that need the worker do wait for its running operation, except for health, the
+runtime status, restart and stop. In the reference they are answered while a provider or an
+adapter is asked.
 
 `eos-server/tests/worker.rs` exercises the router with a thread-confined store.
 After building the web app, run the optional loopback check from `rust/` with
@@ -12690,13 +12696,23 @@ server then ends in this order:
 
 That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. Only the
 save of the predictions waits for the worker, as an update may be changing them; like in
-the reference, a hanging provider costs the predictions since their last save. A cancelled
-run stops at its next step: before the acquisition, the update, the search, the
-publication, the dispatch and every single request, and within the search where that checks
-its time. It publishes no plan, sends no command, leaves no report and ends with the stage
-`IDLE`. A request that is already on its way is not interrupted, and its answer is ignored.
+the reference, a hanging provider costs the predictions since their last save. In the same
+5 s the worker saves the measurements that the last run read after its last offer, and
+closes the connection to the MQTT broker (at most 2 s). If it does not get to that, those
+readings are lost and the broker publishes the last will, which has the same text. The mDNS
+announcement is withdrawn while the background jobs end.
+
+A cancelled run stops at its next step: before the acquisition, the update, the search, the
+publication and the dispatch, before every single request, adapter and MQTT entity, and
+within the search where that checks its time. If that is before the publication, there is no
+plan. It sends no further command, leaves no report, counts no error of an adapter, logs no
+failure of a provider and ends with the stage `IDLE`. A request that is already on its way
+is not interrupted, and its answer is ignored.
 An accepted operation that did not start before the stop answers 503. See
-`eos-server/src/lifecycle.rs`, `runtime/tests/stop.rs` and `eos-ems`
+`eos-server/src/lifecycle.rs`, `runtime/tests/stop.rs`
+(`a_stop_saves_what_was_answered_while_a_provider_hangs`,
+`a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more`,
+`requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant`) and `eos-ems`
 `a_run_ends_at_the_next_step_when_the_server_stops`.
 Restart and
 shutdown flush pending automatic edits without rewriting an untouched
