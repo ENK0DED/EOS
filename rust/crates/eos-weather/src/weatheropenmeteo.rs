@@ -11,6 +11,7 @@ use eos_requests::{ParamValue, Params, Transport};
 
 /// `WeatherOpenMeteo.provider_id()`.
 pub const PROVIDER_ID: &str = "OpenMeteo";
+const MODULE: &str = "prediction.weatheropenmeteo";
 const URL: &str = "https://api.open-meteo.com/v1/forecast";
 const HOURLY: &[&str] = &[
     "temperature_2m",
@@ -138,10 +139,14 @@ pub fn update(
         Some(parameters(inputs)?),
         |response, records| {
             let hourly = object(response)?;
-            let times = match hourly
+            let times = hourly
                 .get_str("time")
-                .ok_or_else(|| DataError::key("time"))?
-            {
+                .ok_or_else(|| DataError::key("time"))?;
+            eos_log::info!(
+                MODULE,
+                "Using direct radiation values from Open-Meteo (GHI, DNI, DHI)"
+            );
+            let times = match times {
                 Value::List(values) => values,
                 other => {
                     return Err(DataError::type_error(format!(
@@ -183,6 +188,10 @@ pub fn update(
     seq.delete_by_datetime(Some(&first), None)?;
     for record in records {
         seq.insert_by_datetime(record)?;
+    }
+    let radiation = seq.key_to_raw_series("weather_ghi", None, None, true)?;
+    if radiation.index.is_empty() {
+        eos_log::warning!(MODULE, "No GHI data received from Open-Meteo");
     }
     water(seq, first, Some(add_hours(&last, 1)?))
 }
