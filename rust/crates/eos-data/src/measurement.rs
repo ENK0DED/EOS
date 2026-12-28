@@ -24,7 +24,7 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// MeasurementDataRecord, with quality hidden from numeric import and retrieval.
@@ -56,6 +56,24 @@ pub struct MeterPeriod {
     pub last: DateTime,
     /// Meter limiting the end of the period.
     pub last_key: String,
+}
+
+/// The complete text of a measurement file, see [`Measurement::snapshot`].
+pub struct Snapshot {
+    path: PathBuf,
+    json: String,
+}
+
+impl Snapshot {
+    /// Replaces the file.
+    ///
+    /// # Errors
+    ///
+    /// The kind of the first failed step. The former file stays complete.
+    pub fn write(&self) -> Result<()> {
+        eos_coremodel::persistence::replace(&self.path, self.json.as_bytes())
+            .map_err(|e| DataError::runtime(format!("Measurement snapshot failed: {}", e.kind())))
+    }
 }
 
 /// Measurement, owned by the caller. Imports and ordinary lookups use the sequence.
@@ -687,8 +705,23 @@ impl Measurement {
             self.sequence.save()?;
             return Ok(true);
         }
-        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+        let Some(snapshot) = self.snapshot(fs, folder)? else {
             return Ok(false);
+        };
+        snapshot.write()?;
+        self.sequence.snapshot_saved();
+        Ok(true)
+    }
+
+    /// The measurement file as [`Measurement::save`] writes it without a database, for a save
+    /// on another thread while the measurements are in use. `None` without a data folder.
+    ///
+    /// # Errors
+    ///
+    /// Invalid records, and more data than the file may hold.
+    pub fn snapshot(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Snapshot>> {
+        let Some(path) = folder.map(|p| p.join("measurement.json")) else {
+            return Ok(None);
         };
         use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
         let options = DumpsOptions {
@@ -714,11 +747,10 @@ impl Measurement {
                 "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
             ));
         }
-        eos_coremodel::persistence::replace(&fs.os_path(&path), json.as_bytes()).map_err(|e| {
-            DataError::runtime(format!("Measurement snapshot failed: {}", e.kind()))
-        })?;
-        self.sequence.snapshot_saved();
-        Ok(true)
+        Ok(Some(Snapshot {
+            path: fs.os_path(&path),
+            json,
+        }))
     }
 
     /// Warm the recent database window. Without a database, validate
