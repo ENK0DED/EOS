@@ -313,10 +313,8 @@ impl Services for Hooks {
         start: &DateTime,
         observation: &DateTime,
         _: &mut Measurement,
-        force: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        assert!(!force);
         assert!(start.timestamp()? < observation.timestamp()?);
         self.events.push(stage.as_str());
         if stage == Stage::DataAcquisition {
@@ -511,7 +509,6 @@ fn predictions_are_updated_once_per_run_and_a_provider_alone() {
             _: Stage,
             _: &DateTime,
             _: &mut Measurement,
-            _: bool,
             _: Option<&Published>,
         ) -> Result<()> {
             self.calls.push("adapter".into());

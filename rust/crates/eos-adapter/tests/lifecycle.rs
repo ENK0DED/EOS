@@ -899,13 +899,12 @@ fn acquisition_reads_live_settings_between_providers() {
             _: &DateTime,
             observation: &DateTime,
             measurement: &mut Measurement,
-            force_enable: bool,
             _: Option<&eos_ems::Published>,
         ) -> eos_ems::Result<()> {
             assert_eq!(stage, eos_ems::Stage::DataAcquisition);
             assert_eq!(instant_us(observation).unwrap(), OBSERVATION);
             self.adapter
-                .acquire(config, measurement, self.wire, observation, force_enable)
+                .acquire(config, measurement, self.wire, observation, false)
                 .map_err(|error| eos_ems::Error::of(&error))
         }
 

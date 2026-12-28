@@ -199,25 +199,24 @@ impl Services for Run<'_> {
         _: &DateTime,
         observation: &DateTime,
         measurement: &mut Measurement,
-        force_enable: bool,
         published: Option<&Published>,
     ) -> Result<()> {
         let c = &mut self.connections;
         // Acquisition can assign meter keys even on a later failure.
-        let enabled = force_enable || !c.adapter.enabled_providers(config).is_empty();
+        let enabled = !c.adapter.enabled_providers(config).is_empty();
         let generation = config.settings_generation();
         let transport = c.transport.as_ref();
         let result = match (stage, published) {
             (Stage::DataAcquisition, _) => {
                 c.adapter
-                    .acquire(config, measurement, transport, observation, force_enable)
+                    .acquire(config, measurement, transport, observation, false)
             }
             (Stage::ControlDispatch, Some(plan)) => c.adapter.dispatch(
                 config,
                 transport,
                 &plan.energy_management_plan,
                 Some(&plan.optimization_solution),
-                force_enable,
+                false,
             ),
             _ => return Ok(()),
         };
