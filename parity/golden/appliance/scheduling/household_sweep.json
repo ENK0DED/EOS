@@ -1249,7 +1249,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -2524,7 +2525,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -2974,7 +2976,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -3437,7 +3440,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -4094,7 +4098,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -5094,7 +5099,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -5742,6 +5748,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["WARNING", "devices.appliancescheduling", "Home appliance 'appliance_60': deadline 2024-10-27 20:00:00+01:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-10-27 22:00:00+01:00."]
     ]
    }
   },
@@ -6527,6 +6536,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_71': run start 2024-10-27 00:47:00+02:00 is not plausible at 2024-10-27 00:12:00+02:00 (run duration 2400.0 s); planned as not running."]
     ]
    }
   },
@@ -7167,7 +7179,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -7671,7 +7684,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -8820,6 +8834,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_101': run start 2024-10-27 03:30:00+01:00 is not plausible at 2024-10-27 01:09:00+02:00 (run duration 1800.0 s); planned as not running."]
     ]
    }
   },
@@ -9124,6 +9141,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_110': run start 2024-10-27 03:13:00+01:00 is not plausible at 2024-10-27 02:04:00+02:00 (run duration 10800.0 s); planned as not running."]
     ]
    }
   },
@@ -9877,7 +9897,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -10951,6 +10972,10 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["INFO", "devices.appliancescheduling", "Home appliance 'appliance_130': run started 2024-10-27 03:40:00+01:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."],
+     ["INFO", "devices.appliancescheduling", "Home appliance 'appliance_131': run started 2024-10-27 02:34:00+02:00 is past its duration of 7200.0 s and still running; kept until the device reports it finished."]
     ]
    }
   },
@@ -11655,6 +11680,9 @@
      {"$f64": "40a2fc0000000000", "repr": "2430.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_140': run start 2024-10-27 02:03:00+02:00 is not plausible at 2024-10-27 05:09:00+01:00 (run duration 3600.0 s); planned as not running."]
     ]
    }
   },
@@ -12547,7 +12575,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -13581,6 +13610,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_161': run start 2024-10-27 00:52:00+02:00 is not plausible at 2024-10-27 02:12:00+02:00 (run duration 1800.0 s); planned as not running."]
     ]
    }
   },
@@ -13913,7 +13945,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -14766,6 +14799,12 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_180': run start 2024-10-27 02:09:00+02:00 is not plausible at 2024-10-27 00:14:00+02:00 (run duration 3600.0 s); planned as not running."],
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_181': run start 2024-10-27 00:34:00+02:00 is not plausible at 2024-10-27 00:14:00+02:00 (run duration 1800.0 s); planned as not running."],
+     ["WARNING", "devices.appliancescheduling", "Home appliance 'appliance_181': deadline 2024-10-27 12:00:00+01:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-10-27 12:30:00+01:00."],
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_182': run start 2024-10-27 02:26:00+02:00 is not plausible at 2024-10-27 00:14:00+02:00 (run duration 10800.0 s); planned as not running."]
     ]
    }
   },
@@ -15281,6 +15320,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "40905d5555555555", "repr": "1047.3333333333333"},
      {"$f64": "4053355555555555", "repr": "76.83333333333333"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_190': run start 2024-10-27 03:50:00+01:00 is not plausible at 2024-10-27 02:10:00+02:00 (run duration 600.0 s); planned as not running."]
     ]
    }
   },
@@ -16267,6 +16309,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_201': run start 2024-10-27 00:30:00+02:00 is not plausible at 2024-10-27 00:02:00+02:00 (run duration 3600.0 s); planned as not running."]
     ]
    }
   },
@@ -16698,7 +16743,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -17732,6 +17778,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_221': run start 2024-10-27 00:17:00+02:00 is not plausible at 2024-10-27 00:07:00+02:00 (run duration 10800.0 s); planned as not running."]
     ]
    }
   },
@@ -18721,6 +18770,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["ERROR", "devices.appliancescheduling", "Home appliance 'appliance_230': run start 2024-10-27 02:24:00+02:00 is not plausible at 2024-10-27 02:09:00+02:00 (run duration 7200.0 s); planned as not running."]
     ]
    }
   },
@@ -19076,7 +19128,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -19831,7 +19884,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -20623,7 +20677,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -21080,7 +21135,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "4095740000000000", "repr": "1373.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -21372,7 +21428,8 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
-    ]
+    ],
+    "log": []
    }
   },
   {
@@ -22127,6 +22184,9 @@
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "log": [
+     ["INFO", "devices.appliancescheduling", "Home appliance 'appliance_291': run started 2024-10-27 00:07:00+02:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."]
     ]
    }
   }

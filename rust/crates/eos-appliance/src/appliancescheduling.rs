@@ -29,6 +29,8 @@ use crate::appliancehistory::{OpenOrders, exact_rule_applies, safe_choices, touc
 use crate::appliancemasks::{OrderMasks, check_day, check_moment, check_span, opens_on, shift};
 use crate::pynum::{Int, Mask, UNMAPPABLE_BYTES, copy, push, reserve};
 
+const MODULE: &str = "devices.appliancescheduling";
+
 /// `STALE_RUN_FACTOR`: a run in progress whose start is more than this many run durations
 /// ago is taken as a stale report.
 pub const STALE_RUN_FACTOR: f64 = 2.0;
@@ -917,6 +919,15 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         let now = in_zone(observation, &zone)?;
         let elapsed = seconds_between(&now, &started)?;
         if elapsed < 0.0 || elapsed > STALE_RUN_FACTOR * self.run_duration_seconds {
+            eos_log::error!(
+                MODULE,
+                "Home appliance '{}': run start {} is not plausible at {} (run duration {} s); \
+                 planned as not running.",
+                self.device_id,
+                started.str()?,
+                now.str()?,
+                float_repr(self.run_duration_seconds)
+            );
             return Ok(());
         }
         let slot_seconds = self.slot_seconds;
@@ -967,6 +978,16 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
             end
         };
         self.pinned_run_date = Some(in_zone(&started, &zone)?.date());
+        if elapsed >= self.run_duration_seconds {
+            eos_log::info!(
+                MODULE,
+                "Home appliance '{}': run started {} is past its duration of {} s and still \
+                 running; kept until the device reports it finished.",
+                self.device_id,
+                started.str()?,
+                float_repr(self.run_duration_seconds)
+            );
+        }
         self.pinned_start_datetime = Some(started);
         self.pinned_end_datetime = Some(pinned_end);
         Ok(())
@@ -1059,8 +1080,17 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
             return Ok(relaxed);
         };
         self.deadline_relaxed = true;
-        // The warning names the end of the run.
-        self.run_end_datetime(first, slot0)?;
+        let run_end = self.run_end_datetime(first, slot0)?;
+        if let Some(deadline) = &self.deadline_datetime {
+            eos_log::warning!(
+                MODULE,
+                "Home appliance '{}': deadline {} can not be met - running as early as \
+                 possible instead (BEST_EFFORT). Run ends {}.",
+                self.device_id,
+                deadline.str()?,
+                run_end.str()?
+            );
+        }
         Ok(if self.num_cycles == Int::from(1_i64) {
             vec![first]
         } else {
