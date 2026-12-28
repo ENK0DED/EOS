@@ -94,6 +94,15 @@ pub trait Transport {
         Ok(())
     }
 
+    /// Called when a call has ended, before its result is used.
+    ///
+    /// # Errors
+    ///
+    /// Replaces the result, e.g. of a call that nobody waits for any more.
+    fn check_answer(&self) -> Result<()> {
+        Ok(())
+    }
+
     /// `adapter.send(request, timeout=timeout)`: the response head, the body still to read.
     ///
     /// # Errors
@@ -436,7 +445,9 @@ pub fn request(
         pools: Pools::default(),
         timeout: arguments.timeout,
     };
-    call.send(&prepared, arguments.allow_redirects.unwrap_or(true))
+    let answer = call.send(&prepared, arguments.allow_redirects.unwrap_or(true));
+    transport.check_answer()?;
+    answer
 }
 
 /// `requests.get(url, **arguments)`.
