@@ -39,6 +39,10 @@ impl KeyBound {
 /// `(min_key, max_key)` of `get_key_range`.
 pub type KeyRange = (Option<Vec<u8>>, Option<Vec<u8>>);
 
+/// A page of [`DatabaseBackend::record_page`]: keys and values, `None` for a value that
+/// cannot be read (no blob, or larger than [`MAX_RECORD_BYTES`]).
+pub type RecordPage = Vec<(Vec<u8>, Option<Vec<u8>>)>;
+
 /// A value of a statistics dict (`get_backend_stats`, `db_get_stats`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stat {
@@ -250,7 +254,7 @@ pub trait DatabaseBackend {
         _namespace: &str,
         _reverse: bool,
         _limit: usize,
-    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+    ) -> DbResult<RecordPage> {
         Err(DbError::unsupported("paged reads on this backend"))
     }
 

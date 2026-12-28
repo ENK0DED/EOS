@@ -10493,13 +10493,16 @@ options for configuration tests. See `parity/targets/database{core,records,sqlit
   `numpy.float64`, `Enum` members, `UNBOUND_WINDOW`). They live here: `eos-core` has no
   pickle, and the reader of `eos-scipy` is private to that crate.
 - `src/timestamp.rs`: `DatabaseTimestamp` and the sentinels. Python picks the
-  comparison by the left operand (`ts <= UNBOUND_START` holds for a 4-digit year);
-  `==` and the hash are those of the text, so `DatabaseTimestamp("UNBOUND_START") ==
+  comparison by the left operand, a timestamp compares with the text of the sentinel;
+  `==` and the hash are those of the text, so `DatabaseTimestamp("-UNBOUND_START") ==
   UNBOUND_START`. Where the mixin asks `is UNBOUND_START`, the port asks `is_start()`.
 - `src/compression.rs`: `gzip.compress`/`decompress` over zlib 1.3.1 built from source;
   the gzip `mtime` comes from the clock of `eos-time`.
 - `src/backend.rs`, `src/records.rs`: `DatabaseBackendABC`, `NoDB` and the record mixin
-  `DatabaseRecordProtocolMixin` (trait `DatabaseRecordProtocol`).
+  `DatabaseRecordProtocolMixin` (trait `DatabaseRecordProtocol`). Records are stored
+  with their date-time in UTC. The key of a stored record is right where a local time of
+  a former version comes back one hour early (the repeated hour of a clock change). A
+  record that cannot be read is skipped and stays in the database.
 - `src/sqlite3.rs`, `src/sqlitedb.rs`: the part of `sqlite3` the backend uses, over the
   SQLite `libsqlite3-sys` bundles, and `SQLiteDatabase` with its statement texts. The
   helpers refuse a row with a wrong number of bindings, SQL with several statements
@@ -10536,14 +10539,11 @@ refused with `NotImplementedError`.
   reader and the drop of values do not recurse. `Path.mkdir` creates up to 900
   missing folders and refuses more (Python: `RecursionError` near 1000).
 - With SQLite, `_extend_boundaries` binds the sentinels as text and SQLite orders every
-  blob after every text: `key >= 'UNBOUND_START'` holds for every key and `key <
+  blob after every text: `key >= '-UNBOUND_START'` holds for every key and `key <
   'UNBOUND_END'` for none. So the left neighbour below the loaded range is found and
   the right neighbour above it is never found, in Python and in the port.
-- `Database.reset_instance()` closes the class attribute `_db`, not the instance's
-  backend: Python frees that backend at the next switch to its provider, the port drops
-  it at once; both leave the same files. After `NoDB.reset_instance()`, Python's
-  `Database.reset_instance()` deadlocks on the one `SingletonMixin._lock`; the port has
-  no singletons.
+- After `NoDB.reset_instance()`, Python's `Database.reset_instance()` deadlocks on the
+  one `SingletonMixin._lock`; the port has no singletons.
 - Unexpected SQLite TEXT columns and non-blob keys are refused.
 - A date-time whose zone is `pydantic_core.TzInfo` (`Tz::Core`) is written as the
   pendulum `FixedTimezone` of its offset and reads back as that zone: the same offset
@@ -10877,9 +10877,15 @@ compaction tiers. The file fallback includes both computed key lists. See
 database section. Share it on one thread and pass `store(namespace)?` to each
 sequence. SQLite uses the existing eos-database paths, transactions,
 compression and pickle formats. Null and NoDB keep persistence off. A namespace
-has one metadata dict with a cutoff per compaction tier. An ambiguous date uses
-the datetime pickle form that preserves the fold. Open and decode failures
-propagate to the caller. Migration of arbitrary Python files is outside scope.
+has one metadata dict with a cutoff per compaction tier. Records are stored with
+their date-time in UTC. Files of former versions hold local times, in the second
+hour of a clock change as a datetime with its fold (`tests/data/former_storage.db`).
+Where a date-time does not match its key, the key is right. A record that cannot be
+read is skipped, by deletions, vacuum and compaction too, and stays in the database;
+`DataSequence::take_unreadable_report` gives the message to log. Vacuum and deletions
+therefore read what they remove. Open failures and keys that are no timestamp
+propagate to the caller (Python skips such a key on loading). Migration of arbitrary
+Python files is outside scope.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.

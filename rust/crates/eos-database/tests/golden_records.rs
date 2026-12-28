@@ -151,6 +151,11 @@ impl Record for SampleRecord {
         }
     }
 
+    fn set_date_time(&mut self, date_time: DateTime) -> DbResult<()> {
+        self.date_time = Some(date_time);
+        Ok(())
+    }
+
     fn repr(&self) -> String {
         format!(
             "SampleRecord(date_time={}, value={})",
@@ -159,20 +164,6 @@ impl Record for SampleRecord {
                 .map_or_else(|| "None".to_owned(), DateTime::repr),
             self.value.map_or_else(|| "None".to_owned(), Number::repr)
         )
-    }
-
-    fn py_eq(&self, other: &Self) -> bool {
-        let same_dt = match (&self.date_time, &other.date_time) {
-            (None, None) => true,
-            (Some(a), Some(b)) => a.eq(b).unwrap_or(false),
-            _ => false,
-        };
-        let same_value = match (self.value, other.value) {
-            (None, None) => true,
-            (Some(a), Some(b)) => a.get() == b.get(),
-            _ => false,
-        };
-        same_dt && same_value
     }
 }
 
@@ -768,18 +759,19 @@ fn snapshot(seq: &mut SampleSequence) -> DbResult<Golden> {
 
 // ---------------------------------------------------------------- operations
 
-enum Filter {
-    HasValue,
-    Raise,
-    Gt(f64),
-}
+type Filter = Box<dyn FnMut(&SampleRecord) -> DbResult<bool>>;
 
 fn filter_in(desc: &Golden) -> Result<Option<Filter>, Error> {
     Ok(match desc {
         Golden::Null => None,
-        Golden::Str(s) if s == "has_value" => Some(Filter::HasValue),
-        Golden::Str(s) if s == "raise" => Some(Filter::Raise),
-        Golden::List(items) => Some(Filter::Gt(items[1].as_f64()?)),
+        Golden::Str(s) if s == "has_value" => Some(Box::new(|record| Ok(record.value.is_some()))),
+        Golden::Str(s) if s == "raise" => Some(Box::new(|_| Err(DbError::value("filter refused")))),
+        Golden::List(items) => {
+            let x = items[1].as_f64()?;
+            Some(Box::new(move |record| {
+                Ok(record.value.is_some_and(|v| v.get() > x))
+            }))
+        }
         other => return Err(err(format!("filter {other:?}"))),
     })
 }
@@ -843,20 +835,8 @@ fn run_op(seq: &mut SampleSequence, op: &[Golden]) -> Result<DbResult<Golden>, E
         "get" => {
             let target = opt_ts(&args[0])?.ok_or_else(|| err("target"))?;
             let window = window_in(&args[1])?;
-            let filter = filter_in(&args[2])?;
-            let mut call = |record: &SampleRecord| -> DbResult<bool> {
-                match &filter {
-                    Some(Filter::HasValue) => Ok(record.value.is_some()),
-                    Some(Filter::Raise) => Err(DbError::value("filter refused")),
-                    Some(Filter::Gt(x)) => Ok(record.value.is_some_and(|v| v.get() > *x)),
-                    None => Ok(true),
-                }
-            };
-            let record_filter: Option<RecordFilter<'_, SampleRecord>> = if filter.is_some() {
-                Some(&mut call)
-            } else {
-                None
-            };
+            let mut filter = filter_in(&args[2])?;
+            let record_filter = filter.as_mut().map(|f| f as RecordFilter<'_, SampleRecord>);
             match seq.db_get_record(&target, &window, record_filter) {
                 Ok(record) => position(seq, record.as_ref()),
                 Err(error) => Err(error),
@@ -864,11 +844,17 @@ fn run_op(seq: &mut SampleSequence, op: &[Golden]) -> Result<DbResult<Golden>, E
         }
         "prev" => {
             let ts = opt_ts(&args[0])?.ok_or_else(|| err("ts"))?;
-            seq.db_previous_timestamp(&ts).map(|t| ts_out(t.as_ref()))
+            let mut filter = filter_in(args.get(1).unwrap_or(&Golden::Null))?;
+            let record_filter = filter.as_mut().map(|f| f as RecordFilter<'_, SampleRecord>);
+            seq.db_previous_timestamp(&ts, record_filter)
+                .map(|t| ts_out(t.as_ref()))
         }
         "next" => {
             let ts = opt_ts(&args[0])?.ok_or_else(|| err("ts"))?;
-            seq.db_next_timestamp(&ts).map(|t| ts_out(t.as_ref()))
+            let mut filter = filter_in(args.get(1).unwrap_or(&Golden::Null))?;
+            let record_filter = filter.as_mut().map(|f| f as RecordFilter<'_, SampleRecord>);
+            seq.db_next_timestamp(&ts, record_filter)
+                .map(|t| ts_out(t.as_ref()))
         }
         "delete" => {
             let (a, b) = (opt_ts(&args[0])?, opt_ts(&args[1])?);

@@ -339,6 +339,145 @@ fn sqlite_restarts_with_distinct_dst_samples_quality_and_ordered_stats() -> Test
     Ok(())
 }
 
+/// `tests/data/former_storage.db` was written by Wattwerk at cc786cdc: local times, in the
+/// second 02:00 hour of the clock change as a `datetime` with its fold, half compressed.
+#[test]
+fn a_file_of_the_former_format_opens_and_keeps_its_data() -> TestResult {
+    let dir = Folder::new();
+    let mut env = dir.env("SQLite");
+    env.database.keep_duration_h = None;
+    let folder = env.data_folder_path.join("db/sqlitedatabase");
+    std::fs::create_dir_all(&folder)?;
+    std::fs::write(
+        folder.join("data.db"),
+        include_bytes!("data/former_storage.db"),
+    )?;
+    let times = [
+        "2024-10-26T23:30:00Z",
+        "2024-10-27T00:30:01.987654Z",
+        "2024-10-27T00:45:00Z",
+        "2024-10-27T01:30:01.123456Z",
+        "2024-10-27T01:45:00Z",
+        "2024-10-27T02:30:00Z",
+    ]
+    .map(|iso| instant_us(&datetime(iso, "UTC").unwrap()).unwrap());
+    let expected = [0.0, 1.0, 3.0, 2.0, 4.0, 5.0];
+    let check = |seq: &mut DataSequence, key: &str| -> TestResult {
+        let series = seq.key_to_raw_series(key, None, None, false)?;
+        assert_eq!(series.index, times);
+        assert_eq!(series.values.as_floats(), expected);
+        assert_eq!(seq.db_count_records()?, 6);
+        assert_eq!(seq.take_unreadable_report(), None);
+        Ok(())
+    };
+    let key = b"20241027T013001Z".to_vec();
+    {
+        let db = DatabaseStore::new(env.clone())?;
+        let mut p = provider(&db)?;
+        check(&mut p, "power_w")?;
+        let mut m = measurement(&db)?;
+        check(&mut m.sequence, "meter")?;
+        let samples = m.get_samples(
+            "meter",
+            &datetime("2024-10-26T23:00Z", "UTC")?,
+            &datetime("2024-10-27T03:00Z", "UTC")?,
+            10,
+        )?;
+        assert_eq!(samples[3].quality.status, SampleStatus::Invalid);
+        assert_eq!(samples[4].quality.status, SampleStatus::Measured);
+        // Editing rewrites a record in the present form.
+        for row in 0..6 {
+            p.modify_at(row, |class, row| {
+                class.set(row, "price_wh", Value::Float(0.5))
+            })?;
+        }
+        assert_eq!(p.db_save_records()?, 6);
+        // As Python EOS stored it: the local time without its fold, one hour early.
+        let mut local = datetime("2024-10-27T01:30:01.123456Z", "Europe/Berlin")?;
+        assert_eq!(local.fold, 1);
+        local.fold = 0;
+        let row = Pickled::dict(vec![
+            (
+                Pickled::str("date_time"),
+                pickle::convert::datetime_value(&local)?,
+            ),
+            (
+                Pickled::str("configured_data"),
+                Pickled::dict(vec![(Pickled::str("meter"), Pickled::Float(2.0))]),
+            ),
+        ]);
+        db.close()?;
+        let mut disk = Database::new(env.clone());
+        disk.save_records(
+            &[(key.clone(), pickle::dumps(&row, pickle::HIGHEST_PROTOCOL)?)],
+            Some("Measurement"),
+        )?;
+        disk.close()?;
+    }
+    let db = DatabaseStore::new(env.clone())?;
+    check(&mut provider(&db)?, "power_w")?;
+    check(&mut measurement(&db)?.sequence, "meter")?;
+    assert_eq!(
+        db.store("LoadImport")?
+            .unwrap()
+            .metadata("LoadImport", "last_compact_cutoff_900")?
+            .as_deref(),
+        Some("20241026T233000Z")
+    );
+    db.close()?;
+    let mut disk = Database::new(env);
+    let stored = disk.iterate_records(None, None, Some("LoadImport"), false)?;
+    let Pickled::Dict(row) = pickle::loads(&disk.deserialize_data(&stored[3].1)?)? else {
+        panic!("a record")
+    };
+    let date_time = pickle::convert::value_datetime(&row.items.borrow()[0].1)?;
+    assert_eq!(stored[3].0, key);
+    assert_eq!(date_time.timezone_name().as_deref(), Some("UTC"));
+    Ok(())
+}
+
+#[test]
+fn vacuum_and_compaction_count_from_now_at_most() -> TestResult {
+    use eos_time::context::{Clock, Context, Environ, with_context};
+    use eos_time::tzdb::TzSource;
+    // A forecast reaches ahead of the clock, and one meter has a wrong clock.
+    let now = 1_735_740_000_000_000; // 2025-01-01T14:00:00Z
+    let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
+    with_context(context, || {
+        let dir = Folder::new();
+        let mut env = dir.env("SQLite");
+        env.database.keep_duration_h = Some(5);
+        let db = DatabaseStore::new(env)?;
+        let time = |h: i64| DbTimestamp(now / 1_000_000 + h * 3600);
+        let mut p = provider(&db)?;
+        for h in (-10..=48).chain([87_600]) {
+            p.update_value(
+                &time(h).to_datetime()?,
+                vec![("power_w".into(), (h as f64).into())],
+            )?;
+        }
+        p.save()?;
+        let mut p = provider(&db)?;
+        let tiers = [(
+            common::duration(&"2 hours".into())?,
+            common::duration(&"2 hours".into())?,
+        )];
+        // Only the ten hours until two hours ago are old: 04:00 to 12:00.
+        assert_eq!(p.db_compact(Some(&tiers))?, 8);
+        let (_, kept) = p.key_to_lists("power_w", Some(&time(-2).to_datetime()?), None, true)?;
+        assert_eq!(kept.len(), 52);
+        assert!(py_eq(&kept[3], &1.0.into()));
+        // The record at the cutoff stays; the later of two limits holds.
+        assert_eq!(p.db_vacuum(None, None)?, 3);
+        assert_eq!(p.db_timestamp_range()?.0, Some(time(-4)));
+        assert_eq!(p.db_vacuum(Some(3), Some(Bound::At(time(-8))))?, 1);
+        assert_eq!(p.db_vacuum(Some(3), Some(Bound::At(time(-1))))?, 1);
+        assert_eq!(p.db_timestamp_range()?.0, Some(time(-1)));
+        assert_eq!(p.db_vacuum(Some(0), Some(Bound::At(time(5))))?, 51);
+        Ok(())
+    })
+}
+
 #[test]
 fn persisted_windows_metadata_vacuum_and_deletions() -> TestResult {
     let dir = Folder::new();
@@ -395,8 +534,8 @@ fn persisted_windows_metadata_vacuum_and_deletions() -> TestResult {
         assert_eq!(p.db_count_records()?, 5);
         assert_eq!(p.records()?.len(), 5);
         assert_eq!(p.db_save_records()?, 1);
-        assert_eq!(p.db_vacuum(None, None)?, 3);
-        assert_eq!(p.db_count_records()?, 2);
+        assert_eq!(p.db_vacuum(None, None)?, 2);
+        assert_eq!(p.db_count_records()?, 3);
         db.close()?;
         let db = DatabaseStore::new(env)?;
         assert_eq!(
@@ -410,9 +549,9 @@ fn persisted_windows_metadata_vacuum_and_deletions() -> TestResult {
         assert!(p.load()?);
         assert!(py_eq(
             &Value::List(p.key_to_lists("power_w", None, None, false)?.1),
-            &Value::List(vec![4.0.into(), 5.0.into()])
+            &Value::List(vec![3.0.into(), 4.0.into(), 5.0.into()])
         ));
-        assert_eq!(p.db_vacuum(Some(0), None)?, 2);
+        assert_eq!(p.db_vacuum(Some(0), None)?, 3);
         db.close()?;
     }
     Ok(())
@@ -448,7 +587,7 @@ fn disabled_and_bad_storage_return_explicit_results() -> TestResult {
     p.update_value(&dt, vec![("power_w".into(), 11.0.into())])?;
     assert!(p.save()?);
     assert_eq!(p.db_count_records()?, 2);
-    assert!(p.load().is_err());
+    p.load()?;
     assert_eq!(p.len(), 1);
     assert!(py_eq(&p.key_to_value("power_w", &dt, None)?, &11.0.into()));
     assert_eq!(
@@ -620,7 +759,7 @@ fn sqlite_compaction_persists_cutoffs_and_skips_already_compacted_windows() -> T
 }
 
 #[test]
-fn corrupt_record_does_not_partially_populate_the_cache() -> TestResult {
+fn unreadable_records_are_skipped_and_stay_in_the_database() -> TestResult {
     let dir = Folder::new();
     let mut env = dir.env("SQLite");
     env.database.batch_size = 1;
@@ -633,23 +772,49 @@ fn corrupt_record_does_not_partially_populate_the_cache() -> TestResult {
     let (_, raw) = disk
         .iterate_records(None, None, Some("LoadImport"), false)?
         .remove(0);
-    // A valid record stored under a different second, followed by two forms
-    // of corrupt data that must be refused without expanding the whole range.
-    for bad in [raw, b"\x80\x05]\x94h\x00a.".to_vec(), b"\x1f\x8b".to_vec()] {
-        disk.save_records(&[(b"20250701T000000Z".to_vec(), bad)], Some("LoadImport"))?;
+    // The key of a record is right where its date-time differs.
+    let damaged = datetime("2025-07-01T00:00Z", "UTC")?;
+    let key = b"20250701T000000Z".to_vec();
+    disk.save_records(&[(key.clone(), raw)], Some("LoadImport"))?;
+    let mut cold = provider(&db)?;
+    let row = cold.get_by_datetime(&damaged, None)?.expect("a record");
+    assert_eq!(instant_us(row.date_time().unwrap())?, instant_us(&damaged)?);
+    let oversized = vec![b'x'; eos_database::backend::MAX_RECORD_BYTES + 1];
+    for bad in [
+        b"\x80\x05]\x94h\x00a.".to_vec(),
+        b"\x1f\x8b".to_vec(),
+        oversized,
+    ] {
+        disk.save_records(&[(key.clone(), bad.clone())], Some("LoadImport"))?;
         let mut cold = provider(&db)?;
-        assert!(cold.load().is_err());
-        assert!(cold.is_empty());
+        assert!(!cold.load()?);
+        assert!(cold.get_by_datetime(&damaged, None)?.is_none());
+        let report = cold.take_unreadable_report().expect("a report");
+        assert!(
+            report.starts_with(
+                "Skipped 1 unreadable records of database 'LoadImport', they stay in the \
+                 database: b'20250701T000000Z' ("
+            ),
+            "{report}"
+        );
+        assert_eq!(cold.take_unreadable_report(), None);
         let later = datetime("2026-01-01T00:00Z", "UTC")?;
         cold.update_value(&later, vec![("power_w".into(), 5.0.into())])?;
-        assert!(cold.load().is_err());
-        assert_eq!(cold.len(), 1);
+        let (_, values) = cold.key_to_lists("power_w", None, None, true)?;
         assert!(py_eq(
-            &cold.key_to_value("power_w", &later, None)?,
-            &5.0.into()
+            &Value::List(values),
+            &Value::List(vec![2.0.into(), 5.0.into()])
         ));
-        assert!(cold.get_by_datetime(&t, None)?.is_some());
-        assert_eq!(cold.len(), 2);
+        assert_eq!(cold.records()?.len(), 2);
+        // Neither a deletion nor a vacuum nor a compaction removes it.
+        assert_eq!(cold.delete_by_datetime(Some(&damaged), None)?, 1);
+        cold.save()?;
+        cold.db_compact(None)?;
+        assert_eq!(cold.db_vacuum(Some(0), None)?, 1);
+        let left = disk.iterate_records(None, None, Some("LoadImport"), false)?;
+        assert_eq!(left, [(key.clone(), bad)]);
+        cold.update_value(&t, vec![("power_w".into(), 2.0.into())])?;
+        cold.save()?;
     }
     disk.set_metadata(Some(b"broken"), Some("LoadImport"))?;
     assert!(db.store("LoadImport").is_err());
@@ -868,13 +1033,13 @@ fn long_measurement_history_stays_bounded_across_restart_and_eviction() -> TestR
         &(-1.0).into()
     ));
     assert!(m.sequence.get_by_datetime(&deleted, None)?.is_none());
-    assert_eq!(m.sequence.db_vacuum(Some(1), None)?, COUNT - 2);
-    assert_eq!(measurement(&db)?.sequence.db_count_records()?, 1);
+    assert_eq!(m.sequence.db_vacuum(Some(1), None)?, COUNT - 1 - 13);
+    assert_eq!(measurement(&db)?.sequence.db_count_records()?, 13);
     Ok(())
 }
 
 #[test]
-fn startup_skips_old_corruption_but_full_queries_report_it() -> TestResult {
+fn old_corruption_does_not_disturb_startup_queries_and_vacuum() -> TestResult {
     let dir = Folder::new();
     let mut env = dir.env("SQLite");
     env.database.initial_load_window_h = Some(2);
@@ -903,13 +1068,13 @@ fn startup_skips_old_corruption_but_full_queries_report_it() -> TestResult {
         assert!(seq.load()?);
         assert_eq!(seq.len(), 1);
         assert_eq!(seq.db_count_records()?, 2);
-        assert!(seq.key_to_lists(key, None, None, true).is_err());
-        assert!(seq.collect_records().is_err());
-        assert!(seq.records().is_err());
-        assert_eq!(seq.len(), 1);
+        assert_eq!(seq.take_unreadable_report(), None);
+        assert_eq!(seq.key_to_lists(key, None, None, true)?.1.len(), 1);
+        assert!(seq.take_unreadable_report().is_some());
+        assert_eq!(seq.collect_records()?.len(), 1);
         assert!(py_eq(&seq.key_to_value(key, &t, None)?, &15.0.into()));
-        assert_eq!(seq.db_vacuum(Some(1), None)?, 1);
-        assert_eq!(seq.db_count_records()?, 1);
+        assert_eq!(seq.db_vacuum(Some(1), None)?, 0);
+        assert_eq!(seq.records()?.len(), 1);
     }
     Ok(())
 }
@@ -1095,10 +1260,10 @@ fn failed_vacuum_drops_only_committed_prefix_and_retries_with_pending_edits() ->
         &3.0.into()
     ));
     conn.execute("DROP TRIGGER reject_vacuum", &[])?;
-    assert_eq!(p.db_vacuum(Some(1), None)?, 4);
-    assert_eq!(p.db_count_records()?, 1);
+    assert_eq!(p.db_vacuum(Some(1), None)?, 3);
+    assert_eq!(p.db_count_records()?, 2);
     let mut fresh = provider(&db)?;
-    assert_eq!(fresh.db_count_records()?, 1);
+    assert_eq!(fresh.db_count_records()?, 2);
     assert!(py_eq(
         &fresh.key_to_value("power_w", &time(5).to_datetime()?, None)?,
         &5.0.into()

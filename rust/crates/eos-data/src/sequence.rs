@@ -139,6 +139,8 @@ pub const CACHE_ROWS: usize = 4096;
 /// Budget for the serialized and expanded values in each sequence's clean window.
 pub const CACHE_BYTES: usize = 8 << 20;
 const DEFAULT_INITIAL_HOURS: i64 = 48;
+/// Unreadable records remembered for the report.
+const UNREADABLE_NOTES: usize = 1000;
 
 // Writes and memory stores lack the decoder's cost. Charge the dumped values
 // recursively, including configured data, lists, and measurement quality.
@@ -175,6 +177,8 @@ pub struct DataSequence {
     // Out-of-order writes append to an indexed tail. Merge it before ordered reads.
     pending: BTreeMap<DbTimestamp, usize>,
     metadata: Vec<(String, String)>,
+    // Stored records that cannot be read: the exception class, and whether reported.
+    unreadable: BTreeMap<DbTimestamp, (String, bool)>,
     /// The configuration the sequence reads.
     pub settings: SequenceSettings,
     /// `db_compact_tiers()`: (age threshold, target interval), shortest age first.
@@ -228,6 +232,7 @@ impl DataSequence {
             clean_bytes: 0,
             pending: BTreeMap::new(),
             metadata: Vec::new(),
+            unreadable: BTreeMap::new(),
             settings: SequenceSettings::default(),
             compact_tiers: default_compact_tiers().unwrap_or_default(),
         }
@@ -343,14 +348,47 @@ impl DataSequence {
 
     // ---------------------------------------------------------------- store
 
-    fn validate_stored(&self, ts: DbTimestamp, dump: &Value) -> Result<DataRecord> {
-        let record = self.class.validate(dump)?;
-        if DbTimestamp::from_datetime(&self.require_date_time(&record)?)? != ts {
-            return Err(DataError::value(
-                "Stored timestamp does not match record date_time",
-            ));
+    /// `_db_record_from_item`: the stored record, its time made to match its key. A local
+    /// time of a former version comes back one hour early in the repeated hour of a
+    /// clock change.
+    fn read_stored(&self, ts: DbTimestamp, dump: &Value) -> Result<DataRecord> {
+        let mut record = self.class.validate(dump)?;
+        let date_time = self.require_date_time(&record)?;
+        if DbTimestamp::from_datetime(&date_time)? != ts {
+            let exact = datetime_utc(ts.instant() + i64::from(date_time.n.microsecond))?;
+            self.class
+                .set(&mut record, DATE_TIME, from_datetime(to_local(&exact)?))?;
         }
         Ok(record)
+    }
+
+    fn note_unreadable(&mut self, rows: Vec<(DbTimestamp, String)>) {
+        for (ts, class) in rows {
+            if self.unreadable.len() < UNREADABLE_NOTES {
+                self.unreadable.entry(ts).or_insert((class, false));
+            }
+        }
+    }
+
+    /// The report of stored records that could not be read since the last call. They are
+    /// skipped and stay in the database.
+    pub fn take_unreadable_report(&mut self) -> Option<String> {
+        let mut shown = Vec::new();
+        for (ts, (class, reported)) in &mut self.unreadable {
+            if !std::mem::replace(reported, true) {
+                shown.push(format!("b'{ts}' ({class})"));
+            }
+        }
+        if shown.is_empty() {
+            return None;
+        }
+        let more = if shown.len() > 5 { ", ..." } else { "" };
+        Some(format!(
+            "Skipped {} unreadable records of database '{}', they stay in the database: {}{more}",
+            shown.len(),
+            self.namespace,
+            shown.iter().take(5).cloned().collect::<Vec<_>>().join(", "),
+        ))
     }
 
     fn evict_clean(&mut self) {
@@ -420,6 +458,7 @@ impl DataSequence {
             return Ok(());
         };
         let mut staged = Vec::new();
+        let mut unreadable = Vec::new();
         let mut bytes = 0usize;
         let mut complete = true;
         let mut more = true;
@@ -443,8 +482,17 @@ impl DataSequence {
                 if self.deleted.contains(&ts) {
                     return Ok(true);
                 }
-                let record = self.validate_stored(ts, &dump)?;
-                let cost = if cost == 0 { value_bytes(&dump) } else { cost };
+                let cost = match &dump {
+                    Ok(dump) if cost == 0 => value_bytes(dump),
+                    _ => cost,
+                };
+                let record = match dump.and_then(|dump| self.read_stored(ts, &dump)) {
+                    Ok(record) => record,
+                    Err(error) => {
+                        unreadable.push((ts, error.class));
+                        return Ok(true);
+                    }
+                };
                 more = visit(ts, &record, cost)?;
                 if staged.len() >= CACHE_ROWS || bytes.saturating_add(cost) > CACHE_BYTES {
                     if !more {
@@ -462,6 +510,7 @@ impl DataSequence {
             },
         );
         self.store = Some(store);
+        self.note_unreadable(unreadable);
         result?;
         if more {
             for i in memory {
@@ -502,14 +551,29 @@ impl DataSequence {
         }
         let mut found = None;
         if let Some(store) = self.store.as_mut() {
-            store.visit_range(&self.namespace, Bound::At(ts), end, &mut |_, dump, cost| {
-                let cost = if cost == 0 { value_bytes(&dump) } else { cost };
-                found = Some((dump, cost));
-                Ok(())
-            })?;
+            store.scan(
+                &self.namespace,
+                Bound::At(ts),
+                end,
+                false,
+                &mut |_, dump, cost| {
+                    found = Some((dump, cost));
+                    Ok(false)
+                },
+            )?;
         }
         if let Some((dump, cost)) = found {
-            let record = self.validate_stored(ts, &dump)?;
+            let cost = match &dump {
+                Ok(dump) if cost == 0 => value_bytes(dump),
+                _ => cost,
+            };
+            let record = match dump.and_then(|dump| self.read_stored(ts, &dump)) {
+                Ok(record) => record,
+                Err(error) => {
+                    self.note_unreadable(vec![(ts, error.class)]);
+                    return Ok(());
+                }
+            };
             // A single oversized borrowed record may occupy the cache alone.
             if self.clean_bytes.saturating_add(cost) > CACHE_BYTES
                 || self.records.len() - self.dirty.len() >= CACHE_ROWS
@@ -1364,14 +1428,12 @@ impl DataSequence {
         // Keep the edit atomic until all pages have been checked. The store
         // does not change until save, so only keys have to stay resident.
         let mut removed = BTreeSet::new();
-        if let Some(store) = self.store.as_mut() {
-            let mut cursor = start;
-            while cursor < end {
-                let keys = store.timestamps(&self.namespace, cursor, end, 128)?;
-                let Some(&last) = keys.last() else { break };
-                cursor = Bound::At(last.after());
-                removed.extend(keys.into_iter().filter(|ts| !self.deleted.contains(ts)));
-            }
+        let resident = self.loaded.is_some_and(|(a, b)| a <= start && end <= b);
+        if !resident && let Some(mut store) = self.store.take() {
+            let result = self.readable_keys(store.as_mut(), start, end, usize::MAX);
+            self.store = Some(store);
+            let (keys, _) = result?;
+            removed.extend(keys.into_iter().filter(|ts| !self.deleted.contains(ts)));
         }
         self.order_records();
         let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
@@ -1395,6 +1457,37 @@ impl DataSequence {
             }
         }
         Ok(count)
+    }
+
+    /// The keys of at most `limit` stored records of a range that deletions remove, and
+    /// where the range goes on. Records that cannot be read stay in the database.
+    fn readable_keys(
+        &mut self,
+        store: &mut dyn RecordStore,
+        start: Bound,
+        end: Bound,
+        limit: usize,
+    ) -> Result<(Vec<DbTimestamp>, Bound)> {
+        let mut keys = Vec::new();
+        let mut unreadable = Vec::new();
+        let mut next = end;
+        store.scan(&self.namespace, start, end, false, &mut |ts, dump, _| {
+            if self.deleted.contains(&ts) || self.position(ts).is_some() {
+                keys.push(ts);
+            } else {
+                match dump.and_then(|dump| self.read_stored(ts, &dump)) {
+                    Ok(_) => keys.push(ts),
+                    Err(error) => unreadable.push((ts, error.class)),
+                }
+            }
+            if keys.len() < limit {
+                return Ok(true);
+            }
+            next = Bound::At(ts.after());
+            Ok(false)
+        })?;
+        self.note_unreadable(unreadable);
+        Ok((keys, next))
     }
 
     /// `delete_by_datetime(start, end)`: deletes the records in `[start, end)`; returns how
@@ -1597,6 +1690,7 @@ impl DataSequence {
             for _ in 0..count {
                 if let Some(ts) = self.dirty.pop_first() {
                     self.new.remove(&ts);
+                    self.unreadable.remove(&ts);
                 }
             }
             saved += count;
@@ -1666,7 +1760,8 @@ impl DataSequence {
     }
 
     /// `db_vacuum(keep_hours, keep_timestamp)`: deletes the records before the cutoff;
-    /// returns how many.
+    /// returns how many. The hours count from the newest record, at most from now. Of two
+    /// limits the later cutoff holds.
     ///
     /// # Errors
     ///
@@ -1683,26 +1778,25 @@ impl DataSequence {
             },
             (h, _) => h,
         };
-        let cutoff = if let Some(hours) = keep_hours {
+        let mut cutoff = keep_timestamp.unwrap_or(Bound::Start);
+        if let Some(hours) = keep_hours {
             let (_, max) = self.db_timestamp_range()?;
             let Some(max) = max else {
                 self.db_save_records()?;
                 return Ok(0);
             };
-            if hours <= 0 {
+            cutoff = cutoff.max(if hours <= 0 {
                 Bound::End
             } else {
                 let units = eos_time::datetime::Units {
-                    hours: eos_time::timedelta::Num::Int(hours - 1),
+                    hours: eos_time::timedelta::Num::Int(hours),
                     ..eos_time::datetime::Units::default()
                 };
                 Bound::At(DbTimestamp::from_datetime(
-                    &max.to_datetime()?.subtract(&units)?,
+                    &newest_or_now(max)?.subtract(&units)?,
                 )?)
-            }
-        } else {
-            keep_timestamp.unwrap_or(Bound::Start)
-        };
+            });
+        }
         if !self.db_enabled() {
             return self.delete_range(Bound::Start, cutoff);
         }
@@ -1713,25 +1807,27 @@ impl DataSequence {
         let mut next = Bound::Start;
         let result = (|| -> Result<()> {
             while next < cutoff {
-                let Some(store) = self.store.as_mut() else {
+                let Some(mut store) = self.store.take() else {
                     break;
                 };
                 let batch = batch_size(store.config().as_ref());
-                let keys = store.timestamps(&self.namespace, next, cutoff, batch)?;
-                if keys.is_empty() {
-                    break;
-                }
-                if store.delete_records(&self.namespace, &keys)? != keys.len() {
-                    return Err(DataError::runtime("Incomplete database deletion"));
-                }
+                let page = self
+                    .readable_keys(store.as_mut(), next, cutoff, batch)
+                    .and_then(|(keys, after)| {
+                        if store.delete_records(&self.namespace, &keys)? != keys.len() {
+                            return Err(DataError::runtime("Incomplete database deletion"));
+                        }
+                        Ok((keys, after))
+                    });
+                self.store = Some(store);
+                let (keys, after) = page?;
                 for ts in keys {
-                    next = Bound::At(ts.after());
                     if !self.deleted.remove(&ts) {
                         deleted += 1;
                     }
                 }
+                next = after;
             }
-            next = cutoff;
             Ok(())
         })();
         // Drain the committed prefix once. Removing individual records from
@@ -1871,7 +1967,7 @@ impl DataSequence {
         let Some(max) = max else {
             return Ok(0);
         };
-        let newest = max.to_datetime()?;
+        let newest = newest_or_now(max)?;
         let raw_cutoff = newest.minus_duration(age_threshold)?;
         let raw_cutoff_epoch = crate::timestamp::int_of_seconds(raw_cutoff.timestamp()?)?;
         let cutoff_epoch = floor_div(raw_cutoff_epoch, interval_sec) * interval_sec;
@@ -2049,6 +2145,12 @@ impl DataSequence {
         self.db_save_records()?;
         Ok(deleted)
     }
+}
+
+/// `min(db_max.to_datetime(), now)`: a record of the future, e.g. of a forecast or a
+/// device with a wrong clock, does not make others old.
+fn newest_or_now(db_max: DbTimestamp) -> Result<DateTime> {
+    datetime_utc(db_max.instant().min(instant_us(&now()?)?))
 }
 
 /// A `DatabaseTimestamp` text back to the timestamp.

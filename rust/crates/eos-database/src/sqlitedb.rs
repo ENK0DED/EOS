@@ -14,8 +14,8 @@
 use eos_core::pathlib::{Fs, PyPath};
 
 use crate::backend::{
-    BackendConfig, DATABASE_METADATA_KEY, DatabaseBackend, KeyBound, KeyRange, Stat, Stats,
-    mkdir_parents,
+    BackendConfig, DATABASE_METADATA_KEY, DatabaseBackend, KeyBound, KeyRange, RecordPage, Stat,
+    Stats, mkdir_parents,
 };
 use crate::error::{DbError, DbResult};
 use crate::sqlite3::{Connection, Param, SqlValue};
@@ -329,7 +329,7 @@ impl DatabaseBackend for SqliteDatabase {
         namespace: &str,
         reverse: bool,
         limit: usize,
-    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+    ) -> DbResult<RecordPage> {
         let conn = self.connection(|| DbError::runtime(NO_CONNECTION))?;
         let (where_sql, params) = Self::bounds(namespace, start, end);
         let order = if reverse { "DESC" } else { "ASC" };
@@ -341,7 +341,12 @@ impl DatabaseBackend for SqliteDatabase {
                     CASE WHEN typeof(value) = 'blob' AND length(value) <= {max} THEN value END
              FROM records WHERE {where_sql} ORDER BY key {order} LIMIT {limit}"
         );
-        conn.query(&sql, &params, record)
+        conn.query(&sql, &params, |row| {
+            Ok((
+                blob(SqlValue::read(row, 0)?)?,
+                opt_blob(SqlValue::read(row, 1)?)?,
+            ))
+        })
     }
 
     fn count_records(
