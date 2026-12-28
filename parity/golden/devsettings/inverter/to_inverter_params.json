@@ -11752,6 +11752,62 @@
    }
   },
   {
+   "label": "scaled output limit alone",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "dc_to_ac_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+      "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     },
+     "inverter_profile": "scaled"
+    },
+    "snapshot": {
+     "temperature_degC": {"$f64": "404bc00000000000", "repr": "55.5"}
+    },
+    "battery_index": 0
+   },
+   "result": {
+    "result": {
+     "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"},
+     "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fc5555555555556", "repr": "0.16666666666666669"},
+       {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"}
+      ],
+      [
+       {"$f64": "3fe5555555555556", "repr": "0.6666666666666667"},
+       {"$f64": "3fed82d82d82d82e", "repr": "0.9222222222222223"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fd5555555555556", "repr": "0.33333333333333337"},
+       {"$f64": "3fed0369d0369d05", "repr": "0.9066666666666668"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "4029000000000000", "repr": "12.5"}
+    },
+    "logs": []
+   }
+  },
+  {
    "label": "scaled both",
    "args": {
     "document": {
@@ -12143,6 +12199,62 @@
    }
   },
   {
+   "label": "scaled-generic output limit alone",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "dc_to_ac_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+      "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     },
+     "inverter_profile": "scaled-generic"
+    },
+    "snapshot": {
+     "temperature_degC": {"$f64": "404bc00000000000", "repr": "55.5"}
+    },
+    "battery_index": 0
+   },
+   "result": {
+    "result": {
+     "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"},
+     "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fc5555555555556", "repr": "0.16666666666666669"},
+       {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"}
+      ],
+      [
+       {"$f64": "3fe5555555555556", "repr": "0.6666666666666667"},
+       {"$f64": "3fed82d82d82d82e", "repr": "0.9222222222222223"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fd5555555555556", "repr": "0.33333333333333337"},
+       {"$f64": "3fed0369d0369d05", "repr": "0.9066666666666668"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "4020000000000000", "repr": "8.0"}
+    },
+    "logs": []
+   }
+  },
+  {
    "label": "scaled-generic both",
    "args": {
     "document": {
@@ -12338,6 +12450,62 @@
    "raises": {
     "type": "InverterResolutionError",
     "message": "Inverter 'inverter1': inverter profile 'scaled-zero' allows no power at 55.5 degC."
+   }
+  },
+  {
+   "label": "scaled-zero output limit alone",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "dc_to_ac_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+      "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     },
+     "inverter_profile": "scaled-zero"
+    },
+    "snapshot": {
+     "temperature_degC": {"$f64": "404bc00000000000", "repr": "55.5"}
+    },
+    "battery_index": 0
+   },
+   "result": {
+    "result": {
+     "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"},
+     "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fc5555555555556", "repr": "0.16666666666666669"},
+       {"$f64": "3feb05b05b05b05e", "repr": "0.8444444444444448"}
+      ],
+      [
+       {"$f64": "3fe5555555555556", "repr": "0.6666666666666667"},
+       {"$f64": "3fed82d82d82d82e", "repr": "0.9222222222222223"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fd5555555555556", "repr": "0.33333333333333337"},
+       {"$f64": "3fed0369d0369d05", "repr": "0.9066666666666668"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fed70a3d70a3d72", "repr": "0.9200000000000002"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "logs": []
    }
   },
   {
@@ -12572,6 +12740,58 @@
       ]
      ],
      "max_ac_charge_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "standby output limit alone",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
+      "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "dc_to_ac_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+      "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     },
+     "inverter_profile": "standby"
+    },
+    "snapshot": {
+     "temperature_degC": {"$f64": "404bc00000000000", "repr": "55.5"}
+    },
+    "battery_index": 0
+   },
+   "result": {
+    "result": {
+     "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
      "ac_charge_limits_total_charge": false,
      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
      "standby_power_w": {"$f64": "4039000000000000", "repr": "25.0"}

@@ -595,6 +595,15 @@ ALL_NAMES = [*(name for name in PROFILES if name not in SCALED_NAMES), "missing"
 #: Single efficiencies a scaling profile fits its curves to, at each installed limit.
 SCALING: list[tuple[str, dict[str, Any]]] = [
     ("none", {}),
+    (
+        "output limit alone",
+        {
+            "nominal_power_w": 10000.0,
+            "max_power_w": 3000.0,
+            "dc_to_ac_efficiency": 0.93,
+            "ac_to_dc_efficiency": 0.92,
+        },
+    ),
     ("both", {"dc_to_ac_efficiency": 0.94, "ac_to_dc_efficiency": 0.9}),
     (
         "limited",
