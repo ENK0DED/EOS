@@ -570,6 +570,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1102,6 +1105,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1595,6 +1601,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2088,6 +2097,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2579,6 +2591,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3070,6 +3085,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3579,6 +3597,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4088,6 +4109,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -4626,6 +4650,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5164,6 +5191,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5533,6 +5563,9 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -5864,6 +5897,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6233,6 +6269,9 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6564,6 +6603,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -6911,6 +6953,11 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["ERROR", "devices.appliancescheduling", "Home appliance 'dishwasher': run start 2024-06-15 02:00:00+02:00 is not plausible at 2024-06-15 10:09:00+02:00 (run duration 3600.0 s); planned as not running."]
+     ]
     }
    ]
   },
@@ -7217,6 +7264,11 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["ERROR", "devices.appliancescheduling", "Home appliance 'dryer': run start 2024-06-15 02:00:00+02:00 is not plausible at 2024-06-15 10:09:00+02:00 (run duration 3600.0 s); planned as not running."]
+     ]
     }
    ]
   },
@@ -7564,6 +7616,11 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["ERROR", "devices.appliancescheduling", "Home appliance 'dishwasher': run start 2024-06-15 11:00:00+02:00 is not plausible at 2024-06-15 10:09:00+02:00 (run duration 3600.0 s); planned as not running."]
+     ]
     }
    ]
   },
@@ -7870,6 +7927,11 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["ERROR", "devices.appliancescheduling", "Home appliance 'dryer': run start 2024-06-15 11:00:00+02:00 is not plausible at 2024-06-15 10:09:00+02:00 (run duration 3600.0 s); planned as not running."]
+     ]
     }
    ]
   },
@@ -8239,6 +8301,11 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["INFO", "devices.appliancescheduling", "Home appliance 'dishwasher': run started 2024-06-15 08:10:00+02:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."]
+     ]
     }
    ]
   },
@@ -8570,6 +8637,11 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["INFO", "devices.appliancescheduling", "Home appliance 'dryer': run started 2024-06-15 08:10:00+02:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."]
+     ]
     }
    ]
   },
@@ -8939,6 +9011,11 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["INFO", "devices.appliancescheduling", "Home appliance 'dishwasher': run started 2024-06-15 08:09:00+02:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."]
+     ]
     }
    ]
   },
@@ -9270,6 +9347,11 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["INFO", "devices.appliancescheduling", "Home appliance 'dryer': run started 2024-06-15 08:09:00+02:00 is past its duration of 3600.0 s and still running; kept until the device reports it finished."]
+     ]
     }
    ]
   },
@@ -9639,6 +9721,9 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -9970,6 +10055,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -10339,6 +10427,9 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -10670,6 +10761,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11039,6 +11133,9 @@
       "safe": [true, false, true, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11370,6 +11467,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11500,6 +11600,9 @@
      "earliest_start_datetime": null,
      "deadline_datetime": null,
      "next_cycle_earliest_slot": 0
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -11826,6 +11929,12 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": [
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'washing_machine': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 13:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'washing_machine': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 13:09:00+02:00."]
+     ]
     }
    ]
   },
@@ -12078,7 +12187,10 @@
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
      false
     ],
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -12475,7 +12587,10 @@
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
      false
     ],
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -12803,6 +12918,13 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": [
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."]
+     ]
     }
    ]
   },
@@ -13051,7 +13173,10 @@
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88],
      false
     ],
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -13389,6 +13514,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -13653,7 +13781,10 @@
      [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76],
      false
     ],
-    [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+    [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -13993,6 +14124,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -14272,7 +14406,10 @@
      [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
      false
     ],
-    [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -14634,6 +14771,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -14922,7 +15062,10 @@
      [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
      false
     ],
-    [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -15256,6 +15399,14 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": [
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."],
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'water_heater': deadline 2024-06-15 11:00:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 12:09:00+02:00."]
+     ]
     }
    ]
   },
@@ -15504,7 +15655,10 @@
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88],
      false
     ],
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -15830,6 +15984,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -16082,7 +16239,10 @@
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
      false
     ],
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84]
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -16421,6 +16581,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -16693,7 +16856,10 @@
      [20],
      false
     ],
-    [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -17033,6 +17199,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -17312,7 +17481,10 @@
      [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
      false
     ],
-    [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -17609,6 +17781,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -17906,6 +18081,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -18237,6 +18415,11 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'dishwasher': deadline 2024-06-15 13:01:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 18:00:00+02:00."]
+     ]
     }
    ]
   },
@@ -18568,6 +18751,11 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": [
+      ["WARNING", "devices.appliancescheduling", "Home appliance 'dishwasher': deadline 2024-06-15 13:01:00+02:00 can not be met - running as early as possible instead (BEST_EFFORT). Run ends 2024-06-15 18:00:00+02:00."]
+     ]
     }
    ]
   },
@@ -19166,6 +19354,9 @@
      "earliest_start_datetime": null,
      "deadline_datetime": null,
      "next_cycle_earliest_slot": 0
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -19764,6 +19955,9 @@
      "earliest_start_datetime": null,
      "deadline_datetime": null,
      "next_cycle_earliest_slot": 0
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -19914,7 +20108,10 @@
     0,
     1,
     [0, 1],
-    [0, 1]
+    [0, 1],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -20080,7 +20277,10 @@
     1,
     1,
     [0, 3],
-    [1]
+    [1],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -20351,6 +20551,9 @@
      "strict_rule": false,
      "open_orders": null,
      "no_room": true
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -20627,6 +20830,9 @@
       "safe": [true, false, false, false]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -20879,6 +21085,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -21498,7 +21707,10 @@
      1,
      [0, 3],
      1
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -21898,7 +22110,10 @@
      1,
      [0, 3],
      1
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -22371,7 +22586,10 @@
      1,
      [0, 3],
      1
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -22434,7 +22652,10 @@
     [
      [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75],
      false
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -22497,7 +22718,10 @@
     [
      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
      false
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -22786,6 +23010,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -23075,6 +23302,9 @@
       "safe": [true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -23495,7 +23725,10 @@
     [
      [],
      false
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {

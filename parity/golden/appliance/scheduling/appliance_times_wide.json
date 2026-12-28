@@ -292,6 +292,9 @@
       "safe": null
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -546,6 +549,9 @@
       "safe": null
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -800,6 +806,9 @@
       "safe": null
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -963,6 +972,9 @@
       "safe": null
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1041,6 +1053,9 @@
     {
      "kind": "bigint",
      "text": "1180591620717411303424"
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1302,6 +1317,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1431,6 +1449,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1557,6 +1578,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -1686,6 +1710,9 @@
       "safe": [true, true, true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2803,6 +2830,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -2940,6 +2970,9 @@
       "safe": [true, true]
      },
      "no_room": false
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3039,6 +3072,9 @@
      "earliest_start_datetime": null,
      "deadline_datetime": null,
      "next_cycle_earliest_slot": 0
+    },
+    {
+     "log": []
     }
    ]
   },
@@ -3176,7 +3212,10 @@
     [
      [],
      false
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   },
   {
@@ -3313,7 +3352,10 @@
     [
      [],
      false
-    ]
+    ],
+    {
+     "log": []
+    }
    ]
   }
  ]

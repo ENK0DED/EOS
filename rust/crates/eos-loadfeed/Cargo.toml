@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 eos-data.workspace = true
+eos-log.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 eos-requests.workspace = true

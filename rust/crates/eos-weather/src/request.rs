@@ -316,12 +316,14 @@ pub(crate) fn decode(source: Source, bytes: &[u8]) -> PyResult<Value> {
     let text = std::str::from_utf8(bytes)
         .map_err(|e| PyError::new("UnicodeDecodeError", e.to_string()))?;
     let data = pyjson::loads(text.trim_start_matches('\u{feff}'))?;
-    let (key, message) = match source {
+    let (module, key, message) = match source {
         Source::BrightSky => (
+            "prediction.weatherbrightsky",
             "weather",
             "BrightSky schema change. `wheather`expected to be part of BrightSky data",
         ),
         Source::OpenMeteo => (
+            "prediction.weatheropenmeteo",
             "hourly",
             "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data",
         ),
@@ -332,7 +334,9 @@ pub(crate) fn decode(source: Source, bytes: &[u8]) -> PyResult<Value> {
             .remove(&Value::from(key))
             .ok_or_else(|| PyError::value("Missing weather data")),
         Value::Dict(_) | Value::List(_) | Value::Str(_) => {
-            Err(PyError::value(format!("{message}: {}.", data.repr())))
+            let text = format!("{message}: {}.", data.repr());
+            eos_log::error!(module, "{text}");
+            Err(PyError::value(text))
         }
         _ => Err(PyError::type_error(format!(
             "argument of type '{}' is not iterable",

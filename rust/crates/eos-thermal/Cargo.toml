@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-log.workspace = true
 eos-core.workspace = true
 eos-heatpump.workspace = true
 eos-models.workspace = true

@@ -24,6 +24,8 @@ use crate::inverterresolution::{
 };
 use crate::profile::{INVERTER_PROFILE_KIND, InverterProfile, InverterProfileStore, ProfileError};
 
+const MODULE: &str = "devices.settings.invertersettings";
+
 /// `INVERTER_DEFAULT_PROFILE`: the inverter profile used when the user selects none.
 pub const INVERTER_DEFAULT_PROFILE: &str = "generic-hybrid";
 
@@ -302,7 +304,7 @@ impl InverterDevice {
 
     /// `resolve_operating_parameters_or_defaults`: the parameters for the optimizations,
     /// with defaults for configuration errors. With `report`, the messages Python logs are
-    /// appended to `warnings` (zero power) and `errors` (the defaults used).
+    /// logged and appended to `warnings` (zero power) and `errors` (the defaults used).
     ///
     /// # Errors
     ///
@@ -364,11 +366,13 @@ impl InverterDevice {
                 self.store.curves(),
             )?;
             if resolved.max_power_w == 0.0 && report {
-                warnings.push(format!(
+                let message = format!(
                     "Inverter '{}': its profile allows no power at the ambient temperature. It \
                      is planned with 0 W.",
                     self.settings.device_id
-                ));
+                );
+                eos_log::warning!(MODULE, "{message}");
+                warnings.push(message);
             }
             parameters = Some(resolved);
         }
@@ -385,11 +389,13 @@ impl InverterDevice {
             }
         };
         if !problems.is_empty() && report {
-            errors.push(format!(
+            let message = format!(
                 "{} Using defaults for the optimization: {}.",
                 problems.join(" "),
                 defaults.join(", ")
-            ));
+            );
+            eos_log::error!(MODULE, "{message}");
+            errors.push(message);
         }
         Ok(parameters)
     }

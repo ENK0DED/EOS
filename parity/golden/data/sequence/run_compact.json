@@ -221,7 +221,8 @@
        ]
       ]
      }
-    }
+    },
+    []
    ]
   },
   {
@@ -418,7 +419,10 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Rewrote sparse window in namespace 'Parity' tier 1 hour: deleted=3, reinserted=2 buckets (window=2024-10-26 22:00:00+00:00..2024-10-27 01:00:00+00:00)"]
+    ]
    ]
   },
   {
@@ -762,7 +766,10 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Compacted tier 1 hour: deleted 12 records in namespace 'Parity' (window=2024-10-26 22:00:00+00:00..2024-10-27 01:00:00+00:00, reinserted=3)"]
+    ]
    ]
   },
   {
@@ -1108,7 +1115,10 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["INFO", "core.databaseabc", "Compacted tier 1 hour: deleted 12 records in namespace 'Parity' (window=2024-10-26 22:00:00+00:00..2024-10-27 01:00:00+00:00, reinserted=3)"]
+    ]
    ]
   }
  ]

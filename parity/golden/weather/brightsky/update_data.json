@@ -90,6 +90,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -133,6 +136,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -176,6 +182,12 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin", "GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [null, null, null, null],
+    "messages": [
+     [],
+     [],
+     [],
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -221,6 +233,9 @@
     "errors": [
      ["HTTPError", "503 Server Error: Error for url: https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"]
     ],
+    "messages": [
+     []
+    ],
     "updated": false,
     "records": {
      "time": []
@@ -252,6 +267,9 @@
     "errors": [
      ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"]
     ],
+    "messages": [
+     []
+    ],
     "updated": false,
     "records": {
      "time": []
@@ -282,6 +300,9 @@
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=None&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [
      ["TypeError", "unsupported operand type(s) for -: 'NoneType' and 'float'"]
+    ],
+    "messages": [
+     []
     ],
     "updated": true,
     "records": {
@@ -323,6 +344,9 @@
     "errors": [
      ["TypeError", "unsupported operand type(s) for -: 'NoneType' and 'float'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -362,6 +386,9 @@
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-25T23:00:00Z&tz=Europe/Berlin"],
     "errors": [
      ["ValueError", "Prediction end datetime is not available"]
+    ],
+    "messages": [
+     []
     ],
     "updated": true,
     "records": {
@@ -406,6 +433,9 @@
     "errors": [
      ["ValueError", "Prediction end datetime is not available"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -447,6 +477,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-03-30T11:00:00Z&last_date=2024-03-31T22:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1711796400, 1711800000, 1711803600, 1711807200, 1711810800, 1711814400, 1711818000, 1711821600, 1711825200, 1711828800, 1711832400, 1711836000, 1711839600, 1711843200, 1711846800, 1711850400, 1711854000, 1711857600, 1711861200, 1711864800, 1711868400, 1711872000, 1711875600, 1711879200, 1711882800, 1711886400, 1711890000, 1711893600, 1711897200, 1711900800, 1711904400, 1711908000, 1711911600, 1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -502,6 +535,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-26T18:00:00Z&last_date=2024-10-26T22:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000],
@@ -547,6 +583,11 @@
     "errors": [
      ["ValueError", "BrightSky schema change. `wheather`expected to be part of BrightSky data: {}."]
     ],
+    "messages": [
+     [
+      ["ERROR", "prediction.weatherbrightsky", "BrightSky schema change. `wheather`expected to be part of BrightSky data: {}."]
+     ]
+    ],
     "updated": false,
     "records": {
      "time": []
@@ -577,6 +618,9 @@
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [
      ["JSONDecodeError", "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"]
+    ],
+    "messages": [
+     []
     ],
     "updated": false,
     "records": {
@@ -609,6 +653,9 @@
     "errors": [
      ["TypeError", "argument of type 'NoneType' is not iterable"]
     ],
+    "messages": [
+     []
+    ],
     "updated": false,
     "records": {
      "time": []
@@ -639,6 +686,11 @@
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-27T23:00:00Z&tz=Europe/Berlin"],
     "errors": [
      ["ValueError", "BrightSky schema change. `wheather`expected to be part of BrightSky data: []."]
+    ],
+    "messages": [
+     [
+      ["ERROR", "prediction.weatherbrightsky", "BrightSky schema change. `wheather`expected to be part of BrightSky data: []."]
+     ]
     ],
     "updated": false,
     "records": {
@@ -671,6 +723,9 @@
     "errors": [
      ["TypeError", "'NoneType' object is not iterable"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": []
@@ -700,6 +755,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T05:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": []
@@ -731,6 +789,9 @@
     "errors": [
      ["TypeError", "'NoneType' object is not subscriptable"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": []
@@ -760,6 +821,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T05:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600],
@@ -814,6 +878,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T05:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600],
@@ -868,6 +935,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T05:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600],
@@ -922,6 +992,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T05:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000],
@@ -979,6 +1052,9 @@
     "errors": [
      ["KeyError", "'timestamp'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1017,6 +1093,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729850400, 1729893600, 1729897200, 1729900800],
@@ -1074,6 +1153,9 @@
     "errors": [
      ["ValueError", "Date string bad does not match any known formats."]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1112,6 +1194,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1166,6 +1251,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1220,6 +1308,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1276,6 +1367,9 @@
     "errors": [
      ["KeyError", "'precipitation'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1314,6 +1408,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1370,6 +1467,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_precip_amt\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1410,6 +1510,9 @@
     "errors": [
      ["KeyError", "'pressure_msl'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1448,6 +1551,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1504,6 +1610,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_pressure\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1542,6 +1651,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1596,6 +1708,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1650,6 +1765,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1706,6 +1824,9 @@
     "errors": [
      ["KeyError", "'temperature'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1744,6 +1865,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1800,6 +1924,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_temp_air\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1840,6 +1967,9 @@
     "errors": [
      ["KeyError", "'wind_direction'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1878,6 +2008,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -1934,6 +2067,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_wind_direction\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -1974,6 +2110,9 @@
     "errors": [
      ["KeyError", "'wind_speed'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2012,6 +2151,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2068,6 +2210,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_wind_speed\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2108,6 +2253,9 @@
     "errors": [
      ["KeyError", "'cloud_cover'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2146,6 +2294,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2202,6 +2353,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_total_clouds\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2242,6 +2396,9 @@
     "errors": [
      ["KeyError", "'dew_point'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2280,6 +2437,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2336,6 +2496,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_dew_point\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2376,6 +2539,9 @@
     "errors": [
      ["KeyError", "'relative_humidity'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2414,6 +2580,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2470,6 +2639,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_relative_humidity\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2510,6 +2682,9 @@
     "errors": [
      ["KeyError", "'visibility'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2548,6 +2723,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2604,6 +2782,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_visibility\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -2642,6 +2823,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2696,6 +2880,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2750,6 +2937,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2804,6 +2994,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2858,6 +3051,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2912,6 +3108,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -2966,6 +3165,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3020,6 +3222,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3074,6 +3279,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3130,6 +3338,9 @@
     "errors": [
      ["KeyError", "'precipitation_probability'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -3168,6 +3379,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3224,6 +3438,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_precip_prob\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -3262,6 +3479,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3316,6 +3536,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3370,6 +3593,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3426,6 +3652,9 @@
     "errors": [
      ["KeyError", "'solar'"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -3464,6 +3693,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3520,6 +3752,9 @@
     "errors": [
      ["ValidationError", "1 validation error for WeatherDataRecord\nweather_ghi\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='badbadbadbadbadbadbadbad...adbadbadbadbadbadbadbad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],
@@ -3558,6 +3793,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3612,6 +3850,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3666,6 +3907,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3720,6 +3964,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3774,6 +4021,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3828,6 +4078,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T02:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729900800],
@@ -3882,6 +4135,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T23:15:00Z&last_date=2024-10-26T03:15:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600, 1729897200, 1729898100, 1729900800, 1729901700, 1729904400, 1729905300, 1729908000, 1729911600],
@@ -3937,6 +4193,9 @@
     "enabled": true,
     "outgoing": ["GET https://api.brightsky.dev/weather?lat=50.0&lon=10.0&date=2024-10-25T22:00:00Z&last_date=2024-10-26T00:00:00Z&tz=Europe/Berlin"],
     "errors": [null],
+    "messages": [
+     []
+    ],
     "updated": true,
     "records": {
      "time": [1729893600],

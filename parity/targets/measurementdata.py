@@ -18,6 +18,7 @@ from akkudoktoreos.measurement.quality import MeasurementSample
 from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity.case import Case
 from parity.datastandin import decode, encode, error, stand_ins
+from parity.logcapture import messages
 from parity.targets.datasequence import FALL, SPRING, _ctx, _quiet, _utc, dt, dur, fresh
 from parity.targets.datetimeutil import _bundled_zone_data, _context, _frozen_clock
 
@@ -72,8 +73,8 @@ async def _apply(m: Measurement, op: list[Any]) -> Any:  # noqa: PLR0911, PLR091
         path = m._measurement_file_path()
         return path.read_text(encoding="utf-8") if path else None
     if name == "restore":
-        path = m._measurement_file_path()
-        if path and a:
+        path = m._measurement_file_path() if a else None
+        if path:
             path.write_text(a[0], encoding="utf-8")
         return await m.load()
     if name == "clear":
@@ -124,12 +125,15 @@ def _with_sensors(setup: dict[str, Any]) -> dict[str, Any]:
 
 
 def run(ctx: dict[str, Any], setup: dict[str, Any], ops: list[list[Any]]) -> list[Any]:
-    """Run a measurement script with actual validated settings."""
+    """Run a measurement script with actual validated settings. The last item is the log."""
     settings = MeasurementCommonSettings.model_validate(setup["measurement"])
     if "sensors" in setup:
         setup = _with_sensors(setup)
-    with _context(ctx), stand_ins(setup, settings):
-        return asyncio.run(_exercise(ops))
+    with _context(ctx), stand_ins(setup, settings) as config, messages() as logged:
+        results = asyncio.run(_exercise(ops))
+        folder = str(config.general.data_folder_path)
+    entries = [[*entry[:2], entry[2].replace(folder, "<folder>")] for entry in logged]
+    return [*results, entries]
 
 
 def _settings() -> dict[str, Any]:
@@ -430,6 +434,32 @@ def _sensor_settings() -> dict[str, Any]:
     }  # fmt: skip
 
 
+def _meter_script(base: str) -> list[list[Any]]:
+    """Meters without readings, with one reading, without a common period, and recovered."""
+
+    def at(sec: float) -> dict[str, Any]:
+        return dt(_utc(base, sec))
+
+    def read(key: str, *seconds: int) -> list[Any]:
+        return [
+            "samples",
+            [{"date_time": at(t), "key": key, "value": 5.0 + t / 7200} for t in seconds],
+        ]
+
+    keys = ["meter", "aux", "meter"]
+    period: list[Any] = ["period", keys]
+    total = ["load_total", at(0), at(7200), dur(3600)]
+    return [
+        period, period, total, total,
+        read("aux", 0), period, ["period", ["aux"]], ["period", ["aux"]],
+        read("meter", 1800), period, period, ["warnings"],
+        read("meter", 3600), read("aux", 5400), period, total, ["warnings"],
+        read("meter", 0, 7200), read("aux", 7200), period, total, ["warnings"],
+        ["clear"], period, total,
+        read("meter", 0), read("aux", 0), period,
+    ]  # fmt: skip
+
+
 def record() -> list[Case]:
     """Exercise sample quality and the two DST changes, and empty storage."""
     case = Case(
@@ -464,5 +494,6 @@ def record() -> list[Case]:
                 _overlap_settings(context),
                 fresh(_overlap_script(FALL)),
             )
+        more.call("meter periods", _ctx(), _settings(), fresh(_meter_script(FALL)))
         more.call("sensors and text", _ctx(), _sensor_settings(), fresh(_sensor_script(SPRING)))
     return [case, more]

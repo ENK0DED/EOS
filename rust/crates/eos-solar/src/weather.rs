@@ -21,6 +21,8 @@ use std::{
     rc::Rc,
 };
 
+/// Module of the messages about the choice of the source, below `akkudoktoreos`.
+const MODULE: &str = "prediction.weatherabc";
 const HOUR: i64 = 3_600_000_000;
 const SERVICES: [&str; 3] = [
     weatheropenmeteo::PROVIDER_ID,
@@ -97,6 +99,7 @@ pub fn register_with_status(prediction: &mut Prediction) -> Result<WeatherStatus
         })?;
     }
     let handle = status.clone();
+    let mut reported = pvlib::Reported::default();
     prediction.set_updater(pvlib::PROVIDER_ID, move |u| {
         // The registry continues after errors. Don't let PVLib interpolate a
         // new prediction from retained history or a different site's weather.
@@ -106,7 +109,7 @@ pub fn register_with_status(prediction: &mut Prediction) -> Result<WeatherStatus
             invalidate(&mut u.base.sequence, u.inputs.start, HOUR / 4)?;
             return Err(DataError::value("PVLib needs a complete weather forecast"));
         }
-        update_pvlib(u)
+        update_pvlib(u, &mut reported)
     })?;
     Ok(status)
 }
@@ -421,10 +424,18 @@ impl Health {
                         Outcome::Fallback(failures.join(". "))
                     });
                 }
-                Ok(_) => failures.push(format!(
-                    "{source} lacks continuous hourly coverage or required fields"
-                )),
-                Err(_) => failures.push(format!("{source} request or response failed")),
+                Ok(_) => {
+                    let reason =
+                        format!("{source} lacks continuous hourly coverage or required fields");
+                    eos_log::warning!(MODULE, "{reason}");
+                    failures.push(reason);
+                }
+                // The log says why. The health only names the kind.
+                Err(e) => {
+                    let reason = format!("{source} request or response failed");
+                    eos_log::warning!(MODULE, "{reason}: {}", e.log_str());
+                    failures.push(reason);
+                }
             }
         }
         let max_age = max_age(c);

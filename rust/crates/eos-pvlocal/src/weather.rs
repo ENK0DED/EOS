@@ -1,10 +1,10 @@
 //! Open-Meteo request and UTC weather columns of `pvforecastakkudoktorlocal.py`.
 
-use crate::{Settings, bounds, settings::number};
+use crate::{MODULE, Settings, bounds, settings::number};
 use eos_data::{DataError, Result, timestamp::instant_us};
 use eos_numeric::{np, py};
 use eos_pydantic::value::{Dict, Value};
-use eos_requests::{Arguments, ParamValue, Params, Seconds, Timeout, Transport};
+use eos_requests::{Arguments, ParamValue, Params, Response, Seconds, Timeout, Transport};
 use eos_time::parsing;
 
 const URL: &str = "https://api.open-meteo.com/v1/forecast";
@@ -110,53 +110,68 @@ pub fn request_local_forecast(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(30))),
         ..Default::default()
     };
+    let response = fetch(transport, &args, delay)?;
+    // Bound the decoded object graph before the general JSON decoder runs.
+    let bytes = &response.content;
+    if bytes.len() > 16 * 1024 * 1024
+        || bytes
+            .iter()
+            .filter(|b| matches!(b, b',' | b'[' | b'{' | b':'))
+            .count()
+            > 1_500_000
+    {
+        return Err(DataError::not_supported("Open-Meteo response too large"));
+    }
+    let data = response
+        .json()
+        .map_err(|e| DataError::new(e.class().name(), e.message()))?;
+    match &data {
+        Value::Dict(d) if d.get_str(block).is_some() => Ok(data),
+        Value::Dict(d) => {
+            check_fields(d)?;
+            let keys = Value::List(d.iter().map(|(key, _)| key.clone()).collect());
+            Err(DataError::value(format!(
+                "Open-Meteo response is missing the '{block}' block: {}",
+                keys.repr()
+            )))
+        }
+        Value::List(_) | Value::Str(_) => Err(DataError::new(
+            "AttributeError",
+            format!("'{}' object has no attribute 'keys'", data.type_name()),
+        )),
+        _ => Err(DataError::type_error(format!(
+            "argument of type '{}' is not iterable",
+            data.type_name()
+        ))),
+    }
+}
+
+/// The request loop of `_fetch_open_meteo`: up to three attempts. Transient failures are
+/// repeated after `delay` (seconds).
+pub fn fetch(transport: &dyn Transport, args: &Arguments, delay: &dyn Fn(u64)) -> Result<Response> {
     for attempt in 1..=3 {
-        let status = match eos_requests::get(transport, URL, &args) {
-            Ok(response) if response.raise_for_status().is_ok() => {
-                // Bound the decoded object graph before the general JSON decoder runs.
-                let bytes = &response.content;
-                if bytes.len() > 16 * 1024 * 1024
-                    || bytes
-                        .iter()
-                        .filter(|b| matches!(b, b',' | b'[' | b'{' | b':'))
-                        .count()
-                        > 1_500_000
-                {
-                    return Err(DataError::not_supported("Open-Meteo response too large"));
-                }
-                let data = response
-                    .json()
-                    .map_err(|e| DataError::new(e.class().name(), e.message()))?;
-                match &data {
-                    Value::Dict(d) if d.get_str(block).is_some() => return Ok(data),
-                    Value::Dict(d) => {
-                        check_fields(d)?;
-                        let keys = Value::List(d.iter().map(|(key, _)| key.clone()).collect());
-                        return Err(DataError::value(format!(
-                            "Open-Meteo response is missing the '{block}' block: {}",
-                            keys.repr()
-                        )));
-                    }
-                    Value::List(_) | Value::Str(_) => {
-                        return Err(DataError::new(
-                            "AttributeError",
-                            format!("'{}' object has no attribute 'keys'", data.type_name()),
-                        ));
-                    }
-                    _ => {
-                        return Err(DataError::type_error(format!(
-                            "argument of type '{}' is not iterable",
-                            data.type_name()
-                        )));
-                    }
-                }
-            }
-            Ok(response) => Some(response.status_code),
-            Err(_) => None,
+        let answer = eos_requests::get(transport, URL, args).and_then(|response| {
+            response.raise_for_status()?;
+            Ok(response)
+        });
+        let error = match answer {
+            Ok(response) => return Ok(response),
+            Err(e) => e,
         };
+        let status = error.response().map(|r| r.status_code);
         if attempt == 3 || !matches!(status, None | Some(429 | 500 | 502 | 503 | 504)) {
+            eos_log::error!(
+                MODULE,
+                "Failed to fetch weather for local pvforecast: {}",
+                error.message()
+            );
             break;
         }
+        eos_log::warning!(
+            MODULE,
+            "Open-Meteo request attempt {attempt}/3 failed for local pvforecast: {}",
+            error.message()
+        );
         delay(2 * attempt);
     }
     Err(DataError::runtime(
@@ -301,17 +316,27 @@ fn snow_weather(data: &Dict, index: &[i64], minutes: i64) -> Result<Snow> {
         fall: vec![0.0; index.len()],
         depth: vec![0.0; index.len()],
     };
-    let Some(Value::Dict(raw)) = data.get_str("hourly") else {
-        return Ok(zero());
+    let raw = match data.get_str("hourly") {
+        Some(Value::Dict(raw)) if raw.get_str("time").is_some() => raw,
+        _ => {
+            eos_log::warning!(
+                MODULE,
+                "Open-Meteo response carries no hourly snow data; local pvforecast assumes \
+                 snow-free modules."
+            );
+            return Ok(zero());
+        }
     };
-    if raw.get_str("time").is_none() {
-        return Ok(zero());
-    }
     let hours = times(raw)?;
     let (Some(fall), Some(depth)) = (
         members(raw, "snowfall", hours.len())?,
         members(raw, "snow_depth", hours.len())?,
     ) else {
+        eos_log::warning!(
+            MODULE,
+            "Open-Meteo response is missing snowfall or snow_depth; local pvforecast assumes \
+             snow-free modules."
+        );
         return Ok(zero());
     };
     let fall = index

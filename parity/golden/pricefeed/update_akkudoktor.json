@@ -1244,6 +1244,9 @@
       {"$f64": "3f175b665823ad84", "repr": "8.91e-05"},
       {"$f64": "3f175b665823ad84", "repr": "8.91e-05"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-43, hours=4, highest_orig_datetime 2024-12-11 23:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -1298,6 +1301,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: \nError: Invalid JSON: EOF while parsing an object at line 1 column 1\nType: json_invalid\n"]
     ]
    ]
   },
@@ -1352,6 +1358,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: meta\nError: Field required\nType: missing\nField: values\nError: Field required\nType: missing\n"]
     ]
    ]
   },
@@ -1406,6 +1415,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    ]
   },
@@ -1460,6 +1472,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    ]
   },
@@ -1514,6 +1529,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Highest original datetime not available: None"]
     ]
    ]
   },
@@ -1532,6 +1550,7 @@
     [],
     null,
     null,
+    [],
     [],
     []
    ]
@@ -1587,7 +1606,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -1641,6 +1661,185 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "spring",
+   "args": {
+    "name": "akkudoktor",
+    "config": "{\"provider\": \"ElecPriceAkkudoktor\", \"ems_start\": [\"2024-04-09T22:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1712700000, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.akkudoktor.net/prices\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta\\\":{\\\"start_timestamp\\\":\\\"2024-12-10\\\",\\\"end_timestamp\\\":\\\"2024-12-11\\\",\\\"start\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"end\\\":\\\"2024-12-11T00:00:00.000Z\\\"},\\\"values\\\":[{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-04-09T22:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":1.0},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-04-09T23:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":2.0},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-04-10T00:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":3.0}]}\"}]"
+   },
+   "result": [
+    "ElecPriceAkkudoktor",
+    true,
+    null,
+    ["GET https://api.akkudoktor.net/prices?start=2024-03-05&end=2024-04-10&tz=Europe/Berlin"],
+    [],
+    1712707200000000,
+    1712700000000000,
+    [
+     [
+      1712700000000000,
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ],
+     [
+      1712700900000000,
+      null,
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ],
+     [
+      1712701800000000,
+      null,
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ],
+     [
+      1712702700000000,
+      null,
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ],
+     [
+      1712703600000000,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712704500000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712705400000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712706300000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712707200000000,
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3f9eb851eb851eb9", "repr": "0.030000000000000002"}
+     ],
+     [
+      1712708100000000,
+      null,
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3f9eb851eb851eb9", "repr": "0.030000000000000002"}
+     ],
+     [
+      1712709000000000,
+      null,
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3f9eb851eb851eb9", "repr": "0.030000000000000002"}
+     ],
+     [
+      1712709900000000,
+      null,
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3f9eb851eb851eb9", "repr": "0.030000000000000002"}
+     ],
+     [
+      1712710800000000,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712711700000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712712600000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712713500000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712714400000000,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712715300000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712716200000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ],
+     [
+      1712717100000000,
+      null,
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3f947ae147ae147b", "repr": "0.02"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3eff75104d551d69", "repr": "3e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "3ef4f8b588e368f1", "repr": "2e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -1695,6 +1894,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: values -> 0 -> marketpriceEurocentPerKWh\nError: Input should be a valid number\nType: float_type\n"]
     ]
    ]
   },
@@ -1749,6 +1951,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["ERROR", "prediction.elecpriceakkudoktor", "Akkudoktor schema change: Field: values -> 0 -> marketpriceEurocentPerKWh\nError: Input should be a valid number, unable to parse string as a number\nType: float_parsing\n"]
     ]
    ]
   },
@@ -1924,6 +2129,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 1 values."]
     ]
    ]
   },
@@ -2051,6 +2259,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-2, hours=0, highest_orig_datetime 2024-12-10 02:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -2124,7 +2335,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -2299,6 +2511,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -2353,7 +2568,8 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
-    ]
+    ],
+    []
    ]
   },
   {
@@ -2456,6 +2672,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -2619,6 +2839,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -2818,6 +3042,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."]
     ]
    ]
   },
@@ -3053,6 +3280,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -3264,6 +3495,10 @@
       {"$f64": "3f3c4ea3b020ba80", "repr": "0.0004319333676247386"},
       {"$f64": "3f3c4ea3b020ba80", "repr": "0.0004319333676247386"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -3517,6 +3752,10 @@
       {"$f64": "3f487d69f200a7a5", "repr": "0.0007473723708291037"},
       {"$f64": "3f487d69f200a7a5", "repr": "0.0007473723708291037"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -3788,6 +4027,10 @@
       {"$f64": "3f41bc2024b3656f", "repr": "0.0005412251424800461"},
       {"$f64": "3f41bc2024b3656f", "repr": "0.0005412251424800461"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -4107,6 +4350,9 @@
       {"$f64": "3f30dd515122a3f4", "repr": "0.0002573321845696357"},
       {"$f64": "3f30dd515122a3f4", "repr": "0.0002573321845696357"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 10 values."]
     ]
    ]
   },
@@ -4288,6 +4534,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-10-27 03:40:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -4415,6 +4665,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=2, highest_orig_datetime 2024-12-10 02:15:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -4572,6 +4825,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -4795,6 +5052,9 @@
       {"$f64": "3f4c049c3d97d74d", "repr": "0.0008550417798562721"},
       {"$f64": "3f4c049c3d97d74d", "repr": "0.0008550417798562721"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=4, highest_orig_datetime 2024-10-27 06:30:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -5210,6 +5470,10 @@
       {"$f64": "3f3302954a06a3f4", "repr": "0.00029007096056915473"},
       {"$f64": "3f3302954a06a3f4", "repr": "0.00029007096056915473"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-7, hours=5, highest_orig_datetime 2024-12-10 12:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -5517,6 +5781,10 @@
       {"$f64": "3f37758db8d84326", "repr": "0.00035795888911231905"},
       {"$f64": "3f37758db8d84326", "repr": "0.00035795888911231905"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -5776,6 +6044,10 @@
       {"$f64": "3f41f44a1b68339f", "repr": "0.0005479204035637625"},
       {"$f64": "3f41f44a1b68339f", "repr": "0.0005479204035637625"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -6065,6 +6337,10 @@
       {"$f64": "3f02767dc5d7a95c", "repr": "3.5215104371949106e-05"},
       {"$f64": "3f02767dc5d7a95c", "repr": "3.5215104371949106e-05"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -6180,6 +6456,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=1, highest_orig_datetime 2024-03-31 03:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -6379,6 +6659,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=2, highest_orig_datetime 2024-10-27 04:00:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -6578,6 +6861,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -6771,6 +7058,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -7000,6 +7291,10 @@
       {"$f64": "3f42badef35e0346", "repr": "0.0005715931535946537"},
       {"$f64": "3f42badef35e0346", "repr": "0.0005715931535946537"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -7259,6 +7554,10 @@
       {"$f64": "3f3ed2c0416085fb", "repr": "0.00047032541022148906"},
       {"$f64": "3f3ed2c0416085fb", "repr": "0.00047032541022148906"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -7578,6 +7877,9 @@
       {"$f64": "3f43d6306d5d857a", "repr": "0.0006053673230150124"},
       {"$f64": "3f43d6306d5d857a", "repr": "0.0006053673230150124"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=7, highest_orig_datetime 2024-03-31 10:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -7945,6 +8247,10 @@
       {"$f64": "3f3d0bcd90a85c34", "repr": "0.00044320839575235087"},
       {"$f64": "3f3d0bcd90a85c34", "repr": "0.00044320839575235087"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -8078,6 +8384,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-12-10 02:30:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -8217,6 +8527,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=2, highest_orig_datetime 2024-03-31 04:45:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -8452,6 +8765,9 @@
       {"$f64": "bf265d84aeb3fda3", "repr": "-0.0001706337419378037"},
       {"$f64": "bf265d84aeb3fda3", "repr": "-0.0001706337419378037"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-3, hours=3, highest_orig_datetime 2024-10-27 07:00:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -8891,6 +9207,9 @@
       {"$f64": "3f4070e5be6e4216", "repr": "0.0005017396732558989"},
       {"$f64": "3f4070e5be6e4216", "repr": "0.0005017396732558989"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-9, hours=4, highest_orig_datetime 2024-12-10 13:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -9144,6 +9463,10 @@
       {"$f64": "3f1d38fa01d41df2", "repr": "0.00011147523806098023"},
       {"$f64": "3f1d38fa01d41df2", "repr": "0.00011147523806098023"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -9385,6 +9708,10 @@
       {"$f64": "3f29a7cf6d2f1e0a", "repr": "0.00019573599874277175"},
       {"$f64": "3f29a7cf6d2f1e0a", "repr": "0.00019573599874277175"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -9656,6 +9983,10 @@
       {"$f64": "3f44228ea21fb4c8", "repr": "0.0006144710971490936"},
       {"$f64": "3f44228ea21fb4c8", "repr": "0.0006144710971490936"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -9963,6 +10294,10 @@
       {"$f64": "3f44f74d3dbd23ce", "repr": "0.0006398322252404388"},
       {"$f64": "3f44f74d3dbd23ce", "repr": "0.0006398322252404388"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10186,6 +10521,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-3, hours=1, highest_orig_datetime 2024-10-27 05:00:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10367,6 +10706,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10542,6 +10885,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10747,6 +11094,10 @@
       {"$f64": "3f37fa43c50af5d6", "repr": "0.0003658690884938675"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -10958,6 +11309,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -11301,6 +11656,9 @@
       {"$f64": "3f393a6652d4f374", "repr": "0.0003849506200202448"},
       {"$f64": "3f393a6652d4f374", "repr": "0.0003849506200202448"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-3, hours=6, highest_orig_datetime 2024-03-31 11:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -11620,6 +11978,10 @@
       {"$f64": "3f41355483349a01", "repr": "0.0005251562746806938"},
       {"$f64": "3f41355483349a01", "repr": "0.0005251562746806938"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -11921,6 +12283,10 @@
       {"$f64": "3f40d63f3e705490", "repr": "0.0005138214882004655"},
       {"$f64": "3f40d63f3e705490", "repr": "0.0005138214882004655"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -12066,6 +12432,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-2, hours=1, highest_orig_datetime 2024-03-31 05:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -12313,6 +12683,9 @@
       {"$f64": "3f387a9be5ce9aff", "repr": "0.00037351900192066073"},
       {"$f64": "3f387a9be5ce9aff", "repr": "0.00037351900192066073"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-4, hours=2, highest_orig_datetime 2024-10-27 07:30:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -12512,6 +12885,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."]
     ]
    ]
   },
@@ -12723,6 +13099,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -12946,6 +13326,10 @@
       {"$f64": "3f46d64817ac9c03", "repr": "0.0006969310773897733"},
       {"$f64": "3f46d64817ac9c03", "repr": "0.0006969310773897733"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -13199,6 +13583,10 @@
       {"$f64": "3f49ecc2060d36fd", "repr": "0.0007911631947565553"},
       {"$f64": "3f49ecc2060d36fd", "repr": "0.0007911631947565553"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -13470,6 +13858,10 @@
       {"$f64": "3f40ce752c946ec6", "repr": "0.0005128929271082875"},
       {"$f64": "3f40ce752c946ec6", "repr": "0.0005128929271082875"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -13789,6 +14181,9 @@
       {"$f64": "bf25aa7325402e6f", "repr": "-0.00016529708466382932"},
       {"$f64": "bf25aa7325402e6f", "repr": "-0.00016529708466382932"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 8 values."]
     ]
    ]
   },
@@ -13946,6 +14341,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-12-10 02:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -14085,6 +14484,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -14230,6 +14633,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -14429,6 +14836,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=4, highest_orig_datetime 2024-12-10 04:30:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -14796,6 +15206,10 @@
       {"$f64": "3f4e73df2eaa68ff", "repr": "0.0009293403393997589"},
       {"$f64": "3f4e73df2eaa68ff", "repr": "0.0009293403393997589"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-5, hours=5, highest_orig_datetime 2024-03-31 12:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15127,6 +15541,10 @@
       {"$f64": "3f4189f18ee16b90", "repr": "0.0005352429850619001"},
       {"$f64": "3f4189f18ee16b90", "repr": "0.0005352429850619001"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15386,6 +15804,10 @@
       {"$f64": "3f38440410e16d91", "repr": "0.0003702650000200975"},
       {"$f64": "3f38440410e16d91", "repr": "0.0003702650000200975"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15675,6 +16097,10 @@
       {"$f64": "3f3100f556c627e2", "repr": "0.00025945653649073034"},
       {"$f64": "3f3100f556c627e2", "repr": "0.00025945653649073034"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -15802,6 +16228,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."]
     ]
    ]
   },
@@ -15977,6 +16406,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."]
     ]
    ]
   },
@@ -16200,6 +16632,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -16405,6 +16841,10 @@
       {"$f64": "3f3263ddf264f238", "repr": "0.00028061073898636183"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -16616,6 +17056,10 @@
       {"$f64": "3f44d2ff19e0848c", "repr": "0.0006355043040039573"},
       {"$f64": "3f44d2ff19e0848c", "repr": "0.0006355043040039573"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -16875,6 +17319,10 @@
       {"$f64": "3f33d93d1a93ad3e", "repr": "0.000302865426944538"},
       {"$f64": "3f33d93d1a93ad3e", "repr": "0.000302865426944538"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -17170,6 +17618,9 @@
       {"$f64": "3f44b162cf86a506", "repr": "0.0006314976190441586"},
       {"$f64": "3f44b162cf86a506", "repr": "0.0006314976190441586"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 9 values."]
     ]
    ]
   },
@@ -17501,6 +17952,10 @@
       {"$f64": "3f45e013899728ec", "repr": "0.0006675811193244375"},
       {"$f64": "3f45e013899728ec", "repr": "0.0006675811193244375"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -17622,6 +18077,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-03-31 04:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -17749,6 +18208,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=2, highest_orig_datetime 2024-10-27 03:15:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -17960,6 +18422,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-2, hours=3, highest_orig_datetime 2024-12-10 05:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -18351,6 +18816,9 @@
       {"$f64": "3f34d4959d2b281b", "repr": "0.0003178468006522787"},
       {"$f64": "3f34d4959d2b281b", "repr": "0.0003178468006522787"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-7, hours=4, highest_orig_datetime 2024-03-31 13:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -18610,6 +19078,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -18851,6 +19323,10 @@
       {"$f64": "3f3bdd2f398ef420", "repr": "0.0004251709265721843"},
       {"$f64": "3f3bdd2f398ef420", "repr": "0.0004251709265721843"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19110,6 +19586,10 @@
       {"$f64": "3f260bc819ee7611", "repr": "0.00016819780009040599"},
       {"$f64": "3f260bc819ee7611", "repr": "0.00016819780009040599"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19417,6 +19897,10 @@
       {"$f64": "3f409e257b0880a8", "repr": "0.0005071337710127648"},
       {"$f64": "3f409e257b0880a8", "repr": "0.0005071337710127648"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19592,6 +20076,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-12-10 02:00:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 02:00:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19749,6 +20237,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -19930,6 +20422,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:45:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20123,6 +20619,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20346,6 +20846,10 @@
       {"$f64": "3f46537cbf065f5b", "repr": "0.0006813391792545963"},
       {"$f64": "3f46537cbf065f5b", "repr": "0.0006813391792545963"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -20641,6 +21145,9 @@
       {"$f64": "3f512cf6baff42c9", "repr": "0.0010483178593753576"},
       {"$f64": "3f512cf6baff42c9", "repr": "0.0010483178593753576"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=6, highest_orig_datetime 2024-10-27 08:00:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -20996,6 +21503,10 @@
       {"$f64": "3f3419f333f0d8c8", "repr": "0.0003067225224556822"},
       {"$f64": "3f3419f333f0d8c8", "repr": "0.0003067225224556822"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 5 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:20:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -21285,6 +21796,10 @@
       {"$f64": "3f395645536d2206", "repr": "0.0003866118672033739"},
       {"$f64": "3f395645536d2206", "repr": "0.0003866118672033739"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 4 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -21418,6 +21933,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-1, hours=1, highest_orig_datetime 2024-10-27 03:30:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 00:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -21641,6 +22160,9 @@
       {"$f64": "3f43994e2af07ccc", "repr": "0.0005981094053630009"},
       {"$f64": "3f43994e2af07ccc", "repr": "0.0005981094053630009"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-3, hours=2, highest_orig_datetime 2024-12-10 05:30:00+01:00, start_datetime 2024-12-10 00:00:00+01:00"]
     ]
    ]
   },
@@ -22056,6 +22578,9 @@
       {"$f64": "3f5201655a929ed5", "repr": "0.001098965624160832"},
       {"$f64": "3f5201655a929ed5", "repr": "0.001098965624160832"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=-9, hours=3, highest_orig_datetime 2024-03-31 14:00:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"]
     ]
    ]
   },
@@ -22303,6 +22828,9 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=4, highest_orig_datetime 2024-10-27 05:20:00+01:00, start_datetime 2024-10-27 02:00:00+02:00"]
     ]
    ]
   },
@@ -22514,6 +23042,10 @@
       {"$f64": "3f51d54e1506cf34", "repr": "0.001088453533253775"},
       {"$f64": "3f51d54e1506cf34", "repr": "0.001088453533253775"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -22755,6 +23287,10 @@
       {"$f64": "3f4bd7774162c00f", "repr": "0.0008496601392575814"},
       {"$f64": "3f4bd7774162c00f", "repr": "0.0008496601392575814"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 2 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -23038,6 +23574,10 @@
       {"$f64": "3f3df1757485aead", "repr": "0.0004568969493649971"},
       {"$f64": "3f3df1757485aead", "repr": "0.0004568969493649971"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:30:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -23357,6 +23897,9 @@
       {"$f64": "3f4c4ef098c966f1", "repr": "0.0008639025487113522"},
       {"$f64": "3f4c4ef098c966f1", "repr": "0.0008639025487113522"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 6 values."]
     ]
    ]
   },
@@ -23490,6 +24033,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.elecpriceakkudoktor", "No prediction needed. needed_hours=0, hours=1, highest_orig_datetime 2024-03-31 03:20:00+02:00, start_datetime 2024-03-31 01:00:00+01:00"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:40:00', '0 days 00:20:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   },
@@ -23635,6 +24182,10 @@
       {"$f64": "7ff8000000000000", "repr": "nan"},
       {"$f64": "7ff8000000000000", "repr": "nan"}
      ]
+    ],
+    [
+     ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 3 values."],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00', '0 days 01:00:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
     ]
    ]
   }

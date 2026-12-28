@@ -111,7 +111,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.052042981163365566, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.25400156393088386, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.09612460052952937, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -126,7 +127,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -151,7 +153,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.08996184326137803, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.13189421748761446, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": -0.01710314836281944, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.1340466330634049, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.1315346152549697, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -242,7 +245,11 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -267,7 +274,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.1914731822167218, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.04359490360030677, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.006108653507489408, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.06441262430968919, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.09408793718570203, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.2750095325936238, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -387,7 +395,11 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
+    ]
    }
   },
   {
@@ -461,7 +473,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.07952031275298746, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.1156840460505961, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.10813462079057015, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.13403275823051683, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.21484582987539527, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.20442229996221392, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.004358294507009617, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -610,7 +623,10 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -635,7 +651,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.1309789245393091, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.14512645691256298, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.2827800771899447, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.23758145644201734, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.24442135561829634, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.04677293694465755, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.04047462449281451, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -709,7 +726,10 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -734,7 +754,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.10614628611473836, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.11683484575264759, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.10568700410528487, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.0789097657971429, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.06853480493712218, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.27704173728759207, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.03761549787597997, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.007009802341248133, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.22814142069637883, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -825,7 +846,10 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -899,7 +923,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.10807054806511861, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.016437608473131974, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.0628462987433825, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.2967282763964337, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.2560485657377086, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.2755195549893594, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.20133846469301994, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.253499041340688, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.1245196214962059, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.026683531271570245, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -1019,7 +1044,10 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
+    ]
    }
   },
   {
@@ -1044,7 +1072,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.04606952784440486, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.14346022414793957, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.16473792816904897, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.19386928094490713, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.16977515293259693, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.2694589130403042, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.09170392709585028, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.07132614556706128, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.023709549124195775, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.24639045150955724, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": -0.13854445289267026, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -1193,7 +1222,10 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
+    ]
    }
   },
   {
@@ -1218,7 +1250,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.200291315857447, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.1624452498380042, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.1218543742077913, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.12934152531714482, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.025962670576709812, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.04016332651691332, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.19641074687524473, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": -0.06655264945503558, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.1681210935031995, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": -0.11006482335958308, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": -0.027178793565198176, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -1316,7 +1349,10 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -1390,7 +1426,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.13894812770937176, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.031493282489437634, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.0999597892695886, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.2601729714096636, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.05184648199820285, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": -0.008632301611253609, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.2338017972439866, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": -0.06441422625979142, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": -0.012034488652586418, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.10167030293155759, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": -0.10670638520797057, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": 0.16534615021811105, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:30:00+00:00\\\", \\\"energy\\\": -0.09600178224414167, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -1499,7 +1536,8 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1524,7 +1562,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.005045395344204422, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.03717154658124565, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.023779322652491146, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.05546602089225347, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -1644,7 +1683,11 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
+    ]
    }
   },
   {
@@ -1669,7 +1712,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.1357388520488275, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.05568594436257062, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.12903206685669355, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.10438936648120332, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.014596173006383452, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -1818,7 +1862,11 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -1892,7 +1940,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.2977037594630252, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.20945900801216338, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.011393031520191726, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.08370916867927665, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.08621011335755668, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -1954,7 +2003,11 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -1979,7 +2032,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.026513196379737793, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.004614820466115873, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.18765659126257453, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.07783775161530336, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.004966341394783712, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.15227257789726456, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.02698546329680198, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2070,7 +2124,10 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -2095,7 +2152,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.03590454562822409, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.18504659557804815, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.20830150044924586, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.27940997266536693, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.009414230473194011, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.07088387509438926, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.12820181667619823, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": -0.05393047790561421, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2215,7 +2273,10 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
+    ]
    }
   },
   {
@@ -2289,7 +2350,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.20344869727172693, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": -0.1081954938008802, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.26900799605228504, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.0742950013452311, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.056673923458837094, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.03214916037355889, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.02478308870641993, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.12159065312318296, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.04814210209277894, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2438,7 +2500,10 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -2463,7 +2528,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.004236448916082168, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.1718025433970409, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.12835466732793913, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.10398033122161802, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.07373746850692152, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.005594697925055413, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.010615792900757554, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": -0.09826379762608232, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.07446703914390125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2549,7 +2615,10 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -2574,7 +2643,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.17059606913234177, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.032361958120876326, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.11523736339179812, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.08516655518768448, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.030551431874662256, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.21058044827840156, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.06687294449660064, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": -0.09415462552030061, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": -0.049240387489951146, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": -0.1040942757490638, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": -0.020618016923905996, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2671,7 +2741,8 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2745,7 +2816,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.03018958804155541, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.28328721306222665, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.04111705992481258, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.27751742230602167, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.03368295278102974, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.0878827531381001, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.14755099126421767, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": -0.14502030173621394, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": -0.09128992263612491, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.07718153751583165, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": -0.1419007332668403, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": 0.006161087631658091, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -2865,7 +2937,10 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
+    ]
    }
   },
   {
@@ -2890,7 +2965,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.14070903122643216, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.25921957205881285, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.10347676483349667, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.18114722127195693, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.2062817193102204, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.06461996524982845, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.0025095678485676275, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.18028792933510265, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": -0.1261312375411421, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.04109732988928222, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.0980161597793576, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": 0.052187506437956444, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:30:00+00:00\\\", \\\"energy\\\": -0.14109851937627133, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -3039,7 +3115,10 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
+    ]
    }
   },
   {
@@ -3064,7 +3143,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.10049315032027469, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.06459331557639425, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.04961682469529009, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -3079,7 +3159,10 @@
     "highest": null,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -3153,7 +3236,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.09893794343910764, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.02888811057919354, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.0045101111099362465, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.2961197104893042, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.0350565818121712, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -3244,7 +3328,11 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -3269,7 +3357,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.06749742708118421, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.05838784505232761, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.29867474191341176, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.07364749245299208, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.03419560348819664, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.29092418251997026, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -3389,7 +3478,11 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
+    ]
    }
   },
   {
@@ -3414,7 +3507,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.03285518248684838, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.0031631655090122593, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.2771629076565167, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.11473132204682696, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.11974324798740525, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.23688305302483179, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.047101322063287245, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -3563,7 +3657,10 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -3637,7 +3734,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.07895594355738073, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.03293904729156581, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.10516557059716246, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.2137016567251661, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.18221433002345283, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.08440711799454252, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.25342058715997745, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -3652,7 +3750,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3677,7 +3776,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.2667570632344814, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.1239808218304413, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.20399521013462515, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.2986607074417497, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.05426889709386927, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.03245577114736977, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.16872843384456587, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.1418742362139731, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.089672032645043, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -3768,7 +3868,10 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -3793,7 +3896,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.018112358217749657, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.09321900416769666, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.053954300285992046, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.17655938872113336, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.15935588987322005, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.12760907984851874, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.23269230647879569, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.29534101995062456, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.2143411127484657, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.143517339392984, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -3913,7 +4017,10 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
+    ]
    }
   },
   {
@@ -3987,7 +4094,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.07498979791566929, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.05954977696324501, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.10742489277850342, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.006758830900391331, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.06192976731539679, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.11859670957501339, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.10339035547277982, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.2234614572184286, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": -0.12476646986064674, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.10382068348947683, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.03442342902250343, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -4136,7 +4244,10 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
+    ]
    }
   },
   {
@@ -4161,7 +4272,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.0035229747438261256, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.025363912060673954, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.193892077619301, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.1369098302190081, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.1287827825580909, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.0384053570848632, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.050712179337804454, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": -0.09215235100883262, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.15479376695780872, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": -0.059084855282877345, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": 0.11616295868133511, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -4259,7 +4371,10 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -4284,7 +4399,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.06552210403420856, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.10164018014406594, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.14813577158018656, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.016659349374279372, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.1855561087091525, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.05078110788303128, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.08829608156713206, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.16985526437545906, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.11704508030608617, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.1427244361926173, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.27605901944591277, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": 0.15760543191895307, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:30:00+00:00\\\", \\\"energy\\\": 0.13492614884344242, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -4393,7 +4509,8 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4467,7 +4584,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.13497415693049128, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.1340133659040174, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.02951146489058877, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.0406536471553799, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -4482,7 +4600,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4507,7 +4626,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.26602324745402156, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.25679907012423986, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.08896086310498487, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.1991381801444219, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.02972182958089465, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -4656,7 +4776,11 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -4681,7 +4805,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.2592151906362771, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.12187865243787775, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.07579645267785128, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.24196170770748257, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.2861472104223503, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -4743,7 +4868,11 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -4817,7 +4946,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.2105212404267187, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.022594359632817102, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.08647768876752827, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.1053375785527837, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.12049481034996953, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": -0.08398675810692736, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.07300521021121356, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -4908,7 +5038,10 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -4933,7 +5066,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.06420901662407422, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.09296884048682981, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.10671833012937372, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.027150950612299923, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.14458076773828446, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.21993204591493037, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.291832383553268, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.022506710100958033, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5053,7 +5187,10 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
+    ]
    }
   },
   {
@@ -5078,7 +5215,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": -0.06942611938883314, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.10562275133122241, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.12031061235788842, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.12915131539045838, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.2964997508741147, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.14045341884558227, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.19533310020329372, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.2404728125462782, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.038947194819622624, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5227,7 +5365,10 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -5301,7 +5442,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.2944007202382677, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.11009729387403484, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.07806384076146418, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.06860830802203104, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.2542571813203154, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.006742190357403217, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.29219322117457236, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.2052059559425059, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.004125644982290879, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5387,7 +5529,10 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -5412,7 +5557,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.055838457100373, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.14986954545852085, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.11457682951143841, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.2904337070556764, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.027051812030947076, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.10445522068505617, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.19332018117241545, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.09290699448813845, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.16698565543883667, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.10507323342639872, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": -0.07874286307135903, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5509,7 +5655,8 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5534,7 +5681,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.0032305925621278677, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.2555866761567328, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.28321967682875937, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.10458565045833547, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.1439570113423278, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.08463280507772214, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.020481790530823447, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.08136767504388769, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.025702005532502795, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.19961715702986146, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.13562225466676783, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": 0.035121116385828204, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5654,7 +5802,10 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
+    ]
    }
   },
   {
@@ -5728,7 +5879,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.00019739637746911854, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.15098208632560892, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.10223899904244907, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.07318452191772086, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.2571687450542529, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": -0.04102732271506694, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.06495375030735914, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.17970016739345743, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.23063127521583981, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.0868195438075268, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.04525254987707842, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": 0.0051028471799352245, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:30:00+00:00\\\", \\\"energy\\\": 0.2739428743445761, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -5877,7 +6029,10 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
+    ]
    }
   },
   {
@@ -5902,7 +6057,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.1824739542757108, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.14321555411068385, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.007878405020081487, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -5917,7 +6073,10 @@
     "highest": null,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -5942,7 +6101,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.026157864214679704, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.26634807042751946, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.26596800931228454, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.02913494536915303, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.14267646685146745, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -6033,7 +6193,11 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -6107,7 +6271,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.20656152601162212, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.11967638069143839, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.14435199944770255, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.13459219477849144, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.04939543101690785, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.2863760004311143, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6227,7 +6392,10 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
+    ]
    }
   },
   {
@@ -6252,7 +6420,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.10715828818258061, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.0407091938427388, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.05614875156138646, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.16686427508591067, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.0039168365046909626, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.26633534431851996, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.1944220546173393, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6401,7 +6570,10 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -6426,7 +6598,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.14259816812764622, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.00999095020251778, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.24105817784859607, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.04694808746972708, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.13736172107694852, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.16624180862312585, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": -0.12412213587974608, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6500,7 +6673,10 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -6574,7 +6750,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.013464677469182647, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.033414294773687715, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.13557323712214622, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.27522271752129795, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.13447815102244468, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.16642256304235128, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.05607369284446622, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.18768869978337466, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.14955291394324954, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6665,7 +6842,10 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -6690,7 +6870,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.04312851735800804, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.08984776168622545, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.09229443627007441, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.14199451013645165, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.04557562597506407, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.26899674226868464, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.11640742567635286, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.2688219721765708, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.15485664566110263, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.02818967989381835, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6810,7 +6991,10 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
+    ]
    }
   },
   {
@@ -6835,7 +7019,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.07491616959325101, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.0028250257503894998, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.14080101921150506, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.14566185319763286, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.014614575942280026, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.20311742652172138, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.07615913972680005, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.049646257927370076, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.29930906177168926, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": -0.019487363168789528, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.04366948314320962, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -6984,7 +7169,10 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
+    ]
    }
   },
   {
@@ -7058,7 +7246,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.12553564217171256, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.07939422911028088, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.10831286966404974, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.043674727714808764, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.037427074092489646, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.03968982402938567, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.22996144579162314, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": -0.0811611304534472, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.09931272197575783, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.04626677241115618, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": -0.13683934620622445, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -7156,7 +7345,10 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -7181,7 +7373,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.10224624475729467, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.09546021992945376, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.07875385055065302, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.22332576277579175, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.29941542528346354, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.24597686254754744, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.1053951394459226, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.10260430820735093, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.14995948516495292, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.2604228809300971, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.056705686602317514, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": 0.025100908393623143, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:30:00+00:00\\\", \\\"energy\\\": 0.08641427920202065, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -7290,7 +7483,8 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7315,7 +7509,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.026395827878666765, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.054799771115434166, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.15457640826076607, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.10010518190618838, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -7435,7 +7630,11 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
+    ]
    }
   },
   {
@@ -7509,7 +7708,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.11738349310514831, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.05589453432240242, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.0851766246433024, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.03567655067495478, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.07830486160021831, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -7658,7 +7858,11 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -7683,7 +7887,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.012816467765983617, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.101532832060533, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.04138398976828944, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.06717889294955472, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.2898581153759148, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -7745,7 +7950,11 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -7770,7 +7979,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.014100710053288565, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.06088401716867727, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.020469382631405693, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.13972344027548222, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.030588085435097865, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.18249705621607723, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.011800563032493414, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -7861,7 +8071,10 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -7935,7 +8148,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.10733633813504372, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.07564305773471537, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.0039612384145720795, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.29336099614853284, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.251863623272794, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.21018760653011015, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.06245284698148842, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": -0.022321668935811927, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -7950,7 +8164,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7975,7 +8190,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.04463750924855964, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.045752548792661815, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.07309050219444554, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.1460156781829728, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.11296901591328509, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.12355162046873268, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": -0.13494021641753493, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.06945040961646602, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.059539297015961876, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -8124,7 +8340,10 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -8149,7 +8368,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.154344094997122, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.06312043138656477, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.04282739079556383, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.01569755226366331, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.05013391490754154, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.07880517961565661, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": -0.12818572871011286, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.10405301785370796, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.14181842194738267, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -8235,7 +8455,10 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -8309,7 +8532,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.26380492806563705, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.08148711904583829, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.04844350763825557, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.08572362035275875, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.09128001653094807, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.23216815452940137, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.290871044639661, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.13561022706191767, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.1944503527802104, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": -0.11974441254020533, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.0006420047128277134, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -8406,7 +8630,8 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8431,7 +8656,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.14158770044445138, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.005897612536026998, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.27612981045742213, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.12816515154740704, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.12204982234673156, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.15799782191694534, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": -0.14833274626458623, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.0344001646498848, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": -0.11109242771965545, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.09899402272458199, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.2757668599287287, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": 0.2120883994150863, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -8551,7 +8777,10 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
+    ]
    }
   },
   {
@@ -8576,7 +8805,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.21396988926046964, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.13187239388197464, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.07372650106755964, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.018282199132507684, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.10262637195027813, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.028613226399672342, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.11815062329159462, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.1359823343680308, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.055085865708968784, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.13075856045155615, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.1099225639831896, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": 0.08240945385205822, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:30:00+00:00\\\", \\\"energy\\\": 0.28501335553205454, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -8725,7 +8955,10 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
+    ]
    }
   },
   {
@@ -8799,7 +9032,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.24609201918261464, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.012350863322132909, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.04545738697216238, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -8814,7 +9048,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8839,7 +9074,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.04752512983874357, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.09021391562527287, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.16422545106952396, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.2079872348696656, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.2681067188124216, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -8930,7 +9166,11 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -8955,7 +9195,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.29012383290221505, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.18443735943910086, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.2167584146034735, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.19195981579265634, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": -0.040033673948765794, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.010887382407107595, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -9075,7 +9316,11 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
+    ]
    }
   },
   {
@@ -9149,7 +9394,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.2351383182995495, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.14355381197492664, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.2924394862939077, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.034015259866892196, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.12448169251668538, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.221429511596115, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.03230473510863558, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -9298,7 +9544,10 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -9323,7 +9572,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": -0.10466607044801664, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.07758752861506554, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.09128553828170155, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.10752461228806112, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.035218617132349965, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.21570109459632603, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.05302325743163423, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -9397,7 +9647,10 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -9422,7 +9675,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.2232065152257582, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.17704703755019152, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.04390754845285589, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.10727129157068804, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.2671619990037752, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.18982666416434352, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.08470725163510695, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.012767640563722637, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.11423789433291046, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -9513,7 +9767,10 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -9587,7 +9844,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.11295358066375079, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.2544152512694758, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.1156949153432873, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.09934627813763243, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.03248136609430901, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.008167379833688529, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.02321804510343253, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.01184189632910278, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.0949181403565936, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": -0.1406667331094716, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -9707,7 +9965,10 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
+    ]
    }
   },
   {
@@ -9732,7 +9993,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.2722372360720309, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": -0.10330591316246754, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.09344924176026745, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.09273434159623713, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.05141977731037822, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.06959506755685518, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.2718293166365551, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.03349019262357908, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.17402994805808772, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.05447035911876531, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.1550063988888632, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -9881,7 +10143,10 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
+    ]
    }
   },
   {
@@ -9906,7 +10171,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.13789901040938868, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.11354591796520015, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.09519931630272128, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.22977650353238896, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.22471296029578605, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.10849882226390162, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.1908186773883359, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": -0.041839162337736754, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": -0.01582367644532269, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.18769933258216678, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": 0.24874549645046687, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -10004,7 +10270,10 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -10078,7 +10347,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.19348317448188992, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.10011990287138149, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.11501262956515666, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.20445230907239642, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.04692351667428764, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.22727147918193855, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.17634495742353617, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.17489225836612377, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.24930574600471583, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": -0.1363526822961335, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.05013789275157336, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": 0.022547925528257337, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:30:00+00:00\\\", \\\"energy\\\": 0.0947887480508685, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -10187,7 +10457,8 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10212,7 +10483,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.01821913629657169, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.07886817430158907, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.0036790959240046847, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.07744802458321777, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -10332,7 +10604,11 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 4 historical values are available."]
+    ]
    }
   },
   {
@@ -10357,7 +10633,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.24642323176962436, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.08410090770971218, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.08329307690503605, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.11109622380042418, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.16499842459407302, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -10506,7 +10783,11 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -10580,7 +10861,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.2381576461912727, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.019710503811080686, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": -0.14471944641613657, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.2760110504621245, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.11730748801504932, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -10642,7 +10924,11 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -10667,7 +10953,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.13144881593058244, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.11069858409445708, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.12057478948239134, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.27881075785196224, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.07823916324208384, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.15719330117157648, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.21377518303469759, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -10758,7 +11045,10 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -10783,7 +11073,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.11467894961629231, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.02168270071027905, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.016907341866145172, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.07503703808675571, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.018148081868440188, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.009072892113162397, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.15121167716174433, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.2225146449247116, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -10903,7 +11194,10 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 8 historical values are available."]
+    ]
    }
   },
   {
@@ -10977,7 +11271,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.09918809568532284, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.21657934539084409, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.05996919408165556, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": -0.08299098599098537, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.07923286230197357, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.10076997565976095, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.07055134858314405, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.025379559269287512, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.23548365177560499, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -11126,7 +11421,10 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -11151,7 +11449,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.08449902636191828, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.06515570963579213, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.07972604519125093, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.05984487751794373, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.22967861010721935, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.1113154818532779, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.17499863898097606, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.22977174492251198, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": 0.2317004423578468, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -11237,7 +11536,10 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -11262,7 +11564,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": -0.060040198546034804, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.11344184209527071, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.12013756972906818, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.07428305603998475, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.2654035558365299, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.23874224785741302, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.019765413109918226, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.087021207294709, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": -0.06333269530283357, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.18274504271893624, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": -0.04790607359025937, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -11359,7 +11662,8 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11433,7 +11737,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.1227825367644204, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": -0.10851948350122839, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.09210595910670434, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.18264286317683023, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.11424639232588805, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.1945380757757502, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.25181277226639176, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.12922119899256182, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.17806982973672364, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.15051894865707066, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.21185025166029056, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:15:00+00:00\\\", \\\"energy\\\": 0.27606015360262537, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -11553,7 +11858,10 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 12 historical values are available."]
+    ]
    }
   },
   {
@@ -11578,7 +11886,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.047580066640698845, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.16138784045819501, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": -0.07981439144546024, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.1301171107052222, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.16492307365354544, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.10110177612585337, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.267300994429906, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.14791677616097776, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": -0.10832708354050445, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.014135458800164315, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.16206972087796997, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": -0.014347716919830703, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:30:00+00:00\\\", \\\"energy\\\": 0.12483459250532701, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -11727,7 +12036,10 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 13 historical values are available."]
+    ]
    }
   },
   {
@@ -11752,7 +12064,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.0678910947791373, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.19341903653070971, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.0741964825251737, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -11767,7 +12080,10 @@
     "highest": null,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -11841,7 +12157,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.22979512383250575, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.29728067164616395, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": -0.09444957520581755, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.016269632620491477, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": -0.02742047117258501, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -11932,7 +12249,11 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -11957,7 +12278,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.08891971153379748, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.22184583030680188, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.19460283957595215, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.21692641666582638, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.27522987902133705, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.14254309878191712, \\\"total\\\": 0.41}], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -12077,7 +12399,11 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 6 historical values are available."]
+    ]
    }
   },
   {
@@ -12102,7 +12428,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.19023523352803398, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.06614459545778033, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.19882923650859607, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.061985316661882936, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.012723307136594543, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.004299343760136367, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": -0.08891262160440679, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12251,7 +12578,10 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 7 historical values are available."]
+    ]
    }
   },
   {
@@ -12325,7 +12655,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": -0.009645398832192996, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.04235216208743907, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.11805519102215607, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.013738565984167082, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.021656203700191865, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": -0.1452973637514896, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.1547747332720984, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09125, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12340,7 +12671,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -12365,7 +12697,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.0963542122971094, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": 0.03021099668692537, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.0284827064788837, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": 0.23871714274275443, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": 0.05282646088039402, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": 0.08430198560593806, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:00:00+00:00\\\", \\\"energy\\\": 0.12698823761539194, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.2204999844571775, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.0007994639796075376, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12456,7 +12789,10 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 9 historical values are available."]
+    ]
    }
   },
   {
@@ -12481,7 +12817,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.18150037362194552, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": 0.1695603178040447, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": 0.07289873350524675, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": 0.05977387764992369, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.21714062530372827, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": -0.14316019830360957, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.03434909651117022, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": 0.25198348679244753, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.1975251295518748, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.2528325708796034, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12601,7 +12938,10 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 10 historical values are available."]
+    ]
    }
   },
   {
@@ -12675,7 +13015,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T22:30:00+00:00\\\", \\\"energy\\\": 0.09588781470812636, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T22:45:00+00:00\\\", \\\"energy\\\": 0.08345858374079856, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.22463920228820064, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.03672635995173968, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:30:00+00:00\\\", \\\"energy\\\": 0.22086478110692456, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:45:00+00:00\\\", \\\"energy\\\": 0.02122638351605096, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.1303425692856428, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:15:00+00:00\\\", \\\"energy\\\": 0.19560839767557492, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:30:00+00:00\\\", \\\"energy\\\": 0.0012313216588987076, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:45:00+00:00\\\", \\\"energy\\\": 0.12096466278446508, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T01:00:00+00:00\\\", \\\"energy\\\": 0.16658539879886372, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12824,7 +13165,10 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 11 historical values are available."]
+    ]
    }
   },
   {
@@ -12849,7 +13193,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-03-30T23:30:00+00:00\\\", \\\"energy\\\": 0.21426531829509554, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-30T23:45:00+00:00\\\", \\\"energy\\\": 0.05702760458965975, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-03-31T00:15:00+00:00\\\", \\\"energy\\\": -0.07185263937156347, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:30:00+00:00\\\", \\\"energy\\\": -0.06987897977215994, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T00:45:00+00:00\\\", \\\"energy\\\": -0.10823039853646836, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:00:00+00:00\\\", \\\"energy\\\": 0.14091051905244315, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-03-31T01:15:00+00:00\\\", \\\"energy\\\": -0.1226055982052835, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:30:00+00:00\\\", \\\"energy\\\": 0.13504408137341956, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T01:45:00+00:00\\\", \\\"energy\\\": -0.013392219138971, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:00:00+00:00\\\", \\\"energy\\\": 0.10796499021900906, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-03-31T02:15:00+00:00\\\", \\\"energy\\\": -0.06993684610245857, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -12947,7 +13292,10 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+    ]
    }
   },
   {
@@ -12972,7 +13320,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-10-26T23:30:00+00:00\\\", \\\"energy\\\": 0.250116224770833, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-26T23:45:00+00:00\\\", \\\"energy\\\": -0.09717371452590834, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [{\\\"startsAt\\\": \\\"2024-10-27T00:00:00+00:00\\\", \\\"energy\\\": -0.1052175298503806, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:15:00+00:00\\\", \\\"energy\\\": -0.14090192912013771, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:30:00+00:00\\\", \\\"energy\\\": 0.27459613198151395, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T00:45:00+00:00\\\", \\\"energy\\\": 0.006478425432114562, \\\"total\\\": 0.41}], \\\"tomorrow\\\": [{\\\"startsAt\\\": \\\"2024-10-27T01:00:00+00:00\\\", \\\"energy\\\": 0.07999051825521875, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:15:00+00:00\\\", \\\"energy\\\": -0.12427629925873827, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:30:00+00:00\\\", \\\"energy\\\": 0.10822525628192602, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T01:45:00+00:00\\\", \\\"energy\\\": 0.03796884843328368, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:00:00+00:00\\\", \\\"energy\\\": 0.022130531409684066, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:15:00+00:00\\\", \\\"energy\\\": 0.15330756760774755, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-10-27T02:30:00+00:00\\\", \\\"energy\\\": 0.0044434436136819785, \\\"total\\\": 0.41}]}}}]}}}\"}]"
    },
@@ -13081,7 +13430,8 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13106,7 +13456,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.001, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-09T23:15:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13134,7 +13485,10 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -13159,7 +13513,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": []}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13174,7 +13529,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -13199,7 +13557,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.049, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13214,7 +13573,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -13239,7 +13601,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -13254,7 +13617,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13279,7 +13643,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -13294,7 +13659,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13319,7 +13685,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"null\"}]"
    },
@@ -13334,7 +13701,10 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: \nError: Input should be an object\nType: model_type\n"]
+    ]
    }
   },
   {
@@ -13359,7 +13729,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"price\\\": \\\"x\\\", \\\"data\\\": 4}\"}]"
    },
@@ -13374,7 +13745,10 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: data\nError: Input should be an object\nType: model_type\n"]
+    ]
    }
   },
   {
@@ -13399,7 +13773,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\"}]"
    },
@@ -13414,7 +13789,10 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["ERROR", "prediction.elecpricetibber", "Tibber schema change: Field: \nError: Invalid JSON: EOF while parsing an object at line 1 column 1\nType: json_invalid\n"]
+    ]
    }
   },
   {
@@ -13439,7 +13817,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 503, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -13454,7 +13833,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13479,7 +13859,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"error\": \"connection\"}]"
    },
@@ -13494,7 +13875,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13540,7 +13922,8 @@
       ]
      ],
      "highest": 1733783400,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -13684,7 +14067,208 @@
     "highest": 1733783400000000,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (Tibber response does not contain data); retaining existing 15-minute data."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
+   }
+  },
+  {
+   "label": "two updates in an outage",
+   "args": {
+    "name": "tibber",
+    "setup": {
+     "start": 1733785200,
+     "now": 1733785200,
+     "hours": 3,
+     "zone": "DE-LU",
+     "enabled": true,
+     "windows": [],
+     "fees": null,
+     "token": "fixture",
+     "home": null,
+     "direct": false,
+     "purchase": null,
+     "purchase_zone": "DE-LU",
+     "region": "DE",
+     "filter_id": 4169,
+     "mirror": [],
+     "prior": [
+      [
+       1733779800,
+       {"$f64": "bf0f75104d551d69", "repr": "-6e-05"}
+      ],
+      [
+       1733780700,
+       {"$f64": "bf0a36e2eb1c432d", "repr": "-5e-05"}
+      ],
+      [
+       1733781600,
+       {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+      ],
+      [
+       1733782500,
+       {"$f64": "beff75104d551d69", "repr": "-3e-05"}
+      ],
+      [
+       1733783400,
+       {"$f64": "bef4f8b588e368f1", "repr": "-2e-05"}
+      ]
+     ],
+     "highest": 1733783400,
+     "force": false,
+     "updates": 2
+    },
+    "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"error\": \"connection\"}]"
+   },
+   "result": {
+    "provider": "FeedInTariffTibber",
+    "enabled": true,
+    "history": 840,
+    "error": null,
+    "keys": ["feed_in_tariff_raw_wh", "feed_in_tariff_wh", "feed_in_tariff_kwh"],
+    "rows": [
+     [
+      1733779800000000,
+      {"$f64": "bf0f75104d551d69", "repr": "-6e-05"},
+      null,
+      null
+     ],
+     [
+      1733780700000000,
+      {"$f64": "bf0a36e2eb1c432d", "repr": "-5e-05"},
+      null,
+      null
+     ],
+     [
+      1733781600000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      null,
+      null
+     ],
+     [
+      1733782500000000,
+      {"$f64": "beff75104d551d69", "repr": "-3e-05"},
+      null,
+      null
+     ],
+     [
+      1733783400000000,
+      {"$f64": "bef4f8b588e368f1", "repr": "-2e-05"},
+      null,
+      null
+     ],
+     [
+      1733784300000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      null,
+      null
+     ],
+     [
+      1733785200000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733786100000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733787000000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733787900000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733789700000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733790600000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733791500000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733793300000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733794200000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ],
+     [
+      1733795100000000,
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bfa47ae147ae147b", "repr": "-0.04"}
+     ]
+    ],
+    "arrays": [
+     [
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+     ],
+     [
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"},
+      {"$f64": "bf04f8b588e368f1", "repr": "-4e-05"}
+     ]
+    ],
+    "highest": 1733783400000000,
+    "updated": null,
+    "outgoing": ["POST https://api.tibber.com/v1-beta/gql", "POST https://api.tibber.com/v1-beta/gql"],
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (EOS parity: fixture fails POST https://api.tibber.com/v1-beta/gql); retaining existing 15-minute data."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."],
+     ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (EOS parity: fixture fails POST https://api.tibber.com/v1-beta/gql); retaining existing 15-minute data."],
+     ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 5 historical values are available."]
+    ]
    }
   },
   {
@@ -13709,7 +14293,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.001, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13724,7 +14309,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13749,7 +14335,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.001, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13764,7 +14351,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13789,7 +14377,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.001, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13804,7 +14393,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13829,7 +14419,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {}}}\"}]"
    },
@@ -13844,7 +14435,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -13869,7 +14461,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"energy\\\": 0.001, \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13884,7 +14477,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   },
   {
@@ -13909,7 +14505,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"errors\\\": [{\\\"message\\\": \\\"a\\\"}, {\\\"message\\\": \\\"b\\\"}]}\"}]"
    },
@@ -13924,7 +14521,10 @@
     "highest": null,
     "updated": null,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["ERROR", "prediction.elecpricetibber", "Tibber GraphQL error: a; b"]
+    ]
    }
   },
   {
@@ -13949,7 +14549,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"POST\", \"url\": \"https://api.tibber.com/v1-beta/gql\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": {\\\"viewer\\\": {\\\"homes\\\": [{\\\"id\\\": \\\"inactive\\\"}, {\\\"id\\\": \\\"active\\\", \\\"currentSubscription\\\": {\\\"priceInfoRange\\\": {\\\"nodes\\\": [{\\\"startsAt\\\": \\\"2024-12-09T23:00:00+00:00\\\", \\\"total\\\": 0.41}, {\\\"startsAt\\\": \\\"2024-12-10T00:00:00+00:00\\\", \\\"energy\\\": 0.002, \\\"total\\\": 0.41}]}, \\\"priceInfo\\\": {\\\"today\\\": [], \\\"tomorrow\\\": []}}}]}}}\"}]"
    },
@@ -13964,7 +14565,10 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+    ]
    }
   }
  ]

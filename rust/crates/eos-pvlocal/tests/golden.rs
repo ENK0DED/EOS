@@ -14,7 +14,7 @@ use eos_pvlib::{
 };
 use eos_pvlocal::{
     Settings,
-    calibration::{self, Event, Measurements, Meter},
+    calibration::{self, Event, Measurements, Meter, Reported},
     local::{self, Frame, LocalInputs},
     local_plane, pvlib, pvlib_plane, snow,
     weather::{self, Site},
@@ -177,8 +177,11 @@ fn request() {
     replay("pvlocal/request_local_forecast", |c| {
         let transport = fixtures(c);
         let delays = RefCell::new(Vec::new());
-        let outcome = weather::request_local_forecast(&settings(c)?, &site(c), &transport, &|t| {
-            delays.borrow_mut().push(G::Int(t as i64))
+        let settings = settings(c)?;
+        let (outcome, messages) = logged(eos_log::Level::Info, || {
+            weather::request_local_forecast(&settings, &site(c), &transport, &|t| {
+                delays.borrow_mut().push(G::Int(t as i64))
+            })
         });
         let result = match outcome {
             Ok(Value::Dict(d)) => ("keys", G::list(d.iter().map(|(k, _)| G::from(k.str())))),
@@ -189,13 +192,18 @@ fn request() {
             result,
             ("outgoing", strings(&transport.outgoing())),
             ("sleeps", G::List(delays.into_inner())),
+            ("messages", messages),
         ]))
     });
 }
 #[test]
 fn weather_columns() {
     replay("pvlocal/weather_frame", |c| {
-        let w = weather::weather_frame(&settings(c)?, &py(arg(c, "data")))?;
+        let settings = settings(c)?;
+        let (w, messages) = logged(eos_log::Level::Info, || {
+            weather::weather_frame(&settings, &py(arg(c, "data")))
+        });
+        let w = w?;
         let mut m = Map::new();
         m.insert("index", w.times);
         for (name, column) in weather::VARIABLES.into_iter().zip(w.columns) {
@@ -205,8 +213,22 @@ fn weather_columns() {
             m.insert("snowfall_cm", snow.fall);
             m.insert("snow_depth_cm", snow.depth);
         }
+        m.insert("messages", messages);
         Ok(m.into())
     });
+}
+
+/// Run `f` and return what it logs from `level` on, as `parity/logcapture.py` does.
+fn logged<T>(level: eos_log::Level, f: impl FnOnce() -> T) -> (T, G) {
+    let (value, entries) = eos_log::capture(level, f);
+    let messages = entries.into_iter().map(|e| {
+        G::list([
+            G::from(e.level.name()),
+            G::from(e.module),
+            G::Str(e.message),
+        ])
+    });
+    (value, G::list(messages))
 }
 
 fn frame(f: Frame) -> G {
@@ -271,6 +293,19 @@ fn local_call(
     c: &Call,
     run: impl FnOnce(&LocalInputs<'_>, &RefCell<Vec<G>>, &RefCell<Vec<G>>) -> Result<G>,
 ) -> Result<G> {
+    let none = G::map([] as [(&str, G); 0]);
+    let meters = c.args().get("meters").unwrap_or(&none);
+    let start = c.args().get("ems_start_us").map_or(0, int);
+    local_inputs(c, meters, start, &Reported::default(), run)
+}
+
+fn local_inputs(
+    c: &Call,
+    meters: &G,
+    start: i64,
+    reported: &Reported,
+    run: impl FnOnce(&LocalInputs<'_>, &RefCell<Vec<G>>, &RefCell<Vec<G>>) -> Result<G>,
+) -> Result<G> {
     let keys = c
         .args()
         .get("keys")
@@ -281,7 +316,7 @@ fn local_call(
         .iter()
         .map(|k| {
             let key = text(k).to_string();
-            let readings = field(arg(c, "meters"), &key)
+            let readings = field(meters, &key)
                 .map(list)
                 .unwrap_or_default()
                 .iter()
@@ -307,7 +342,8 @@ fn local_call(
         settings: &settings(c)?,
         planes: &planes,
         site: &site(c),
-        start: c.args().get("ems_start_us").map_or(0, int),
+        start,
+        reported,
         delay: &|t| delays.borrow_mut().push(G::Int(t as i64)),
         measurements: Measurements {
             meters: &meters,
@@ -341,8 +377,15 @@ fn forecast_frame() {
     replay("pvlocal/forecast_frame", |c| {
         local_call(c, |inputs, calls, _| {
             let data = pyjson::loads(text(arg(c, "data"))).unwrap();
-            let f = local::forecast_frame(inputs, &data, arg(c, "calibrate").as_bool().unwrap())?;
-            Ok(G::map([("frame", frame(f)), ("calls", sorted(calls))]))
+            let calibrate = arg(c, "calibrate").as_bool().unwrap();
+            let (f, messages) = logged(eos_log::Level::Info, || {
+                local::forecast_frame(inputs, &data, calibrate)
+            });
+            Ok(G::map([
+                ("frame", frame(f?)),
+                ("calls", sorted(calls)),
+                ("messages", messages),
+            ]))
         })
     });
 }
@@ -352,7 +395,11 @@ fn local_update() {
         local_call(c, |inputs, calls, delays| {
             let transport = fixtures(c);
             let mut seq = stored(arg(c, "records"))?;
-            let (error, updated) = match local::update(&mut seq, inputs, &transport) {
+            seq.settings.timezone.clone_from(&inputs.site.timezone);
+            let (outcome, messages) = logged(eos_log::Level::Info, || {
+                local::update(&mut seq, inputs, &transport)
+            });
+            let (error, updated) = match outcome {
                 Ok(Some(dt)) => (G::Null, G::from(dt.isoformat('T')?)),
                 Ok(None) => (G::Null, G::Null),
                 Err(e) => (raised(&e), G::Null),
@@ -364,8 +411,32 @@ fn local_update() {
                 ("calls", sorted(calls)),
                 ("outgoing", strings(&transport.outgoing())),
                 ("sleeps", G::List(delays.take())),
+                ("messages", messages),
             ]))
         })
+    });
+}
+#[test]
+fn repeated_updates() {
+    replay("pvlocal/repeated_updates", |c| {
+        let mut seq = sequence();
+        seq.settings.timezone = site(c).timezone;
+        let reported = Reported::default();
+        let mut result = Vec::new();
+        for step in list(arg(c, "steps")) {
+            let json = pyjson::dumps(&py(get(step, "fixtures")), &Default::default()).unwrap();
+            let transport = Fixtures::from_json(&json).unwrap();
+            let start = int(get(step, "ems_start_us"));
+            local_inputs(c, get(step, "meters"), start, &reported, |inputs, _, _| {
+                // The reference raises it too where no forecast remains.
+                let (_outcome, messages) = logged(eos_log::Level::Debug, || {
+                    local::update(&mut seq, inputs, &transport)
+                });
+                result.push(messages);
+                Ok(G::Null)
+            })?;
+        }
+        Ok(G::List(result))
     });
 }
 
@@ -436,15 +507,15 @@ fn fit_calibration() {
                 possible: field(v, "snow_possible").map(flags),
                 ..Default::default()
             };
-            let result = calibration::fit_calibration(
-                inputs.settings,
-                &f,
-                &inputs.measurements,
-                local::capacities(inputs.planes).0,
-                inputs.site.timezone.as_deref().unwrap(),
-            )?;
-            let fit = result.map_or(G::Null, |r| G::list([G::Float(r.global), r.factors.into()]));
-            Ok(G::map([("result", fit), ("calls", sorted(calls))]))
+            let (result, messages) = logged(eos_log::Level::Info, || {
+                calibration::fit_calibration(inputs, &f)
+            });
+            let fit = result?.map_or(G::Null, |r| G::list([G::Float(r.global), r.factors.into()]));
+            Ok(G::map([
+                ("result", fit),
+                ("calls", sorted(calls)),
+                ("messages", messages),
+            ]))
         })
     });
 }
@@ -559,85 +630,109 @@ fn databases() -> pvlib::Databases {
 #[test]
 fn pvlib_update() {
     let db = databases();
-    replay("pvlocal/update_pvlib", |c| {
-        let site = site(c);
-        let archive = field(arg(c, "place"), "archive").map(|v| {
-            let pair = list(v);
-            pvlib::Databases {
-                modules: eos_pvlib::sam::SamDatabase::parse(text(&pair[0])).unwrap(),
-                inverters: eos_pvlib::sam::SamDatabase::parse(text(&pair[1])).unwrap(),
-            }
-        });
-        let planes = list(arg(c, "planes"))
-            .iter()
-            .map(|v| pvlib_plane(&py(v)))
-            .collect::<Result<Vec<_>>>()?;
-        let w = arg(c, "weather");
-        let times = get(w, "index").to_i64s().unwrap();
-        let index = DatetimeIndex::new(
-            times.into_iter().map(|t| t * 1000).collect(),
-            Unit::Microsecond,
-        )
-        .unwrap();
-        let [temp_air, wind_speed, ghi, dhi, dni] = [
-            "weather_temp_air",
-            "weather_wind_speed",
-            "weather_ghi",
-            "weather_dhi",
-            "weather_dni",
-        ]
-        .map(|k| array(get(w, k)));
-        let query = RefCell::new(G::List(vec![]));
-        let read = |q: pvlib::Query| {
-            query.replace(G::list([
-                G::list(q.keys),
-                q.start.into(),
-                q.end.into(),
-                q.interval.into(),
-                q.fill.into(),
-                q.resample.into(),
-                q.dropna.into(),
-                q.boundary.into(),
-                q.align.into(),
-            ]));
-            Ok(PvWeather {
-                index: &index,
-                temp_air: &temp_air,
-                wind_speed: &wind_speed,
-                ghi: &ghi,
-                dhi: &dhi,
-                dni: &dni,
-            })
-        };
-        let start = datetime_in(int(arg(c, "start_us")), site.timezone.as_deref().unwrap())?;
-        let first = instant_us(&pvlib::stamps_start(&start)?)?;
-        let stamps = pvlib::REQUIRED.map(|key| {
-            let mut stamps = list(get(arg(c, "stamps"), key))
-                .iter()
-                .map(int)
-                .collect::<Vec<_>>();
+    for case in ["pvlocal/update_pvlib", "pvlocal/repeated_pvlib"] {
+        replay(case, |c| pvlib_call(c, &db));
+    }
+}
+
+fn pvlib_call(c: &Call, db: &pvlib::Databases) -> Result<G> {
+    let site = site(c);
+    let archive = field(arg(c, "place"), "archive").map(|v| {
+        let pair = list(v);
+        pvlib::Databases {
+            modules: eos_pvlib::sam::SamDatabase::parse(text(&pair[0])).unwrap(),
+            inverters: eos_pvlib::sam::SamDatabase::parse(text(&pair[1])).unwrap(),
+        }
+    });
+    let planes = list(arg(c, "planes"))
+        .iter()
+        .map(|v| pvlib_plane(&py(v)))
+        .collect::<Result<Vec<_>>>()?;
+    let w = arg(c, "weather");
+    let times = get(w, "index").to_i64s().unwrap();
+    let index = DatetimeIndex::new(
+        times.into_iter().map(|t| t * 1000).collect(),
+        Unit::Microsecond,
+    )
+    .unwrap();
+    let [temp_air, wind_speed, ghi, dhi, dni] = [
+        "weather_temp_air",
+        "weather_wind_speed",
+        "weather_ghi",
+        "weather_dhi",
+        "weather_dni",
+    ]
+    .map(|k| array(get(w, k)));
+    let query = RefCell::new(G::List(vec![]));
+    let read = |q: pvlib::Query| {
+        query.replace(G::list([
+            G::list(q.keys),
+            q.start.into(),
+            q.end.into(),
+            q.interval.into(),
+            q.fill.into(),
+            q.resample.into(),
+            q.dropna.into(),
+            q.boundary.into(),
+            q.align.into(),
+        ]));
+        Ok(PvWeather {
+            index: &index,
+            temp_air: &temp_air,
+            wind_speed: &wind_speed,
+            ghi: &ghi,
+            dhi: &dhi,
+            dni: &dni,
+        })
+    };
+    let start = datetime_in(int(arg(c, "start_us")), site.timezone.as_deref().unwrap())?;
+    let first = instant_us(&pvlib::stamps_start(&start)?)?;
+    let stamps = |stored: &G| {
+        pvlib::REQUIRED.map(|key| {
+            let mut stamps = list(get(stored, key)).iter().map(int).collect::<Vec<_>>();
             stamps.retain(|&t| t >= first);
             stamps
+        })
+    };
+    let steps = c.args().get("steps").map(list);
+    let all: Vec<_> = match steps {
+        Some(steps) => steps.iter().map(stamps).collect(),
+        None => vec![stamps(arg(c, "stamps"))],
+    };
+    let inputs = pvlib::PvlibInputs {
+        start: &start,
+        hours: site.hours.unwrap(),
+        latitude: site.latitude.unwrap(),
+        longitude: site.longitude.unwrap(),
+        altitude_raw: site.altitude_raw.unwrap(),
+        planes: &planes,
+        databases: archive.as_ref().unwrap_or(db),
+        weather: &read,
+        stamps: &all[0],
+        weather_provider: Some("OpenMeteo"),
+        zone: site.timezone.as_deref().unwrap(),
+    };
+    let none = G::List(vec![]);
+    let mut seq = stored(c.args().get("records").unwrap_or(&none))?;
+    let mut reported = pvlib::Reported::default();
+    let transport = Fixtures::from_json("[]").unwrap();
+    if steps.is_some() {
+        let updates = all.iter().map(|stamps| {
+            let inputs = pvlib::PvlibInputs { stamps, ..inputs };
+            let (outcome, messages) = logged(eos_log::Level::Debug, || {
+                pvlib::update(&mut seq, &inputs, &mut reported, &transport)
+            });
+            outcome.map(|()| messages)
         });
-        let inputs = pvlib::PvlibInputs {
-            start: &start,
-            hours: site.hours.unwrap(),
-            latitude: site.latitude.unwrap(),
-            longitude: site.longitude.unwrap(),
-            altitude_raw: site.altitude_raw.unwrap(),
-            planes: &planes,
-            databases: archive.as_ref().unwrap_or(&db),
-            weather: &read,
-            stamps: &stamps,
-            weather_provider: Some("OpenMeteo"),
-            zone: site.timezone.as_deref().unwrap(),
-        };
-        let mut seq = stored(arg(c, "records"))?;
-        let outcome = pvlib::update(&mut seq, &inputs, &Fixtures::from_json("[]").unwrap());
-        Ok(G::map([
-            ("raised", outcome.map_or_else(|e| raised(&e), |()| G::Null)),
-            ("query", query.into_inner()),
-            ("records", records(&mut seq)?),
-        ]))
+        return Ok(G::List(updates.collect::<Result<_>>()?));
+    }
+    let (outcome, messages) = logged(eos_log::Level::Info, || {
+        pvlib::update(&mut seq, &inputs, &mut reported, &transport)
     });
+    Ok(G::map([
+        ("raised", outcome.map_or_else(|e| raised(&e), |()| G::Null)),
+        ("query", query.into_inner()),
+        ("records", records(&mut seq)?),
+        ("messages", messages),
+    ]))
 }

@@ -24,6 +24,8 @@ use crate::weatherabc::{
 /// `WeatherClearOutside.provider_id()`.
 pub const PROVIDER_ID: &str = "ClearOutside";
 
+const MODULE: &str = "prediction.weatherclearoutside";
+
 static DATES: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"Forecast: (\d{2}/\d{2}/\d{2}) to (\d{2}/\d{2}/\d{2})\b")
         .expect("constant dates pattern")
@@ -64,7 +66,41 @@ fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) ->
 
 type Columns = Vec<(&'static str, Vec<Value>)>;
 
+/// `WheaterDataClearOutsideMapping`: the field and the factor of a label. A label without
+/// a field is `Some(None)`, one that is not in the mapping `None`.
+fn mapped(name: &str) -> Option<Option<(&'static str, f64)>> {
+    match name {
+        "ISS Passover" => Some(None),
+        "Visibility (miles)" => Some(Some(("weather_visibility", 1609.34))),
+        "Wind Speed/Direction (mph)" => Some(Some(("weather_wind_speed", 1.60934))),
+        _ => FIELDS
+            .iter()
+            .find(|(key, description)| *description == name && !COMPUTED.contains(key))
+            .map(|(key, _)| Some((*key, 1.0))),
+    }
+}
+
+/// Fields whose own label is not one of the page: it has other units, or the provider
+/// computes them.
+const COMPUTED: [&str; 7] = [
+    "weather_visibility",
+    "weather_wind_speed",
+    "weather_wind_direction",
+    "weather_preciptable_water",
+    "weather_ghi",
+    "weather_dni",
+    "weather_dhi",
+];
+
 fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
+    for (name, _) in &day {
+        if mapped(name).is_none() {
+            eos_log::warning!(
+                MODULE,
+                "Clearoutside schema change. Unexpected detail name '{name}'."
+            );
+        }
+    }
     // A changed label is warned about first. Python reads the three required
     // columns before looking up any unknown label while building the first row.
     for required in [
@@ -83,29 +119,12 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
     let mut known = 0;
     let mut hours = None;
     for (name, items) in day {
-        let field = match name.as_str() {
-            "ISS Passover" => None,
-            "Visibility (miles)" => Some(("weather_visibility", 1609.34)),
-            "Wind Speed/Direction (mph)" => Some(("weather_wind_speed", 1.60934)),
-            _ => {
-                let Some(&(key, _)) = FIELDS.iter().find(|(_, desc)| *desc == name) else {
-                    unknown.get_or_insert(name);
-                    continue;
-                };
-                if matches!(
-                    key,
-                    "weather_visibility"
-                        | "weather_wind_speed"
-                        | "weather_wind_direction"
-                        | "weather_preciptable_water"
-                        | "weather_ghi"
-                        | "weather_dni"
-                        | "weather_dhi"
-                ) {
-                    return Err(DataError::key(name));
-                }
-                Some((key, 1.0))
+        let Some(field) = mapped(&name) else {
+            if FIELDS.iter().any(|(_, description)| *description == name) {
+                return Err(DataError::key(name));
             }
+            unknown.get_or_insert(name);
+            continue;
         };
         known += 1;
         let len = items.len();
@@ -263,15 +282,22 @@ fn update_page(
         &url,
         None,
         |data, rows| {
-            let Value::Bytes(bytes) = data else {
-                return Err(schema("Missing page."));
+            let mut parse = || {
+                let Value::Bytes(bytes) = data else {
+                    return Err(schema("Missing page."));
+                };
+                let page = page::read(bytes, rolling)?;
+                let first = start(&page.header, latitude, longitude, page.first_hour)?;
+                for (n, day) in page.days.into_iter().enumerate() {
+                    write_day(&class, rows, inputs, &first, day?, n)?;
+                }
+                Ok(first)
             };
-            let page = page::read(bytes, rolling)?;
-            let first = start(&page.header, latitude, longitude, page.first_hour)?;
-            for (n, day) in page.days.into_iter().enumerate() {
-                write_day(&class, rows, inputs, &first, day?, n)?;
-            }
-            Ok(first)
+            parse().inspect_err(|e: &DataError| {
+                if e.message.starts_with(page::CHANGED) {
+                    eos_log::error!(MODULE, "{}", e.message);
+                }
+            })
         },
     )?;
     seq.delete_by_datetime(Some(&first), None)?;

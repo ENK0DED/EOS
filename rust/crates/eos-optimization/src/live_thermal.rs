@@ -344,7 +344,7 @@ pub struct LiveThermal<'a, 'b> {
     pub absences: &'a [Value],
 }
 
-fn store_io(cache: Arc<eos_cache::coreabc::Registry>) -> StoreIo {
+fn store_io() -> StoreIo {
     StoreIo {
         uuid4: Box::new(|| {
             let hex = uuid4().replace('-', "");
@@ -352,7 +352,6 @@ fn store_io(cache: Arc<eos_cache::coreabc::Registry>) -> StoreIo {
                 .unwrap_or_default()
                 .to_be_bytes()
         }),
-        log_error: Box::new(move |message| cache.log(eos_cache::log::Level::Error, message)),
     }
 }
 
@@ -429,7 +428,7 @@ impl ThermalData for LiveThermal<'_, '_> {
             get_samples: &samples,
             fs: &Fs::new(self.config.cwd()),
             data_folder: &PyPath::new(field(general, "data_folder_path").str()),
-            store_io: &|| store_io(Arc::clone(self.cache)),
+            store_io: &store_io,
         };
         let request = ZoneRequest {
             zone: area,

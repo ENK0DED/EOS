@@ -83,7 +83,7 @@ fn updates(name: &str) {
             G::Null => None,
             p => Some(date(p)),
         };
-        let err = match id {
+        let err = logged(eos_log::Level::Info, || match id {
             akkudoktor::ID => {
                 let draws = c.arg("draws").unwrap().as_list().unwrap();
                 let n = Cell::new(0);
@@ -145,7 +145,7 @@ fn updates(name: &str) {
             )
             .err(),
             _ => panic!("unknown provider {id}"),
-        };
+        });
         result(&mut seq, &t, err, None)
     })
 }

@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-eos-commonsettings.workspace = true
+eos-log.workspace = true
 eos-config.workspace = true
 eos-coremodel.workspace = true
 eos-data.workspace = true
@@ -28,6 +28,7 @@ eos-settings.workspace = true
 eos-time.workspace = true
 
 [dev-dependencies]
+eos-commonsettings.workspace = true
 base64.workspace = true
 eos-providersettings.workspace = true
 eos-pvfeed.workspace = true

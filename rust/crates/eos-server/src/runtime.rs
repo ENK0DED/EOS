@@ -103,19 +103,23 @@ fn planning_workload(config: &ConfigEos) -> HandlerResult {
     )))
 }
 
-/// Forwards the warnings and errors of the configuration to the log.
+/// Notes the import of a former storage while the configuration is read, and passes on.
 struct ConfigurationLog {
     log: Arc<Logger>,
     storage_imported: std::sync::atomic::AtomicBool,
 }
 
-impl eos_commonsettings::runtime::LogSink for ConfigurationLog {
-    fn log(&self, level: &str, message: &str) {
-        if message == eos_config::configmigrate::STORAGE_UPGRADE {
+impl eos_log::Sink for ConfigurationLog {
+    fn enabled(&self, level: eos_log::Level) -> bool {
+        level >= eos_log::Level::Warning
+    }
+
+    fn write(&self, record: &eos_log::Record<'_>) {
+        if record.message == eos_config::configmigrate::STORAGE_UPGRADE {
             self.storage_imported
                 .store(true, std::sync::atomic::Ordering::Relaxed);
         }
-        self.log.configuration(level, message);
+        eos_log::Sink::write(self.log.as_ref(), record);
     }
 }
 
@@ -237,7 +241,6 @@ impl Application {
             log: log.clone(),
             storage_imported: false.into(),
         });
-        runtime.log = reports.clone();
         runtime.ems = Some(adapter.ems_runtime());
         runtime.environment = Arc::new(FixedEnvironment(
             inputs
@@ -249,13 +252,15 @@ impl Application {
         if offline {
             runtime.hosts = Arc::new(Localhost);
         }
-        let mut config = ConfigEos::new(
-            inputs,
-            sections,
-            Arc::new(SystemHost),
-            runtime,
-            &Dict::new(),
-        )
+        let mut config = eos_log::with_sink(Some(reports.clone()), || {
+            ConfigEos::new(
+                inputs,
+                sections,
+                Arc::new(SystemHost),
+                runtime,
+                &Dict::new(),
+            )
+        })
         .map_err(io_error)?;
         if !offline && let Some(user) = text(&config, "server/run_as_user") {
             crate::launch::check_account(&user)?;
@@ -577,37 +582,11 @@ impl Application {
     ) {
         let settings_changed = self.config.settings_generation() != self.settings_generation;
         self.refresh(settings_changed);
-        self.report_unreadable();
         self.commit(publication::Outcome::Finished {
             settings_changed,
             changes,
             response,
         });
-    }
-
-    /// Reports each stored record that could not be read once (`_db_load_records` of
-    /// `core/databaseabc.py`), and a measurement file (`Measurement.load`). The log takes
-    /// fixed texts only, so it names no keys or paths.
-    fn report_unreadable(&mut self) {
-        let measurement = &mut self.data.measurement;
-        if measurement.take_file_set_aside() {
-            self.log.event(
-                Level::Error,
-                "Cannot load measurement.json, it is kept as measurement.json.invalid-<time>.",
-            );
-        }
-        if measurement.sequence.take_unreadable_report().is_some() {
-            self.log.event(
-                Level::Error,
-                "Skipped unreadable measurement records, they stay in the database.",
-            );
-        }
-        if self.data.prediction.take_unreadable() {
-            self.log.event(
-                Level::Error,
-                "Skipped unreadable prediction records, they stay in the database.",
-            );
-        }
     }
 
     fn refresh(&mut self, changed: bool) {
@@ -804,10 +783,12 @@ mod settings_tests {
         env.push(("EOS_DIR".into(), world.text.clone()));
         env.push(("EOS_CONFIG_DIR".into(), world.text.clone()));
         let inputs = world.inputs(env, Dict::new());
+        let log = Arc::new(Logger::new(None));
+        eos_log::attach(log.clone());
         Application::open(
             inputs,
             Some(Pins::new(instant_us("2026-09-16T08:20:30Z").unwrap())),
-            Arc::new(Logger::new(None)),
+            log,
             watch::channel(Settings::initial()).0,
             watch::channel(None).0,
         )
@@ -1139,17 +1120,16 @@ mod settings_tests {
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
         assert_eq!(
             log.lines()
-                .filter(|line| line.contains("Database open failed"))
+                .filter(|line| line.contains("Database open failed") && !line.contains(&world.text))
                 .count(),
             1
         );
         assert_eq!(
             log.lines()
-                .filter(|line| line.contains("Cannot load measurement.json"))
+                .filter(|line| line.contains("Cannot load measurements, keeping the file as"))
                 .count(),
             1
         );
-        assert!(!log.contains(&world.text));
     }
 
     #[test]
@@ -1181,10 +1161,10 @@ mod settings_tests {
             app.finish(RunChanges::default(), None);
         }
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
-        for records in ["measurement", "prediction"] {
-            let text = format!("Skipped unreadable {records} records");
+        for namespace in ["Measurement", "LoadImport"] {
+            let text = format!("Skipped 1 unreadable records of database '{namespace}'");
             let lines = log.lines().filter(|line| line.contains(&text));
-            assert_eq!(lines.count(), 1, "{records}: {log}");
+            assert_eq!(lines.count(), 1, "{namespace}: {log}");
         }
     }
 

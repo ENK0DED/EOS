@@ -1066,7 +1066,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -2081,7 +2082,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -3106,7 +3108,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -4122,7 +4125,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -5137,7 +5141,8 @@
       {"$f64": "372088d28e302977", "repr": "3.70715477747033e-43"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -6162,7 +6167,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -6238,6 +6244,9 @@
       {"$f64": "4062800000000000", "repr": "148.0"},
       {"$f64": "4061400000000000", "repr": "138.0"}
      ]
+    ],
+    "messages": [
+     ["ERROR", "prediction.pvforecastpvlib", "Configuration error: Requested PV forecast, but no planes configured."]
     ]
    }
   },
@@ -6334,7 +6343,8 @@
       {"$f64": "4062800000000000", "repr": "148.0"},
       {"$f64": "4061400000000000", "repr": "138.0"}
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -6430,6 +6440,9 @@
       {"$f64": "4062800000000000", "repr": "148.0"},
       {"$f64": "4061400000000000", "repr": "138.0"}
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "module model 'unknown' not found in database."]
     ]
    }
   },
@@ -7108,6 +7121,9 @@
      ],
      [1772514000000000, null, null],
      [1772578800000000, null, null]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-03-03 06:00:00+01:00, before the end of the prediction at 2026-03-04 00:00:00+01:00. There is no PV forecast from then on."]
     ]
    }
   },
@@ -7825,6 +7841,9 @@
       {"$f64": "0000000000000000", "repr": "0.0"}
      ],
      [1772578800000000, null, null]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-03-03 08:00:00+01:00, before the end of the prediction at 2026-03-04 00:00:00+01:00. There is no PV forecast from then on."]
     ]
    }
   },
@@ -7905,6 +7924,9 @@
      [1772424000000000, null, null],
      [1772514000000000, null, null],
      [1772578800000000, null, null]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-03-01 05:00:00+01:00, before the end of the prediction at 2026-03-04 00:00:00+01:00. There is no PV forecast from then on."]
     ]
    }
   },
@@ -8123,6 +8145,9 @@
      ],
      [1772514000000000, null, null],
      [1772578800000000, null, null]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-03-02 07:00:00+01:00, before the end of the prediction at 2026-03-04 00:00:00+01:00. There is no PV forecast from then on."]
     ]
    }
   },
@@ -8203,6 +8228,9 @@
      [1772424000000000, null, null],
      [1772514000000000, null, null],
      [1772578800000000, null, null]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-03-02 00:00:00+01:00, before the end of the prediction at 2026-03-04 00:00:00+01:00. There is no PV forecast from then on."]
     ]
    }
   },
@@ -9240,7 +9268,8 @@
       {"$f64": "0000000000000000", "repr": "0.0"}
      ],
      [1772578800000000, null, null]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -10255,6 +10284,10 @@
       {"$f64": "0000000000000000", "repr": "0.0"},
       {"$f64": "0000000000000000", "repr": "0.0"}
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastpvlib", "Closest module model to 410.0W found: Alexus_Solar_ALEX_410_B_54_S"],
+     ["INFO", "prediction.pvforecastpvlib", "Closest inverter model to 10000.0W found: Ginlong_Technologies_Co_Ltd__Solis_1P10K_4G_US_{240V}"]
     ]
    }
   },
@@ -10309,7 +10342,8 @@
      "context",
      true
     ],
-    "records": []
+    "records": [],
+    "messages": []
    }
   }
  ]

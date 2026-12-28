@@ -20,6 +20,7 @@ use std::collections::BTreeMap;
 
 /// Provider id in the prediction registry.
 pub const PROVIDER_ID: &str = "ElecPriceTibber";
+const MODULE: &str = "prediction.elecpricetibber";
 /// Minimum history retained for weekly extrapolation.
 pub const HISTORIC_HOURS_MIN: i64 = 840;
 /// Endpoint for both requests.
@@ -120,7 +121,7 @@ pub fn validate_data(body: &[u8]) -> Result<Value> {
             Field::default(Value::None),
         )
         .build();
-    let response = validate(body, &class, None)?;
+    let response = validate(body, &class, Service::Tibber)?;
     let errors = list(field(&response, "errors"));
     if !errors.is_empty() {
         let messages = errors
@@ -128,15 +129,15 @@ pub fn validate_data(body: &[u8]) -> Result<Value> {
             .map(|e| field(e, "message").str())
             .collect::<Vec<_>>()
             .join("; ");
-        return Err(DataError::value(format!(
-            "Tibber GraphQL error: {messages}"
-        )));
+        let text = format!("Tibber GraphQL error: {messages}");
+        eos_log::error!(MODULE, "{text}");
+        return Err(DataError::value(text));
     }
     Ok(response)
 }
 
-/// The selected subscription's history, today and tomorrow lists, in overwrite order.
-pub fn price_groups<'a>(response: &'a Value, home_id: Option<&str>) -> Result<[&'a [Value]; 3]> {
+/// `_select_home(response).currentSubscription`.
+fn subscription<'a>(response: &'a Value, home_id: Option<&str>) -> Result<&'a Value> {
     let data = field(response, "data");
     if matches!(data, Value::None) {
         return Err(DataError::value("Tibber response does not contain data"));
@@ -157,12 +158,7 @@ pub fn price_groups<'a>(response: &'a Value, home_id: Option<&str>) -> Result<[&
             }
             continue;
         }
-        let info = field(sub, "priceInfo");
-        return Ok([
-            list(field(field(sub, "priceInfoRange"), "nodes")),
-            list(field(info, "today")),
-            list(field(info, "tomorrow")),
-        ]);
+        return Ok(sub);
     }
     Err(DataError::value(if id.is_some() {
         "Tibber home_id not found"
@@ -171,9 +167,24 @@ pub fn price_groups<'a>(response: &'a Value, home_id: Option<&str>) -> Result<[&
     }))
 }
 
+/// The selected subscription's history, today and tomorrow lists, in overwrite order.
+pub fn price_groups<'a>(response: &'a Value, home_id: Option<&str>) -> Result<[&'a [Value]; 3]> {
+    let sub = subscription(response, home_id)?;
+    let info = field(sub, "priceInfo");
+    Ok([
+        list(field(field(sub, "priceInfoRange"), "nodes")),
+        list(field(info, "today")),
+        list(field(info, "tomorrow")),
+    ])
+}
+
 /// Parse and normalize prices. The initial assignments already collapse duplicate instants.
 pub fn parse_data(response: &Value, home_id: Option<&str>, zone: &str) -> Result<Series> {
     let groups = price_groups(response, home_id)?;
+    let info = field(subscription(response, home_id)?, "priceInfo");
+    if !matches!(info, Value::None) && groups[2].is_empty() {
+        eos_log::warning!(MODULE, "Tibber tomorrow prices not available yet");
+    }
     let mut prices = BTreeMap::new();
     for row in groups.into_iter().flatten() {
         let dt = date(Input::Str(field(row, "startsAt").str()), zone)?;
@@ -262,7 +273,7 @@ pub fn predict_missing_prices(history: &[f64], slots: i64, rate: i64) -> Result<
         &history,
         slots,
         rate,
-        crate::training::Market::Tibber,
+        crate::training::Market::Tibber(None),
         false,
     )
     .map(|fit| fit.values)
@@ -310,6 +321,16 @@ fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>>
         };
         let response = eos_requests::post(transport, URL, &args).map_err(http)?;
         if i == 0 && (!response.ok() || response.content.windows(8).any(|s| s == b"\"errors\"")) {
+            eos_log::info!(
+                MODULE,
+                "Tibber rejected the quarter-hourly priceInfo query (HTTP {}): {} - falling back \
+                 to hourly today/tomorrow prices.",
+                response.status_code,
+                String::from_utf8_lossy(&response.content)
+                    .chars()
+                    .take(300)
+                    .collect::<String>()
+            );
             continue;
         }
         response.raise_for_status().map_err(http)?;
@@ -343,6 +364,7 @@ pub fn update_with_training(
     let response = request_forecast(inputs, transport)?;
     let start = instant_us(inputs.start_time()?)?;
     let home_id = inputs.settings.get("home_id").and_then(Value::as_str_like);
+    let counts = price_groups(&response, home_id)?.map(<[Value]>::len);
     let prices = parse_data(&response, home_id, inputs.timezone)?;
     let resolution = published_resolution_seconds(&response, home_id, &prices)?;
     // A quarter-hourly history may reach into the last hourly slot: the forecast starts
@@ -362,8 +384,20 @@ pub fn update_with_training(
             gross_start,
             highest,
             resolution,
-            market: crate::training::Market::Tibber,
+            market: crate::training::Market::Tibber(Some(counts)),
             store: store_raw_prices,
+            covered: |slots| {
+                eos_log::warning!(
+                    MODULE,
+                    "No prediction needed. needed_slots={}, hours={}, slots_per_hour={}, \
+                     highest_orig_datetime={}, start_datetime={}",
+                    slots.needed,
+                    slots.hours,
+                    3600 / slots.resolution,
+                    slots.highest,
+                    slots.start
+                );
+            },
         },
         training,
     )

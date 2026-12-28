@@ -399,37 +399,22 @@ fn shared_house_appearance_is_optional_validated_and_persistent() {
     );
 }
 
-/// Collects the records of a level as the server log gets them.
-#[derive(Default)]
-struct Records(std::sync::Mutex<Vec<(String, String)>>);
-
-impl eos_commonsettings::runtime::LogSink for Records {
-    fn log(&self, level: &str, message: &str) {
-        if matches!(level, "WARNING" | "ERROR") {
-            let record = (level.to_owned(), message.to_owned());
-            self.0.lock().unwrap().push(record);
-        }
-    }
-}
-
-impl Records {
-    /// The number of records that hold a text.
-    fn count(&self, text: &str) -> usize {
-        let records = self.0.lock().unwrap();
-        records.iter().filter(|(_, m)| m.contains(text)).count()
-    }
-}
-
-/// A configuration with the fixed clock, whose log is collected.
-fn logged(world: &World, records: &Arc<Records>) -> ConfigEos {
-    let mut runtime = eos_commonsettings::runtime::Runtime::system();
-    runtime.log = records.clone();
+/// A configuration with the fixed clock.
+fn at_fixed_time(world: &World) -> ConfigEos {
+    let runtime = eos_commonsettings::runtime::Runtime::system();
     let inputs = inputs(world);
     let sections = eos_config::classes::Sections::live(&inputs);
     let clock = Arc::new(support::FixedClock {
         temporary: format!("{}/temporary", world.text),
     });
     ConfigEos::new(inputs, sections, clock, runtime, &Dict::new()).unwrap()
+}
+
+/// What `run` returns, and its warnings and errors that hold a text.
+fn logged<R>(text: &str, run: impl FnOnce() -> R) -> (R, usize) {
+    let (result, records) = eos_log::capture(eos_log::Level::Warning, run);
+    let count = records.iter().filter(|r| r.message.contains(text)).count();
+    (result, count)
 }
 
 /// The names, modes and contents of the files in the folder, sorted.
@@ -456,12 +441,11 @@ fn new_configuration_files_are_private_and_copies_never_replace_each_other() {
     use std::os::unix::fs::PermissionsExt;
     let world = World::new("private");
     let path = world.root.join("EOS.config.json");
-    let records = Arc::new(Records::default());
     let modes = |world: &World| -> Vec<(String, u32)> {
         let files = files(world).into_iter();
         files.map(|(name, mode, _)| (name, mode)).collect()
     };
-    let mut config = logged(&world, &records);
+    let mut config = at_fixed_time(&world);
     assert_eq!(modes(&world), [("EOS.config.json".into(), 0o600)]);
     std::fs::remove_file(&path).unwrap();
     config.to_config_file().unwrap();
@@ -469,10 +453,12 @@ fn new_configuration_files_are_private_and_copies_never_replace_each_other() {
 
     // Two broken files within one second: a copy of each, both private.
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
-    for broken in ["{ first", "{ second"] {
-        std::fs::write(&path, broken).unwrap();
-        config.to_config_file().unwrap();
-    }
+    let ((), reported) = logged("Kept a copy of the configuration file", || {
+        for broken in ["{ first", "{ second"] {
+            std::fs::write(&path, broken).unwrap();
+            config.to_config_file().unwrap();
+        }
+    });
     let copies: Vec<_> = files(&world)
         .into_iter()
         .filter(|(name, ..)| name.contains(".unreadable."))
@@ -485,7 +471,7 @@ fn new_configuration_files_are_private_and_copies_never_replace_each_other() {
             (format!("{name}-2"), 0o600, "{ second".into()),
         ]
     );
-    assert_eq!(records.count("Kept a copy of the configuration file"), 2);
+    assert_eq!(reported, 2);
     // An existing file keeps its mode.
     assert_eq!(modes(&world)[0], ("EOS.config.json".into(), 0o644));
 
@@ -633,8 +619,7 @@ fn warnings_of_the_migration_reach_the_log_without_values() {
             "old-soc-factor":"sensor.soc"},
             "config_entity_ids":{"devices/inverters/7/max_power_w":"sensor.power"}}}}"#;
     std::fs::write(world.root.join("EOS.config.json"), old).unwrap();
-    let records = Arc::new(Records::default());
-    let config = logged(&world, &records);
+    let (config, records) = eos_log::capture(eos_log::Level::Warning, || at_fixed_time(&world));
     assert_eq!(config.load_error(), None);
     for text in [
         "devices/batteries: the entry 'old' has the device_id 'b1'",
@@ -643,7 +628,10 @@ fn warnings_of_the_migration_reach_the_log_without_values() {
         "The value of 'server/port' in the configuration file is not valid any more",
         "The value of 'general/latitude' in the configuration file is not valid any more",
     ] {
-        assert!(records.count(text) > 0, "{text}: {:?}", records.0);
+        assert!(
+            records.iter().any(|r| r.message.contains(text)),
+            "{text}: {records:?}"
+        );
     }
-    assert_eq!(records.count("-private"), 0);
+    assert!(!records.iter().any(|r| r.message.contains("-private")));
 }

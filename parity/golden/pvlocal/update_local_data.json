@@ -2173,7 +2173,12 @@
      ]
     ],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=9&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 38 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 12 intervals: global factor 0.874, 8 azimuth bins at 60-minute measurement resolution, MAE 0.461 -> 0.347 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 2% at run start, 24 correction(s) from 168 measured interval(s)."]
+    ]
    }
   },
   {
@@ -5285,7 +5290,12 @@
      ]
     ],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=9&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 29 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 17 intervals: global factor 0.742, 8 azimuth bins at 60-minute measurement resolution, MAE 0.996 -> 0.864 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 15 correction(s) from 166 measured interval(s)."]
+    ]
    }
   },
   {
@@ -7457,7 +7467,11 @@
      ]
     ],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=9&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.614)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
+    ]
    }
   },
   {
@@ -9565,7 +9579,11 @@
      ]
     ],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance%2Csnowfall%2Csnow_depth&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=9&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-29, 2026-04-03] (healthy reference 0.600)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 23 intervals: global factor 0.522, 8 azimuth bins at 60-minute measurement resolution, MAE 1.004 -> 0.534 kWh per interval"]
+    ]
    }
   },
   {
@@ -9643,7 +9661,12 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": [2, 4]
+    "sleeps": [2, 4],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 1/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 2/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["ERROR", "prediction.pvforecastakkudoktorlocal", "Failed to fetch weather for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"]
+    ]
    }
   },
   {
@@ -9721,7 +9744,13 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": [2, 4]
+    "sleeps": [2, 4],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 1/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 2/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["ERROR", "prediction.pvforecastakkudoktorlocal", "Failed to fetch weather for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal update failed (Failed to fetch weather from Open-Meteo API); keeping the forecast from the previous run until 2026-02-17 01:00:00+01:00."]
+    ]
    }
   },
   {
@@ -9791,7 +9820,12 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match", "GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": [2, 4]
+    "sleeps": [2, 4],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 1/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo request attempt 2/3 failed for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
+     ["ERROR", "prediction.pvforecastakkudoktorlocal", "Failed to fetch weather for local pvforecast: 503 Server Error: Error for url: https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"]
+    ]
    }
   },
   {
@@ -9869,7 +9903,10 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal update failed (Expecting value: line 1 column 1 (char 0)); keeping the forecast from the previous run until 2026-02-17 01:00:00+01:00."]
+    ]
    }
   },
   {
@@ -9947,7 +9984,8 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   },
   {
@@ -10013,7 +10051,8 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   },
   {
@@ -10206,7 +10245,8 @@
     "update_datetime": "2026-02-17T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   },
   {
@@ -10235,7 +10275,10 @@
     "update_datetime": null,
     "calls": [],
     "outgoing": [],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["ERROR", "prediction.pvforecastakkudoktorlocal", "Configuration error: Requested PV forecast, but no planes configured."]
+    ]
    }
   },
   {
@@ -10777,7 +10820,10 @@
     "update_datetime": "2026-02-17T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Plane without peakpower skipped by local pvforecast."]
+    ]
    }
   },
   {
@@ -10964,7 +11010,8 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   },
   {
@@ -11136,7 +11183,10 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo has no irradiance for 3 daytime interval(s) of the local pvforecast from 2026-02-13 10:00:00+01:00 on: 0 keep the value of the previous forecast, 3 stay without a value."]
+    ]
    }
   },
   {
@@ -11445,7 +11495,10 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo has no irradiance for 3 daytime interval(s) of the local pvforecast from 2026-02-13 10:00:00+01:00 on: 2 keep the value of the previous forecast, 1 stay without a value."]
+    ]
    }
   },
   {
@@ -11749,7 +11802,10 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Open-Meteo has no irradiance for 5 daytime interval(s) of the local pvforecast from 2026-02-13 10:00:00+01:00 on: 4 keep the value of the previous forecast, 1 stay without a value."]
+    ]
    }
   },
   {
@@ -12287,7 +12343,8 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   },
   {
@@ -12943,7 +13000,8 @@
     "update_datetime": "2026-02-13T01:00:00+01:00",
     "calls": [],
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=11.0&minutely_15=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Cshortwave_radiation%2Cdiffuse_radiation%2Cdirect_normal_irradiance&timezone=UTC&wind_speed_unit=ms&forecast_days=4&past_days=2&models=best_match"],
-    "sleeps": []
+    "sleeps": [],
+    "messages": []
    }
   }
  ]

@@ -167,14 +167,10 @@ async fn start_with_clock(
     let owner = Worker::start_inner(
         move || {
             let context = pins.as_ref().map(Pins::context).unwrap_or_default();
+            let log = Arc::new(Logger::new(None));
+            eos_log::attach(log.clone());
             eos_time::context::with_context(context, || {
-                Application::open(
-                    inputs,
-                    pins,
-                    Arc::new(Logger::new(None)),
-                    publish,
-                    watch::channel(None).0,
-                )
+                Application::open(inputs, pins, log, publish, watch::channel(None).0)
             })
         },
         offline,

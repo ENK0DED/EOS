@@ -4,7 +4,6 @@
 //! and what each provider knows about its source: the market of its stored prices and the
 //! pause after an outage. Like the last published slots, that lasts as long as the registry.
 
-use eos_cache::log::Level;
 use eos_config::{base::attr, config::ConfigEos, general::path_of};
 use eos_data::{DataError, Result};
 use eos_prediction::{Prediction, Update, request_config_context};
@@ -277,14 +276,7 @@ fn price(
                 training,
                 models.background.is_some(),
             )
-            .map(|fallback| {
-                if let Some(reason) = fallback {
-                    u.inputs.cache.log(
-                        Level::Warning,
-                        format!("ElecPriceResidualLoad: falling back to ETS ({reason})"),
-                    );
-                }
-            })
+            .map(drop)
         }
         _ => Err(DataError::value("Unknown electricity price provider")),
     };
@@ -410,7 +402,7 @@ fn update_tariff(
         }
         energycharts::PROVIDER_ID | FEED_IN_SMARD => {
             let smard = settings(config, "elecprice", "smard")?;
-            let inputs = energycharts::EnergyChartsInputs {
+            let mut inputs = energycharts::EnergyChartsInputs {
                 horizon,
                 bidding_zone: text(
                     settings(config, "feedintariff", "energycharts")?,
@@ -442,7 +434,9 @@ fn update_tariff(
                 force_update: u.force_update,
             };
             let mirror = energycharts::mirror_prices(
-                &inputs,
+                sequence,
+                &mut inputs,
+                state,
                 u.others.selected_sequence(config, "elecprice"),
             )?;
             let fees = u.others.selected_sequence(config, "elecfee");

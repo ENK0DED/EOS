@@ -42,7 +42,8 @@
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZuT8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4f+xRuB6F67E/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
   "s1": {"$nd": {"dtype": "|b1", "shape": [12], "b64": "AAAAAAAAAAAAAAAA"}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZyT97FK5H4XrMP1yPwvUoXM8/H4XrUbge0T+PwvUoXI/SPwAAAAAAANQ/cT0K16Nw1T/hehSuR+HWP1K4HoXrUdg/w/UoXI/C2T8zMzMzMzPbP6RwPQrXo9w/"}}
+  "s2": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "mpmZmZmZyT97FK5H4XrMP1yPwvUoXM8/H4XrUbge0T+PwvUoXI/SPwAAAAAAANQ/cT0K16Nw1T/hehSuR+HWP1K4HoXrUdg/w/UoXI/C2T8zMzMzMzPbP6RwPQrXo9w/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}}
  },
  "calls": [
   {
@@ -917,7 +918,7 @@
         "start",
         {
          "dtype": "float64",
-         "float": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
+         "float": {"$shared": "s3"},
          "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
         }
        ]
@@ -2199,7 +2200,19 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 1 reading between 2024-10-26 22:22:30+00:00 and 2024-10-26 22:37:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 1 reading between 2024-10-27 00:30:00+00:00 and 2024-10-27 00:45:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 1 reading between 2024-10-26 22:15:00+00:00 and 2024-10-26 22:30:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 6 readings between 2024-10-26 22:15:00+00:00 and 2024-10-27 00:52:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 6 readings between 2024-10-26 22:15:00+00:00 and 2024-10-27 00:52:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 1 reading between 2024-10-26 22:15:00+00:00 and 2024-10-26 22:30:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 3 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:07:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."]
+    ]
    ]
   },
   {
@@ -4361,7 +4374,496 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 2 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 22:37:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 1 reading between 2024-10-27 00:30:00+00:00 and 2024-10-27 00:45:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 2 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 22:37:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 1 reading between 2024-10-27 00:30:00+00:00 and 2024-10-27 00:45:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 6 readings between 2024-10-26 22:15:00+00:00 and 2024-10-27 00:52:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'end': 6 readings between 2024-10-26 22:15:00+00:00 and 2024-10-27 00:52:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 1 reading between 2024-10-26 22:15:00+00:00 and 2024-10-26 22:30:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 3 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:07:30+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."],
+     ["WARNING", "measurement.measurement", "Overlapping source energy intervals for 'start': 4 readings between 2024-10-26 22:15:00+00:00 and 2024-10-26 23:15:00+00:00 excluded; the affected intervals are flagged 'overlapping_samples'."]
+    ]
+   ]
+  },
+  {
+   "label": "meter periods",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "measurement_keys": ["battery_soc"],
+     "data_folder": true,
+     "measurement": {
+      "load_emr_keys": ["meter", "aux"],
+      "historic_hours": 168,
+      "emr_max_gap_seconds": 5400,
+      "channels": {
+       "watts": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "linear",
+        "max_gap_seconds": 3600
+       },
+       "presence": {
+        "quantity": "presence",
+        "unit": "1"
+       },
+       "heat": {
+        "quantity": "temperature",
+        "unit": "degC"
+       },
+       "ev": {
+        "quantity": "interval_energy",
+        "unit": "Wh",
+        "interval_seconds": 1800,
+        "timestamp_reference": "start"
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        {
+         "key": "meter",
+         "branch": "ac",
+         "role": "site"
+        },
+        {
+         "key": "ev",
+         "branch": "car",
+         "role": "ev"
+        },
+        {
+         "key": "watts",
+         "branch": "heater",
+         "role": "device",
+         "polarity": -1
+        }
+       ]
+      }
+     }
+    },
+    "ops": [
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "load_total",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "load_total",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "aux",
+        "value": {"$f64": "4014000000000000", "repr": "5.0"}
+       }
+      ]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "period",
+      ["aux"]
+     ],
+     [
+      "period",
+      ["aux"]
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "meter",
+        "value": {"$f64": "4015000000000000", "repr": "5.25"}
+       }
+      ]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     ["warnings"],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "meter",
+        "value": {"$f64": "4016000000000000", "repr": "5.5"}
+       }
+      ]
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T23:30:00+00:00", "Europe/Berlin"]
+        },
+        "key": "aux",
+        "value": {"$f64": "4017000000000000", "repr": "5.75"}
+       }
+      ]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "load_total",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     ["warnings"],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "meter",
+        "value": {"$f64": "4014000000000000", "repr": "5.0"}
+       },
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "meter",
+        "value": {"$f64": "4018000000000000", "repr": "6.0"}
+       }
+      ]
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "aux",
+        "value": {"$f64": "4018000000000000", "repr": "6.0"}
+       }
+      ]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "load_total",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     ["warnings"],
+     ["clear"],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ],
+     [
+      "load_total",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "duration": 3600
+      }
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "meter",
+        "value": {"$f64": "4014000000000000", "repr": "5.0"}
+       }
+      ]
+     ],
+     [
+      "samples",
+      [
+       {
+        "date_time": {
+         "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+        },
+        "key": "aux",
+        "value": {"$f64": "4014000000000000", "repr": "5.0"}
+       }
+      ]
+     ],
+     [
+      "period",
+      ["meter", "aux", "meter"]
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s3"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s3"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": ["meter-no-period:test:aux", "meter-unusable:aux", "meter-unusable:meter", "meter-waiting:test"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      {
+       "dt": "2024-10-27T00:30:00+02:00",
+       "tz": "Europe/Berlin"
+      },
+      {
+       "dt": "2024-10-27T01:00:00+02:00",
+       "tz": "Europe/Berlin"
+      },
+      "meter"
+     ]
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s3"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": ["meter-unusable:meter"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      {
+       "dt": "2024-10-27T00:00:00+02:00",
+       "tz": "Europe/Berlin"
+      },
+      {
+       "dt": "2024-10-27T02:00:00+02:00",
+       "tz": "Europe/Berlin"
+      },
+      "meter"
+     ]
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": []
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s3"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "meter",
+               {"$f64": "4014000000000000", "repr": "5.0"}
+              ],
+              [
+               "aux",
+               {"$f64": "4014000000000000", "repr": "5.0"}
+              ]
+             ]
+            }
+           ],
+           [
+            "sample_quality",
+            {
+             "dict": [
+              [
+               "meter",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ],
+              [
+               "aux",
+               {
+                "dict": [
+                 ["status", "measured"],
+                 ["reset", false],
+                 ["generation", null]
+                ]
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    },
+    [
+     ["WARNING", "measurement.measurement", "test: meter(s) ['meter', 'aux'] have no valid readings (check the keys) - waiting for them."],
+     ["WARNING", "measurement.measurement", "Load meter 'meter' gives no usable energy for 2024-10-27 00:00:00+02:00 .. 2024-10-27 02:00:00+02:00 (no readings, resets or gaps longer than its gap limit, measurement.emr_max_gap_seconds or its channel's max_gap_seconds): the total load of this period is unknown."],
+     ["WARNING", "measurement.measurement", "Load meter 'aux' gives no usable energy for 2024-10-27 00:00:00+02:00 .. 2024-10-27 02:00:00+02:00 (no readings, resets or gaps longer than its gap limit, measurement.emr_max_gap_seconds or its channel's max_gap_seconds): the total load of this period is unknown."],
+     ["INFO", "measurement.measurement", "test: the meters ['aux'] have no period yet (2024-10-27 00:00:00+02:00) - waiting."],
+     ["WARNING", "measurement.measurement", "test: meter 'aux' last reported at 2024-10-27 00:00:00+02:00, before meter 'meter' started at 2024-10-27 00:30:00+02:00 - the meters share no period."],
+     ["WARNING", "measurement.measurement", "test: meter(s) ['meter', 'aux'] have no valid readings (check the keys) - waiting for them."],
+     ["WARNING", "measurement.measurement", "Load meter 'meter' gives no usable energy for 2024-10-27 00:00:00+02:00 .. 2024-10-27 02:00:00+02:00 (no readings, resets or gaps longer than its gap limit, measurement.emr_max_gap_seconds or its channel's max_gap_seconds): the total load of this period is unknown."],
+     ["WARNING", "measurement.measurement", "Load meter 'aux' gives no usable energy for 2024-10-27 00:00:00+02:00 .. 2024-10-27 02:00:00+02:00 (no readings, resets or gaps longer than its gap limit, measurement.emr_max_gap_seconds or its channel's max_gap_seconds): the total load of this period is unknown."],
+     ["INFO", "measurement.measurement", "test: the meters ['meter', 'aux'] have no period yet (2024-10-27 00:00:00+02:00) - waiting."]
+    ]
    ]
   },
   {
@@ -5427,7 +5929,15 @@
        ]
       ]
      }
-    }
+    },
+    [
+     ["WARNING", "measurement.measurement", "Measurement 'room': ignored text 'warm'."],
+     ["WARNING", "measurement.measurement", "Measurement 'power': ignored text 'inf'."],
+     ["WARNING", "measurement.measurement", "Measurement 'room': ignored text 'off'."],
+     ["WARNING", "measurement.measurement", "Measurement 'soc': ignored text 'low'."],
+     ["ERROR", "measurement.measurement", "Cannot load measurements, keeping the file as '<folder>/measurement.json.invalid-20241026T220000'"],
+     ["ERROR", "measurement.measurement", "Cannot load measurements, keeping the file as '<folder>/measurement.json.invalid-20241026T220000'"]
+    ]
    ]
   }
  ]

@@ -12,7 +12,6 @@
 //! - [`pyfile`]: the Python file objects and folder rules the file store relies on.
 //! - [`cachebox`]: the parts of cachebox 6.2.11 the store uses (`LRUCache`, `make_key`,
 //!   the `cached` wrapper).
-//! - [`log`]: what the reference writes to loguru, kept by the registry.
 //!
 //! The rules found while porting are in the section "The singleton registry and the
 //! caches (`eos-cache`)" of `rust/PORTING.md`.
@@ -24,6 +23,5 @@ pub mod cachesettings;
 pub mod coreabc;
 pub mod digest;
 pub mod filestore;
-pub mod log;
 pub mod pickle;
 pub mod pyfile;

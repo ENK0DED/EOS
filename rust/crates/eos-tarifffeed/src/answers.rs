@@ -141,7 +141,7 @@ fn tibber_class() -> &'static Arc<ModelClass> {
 }
 
 /// The text `_validate_data` builds from a `ValidationError`.
-fn schema_error(error: &ValidationError) -> DataError {
+fn schema_error(error: &ValidationError, service: &str, module: &'static str) -> DataError {
     let mut text = String::new();
     for line in &error.errors {
         let field = line
@@ -159,11 +159,18 @@ fn schema_error(error: &ValidationError) -> DataError {
             line.kind.type_name
         ));
     }
+    eos_log::error!(module, "{service} schema change: {text}");
     DataError::value(text)
 }
 
 /// `Model.model_validate_json(content)` with the refusal of `_validate_data`.
-fn validate(class: &Arc<ModelClass>, content: &[u8]) -> Result<ModelInstance> {
+/// `service` and `module` are those of the message about an unexpected answer.
+fn validate(
+    class: &Arc<ModelClass>,
+    content: &[u8],
+    service: &str,
+    module: &'static str,
+) -> Result<ModelInstance> {
     // pydantic reads the bytes; a body that is no UTF-8 is refused here with a text of the
     // port (`json_invalid` in the reference).
     crate::common::check_body(content)?;
@@ -175,7 +182,7 @@ fn validate(class: &Arc<ModelClass>, content: &[u8]) -> Result<ModelInstance> {
     match model_validate_json(class, text, None) {
         Ok(Value::Model(instance)) => Ok(*instance),
         Ok(_) => Err(DataError::runtime("model_validate_json returned no model")),
-        Err(ModelError::Validation(error)) => Err(schema_error(&error)),
+        Err(ModelError::Validation(error)) => Err(schema_error(&error, service, module)),
         Err(ModelError::Raised(error)) => Err(DataError::new(&error.class, error.message)),
     }
 }
@@ -243,6 +250,8 @@ pub fn validate_energy_charts(content: &[u8]) -> Result<EnergyChartsElecPrice> {
     let instance = validate(
         eos_pricefeed::elecpriceenergycharts::energy_charts_class(),
         content,
+        "Energy-Charts",
+        "prediction.elecpriceenergycharts",
     )?;
     let unix_seconds = list(field(&instance, "unix_seconds"))
         .iter()
@@ -274,7 +283,12 @@ pub struct AkkudoktorValue {
 ///
 /// `ValueError` with the text of the validation errors.
 pub fn validate_akkudoktor(content: &[u8]) -> Result<Vec<AkkudoktorValue>> {
-    let instance = validate(akkudoktor_class(), content)?;
+    let instance = validate(
+        akkudoktor_class(),
+        content,
+        "Akkudoktor",
+        "prediction.elecpriceakkudoktor",
+    )?;
     Ok(list(field(&instance, "values"))
         .iter()
         .filter_map(sub_model)
@@ -350,6 +364,9 @@ fn tibber_subscription(instance: &ModelInstance) -> TibberSubscription {
     }
 }
 
+/// The module that validates the answers of Tibber.
+const TIBBER: &str = "prediction.elecpricetibber";
+
 /// `ElecPriceTibber._validate_data(content)`.
 ///
 /// # Errors
@@ -357,7 +374,7 @@ fn tibber_subscription(instance: &ModelInstance) -> TibberSubscription {
 /// `ValueError` with the text of the validation errors, or `Tibber GraphQL error: <the
 /// messages joined by "; ">` for an answer with errors.
 pub fn validate_tibber(content: &[u8]) -> Result<TibberResponse> {
-    let instance = validate(tibber_class(), content)?;
+    let instance = validate(tibber_class(), content, "Tibber", TIBBER)?;
     let errors = list(field(&instance, "errors"));
     if !errors.is_empty() {
         let messages: Vec<String> = errors
@@ -365,10 +382,9 @@ pub fn validate_tibber(content: &[u8]) -> Result<TibberResponse> {
             .filter_map(sub_model)
             .map(|error| text(field(error, "message")))
             .collect();
-        return Err(DataError::value(format!(
-            "Tibber GraphQL error: {}",
-            messages.join("; ")
-        )));
+        let text = format!("Tibber GraphQL error: {}", messages.join("; "));
+        eos_log::error!(TIBBER, "{text}");
+        return Err(DataError::value(text));
     }
     let homes = sub_model(field(&instance, "data")).map(|data| {
         sub_model(field(data, "viewer"))
