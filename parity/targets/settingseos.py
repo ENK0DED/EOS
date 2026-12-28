@@ -32,6 +32,7 @@ from unittest import mock
 from pydantic._internal._utils import deep_update
 
 from akkudoktoreos.config import config, configabc
+from akkudoktoreos.core.version import __version__
 
 from parity.case import Case
 from parity.pydanticcodec import decode, encode
@@ -235,6 +236,12 @@ def _setup(root: str, version: str, mkdtemp: str) -> Iterator[None]:
     saved_cls = config.ConfigEOS.__dict__.get("_config_file_path")
     with (
         mock.patch.object(config, "__version__", version),
+        # Built from the version when the module is imported.
+        mock.patch.object(
+            config,
+            "MINIMUM_CONFIG_CONTENT",
+            config.MINIMUM_CONFIG_CONTENT.replace(__version__, version),
+        ),
         mock.patch.object(config.tempfile, "mkdtemp", lambda: mkdtemp.replace(ROOT, root)),
     ):
         try:
@@ -585,6 +592,16 @@ CONFIG_FILE_CALLS: list[tuple[str, list[list[str]], tuple[Any, ...], str]] = [
     ("file in the way", _env("EOS_CONFIG_DIR=f/c"), _place(files={"f": "x"}), "u"),
     ("platform folder with NUL", [], _place(), "u\0x"),
     (
+        "config dir missing, file elsewhere",
+        _env("EOS_CONFIG_DIR=<root>/c", "EOS_DIR=e"),
+        _place(files={f"e/{CONFIG_FILE}": "{}"}),
+        "u",
+    ),
+    ("config dir missing, eos dir", _env("EOS_CONFIG_DIR=<root>/l/c/d", "EOS_DIR=e"), _place(["e", "r"], links={"l": "r"}), "u"),
+    ("eos dir, no platform folder", _env("EOS_DIR=e"), _place(["e"]), "<root>/u"),
+    ("no platform folder, read-only", [], _place(["home"], modes={"home": 0o500}), "home/.config/eos"),
+    ("no platform folder, file in the way", [], _place(files={"f": "x"}), "f/eos"),
+    (
         "link not UTF-8",
         _env("EOS_CONFIG_DIR=link"),
         _place([b"t-\xff"], links={"link": b"t-\xff"}),
@@ -669,6 +686,7 @@ def record() -> list[Case]:
     for label, environ, place, user_dir in [
         *CONFIG_FILE_CALLS[:4],
         *CONFIG_FILE_CALLS[5:10],
+        *(c for c in CONFIG_FILE_CALLS if "missing, " in c[0] or "no platform folder" in c[0]),
         ("read-only folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro", "tmp"], modes={"ro": 0o500}), "u"),
         ("read-only and no temporary folder", _env("EOS_CONFIG_DIR=ro"), _place(["ro"], modes={"ro": 0o500}), "u"),
         ("config dir not searchable", _env("EOS_CONFIG_DIR=closed"), _place(["closed", "tmp"], modes={"closed": 0}), "u"),

@@ -293,7 +293,9 @@ pub fn default_data_folder_path(
 }
 
 /// `ConfigEOS._get_config_file_path()`: the first configuration file found, or the
-/// path of a new one in the first directory, and whether it exists.
+/// path of a new one in the first directory, and whether it exists. An absolute
+/// `EOS_CONFIG_DIR` that does not exist is the folder of a new file, which the caller
+/// creates; so is a missing `user_config_dir` where the user may create it.
 ///
 /// `Path.exists()` raises every error but "not there" (`pathlib` 3.13), in the order
 /// Python checks: the folders, then the files in them.
@@ -330,11 +332,15 @@ pub fn get_config_file_path_os(
         return Ok((file, found));
     }
     let mut dirs: Vec<PathBuf> = Vec::new();
+    // The folder explicitly set by EOS_CONFIG_DIR that has yet to be created.
+    let mut missing: Option<PathBuf> = None;
     let config_dir = getenv(environ, EOS_CONFIG_DIR).filter(|d| !d.is_empty());
-    if let Some(dir) = config_dir {
-        let dir = resolve(&PathObject::new(dir, true), cwd)?;
+    if let Some(name) = config_dir {
+        let dir = resolve(&PathObject::new(name, true), cwd)?;
         if exists(&dir)? {
             dirs.push(dir);
+        } else if name.starts_with('/') {
+            missing = Some(dir);
         }
     }
     let eos_dir = getenv(environ, EOS_DIR).filter(|d| !d.is_empty());
@@ -356,8 +362,12 @@ pub fn get_config_file_path_os(
         }
     }
     let user = resolve(&PathObject::new(user_config_dir, true), cwd)?;
+    // Not there, so it holds no file, but EOS may create it.
+    let mut new_user = None;
     if exists(&user)? {
         dirs.push(user);
+    } else if dirs.is_empty() {
+        new_user = Some(user);
     }
     let here = cwd.to_path_buf();
     if exists(&here)? {
@@ -369,10 +379,35 @@ pub fn get_config_file_path_os(
             return Ok((file, true));
         }
     }
-    let Some(first) = dirs.first() else {
+    if missing.is_none()
+        && let Some(user) = new_user
+    {
+        // EOS creates it with the configuration file, unless the user has no home directory.
+        for parent in user.ancestors().skip(1) {
+            if exists(parent)? {
+                if is_writable(&crate::fs::on_disk(cwd, parent)) {
+                    missing = Some(user);
+                }
+                break;
+            }
+        }
+    }
+    let Some(folder) = missing.as_ref().or(dirs.first()) else {
         return Err(PyError::new("IndexError", "list index out of range").into());
     };
-    Ok((first.join(CONFIG_FILE_NAME), false))
+    Ok((folder.join(CONFIG_FILE_NAME), false))
+}
+
+/// `os.access(path, os.W_OK)` of an existing path, asked of the system by the operation: a
+/// file created in a folder and removed again, a file opened to be written.
+fn is_writable(path: &Path) -> bool {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true);
+    if !path.is_dir() {
+        return options.open(path).is_ok();
+    }
+    let probe = path.join(format!(".eos-{}", std::process::id()));
+    options.create_new(true).open(&probe).is_ok() && std::fs::remove_file(&probe).is_ok()
 }
 
 /// The content of a new configuration file (`config.py:833`, `1557`).

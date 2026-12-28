@@ -56,7 +56,7 @@
    "result": {
     "settings": {},
     "path": ["path", "PosixPath", "<root>/user/config/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
+    "text": "{ \"general\": { \"version\": \"2.0\" } }"
    }
   },
   {
@@ -134,7 +134,7 @@
    "result": {
     "settings": {},
     "path": ["path", "PosixPath", "<root>/pkg2/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
+    "text": "{ \"general\": { \"version\": \"2.0\" } }"
    }
   },
   {
@@ -174,7 +174,7 @@
    "result": {
     "settings": {},
     "path": ["path", "PosixPath", "<root>/tmp/EOS.config.json"],
-    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
+    "text": "{ \"general\": { \"version\": \"2.0\" } }"
    }
   }
  ]
