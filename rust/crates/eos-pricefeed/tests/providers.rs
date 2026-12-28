@@ -63,7 +63,28 @@ fn optimizer(series: &Series, start: i64, step: i64) -> G {
 type Update =
     fn(&mut DataSequence, &mut PriceInputs<'_>, &dyn Transport) -> eos_pricefeed::Result<()>;
 
+/// Messages as the recorder keeps them: level, module and text.
+fn messages(entries: Vec<eos_log::Entry>) -> G {
+    G::list(entries.into_iter().map(|e| {
+        G::list([
+            G::Str(e.level.name().into()),
+            G::from(e.module),
+            G::Str(e.message),
+        ])
+    }))
+}
+
 fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
+    let (result, logged) =
+        eos_log::capture(eos_log::Level::Info, || update(name, config, transport));
+    let G::List(mut result) = result else {
+        panic!("result")
+    };
+    result.push(messages(logged));
+    G::List(result)
+}
+
+fn update(name: &str, config: &Json, transport: &Fixtures) -> G {
     let (schema, id, update): (_, _, Update) = match name {
         "akkudoktor" => (
             elec_price_akkudoktor_common_settings(),
@@ -147,10 +168,24 @@ fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
         state: &mut state,
         wait: &|n| waits.borrow_mut().push(n as i64),
     };
-    let error = match update(&mut seq, &mut inputs, transport) {
+    let error = |result| match result {
         Ok(()) => G::Null,
-        Err(e) => G::list([G::Str(e.class.clone()), G::Str(e.py_str())]),
+        Err(e) => {
+            let e: eos_data::DataError = e;
+            G::list([G::Str(e.class.clone()), G::Str(e.py_str())])
+        }
     };
+    let mut result = error(update(&mut seq, &mut inputs, transport));
+    let mut sent = transport.outgoing();
+    for then in config["then"].as_array().into_iter().flatten() {
+        let transport = Fixtures::from_json(&then[1].to_string()).unwrap();
+        let later = Clock::Frozen(now + then[0].as_i64().unwrap() * 1_000_000);
+        let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), later);
+        result = error(with_context(ctx, || {
+            update(&mut seq, &mut inputs, &transport)
+        }));
+        sent.extend(transport.outgoing());
+    }
     let class = seq.record_class().clone();
     let records = G::list(seq.records().unwrap().iter().map(|r| {
         let value = |k| match class.get(r, k).unwrap() {
@@ -176,8 +211,8 @@ fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
     G::list([
         G::from(id),
         G::Bool(enabled(id, config["provider"].as_str())),
-        error,
-        G::list(transport.outgoing()),
+        result,
+        G::list(sent),
         G::list(waits.into_inner()),
         state
             .highest_orig_datetime
@@ -230,12 +265,13 @@ fn forecast() -> Result<(), Error> {
         } else {
             priceabc::predict
         };
-        let result = predict(
-            &history,
-            call.arg("count")?.as_i64()?,
-            call.arg("rate")?.as_i64()?,
-        );
-        report.add(call.compare_result(result.map_or_else(|e| G::Str(e.py_str()), G::list)));
+        let (count, rate) = (call.arg("count")?.as_i64()?, call.arg("rate")?.as_i64()?);
+        let (result, logged) =
+            eos_log::capture(eos_log::Level::Info, || predict(&history, count, rate));
+        report.add(call.compare_result(G::list([
+            result.map_or_else(|e| G::Str(e.py_str()), G::list),
+            messages(logged),
+        ])));
     }
     report.finish();
     Ok(())
@@ -332,13 +368,17 @@ fn base() -> Result<(), Error> {
             .collect::<Result<Vec<_>, _>>()?;
         let values = eos_data::series::Column::Float((0..index.len()).map(|n| n as f64).collect());
         let raw = Series::new(None, index, values);
+        let (gross, logged) = eos_log::capture(eos_log::Level::Info, || {
+            priceabc::apply_fees(&raw, None, &KEYS)
+        });
         report.add(call.compare_result(G::list([
             G::Int(priceabc::resolution_seconds(&raw.index)),
             G::Int(ec::coverage_resolution_seconds(&raw.index)),
-            match priceabc::apply_fees(&raw, None, &KEYS) {
+            match gross {
                 Ok(gross) => G::list([G::list(gross.index), G::list(gross.values.as_floats())]),
                 Err(e) => G::Str(e.py_str()),
             },
+            messages(logged),
         ])));
     }
     report.finish();

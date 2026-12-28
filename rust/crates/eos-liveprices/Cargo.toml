@@ -15,6 +15,7 @@ workspace = true
 eos-cache.workspace = true
 eos-config.workspace = true
 eos-data.workspace = true
+eos-log.workspace = true
 eos-prediction.workspace = true
 eos-pricefeed.workspace = true
 eos-pydantic.workspace = true

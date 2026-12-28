@@ -4,7 +4,6 @@
 //! and what each provider knows about its source: the market of its stored prices and the
 //! pause after an outage. Like the last published slots, that lasts as long as the registry.
 
-use eos_cache::log::Level;
 use eos_config::{base::attr, config::ConfigEos, general::path_of};
 use eos_data::{DataError, Result};
 use eos_prediction::{Prediction, Update, request_config_context};
@@ -279,9 +278,9 @@ fn price(
             )
             .map(|fallback| {
                 if let Some(reason) = fallback {
-                    u.inputs.cache.log(
-                        Level::Warning,
-                        format!("ElecPriceResidualLoad: falling back to ETS ({reason})"),
+                    eos_log::warning!(
+                        "prediction.elecpriceresidualload",
+                        "ElecPriceResidualLoad: falling back to ETS ({reason})"
                     );
                 }
             })
@@ -443,6 +442,7 @@ fn update_tariff(
             };
             let mirror = energycharts::mirror_prices(
                 &inputs,
+                state,
                 u.others.selected_sequence(config, "elecprice"),
             )?;
             let fees = u.others.selected_sequence(config, "elecfee");

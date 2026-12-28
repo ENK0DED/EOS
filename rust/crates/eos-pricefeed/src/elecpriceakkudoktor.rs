@@ -39,7 +39,7 @@ pub fn validate_data(body: &[u8]) -> Result<eos_pydantic::value::Value> {
             ("values", Type::list(Type::Model(item))),
         ],
     );
-    validate(body, &schema, None)
+    validate(body, &schema, Service::Akkudoktor)
 }
 
 /// Collect converted prices and the maximum local timestamp.
@@ -61,7 +61,11 @@ pub fn parse_data(response: &eos_pydantic::value::Value, zone: &str) -> Result<(
     }
     Ok((
         series(points),
-        highest.ok_or_else(|| DataError::value("Highest original datetime not available: None"))?,
+        highest.ok_or_else(|| {
+            let text = "Highest original datetime not available: None";
+            eos_log::error!("prediction.elecpriceakkudoktor", "{text}");
+            DataError::value(text)
+        })?,
     ))
 }
 
@@ -144,6 +148,17 @@ pub fn update_with_training(
             resolution: 3600,
             market: crate::training::Market::Exchange,
             store,
+            covered: |slots| {
+                eos_log::warning!(
+                    "prediction.elecpriceakkudoktor",
+                    "No prediction needed. needed_hours={}, hours={}, highest_orig_datetime {}, \
+                     start_datetime {}",
+                    slots.needed,
+                    slots.hours,
+                    slots.highest,
+                    slots.start
+                );
+            },
         },
         training,
     )

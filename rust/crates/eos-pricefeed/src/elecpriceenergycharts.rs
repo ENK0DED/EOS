@@ -2,7 +2,7 @@
 use crate::{
     DataError, Result,
     elecpriceabc::*,
-    priceabc::{MAX_SLOTS, US_PER_SECOND, resolution_seconds, sorted_unique},
+    priceabc::{MAX_SLOTS, US_PER_SECOND, optional_str, resolution_seconds, sorted_unique},
     service::*,
 };
 use eos_data::{
@@ -29,6 +29,9 @@ use std::{
 pub const PROVIDER_ID: &str = "ElecPriceEnergyCharts";
 /// `historic_hours_min` for both day-ahead services.
 pub const HISTORIC_HOURS_MIN: i64 = 840;
+
+/// The Python module of the messages, also of the providers that inherit the update.
+const MODULE: &str = "prediction.elecpriceenergycharts";
 
 /// The validated prices used also by the residual-load engine.
 pub struct EnergyChartsElecPrice {
@@ -71,7 +74,7 @@ pub fn energy_charts_class() -> &'static Arc<ModelClass> {
 
 /// `_validate_data`. The two arrays need not have the same length.
 pub fn validate_data(body: &[u8]) -> Result<EnergyChartsElecPrice> {
-    let data = validate(body, energy_charts_class(), None)?;
+    let data = validate(body, energy_charts_class(), Service::EnergyCharts)?;
     Ok(EnergyChartsElecPrice {
         license_info: field(&data, "license_info").str(),
         unix_seconds: list(field(&data, "unix_seconds"))
@@ -193,7 +196,14 @@ pub fn request_forecast(
         PROVIDER_ID,
         start_date,
         format!("{zone}:{:?}", inputs.hours),
-        |inputs| get(transport, &url, &args, inputs.wait),
+        |inputs| {
+            get(transport, &url, &args, inputs.wait, |attempt, error| {
+                eos_log::warning!(
+                    MODULE,
+                    "Energy-Charts request attempt {attempt}/3 failed: {error}"
+                );
+            })
+        },
         validate_data,
     )
 }
@@ -248,23 +258,41 @@ pub fn update_with_training(
         .as_ref()
         .map(instant_us)
         .transpose()?;
-    if let Some(first) = fetch_start(
+    let mut first = fetch_start(
         sequence,
         KEYS.raw,
         start,
         &past,
         &now,
         highest.filter(|_| !inputs.force_update),
-    )?
-    // The source did not answer a short time ago.
-    .filter(|_| inputs.force_update || highest.is_none() || !inputs.state.source.paused())
+    )?;
+    if first.is_some()
+        && !inputs.force_update
+        && highest.is_some()
+        && let Some(until) = inputs.state.source.paused()
     {
+        eos_log::info!(
+            MODULE,
+            "ElecPriceEnergyCharts: the source did not answer, next request not before {}",
+            to_local(&datetime_utc(until)?)?.str()?
+        );
+        first = None;
+    }
+    if let Some(first) = first {
         // An outage leaves days after the newest published price. Ask from there, so the
         // prices replace what was extrapolated for them.
         let first = match highest {
             Some(last) if last < instant_us(first)? => &datetime_utc(last)?,
             _ => first,
         };
+        eos_log::info!(
+            MODULE,
+            "Update ElecPriceEnergyCharts is needed, last in history: {}, force_update={}, \
+             start_datetime={}",
+            optional_str(inputs.state.highest_orig_datetime.as_ref())?,
+            if inputs.force_update { "True" } else { "False" },
+            first.str()?
+        );
         let day = to_local(first)?.to_date_string()?;
         inputs.state.source.paused_until_us = None;
         let fetched = request(inputs, Some(&day), transport)
@@ -293,7 +321,20 @@ pub fn update_with_training(
             fetched?;
         } else if let Err(error) = &fetched {
             inputs.state.source.pause(error);
+            eos_log::warning!(
+                MODULE,
+                "Energy-Charts electricity price update failed ({}); keeping existing history \
+                 until {} and extrapolating the remaining slots via ETS.",
+                error.log_str(),
+                optional_str(inputs.state.highest_orig_datetime.as_ref())?
+            );
         }
+    } else {
+        eos_log::info!(
+            MODULE,
+            "No Update ElecPriceEnergyCharts is needed, last in history: {}",
+            optional_str(inputs.state.highest_orig_datetime.as_ref())?
+        );
     }
     let last =
         highest.ok_or_else(|| DataError::value("Highest original datetime not available: None"))?;
@@ -307,6 +348,18 @@ pub fn update_with_training(
             resolution: resolution_seconds(&source),
             market: crate::training::Market::Exchange,
             store,
+            covered: |slots| {
+                eos_log::warning!(
+                    MODULE,
+                    "No electricity price prediction needed. needed_slots={}, hours={}, \
+                     resolution_seconds={}, highest_orig_datetime={}, start_datetime={}",
+                    slots.needed,
+                    slots.hours,
+                    slots.resolution,
+                    slots.highest,
+                    slots.start
+                );
+            },
         },
         training,
     )
