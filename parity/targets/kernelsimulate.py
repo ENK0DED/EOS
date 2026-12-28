@@ -508,7 +508,9 @@ def _simulate_case(rng: np.random.Generator) -> Case:
     )
     # The standby of idle inverters without PV, and its part of the grid import limit.
     held = {"battery_discharge_limit": one * 0.0}
-    case.call("standbyshave: a discharging battery ends the standby of its inverter", "standbyshave")
+    case.call(
+        "standbyshave: a discharging battery ends the standby of its inverter", "standbyshave"
+    )
     case.call(
         "standbyshave: a held battery covers the part of the limit the standby takes, which "
         "ends the standby",
