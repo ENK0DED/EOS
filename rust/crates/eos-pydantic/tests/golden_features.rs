@@ -2136,6 +2136,17 @@ fn registry() -> &'static Registry {
                 })),
             )
             .build();
+        let validated_union = ModelBuilder::new("ValidatedUnion")
+            .field(
+                "member",
+                union(vec![
+                    Type::Model(Arc::clone(&other_then_mark)),
+                    Type::Model(Arc::clone(&wrap_assign)),
+                    Type::Model(Arc::clone(&assign_computed)),
+                ]),
+                Field::required(),
+            )
+            .build();
         let privates = ModelBuilder::new("Privates")
             .config(Config {
                 extra: Extra::Allow,
@@ -2788,6 +2799,7 @@ fn registry() -> &'static Registry {
             &wrap_copy,
             &fail_wrap,
             &wrap_assign,
+            &validated_union,
             &privates,
             &privates_frozen,
             &config_defaults,

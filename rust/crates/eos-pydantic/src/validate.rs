@@ -12,7 +12,7 @@ use regex::Regex;
 
 use crate::errors::{ErrorKind, LineError, LocItem, ValError, ValResult, ValidationError};
 use crate::json::{JsonValue, number_int};
-use crate::schema::ModelClass;
+use crate::schema::{ModelClass, ModelValidatorFn};
 use crate::value::{
     Dict, EnumClass, EnumKind, EnumMember, Int, PyErrorValue, Value, int_of_whole_float, py_eq,
 };
@@ -900,14 +900,29 @@ impl CoreSchema {
                 item.name()
             ),
             Self::Dict { key, value, .. } => format!("dict[{},{}]", key.name(), value.name()),
-            Self::Model(class) => class.name.clone(),
+            // Before validators are inside of the model schema.
+            Self::Model(class) => {
+                class
+                    .model_validators
+                    .iter()
+                    .fold(class.name.clone(), |inner, validator| {
+                        let name = &validator.name;
+                        match validator.func {
+                            ModelValidatorFn::Before(_) => inner,
+                            ModelValidatorFn::After(_) | ModelValidatorFn::AfterInPlace(_) => {
+                                format!("function-after[{name}(), {inner}]")
+                            }
+                            ModelValidatorFn::Wrap(_) => format!("function-wrap[{name}()]"),
+                        }
+                    })
+            }
             Self::Before { name, inner, .. } => {
                 format!("function-before[{name}(), {}]", inner.name())
             }
             Self::After { name, inner, .. } => {
                 format!("function-after[{name}(), {}]", inner.name())
             }
-            Self::Wrap { name, inner, .. } => format!("function-wrap[{name}(), {}]", inner.name()),
+            Self::Wrap { name, .. } => format!("function-wrap[{name}()]"),
             Self::Plain { name, .. } => format!("function-plain[{name}()]"),
             Self::Chain(steps) => format!(
                 "chain[{}]",
