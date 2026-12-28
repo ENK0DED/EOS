@@ -308,7 +308,10 @@ const copy: Record<string, [string, string]> = {
   lowest: ["Lowest", "Niedrigster"],
   highest: ["Highest", "Höchster"],
   average: ["Average", "Mittel"],
-  estimatedRange: ["Possible (8 in 10)", "Möglich (8 von 10)"],
+  outlookRange: [
+    "Likely {narrow} (1 in 2), possible {wide} (8 in 10)",
+    "Wahrscheinlich {narrow} (1 von 2), möglich {wide} (8 von 10)",
+  ],
   fromTo: ["{low} to {high}", "{low} bis {high}"],
   review: ["Forecast and reality", "Prognose und Wirklichkeit"],
   review_pv_same: ["Solar was as forecast.", "Der Solarertrag war wie vorhergesagt."],

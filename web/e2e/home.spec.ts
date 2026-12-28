@@ -412,8 +412,11 @@ for (const [width, language] of [
         const review = page.locator("section", { has: page.locator("table") });
         await expect(review).toHaveCount(2);
         await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
-        const range = language === "de" ? "Möglich (8 von 10)" : "Possible (8 in 10)";
-        await expect(review.first().getByRole("columnheader", { name: range })).toBeVisible();
+        const range = language === "de" ? /^Wahrscheinlich 7,0 bis / : /^Likely 7\.0 to /;
+        await expect(review.first().getByRole("cell", { name: range })).toBeVisible();
+        const table = review.first().locator("div:has(> table)");
+        if (width >= 390)
+          expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
       }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {

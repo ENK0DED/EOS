@@ -22,8 +22,10 @@ const rows = computed(() =>
     range: dayRange(props.price.band, (at) => day(at) === day(row.day)),
   })),
 );
+const span = (range: { low: number; high: number }) =>
+  t("ui.fromTo", { low: num(range.low, 1), high: num(range.high, 1) });
 const legend = [
-  { key: "price", look: "h-0.5 bg-tariff" },
+  { key: "price", look: "h-0.5 bg-foreground" },
   { key: "narrow", look: "h-3 bg-tariff/70" },
   { key: "wide", look: "h-3 bg-tariff/35" },
 ] as const;
@@ -64,7 +66,7 @@ const legend = [
               :key="part"
               :d="chart[part]"
               fill="none"
-              stroke="currentColor"
+              class="stroke-foreground"
               stroke-width="2.2"
               :stroke-dasharray="part === 'estimated' ? '5 3' : undefined"
               vector-effect="non-scaling-stroke"
@@ -103,27 +105,32 @@ const legend = [
             <th scope="col" class="num">{{ t("ui.lowest") }}</th>
             <th scope="col" class="num">{{ t("ui.highest") }}</th>
             <th scope="col" class="num">{{ t("ui.average") }}</th>
-            <th v-if="chart" scope="col" class="num">{{ t("ui.estimatedRange") }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.day">
-            <th scope="row">{{ shortDate(row.day) }}</th>
-            <td class="num">
-              {{ num(row.lowest, 1) }} <small class="hint">{{ exactTime(row.lowest_at) }}</small>
-            </td>
-            <td class="num">
-              {{ num(row.highest, 1) }} <small class="hint">{{ exactTime(row.highest_at) }}</small>
-            </td>
-            <td class="num">{{ num(row.mean, 1) }}</td>
-            <td v-if="chart" class="num">
-              {{
-                row.range
-                  ? t("ui.fromTo", { low: num(row.range.low, 1), high: num(row.range.high, 1) })
-                  : "–"
-              }}
-            </td>
-          </tr>
+          <template v-for="row in rows" :key="row.day">
+            <tr>
+              <th scope="row" :rowspan="row.range ? 2 : 1">{{ shortDate(row.day) }}</th>
+              <td class="num">
+                {{ num(row.lowest, 1) }} <small class="hint">{{ exactTime(row.lowest_at) }}</small>
+              </td>
+              <td class="num">
+                {{ num(row.highest, 1) }}
+                <small class="hint">{{ exactTime(row.highest_at) }}</small>
+              </td>
+              <td class="num">{{ num(row.mean, 1) }}</td>
+            </tr>
+            <tr v-if="row.range">
+              <td colspan="3" class="hint num whitespace-normal">
+                {{
+                  t("ui.outlookRange", {
+                    narrow: span(row.range.narrow),
+                    wide: span(row.range.wide),
+                  })
+                }}
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
