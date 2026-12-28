@@ -197,7 +197,15 @@ def _record_target(name: str, check: bool) -> bool:
         if path in texts:
             raise ValueError(f"target {name} records case {case.name} twice")
         texts[path] = codec.dumps(case.document(PINNED))
-    stale = sorted(set(folder.rglob("*.json")) - set(texts)) if folder.is_dir() else []
+    # A target may have its folder inside this one, e.g. config/readiness in config.
+    inner = [
+        other for entry in TARGETS.values() if folder in (other := GOLDEN / entry.folder).parents
+    ]
+    stale = sorted(
+        path
+        for path in folder.rglob("*.json")
+        if path not in texts and not any(other in path.parents for other in inner)
+    )
     size = sum(len(text) for text in texts.values())
 
     if not check:
