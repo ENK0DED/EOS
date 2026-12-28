@@ -9,12 +9,18 @@ use eos_data::{
     DataError,
     measurement::Measurement,
     quality::{MeasurementSample, measurement_sample},
-    series::Column,
+    series::{Column, Series},
     settings::measurement_settings,
 };
-use eos_measurement::energy::EnergyInterval;
+use eos_measurement::energy::{
+    EnergyInterval, IntegrationMethod, MeasurementChannelSettings, Quantity, TimestampReference,
+    Unit,
+};
 use eos_parity::{Call, Case, Error, Report, Value as G};
-use eos_pydantic::{model::model_validate, value::Value};
+use eos_pydantic::{
+    model::model_validate,
+    value::{Int, Value},
+};
 use eos_time::context::with_context;
 use std::os::unix::ffi::OsStrExt;
 
@@ -166,7 +172,9 @@ fn apply(
             G::list(m.sequence.record_keys()),
             G::list(m.sequence.record_keys_writable()),
         ])),
-        "keep" => m.db_keep_datetime().map(|d| encode_datetime(&d)),
+        "keep" => m
+            .db_keep_datetime()
+            .map(|d| d.map_or(G::Null, |d| encode_datetime(&d))),
         "warnings" => Ok(G::list(m.reported_warnings().iter().cloned())),
         "save" => m.save(fs, path).map(G::Bool),
         "file" => Ok(G::Str(fs.read_text(&file()?).map_err(setup)?)),
@@ -185,8 +193,110 @@ fn apply(
             .sequence
             .import_from_json(a[0].as_str()?, &Default::default())
             .map(|()| G::Null),
+        "series" => {
+            let mut index = Vec::new();
+            for date in a[1].as_list()? {
+                let date = date_arg(&decode(date)?)?.ok_or_else(|| setup("date"))?;
+                index.push(eos_data::timestamp::instant_us(&date).map_err(setup)?);
+            }
+            let values = a[2]
+                .as_list()?
+                .iter()
+                .map(decode)
+                .collect::<Result<_, _>>()?;
+            let series = Series::new(None, index, Column::infer(values));
+            m.sequence
+                .key_from_series(a[0].as_str()?, &series)
+                .map(|()| G::Null)
+        }
+        "latest" => {
+            let age = duration_arg(&decode(&a[2])?).map_err(setup)?;
+            m.latest_reading(a[0].as_str()?, &dt(1)?, &age.ok_or_else(|| setup("age"))?)
+                .map(|value| value.map_or(G::Null, G::Float))
+        }
+        "channel" => m.measurement_channel(a[0].as_str()?).map(channel),
+        "files" => {
+            let folder = path.ok_or_else(|| setup("no folder"))?;
+            let mut names = std::fs::read_dir(fs.os_path(folder))
+                .map_err(setup)?
+                .map(|entry| Ok(entry.map_err(setup)?.file_name().display().to_string()))
+                .collect::<Result<Vec<_>, Error>>()?;
+            names.sort();
+            Ok(G::list(names))
+        }
         _ => return Err(setup(name)),
     })
+}
+/// The `model_dump` of a channel.
+fn channel(channel: &MeasurementChannelSettings) -> G {
+    let int = |value: &Option<Int>| value.as_ref().and_then(Int::as_i64).map_or(G::Null, G::Int);
+    let text = |value: &str| G::Str(value.to_owned());
+    let fields = [
+        ("quantity", text(quantity_name(channel.quantity))),
+        (
+            "unit",
+            text(match channel.unit {
+                Unit::W => "W",
+                Unit::KW => "kW",
+                Unit::Wh => "Wh",
+                Unit::KWh => "kWh",
+                Unit::DegC => "degC",
+                Unit::One => "1",
+            }),
+        ),
+        (
+            "integration_method",
+            channel.integration_method.map_or(G::Null, |method| {
+                text(match method {
+                    IntegrationMethod::Hold => "hold",
+                    IntegrationMethod::Linear => "linear",
+                })
+            }),
+        ),
+        ("max_gap_seconds", int(&channel.max_gap_seconds)),
+        ("interval_seconds", int(&channel.interval_seconds)),
+        (
+            "timestamp_reference",
+            channel.timestamp_reference.map_or(G::Null, |reference| {
+                text(match reference {
+                    TimestampReference::Start => "start",
+                    TimestampReference::End => "end",
+                })
+            }),
+        ),
+    ];
+    dict(fields.into_iter().map(|(key, v)| (key.to_owned(), v)))
+}
+const QUANTITIES: [Quantity; 5] = [
+    Quantity::Power,
+    Quantity::CumulativeEnergy,
+    Quantity::IntervalEnergy,
+    Quantity::Temperature,
+    Quantity::Presence,
+];
+fn quantity_name(quantity: Quantity) -> &'static str {
+    match quantity {
+        Quantity::Power => "power",
+        Quantity::CumulativeEnergy => "cumulative_energy",
+        Quantity::IntervalEnergy => "interval_energy",
+        Quantity::Temperature => "temperature",
+        Quantity::Presence => "presence",
+    }
+}
+/// `setup["sensors"][name]`: pairs of a key and its quantity.
+fn sensors(setup_value: &G, name: &str) -> Result<Vec<(String, Quantity)>, Error> {
+    let mut result = Vec::new();
+    if let Ok(groups) = setup_value.get("sensors") {
+        for pair in groups.get(name)?.as_list()? {
+            let pair = strings(pair)?;
+            let quantity = QUANTITIES
+                .into_iter()
+                .find(|q| quantity_name(*q) == pair[1])
+                .ok_or_else(|| setup("quantity"))?;
+            result.push((pair[0].clone(), quantity));
+        }
+    }
+    Ok(result)
 }
 fn run(call: &Call) -> Result<Vec<G>, Error> {
     let setup_value = call.arg("setup")?;
@@ -197,12 +307,20 @@ fn run(call: &Call) -> Result<Vec<G>, Error> {
         None,
     )
     .map_err(setup)?;
-    let keys = fields
+    let mut keys = fields
         .get("measurement_keys")
         .map(strings)
         .transpose()?
         .unwrap_or_default();
+    let (zones, sources) = (
+        sensors(setup_value, "thermal")?,
+        sensors(setup_value, "heat_sources")?,
+    );
+    for (key, _) in sources.iter().chain(&zones) {
+        keys.push(key.clone());
+    }
     let mut m = Measurement::new(&settings, &keys).map_err(setup)?;
+    m.set_sensors(zones.into_iter().chain(sources));
     m.sequence.settings.timezone = fields
         .get("timezone")
         .map(|k| k.as_str().map(str::to_owned))
@@ -230,10 +348,9 @@ fn run(call: &Call) -> Result<Vec<G>, Error> {
     Ok(out)
 }
 
-#[test]
-fn measurement() -> Result<(), Error> {
+fn replay(case: &str) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("data/measurement/run")?.calls {
+    for call in &Case::load(case)?.calls {
         let actual = with_context(context(call)?, || run(call))?;
         if let Some(diff) = first_difference(call, &actual) {
             eprintln!("{diff}");
@@ -242,4 +359,10 @@ fn measurement() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn measurement() -> Result<(), Error> {
+    replay("data/measurement/run")?;
+    replay("data/measurement/run_sensors")
 }

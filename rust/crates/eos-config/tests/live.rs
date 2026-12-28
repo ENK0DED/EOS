@@ -51,6 +51,73 @@ fn weather_failover_is_opt_in_ordered_and_bounded() {
     assert_eq!(reloaded.get_nested_value(age).unwrap().repr(), "3");
 }
 
+/// tests/test_measurement.py, class TestMeasurementSensorChannels.
+#[test]
+fn sensors_of_zones_and_heat_sources_are_measurement_channels() {
+    use eos_measurement::energy::{Quantity, Unit};
+    let world = World::new("sensors");
+    let settings = r#"{
+        "devices": {"heat_sources": {"pump": {
+            "kind": "heat_pump", "max_electric_power_w": 3000, "zone_ids": ["living"],
+            "electric_power_measurement_key": "pump_power_w",
+            "thermal_power_measurement_key": "pump_heat_w",
+            "heat_pump": {
+                "preset": "wolf_cha07",
+                "delivery_temperature_measurement_key": "pump_delivery_c",
+                "source_temperature_measurement_key": "pump_source_c"
+            }
+        }}},
+        "thermal": {"zones": {"living": {
+            "enabled": false,
+            "room_temperature_measurement_key": "room_c",
+            "presence_measurement_key": "presence",
+            "target_measurement_key": "room_c",
+            "distribution": {
+                "kind": "air", "air_capacity_j_per_k": 100000.0,
+                "air_temperature_bounds": {"min_temperature_c": 5.0, "max_temperature_c": 60.0},
+                "fan_levels": [{"level_id": "low", "conductance_w_per_k": 100.0}],
+                "default_fan_level_id": "low"
+            },
+            "distribution_measurements": {"air_temperature_measurement_key": "air_c"}
+        }}},
+        "measurement": {"channels": {"pump_heat_w": {
+            "quantity": "power", "unit": "kW", "integration_method": "linear",
+            "max_gap_seconds": 120
+        }}}
+    }"#;
+    let Value::Dict(settings) = loads(settings).unwrap() else {
+        panic!("settings");
+    };
+    let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+    let common = eos_data::sequence::SequenceSettings::default();
+    let mut measurement = eos_config::measurement::create(&config, common.clone()).unwrap();
+    assert!(measurement.measurement_channel("room_c").is_err());
+    config.merge_settings_from_dict(&settings).unwrap();
+    eos_config::measurement::refresh(&config, &mut measurement, common).unwrap();
+    for (key, quantity, unit, gap) in [
+        ("room_c", Quantity::Temperature, Unit::DegC, None),
+        ("presence", Quantity::Presence, Unit::One, None),
+        ("air_c", Quantity::Temperature, Unit::DegC, None),
+        ("pump_power_w", Quantity::Power, Unit::W, Some(600_i64)),
+        ("pump_heat_w", Quantity::Power, Unit::KW, Some(120)),
+        ("pump_delivery_c", Quantity::Temperature, Unit::DegC, None),
+        ("pump_source_c", Quantity::Temperature, Unit::DegC, None),
+    ] {
+        let channel = measurement.measurement_channel(key).unwrap();
+        assert_eq!((channel.quantity, channel.unit), (quantity, unit), "{key}");
+        assert_eq!(
+            channel
+                .max_gap_seconds
+                .as_ref()
+                .and_then(|gap| gap.as_i64()),
+            gap,
+            "{key}"
+        );
+        let keys = measurement.sequence.record_keys();
+        assert_eq!(keys.iter().filter(|k| *k == key).count(), 1, "{key}");
+    }
+}
+
 #[test]
 fn price_history_options_survive_restart_and_can_be_reset() {
     let world = World::new("price-history");

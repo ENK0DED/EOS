@@ -421,6 +421,10 @@ fn columns(intervals: &[EnergyInterval]) -> Result<Golden, Error> {
     ]))
 }
 
+fn floats(list: &Golden) -> Result<Vec<f64>, Error> {
+    list.as_list()?.iter().map(Golden::as_f64).collect()
+}
+
 fn energy_call(call: &Call) -> Result<Result<Golden, eos_measurement::Error>, Error> {
     let samples = samples_of(call.arg("samples")?)?;
     let channel = channel_of(call.arg("channel")?)?;
@@ -428,6 +432,7 @@ fn energy_call(call: &Call) -> Result<Result<Golden, eos_measurement::Error>, Er
     let end = datetime_of(&value(call.arg("end")?))?;
     let interval = int_of(&value(call.arg("interval_seconds")?))?;
     let quality = quality_table(call.arg("quality")?)?;
+    let overlapping = floats(call.arg("overlapping")?)?;
     // `start` and `end` may be one object; the reference only reads them.
     let one_window = call.aliases().all().any(|alias| match alias {
         Alias::Same { paths } => {
@@ -444,12 +449,27 @@ fn energy_call(call: &Call) -> Result<Result<Golden, eos_measurement::Error>, Er
             if one_window { &start } else { &end },
             &interval,
             quality.as_deref(),
+            &overlapping,
         )
     });
     Ok(match outcome {
         Ok(intervals) => Ok(columns(&intervals)?),
         Err(error) => Err(error),
     })
+}
+
+#[test]
+fn overlapping_readings() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("measurement/energy/overlapping_readings")?.calls {
+        let actual = energy::overlapping_readings(
+            &floats(call.arg("timestamps")?)?,
+            &channel_of(call.arg("channel")?)?,
+        );
+        report.add(call.compare_result(Golden::list(actual)));
+    }
+    report.finish();
+    Ok(())
 }
 
 #[test]

@@ -956,10 +956,13 @@ impl DataSequence {
     fn store_import_values(
         &mut self,
         datetimes: &[DateTime],
-        values: ImportValues,
+        mut values: ImportValues,
         interval: &Duration,
         replace_covered: bool,
     ) -> Result<()> {
+        if self.text_is_no_value {
+            self.convert_text(&mut values)?;
+        }
         let mut updates = Vec::new();
         for (key, values) in values {
             let checked = datetimes

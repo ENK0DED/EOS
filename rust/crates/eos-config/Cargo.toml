@@ -16,6 +16,7 @@ eos-cache.workspace = true
 eos-database.workspace = true
 eos-thermal.workspace = true
 eos-data.workspace = true
+eos-measurement.workspace = true
 eos-profile.workspace = true
 # The section models.
 eos-commonsettings.workspace = true

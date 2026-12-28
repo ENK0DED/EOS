@@ -179,6 +179,10 @@ pub struct DataSequence {
     metadata: Vec<(String, String)>,
     // Stored records that cannot be read: the exception class, and whether reported.
     unreadable: BTreeMap<DbTimestamp, (String, bool)>,
+    /// Measurements: text in a series or an import is a number or no value.
+    pub(crate) text_is_no_value: bool,
+    /// The topics of `Measurement._reported_warnings`.
+    pub(crate) warnings: BTreeSet<String>,
     /// The configuration the sequence reads.
     pub settings: SequenceSettings,
     /// `db_compact_tiers()`: (age threshold, target interval), shortest age first.
@@ -233,6 +237,8 @@ impl DataSequence {
             pending: BTreeMap::new(),
             metadata: Vec::new(),
             unreadable: BTreeMap::new(),
+            text_is_no_value: false,
+            warnings: BTreeSet::new(),
             settings: SequenceSettings::default(),
             compact_tiers: default_compact_tiers().unwrap_or_default(),
         }
@@ -1083,10 +1089,74 @@ impl DataSequence {
     ///
     /// As [`DataSequence::key_from_lists`].
     pub fn key_from_series(&mut self, key: &str, series: &Series) -> Result<()> {
+        let mut items = series.items();
+        if self.text_is_no_value && items.iter().any(|(_, v)| v.as_str_like().is_some()) {
+            // Text entries that are no number are left out, None is kept as NaN.
+            let mut lists = vec![(
+                key.to_owned(),
+                items.iter().map(|(_, value)| value.clone()).collect(),
+            )];
+            self.convert_text(&mut lists)?;
+            let numbers = lists.pop().map(|(_, values)| values).unwrap_or_default();
+            items = items
+                .into_iter()
+                .zip(numbers)
+                .filter(|((_, value), number)| {
+                    !matches!(number, Value::None) || matches!(value, Value::None)
+                })
+                .map(|((us, _), number)| Ok((us, float_or_nan(&number)?)))
+                .collect::<Result<_>>()?;
+        }
         self.validate_key_writable(key)?;
-        for (us, value) in series.items() {
+        for (us, value) in items {
             let date = to_local(&datetime_utc(us)?)?;
             self.upsert_key(&date, key, value)?;
+        }
+        Ok(())
+    }
+
+    /// `Measurement._convert_text`: numbers sent as text become numbers, other text becomes
+    /// `None`, so the other values are kept.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` if there is text and not a single usable value.
+    pub(crate) fn convert_text(&mut self, lists: &mut [(String, Vec<Value>)]) -> Result<()> {
+        let mut ignored = Dict::new();
+        for (key, values) in lists.iter_mut() {
+            let mut first: Option<String> = None;
+            for value in values {
+                let Some(text) = value.as_str_like() else {
+                    continue;
+                };
+                *value = match eos_time::pystr::float(text) {
+                    Ok(number) if number.is_finite() => Value::Float(number),
+                    _ => {
+                        if first.as_deref().is_none_or(|known| text < known) {
+                            first = Some(text.to_owned());
+                        }
+                        Value::None
+                    }
+                };
+            }
+            if let Some(text) = first {
+                let text: String = text.chars().take(50).collect();
+                ignored.insert(Value::from(key.as_str()), Value::Str(text));
+            }
+        }
+        if !ignored.is_empty() && lists.iter().all(|(_, values)| values.iter().all(is_na)) {
+            return Err(DataError::value(format!(
+                "No usable measurement value, text is no number: {}",
+                Value::Dict(ignored).repr()
+            )));
+        }
+        for (key, _) in lists.iter() {
+            let topic = format!("text-value:{key}");
+            if ignored.get_str(key).is_some() {
+                self.warnings.insert(topic);
+            } else {
+                self.warnings.remove(&topic);
+            }
         }
         Ok(())
     }
@@ -2282,6 +2352,24 @@ impl Bins {
             Self::Categories(bins) => bins.push(time, value),
         }
     }
+}
+
+/// One value of `to_numpy(dtype=float, na_value=nan)` of an object column.
+fn float_or_nan(value: &Value) -> Result<Value> {
+    Ok(Value::Float(match value {
+        Value::None => f64::NAN,
+        Value::Float(x) => *x,
+        Value::Bool(x) => f64::from(u8::from(*x)),
+        Value::Int(x) => x
+            .to_f64()
+            .ok_or_else(|| DataError::new("OverflowError", "int too large to convert to float"))?,
+        other => {
+            return Err(DataError::type_error(format!(
+                "float() argument must be a string or a real number, not '{}'",
+                other.type_name()
+            )));
+        }
+    }))
 }
 
 fn next_second(dt: &DateTime) -> Result<DateTime> {

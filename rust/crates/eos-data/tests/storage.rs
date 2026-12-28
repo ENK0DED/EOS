@@ -15,7 +15,7 @@ use eos_data::{
     sequence::SequenceSettings,
     settings::measurement_settings,
     store::DatabaseStore,
-    timestamp::{Bound, instant_us},
+    timestamp::{Bound, datetime_utc, instant_us},
 };
 use eos_database::{
     backend::DatabaseConfig,
@@ -1155,7 +1155,8 @@ fn disabled_warming_does_not_hide_history_or_trigger_file_fallback() -> TestResu
         .sequence
         .update_value(&t, vec![("meter".into(), 12.0.into())])?;
     assert!(first.save(&fs, Some(&folder))?);
-    assert!(!first.save(&fs, Some(&folder))?);
+    // Nothing to write is no failure, and writes no file beside the database.
+    assert!(first.save(&fs, Some(&folder))?);
     assert_eq!(std::fs::read(&path)?, file);
     let mut cold = measurement(&db)?;
     assert!(!cold.load(&fs, Some(&folder))?);
@@ -1171,6 +1172,45 @@ fn disabled_warming_does_not_hide_history_or_trigger_file_fallback() -> TestResu
         &restored.sequence.key_to_value("meter", &t, None)?,
         &99.0.into()
     ));
+    Ok(())
+}
+
+/// The conversion in batches gives the same energy as the one of the whole window, also
+/// where source intervals overlap at the end of a batch.
+#[test]
+fn overlapping_readings_are_left_out_across_batches() -> TestResult {
+    for reference in ["start", "end"] {
+        let channel = format!(
+            r#"{{"channels":{{"ev":{{"quantity":"interval_energy","unit":"Wh","interval_seconds":60,"timestamp_reference":"{reference}"}}}}}}"#
+        );
+        let mut m = Measurement::new(&model(measurement_settings(), &channel), &[])?;
+        let start = datetime("2025-03-29T20:00Z", "UTC")?;
+        let at = |s: i64| datetime_utc(instant_us(&start).unwrap_or(0) + s * 1_000_000);
+        // Every 97th reading is 20 s late or early, and so are those around 4096.
+        for i in 0..9000_i64 {
+            let shift = match i {
+                4090..4102 if i % 2 == 0 => -10,
+                _ if i % 97 == 0 => 20,
+                _ => 0,
+            };
+            m.sequence.update_value(
+                &at(i * 60 + shift)?,
+                vec![("ev".into(), (100.0 + i as f64 / 7.0).into())],
+            )?;
+        }
+        let end = at(9010 * 60)?;
+        let step = eos_time::duration::Duration::from_seconds(eos_time::timedelta::Num::Int(180))?;
+        let batches = m.meter_energy_kwh(&["ev".into()], &start, &end, &step)?;
+        let whole: Vec<f64> = m
+            .energy_intervals("ev", &start, &end, 180)?
+            .iter()
+            .map(|slot| slot.energy_wh.map_or(f64::NAN, |wh| wh / 1000.0))
+            .collect();
+        assert!(whole.iter().filter(|v| v.is_nan()).count() > 90);
+        assert!(whole.iter().filter(|v| !v.is_nan()).count() > 2000);
+        let bits = |values: &[f64]| values.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&batches[0].1), bits(&whole), "{reference}");
+    }
     Ok(())
 }
 

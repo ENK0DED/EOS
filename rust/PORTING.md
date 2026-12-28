@@ -8511,7 +8511,8 @@ Python-only array coercions and library internals are outside this port.
 ## The measurement package (`eos-measurement`)
 
 `rust/crates/eos-measurement` ports `measurement/energy.py` in full (module `energy`:
-`EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`, `energy_intervals`
+`EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`,
+`overlapping_readings`, `energy_intervals`
 and the private helpers `_timestamp` and `_date`). `measurement/quality.py`
 (`SampleQuality`) is still `eos_thermal::quality`, where eos-thermal declares it; moving
 it here is more than a re-export (eos-thermal's `MeasurementSample` and its learning use
@@ -8519,7 +8520,7 @@ it), so it stays there and this crate depends on `eos-thermal`.
 
 Golden cases: `parity/targets/measurementenergy.py`, folder `measurement/energy`
 (`valid_reading`, `valid_reading_each`, `hourly_energy_to_meter_readings`,
-`energy_intervals`). Date-times cross in the form of `parity/pydantictimecodec.py`;
+`overlapping_readings`, `energy_intervals`). Date-times cross in the form of `parity/pydantictimecodec.py`;
 long histories are tables of POSIX microseconds in `datetime.timezone.utc`, and the
 intervals come back as columns (microseconds of every date-time, `None` as a mark, the
 `[class, zone]` forms of all date-times). Every case replays bit for bit.
@@ -8567,8 +8568,8 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   range")` (`end of year 9999`).
 - `energy_intervals` checks in this order: the quantity, `start` and `end` aware
   (`_timestamp`), `end > start` and the interval, every sample aware (the generator is
-  consumed by `sorted`), duplicate instants (also in two zones), the interval duration,
-  overlapping source intervals (`naive start and end of the past`, `end before start,
+  consumed by `sorted`), duplicate instants (also in two zones), the interval duration
+  (`naive start and end of the past`, `end before start,
   naive sample`, `interval 10**400, no samples`, `interval energy without duration, no
   samples`).
 - `float + int`, `float - int` and `float / int` convert the int each time they meet it:
@@ -8595,12 +8596,12 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   float: near the epoch `time - d + d` and the next `time - d` differ below a
   microsecond and merge (`sub-microsecond gap at 394889710 us, 300 s`; comparing the
   float fails it, 2 comparisons).
-- Near the epoch the same rounding makes a regular grid `d` apart overlap:
-  `(time - d) + d > next_time - d` by an ulp, so `interval_energy` with the end reference
-  refuses samples exactly 300 s apart around 1970-01-01 00:05 with "Overlapping source
-  energy intervals." (`interval grid near the epoch, end reference`, also `start
-  reference`). A microsecond of overlap is refused anywhere (`source intervals one
-  microsecond overlapping`; a tolerance of one second fails it among 3 comparisons).
+- `overlapping_readings`: readings of `interval_energy` less than the interval duration
+  apart overlap, whichever end they name. Both are left out in full, with the flag
+  `overlapping_samples` on the slots they touch (`one reading out of place, start`,
+  `source intervals one microsecond overlapping`). The caller can name more of them, found
+  with readings outside `samples` (`overlaps of the caller, start`); its times are a slice
+  here, in Python any collection.
 - The quality flags follow the endpoints the rule uses: the start of a segment, its end
   for `interval_energy` with the end reference, and both for a meter and linear power
   (`qualities, meter`, `qualities, interval`; dropping the end fails `qualities, meter`
@@ -10876,7 +10877,15 @@ frame (`_localize_import_index`) cannot occur, Rust frames always carry a time z
 `measurement`, `household`, `quality`, `settings` and `batterycapacity` use the
 existing channel models, thermal sample types, device profile resolution and
 energy conversion. A missing channel timestamp differs from an explicit null.
-Household balances reintegrate over shared support. Measurements have no
+Household balances reintegrate over shared support. Overlapping interval readings are
+found while the rows arrive, also with readings outside the configured context
+(`Measurement::energy_bounds`), and left out of the energy; the reference also logs a
+warning for them. `Measurement::set_sensors` names what the sensors of `thermal.zones` and
+`devices.heat_sources` measure (`eos_config::measurement` reads them), so they need no
+`channels` entry. In a series or an import of measurements text is a number or no value
+(`DataSequence::convert_text`). `cumulative_meter_intervals` is not ported: it reads once
+for several windows and gives what separate conversions give. `data/measurement/run_sensors`
+covers all this. Measurements have no
 compaction tiers. The file fallback includes both computed key lists. See
 `data/{import,container,measurement,battery}` for the other replays.
 
@@ -10895,6 +10904,11 @@ read is skipped, by deletions, vacuum and compaction too, and stays in the datab
 therefore read what they remove. Open failures and keys that are no timestamp
 propagate to the caller (Python skips such a key on loading). Migration of arbitrary
 Python files is outside scope.
+
+`Measurement::save` returns true with a database even if nothing was written. A failed
+write of `measurement.json` is an error here, the reference logs it and returns false; both
+keep the former file. `load` renames a file that cannot be read to
+`measurement.json.invalid-<UTC time>`.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.

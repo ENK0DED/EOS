@@ -284,15 +284,9 @@ fn sync_setting(
 
 // Refresh the channel descriptions and configured keys without replacing the live
 // sequence (its records, store, pending writes and time zone belong to the worker).
-fn refresh_channels(
-    config: &ConfigEos,
-    measurement: &mut Measurement,
-    device_keys: &[String],
-) -> Result<()> {
-    let settings = config
-        .section("measurement")
-        .ok_or_else(|| Error::value("Missing measurement settings"))?;
-    measurement.reconfigure(settings, device_keys, measurement.sequence.settings.clone())
+fn refresh_channels(config: &ConfigEos, measurement: &mut Measurement) -> Result<()> {
+    let common = measurement.sequence.settings.clone();
+    eos_config::measurement::refresh(config, measurement, common)
 }
 
 #[derive(Default)]
@@ -404,7 +398,7 @@ impl State {
                 .get_nested_value("devices/measurement_keys")
                 .map_err(Error::from_model)?,
         );
-        refresh_channels(config, measurement, &keys)?;
+        refresh_channels(config, measurement)?;
         let registered = Registered::new(&keys);
         for (key, id) in devices {
             let resolved = registered.resolve(&key, self);
@@ -431,7 +425,7 @@ impl State {
                         .assign("measurement", &name, value)
                         .map_err(Error::from_model)?;
                     self.meter_keys_changed = true;
-                    refresh_channels(config, measurement, &keys)?;
+                    refresh_channels(config, measurement)?;
                 }
                 self.measure(client, measurement, start, &id, &id);
             }
