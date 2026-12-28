@@ -1,0 +1,315 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermalsettings/measurement_quantities",
+ "function": "parity.targets.thermalsettings:measurement_quantities",
+ "description": "What the measurement keys of a zone and of all zones measure: every key, none, empty texts, and keys bound twice (the first wins, in a zone and across zones).",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "zone: water",
+   "args": {
+    "model": "ThermalZoneSettings",
+    "fields": {
+     "zone_id": "living",
+     "room_temperature_measurement_key": "room",
+     "presence_measurement_key": "presence",
+     "outdoor_temperature_measurement_key": "outdoor",
+     "target_measurement_key": "target",
+     "distribution": {
+      "kind": "water",
+      "emitter_type": "radiator",
+      "water_capacity_j_per_k": {"$f64": "41086a0000000000", "repr": "200000.0"},
+      "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+      "water_to_emitter_conductance_w_per_k": {"$f64": "4079000000000000", "repr": "400.0"},
+      "emitter_to_room_conductance_w_per_k": {"$f64": "406f400000000000", "repr": "250.0"},
+      "water_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+      },
+      "emitter_temperature_bounds": {
+       "min_temperature_c": 15,
+       "max_temperature_c": 55
+      }
+     },
+     "distribution_measurements": {
+      "water_temperature_measurement_key": "water",
+      "emitter_temperature_measurement_key": "emitter"
+     }
+    }
+   },
+   "result": [
+    ["room", "temperature"],
+    ["presence", "presence"],
+    ["outdoor", "temperature"],
+    ["target", "temperature"],
+    ["water", "temperature"],
+    ["emitter", "temperature"]
+   ]
+  },
+  {
+   "label": "zone: air",
+   "args": {
+    "model": "ThermalZoneSettings",
+    "fields": {
+     "zone_id": "attic",
+     "presence_measurement_key": "room",
+     "target_measurement_key": "presence",
+     "distribution": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+      },
+      "fan_levels": [
+       "list",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "4059000000000000", "repr": "100.0"}
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+        "electricity_included_in_cop": false
+       }
+      ],
+      "default_fan_level_id": "low"
+     },
+     "distribution_measurements": {
+      "air_temperature_measurement_key": "air"
+     }
+    }
+   },
+   "result": [
+    ["room", "presence"],
+    ["presence", "temperature"],
+    ["air", "temperature"]
+   ]
+  },
+  {
+   "label": "zone: keys bound twice",
+   "args": {
+    "model": "ThermalZoneSettings",
+    "fields": {
+     "zone_id": "hall",
+     "room_temperature_measurement_key": "room",
+     "presence_measurement_key": "room",
+     "outdoor_temperature_measurement_key": "outdoor",
+     "target_measurement_key": ""
+    }
+   },
+   "result": [
+    ["room", "temperature"],
+    ["outdoor", "temperature"]
+   ]
+  },
+  {
+   "label": "zone: none",
+   "args": {
+    "model": "ThermalZoneSettings",
+    "fields": {
+     "zone_id": "z"
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "common: none",
+   "args": {
+    "model": "ThermalCommonSettings",
+    "fields": {
+     "zones": {}
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "common: water, then air",
+   "args": {
+    "model": "ThermalCommonSettings",
+    "fields": {
+     "zones": {
+      "living": {
+       "zone_id": "living",
+       "room_temperature_measurement_key": "room",
+       "presence_measurement_key": "presence",
+       "outdoor_temperature_measurement_key": "outdoor",
+       "target_measurement_key": "target",
+       "distribution": {
+        "kind": "water",
+        "emitter_type": "radiator",
+        "water_capacity_j_per_k": {"$f64": "41086a0000000000", "repr": "200000.0"},
+        "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+        "water_to_emitter_conductance_w_per_k": {"$f64": "4079000000000000", "repr": "400.0"},
+        "emitter_to_room_conductance_w_per_k": {"$f64": "406f400000000000", "repr": "250.0"},
+        "water_temperature_bounds": {
+         "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+         "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+        },
+        "emitter_temperature_bounds": {
+         "min_temperature_c": 15,
+         "max_temperature_c": 55
+        }
+       },
+       "distribution_measurements": {
+        "water_temperature_measurement_key": "water",
+        "emitter_temperature_measurement_key": "emitter"
+       }
+      },
+      "attic": {
+       "zone_id": "attic",
+       "presence_measurement_key": "room",
+       "target_measurement_key": "presence",
+       "distribution": {
+        "kind": "air",
+        "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+        "air_temperature_bounds": {
+         "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+         "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+        },
+        "fan_levels": [
+         "list",
+         {
+          "level_id": "low",
+          "conductance_w_per_k": {"$f64": "4059000000000000", "repr": "100.0"}
+         },
+         {
+          "level_id": "high",
+          "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+          "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+          "electricity_included_in_cop": false
+         }
+        ],
+        "default_fan_level_id": "low"
+       },
+       "distribution_measurements": {
+        "air_temperature_measurement_key": "air"
+       }
+      }
+     }
+    }
+   },
+   "result": [
+    ["room", "temperature"],
+    ["presence", "presence"],
+    ["outdoor", "temperature"],
+    ["target", "temperature"],
+    ["water", "temperature"],
+    ["emitter", "temperature"],
+    ["air", "temperature"]
+   ]
+  },
+  {
+   "label": "common: air, then water",
+   "args": {
+    "model": "ThermalCommonSettings",
+    "fields": {
+     "zones": {
+      "attic": {
+       "zone_id": "attic",
+       "presence_measurement_key": "room",
+       "target_measurement_key": "presence",
+       "distribution": {
+        "kind": "air",
+        "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+        "air_temperature_bounds": {
+         "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+         "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+        },
+        "fan_levels": [
+         "list",
+         {
+          "level_id": "low",
+          "conductance_w_per_k": {"$f64": "4059000000000000", "repr": "100.0"}
+         },
+         {
+          "level_id": "high",
+          "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+          "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+          "electricity_included_in_cop": false
+         }
+        ],
+        "default_fan_level_id": "low"
+       },
+       "distribution_measurements": {
+        "air_temperature_measurement_key": "air"
+       }
+      },
+      "living": {
+       "zone_id": "living",
+       "room_temperature_measurement_key": "room",
+       "presence_measurement_key": "presence",
+       "outdoor_temperature_measurement_key": "outdoor",
+       "target_measurement_key": "target",
+       "distribution": {
+        "kind": "water",
+        "emitter_type": "radiator",
+        "water_capacity_j_per_k": {"$f64": "41086a0000000000", "repr": "200000.0"},
+        "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+        "water_to_emitter_conductance_w_per_k": {"$f64": "4079000000000000", "repr": "400.0"},
+        "emitter_to_room_conductance_w_per_k": {"$f64": "406f400000000000", "repr": "250.0"},
+        "water_temperature_bounds": {
+         "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+         "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+        },
+        "emitter_temperature_bounds": {
+         "min_temperature_c": 15,
+         "max_temperature_c": 55
+        }
+       },
+       "distribution_measurements": {
+        "water_temperature_measurement_key": "water",
+        "emitter_temperature_measurement_key": "emitter"
+       }
+      }
+     }
+    }
+   },
+   "result": [
+    ["room", "presence"],
+    ["presence", "temperature"],
+    ["air", "temperature"],
+    ["outdoor", "temperature"],
+    ["target", "temperature"],
+    ["water", "temperature"],
+    ["emitter", "temperature"]
+   ]
+  }
+ ]
+}

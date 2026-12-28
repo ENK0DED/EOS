@@ -292,7 +292,7 @@ pub fn thermal_plan() -> &'static Arc<ModelClass> {
             .field(
                 "intervals",
                 Type::tuple_of(Type::Model(Arc::clone(temperature_interval()))),
-                Field::required().min_length(1).max_length(384),
+                Field::required().min_length(1),
             )
             .field(
                 "defrost_flags",

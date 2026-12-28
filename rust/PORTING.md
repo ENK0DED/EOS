@@ -8103,8 +8103,8 @@ Models (`thermalmodels/validate`, `thermalmodels/describe`):
   `ThermalObservation`.
 - `MeasurementSample.quality` has the factory `SampleQuality` (`Field::try_factory`): it
   raises what `SampleQuality()` raises, which validates no input.
-- A plan holds at most 384 intervals (`ThermalPlan UTC json 384 intervals`,
-  `385 intervals`). A maximum of 385 fails `385 intervals`.
+- A plan holds any number of intervals, at least one (`ThermalPlan UTC json 385 intervals`:
+  the reference had a maximum of 384 once).
 - An encoded dict with the key `"model"` is data, not an instance: `ThermalModel` refuses
   `{"model": 1, 2: 3}` with `extra_forbidden` and `invalid_key` (`ThermalModel UTC python
   dict with the key model`). The target decodes only the full tag `["model", name, fields,
@@ -8497,6 +8497,9 @@ presence settings use the local zone class for ignore windows and the dated abse
 `planninginput.rs` ports `thermal/planninginput.py` using `eos-heatpump` ratings and
 `eos-models` validation. `thermalplanninginput/build_thermal_device` compares the complete
 device including shortened slots, fan changes, both defrost paths and electric limits.
+A slot without an operating point that is neither blocked nor outside the declared
+operating range is an error that names the slot and `describe_rated_temperatures`.
+`expected_slot_heat_w` solves the steady state once per slot, for the 24 hours around it.
 Water and buffer distributions still raise the reference error. Only the two- and
 three-state systems used by EOS are supported. The two fits use plain vectors and a
 pivoted solve in `solve.rs`. The replay applies a 1e-12 relative bound to fitted
@@ -9656,6 +9659,10 @@ product order (`frost_defrost_rate_per_hour_sweep`), the humidity checked first
 a plain division `base / hours` where the hours are 0 yields NaN, but `total / hours`
 raises the same `ZeroDivisionError` right after.
 
+`describe_rated_temperatures` writes a set of floats in sorted order, so the order of the
+set does not show; it is written for the finite coordinates of a validated profile. `:g` is
+`eos_numeric::pyfmt::float_general` (`pyfmt/float_general_each`).
+
 ### Performance maps and operating points
 
 The golden cases are recorded by the target `heatpump_maps` (`parity/golden/heatpump/maps/`):
@@ -9713,10 +9720,10 @@ unknown identifiers, and 171 calls on catalog files of the cases: 144 in `read_c
 | the standby band (`<= standby + 1e-8`), `base = electric - (standby or 0.0) - (auxiliary or 0.0)`, `base < -1e-8`, `base < 0` then `base == 0` | the same | A base within the tolerance below 0 is set to 0 and then refused as a zero input: the tolerance flag never reaches a result. | "standby band tolerance", "above standby band", "auxiliary tolerance", "auxiliary only, tolerance", "at auxiliary" |
 | a COP profile: `evaluate_heat_pump(...)`, `base * cop`, the 1e-5 W bounds | [`evaluate_heat_pump`] without load and defrost | Unsupported conditions are refused; the rating's flags join the estimate's. | "cop profile", "cop profile outside map", "cop profile above max", "cop profile below min", "preset unsupported" |
 | operating points: the support with 1e-8, `min(last, max(first, base))`, exact points by `abs(...) <= 1e-8`, segments `lower <= base <= upper`, plateaus `<= 1e-8` | the same, `py::min`/`py::max` | The first candidate is the estimate; candidates further apart than 1e-5 are refused. | "operating tolerance at the start", "near the first point", "spread candidates", "plateau", "near plateau", "constructed ambiguous", "constructed equal points" |
-| `files("akkudoktoreos").joinpath(name).read_text("utf-8")` | `CatalogFiles`, `PackageFolder` (eos-core `Fs::read_text`) | The files in their order; a missing file is `FileNotFoundError` with its path; not UTF-8 is `UnicodeDecodeError`. | `read_catalog` "first missing", "second missing", "not utf-8", "truncated utf-8", "crlf" |
+| `files("akkudoktoreos").joinpath(name).read_text("utf-8")` | `CatalogFiles`, `PackageFolder` (eos-core `Fs::read_text`) | The three files in their order; a missing file is `FileNotFoundError` with its path; not UTF-8 is `UnicodeDecodeError`. | `read_catalog` "first missing", "second missing", "third missing", "not utf-8", "truncated utf-8", "crlf" |
 | `json.loads` | `eos_coremodel::pyjson::loads` | `JSONDecodeError` texts, the BOM, a duplicate key keeps its first place and its last value, a nesting of 30,000 brackets is `RecursionError` (run on a 2 MiB stack). | "not json", "empty file", "bom", "duplicate key in a file", "duplicate profiles key", "deep nesting", "deep profiles" |
 | `data["profiles"].items()` | `profiles`, the type names of Python's messages | `KeyError('profiles')`; `TypeError` of a list, str, int, float, bool or None; `AttributeError` of a profiles value that is not a dict. | "no profiles", "list", "string", "int", "float", "true", "null", "profiles list", "profiles null" |
-| `if key in result: raise ValueError(...)`, `HeatPumpProfile.model_validate(value)` | the same | Duplicates across the two files; the `ValidationError` of a profile (also one deep nesting below the limit, with pydantic's truncated input). | "duplicate across files", "invalid profile", "profile not a dict", "profile with an extra key", "deep profile", "invalid after valid" |
+| `if key in result: raise ValueError(...)`, `HeatPumpProfile.model_validate(value)` | the same | Duplicates across the files; the `ValidationError` of a profile (also one deep nesting below the limit, with pydantic's truncated input). | "duplicate across files", "duplicate in the third", "invalid profile", "profile not a dict", "profile with an extra key", "deep profile", "invalid after valid" |
 | `tuple(sorted(_read_catalog()))` | `sort` of `String`s | Code point order. | "ids beyond ascii"; `list_heat_pump_presets` |
 | `try: return _read_catalog()[preset_id] except KeyError as error: raise ValueError(...) from error` | `get_heat_pump_preset` | Every `KeyError` in the `try` becomes the `ValueError`, also the `KeyError('profiles')` of a broken file. | `get_heat_pump_preset` "unknown", "empty"; `read_catalog` "no profiles: get a" |
 
@@ -12297,7 +12304,7 @@ allowance near zero.
 | `pvlocal/fit_azimuth_factors`, calibrated `pvlocal/forecast_frame` | Bin factors and AC/DC power in W | 1e-12 | 6.10e-16 |
 | `pvadapt/{calibration,train_trend,solar,validation,update_data}` | Recorded float list, including learned coefficients and power in W | 1e-10 | 4.51e-13 |
 | `presencehistory/{forecast,provider}` | Fitted probabilities | 1e-12 | 6.21e-15 |
-| `thermalplanninginput/build_thermal_device` | Reference temperature in °C and heat in W | 1e-12 | 7.94e-16 |
+| `thermalplanninginput/build_thermal_device` | Results of `steady_reference`: reference temperature in °C, reference heat and expected heat (after the horizon, per slot) in W | 1e-12 | below 9e-16 |
 
 Local PV fits accumulate two kWh totals per azimuth bin in input order. The
 global energy target, renormalization, clipping, outage and snow decisions are

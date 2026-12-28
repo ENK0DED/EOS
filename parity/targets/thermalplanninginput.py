@@ -128,9 +128,29 @@ def _devices() -> Case:
         initial_running=True,
     )
     call("negative reference heat", outdoor_c=[20.0] * 4, reference_room_c=19.0)
+    call(
+        "room targets per slot over three days",
+        slots=72,
+        slot_seconds=3600.0,
+        reference_room_c=(20.0 + 1.37 * np.sin(np.arange(72) / 7.0)).tolist(),
+    )
+    call(
+        "room targets per slot of an odd window",
+        slots=12,
+        slot_seconds=17280.0,
+        reference_room_c=[19.13, 20.71, 21.0, 18.5, 17.93, 22.4] * 2,
+    )
+    call("short room targets", reference_room_c=[20.0, 21.0])
     call("last day window rounds ties to even", slots=8, slot_seconds=19200.0)
     call("clamped rating", outdoor_c=[-25.0, 2.0, 7.0, 22.0], allow_clamped_rating=True)
     call("unsupported second slot", outdoor_c=[1.0, -28.0, 2.0, 3.0])
+    call("paired without point at a blocked slot", profile=paired, outdoor_c=[0.0, -40.0, 0.0, 0.0], blocked=[False, True, False, False])
+    call("paired without point", profile=paired, outdoor_c=[0.0, 0.0, -40.25, 0.0], blocked=[False, True, False, False])
+    call("paired without point of an exact profile", profile={**paired, "operating_point_interpolation": "exact"}, outdoor_c=[0.0, -1.0, 0.0, 3.0])
+    call("paired without point at this delivery", profile=paired, outdoor_c=[0.0] * 4, delivery_temperature_c=[20.0, 20.0, 20.0, 71.25])
+    call("paired source without point", profile={**paired, "heat_pump_type": "water_to_water"}, outdoor_c=[0.0] * 4, source_temperature_c=[0.0, 0.0, 99.96, 0.0])
+    call("paired with short blocked", profile=paired, outdoor_c=[0.0] * 4, blocked=[False])
+    call("unsupported source", profile={**rating, "heat_pump_type": "water_to_water"}, source_temperature_c=[0.0, 2.0, 77.77, 0.0])
     for limit in (0.0, 499.99, 500.0, 500.00000001, 800.0, 1000.0, 1000.01, 1700.0, 4000.0):
         call(
             f"paired compressor limit {limit}",

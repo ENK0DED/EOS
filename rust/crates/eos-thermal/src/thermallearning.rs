@@ -503,7 +503,16 @@ pub fn estimate_thermal_state(
         ));
     }
     if count == 0 || py::true_div_int(covered, count)? < 0.9 {
-        return Err(Error::value("Room-history coverage below ninety percent"));
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "`f\"{max_age_seconds:g}\"` converts the int to a float"
+        )]
+        let lease = pyfmt::float_general(max_age_seconds as f64);
+        return Err(Error::value(format!(
+            "Room-history coverage below ninety percent: each reading counts for {lease} s \
+             (thermal.measurement_max_age_seconds), which has to be more than the time between \
+             two readings"
+        )));
     }
     if smoothed_room.is_some() {
         // The earlier start needs measured power and outdoor values from there on.

@@ -5,10 +5,12 @@ use std::collections::BTreeMap;
 
 use eos_heatpump::heatpump::{
     HeatPumpDefrostSettings, HeatPumpElectricalSettings, HeatPumpProfile, WeatherAttributes,
-    evaluate_heat_pump, frost_defrost_rate_per_hour, frost_energy_per_defrost_kwh,
-    frost_physics_skip_flag, get_heat_pump_operating_points,
+    describe_rated_temperatures, evaluate_heat_pump, frost_defrost_rate_per_hour,
+    frost_energy_per_defrost_kwh, frost_physics_skip_flag, get_heat_pump_operating_points,
+    outside_operating_range,
 };
 use eos_models::thermal::{ThermalParams, ThermalParamsArgs};
+use eos_numeric::pyfmt::float_fixed;
 use eos_numeric::{NdArray, np, py};
 use eos_pydantic::value::Value;
 
@@ -83,8 +85,10 @@ pub struct PlanningOptions<'a> {
     pub assumed_thermal_load_fraction: f64,
     /// Protection minimum, disabled with None.
     pub protection_min_c: Option<PerSlot<'a>>,
-    /// Target temperature for the terminal state.
-    pub reference_room_c: Option<f64>,
+    /// Room temperature of the reference state, the target of the last band by default. The
+    /// last slot counts for the end value of the heat, the mean of the last 24 hours for the
+    /// heat after the horizon.
+    pub reference_room_c: Option<PerSlot<'a>>,
     /// Accept map values outside the rated region.
     pub allow_clamped_rating: bool,
     /// Electrical limit including fixed and auxiliary consumption.
@@ -182,7 +186,7 @@ pub fn within_electric_limit(
     Ok((heat.to_vec(), power.to_vec()))
 }
 
-fn value_at(values: Option<&[f64]>, slot: usize) -> Result<Option<f64>> {
+fn value_at<T: Copy>(values: Option<&[T]>, slot: usize) -> Result<Option<T>> {
     values
         .map(|v| {
             v.get(slot).copied().ok_or_else(|| Error::Other {
@@ -249,8 +253,19 @@ impl Table {
             weather_dew_point: None,
         };
         let source = value_at(options.source_temperature_c, slot)?;
+        let rated_at = source.unwrap_or(outdoor);
         if !profile.operating_points.is_empty() {
             let points = get_heat_pump_operating_points(profile, &weather, delivery, source)?;
+            let barred = value_at(options.blocked, slot)?.unwrap_or(false);
+            if points.is_empty() && !barred && !outside_operating_range(profile, rated_at) {
+                return Err(Error::value(format!(
+                    "The heat pump profile has no operating point for slot {slot} ({} C outdoor \
+                     or source, {} C delivery temperature). It has data for {}.",
+                    float_fixed(rated_at, 1),
+                    float_fixed(delivery, 1),
+                    describe_rated_temperatures(profile)
+                )));
+            }
             if points.len() > MAX_OPERATING_POINTS {
                 return Err(Error::value("At most 16 operating points per slot."));
             }
@@ -271,8 +286,12 @@ impl Table {
         let rating = evaluate_heat_pump(profile, &weather, delivery, None, None, source)?;
         if !rating.supported && !options.allow_clamped_rating {
             return Err(Error::value(format!(
-                "The rating of slot {slot} is outside of the support of the performance map ({}).",
-                rating.quality_flags.join(", ")
+                "The rating of slot {slot} ({} C outdoor or source, {} C delivery temperature) is \
+                 outside of the support of the performance map ({}). The map covers {}.",
+                float_fixed(rated_at, 1),
+                float_fixed(delivery, 1),
+                rating.quality_flags.join(", "),
+                describe_rated_temperatures(profile)
             )));
         }
         let load = rating.max_thermal_power_w * options.assumed_thermal_load_fraction;
@@ -504,19 +523,40 @@ pub fn build_thermal_device(
     let day = py::round(py::true_div(86400.0, options.slot_seconds)?)
         .and_then(|n| usize::try_from(n).ok())
         .unwrap_or(usize::MAX);
-    let mean = np::mean(&outdoor_c[slots.saturating_sub(day)..]);
+    let last = slots.saturating_sub(day);
+    let mean_outdoor = np::mean(&outdoor_c[last..]);
     let room = match options.reference_room_c {
         Some(value) => value,
-        None => float_of(
+        None => PerSlot::Scalar(float_of(
             &comfort_bands[slots - 1],
             "ThermalComfortBand",
             "target_temperature_c",
-        )?,
-    };
+        )?),
+    }
+    .expand(slots, "reference_room_c")?;
     let DistributionDynamics { a, b, e } = last_key
         .and_then(|key| cache.get(&key))
         .ok_or_else(|| Error::value("Missing slot dynamics"))?;
-    let (reference, heat) = steady_reference(a, b, e, mean, room)?;
+    let (reference, heat) = steady_reference(a, b, e, mean_outdoor, room[slots - 1])?;
+    // The time after the horizon has every hour of the day, not only the last one.
+    let (_, expected_heat) = steady_reference(a, b, e, mean_outdoor, np::mean(&room[last..]))?;
+    // Within the horizon the days can differ: the 24 hours around each slot, moved into the
+    // horizon at its ends. A horizon of up to 24 hours is one window, the one above.
+    let window = slots - last;
+    let expected_slot_heat = (0..slots)
+        .map(|slot| {
+            let start = slot.saturating_sub(window / 2).min(last);
+            let day = start..start + window;
+            let (_, heat) = steady_reference(
+                a,
+                b,
+                e,
+                np::mean(&outdoor_c[day.clone()]),
+                np::mean(&room[day]),
+            )?;
+            Ok(heat)
+        })
+        .collect::<Result<Vec<_>>>()?;
     let table_shape = [slots, MAX_OPERATING_POINTS];
     let capacity = distribution_capacities_j_per_k(building, distribution)?
         .into_iter()
@@ -545,6 +585,8 @@ pub fn build_thermal_device(
         capacity_wh_per_k: capacity,
         reference_temperature_c: reference,
         reference_heat_w: heat,
+        expected_heat_w: expected_heat,
+        expected_slot_heat_w: Some(expected_slot_heat),
         max_electric_power_w: options.max_electric_power_w.unwrap_or(f64::INFINITY),
         under_weight: options.under_weight.cloned(),
         defrost_rate_per_hour: active.then(|| array(&table_shape, rates)).transpose()?,
