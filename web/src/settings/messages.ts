@@ -428,6 +428,30 @@ const settings: Copy = {
       "generic-hybrid counts 13 W for standby. If your consumption forecast already includes that, use a copy of the profile with standby_power_w set to 0.",
       "generic-hybrid rechnet mit 13 W im Standby. Sind sie schon in deiner Verbrauchsprognose, nutze eine Kopie des Profils mit standby_power_w 0.",
     ],
+    ems_interval: [
+      "Time between two plans. With a heat pump, the validity of the heating plan must be longer.",
+      "Zeit zwischen zwei Planungen. Mit Wärmepumpe muss der Heizplan länger gelten.",
+    ],
+    plan_ttl_seconds: [
+      "Counts from the start of a run. Make it longer than the planning interval plus two runs, or there is no valid heating plan at times.",
+      "Zählt ab dem Start einer Planung. Wähle mehr als das Planungsintervall plus zwei Durchläufe, sonst fehlt zeitweise ein gültiger Heizplan.",
+    ],
+    thermal_measurement_max_age_seconds: [
+      "Choose more than the time between two readings. Adapters read once per planning interval.",
+      "Wähle mehr als die Zeit zwischen zwei Messwerten. Adapter lesen einmal je Planungsintervall.",
+    ],
+    optimization_measurement_max_age_seconds: [
+      "Choose more than twice the planning interval, so that one failed reading does no harm. Without a usable charge level, the plan starts at 0 %.",
+      "Wähle mehr als das doppelte Planungsintervall, damit ein ausgefallener Messwert nicht schadet. Ohne brauchbaren Ladestand beginnt der Plan bei 0 %.",
+    ],
+    presence_sample_max_age_seconds: [
+      "Adapters read once per planning interval. To lower the heating during an absence, choose more than that here and for the presence age under Heating.",
+      "Adapter lesen einmal je Planungsintervall. Damit die Heizung bei Abwesenheit absenkt, wähle hier und beim Alter der Anwesenheit unter Heizung mehr als das.",
+    ],
+    min_soc_max_duration_h: [
+      "Starts again with every plan, so automatic planning can keep putting off the charging. Use the fixed deadline there.",
+      "Beginnt mit jeder Planung neu. Beim automatischen Planen kann sich das Laden so immer weiter verschieben. Nutze dort den festen Zeitpunkt.",
+    ],
     weather_fallback_providers: [
       "If the primary provider fails, Wattwerk tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
       "Fällt der Hauptanbieter aus, versucht Wattwerk die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",
