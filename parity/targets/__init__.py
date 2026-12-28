@@ -603,6 +603,12 @@ TARGETS = {
             "the settings models of the forecast providers, measurements and adapters",
         ),
         Target(
+            "adapterstages",
+            "adapterstages",
+            "parity.targets.adapterstages",
+            "the Home Assistant, Node-RED and MQTT adapters at the stages of a run",
+        ),
+        Target(
             "requests_client",
             "requests/client",
             "parity.targets.requestsclient",

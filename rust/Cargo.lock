@@ -258,6 +258,7 @@ dependencies = [
  "eos-emplan",
  "eos-ems",
  "eos-loadfeed",
+ "eos-mqtt",
  "eos-optimization",
  "eos-parity",
  "eos-providersettings",
@@ -675,6 +676,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-mqtt"
+version = "0.0.0"
+dependencies = [
+ "eos-parity",
+ "getrandom 0.4.3",
+ "tokio",
+]
+
+[[package]]
 name = "eos-numeric"
 version = "0.0.0"
 dependencies = [
@@ -1068,6 +1078,7 @@ dependencies = [
  "eos-logging",
  "eos-measurement",
  "eos-measurementrest",
+ "eos-mqtt",
  "eos-numeric",
  "eos-optimization",
  "eos-parity",
