@@ -986,12 +986,16 @@ async fn restart_waits_for_active_work_and_a_successful_save() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn restart_saves_automatic_settings_only() {
-    for mode in ["AUTOMATIC", "MANUAL", "untouched"] {
+    for mode in ["AUTOMATIC", "MANUAL", "untouched", "refused"] {
         let world = support::World::new(mode);
         let (_owner, app, _) = start_with_clock(&world, None).await;
         let file = world.root.join("EOS.config.json");
         let before = std::fs::read(&file).ok();
-        if mode != "untouched" {
+        if mode == "refused" {
+            // The remaining state is saved nevertheless.
+            std::fs::remove_file(&file).unwrap();
+            std::fs::create_dir(&file).unwrap();
+        } else if mode != "untouched" {
             let body =
                 serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
             let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
@@ -1004,6 +1008,9 @@ async fn restart_saves_automatic_settings_only() {
             200
         );
         let after = std::fs::read(&file).ok();
+        if mode == "refused" {
+            continue;
+        }
         if mode == "MANUAL" {
             assert_eq!(after, before);
             continue;
