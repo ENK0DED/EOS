@@ -159,10 +159,6 @@ pub struct RunOptions {
 /// for local planning with a complete runtime request.
 pub trait Services {
     /// Adapter entry point for workers that can update the live configuration.
-    #[allow(
-        clippy::too_many_arguments,
-        reason = "adapter acquisition and dispatch share the run context"
-    )]
     fn adapter_mut(
         &mut self,
         _config: &mut ConfigEos,
@@ -170,10 +166,9 @@ pub trait Services {
         start: &DateTime,
         _observation: &DateTime,
         measurement: &mut Measurement,
-        force_enable: bool,
         published: Option<&Published>,
     ) -> Result<()> {
-        self.adapter(stage, start, measurement, force_enable, published)
+        self.adapter(stage, start, measurement, published)
     }
     /// Refresh using the configuration after adapter acquisition.
     fn update_prediction_with_config(
@@ -230,7 +225,6 @@ pub trait Services {
         _stage: Stage,
         _start: &DateTime,
         _measurement: &mut Measurement,
-        _force_enable: bool,
         _published: Option<&Published>,
     ) -> Result<()> {
         Ok(())
@@ -851,20 +845,15 @@ impl EnergyManagement {
         measurement: &mut Measurement,
     ) {
         let result = match access {
-            Access::Read(_) => services.adapter(
-                self.stage(),
-                start,
-                measurement,
-                false,
-                self.published.as_ref(),
-            ),
+            Access::Read(_) => {
+                services.adapter(self.stage(), start, measurement, self.published.as_ref())
+            }
             Access::Write(config) => services.adapter_mut(
                 config,
                 self.stage(),
                 start,
                 observation,
                 measurement,
-                false,
                 self.published.as_ref(),
             ),
         };

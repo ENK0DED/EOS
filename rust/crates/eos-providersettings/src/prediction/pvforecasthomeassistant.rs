@@ -5,36 +5,16 @@ use std::sync::Arc;
 use eos_pydantic::schema::{Field, ModelClass, Type};
 use eos_pydantic::value::Value;
 
-use crate::base::{schema_extra, settings_base_model};
+use crate::base::{home_assistant_access_fields, schema_extra, settings_base_model};
 
 /// `pvforecasthomeassistant.py:PVForecastHomeAssistantCommonSettings`.
 #[must_use]
 pub fn pv_forecast_home_assistant_common_settings() -> Arc<ModelClass> {
-    settings_base_model(
+    home_assistant_access_fields(settings_base_model(
         "PVForecastHomeAssistantCommonSettings",
         "akkudoktoreos.prediction.pvforecasthomeassistant",
         "Common settings for pvforecast data from a Home Assistant entity.",
-    )
-    // Inherited from homeassistantaccess.py:HomeAssistantAccessSettings.
-    .field(
-        "base_url",
-        Type::optional(Type::Str),
-        Field::default(Value::None).json_schema_extra(schema_extra(
-            "Base URL of the Home Assistant instance. Only required when EOS is not \
-            running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), \
-            e.g. with Home Assistant Container.",
-            Some(vec![Value::from("http://homeassistant.local:8123")]),
-        )),
-    )
-    .field(
-        "token",
-        Type::optional(Type::Str),
-        Field::default(Value::None).json_schema_extra(schema_extra(
-            "Long-lived access token for the Home Assistant instance. Only required \
-            when EOS is not running as a Home Assistant add-on.",
-            Some(vec![Value::None]),
-        )),
-    )
+    ))
     .field(
         "entity_id",
         Type::Str,

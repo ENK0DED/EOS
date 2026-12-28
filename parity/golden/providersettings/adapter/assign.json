@@ -465,6 +465,322 @@
    }
   },
   {
+   "label": "MQTTAdapterCommonSettings host='broker.example'",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": "broker.example"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "MQTTAdapterCommonSettings(host='broker.example', port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "MQTTAdapterCommonSettings",
+      {
+       "host": "broker.example",
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "broker.example",
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "broker.example",
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"broker.example\",\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings host='http://broker'",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "field": "host",
+    "value": "http://broker"
+   },
+   "result": {
+    "error": {
+     "title": "MQTTAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid MQTT broker host: 'http://broker'. Give only the host name or IP address, without scheme or path, and put the port into 'port'.",
+       "input": "http://broker",
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid MQTT broker host: 'http://broker'. Give only the host name or IP address, without scheme or path, and put the port into 'port'."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MQTTAdapterCommonSettings\nhost\n  Value error, Not a valid MQTT broker host: 'http://broker'. Give only the host name or IP address, without scheme or path, and put the port into 'port'. [type=value_error, input_value='http://broker', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid MQTT broker host: 'http://broker'. Give only the host name or IP address, without scheme or path, and put the port into 'port'.\",\"input\":\"http://broker\",\"ctx\":{\"error\":\"Not a valid MQTT broker host: 'http://broker'. Give only the host name or IP address, without scheme or path, and put the port into 'port'.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MQTTAdapterCommonSettings(host=None, port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "MQTTAdapterCommonSettings",
+      {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings port=70000",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "field": "port",
+    "value": 70000
+   },
+   "result": {
+    "error": {
+     "title": "MQTTAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "port"],
+       "msg": "Input should be less than or equal to 65535",
+       "input": 70000,
+       "ctx": {
+        "le": 65535
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for MQTTAdapterCommonSettings\nport\n  Input should be less than or equal to 65535 [type=less_than_equal, input_value=70000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"port\"],\"msg\":\"Input should be less than or equal to 65535\",\"input\":70000,\"ctx\":{\"le\":65535},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MQTTAdapterCommonSettings(host=None, port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "MQTTAdapterCommonSettings",
+      {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings base_topic='eos/#'",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "field": "base_topic",
+    "value": "eos/#"
+   },
+   "result": {
+    "error": {
+     "title": "MQTTAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "base_topic"],
+       "msg": "String should match pattern '^[^#+]+$'",
+       "input": "eos/#",
+       "ctx": {
+        "pattern": "^[^#+]+$"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for MQTTAdapterCommonSettings\nbase_topic\n  String should match pattern '^[^#+]+$' [type=string_pattern_mismatch, input_value='eos/#', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"base_topic\"],\"msg\":\"String should match pattern '^[^#+]+$'\",\"input\":\"eos/#\",\"ctx\":{\"pattern\":\"^[^#+]+$\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MQTTAdapterCommonSettings(host=None, port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "MQTTAdapterCommonSettings",
+      {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": null,
+       "port": null,
+       "username": null,
+       "password": null,
+       "discovery_prefix": "homeassistant",
+       "base_topic": "eos",
+       "homeassistant_discovery": true,
+       "solution_keys": null,
+       "device_ids": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null}"
+     }
+    }
+   }
+  },
+  {
    "label": "AdapterCommonSettings provider=['NodeRED']",
    "args": {
     "model": "AdapterCommonSettings",
@@ -994,6 +1310,19 @@
    "raises": {
     "type": "AttributeError",
     "message": "'config' is a ClassVar of `NodeREDAdapterCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `NodeREDAdapterCommonSettings.config = value`."
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings config='a'",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": "a"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `MQTTAdapterCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `MQTTAdapterCommonSettings.config = value`."
    }
   },
   {

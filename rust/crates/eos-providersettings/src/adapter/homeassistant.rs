@@ -6,7 +6,9 @@ use eos_pydantic::schema::{Field, FieldValidatorFn, ModelClass, Type};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{PyErrorValue, Value};
 
-use crate::base::{schema_extra, settings_base_model, str_dict, str_list};
+use crate::base::{
+    home_assistant_access_fields, schema_extra, settings_base_model, str_dict, str_list,
+};
 use crate::seams::HomeAssistantRuntime;
 
 /// `HOMEASSISTANT_ENTITY_ID_PREFIX`: the prefix of the entity ids EOS writes.
@@ -69,11 +71,11 @@ pub fn home_assistant_adapter_common_settings(
         Arc::clone(runtime),
         Arc::clone(runtime),
     );
-    settings_base_model(
+    home_assistant_access_fields(settings_base_model(
         "HomeAssistantAdapterCommonSettings",
         "akkudoktoreos.adapter.homeassistant",
         "Common settings for the home assistant adapter.",
-    )
+    ))
     .field(
         "config_entity_ids",
         optional_str_dict(),
@@ -178,7 +180,13 @@ pub fn home_assistant_adapter_common_settings(
         "homeassistant_entity_ids",
         Type::list(Type::Str),
         Some("Entity IDs available at Home Assistant."),
-        move |_| strs_value(entity_ids.homeassistant_entity_ids()),
+        move |settings| {
+            let text = |name: &str| match settings.get(name) {
+                Some(Value::Str(text)) => Some(text.as_str()),
+                _ => None,
+            };
+            strs_value(entity_ids.homeassistant_entity_ids(text("base_url"), text("token")))
+        },
     )
     .try_computed_field(
         "eos_solution_entity_ids",

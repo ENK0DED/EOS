@@ -1259,6 +1259,59 @@ def _group_c() -> list[Scenario]:
             ),
         ),
         Scenario(
+            "c/adapter",
+            "The settings of the adapters: the login of the MQTT broker and the token of Home "
+            "Assistant masked in every answer and kept when the mask is written back, refused "
+            "values, and the saved file.",
+            (
+                _get("defaults", "/v1/config/adapter"),
+                Step(
+                    "login",
+                    "PUT",
+                    "/v1/config/adapter/mqtt",
+                    json={"host": "192.0.2.5", "username": "eos", "password": "example-password"},
+                ),
+                _get("password back", "/v1/config/adapter/mqtt/password"),
+                Step("password mask", "PUT", "/v1/config/adapter/mqtt/password", json="***"),
+                Step(
+                    "access",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "adapter": {
+                            "provider": ["MQTT"],
+                            "homeassistant": {
+                                "base_url": "http://192.0.2.6:8123/",
+                                "token": "example-token",
+                            },
+                        }
+                    },
+                ),
+                Step(
+                    "section with the mask",
+                    "PUT",
+                    "/v1/config/adapter/homeassistant",
+                    json={"base_url": "https://192.0.2.6/ha", "token": "***"},
+                ),
+                Step(
+                    "base URL without a scheme",
+                    "PUT",
+                    "/v1/config/adapter/homeassistant/base_url",
+                    json="192.0.2.6",
+                ),
+                Step(
+                    "topic with a wildcard",
+                    "PUT",
+                    "/v1/config/adapter/mqtt/base_topic",
+                    json="home/#",
+                ),
+                Step("port", "PUT", "/v1/config/adapter/mqtt/port", json=0),
+                Step("unknown adapter", "PUT", "/v1/config/adapter/provider", json=["Mqtt"]),
+                _get("adapters", "/v1/config/adapter"),
+                Step("save", "PUT", "/v1/config/file"),
+            ),
+        ),
+        Scenario(
             "c/environment",
             "Settings from the environment: shown in the configuration, a PUT overrides them "
             "until a reset, and the saved file.",

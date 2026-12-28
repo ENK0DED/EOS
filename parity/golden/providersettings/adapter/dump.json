@@ -1062,7 +1062,552 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {}",
+   "label": "MQTTAdapterCommonSettings #4 {}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true
+     }
+    },
+    "json": {
+     "ok": "{\"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #4 {'indent': 2}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": null,\n  \"port\": null,\n  \"username\": null,\n  \"password\": null,\n  \"discovery_prefix\": \"homeassistant\",\n  \"base_topic\": \"eos\",\n  \"homeassistant_discovery\": true,\n  \"solution_keys\": null,\n  \"device_ids\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"port\": null, \"username\": null, \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'mode': 'json'}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"port\": null, \"username\": null, \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'by_alias': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"port\": null, \"username\": null, \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'exclude_unset': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "password": "stand-in",
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"password\": \"stand-in\", \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'exclude_defaults': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "password": "stand-in",
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"password\": \"stand-in\", \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'exclude_none': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'include_computed_fields': False}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"port\": null, \"username\": null, \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"port\": null, \"username\": null, \"password\": \"stand-in\", \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "password": "stand-in",
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"broker\", \"password\": \"stand-in\", \"device_ids\": [\"b\"]}"
+    }
+   }
+  },
+  {
+   "label": "MQTTAdapterCommonSettings #5 {'indent': 2}",
+   "args": {
+    "model": "MQTTAdapterCommonSettings",
+    "data": {
+     "host": "broker",
+     "password": "stand-in",
+     "device_ids": ["list", "b"]
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "broker",
+      "port": null,
+      "username": null,
+      "password": "stand-in",
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": ["list", "b"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": \"broker\",\n  \"port\": null,\n  \"username\": null,\n  \"password\": \"stand-in\",\n  \"discovery_prefix\": \"homeassistant\",\n  \"base_topic\": \"eos\",\n  \"homeassistant_discovery\": true,\n  \"solution_keys\": null,\n  \"device_ids\": [\n    \"b\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #6 {}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1111,7 +1656,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'mode': 'json'}",
+   "label": "AdapterCommonSettings #6 {'mode': 'json'}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1162,7 +1707,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'by_alias': True}",
+   "label": "AdapterCommonSettings #6 {'by_alias': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1213,7 +1758,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'exclude_unset': True}",
+   "label": "AdapterCommonSettings #6 {'exclude_unset': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1233,7 +1778,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'exclude_defaults': True}",
+   "label": "AdapterCommonSettings #6 {'exclude_defaults': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1260,7 +1805,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'exclude_none': True}",
+   "label": "AdapterCommonSettings #6 {'exclude_none': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1294,7 +1839,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'include_computed_fields': False}",
+   "label": "AdapterCommonSettings #6 {'include_computed_fields': False}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1341,7 +1886,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "AdapterCommonSettings #6 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1393,7 +1938,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "AdapterCommonSettings #6 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1422,7 +1967,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #4 {'indent': 2}",
+   "label": "AdapterCommonSettings #6 {'indent': 2}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {},
@@ -1473,7 +2018,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {}",
+   "label": "AdapterCommonSettings #7 {}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1524,7 +2069,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'mode': 'json'}",
+   "label": "AdapterCommonSettings #7 {'mode': 'json'}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1577,7 +2122,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'by_alias': True}",
+   "label": "AdapterCommonSettings #7 {'by_alias': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1630,7 +2175,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'exclude_unset': True}",
+   "label": "AdapterCommonSettings #7 {'exclude_unset': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1653,7 +2198,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'exclude_defaults': True}",
+   "label": "AdapterCommonSettings #7 {'exclude_defaults': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1683,7 +2228,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'exclude_none': True}",
+   "label": "AdapterCommonSettings #7 {'exclude_none': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1720,7 +2265,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'include_computed_fields': False}",
+   "label": "AdapterCommonSettings #7 {'include_computed_fields': False}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1769,7 +2314,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "label": "AdapterCommonSettings #7 {'exclude_computed_fields': False, 'include_computed_fields': False}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1823,7 +2368,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "label": "AdapterCommonSettings #7 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {
@@ -1855,7 +2400,7 @@
    }
   },
   {
-   "label": "AdapterCommonSettings #5 {'indent': 2}",
+   "label": "AdapterCommonSettings #7 {'indent': 2}",
    "args": {
     "model": "AdapterCommonSettings",
     "data": {

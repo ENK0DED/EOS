@@ -39,6 +39,8 @@ pub(crate) struct Settings {
     pub(crate) server: ServerSettings,
     pub(crate) slot_seconds: i64,
     pub(crate) port: Option<i64>,
+    /// `None` in the fixture process, which announces nothing.
+    pub(crate) mdns: Option<eos_mdns::Settings>,
     data_folder: Option<String>,
     config_folder: Option<String>,
     timings: BTreeMap<&'static str, Value>,
@@ -50,6 +52,7 @@ impl Settings {
             server: ServerSettings::defaults(Arc::new(|| "127.0.0.1".into())),
             slot_seconds: 3600,
             port: None,
+            mdns: None,
             data_folder: None,
             config_folder: None,
             timings: BTreeMap::new(),
@@ -84,6 +87,7 @@ impl Settings {
             },
             slot_seconds: integer(c, "optimization/interval_sec").unwrap_or(3600),
             port: integer(c, "server/port"),
+            mdns: (!offline).then(|| crate::mdns::settings(c)),
             data_folder: text(c, "general/data_folder_path"),
             config_folder: text(c, "general/config_folder_path"),
             timings,
@@ -160,6 +164,8 @@ impl Application {
                 Operation::Load => self.data.stores().load().map_err(failed),
                 Operation::Save => {
                     self.save_for_exit();
+                    // At most two seconds, for the last messages to the broker.
+                    self.close_adapters();
                     Ok(())
                 }
                 Operation::Autosave => self.autosave_settings(),

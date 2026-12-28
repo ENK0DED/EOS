@@ -40,7 +40,11 @@ fn refresh_and_read_share_the_public_registry() {
     let monitor = eos_server::monitor::Monitor::default();
     let mut connections = Connections {
         monitor: monitor.clone(),
-        adapter: Adapter::new(None),
+        adapter: Adapter::new(
+            None,
+            Arc::new(eos_mqtt::Unreachable::default()),
+            Arc::new(|_, _| {}),
+        ),
         cache: Arc::new(Registry::new()),
         transport: transport.clone(),
         notifications: Notifications::with_sender(log.clone(), monitor, |_| false).unwrap(),

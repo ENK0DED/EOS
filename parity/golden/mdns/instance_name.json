@@ -1,0 +1,108 @@
+{
+ "format": "eos-golden/3",
+ "case": "mdns/instance_name",
+ "function": "akkudoktoreos.server.mdns:instance_name",
+ "description": "The name of the service instance.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'home'",
+   "args": {
+    "hostname": "home",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (home) 3f0a"
+  },
+  {
+   "label": "'home.lan'",
+   "args": {
+    "hostname": "home.lan",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (home) 3f0a"
+  },
+  {
+   "label": "''",
+   "args": {
+    "hostname": "",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (unknown) 3f0a"
+  },
+  {
+   "label": "'.lan'",
+   "args": {
+    "hostname": ".lan",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (unknown) 3f0a"
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaa",
+   "args": {
+    "hostname": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) 3f0a"
+  },
+  {
+   "label": "'\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc",
+   "args": {
+    "hostname": "\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc) 3f0a"
+  },
+  {
+   "label": "'a\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc",
+   "args": {
+    "hostname": "a\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (a\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc) 3f0a"
+  },
+  {
+   "label": "'\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac",
+   "args": {
+    "hostname": "\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac",
+    "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4"
+   },
+   "result": "EOS (\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac\u20ac) 3f0a"
+  }
+ ]
+}
