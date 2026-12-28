@@ -40,8 +40,8 @@ function use() {
       ></CollapsibleTrigger
     >
     <CollapsiblePanel>
-      <form class="flex flex-wrap items-end gap-3 pt-3" @submit.prevent="use">
-        <Field class="field grow basis-44" :disabled="disabled">
+      <form class="grid items-end gap-3 pt-3 sm:grid-cols-2" @submit.prevent="use">
+        <Field class="field" :disabled="disabled">
           <FieldLabel class="label">{{ t("settings.modules.count") }}</FieldLabel>
           <NumberInput
             :value="count"
@@ -53,7 +53,7 @@ function use() {
             <NumberInputGroup class="control"><NumberInputControl /></NumberInputGroup>
           </NumberInput>
         </Field>
-        <Field class="field grow basis-44" :disabled="disabled">
+        <Field class="field" :disabled="disabled">
           <FieldLabel class="label">{{ t("settings.modules.watts") }}</FieldLabel>
           <NumberInput
             :value="watts"
@@ -66,13 +66,19 @@ function use() {
             <NumberInputGroup class="control"><NumberInputControl /></NumberInputGroup>
           </NumberInput>
         </Field>
-        <Button type="submit" variant="outline" :disabled="disabled || power === null">{{
-          power === null
-            ? t("settings.modules.use")
-            : t("settings.modules.usePower", {
-                power: power.toLocaleString(locale, { maximumFractionDigits: 3 }),
-              })
-        }}</Button>
+        <Button
+          type="submit"
+          variant="outline"
+          class="justify-self-start"
+          :disabled="disabled || power === null"
+          >{{
+            power === null
+              ? t("settings.modules.use")
+              : t("settings.modules.usePower", {
+                  power: power.toLocaleString(locale, { maximumFractionDigits: 3 }),
+                })
+          }}</Button
+        >
       </form>
     </CollapsiblePanel>
   </Collapsible>
