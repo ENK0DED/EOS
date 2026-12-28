@@ -624,7 +624,8 @@ export const overview: Overview = {
   today: START,
   price: {
     unit: "ct/kWh",
-    price: outlook,
+    price: outlook.slice(0, 72),
+    estimate_beyond_horizon: outlook.slice(72),
     estimated_from: estimatedFrom,
     band: outlook
       .filter(([at]) => at >= estimatedFrom)

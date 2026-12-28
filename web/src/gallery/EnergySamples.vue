@@ -262,7 +262,14 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
       <PriceOutlook :price="overview.price!" />
     </Specimen>
     <Specimen component="PriceOutlook" title="only known prices">
-      <PriceOutlook :price="{ ...overview.price!, band: null, estimated_from: null }" />
+      <PriceOutlook
+        :price="{
+          ...overview.price!,
+          band: null,
+          estimated_from: null,
+          estimate_beyond_horizon: null,
+        }"
+      />
     </Specimen>
     <Specimen component="ForecastReview" source="review">
       <ForecastReview :overview="overview" />
