@@ -41,7 +41,17 @@ fn an_empty_value_table_beyond_64_bits_takes_the_continuation() -> Result<(), eo
     };
     let mut table =
         NdArray::from_vec_compiled(&[1, 1 << 32, 1 << 32, 0], Vec::new()).expect("empty");
-    solve_tail(&tail, &[], &[1.0], &mut [], &mut [], &mut [], &mut table).expect("solved");
+    solve_tail(
+        &tail,
+        &[],
+        &[1.0],
+        &mut [],
+        &mut [],
+        &mut [],
+        &mut table,
+        0.0,
+    )
+    .expect("solved");
     assert_eq!(table.shape(), &[1, 1 << 32, 1 << 32, 0]);
     Ok(())
 }

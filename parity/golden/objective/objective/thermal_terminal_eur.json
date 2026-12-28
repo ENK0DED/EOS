@@ -510,6 +510,236 @@
     "type": "IndexError",
     "message": "tuple index out of range"
    }
+  },
+  {
+   "label": "standby: auto, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Xj0gJeHmM0ByMHaEY7EzQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: fixed, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "sBcZ/2LbM0AWLut89coxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: targets, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "cfPCxPyeMkAEf+U2sRE0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, device 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "GhdVfXucMUA2icIqiucyQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, device 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "EwQf0jKyNEABmhlHm0o0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: fixed, device 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "CtTVNOHHMkDbiamZX3MyQA=="}}
+   },
+   "result": {"$f64": "3fcb3b932f8c81d9", "repr": "0.2127555830166006"}
+  },
+  {
+   "label": "slotheat: fixed, device 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "3HGpnldhM0A16iqWpfIyQDkCSwbyPTZA"}}
+   },
+   "result": {"$f64": "3fbabced9e1bfd7f", "repr": "0.10444531545726042"}
+  },
+  {
+   "label": "slotheat: fixed, device 2",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LCcy8JigMkAY/C60v0A0QA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: auto, device 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "QlDCwjClM0BG/RMV1u4zQA=="}}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "slotheat: auto, device 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "e4YTGHz/MUBEGTHWw10zQJh0SmPIfTVA"}}
+   },
+   "result": {"$f64": "3fb846b6c1866e16", "repr": "0.09482900833830174"}
+  },
+  {
+   "label": "slotheat: auto, device 2",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Sm3FVsVkMUAsmysE62MyQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "B9oc2RSQM0CvYgyob4gxQA=="}}
+   },
+   "result": {"$f64": "3fd8512ffdc7e475", "repr": "0.3799552896812835"}
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 1",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "lqidJ33XMEBqke7eTTEzQCM98EnAkTVA"}}
+   },
+   "result": {"$f64": "3fc93e81fbcacc9a", "repr": "0.1972200850919748"}
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 2",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "jJ67qKuvNEAgHWlfXVsxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: fixed, device 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "J3Eq+qogM0By/MlQKicxQA=="}}
+   },
+   "result": {"$f64": "3fdd928afcc538f3", "repr": "0.46206926998719594"}
+  },
+  {
+   "label": "heated: fixed, device 1",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "yG7meeSDM0BWeUntS/IxQA9IhyLL0jVA"}}
+   },
+   "result": {"$f64": "3fce835094841e2f", "repr": "0.23838240863573065"}
+  },
+  {
+   "label": "heated: fixed, device 2",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "cOwFRroqMkCLpPg7H1IxQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: auto, device 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 0,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Iah2pNXeM0C45xZjJCgzQA=="}}
+   },
+   "result": {"$f64": "3fafb424ea3754a2", "repr": "0.06192126616557771"}
+  },
+  {
+   "label": "quarter: auto, device 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 1,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "iGeJx++xMkB0M4TxQkMyQDWJzjfkkjZA"}}
+   },
+   "result": {"$f64": "3fd0e76e6d5ed61d", "repr": "0.26412544899662455"}
+  },
+  {
+   "label": "quarter: auto, device 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 2,
+    "final_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Ru3EGFC8MkDAYEwW4r0xQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

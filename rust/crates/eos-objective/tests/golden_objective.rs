@@ -5,6 +5,8 @@
 
 mod support;
 
+use std::collections::BTreeMap;
+
 use eos_kernel::core::BatchPlanArrays;
 use eos_kernel::simulate::{
     initial_state, kernel_arguments, plan_arrays, shared_thermal_load, simulate, simulate_thermal,
@@ -15,8 +17,9 @@ use eos_objective::objective::{
     FullChargeTarget, N_PARTS, Objective, ObjectiveBatch, ObjectiveBreakdown, ObjectiveSettings,
     PartsInputs, RunTotals, TerminalValueSettings, ThermalObjectiveSettings, VehicleTarget,
     best_uncovered_prices, break_even_unit_cost, comfort_slot_cost, evaluate_plans,
-    heat_shortfall_eur, heat_value_per_wh, held_full_charge_soc, objective_parts,
-    stored_energy_value, thermal_comfort_cost, value_segments,
+    expected_electric_w, expected_slot_electric_w, heat_shortfall_eur, heat_value_per_wh,
+    held_full_charge_soc, objective_parts, stored_energy_value, thermal_comfort_cost,
+    value_segments,
 };
 use eos_objective::terminalvalue::ValueCurve;
 use eos_parity::{Call, Error, Value};
@@ -81,6 +84,7 @@ fn problem_value(problem: &PlanningProblem) -> Value {
             "tail_feed_in_tariff_per_wh",
             floats(&problem.tail_feed_in_tariff_per_wh),
         ),
+        ("load_margin_wh", floats(&problem.load_margin_wh)),
     ])
 }
 
@@ -861,6 +865,68 @@ fn heat_value_per_wh_matches_python() -> Result<(), Error> {
         report.add(compare_outcome(call, actual));
         Ok(())
     })
+}
+
+#[test]
+fn expected_slot_electric_w_matches_python() -> Result<(), Error> {
+    let mut setups = Setups::load()?;
+    replay(
+        "objective/objective/expected_slot_electric_w",
+        |call, report| {
+            let problem = setups.problem(call.arg("problem")?.as_str()?)?;
+            let unit = &problem.thermal[call.arg("device")?.as_usize()?];
+            let given = call.arg("heat_w")?;
+            // Without heat the target takes what the constructor of `Objective` takes.
+            let heat_w = if given.is_null() {
+                unit.expected_slot_heat_w().map_or_else(
+                    || vec![unit.expected_heat_w(); unit.slots()],
+                    <[f64]>::to_vec,
+                )
+            } else {
+                given.to_f64s()?
+            };
+            let actual = expected_slot_electric_w(unit, &heat_w);
+            report.add(compare_outcome(call, actual));
+            Ok(())
+        },
+    )
+}
+
+#[test]
+fn expected_electric_w_matches_python() -> Result<(), Error> {
+    let mut setups = Setups::load()?;
+    replay("objective/objective/expected_electric_w", |call, report| {
+        let problem = setups.problem(call.arg("problem")?.as_str()?)?;
+        let unit = &problem.thermal[call.arg("device")?.as_usize()?];
+        report.add(compare_outcome(call, expected_electric_w(unit)));
+        Ok(())
+    })
+}
+
+#[test]
+fn expected_electric_w_of_barred_devices_matches_python() -> Result<(), Error> {
+    let mut devices = BTreeMap::new();
+    replay("objective/objective/barred_device", |call, report| {
+        let recorded = call.result().expect("a device is built");
+        let unit = common::thermal_params(recorded)?;
+        let mut actual = thermal_value(&unit);
+        // The recorded device has its cache of arrays empty: nothing read them yet.
+        if let (Value::Map(fields), Some(cache)) = (&mut actual, recorded.as_map()?.get("_arrays"))
+        {
+            fields.insert("_arrays".to_owned(), cache.clone());
+        }
+        report.add(call.compare_result(actual));
+        devices.insert(call.arg("first")?.as_i64()?, unit);
+        Ok(())
+    })?;
+    replay(
+        "objective/objective/expected_electric_w_barred",
+        |call, report| {
+            let unit = &devices[&call.arg("first")?.as_i64()?];
+            report.add(compare_outcome(call, expected_electric_w(unit)));
+            Ok(())
+        },
+    )
 }
 
 #[test]

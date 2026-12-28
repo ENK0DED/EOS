@@ -334,6 +334,13 @@
     "scenario": "ceilingpart"
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "slotheat",
+   "args": {
+    "scenario": "slotheat"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "42YkA2CSs0A="}}
   }
  ]
 }

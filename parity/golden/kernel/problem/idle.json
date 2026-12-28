@@ -63,7 +63,9 @@
   "s20": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
   "s21": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
   "s22": {"$nd": {"dtype": "<f8", "shape": [3, 40], "zlib": "eNpjYBgFo2AUDFUAAAPAAAE="}},
-  "s23": {"$nd": {"dtype": "<f8", "shape": [3, 40], "zlib": "eNpjYACBD/YMo/QoPUoPORoAKK+OCQ=="}}
+  "s23": {"$nd": {"dtype": "<f8", "shape": [3, 40], "zlib": "eNpjYACBD/YMo/QoPUoPORoAKK+OCQ=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -274,6 +276,21 @@
     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 40], "b64": ""}},
     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 40], "b64": ""}}
+   }
+  },
+  {
+   "label": "slotheat",
+   "args": {
+    "scenario": "slotheat"
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s24"},
+    "battery_discharge_limit": {"$shared": "s25"},
+    "battery_pv_charge": {"$shared": "s25"},
+    "battery_export": {"$shared": "s24"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 30], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 30], "zlib": "eNpjYBgFwxkAAAHgAAE="}}
    }
   }
  ]

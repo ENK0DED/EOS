@@ -183,6 +183,186 @@
    }
   },
   {
+   "label": "ceiling",
+   "args": {
+    "build": "ceiling",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "no discharge",
+   "args": {
+    "build": "no discharge",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "import limit",
+   "args": {
+    "build": "import limit",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "import limit, no price",
+   "args": {
+    "build": "import limit, no price",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "import limit, no shaving",
+   "args": {
+    "build": "import limit, no shaving",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "above the ceiling",
+   "args": {
+    "build": "above the ceiling",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "started above the ceiling",
+   "args": {
+    "build": "started above the ceiling",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "ceiling as given",
+   "args": {
+    "build": "ceiling as given",
+    "change": ""
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 0
+   }
+  },
+  {
+   "label": "pv inverters",
+   "args": {
+    "build": "pv inverters",
+    "change": ""
+   },
+   "result": {
+    "slots": 16,
+    "slot_hours": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc1890117f419d1", "repr": "0.136993538566641"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd1d0294a788c82", "repr": "0.2783301570181679"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "bfa8c2f97add2ff3", "repr": "-0.04836253762059064"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb168fd883b9e83", "repr": "0.06800827575681904"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 7
+   }
+  },
+  {
+   "label": "small inverter alone",
+   "args": {
+    "build": "small inverter alone",
+    "change": ""
+   },
+   "result": {
+    "slots": 16,
+    "slot_hours": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc1890117f419d1", "repr": "0.136993538566641"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd1d0294a788c82", "repr": "0.2783301570181679"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "bfa8c2f97add2ff3", "repr": "-0.04836253762059064"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb168fd883b9e83", "repr": "0.06800827575681904"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 7
+   }
+  },
+  {
    "label": "plain, no action rows",
    "args": {
     "build": "plain",

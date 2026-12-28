@@ -163,6 +163,14 @@
    "result": null
   },
   {
+   "label": "slotheat: the idle plan",
+   "args": {
+    "scenario": "slotheat",
+    "changes": {}
+   },
+   "result": null
+  },
+  {
    "label": "many: battery_grid_charge with a row more",
    "args": {
     "scenario": "many",

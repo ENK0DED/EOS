@@ -1555,6 +1555,579 @@
     "final_soc_wh": {"$shared": "s4"}
    },
    "result": {"$shared": "s3"}
+  },
+  {
+   "label": "standby: auto, one",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "CWKMHuBjVcBH0cXdTmuSQDL0PwLxgIRA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "ndjVjPqRzj8="}}
+  },
+  {
+   "label": "standby: auto, two",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "sAwWnuJIyEC5RbOgjW+1QJHke0tyZMBArrG+3VHRxUCT4Ymz2hSrQMUP3mzoo8NAeAtjfzcIl0Dg0wceM528QHTq7PiJN7xAvus1x0QJv0BZXOqv67K7QFJ+5Os2IMBApzbydldNwUBZPFOxm3i4QJQIwf8vEGLA56kdB6rWuUAdZlgRvFeKQD4WiTfRL4RAty37xRg5p0Cz33HVr2aoQN9Xw1P/T8BA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "iNlIYL5O9D9R6qEK+NDzP1zgd8JGm/A/9EumybUz8z8EMxFwMpHwPyLOLLec9es/UXQ8yQYr8D8="}}
+  },
+  {
+   "label": "standby: auto, three",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "a7J8wdLEskCoalfXh5ynQHE2y00HNK9A5fo+wLzgg0BUYYI6sBu4QBS9nX1C9LZAqyIwAvmrsUAtB7RtHTaGwCiQB8YLNbBA0wH5sB64xkDGj5N1z3xNQFuAZRPgr8FArIF4w2o0j0Aw6DGx2Ya0QCi2mMfWJqdAnZEvR6crt0C4Q2i6XgygQJQHIwVOgZRA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "HwGa6g9L7j+WejbSYuruP7v7ir0OR+w/DiQJMIB98j8xkWBsQE/sP1gh8eiQb+w/"}}
+  },
+  {
+   "label": "standby: auto, one column",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "rl8dfx6YtkCYRomuoKm7QEBOjjCKIIpA/LwcmKmOv0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "ZkbeKBcU8T+CdoVR/3PyP9xhm6UzIcg/6T5EF2mC8z8="}}
+  },
+  {
+   "label": "standby: auto, no column",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "standby: auto, two columns",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
+   "label": "standby: fixed, one",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "IMXUoIjVsUAF2mnAx3C+QJpqe827eoLA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "aKSHY+vY/D8="}}
+  },
+  {
+   "label": "standby: fixed, two",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "LlYhCUCtrkAQU/l9btW1QLlJcUn036tA33T8e4nPpUDZ2AfiaByrQOzzF3tK6bBAMiIaS5WDokDcqL4yTR+DQGWYWUIpDLFA4kEUa7ILk0B6tyKwv1OyQMO+0v5r0L1AlUN3bDYEyUCi3T/0F+29QMA9ZVtEBsBAgxxqLSDJw0AUdiBJg3WsQFNBGjXosoDA983FNLVFrkAOHEhFoByLQBO5p33gN5lA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "otYe6mef/D/6GFyRjZT2PwZ3BIXbJe0/ybPnppWh/j/xGYuwb3ERQE4eWslznABADLOWS13/5j8="}}
+  },
+  {
+   "label": "standby: fixed, three",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "6AXjfnOcbcBXZKOgjCeoQBvQCXIVKr1ASHXWdWf+vUB7WWQddnC0QIOUdkbS2pVAMKXJrQGRmkCpSFX9iY6qQFXPLKMFBb9AkrGl1bJluUDigjwt1PGdQB4BsnWml8FAELiptuson0Cw+wW5/QCzQFRCYKBIm7RAFnqPyP/+t0DGBy6mqG6QQK21qFSShLxA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "JaIVc9f7+D8yG0o2lYf/P433CFttlP0/tUUQofS5BEDaJq1S2In6P+pP0dp+1ABA"}}
+  },
+  {
+   "label": "standby: fixed, one column",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "PjPLXi4jsUByKKM1ZvivQDdM+dpvqqpAzaik9hsvvkA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wq9MOsEn/T/PlKp649f6P+hb5aiLhfU/NSSYd5SqC0A="}}
+  },
+  {
+   "label": "standby: fixed, no column",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "standby: fixed, two columns",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
+   "label": "standby: targets, one",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "TymoJVWuwEBw2CEGkV67QPeElm9wYsJA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "WdRhOPPYEUA="}}
+  },
+  {
+   "label": "standby: targets, two",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "tGXmEO5/pEB7z6k6YDK3QJ6wzHx+drBAwG3NMhPdtkBQPWbgG7+2QCDo5q1QNLtAQ8LhVWE6pEAZw5b+S5q4QNkOP7AjzJxAToOQzlJgtECrX1stMoa2QKF+DX1/e6xA5ZJ6e0I0wUAiawk83IiAwC55HNeYlYzAvwTQtax/u0CZxms+gFCkQBkHvUePfZhAT9+2m4YMx0AZEkENlWWfQPWP3rtudKxA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "MnL3tBh6AEAJlIizoc8JQP5/OKrqGvo/Zu4pN4FMA0DBb02UW/L4P4vUdCSAPfw/0wIvFFoGCEA="}}
+  },
+  {
+   "label": "standby: targets, three",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "zvAeJFlUxUA/8zknwyFiQMNtG8a7fcNA2BobuF9cnEAGhVfTwLaaQFCQg9j6qXBA6wmw5cV4xUAehxn4ldyyQBNt/QSF3rhAt4GsVAd1wEAP30uwVXmAwMBSe5FKpr9Ao4ll0NX6mEB7F0dJdGmjQMoTioK8+bdAMABQnn5Jj0DDP12OOauEwOU5IAkUA7FA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "D2Zs84RdDkAvZ6AmIPzfP/kL9AirVA9APqpc7WBeB0BnSMV/sRj6Py34OadB/+Y/"}}
+  },
+  {
+   "label": "standby: targets, one column",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "yQjbT+ibtkCU8ywrizWgQHhYcTiB9IpAfe1O9whewUA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Y9HtJ5K6B0Bf/JowtxbqP0uD4JCXzMQ/mi6g54QOE0A="}}
+  },
+  {
+   "label": "standby: targets, no column",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "standby: targets, two columns",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, one",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "jQqhUoxyu0DXhlcfEVS8QBTj4z06vLdA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "f2c7OOFG9T8="}}
+  },
+  {
+   "label": "standby+tail: lookahead, two",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "h0ofvXhmyUCB0hir+UGnQP6c+9PXLKdAJeKNrZyixUDxnmWhTGCtQG3Xm+xDGbRAQsjWFkjAvUC/weUkHrCcQPLQzp+TOmvARtDTTGs6xUBkA6jypcCfQHUHUiyOmLRAWzFw/4xEukCJ/OexHDKBwFhQzvfrqqJAtrczYVNpwUC0V/oM6wJdwJU2LeKAVrRA4r5eNnOmpEAnb0TWq/SIQFAxI3571atA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "BdA5EeEV9T9RRkiQsUP1P3rylH/fW/M/1X8ep6fn9D/f6HBU197yP9lfNaTPS/Q/coXOyCHf8T8="}}
+  },
+  {
+   "label": "standby+tail: lookahead, three",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "KYrY9jUQs0B9KOgyBmCfQM1JSB64FUxAh8Yid92RsECXacx7n5tYwEfR52ouN4PAduYz2PGgrECYHeNUcpSjQBBKWX/K5ZFA79qhaKPvxkDvAw51QZapQHM6tdeOnp5Ao89YFh1Yx0AEcysrcsimQPB2jMZRcbBA2H4wrxDZtkCzcbeau2ilQK1hhoky0bBA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "I9Y0Jxs68j/YI4HXqBjxP4uKa0rF5fE/ynSuEKLJ9D9bUqqg+x71P2jgr98M/fM/"}}
+  },
+  {
+   "label": "standby+tail: lookahead, one column",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "3EG/epaHwECFexAIghecQPfcboX0kLtApuy5dGQDwEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wi0OtE619T8Z+Y5+6gzxP/0i33ElSfU/BLWIUdOu9T8="}}
+  },
+  {
+   "label": "standby+tail: lookahead, no column",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, two columns",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, one",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "xmr4k2zRs0Dxe0k4nWu2QD9fF+QKEYpA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "ez5B4JTc8z8="}}
+  },
+  {
+   "label": "standby+tail: ceiling, two",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "O4H/CwAVt0AmS8JKmnO5QLB0S27r45JAd8aMTg8+tUDxDUjlYLigQHn5e5OgzolAMAKwzYrpo0CNk9N05k+2QNL8R6I9wL9AX+NI3BlOtUCJHYzupN+3QKKDyfH8I7pAqfm18oWitEB5bMRE+0GPQN/0uTczknlA+YQXu79SxkCbyzOBPPmrQJ8BhAkz4ZBAmRmv2jb1i8C65lKaNRqRQNtpfaGCNcBA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "Z+D5+h398z/GG3rg4IryP+/BieR4yPQ/BX+Wd7/h9D8i76B/hfnxP/9oBN2guPQ/lU2RWlRi8z8="}}
+  },
+  {
+   "label": "standby+tail: ceiling, three",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "b5ynU998vEBEKEzGLfmzQJbSFXNdpHTAl5qnIkgOjsAv3kngcb43wAHi4M2LZ3/A5Kxk20omr0AgDE+zg766QE2/0DUJuqJAsae7KnD6w0ARV9/WJD+eQCk3aVKEZLNANQ1i/zNujsAEDRY0PkWoQIm7edeUUWzAkYVdTVjgwkDklQWt10O0QPRlq2aRNrVA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "/5cSmRv98z/6/SRKu23tP1yZ/a0K/fM/sn6a/8vJ9D8+qHo+ysrwP9Z9W2EHR/U/"}}
+  },
+  {
+   "label": "standby+tail: ceiling, one column",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "gcxqCm88oUDQo97K5yeAQH48rOhLlblAhkUgI0ybtEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "HLeGq9CZ8T9ZZFab0cHuP6QZlsV7N/U/7PbCo6Gv9D8="}}
+  },
+  {
+   "label": "standby+tail: ceiling, no column",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (3,) "
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, two columns",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (3,) "
+   }
+  },
+  {
+   "label": "slotheat: fixed, one",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "1dJCDmFqw0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "o0PTWCGK7D8="}}
+  },
+  {
+   "label": "slotheat: fixed, two",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 1], "b64": "3NuDGs8ywkAtxhGX5WGYQEGoP+DEdKFArMjGX4QFu0C7uSCnuBSKwDZGkkYf9V7Ao0/trhVQwUA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "sGP4Vxp06j+7XWRL0hGPPz1+7gmG7rU/n2R8MDtr4j8AAAAAAAAAAAAAAAAAAAAARft3EIDv6D8="}}
+  },
+  {
+   "label": "slotheat: fixed, three",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 1], "b64": "Wt3wT1mcsUA+vQnflqC2QJ004TU7yXvAVnx4tvEPcEDrs92RwxOoQCxyo5yYbH7A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "0AtAgy211D9D126hWU7dPwAAAAAAAAAAAAAAAAAAAAAGHqRQdlDGPwAAAAAAAAAA"}}
+  },
+  {
+   "label": "slotheat: fixed, one column",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "p7PJHeMYnkD7I9PskivBQBpVS99/hm1ACzIvjTS4l0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "PkCK2Yxbqz9op/3V67DoPwAAAAAAAAAAlC/qDQf7hT8="}}
+  },
+  {
+   "label": "slotheat: fixed, no column",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "slotheat: fixed, two columns",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "iXW2tPQcgj+Jdba09ByCPw=="}}
+  },
+  {
+   "label": "slotheat: auto, one",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bVVVewxatEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "F/+MPmSY8j8="}}
+  },
+  {
+   "label": "slotheat: auto, two",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 1], "b64": "YbciV0oDw0CO2+mGMNC3QH16AqPlhMFAUhoOgsg+wEDW+baFliTBQEqepBhYkpxAZIbZkcV5o0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "FpFHm7+WAkCHMXkcj2f2P7bIDa/lHwFAm/Qv9Bqw/z8zy2DafMEAQA/kd4g3scA/pzAd8TfE1T8="}}
+  },
+  {
+   "label": "slotheat: auto, three",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 1], "b64": "mbh/Vj/vskAH8BRiDBdlQGtrotfi6KRAhSa09SJzxECKL31bzwK7QNY5wYeVgsNA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "JikwI5Hq8D8AAAAAAAAAAHxjo/2Iedk/ss+pSJ3yAkArgLQxbOz5P7LPqUid8gJA"}}
+  },
+  {
+   "label": "slotheat: auto, one column",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "ABgCxZLXv0CVOtaLXQqBQEYdvXFq4ZVANuDk/WX5ckA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "lYjcjN4C/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  },
+  {
+   "label": "slotheat: auto, no column",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "slotheat: auto, two columns",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "WEmd58JTmz9YSZ3nwlObPw=="}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, one",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "eThNzXAbjcA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "CnJLq8F2CMA="}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, two",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 1], "b64": "MfddT04FwECLOKQ1z0M1wBhbzF2cKLdAX9GEdkQOs0C+io/1qiheQPQDLWqR78FAkyjVSEDTxEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "3W+HCba7AsAKckurwXYIwONm5DNySQTABG4xJSgBBcAKckurwXYIwIgyzEw2EALAdrzpq/qOAcA="}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, three",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 1], "b64": "1DCWN2LZqkDwa2aVfTHEQLYB//98x6pAiCDyNOHslUCYYytQZyDGQEpxvbNbqb9A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "q9Bvr2RvBsB2vOmr+o4BwBFEOFP1cAbACnJLq8F2CMB2vOmr+o4BwE7Qa6S4zALA"}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, one column",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "h6nK1sCPs0C4qU2OxTC5QBGi6u55A5BA/oY9J9lBuEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "I0TWUILqBMA0m+uXd+4DwApyS6vBdgjA5Dmvk0EYBMA="}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, no column",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "CnJLq8F2CMAKckurwXYIwA=="}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, two columns",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "lsn6grddCMCWyfqCt10IwA=="}}
+  },
+  {
+   "label": "heated: fixed, one",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bpAq+4NuwkA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "wUdZv2FV/T8="}}
+  },
+  {
+   "label": "heated: fixed, two",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 1], "b64": "wwxviyFyvUBCcOlIpo6hQBzR3i6QWpRA9qa6AbmBgEBC+qz3c6R/QFqcL5+Zw71ACvOs6Gv7wUA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "Hw42EhDP9j+uoLRBj4TSPzr5C3fDIrY/AAAAAAAAAAAAAAAAAAAAAJ9QfZa5Fvc/i+dpG+eK/D8="}}
+  },
+  {
+   "label": "heated: fixed, three",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 1], "b64": "ZnHlVMYZwEA0lCF2OG6lQBjY1IQ0XW7AAF4eCuH5wEBm2eKSSqu8QBgxOY64yK5A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "SMto7ZA7+T+J29Hb+lTZPwAAAAAAAAAAk2wUStLF+j976PWRKCD2PxMONU3A5OQ/"}}
+  },
+  {
+   "label": "heated: fixed, one column",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "jfQPXRdlvUBLb/HqVW+0QNYPVoL3CplAbThWTcc8wEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "NVWluZfD9j8OZ/ng5cPtPwOUPc8wUcM/XCWGgSV5+T8="}}
+  },
+  {
+   "label": "heated: fixed, no column",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "heated: fixed, two columns",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "yN8AmjJ+wD/I3wCaMn7APw=="}}
+  },
+  {
+   "label": "quarter: auto, one",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "QA7LnsvqokCwCgSiiVGLQKD3HB6z57ZA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "vIhW3nmw1z8="}}
+  },
+  {
+   "label": "quarter: auto, two",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [7, 3], "b64": "6W/rZHmfqUAmeOre49KxQFhLkmRlr6BAdg2pPqy8ikCB9p5AS1h6QA026LnfPOVAvUFwV3OnXcDFoQJDRZa0QLFsbuZUGe5ArjVcFbK7n0CiTsLCwfCpQMpuNHHJeedADNgaq2gDqUB8Cqkh+JirQORETaLMf8VASylEsbFEukDDzNlayPGlQIopb63RAdNAbaccNuUYtUAmKX5AAgOaQEK7RfIALOpA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "+RcTyBxP8T8WYLniulaPP8Z0meOlFew/saXC1oZX5z9vtPb5rcjtP09fCQdlfPM/YSeTP/DX7j8="}}
+  },
+  {
+   "label": "quarter: auto, three",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 3, 3], "b64": "Y+i5Fgj6wEBCiFRnHLC8QAuTuKuHXexAYaMupBMOwkD4RxC9sVKgQK61Ko+oANhAh8mkwU3Tw0CtQN7/zTR2wEhYS272Me1AKHre9DbLwUBj//fm4VW9QKNX88LoluRAyu97IlyfuUDA4Fl2hSSzQNIH8nKuS9dAqH2awSU8xUDuuVTXzrmwQDpLMxAX8c5A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "T18JB2V88z9PXwkHZXzzP09fCQdlfPM/T18JB2V88z9PXwkHZXzzP09fCQdlfPM/"}}
+  },
+  {
+   "label": "quarter: auto, one column",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "dBpZV764vUBNLCl8gkGxQOSf2CEwcqRAGnIGIDldt0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "T18JB2V88z+Ok1WTwyXzPxLf4YXYm+Y/T18JB2V88z8="}}
+  },
+  {
+   "label": "quarter: auto, no column",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,0) (2,) "
+   }
+  },
+  {
+   "label": "quarter: auto, two columns",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$shared": "s4"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "aN/hp7ye1D9o3+GnvJ7UPw=="}}
   }
  ]
 }

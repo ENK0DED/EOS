@@ -1,0 +1,92 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/expected_electric_w",
+ "function": "parity.targets.objective:expected_electric_w",
+ "description": "expected_electric_w for every thermal device of the problems with thermal devices: horizons of 24 hours and of 30 (the efficiency of the last 24 hours counts).",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "quarter, device 0",
+   "args": {
+    "problem": "quarter",
+    "device": 0
+   },
+   "result": {"$f64": "407d79382e212be8", "repr": "471.57621586759205"}
+  },
+  {
+   "label": "quarter, device 1",
+   "args": {
+    "problem": "quarter",
+    "device": 1
+   },
+   "result": {"$f64": "407d50ce4bde021c", "repr": "469.0503653213689"}
+  },
+  {
+   "label": "heated, device 0",
+   "args": {
+    "problem": "heated",
+    "device": 0
+   },
+   "result": {"$f64": "4081224ccb3d6bf1", "repr": "548.2874970243994"}
+  },
+  {
+   "label": "heated, device 1",
+   "args": {
+    "problem": "heated",
+    "device": 1
+   },
+   "result": {"$f64": "4075668693092a49", "repr": "342.40785506801745"}
+  },
+  {
+   "label": "slotheat, device 0",
+   "args": {
+    "problem": "slotheat",
+    "device": 0
+   },
+   "result": {"$f64": "407d7733d4698a2f", "repr": "471.4501537439964"}
+  },
+  {
+   "label": "slotheat, device 1",
+   "args": {
+    "problem": "slotheat",
+    "device": 1
+   },
+   "result": {"$f64": "407d4b45caffc923", "repr": "468.70453929821286"}
+  }
+ ]
+}

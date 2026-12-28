@@ -197,6 +197,22 @@
     "temperature_c": [],
     "share": []
    }
+  },
+  {
+   "label": "slotheat",
+   "args": {
+    "scenario": "slotheat"
+   },
+   "result": {
+    "temperature_c": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "wvTrR6bDNUASxvQzCPgzQA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mZS/yJSdNEAC7RW0ks4zQD2ddoITGDVA"}}
+    ],
+    "share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   }
   }
  ]
 }

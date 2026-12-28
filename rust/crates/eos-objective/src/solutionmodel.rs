@@ -41,7 +41,7 @@ pub struct TailPlanSlot {
     pub ac_charge_factor: f64,
     /// `int()` of the flag of the action, an integral float (`1e20` for a flag of `1e20`).
     pub dc_charge_allowed: f64,
-    /// `int()` of the flag of the action, an integral float.
+    /// `int(discharge > 0.0)` of the discharge ceiling of the action: 0.0 or 1.0.
     pub discharge_allowed: f64,
     pub battery_grid_export_factor: f64,
 }

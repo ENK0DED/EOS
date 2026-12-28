@@ -26,7 +26,7 @@ use eos_kernel::{Plan, PlanningProblem, SimulationResult};
 use eos_models::error::compiled_ints;
 use eos_models::inverter::{InverterParams, reference_dc_to_ac_efficiency};
 use eos_models::storage::StorageParams;
-use eos_models::thermal::{ThermalParams, base_electric_w};
+use eos_models::thermal::{ThermalParams, base_electric_w, thermal_electric_wh};
 use eos_numeric::unchecked::{LeadingMut, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, njit, np, py};
 
@@ -35,8 +35,8 @@ use crate::error::{numpy_index, tuple_item};
 use crate::reserve::ReserveTargets;
 use crate::tailvalue::{TailCurveArgs, build_tail_value_curve};
 use crate::terminalvalue::{
-    ContinuationArgs, ValueCurve, build_continuation_curve, combine_batteries, interpolate,
-    trailing_window,
+    ContinuationArgs, ValueCurve, build_continuation_curve, combine_batteries, highest_soc_wh,
+    interpolate, trailing_window,
 };
 
 /// The default price of exceeding the import limit \[EUR/kWh\]. It has to exceed any gain
@@ -133,8 +133,11 @@ pub struct TerminalValueSettings {
     pub lookahead: bool,
     /// Length of the trailing window of the concave curve.
     pub window_slots: i64,
-    /// Grid charge levels the lookahead may choose.
+    /// Grid charge levels the lookahead may choose; empty for no grid charging.
     pub tail_charge_rates: Vec<f64>,
+    /// Ceiling of the local discharge in the lookahead, as factor of the rated discharge
+    /// power.
+    pub tail_discharge_limit: f64,
     /// Battery export levels the lookahead may choose.
     pub tail_export_rates: Vec<f64>,
     /// Expected recurring appliance load aligned with the trailing window \[Wh\].
@@ -154,6 +157,7 @@ impl PartialEq for TerminalValueSettings {
             lookahead,
             window_slots,
             tail_charge_rates,
+            tail_discharge_limit,
             tail_export_rates,
             appliance_estimate_window_wh: _,
             appliance_estimate_tail_wh: _,
@@ -164,6 +168,7 @@ impl PartialEq for TerminalValueSettings {
             && *lookahead == other.lookahead
             && *window_slots == other.window_slots
             && *tail_charge_rates == other.tail_charge_rates
+            && *tail_discharge_limit == other.tail_discharge_limit
             && *tail_export_rates == other.tail_export_rates
             && *tail_pv_charge_switchable == other.tail_pv_charge_switchable
     }
@@ -177,6 +182,7 @@ impl Default for TerminalValueSettings {
             lookahead: false,
             window_slots: 96,
             tail_charge_rates: vec![1.0],
+            tail_discharge_limit: 1.0,
             tail_export_rates: vec![1.0],
             appliance_estimate_window_wh: None,
             appliance_estimate_tail_wh: None,
@@ -634,6 +640,66 @@ pub fn heat_value_per_wh(
     Ok(py::max(scale * np::mean(prices) / np::mean(&cops), 0.0))
 }
 
+/// Returns the electric power a thermal device is expected to draw in every slot \[W\].
+///
+/// Port of `objective.py:expected_slot_electric_w`. The device is taken to deliver `heat_w`
+/// (one value per slot), at most the highest heat of the slot, plus the power it draws at
+/// all times. Where it must not run, only the latter remains. The run share before a slot
+/// is taken as 1: the energy of single starts does not count.
+///
+/// # Errors
+///
+/// numpy's `IndexError` for fewer heat values than slots (at the first slot that may run
+/// and has none), and what [`thermal_electric_wh`] returns.
+pub fn expected_slot_electric_w(unit: &ThermalParams, heat_w: &[f64]) -> Result<Vec<f64>, Error> {
+    let data = unit.arrays();
+    let mut powers = unit.fixed_power_w().to_vec();
+    for slot in 0..unit.slots() {
+        let Some((_, highest)) = unit.heat_range_w(slot)? else {
+            continue;
+        };
+        let wanted = heat_w[numpy_index(slot, heat_w.len())?];
+        let heat = py::min(py::max(wanted, 0.0), highest);
+        let (energy_wh, _) = thermal_electric_wh(&data, slot, heat, 1.0)?;
+        // A numpy float divides: no error for a slot without duration.
+        powers[slot] = energy_wh / unit.slot_hours()[slot];
+    }
+    Ok(powers)
+}
+
+/// Returns the electric power a thermal device is expected to draw after the horizon \[W\].
+///
+/// Port of `objective.py:expected_electric_w`. There is no outdoor temperature forecast for
+/// the time after the horizon. The device is taken to deliver `expected_heat_w` at the
+/// efficiency of the last 24 hours of the horizon, plus the power it draws at all times.
+/// Without a slot that may run in those hours it is the mean of the power drawn at all
+/// times (NaN without slots).
+///
+/// # Errors
+///
+/// What [`expected_slot_electric_w`] returns.
+pub fn expected_electric_w(unit: &ThermalParams) -> Result<f64, Error> {
+    let slots = unit.slots();
+    // `np.cumsum(unit.slot_hours[::-1])[::-1]`: the hours from each slot to the end.
+    let mut hours = vec![0.0; slots];
+    let mut total = 0.0;
+    for slot in (0..slots).rev() {
+        total += unit.slot_hours()[slot];
+        hours[slot] = total;
+    }
+    let slot_powers = expected_slot_electric_w(unit, &vec![unit.expected_heat_w(); slots])?;
+    let mut powers = Vec::new();
+    for slot in 0..slots {
+        if hours[slot] <= 24.0 + 1e-9 && unit.heat_range_w(slot)?.is_some() {
+            powers.push(slot_powers[slot]);
+        }
+    }
+    if powers.is_empty() {
+        return Ok(np::mean(unit.fixed_power_w()));
+    }
+    Ok(np::mean(&powers))
+}
+
 /// Returns per slot the best future price whose load the stored energy does not cover.
 ///
 /// Port of `objective.py:best_uncovered_prices`, compiled code. Energy already in the
@@ -1002,8 +1068,12 @@ fn objective_parts_in(
     if batteries > 0 {
         let mut energy = 0.0;
         for battery in 0..batteries {
-            energy += (final_soc_wh.get(battery)? - columns.get((battery, B_MIN_SOC_WH))?)
-                * columns.get((battery, B_DISCHARGING_EFFICIENCY))?
+            // A battery below its minimum has nothing to give, but takes nothing from the
+            // others.
+            energy += py::max(
+                final_soc_wh.get(battery)? - columns.get((battery, B_MIN_SOC_WH))?,
+                0.0,
+            ) * columns.get((battery, B_DISCHARGING_EFFICIENCY))?
                 * columns.get((battery, B_REFERENCE_EFFICIENCY))?;
         }
         credit = if inputs.curve_x.is_empty() {
@@ -1535,8 +1605,26 @@ impl<'a> Objective<'a> {
             .map(|unit| heat_value_per_wh(unit, problem, objective.settings.thermal.terminal_scale))
             .collect::<Result<_, _>>()?;
         if batteries > 0 && !tail_in_use {
+            // The load forecast does not hold the planned heat pumps; a grid charge can
+            // supply them.
+            let mut load_wh = problem.load_wh.clone();
+            for device in &problem.thermal {
+                let electric_w = match device.expected_slot_heat_w() {
+                    Some(heat_w) => expected_slot_electric_w(device, heat_w)?,
+                    None => expected_slot_electric_w(
+                        device,
+                        &vec![device.expected_heat_w(); device.slots()],
+                    )?,
+                };
+                // A device covers the slots of the problem.
+                for ((load, power), hours) in
+                    load_wh.iter_mut().zip(electric_w).zip(device.slot_hours())
+                {
+                    *load += power * hours;
+                }
+            }
             objective.break_even_best =
-                best_uncovered_prices(&problem.import_price_per_wh, &problem.load_wh, free_ac_wh)?;
+                best_uncovered_prices(&problem.import_price_per_wh, &load_wh, free_ac_wh)?;
         } else {
             for battery in 0..batteries {
                 objective.battery_columns[[battery, B_BREAK_EVEN_ACTIVE]] = 0.0;
@@ -1610,7 +1698,19 @@ impl<'a> Objective<'a> {
         let tail_slots = problem.tail_pv_wh.len();
         let concat = |a: &[f64], b: &[f64]| [a, b].concat();
         let pv_full = concat(&problem.pv_wh, &problem.tail_pv_wh);
-        let load_full = concat(&problem.load_wh, &problem.tail_load_wh);
+        // The value of stored energy follows the forecast: a reserve planned as a margin on
+        // the load is no consumption to expect after the horizon.
+        let forecast_load: Vec<f64> = if problem.load_margin_wh.is_empty() {
+            problem.load_wh.clone()
+        } else {
+            problem
+                .load_wh
+                .iter()
+                .zip(&problem.load_margin_wh)
+                .map(|(load, margin)| load - margin)
+                .collect()
+        };
+        let load_full = concat(&forecast_load, &problem.tail_load_wh);
         let price_full = concat(
             &problem.import_price_per_wh,
             &problem.tail_import_price_per_wh,
@@ -1620,16 +1720,26 @@ impl<'a> Objective<'a> {
             &problem.tail_feed_in_tariff_per_wh,
         );
         let end_slot = signed(problem.slots() + tail_slots);
+        let highest_wh = highest_soc_wh(battery, &problem.batteries);
         let max_energy_wh = py::max(
-            battery.max_soc_pct / 100.0 * battery.capacity_wh
-                - battery.min_soc_pct / 100.0 * battery.capacity_wh,
+            highest_wh - battery.min_soc_pct / 100.0 * battery.capacity_wh,
             0.0,
         ) * battery.discharging_efficiency
             * reference;
         let window = terminal.window_slots;
         let base_window = trailing_window(Some(&load_full), end_slot, window);
+        // The load forecast does not hold the planned heat pumps. They go on after the
+        // horizon, so energy left in the battery supplies them, too.
+        let expected: Vec<f64> = problem
+            .thermal
+            .iter()
+            .map(expected_electric_w)
+            .collect::<Result<_, _>>()?;
+        let thermal_wh = problem.slot_duration_h * py::sum(&expected);
+        let with_thermal =
+            |values: &[f64]| -> Vec<f64> { values.iter().map(|&v| v + thermal_wh).collect() };
         let window_load = plus_estimate(
-            &base_window,
+            &with_thermal(&base_window),
             terminal.appliance_estimate_window_wh.as_deref(),
         )?;
         let export_bounds = self.export_capacity_by_rate_wh(&terminal.tail_export_rates)?;
@@ -1655,13 +1765,19 @@ impl<'a> Objective<'a> {
             return Ok(continuation);
         }
         let tail_load = plus_estimate(
-            &problem.tail_load_wh,
+            &with_thermal(&problem.tail_load_wh),
             terminal.appliance_estimate_tail_wh.as_deref(),
         )?;
         let export_rates: Vec<f64> = export_bounds
             .iter()
             .filter(|&&(_, capacity)| capacity > 0.0)
             .map(|&(rate, _)| rate)
+            .collect();
+        let pv_inverters: Vec<InverterParams> = problem
+            .inverters
+            .iter()
+            .filter(|unit| unit.battery_index.is_none())
+            .cloned()
             .collect();
         build_tail_value_curve(&TailCurveArgs {
             battery,
@@ -1679,6 +1795,11 @@ impl<'a> Objective<'a> {
             grid_export_limit_w: problem.grid.export_limit_w,
             export_capacity_by_rate_wh: Some(&export_bounds),
             pv_charge_switchable: terminal.tail_pv_charge_switchable,
+            discharge_limit: terminal.tail_discharge_limit,
+            grid_import_limit_w: problem.grid.import_limit_w,
+            import_excess_eur_per_wh: self.settings.import_limit_eur_per_kwh / 1000.0,
+            highest_wh: Some(highest_wh),
+            pv_inverters: &pv_inverters,
         })
     }
 
@@ -1760,7 +1881,7 @@ impl<'a> Objective<'a> {
         let mut energy = 0.0;
         for battery in 0..batteries {
             let soc = final_soc_wh[numpy_index(battery, final_soc_wh.len())?];
-            energy += (soc - self.battery_columns[[battery, B_MIN_SOC_WH]])
+            energy += py::max(soc - self.battery_columns[[battery, B_MIN_SOC_WH]], 0.0)
                 * self.battery_columns[[battery, B_DISCHARGING_EFFICIENCY]]
                 * self.battery_columns[[battery, B_REFERENCE_EFFICIENCY]];
         }
@@ -1837,7 +1958,7 @@ impl<'a> Objective<'a> {
             for (position, term) in terms.iter_mut().enumerate() {
                 let soc = values[row * width + if taken == 1 { 0 } else { position }];
                 let battery = if batteries == 1 { 0 } else { position };
-                *term = (soc - self.battery_columns[[battery, B_MIN_SOC_WH]])
+                *term = np::maximum(soc - self.battery_columns[[battery, B_MIN_SOC_WH]], 0.0)
                     * self.battery_columns[[battery, B_DISCHARGING_EFFICIENCY]]
                     * self.battery_columns[[battery, B_REFERENCE_EFFICIENCY]];
             }

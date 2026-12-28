@@ -855,6 +855,27 @@
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
    }
+  },
+  {
+   "label": "slotheat",
+   "args": {
+    "scenario": "slotheat"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "dylqIl8zxED25+clLsDtP7FPJm8sk+0/Lh4TSzzJpEAlE055R22mQLqP1ODAOEhAxKsejPteK0BVd4hNp/tXQGzkxAMdqZM/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACmSxoEjzYM/BQbV618+oz9kzap689WhPy4eE0s8yaRAJRNOeUdtpkAAAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [1, 30], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [2, 9], "b64": "cfiiW89jqkDR9uoHvUfuP9x65J/zxu4/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPVd9dayNylAjJFLiA4tskAAAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvwAAAAAAAAAA"}},
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s9"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 30], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "42YkA2CSs0A="}}
+   }
   }
  ]
 }

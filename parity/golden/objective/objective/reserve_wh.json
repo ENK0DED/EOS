@@ -675,6 +675,288 @@
     "battery": 1
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: auto, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: auto, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: auto, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: auto, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: fixed, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: fixed, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: fixed, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: fixed, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby: targets, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [41], "zlib": "eNpbe/rHPyWXRQd2f9x9oqJvugMDFDwKe6ARyrobzo8rLrOaIrTd4eS51GqLDdvh4sZyXPds7TY7GHzlY19TPOOAkqvWPNsnuxyUPQ4Kvz+3zkGs0Ejyi/WiA2smityy2t8H1wcD225vLHuXl4EhDgN3JY4d+HyoGC7PmrL+3+GDqxy4/uhPtWeYfAAm/rzXNWfVj/kHxJh17sxvmefwZFtwzAbjDQ49GyyjPfNN4Oquc/+7uPPWarh5R9cU75m8YKsDS0T31ne/tjrs/LFoy6nNsw/o3NnAsqii78CZAMZSU+GdON0HAwBiYGbS"}}
+  },
+  {
+   "label": "standby: targets, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [41], "zlib": "eNqzXK60dqflEgcGHOCkbKjgh3uT4PLpcmEWYYuWw/nfL022iH0+8UCg4NLGpTOmw8Vv/PCKer5u4oEIS6X97jrTHST2lqWkVmxwqPHzul42b8oBSUtzr5pLUw9IX90Z+cCjBcP+5BKpTMMtkw+k7YjeMf/pRIcHi478u24wx4ExTP1Dchhu9ypKeQr3JmxwmOw69cDpf0VwdYVJ3JNS8xY5zGHfKLFdq8VhptGEy8d3LnHY1/k3/Kbr9AOai7ekhEZOc+DR2VS44slkh6Tmm6z/daceYDt6KF44ZeqBTU714Z+UEeFwvuvECQ7r8gMHpl2u5mzIcAAAZP1stw=="}}
+  },
+  {
+   "label": "standby: targets, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [41], "zlib": "eNpjYBgF1AAAAUgAAQ=="}}
+  },
+  {
+   "label": "standby: targets, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, battery 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 1",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 2",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 3",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 1",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 2",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 3",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat: fixed, battery 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat: fixed, battery 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat: auto, battery 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat: auto, battery 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, battery 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "slotheat+tail: lookahead, battery 1",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated: fixed, battery 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated: fixed, battery 1",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: auto, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: auto, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "quarter: auto, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
   }
  ]
 }

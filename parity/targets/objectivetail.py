@@ -1,10 +1,11 @@
 """Golden cases of ``akkudoktoreos.optimization.tailvalue`` and its records in ``solutionmodel``.
 
-- ``tail_actions``, ``action_name``: every branch.
+- ``tail_actions``, ``action_name``: every branch, discharge ceilings between 0 and 1.
 - ``build_arguments``: the arguments of the builds the other cases name.
 - ``build_tail_value_curve``: tails of random forecasts for batteries with and without
   curves, direct marketing with export capacities per level, a feed-in limit of 0, no tail,
-  fewer grid points, and the errors. The curve is recorded with what its trace holds (but
+  fewer grid points, a discharge ceiling, a grid import limit with a price for the import above
+  it, a state grid above the operating ceiling, inverters without battery, and the errors. The curve is recorded with what its trace holds (but
   the load table, see ``objective.curve_fields``).
 - ``solve_tail``, ``replay_tail``: called directly on the arrays a curve is built from, with
   output arrays that start as 0.25, and with an action table no slot can use.
@@ -118,6 +119,53 @@ def builds() -> dict[str, dict[str, Any]]:
             "feed_in_per_wh": np.zeros(0),
         },
         "empty continuation": {**common, "continuation": ValueCurve()},
+        # The local discharge up to a ceiling, and none at all.
+        "ceiling": {**common, "discharge_limit": 0.4},
+        "no discharge": {**common, "discharge_limit": 0.0},
+        # A grid import limit: a battery that shaves peaks keeps to it, import above it has a
+        # price. The loads of the tail lie around the limit.
+        "import limit": {
+            **common,
+            "battery": replace(battery, peak_shaving=True),
+            "discharge_limit": 0.0,
+            "grid_import_limit_w": 450.0,
+            "import_excess_eur_per_wh": 0.01,
+        },
+        "import limit, no price": {
+            **common,
+            "battery": replace(battery, peak_shaving=True),
+            "discharge_limit": 0.0,
+            "grid_import_limit_w": 450.0,
+        },
+        "import limit, no shaving": {
+            **common,
+            "grid_import_limit_w": 450.0,
+            "import_excess_eur_per_wh": 0.01,
+        },
+        # The state grid ends above the operating ceiling: given, and from the initial state.
+        "above the ceiling": {**common, "highest_wh": battery.capacity_wh * 0.995},
+        "started above the ceiling": {
+            **common,
+            "battery": replace(battery, initial_soc_pct=battery.max_soc_pct + 2.5),
+        },
+        "ceiling as given": {**common, "highest_wh": None},
+        # Inverters without battery carry PV beside the small inverter of the battery, and
+        # draw their standby power in the slots without PV.
+        "pv inverters": {
+            **market,
+            "inverter": replace(curved_inverter, max_power_w=900.0, standby_power_w=7.5),
+            "pv_inverters": (
+                InverterParams(max_power_w=2500.0, battery_index=None, standby_power_w=11.0),
+                InverterParams(
+                    max_power_w=1200.0, battery_index=None, dc_to_ac_efficiency_curve=_CURVE
+                ),
+            ),
+        },
+        "small inverter alone": {
+            **market,
+            "inverter": replace(curved_inverter, max_power_w=900.0, standby_power_w=7.5),
+            "pv_inverters": (),
+        },
     }
 
 
@@ -127,6 +175,8 @@ def build_arguments(build: str) -> dict[str, Any]:
     capacities = arguments.get("export_capacity_by_rate_wh")
     if capacities is not None:
         arguments["export_capacity_by_rate_wh"] = list(capacities.items())
+    if "pv_inverters" in arguments:
+        arguments["pv_inverters"] = list(arguments["pv_inverters"])
     return arguments
 
 
@@ -224,10 +274,13 @@ def _kernel(build: str) -> dict[str, Any]:
     arguments = builds()[build]
     battery = arguments["battery"]
     fields, tables, rates, _ = pack_storages((battery,), arguments["slot_duration_h"], 1)
-    i_fields, curve_x, curve_y = pack_inverters((arguments["inverter"],))
+    i_fields, curve_x, curve_y = pack_inverters(
+        (arguments["inverter"], *arguments.get("pv_inverters", ()))
+    )
     curve = tl.build_tail_value_curve(**arguments)
     trace = curve.trace
     return {
+        "import_excess_eur_per_wh": trace.import_excess_eur_per_wh,
         "prices": trace.arrays[0],
         "loads": trace.arrays[1],
         "pvs": trace.arrays[2],
@@ -264,13 +317,14 @@ def solve_tail(
     operating_out: np.ndarray,
     continuation_out: np.ndarray,
     value_table: np.ndarray,
+    import_excess_eur_per_wh: float = 0.0,
 ) -> None:
     """Call ``solve_tail`` with the load table of the kernel."""
     axis, levels, values = load_table()
     tl.solve_tail(
         prices, loads, pvs, tariffs, states, continuation_values, actions, constants, axis,
         levels, values, s_fields, s_tables, s_rates, i_fields, curve_x, curve_y, values_out,
-        operating_out, continuation_out, value_table,
+        operating_out, continuation_out, value_table, import_excess_eur_per_wh,
     )  # fmt: skip
 
 
@@ -292,13 +346,14 @@ def replay_tail(
     start_state_wh: float,
     trace: np.ndarray,
     candidates: np.ndarray,
+    import_excess_eur_per_wh: float = 0.0,
 ) -> None:
     """Call ``replay_tail`` with the load table of the kernel."""
     axis, levels, values = load_table()
     tl.replay_tail(
         prices, loads, pvs, tariffs, states, value_table, actions, constants, axis, levels,
         values, s_fields, s_tables, s_rates, i_fields, curve_x, curve_y, start_state_wh, trace,
-        candidates,
+        candidates, import_excess_eur_per_wh,
     )  # fmt: skip
 
 
@@ -318,13 +373,16 @@ def record() -> list[Case]:
     actions = Case(
         "objective/tailvalue/tail_actions",
         tl.tail_actions,
-        "tail_actions: rates of 0 and below, direct marketing on and off, switchable or not.",
+        "tail_actions: rates of 0 and below, direct marketing on and off, switchable or not, "
+        "and the ceiling of the local discharge (its action only above 0).",
     )
     actions.call("plain", [0.5, 1.0], [0.5, 1.0], False)
     actions.call("market", [0.0, 0.5, -1.0, 1.0], [1.0, 0.0, 0.25], True)
     actions.call("market, not switchable", [1.0], [1.0], True, False)
     actions.call("no rates", [], [], True)
     actions.call("NaN rates", [NAN, 1.0], [NAN, 0.5], True)
+    for limit in (0.4, 1.0, 1.5, 5e-324, 0.0, -0.0, -1.0, NAN, INF):
+        actions.call(f"a discharge ceiling of {limit!r}", [1.0], [0.5], True, True, limit)
     names = Case("objective/tailvalue/action_name", tl.action_name, "action_name: every branch.")
     for action in (
         (1, 1, 0.0, 0.5),
@@ -335,6 +393,13 @@ def record() -> list[Case]:
         (0, 0, 0.0, 0.0),
         (0, 0, NAN, NAN),
         (2, -1, -0.5, -0.5),
+        # The discharge ceiling is a float: every value but 0 counts as a discharge.
+        (1, 0.4, 0.0, 0.0),
+        (0, 0.4, 0.0, 0.0),
+        (1, 0.0, 0.0, 0.0),
+        (0, -0.0, 0.0, 0.0),
+        (1, NAN, 0.0, 0.0),
+        (0, -0.5, 0.0, 0.0),
     ):
         names.call(repr(action), action)
     arguments = Case(
@@ -368,17 +433,25 @@ def record() -> list[Case]:
     solve = Case(
         "objective/tailvalue/solve_tail",
         solve_tail,
-        "solve_tail on the arrays of the builds plain and market, outputs that start as 0.25, "
+        "solve_tail on the arrays of the builds plain, market, with a grid import limit and "
+        "with inverters without battery, outputs that start as 0.25, "
         "an action table of export actions only in slots without a positive tariff, and a "
         "continuation of another length and of one value (the slice assignment of numba).",
     )
     replay = Case(
         "objective/tailvalue/replay_tail",
         replay_tail,
-        "replay_tail on the arrays of the builds plain and market from random start states, "
+        "replay_tail on the arrays of the same builds from random start states, "
         "the trace and candidates starting as 0.25.",
     )
-    for name in ("plain", "market", "fewer points"):
+    for name in (
+        "plain",
+        "market",
+        "fewer points",
+        "import limit",
+        "import limit, no price",
+        "pv inverters",
+    ):
         kernel = _kernel(name)
         count = len(kernel["states"])
         slots = len(kernel["prices"])

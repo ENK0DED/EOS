@@ -78,7 +78,11 @@ decision of the kernel that no other problem shows (the cases that use them say 
   full.
 - ``standbyshave``, ``standbypair``, ``standbyresidue``: inverters with a standby power and a
   grid import limit of 1 W.
-- ``ceiling``: an empty battery and PV of 1 Wh, for PV charge ceilings.
+- ``ceiling``, ``ceilingpart``: an empty battery and PV of 1 Wh, for PV charge ceilings; the
+  second in a slot of which a tenth is ahead.
+
+Behind them ``slotheat``, a valid problem of 30 hours with two heat pumps that differ in the
+heat expected per slot, for the objective.
 """
 
 import math
@@ -910,6 +914,54 @@ def _standby() -> PlanningProblem:
     )
 
 
+def _slotheat() -> PlanningProblem:
+    """Return a problem of 30 hours whose heat pumps differ in the heat expected per slot.
+
+    The first has no heat per slot (the heat expected after the horizon counts in every slot),
+    the second one value per slot, some below 0 and some above the highest heat of the slot,
+    and slots in which it must not run. One inverter has no battery.
+    """
+    slots = 30
+    rng = np.random.default_rng(SEED + 41)
+    battery = StorageParams(
+        capacity_wh=float(rng.uniform(7000.0, 11000.0)),
+        initial_soc_pct=float(rng.uniform(30.0, 60.0)),
+        min_soc_pct=float(rng.uniform(5.0, 15.0)),
+        max_soc_pct=float(rng.uniform(88.0, 98.0)),
+        charging_efficiency=float(rng.uniform(0.9, 0.97)),
+        discharging_efficiency=float(rng.uniform(0.9, 0.97)),
+        max_charge_power_w=float(rng.uniform(2500.0, 4500.0)),
+        max_discharge_power_w=float(rng.uniform(2500.0, 4500.0)),
+        lcos_per_kwh=float(rng.uniform(0.0, 0.04)),
+    )
+    plain = ts.built_thermal("direct", slots, seed=SEED + 42, slot_seconds=3600.0, mean_c=-2.0)
+    barred = ts.frost_thermal(slots, seed=SEED + 43, slot_seconds=3600.0, mean_c=1.0)
+    heat = rng.uniform(-400.0, 1.6 * float(barred.expected_heat_w), slots)
+    thermal = (
+        replace(plain, expected_slot_heat_w=None),
+        replace(barred, expected_slot_heat_w=heat),
+    )
+    for unit in thermal:
+        # Like the devices of the other problems: with the arrays of the compiled functions.
+        unit.arrays()
+    return PlanningProblem(
+        slot_duration_h=1.0,
+        **forecasts(SEED + 41, slots, 1.0, peak_w=7000.0),
+        batteries=(battery,),
+        inverters=(
+            InverterParams(
+                max_power_w=float(rng.uniform(3000.0, 5000.0)),
+                battery_index=0,
+                dc_to_ac_efficiency=float(rng.uniform(0.93, 0.98)),
+                ac_to_dc_efficiency=float(rng.uniform(0.93, 0.98)),
+                standby_power_w=float(rng.uniform(5.0, 15.0)),
+            ),
+            InverterParams(max_power_w=float(rng.uniform(3000.0, 5000.0)), battery_index=None),
+        ),
+        thermal=thermal,
+    )
+
+
 def _single(
     pv: float = 0.0,
     load: float = 0.0,
@@ -1076,6 +1128,7 @@ _BUILDERS = {
     "nanrange": _nanrange,
     "standby": _standby,
     **_later_edges(),
+    "slotheat": _slotheat,
 }
 
 # The problems of one slot that each show one decision of the kernel. Not in ``VALID``: the
@@ -1098,6 +1151,7 @@ VALID = (
     "small",
     "nothing",
     "standby",
+    "slotheat",
 )
 
 _built: dict[str, PlanningProblem] = {}

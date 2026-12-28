@@ -1,0 +1,203 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/objective/expected_slot_electric_w",
+ "function": "parity.targets.objective:expected_slot_electric_w",
+ "description": "expected_slot_electric_w for every thermal device of the problems with thermal devices: with the heat the constructor of Objective takes (the heat per slot or the one expected after the horizon), with random heat from below 0 to above the highest heat of a slot, with NaN, and with fewer values than slots.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "quarter, device 0, its own heat",
+   "args": {
+    "problem": "quarter",
+    "device": 0,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNoN0XlQjGEAx3EyqXFvEnLUijFtpGnKNY4fljVRbkonDQ07EePqfd73fd4cWzY7jbGOrGbKsdZS2pppU1ur20YRuzEbKuQoBk12Wib013c+f39PT7QcGeUjYHTahKVPvQWgKn7S1jMCeqxK6f1/FJEzvMWlqwXslfjl954QcEzxPmBmrADtzXj5CRcBv5/Pl5TNE3Ag4NgYyzgB+uIOWbGTwr7Y+LkuVMBGm2O2yELh3z8k9ZWRwqWoLfZKOgXbKFVvHiFA4W+ba5YIcN+pq5k/6PNfgoe9HisgZn9MWrKUIu3i7ZKEEh7OFx4Fk8MpZPfqlLZlFNGlRPnkKI+VnLVYG0Ax4JqT0fWHh+uUPrepDg4tyq8dJ7U8fDdcK19GOJgNmsjDTRwiJneFPc7gsFmkSxL7cPja5nPansJhsYWkLFKxuJSru9AXz8LYIj+V189ieL9MJItg8YQ8MpeFs5B+ePvhQQNBprZB/r2EQKfp9A5PICj93pSdeZBgZkhOX66GoH1W94pfGQRlYndLj56BMbBiZE0ewbscW2XhKga7rT/ldjOD5t+vc1wiCbIk9np5OIMlwfWtJVcYdDfXJQ8sJPDYarxKHQwi1Z90uSEE13bcUzlXMyjc/rgqqT8VzPTrbxQiBgU/U9VprQxupj9z3FlFsGvt5/JD1Qyi9Z576uIIrpvMN4QFBIG3lCvF0xjEths09hgGQ9fcL1qqYLAralarykRgT1Abq3mC5BiF9K6eoOFReW3xRwK9NvuZ4zjBt79vHBEbWLifN+xb/ovg0lRPcUg7gaFyjiRJy+KvaRpObmRRU1jrMb6XRfuWvLC5vhz8D3h9Cxr8YIuq6cwaYPG8tifBMei2s25xr/w47OgskuRv4hEoG9BEZPFQJ0Zbu17wSBFNj/2xn0dLreTdeicP3cL8w4pPPKyXDeUeJh5y17CuhocU3UFuN0pVFOTlP17WQSHalm6W+FLoQs9NqogabFtv4jolRZxXhamyh8Kx1tkY+ofiPwdfeZ8="}}
+  },
+  {
+   "label": "quarter, device 0, random heat",
+   "args": {
+    "problem": "quarter",
+    "device": 0,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "lXNIX+QlkkCXovTNF7PGQNm85wF3y8ZAyBQSlW+gpUCDbg9aDwi1QDw+ZVQyrMVAkB9pHhsXxUCchqJ+oIe6QF4xdoxugKNA9K9+oIKNUMC8u9VNoZuNQGiem3ahMoFA2glVhLk8vkDE3WScZjHFQPAHEeBQ1aRAlnK17qJDtUDJPxozX+nCQKFMqQuG7sRA+1yh6bcfuECFQeiYyYy3QMlrF6w5ccFARto5q9oqxUDAGZrsKccWQOl6ikOs0LZAN11yeiE6okA0MeK+x2KbQF2hNx3v5LdADMqUJxChrED9eFRM7KvCQBKEw8jhnYdAZtYa8np+t0COxjdPW/3DQNSJ6jxxYLpA4Vkf4KvCwED8S0WC+ZzBQOUpxn1kO8ZAdrRTC4JGt0BbLJOOzE69QCOEifqQ7bFANtEx6dmVvkBs7Y16vpemQLIXu/8WhsVAKiZNk/CLeEAW3O3ofpebQM3uhKlE7rdAcG6LSqdCwECjQc6f4uOnQOQiNJtls3DAGYx/kS13sUBapPwb0PrFQJIh4s/JUsVA/LQagZEIbED4gV+77w+2QHKd82YOY8ZARA6sn4GvxkBgnZH6z9G9QCMl6PVChLxAzc+lRvQgxUAHdfHPYRTBQBM5ZlPiibdAjX0yJ8CGo0DfF5JdKRm9QM5Fxs0KmsJANEx45p0nsEBiWyGgC+i7QFhqcCYPcq5AuddB+lwFu0AJPsWohUWwQPxQucqjT6ZA7WEfXoeUpED4pGkz0m55QNAO7Zd1gVDAKNz8udq2o0AzeSqZuYuzQPAy27lBz61AAqPRXt28p0DIdeD8g4iqQPVMVl1AaKJA0pd1ZdYrlEAeW9HKgQ+0QPbKwpRaU6hANw4OlTWIukCjrWwx9VzDQDuQLEceEMJAi0SR7cEbo0CDBvPeyw/BQGzzVR45AnxA3a+hUreHwUBRe0LKvTuoQK45zqGWmsVAYuuVD6PJr0CFfmp1uw/HQF4NrdwglaBAZC3V2uBlskDbJ5Nq9Dq1QFFBfyhVIqVA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpFkn0s1HEAxlu6Fom85VbOkdXikEgyZ3ssO6JVi5pNNRqVJC/rxSFWqvN2p/Nz1t3395VeLpaSupEauVhqkWMVRY1pXWo6zltULOuPev559vzz2bNnz95NlyJHSCYcg2weBFRQzH/cro4Ypdh/Pz3f8mox+lpsdnG1FJ7iiqC1eopW7XppVjeFeUkr31VGUbNKeqDTUIRFf2WLoTPV9e/jTuOKLJZbef0YVmw9f9ZwhqKD8dTkp1JIdwqzvJbJUHgj4/EcQ7GR1Ltb3aEI6/C1+bqQN2cL/FZfWeA7OhrviSjcbNTT41YUJ7tX+w1vp1BwebPyHQ6IF3DWzc6yYJ06076tLID0bt19u6pcOISrzOQvWcxkH/rspWcg68mQTLAsJjf3HQt8lIIDYl3or2ssCl0+qLQZLBqGvIbslSys2FK+IpgFdw6KNh8WAWs7T546zsK0KSpxiweL0IrxPYsXfNreo6E6oQwSt4igpVMEA14JlbZrioDoGtuLfQTxPOEmZWIMTMINL+rk52DJyRltO0iQGPOl3/U7gb3fbzu/E//30vgOu7zJUkD+Nq3pgwvBtnaj+c4IAtao6fI1jcDzvvne02oV1nefMxbWEbxcVVIu4BOYNVk4hRtUcJZ+j+fPq0B47hcCMwicU24d5TQTPOBZxCuTCOprTa+FxOWhdIxbG/2QIFLwziKZQ2Bd3LPhsCsDUbOT9+0QAvekxSkmlgysxpQ+gkGC7MLRJTfCSmEdNnXi4O4iZOWIGtta8hH8guOtPhr7r39lOafX2i4fM+HqqkhvJWRdJpXnrRmU3z4iTBYWQ9tMhyYuylH0bIpj6M/D80+Tii+ZmRhk2vU7rqswOZCn4a25jMZW3bfiERb8gJ+SVBOK5Y2eVcMOFKW5OakxtAA/xFEF7W4U+3rnysp1cei9KRattKUI1ItSqUSOdmG9qT524V+6YfPX02VgdDOMvz+Ftj/ZqBmR4GlLwe6NASqkd21I6rxA8UScO/1KL8MfRn9g1w=="}}
+  },
+  {
+   "label": "quarter, device 1, its own heat",
+   "args": {
+    "problem": "quarter",
+    "device": 1,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNr70HE18E1knUNnglqoXmqzg6m5ztv42U0ODCDQ4Ogw2+CF4BazOgf1q3Mu/g2tc2D+Va1VMgEhH37C9uUMiUaHABdGvWd59XDx7jf35wmlN8L5oTU5Ggl7mhwiRMvqNl9tckj/n2gnoNnoICXlyux9rNFhApPR9Mt3mh0UWTJqQ+sbHdI5drx8W9fgoLdfYPM+k1q4OSdKurju8DU4MNsr5vQcr3GYpDH1D581wj1WLHLFsRmNDt9Mnph9da2Bi/MoLIj8pljtsNvm8BL9eQjzJssHMez8Wgfnw+it6746ep+ocgjvCnQWKa11mMLKz1UVX+NgvfiW0p6XtQ4/btY9O/CwyqFyt0DItvoah2+qUxc8ValyUM6e+urcrUqHww7blu+IBdovuyDdPrDCwfHjzC/nz1U5XPv09rDqv0qH2R8vSnQ1VDq0/TvJLPuw3IEjL/mOREQl3P42gYuZAkyVDjtZi/79+VXhILX9WN7TxAoHr4oa1ZzwCri6Dk+7NQ+kKxzu1DaLR0pVOEQ8XrjBVabCwdYtNFSXFaGuJMQ2cMvHcofuyac+nFSucLiiqWAjyoKwb6bxvf3JqRUOxgzc+TJnKhwWnN+dG1tf4ZAW0rIjYWmlw2m1E8H9fNUOEZzTP5oD3cnu1Hp1XlOVg/ijD+WOvLUOkSb36tynVzt8b4j+kn212sF074S8GeGNDgftT06WSqmC21P2/I3BxreIeHGdV/ipI7fRYYq1eC/T2WqHaon76/72NDhMZdd6rf6+Gq7uWMbmLy2yNQ4pdsdkTH80YMTXy/srGAXuYcYjjA5cn7NWnKHOwax+ys7+gjoHvnnf4g4mNDoAAHyZIP4="}}
+  },
+  {
+   "label": "quarter, device 1, random heat",
+   "args": {
+    "problem": "quarter",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "ou2TJrMnqUD2D8yrYk2iQDOKVzzOlpRA899EDBNwo0CkgB4k+42UQNiSAFBM1p9Avp5W1T63r0BapuRCFfifQJi4MHqwhbFAsEOCNlVGcUACWeXYMO21QBJ/SL92ELZAXo7d/v9jr0CS2RufPFy0QBie7TkkUoVApdbZcdWysEBVB626lHy6QBowVU2mw7xAD0NW6R5ZvEDwbRdZxMGZQB3n6dxGwrJAcO/mB79pmkAsS2WXNkCiQCINKmUGZ5BA8YAo0OKKvEDU+iJlhYGxQJ3VXqNdTqlAmpdKxI2FasBoG5t/Q+1twA2zhX1CQrBAfbl/MLHKk0DU/nO9uEO/QKTRMRSAwIxA2r/HpTgOikAoGNtx7YOyQOZCHJCV+JVA8KdAOBqPvUC8cwLuJuSeQEtjQ8/Bu7RAMILKGotUQkA5aKZOJc64QBkMkjQnerFAtg+lb30YhEDz4HXx1rS6QGaM5WjcPrpA8tKvvnAEpkAaRVROzNicQJp4TNZgDLdAsCjc3nJNwECWT99mxH+XQN1CuV+mLrZAVLKGV335kUCEh7zP90atQA54bQCHlKdA4vjGkQvdwEBMDQtCuFm4QK8D2sQdm6NAruAI4woZt0ACVuVp83a4QHzc1zxcMVXAvoAH3YcZkkAJXtxbNuy6QBLzdkWDzL9AYJHX20YcRUAJ6hhu1ty9QNZzOY2LU4pAb5RuTvfKoEC9x60mxiSyQEL5pTXvjJxAhng1BB7EwECaePriJaCnQPrAfYvVsZxAaBbvUqGvf0AqNEQp282RQCjXg56xwrJA2SBw+mLboEDGwMIRwKGcQPRQylvGDqlAHJwTefuWn0CC8hMUOnvAQFAau2ieI6tADBSgyKAXhEBaOn9D51arQM9ITBbDgnzAjEDzi2vsYUBP2YbOLu2yQGpbesUBKqBAyquinnC6okAzSujqEE6wQGoIvbbnib9ACDQ/FQZ6rUCq1xnSYlC7QLyu/PylkphAClwKzm0AfMBFsnzGsk66QAWLpUYbQblA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNo7sZ3TJOnmZAcR1WyT+ScnOPzlOB5k6tziwAACDY4Os/ulWF+kNzj8qZ7ZuPZ1B0T8wVS4PIx/ILvB+PDZRAxxdH44bxzDbu8yVHks9KovOV7/mNowzAnM0Nja2tbjUJvzTf9HfCWGvLjgn5WcRVNQ7UWyX1PTbGkiTz1c/OiJ9Wp6uhUY6vPC8/OEXtXB9QWEFhS5fGiF89skVv7kb3HHcHe6SfOTpStyMcTD4mr8WJp7HH5ZtZw7x9OMIV+r0jUrQAbhrsWuPPJR/8odWpaY3LvONtnh7cTFX1ojezD8e+ZX3//U1nbs4YjF/zDaZaLJ5YXP3eHyHf+Y9hTuKnSQeWmff/d3C1yd84fS77WHmuD8bdMLTn6v6nV4FFu67U5Us8MLofizVgzZDlX2wrr21lVwdR3t/4KMbnQ7XN3LnCqY0Ay3x7uyYe8Z7nY4/0KgQmZU0VSH/cuq27bszne4XHeqbWYLbvfrS75gcpXqxu8/dHE84QAAjb/enA=="}}
+  },
+  {
+   "label": "heated, device 0, its own heat",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "0OF4ZViOgkBlo/8cVcqCQMZZ1FfN4IJADUuyus0Rg0AQUxDDQKmCQC4RcrVtBYJAFKbgJU3jgUDIEm0CUKSBQPo6oFzQjIBACAy74TNwgEDs94XDO1CAQDF7Q+n9fH9AEsWy8G6Rf0DcX2KG1o5+QGI+4zDbG39ASDgdZngKf0CBmdzf+Gx/QMAKoWa/+X9Abd+W9Hh8gECmJesXF8qAQNW2/wWm5IBAgiP9lcDggUBq2bK74x2CQC6C9NJcqYJA"}}
+  },
+  {
+   "label": "heated, device 0, random heat",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "+/Dna9eetkAD7IMg1NazQLUae1UywsVApWDcAJFTpEAhkgRdBpOyQA2x3155j7VADbWvIq/YwUAAkvUCdkFxwPFLlP/bFbJAdQ8GeP0ItkDaYhkOk/rFQMZ+QfriILBAw/9EAJujvEBgw1znIFbCQDgJXkjVw6ZAVK3ptIG/wEBYW5ry6C2zQOZtFuUc0btAYCd+YlzWdcC/D3/sQ53EQCVL65/vbL1AxMoFy67kv0CWoHq5NNNswAzwHJsq5sJA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "LlD1PW4xnkBOSpKHvlmeQGgKMT7YaJ5AOkTHXWgnkEDDqTigbI6cQExhzN5q1Z1A3G0zk3u+nUAAAAAAAAAUQHRwtz+yk5hAZdSoLBfFnEBHTjAkm6+cQAuxMc+D25RAiJCvn4hUnEDZsyYMpP2bQKqLdBSxTY1AzxoU/y4nnEBeVyDImK2YQMPgStKVd5xAAAAAAAAAFECB4IiRfwGdQOEqGLRYE51AJthmB8W8nUAAAAAAAAAUQBQbAFeWQ55A"}}
+  },
+  {
+   "label": "heated, device 1, its own heat",
+   "args": {
+    "problem": "heated",
+    "device": 1,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "aOpZaxFwd0ABJJjbx2J3QIX5rAd2iXdAaCK1MBybd0B6FSm5Q8N3QJsUgcbKt3ZApxiZ6TkpdkDB9tLObRN2QCLjoIwuhHVAaJvJado5dEB5jditptpzQK6lEOdzunNAFrU4DyNWc0B7rrNjF1lzQO7FJ24t+nJAK4KZrqtDc0A8cPtx+ypzQAe6r/MU9HNA+i5QzwXbc0DA7efKuZR0QIOQV5HxpHVAX3mGWWLNdkB8HrpBcB13QE7G9MmwjndA"}}
+  },
+  {
+   "label": "heated, device 1, random heat",
+   "args": {
+    "problem": "heated",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Xq18MIJDt0D8mklBEftvQKYR9Ry60a9A3KZka2YRecC2OxVt+dquQP4W/h+NWsRAxs128Wu9skARNlEhiHTEQI/DJjOWa7dAwj+hvzOkrUCj8Q8CArXGQFOdrUCKUKpAmHXOdOiBoEDHPa+zJnXDQEI41kEOh8VAtCt/ExJZmEBeTA20YY2+QN749am+MMVAk0WeNLHpxkDaQ5wcVvRqwDrkASmq4sFADw5unWcfqUAkryHj3l/HQISeiVwnW75A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAgnEBNHHRPS7xdQCzCQse905RAAAAAAACAQUDtSBfBGnCUQAAAAAAAIJxAmpWYFnXIlkA/z1WAwq6bQCORmON9N5tAA/mTjydskECLTByFMdWZQLuB+QNvioxAtg6FLd8kgkCUNrT0E2mZQNGy9Z29GJlAVJyCCzWOe0BCRAfVDEKZQDFjrf5d6plAQoHjuYDVmUAAAAAAAIBBQP0c1fLEUptA4tAmCq4NkEAAAAAAACCcQAAAAAAAIJxA"}}
+  },
+  {
+   "label": "slotheat, device 0, its own heat",
+   "args": {
+    "problem": "slotheat",
+    "device": 0,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "ZhMUVDVZgEACHLqPCNiAQCZXogqzwYBAmPUw4IdVgEA4B/VWcFSAQAqYcsH0iIBAdqZ3EoEhgEAYyD8iYhd/QPk1v45Xhn5AdriqPCmlfkCF1HjSDQJ+QOFBxZYJB31AkOn/0RgifUAkdAcKF418QO/BM25eHXxAk57BliT1e0BdRayk8b16QHWcxR7QoXpAIq/+lEdDe0A8uw/yWR18QGvwoPWUyHtAOY5VPTESfED7OiB8TE18QNcuyhd3N31AJyKlDR5qfUAmBieFdaV+QPHJqqvrpn9A6rjLpCtKf0DiojZC8CWAQFv7/wnaN4BA"}}
+  },
+  {
+   "label": "slotheat, device 0, random heat",
+   "args": {
+    "problem": "slotheat",
+    "device": 0,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "mkmXyzzit0AHO3NTS/PEQLJGf6Ho/3FASmZw2aYGxkDSjEImOmqcQJQMMJCayotAVsErjxTEt0Dh/hKRety6QM2NFZ2Rp8NA5v59zEWad0Bl1iivzXm2QNQwCMuTja5AoBeN7ZohnUBp/YJvsDa0QPBSouJZspxA2dTYHGXiokCMWjP4SpqnQAVqL9DzA8VAuqH0wn+HwUD6/FL780CKQH1v3Rw5I8JAsNH28KRot0C07a/uYdDGQOGPhoRiGrVAmpxiG+hXh0DuZFXm8869QM5iF6aWk5RA1FvvffgxpED6XMpgzCW7QEDAwHwk5MBA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "J16ki5/OnUDIG3LpyyyeQC77+/pCZV1A+xuVeeTLnUDymcyFUXuFQBIANMKRwHVAiOyLq0KlnUBOtySZBDadQILYhQsrAJ1A1zLfohV+YUDd9PmiDc+cQBhnN3iGDJRA8/Zvg86Yg0B/d3pGdfOZQFJJGzqroYJAmN9rl7UiiEDCZ3HVX6CMQJnCl7MdWZtAZDYi4du+m0BwATgFrIRxQIZkl8Kf+5tAB4NkHvQWnEAb3jLu5SycQJairkvXu5tAGGgVIl9ScEClpAKWuAudQJzego8/kn5Alewfc93ojECueL2YjaidQKTZKb7atZ1A"}}
+  },
+  {
+   "label": "slotheat, device 1, its own heat",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": null
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "MfkAaljeZUAAAAAAAIBBQEq05bWxN3tAaPlKwBude0C7So2KOFuHQLXxiisFhX1AAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAKCAOLEexgkChK1KDu4xyQF8uWScVmIRAOjKcU9hzgkAAAAAAAIBBQGi7Amt9EWVA90smX+CjekCZlbJdXnlXQAAAAAAAgEFAVY86amy8dUDvH0s4KAd5QNPO7hGZuoFAAAAAAACAQUAAAAAAAIBBQMkaSDBKv3xAU8NBUE7fVEBZGoobxHduQAAAAAAAgEFA7Wcs1JjMf0AZOSIciyGEQLHmraHWznxA"}}
+  },
+  {
+   "label": "slotheat, device 1, random heat",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "XTHaeXazpkBMWGV0whm8QMwrW0chE71AXQlDZPdivEAJg3GwrZORQGEd/zqOQLdAtmv/ZTsFs0A6FjYYDy2lQL1US/WJU7RAc/praucTk0CQ7baTHAOVQNiOeoqKW1BAeL+4j1smnEBSel7gT3mzQEiwiwKidb1AsXnJZg6eo0AGjfGkKkyTQMAy3GS5BDLApGVsIJfMk0Cos3VmvaKvQN1pIvPHeLpAxCFPY7Y0XMDK3miOlm+eQBQWRcTTW31AwnnMzj5ok0DVGyYQ+iKzQGgUWQ6Qg7hAIeA67qY3skAFIdtpfsuiQPzt7pTGvKZA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "Z0N+WC53k0AAAAAAAIBBQAAAAAAA4JVAAAAAAADglUCXk2BaH5SBQAAAAAAA4JVAAAAAAACAQUA7KenljDuRQAAAAAAAgEFAC+nr9Ly/fEB2ZWkrPhCAQJe3XwfTXUxAZb3TEaIOhkAAAAAAAOCVQAAAAAAA4JVAcNFxsefGiEAEPwcnoGF5QAAAAAAAgEFA56JZWHM8e0CAkrvNHNOVQAAAAAAA4JVAAAAAAACAQUAAAAAAAIBBQDSZ03/5gGtAbl/riy7HgUAAAAAAAOCVQAAAAAAA4JVAAAAAAADglUD7CbEf2wWOQADD9tUF1ZNA"}}
+  },
+  {
+   "label": "slotheat, device 1, heat at and just above the limit",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "FNTC2Rw0qUABAAAAAAAAAIuj1kYfJahAWRbQ9TE0qUBGiIyl8oeoQPljMlWZ0apAAAAAAAAAAABpcWrULquqQAAAAAAAAAAAxVigNIEZrUB2ztXC+WKtQB17/98tOa5AbnRBWr9DrUC3V4cEIyqvQIzS6uavabBAlT3YJGUXsEB2JtCvwmGwQAEAAAAAAAAAY+du67YKsECFwiksTLKvQDrCejIi169Ag5GMknT8rUAAAAAAAAAAAMuMwvSPsKxATpUA1CXfq0BQc/2c9EKrQKA9pADjJa1A8ne+9SSkqkC9xXdSztaqQD8ysa6e4qhA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAADglUAAAAAAAIBBQAAAAAAA4JVAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVAAAAAAACAQUAAAAAAAOCVQAAAAAAAgEFAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVAAAAAAADglUAAAAAAAOCVQAAAAAAAgEFAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVAAAAAAADglUAAAAAAAIBBQAAAAAAA4JVAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVAAAAAAADglUAAAAAAAOCVQAAAAAAA4JVA"}}
+  },
+  {
+   "label": "slotheat, device 1, heat of -0.0 and of the smallest float",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAAAIABAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAAAAAAAAAIABAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAAAAAAAAAIABAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAAAAAAAAAIABAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAAAAAAAAAIABAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFAAAAAAACAQUAAAAAAAIBBQAAAAAAAgEFA"}}
+  },
+  {
+   "label": "slotheat, device 1, NaN",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAA+H8AAAAAAIBBQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAACAQUAAAAAAAAD4fwAAAAAAgEFAAAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAgEFAAAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAIBBQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+  },
+  {
+   "label": "slotheat, device 1, fewer values than slots",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9A"}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "slotheat, device 1, no value",
+   "args": {
+    "problem": "slotheat",
+    "device": 1,
+    "heat_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  }
+ ]
+}

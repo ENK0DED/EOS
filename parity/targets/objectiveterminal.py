@@ -6,7 +6,9 @@
 - ``build_continuation_curve``: every branch, ties of prices, the export step with an even and
   an odd number of positive tariffs, random windows.
 - ``combine_batteries``: one battery, several with equal and different curves, tables and
-  levels, capacities of 0, no battery, an inverter missing.
+  levels, capacities of 0, no battery, an inverter missing; standby powers and reference load
+  fractions weighted by inverter power, peak shaving of all or of some.
+- ``highest_soc_wh``: batteries that start above, at and below their ceiling.
 """
 
 from dataclasses import replace
@@ -345,6 +347,94 @@ def _combine_case(rng: np.random.Generator) -> Case:
     distinct = tuple(replace(b, charge_rates=(float("nan"),)) for b in two)
     case.call("two batteries, two NaN charge levels, no inverter", distinct, ())
     case.call("two batteries, two NaN charge levels, inverter 1 missing", distinct, (inverter(0),))
+    # Standby power and the reference load fraction of the DC to AC curve are weighted by the
+    # power of the inverters (a mean without power), not taken from the first inverter.
+    own = np.random.default_rng(SEED + 5)
+
+    def unit(index: int, power: float, fraction: float, standby: float) -> InverterParams:
+        return InverterParams(
+            max_power_w=power,
+            battery_index=index,
+            dc_to_ac_efficiency_reference_load_fraction=fraction,
+            standby_power_w=standby,
+        )
+
+    case.call(
+        "equal powers, reference load fractions 0.1 and 0.3, standby 10 and 20 W",
+        two,
+        (unit(0, 5000.0, 0.1, 10.0), unit(1, 5000.0, 0.3, 20.0)),
+    )
+    three = (battery(), battery(), battery())
+    case.call(
+        "random powers, reference load fractions and standby powers",
+        three,
+        tuple(
+            unit(
+                index,
+                float(own.uniform(2000.0, 10000.0)),
+                float(own.uniform(0.05, 0.6)),
+                float(own.uniform(0.0, 40.0)),
+            )
+            for index in range(3)
+        ),
+    )
+    case.call(
+        "inverters without power, reference load fractions and standby powers",
+        three,
+        tuple(
+            unit(index, 0.0, float(own.uniform(0.05, 0.6)), float(own.uniform(0.0, 40.0)))
+            for index in range(3)
+        ),
+    )
+    # The combined battery shaves peaks only if all do.
+    for label, flags in (
+        ("all shave peaks", (True, True, True)),
+        ("the first does not shave peaks", (False, True, True)),
+        ("only the first shaves peaks", (True, False, False)),
+    ):
+        case.call(
+            f"three batteries, {label}",
+            tuple(replace(b, peak_shaving=flag) for b, flag in zip(three, flags)),
+            tuple(inverter(index) for index in range(3)),
+        )
+    return case
+
+
+def _highest_case() -> Case:
+    case = Case(
+        "objective/terminalvalue/highest_soc_wh",
+        tv.highest_soc_wh,
+        "highest_soc_wh: the ceiling of the pool plus what each battery holds above its own at "
+        "the start. Batteries above, at and below their ceiling, no battery, sums of very "
+        "different sizes, NaN.",
+    )
+    rng = np.random.default_rng(SEED + 6)
+
+    def battery(above: float) -> StorageParams:
+        ceiling = float(rng.uniform(70.0, 95.0))
+        return StorageParams(
+            capacity_wh=float(rng.uniform(2000.0, 15000.0)),
+            initial_soc_pct=ceiling + above,
+            max_soc_pct=ceiling,
+        )
+
+    pool = battery(0.0)
+    case.call("no battery", pool, ())
+    case.call("the pool itself, at its ceiling", pool, (pool,))
+    for label, offsets in (
+        ("one above", (float(rng.uniform(0.1, 5.0)),)),
+        ("one below", (-float(rng.uniform(0.1, 50.0)),)),
+        (
+            "above, below and at the ceiling",
+            (float(rng.uniform(0.1, 5.0)), -float(rng.uniform(0.1, 50.0)), 0.0),
+        ),
+        ("three above", tuple(float(v) for v in rng.uniform(0.1, 5.0, 3))),
+    ):
+        case.call(label, pool, tuple(battery(offset) for offset in offsets))
+    huge = replace(battery(3.0), capacity_wh=1e18)
+    case.call("sums of very different sizes", pool, (huge, battery(1.0), battery(2.0)))
+    case.call("a NaN initial state", pool, (replace(pool, initial_soc_pct=NAN), battery(1.0)))
+    case.call("a NaN ceiling", pool, (replace(pool, max_soc_pct=NAN), battery(1.0)))
     return case
 
 
@@ -356,4 +446,5 @@ def record() -> list[Case]:
         _window_case(rng),
         _continuation_case(rng),
         _combine_case(rng),
+        _highest_case(),
     ]

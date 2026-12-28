@@ -507,6 +507,135 @@
     "type": "IndexError",
     "message": "tuple index out of range"
    }
+  },
+  {
+   "label": "standby: auto, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: fixed, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: targets, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, vehicle 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: fixed, vehicle 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: auto, vehicle 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: fixed, vehicle 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: auto, vehicle 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+  },
+  {
+   "label": "quarter: auto, vehicle 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

@@ -1842,6 +1842,28 @@ slot length is equivalent (see the table).
   which is the one the reference keeps (`load_table` of `objective.curve_fields` is
   true in every recorded curve).
 
+### Standby, PV charge ceilings and the load margin (upstream up to `d7ec2cbe`)
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `(int(mode), float(grid), float(ceiling), float(export))` of a tail action | `TailAction = (i64, f64, f64, f64)` | The discharge ceiling of a tail action is a float now (`tail_discharge_limit`), no flag. `TailPlanSlot.discharge_allowed` stays a flag: 1 for a ceiling above 0. | `objective/tailvalue/tail_actions` (the calls with a ceiling), `objective/tailvalue/tail_plan` "ceiling" |
+| `max(max_soc, initial_soc)` per battery (`highest_soc_wh`) | `py::max` of the two, then `py::sum` over the pool | The tail states reach up to a state of charge above the operating ceiling. `build_tail_value_curve` without `highest_wh` takes the ceiling or the start of its one battery. | `objective/terminalvalue/highest_soc_wh`; `objective/tailvalue/build_tail_value_curve` "above the ceiling", "started above the ceiling" |
+| `np.average(..., weights=power)` of the standby power and of the reference load fraction of the DC to AC efficiency (`combine_batteries`) | `weighted` by inverter power, as the efficiencies | Not the values of the first inverter. `peak_shaving` of the pool is `all`. | `objective/terminalvalue/combine_batteries` "equal powers, reference load fractions 0.1 and 0.3, standby 10 and 20 W" |
+| `max(final - minimum, 0.0)` of a battery that ends below its minimum | `py::max` in `objective_parts` and `terminal_energy_wh`, `np::maximum` per element in `terminal_credit_many` | The two differ for NaN only: Python's `max` keeps the first argument. | `objective/objective/objective_parts`, `terminal_energy_wh`, `terminal_credit_many` |
+| the windows of `reserve_load_margin_wh` | `reserve_load_margin_wh<W: ReserveWindow>` with the battery and its reserve in `MarginBattery` | An occurrence that has begun (`begin <= now + 1e-6`) carries no margin and still covers later windows. The slot duration is an int or a float (`Num`); the slots of a part are `floor(begin / seconds) ... ceil(end / seconds)`, cut to the run. | `objective/reserve/reserve_load_margin_wh` |
+| `math.ceil(planned_import_w - 1e-9)` (`reserve_import_threshold_w`) | the same, with Python's errors for NaN and the infinities | | `objective/reserve/reserve_import_threshold_w`, `..._each` |
+| the heat a device is expected to give (`expected_slot_electric_w`, `expected_electric_w`) | the heat cut to `0 ... highest heat of the slot`, the electricity from the operating table | A device that may not run in any of the last 24 hours draws the mean of the power it draws at all times. | `objective/objective/expected_slot_electric_w`, `expected_electric_w`, `expected_electric_w_barred` |
+
+Changes no case notices, and why each is the same result: `np::maximum` or `py::max`
+in `terminal_credit_many` (they differ for NaN states only, which the search does not
+make); the heat of `expected_slot_electric_w` not cut at 0 (the recorded calls with heat
+from -500 W on give the same energy as 0 W: the simulation takes a heat below the
+run tolerance as no run); in `reserve.rs` an occurrence
+that ended before the period kept, one day less looked back and `overlap != 0.0` (the
+slots of a part are those it overlaps, and an occurrence of a window ends at most its
+duration after its day).
+
+
 ## eos-timewindow (time windows of the configuration)
 
 `crates/eos-timewindow` ports the time windows of `config/configabc.py` (lines 28-75 and

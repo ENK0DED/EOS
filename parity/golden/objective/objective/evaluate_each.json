@@ -50,13 +50,23 @@
   "s7": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEA3ibI03PkoQC2rOIfYviFAbsaiCLfXJUCAdCPsuEcoQKcWRAwcSCNAqSv/E+gCJ0A8RIPKTXApQHay7DpcdSpAKc8siaGYKEA="}},
   "s8": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "LU6+jr+XD0AHGFGoOg0QQGFj6oizlwlAnCwB3fFFEEACOI/VwPATQPSsB+f4lRBAdEmyM4YfEED2n88mTWERQAtCYDT5LBVABjZWCOWfEkA="}},
   "s9": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "c4ovCELjW0Cww/3dOIBVQHSVW1eDs1VA9PJmM6XrRkBkIss1WCpLQMEPFajBQkFAxSg6kZwDQkDnFEEZEGw1QJhKRyasdVZASparphbJUkA="}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0AwpkiqgjsnQG56pEJI5iZAcnTKHMggIkBvf9zTUPMgQGfkQWkFLhxAlVBaHQtBH0DhRV44wqIfQLywVXROTCNAK70rma54JEA="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkBN0P7/4X0oQJmSQMQYZytAIwKDHlT+LEC03/Pt4aUoQKQ5+r6wQytAM26cZI1fMEDWx2Ru0HQvQHmhj8ljeDBAHhYZLsSkMUA="}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "z1zQEMx/8EB0ZK+xBoLtQDDJrF4bFe5AzwByoFYn8EC4ofUw6STvQHgnIK0WfvBATc3V50yR7UAq4sTZWo7vQPys7O65kO9AcHxebfOF7kA="}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "bpTqPdo4C0FAYLqKedIGQZS4rJJ4TQhBOCEJ4/EdCkFMU4g5XfMIQe9uE5GKGgtB9vJBH+yMB0Gu+oqE2VEJQW7neVkTDQpBnJLN86nTB0E="}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2P0i5QL9AUCMnxP94u8EQOmBjxHRmv8/t9zRXogvAUCv2OHehjQCQMZ7tDrtj/0/lwzD7ZseCEDXoQQ3g8MBQLnwBL72PAxAqGYL+gBV/j8="}},
-  "s15": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iEiV7+6b9D8lOYJBqkj5P6dJtNrxd/g/CgqimT/n9z/u2sHx1IX2PyIk2PLHevc/iEiV7+6b9D8lOYJBqkj5P2M9MonJGPk/IQgQO9UP+T8="}},
-  "s16": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}}
+  "s10": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2GqOqG55k0BE1wg13k+jQPLFMYlPxZpA233QU0MIpUC9HXv3rPmMQCjFhxu/I5pAoVc9T8azn0AjQEVhKsq0QBBqvM7/Do5ACB87UoiamkA="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAj3rVVbpLE/9MxF0yAxoT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrrB29yh2nP8iCGuEQp2k/9QkYQee0oT8="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0AwpkiqgjsnQG56pEJI5iZAcnTKHMggIkBvf9zTUPMgQGfkQWkFLhxAlVBaHQtBH0DhRV44wqIfQLywVXROTCNAK70rma54JEA="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "lsW/NHtKwUAC7TiVYSDKQDLFk0VOmslAEREGXodIykDI4mM3n666QOyg3Qeg2L5ANPr2SChRxUBgZ+r+hqa8QD6aI0wrq8JACC8WgVlXtEA="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkBN0P7/4X0oQJmSQMQYZytAIwKDHlT+LEC03/Pt4aUoQKQ5+r6wQytAM26cZI1fMEDWx2Ru0HQvQHmhj8ljeDBAHhYZLsSkMUA="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "z1zQEMx/8EB0ZK+xBoLtQDDJrF4bFe5AzwByoFYn8EC4ofUw6STvQHgnIK0WfvBATc3V50yR7UAq4sTZWo7vQPys7O65kO9AcHxebfOF7kA="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "bpTqPdo4C0FAYLqKedIGQZS4rJJ4TQhBOCEJ4/EdCkFMU4g5XfMIQe9uE5GKGgtB9vJBH+yMB0Gu+oqE2VEJQW7neVkTDQpBnJLN86nTB0E="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2P0i5QL9AUCMnxP94u8EQOmBjxHRmv8/t9zRXogvAUCv2OHehjQCQMZ7tDrtj/0/lwzD7ZseCEDXoQQ3g8MBQLnwBL72PAxAqGYL+gBV/j8="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iEiV7+6b9D8lOYJBqkj5P6dJtNrxd/g/CgqimT/n9z/u2sHx1IX2PyIk2PLHevc/iEiV7+6b9D8lOYJBqkj5P2M9MonJGPk/IQgQO9UP+T8="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "B+SMBS23EUCAtUtnLhAgQC5SfSwAiBVAho/XnXggHUAtn6WcU70VQHma7fkDrhhAGP5q2nfyEUCcYGxxh/ARQDyhxy9BTRZANDcE3G8qGUA="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "UeKER5k19D/iq7BndK70PwuGT/8C/fM/xvN4bJOc9D+X8ZUlcMj0P9+b/ke+/PM/7wCSDqoV9D/w+qnJ6w/0P+BQZYexyfQ/z4pg3A398z8="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "soaTnPtNW0C8lqb1KLhnQOoyzilk7mBAAaJdLJoVcEB5zHIAfd5iQO3RNE1GeGJADl6qufk0VkArwAtHNCddQJ1rMN8rcWFAOcu4YpSiaEA="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "aUHOB5gYXEC88Evzzo9oQG9+MyWqcmFAS4doe391cECPzQy91mJjQIlBdPC8FWNA7MUWj8oDV0BJ3vsO/fVdQAXen4UC+mFA3Svgxe1DaUA="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "HObnj8AdC0A880uZ1cwUQPFBkSdJnhJA+OqJlMjsFkBiPin1FNsTQIQAyJx3txZAVH0wQuAXGUCeXdyVcdkMQJgOBsiuNRdAnEZVAuxnHEA="}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "jjxTYCzez0BbqoqNVVnEQGkjV9BqXsBAgH4+EWnguEB+NnXoEbzPQKSdQkq7/shAJcXdl0qPwEBBk4jZoQDJQEf+eWkPfMZA8G6p61xcvEA="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "FjUOcVuJ4z+J8/7f5NS2P7OBgypag6Y/AAAAAAAAAABKd0MCb7zhP+oJVbECrsw/2LRswcrAvD978j6Jf7LMP4ONf3j29c8/AAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -328,9 +338,9 @@
     "ac_break_even_penalty_eur": {"$shared": "s8"},
     "import_limit_penalty_eur": {"$shared": "s9"},
     "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "LZXZJguZpUAaiA6uJkKvQFVAz9J33qhAksRM18QXsEC8ZI5nyayiQIEQUt+t0ahADBhZUFxAqUAgsxdH5li7QNarGSVqoppAOu98sjTWpEA="}},
-    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2GqOqG55k0BE1wg13k+jQPLFMYlPxZpA233QU0MIpUC9HXv3rPmMQCjFhxu/I5pAoVc9T8azn0AjQEVhKsq0QBBqvM7/Do5ACB87UoiamkA="}},
+    "comfort_penalty_eur": {"$shared": "s10"},
     "protection_penalty_eur": {"$shared": "s1"},
-    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAj3rVVbpLE/9MxF0yAxoT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrrB29yh2nP8iCGuEQp2k/9QkYQee0oT8="}},
+    "heat_terminal_eur": {"$shared": "s11"},
     "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAd4Lfoycw/8B3gt+jJzD8="}},
     "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "1inTAOOjiUDsXCN2XQGSQG37Q51P7YVAB6x/C11Yi0AdsNcMVtGOQFle1cyWGY1AylW+lrC5h0CiCMH4hZyYQKYPqU3j6YNABeFWuA04ikA="}}
    }
@@ -367,7 +377,7 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s10"},
+    "balance_eur": {"$shared": "s12"},
     "terminal_value_eur": {"$shared": "s1"},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
@@ -390,14 +400,14 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s10"},
+    "balance_eur": {"$shared": "s12"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "R4I10VAg979tx9ijHX36vxkIRQJgn/S/jNun/vBu/L9HgjXRUCD3v39RQFEHdvu/bcfYox19+r+M26f+8G78v4zbp/7wbvy/BbWhOuY9+78="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
     "ac_break_even_penalty_eur": {"$shared": "s1"},
     "import_limit_penalty_eur": {"$shared": "s1"},
     "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "im9/AitPwUDyndBeBCfKQHmApNKsoMlA7TiVB/NNykBg5Nrkiri6QGqH9Axr4b5ARMRHU+RVxUBvaYieNrC8QO3VdKbqsMJAAm/GtkljtEA="}},
-    "comfort_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "lsW/NHtKwUAC7TiVYSDKQDLFk0VOmslAEREGXodIykDI4mM3n666QOyg3Qeg2L5ANPr2SChRxUBgZ+r+hqa8QD6aI0wrq8JACC8WgVlXtEA="}},
+    "comfort_penalty_eur": {"$shared": "s13"},
     "protection_penalty_eur": {"$shared": "s1"},
     "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEj8AASPRqA/AAAAAAAAAAAAAAAAAAAAALoICGJYnrE/AAAAAAAAAAA="}},
     "vehicle_value_eur": {"$shared": "s1"},
@@ -436,15 +446,15 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s11"},
+    "balance_eur": {"$shared": "s14"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "k6TstQ5DB0DrhGhes/cHQD6LrGBEzQ5Av9t7SOBgFEB4XbqIWHEJQO6P0fW6Mw5AZmytIe19EUA3FqjG+B0RQEhmH08H2hBAyC9fD41/GUA="}},
     "vehicle_target_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGdC9pY27SFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
     "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KsU7XUXLb0B0hbvx0Fh1QKE69Qvm8mdA6Ueto4mkY0AuMgwGyoVoQLEwO7djtmtAaVGigBR/XUAXbjeAlUNsQFy5ObMUlV1AAE97vYFsXkA="}},
     "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "9clcJ3nHPUDLxIx8bTpAQKRRiy/pmkFAyMYkFX56Q0AY2cXmbPNAQKjFCZUdKUJAQRSALYEnRECW35ua7dZFQJqtWyXXo1VAE3EhEX92VEA="}},
     "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAMjSqjWfivA8AAAAAAAAAADI0qo1n4rwPAAAAAAAAAAAyNKqNZ+K8DwAAAAAAAAAAOw36oLPVzBAaqBjRPk3J0A="}},
     "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "23kovJ36EUHPl3hBLbAOQZZg7tv+JRBBRCigqj9TEUHTiHta9I4QQSswtxKT7hFBPYeixrFqD0G3BU0krNMQQSWxb4EfLRFB/xvn1VHGD0E="}},
-    "comfort_penalty_eur": {"$shared": "s12"},
-    "protection_penalty_eur": {"$shared": "s13"},
+    "comfort_penalty_eur": {"$shared": "s15"},
+    "protection_penalty_eur": {"$shared": "s16"},
     "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YUat/uBwKUBYgycufzsnQP79KbLveSdA6irdgXZLKUDm7HG+O5kpQPChvSkSHipA+GIQEjOfKECuB9tGBGooQJfFvzWWcShA8pPQETy2KEA="}},
     "vehicle_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uZ+ltKEaxD+5n6W0oRrEP7mfpbShGsQ/uZ+ltKEaxD+5n6W0oRrEPwAAAAAAAAAAuZ+ltKEaxD+5n6W0oRrEP7mfpbShGsQ/uZ+ltKEaxD8="}},
     "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YR/upGO4rEAbP562EzesQFGl4A4cX6xAAgMH/YyEq0DdO1Ybj1ymQOJWLbZCoK5AB4pJxbXvrEACDj3rbi+qQLDqLn0vVKhAtsdhHYJtokA="}}
@@ -459,15 +469,15 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s11"},
+    "balance_eur": {"$shared": "s14"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Y9tNXDmR6j/v8GfKEJfqP14/i1akz+o/M/31nw0i6z+VviUTR6PqPydFAE6tyuo/TyrACEPy6j8GxWhXDuzqP2RMhGyp5+o/sFC4HNJ26z8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
     "ac_break_even_penalty_eur": {"$shared": "s1"},
     "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAE+c4XGyFPM8AAAAAAAAAABPnOFxshTzPAAAAAAAAAAAT5zhcbIU8zwAAAAAAAAAAFoJ6OAV2jJAfY/GdXXIKkA="}},
     "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ocq80b+8EUHx6QVUqTMOQTfYcfx50w9Be1tXRDIZEUE95SBXp14QQZcEc6ssrRFB7AbMVxPyDkH2wDYqH5sQQfC2omVW+RBBvVY5SnB2D0E="}},
-    "comfort_penalty_eur": {"$shared": "s12"},
-    "protection_penalty_eur": {"$shared": "s13"},
+    "comfort_penalty_eur": {"$shared": "s15"},
+    "protection_penalty_eur": {"$shared": "s16"},
     "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hfocmX2qJkCcucz4xrIkQOoIfvxn6iRAMsHR4CeJJkCYT+6Gcc4mQOCJhrfKRCdARO57j67vJUD1OL/KTMAlQLwvplgLxyVAAvATWTQEJkA="}},
     "vehicle_value_eur": {"$shared": "s1"},
     "reserve_penalty_eur": {"$shared": "s1"}
@@ -482,7 +492,7 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s14"},
+    "balance_eur": {"$shared": "s17"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "5HB3MkMO1D/IeyKp3KrSP0hoy6dsPNA/bfgg2uJN0j8g1RdIGDvSP3R2Iy3GGdI/o0FXDg5b0j9W+BgBOcjJPwLAJqRsx9I/V9Q8ItC30T8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
@@ -505,7 +515,7 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s14"},
+    "balance_eur": {"$shared": "s17"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Cr0Z2Fay3D9rWOR3B7zbP9u63zqmDNo/KMW5pJd72z/W/W2ukW7bP0HZB+Z5V9s/N/zADbiE2z9CkSOYYoHXP46Y3QfTz9s/oiWrlJUT2z8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
@@ -528,7 +538,7 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s15"},
+    "balance_eur": {"$shared": "s18"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj/h9iX9N83KP+H2Jf03zco/4fYl/TfNyj8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
@@ -551,7 +561,7 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s15"},
+    "balance_eur": {"$shared": "s18"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8HUXO2Rfv2vwdRc7ZF+/a/B1FztkX79r8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$shared": "s1"},
@@ -574,13 +584,13 @@
     "shared_heat": false
    },
    "result": {
-    "balance_eur": {"$shared": "s16"},
+    "balance_eur": {"$shared": "s19"},
     "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4/wAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
     "vehicle_target_penalty_eur": {"$shared": "s1"},
     "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "J2GzH3yVgUAAAAAAAAAAAMkOqt+5gW1ACVKdiul6hEDd4XF5CxNFQHcq7ucY43xA/RKtB+ozb0AiD/0V0J6CQAAAAAAAAAAAm2N0F60WbUA="}},
     "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8H8AAAAAAAD4fwAAAAAAAPh/BPk78K27GEA5ozGssk0OQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPj/AAAAAAAA+P8="}},
-    "import_limit_penalty_eur": {"$shared": "s16"},
-    "total_eur": {"$shared": "s16"},
+    "import_limit_penalty_eur": {"$shared": "s19"},
+    "total_eur": {"$shared": "s19"},
     "comfort_penalty_eur": {"$shared": "s1"},
     "protection_penalty_eur": {"$shared": "s1"},
     "heat_terminal_eur": {"$shared": "s1"},
@@ -676,6 +686,236 @@
     "comfort_penalty_eur": {"$shared": "s1"},
     "protection_penalty_eur": {"$shared": "s1"},
     "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "standby: auto, all plans",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s20"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "UGutUckG8D8SW67lgojwP5c18W1a8+4/nZhNpCdh8D/PILx788nwPxoLRbRc0+4/I0o7WRXb7z95rCeZG83vPynGZrVa8fA/1B64NiIX7z8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ILmJfOjpOUCi2PwfLcc9QAwNzlNRG0FAiw7pUfbFQUCL7BI3XAk7QJkxYJOrmz5A6YqmBINiOEBc8YqAS6oxQBNMs/VRokBAeq7P4yRiQUA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/SgfOi5uWUAgViy+WxdmQFTqkry+iV9ABtRgre31bUBNkqew6pJhQDYr7hu4M2FAE9lOMcCuVECHaiha6yZbQK68f/usPmBAym9l5q/xZkA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "7NcpAgBiYEDWT9VCM7BqQMnxMloAmWRAepzAW9aXcUCWpHftbIBlQDJZdVHKrWVAGrVsRdKmW0DHzhc9djhgQDD//8zI92RAA8UCfHX0a0A="}},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "standby: fixed, all plans",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s20"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "jVeEVywpAEBGzTayBQkCQIlXznZsPvw/KvyOl3F3AUAMJh8SFfsCQLXh1+IWyPs/ztfbYJaX/z8Df9Ff5GP/PyADgHPVjANAunXGQ8bC/D8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "R6P2jsjMHUC5thuFNB8hQF1uaXoTrCNAJ36h1E9wJEAaxUMbWBcfQDySpsNimSFAs0fqp7AKHEAKl7bQflAUQInzVcruICNAkVfTMob9I0A="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "EGRGHtBAXkDsBpd14EdqQL9Dwm9zwmJABb/YXEDScUDvphDEHuhkQFGrRWTedmRARJ2gmOGaWEDlj+pwkSZgQODmKohaU2NAqVwPXZxLa0A="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "5DxpCuNbYEB6opSNshJsQIco38/3cGRAPAvG2lXHckB5dYfN10JmQIXRiYJUHmZAQoJCx1X8WkCkBDza0RlhQBaDgCig6WRA8CaVskIbbUA="}},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "standby: targets, all plans",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s20"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "o0dpViUcA0Cctuxpj1MFQDbtli3vsgBAMdUzb2qnBEAaMt7pynEGQE+vPVP4bABAE+CE2bmtAkC9TdVXKY8CQH9Cuz8kHgdAwLh/ii8BAUA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "zdZ3pYT1gkBTppH6oTaJQL4VdQyCZ4FAqkS4KaJ1gUCqRLgponWBQGXSIMxhY4VA6aCuHMmCi0CqRLgponWBQDynQKDPzIlAor8SLss1hkA="}},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "lRcFnfPTLUAIXTDfUiMxQCL/u9/OsDNA61D8bTp1NECeBPms0h4vQEIng4GenTFAfuSZcW8RLECrO9bCYVUkQJqSVLeIJTNAcbOnL1UCNEA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "CrBg7sXCWUDgBlrv12BmQPZhB4qn8l9AEpiUNZdZbkAt0l8NYM1hQOYCdM3wbGFAa/2k2IzzVEAbql0lPYFbQFoC5Y22dGBA21FNWQI+Z0A="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "uHICCeo1o0DIJIFt/KSiQHEOVyK6XqNAhx0ML/pDoUCjeNfcw16iQAhnVT0ZxqRAvTJmjrcDpkCZsGEu1rGjQD4Nhm82mJ1AAcHInCyaoUA="}},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "m4zOXhQRm0AI0zf/iIiVQAt6vgGXrptAzlZrtU6dlUAcLKWPSICZQCKJFXn1VZxA2OgZRxO2nEAKNka/c7+cQBW6d/fGl4xAzRSJKgDRlEA="}}
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, all plans",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s20"},
+    "terminal_value_eur": {"$shared": "s21"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s22"},
+    "total_eur": {"$shared": "s23"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, all plans",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s20"},
+    "terminal_value_eur": {"$shared": "s21"},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s22"},
+    "total_eur": {"$shared": "s23"},
+    "comfort_penalty_eur": {"$shared": "s1"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s1"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "slotheat: fixed, all plans",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s24"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "s3UZ134X5T+HBMpjR3jkP3T8YA2IWek/kjf1mh/Z4T9E2+JTXn3kP1USoH4SvuQ/ibwTBhB67D8CsS5wm7XYP5ZrEr9Ut9c/FAwj8b0z0D8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ujkQ0dh38j8LHeosb8MAQLbmRlN0uQJAavAxW5ZGBkDYyeqXyGAEQEi8IfgrUQNAvaxGaxZxBkAcc4KJKY4IQJdgDQi5RAVAOrU/h6xXAUA="}},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YSuVwmvgz0BSg4XotFzEQB2fd2uKYcBAjy8yTV7ouEDVE+BTyL/PQJVvrgGRAslABwhyHXGTwEAQMoOa4wPJQDp6MPI6gMZArCdDDWFlvEA="}},
+    "comfort_penalty_eur": {"$shared": "s25"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s26"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "slotheat: auto, all plans",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s24"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ViXA00A8/T/ukPOhXHr8PxGYDcjEKAFAeAr35sgz+T+de0JUj4D8PwJw1+Zaz/w/ss+pSJ3yAkAcMywG7iXyP7reKIRGcfE/G92cJqIw6D8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "q34RuuNU7D9WlyruZbf5PyLRH1yJufw/muEf6hsWAUDxV0r09EL/P3YFv25Iov0/OlLmWbU2AUBme7rmu9UCQAmTTRhRUABAL8b2Oc+a+j8="}},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iklS07Pfz0CRpfp65FvEQFcAUXqXYMBAhnVSyrPmuEDz5PxP6r7PQDYnpX61AclAs3/MNWCSwECMtG9PKAPJQBvbJpCPf8ZAx26MDl9kvEA="}},
+    "comfort_penalty_eur": {"$shared": "s25"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s26"},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, all plans",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s24"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KR/wD9QQA8AHBwC7UjEDwMzTc2pcMgLAsHDV6ky6A8DZfcPPSDADwHoslTMUIwPAdrzpq/qOAcChkXqaUdkEwPX9rD9E8wTAQnfLf2UJBsA="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$shared": "s1"},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "904dfmbhz0DQqqL6Ll3EQCKtHwfoYcBAqfsAjZvouEB8nLV6D8DPQB8UlmvkAslAHtKZjpaTwEDnQdoL3QPJQIbeBf5ogMZAsf1ZEzhmvEA="}},
+    "comfort_penalty_eur": {"$shared": "s25"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ulA6BSDN5T9zQ+tNcnq5P8fCT8FzH6k/AAAAAAAAAADVnCcxxcrjP4PiE1KOANA/Tl9OCAkLwD9ynJtUDwPQP9+FVnI31dE/AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "heated: fixed, all plans",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s12"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "xIjKR3mg4T+xCw61oYDHPyjNr+u1cOo/AAAAAAAAAADEiMpHeaDhP7ELDrWhgLc/sQsOtaGAxz8AAAAAAAAAAAAAAAAAAAAAQUh8Ml7NvD8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ur41v0jyDkCXquG6z6wUQHTa60UVtx5A9o8tw003AkBkrVnkz5YKQBTrq2PFyfQ/wOmXjQL4A0DqbTnzuRL/P21ADcufPRZA7KNBrKIHEkA="}},
+    "import_limit_penalty_eur": {"$shared": "s1"},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ELqfohpQwUBTJjmPrijKQA19dfd0o8lAh3bpBDNOykDpHQC23rm6QFHTcI3o4L5A78nhaThWxUCIshfbYLC8QDvjSaPOssJA06Kv8/pltEA="}},
+    "comfort_penalty_eur": {"$shared": "s13"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL126nARop8/AAAAAAAAAAAAAAAAAAAAABn90aMfH7E/AAAAAAAAAAA="}},
+    "vehicle_value_eur": {"$shared": "s1"},
+    "reserve_penalty_eur": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "quarter: auto, all plans",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "plans": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "shared_heat": false
+   },
+   "result": {
+    "balance_eur": {"$shared": "s7"},
+    "terminal_value_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "tfj3/HyM3z+yfd4DojzYP+DRuRH7f7I/eKElbncNoj+Tdqsa60rkP/Ekj1xaHdA/nBR21ZnP4j/ScmBQ+FbzP09fCQdlfPM/T18JB2V88z8="}},
+    "vehicle_target_penalty_eur": {"$shared": "s1"},
+    "full_charge_penalty_eur": {"$shared": "s1"},
+    "ac_break_even_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "vn9tt2pyG0D4Bcxi+eMbQOPEqdnwOxZAQw4XLIVGHEDk+Bsb31IhQHzywVeS0RxAC0BiQsMDHEAgNJqD3TIeQPjDulWYZSJA99NXxjcuIEA="}},
+    "import_limit_penalty_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "vOnDXa6HW0BqzYlHnjlVQCTgeVNAbFVAh0g6N2GgRkDnZ8rBI9FKQGumcnwTCkFAAbn7GnXIQUAGJJG1tyU1QLxiWI/rK1ZARiKNuGaLUkA="}},
+    "total_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fCtu8mV7lUBIHxsb1R+kQOCO0sHJVZxAa3r19b6GpUATF+7YFkiPQInbNaxv7ppAn3MizNxEoED+UaEWa/K0QOxjFaUYv5BAS7rvwBAQnEA="}},
+    "comfort_penalty_eur": {"$shared": "s10"},
+    "protection_penalty_eur": {"$shared": "s1"},
+    "heat_terminal_eur": {"$shared": "s11"},
     "vehicle_value_eur": {"$shared": "s1"},
     "reserve_penalty_eur": {"$shared": "s1"}
    }

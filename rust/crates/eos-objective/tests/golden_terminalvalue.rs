@@ -3,8 +3,8 @@
 mod support;
 
 use eos_objective::terminalvalue::{
-    ContinuationArgs, ValueCurve, build_continuation_curve, combine_batteries, interpolate,
-    trailing_window,
+    ContinuationArgs, ValueCurve, build_continuation_curve, combine_batteries, highest_soc_wh,
+    interpolate, trailing_window,
 };
 use eos_parity::{Alias, Error, Value};
 use support::{
@@ -162,4 +162,14 @@ fn combine_batteries_matches_python() -> Result<(), Error> {
             Ok(())
         },
     )
+}
+
+#[test]
+fn highest_soc_wh_matches_python() -> Result<(), Error> {
+    replay("objective/terminalvalue/highest_soc_wh", |call, report| {
+        let pool = common::storage_params(call.arg("pool")?)?;
+        let batteries = common::storages(call.arg("batteries")?)?;
+        report.add(call.compare_result(highest_soc_wh(&pool, &batteries)));
+        Ok(())
+    })
 }

@@ -14,6 +14,8 @@ problems are ``kernel/problem/scenario`` and ``objective/objective/problem``, th
   ``thermal_comfort_cost``, ``heat_shortfall_eur``, ``best_uncovered_prices``,
   ``break_even_unit_cost``, ``held_full_charge_soc``, ``objective_parts``; and
   ``value_segments``, ``heat_value_per_wh`` and the dataclasses with their defaults.
+- ``expected_slot_electric_w``, ``expected_electric_w``: the electricity a heat pump is expected
+  to draw, for the devices of the problems and for devices that must not run.
 """
 
 from dataclasses import replace
@@ -82,6 +84,7 @@ def curve_fields(curve: ValueCurve) -> dict[str, Any]:
             "min_soc_wh": trace.min_soc_wh,
             "conversion": trace.conversion,
             "slot_duration_h": trace.slot_duration_h,
+            "import_excess_eur_per_wh": trace.import_excess_eur_per_wh,
         }
     return fields
 
@@ -375,6 +378,45 @@ def heat_value_per_wh(
     if slot_duration_h is not None:
         task = replace(task, slot_duration_h=slot_duration_h)
     return ob.heat_value_per_wh(task.thermal[device], task, scale)
+
+
+def expected_slot_electric_w(
+    problem: str, device: int, heat_w: Optional[np.ndarray] = None
+) -> np.ndarray:
+    """Call ``expected_slot_electric_w`` on a thermal device of a problem.
+
+    Without ``heat_w`` with the heat the constructor of ``Objective`` takes: the heat expected
+    per slot of the device or, if it has none, the heat expected after the horizon in every
+    slot.
+    """
+    unit = osc.problem(problem).thermal[device]
+    if heat_w is None:
+        heat_w = unit.expected_slot_heat_w
+        if heat_w is None:
+            heat_w = np.full(unit.slots, unit.expected_heat_w)
+    return ob.expected_slot_electric_w(unit, heat_w)
+
+
+def expected_electric_w(problem: str, device: int) -> float:
+    """Call ``expected_electric_w`` on a thermal device of a problem."""
+    return ob.expected_electric_w(osc.problem(problem).thermal[device])
+
+
+def _barred(first: int) -> Any:
+    """Return the first device of ``slotheat`` (30 hours), barred from a slot on."""
+    unit = osc.problem("slotheat").thermal[0]
+    blocked = np.arange(unit.slots) >= first
+    return replace(unit, blocked=blocked)
+
+
+def expected_electric_w_barred(first: int) -> float:
+    """Call ``expected_electric_w`` on a device that must not run from a slot on."""
+    return ob.expected_electric_w(_barred(first))
+
+
+def barred_device(first: int) -> Any:
+    """Return the device of ``expected_electric_w_barred``."""
+    return _barred(first)
 
 
 def stored_energy_value_each(segments: np.ndarray, energy_wh: np.ndarray) -> np.ndarray:
@@ -1048,7 +1090,60 @@ def _module_cases(rng: np.random.Generator) -> list[Case]:
     held.call("a negative count", np.zeros(0), current, -2, NAN, 0)
     cases.append(held)
     cases.append(_parts_case(rng))
+    cases.extend(_expected_cases())
     return cases
+
+
+def _expected_cases() -> list[Case]:
+    """Return the cases of the electricity a heat pump is expected to draw."""
+    rng = np.random.default_rng(SEED + 3)
+    problems = ("quarter", "heated", "slotheat")
+    slot = Case(
+        "objective/objective/expected_slot_electric_w",
+        expected_slot_electric_w,
+        "expected_slot_electric_w for every thermal device of the problems with thermal "
+        "devices: with the heat the constructor of Objective takes (the heat per slot or the "
+        "one expected after the horizon), with random heat from below 0 to above the highest "
+        "heat of a slot, with NaN, and with fewer values than slots.",
+    )
+    after = Case(
+        "objective/objective/expected_electric_w",
+        expected_electric_w,
+        "expected_electric_w for every thermal device of the problems with thermal devices: "
+        "horizons of 24 hours and of 30 (the efficiency of the last 24 hours counts).",
+    )
+    for name in problems:
+        for device, unit in enumerate(osc.problem(name).thermal):
+            label = f"{name}, device {device}"
+            slot.call(f"{label}, its own heat", name, device)
+            heat = rng.uniform(-500.0, 2.0 * float(unit.heat_limit_w.max()), unit.slots)
+            slot.call(f"{label}, random heat", name, device, heat)
+            after.call(label, name, device)
+    unit = osc.problem("slotheat").thermal[1]
+    limit = unit.heat_limit_w
+    edges = np.where(np.arange(unit.slots) % 2 == 0, limit, np.nextafter(limit, np.inf))
+    slot.call("slotheat, device 1, heat at and just above the limit", "slotheat", 1, edges)
+    signed = np.where(np.arange(unit.slots) % 2 == 0, -0.0, 5e-324)
+    slot.call("slotheat, device 1, heat of -0.0 and of the smallest float", "slotheat", 1, signed)
+    slot.call("slotheat, device 1, NaN", "slotheat", 1, np.full(unit.slots, NAN))
+    slot.call("slotheat, device 1, fewer values than slots", "slotheat", 1, np.full(3, 500.0))
+    slot.call("slotheat, device 1, no value", "slotheat", 1, np.zeros(0))
+    device = Case(
+        "objective/objective/barred_device",
+        barred_device,
+        "The first device of the problem slotheat (30 hours), barred from a slot on: the "
+        "devices of expected_electric_w_barred.",
+    )
+    barred = Case(
+        "objective/objective/expected_electric_w_barred",
+        expected_electric_w_barred,
+        "expected_electric_w of a device barred from a slot on: in all of the last 24 hours "
+        "(the mean of the power it draws at all times), in a part of them, and never.",
+    )
+    for first in (0, 6, 7, 18, 30):
+        device.call(f"barred from slot {first}", first)
+        barred.call(f"barred from slot {first}", first)
+    return [slot, after, device, barred]
 
 
 def _parts_arguments(

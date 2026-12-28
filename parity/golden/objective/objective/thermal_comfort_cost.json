@@ -43,72 +43,72 @@
   {
    "label": "8 slots, 9 temperatures from slot 0",
    "args": {
-    "temperatures": {"$nd": {"dtype": "<f8", "shape": [9, 3], "b64": "GomgkiP0K0BBuT82PDUbQGqy6vchxCxAvmoj+EgpJkCGy9lrrfAiQKpKJn3xMR1AQqcdmHFxIUA8adTrHRQ5QO+ozgGi2DlArX+R5X+lI0AIopC5iqEqQAvE2GRvtjdArvb1f18LJUDkJjA6TWIlQJ7BYiaNUjBAOnJZ2a21KEDNGpENncA7QKcTfEsi1zFAbiD3YuidMEC0tJlypJ8mQO5jd3UNXixACnCEfSeHNkBPCWqC3tU1QLwUrxYSIjNA+epv2KHtIkBLV9MqlzQvQBlfT5wWBidA"}},
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [9, 3], "b64": "9Hew3ydMOkDF/ZiQDm41QNYD5IHuSDZAei/mHpJPGkAw3nHzuDQ3QOQYxlxZpzRAGAz7XGDmO0B8cjhKCo8kQInXjtg23yxANvWDL0SoGkCLqin6RXoiQKZDyC41rjBA9eb+j+fKOkCWZ8eNKbEnQMgrvPhZ7SJAeYJ08g46LECFUPora6k3QMCZw+yvgzpA6/sIK4dfHEAEbgsgXQE5QO8pN9yLazdA8NwzcGHbN0AmlMvK3bg5QLc1eqVxjjhAfHhfDcqBIED4x1bmi2cyQGCqGRjXmjpA"}},
     "start_slot": 0,
-    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "DrleWAUsNEA+Nus+XDszQCEYvFksmzNAkcuye4zKNEDuPtxQOJAzQPDLgpvD+jRA+Lra1LACNEB6lMZtNOwzQA=="}},
-    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "DpbKdt/WNkBSPPvFLQE2QOI181jRLzZAKAJiHB5bNkCq9nqLBns1QGzSU54e8DZA7Fa3EQxUNkACP+FOCN82QA=="}},
-    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "dze0gRLrIEDu6TGGf2YnQAyJXNBLECNAxeVoNdOLKECXpzjL1kAjQIPBqBH/WCJAJPsoUW/HK0DTFnRvUEwhQA=="}},
-    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "BDz8Qlgg0z80tBgb5TXoP19hGOm5LdI/PLKaMhWE6z9EjvCqtkTgP4UN/cWr3NM/4OqvMyMc2j+Nkmvkh1/lP/4QPZSqWOM/0h0JqZ+j3z8="}},
-    "comfort_price": {"$f64": "406077c39b57ec0b", "repr": "131.7426277844646"},
-    "protection_price": {"$f64": "408544d754d28d7a", "repr": "680.6051422547746"}
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "3WuCbjzTNEBEKCzzbCczQCcVUXraoDRAMmnBC2bzNEAlxBv/H700QDyOo5E5OzNAS9GjTYzrNEDczIeqKQozQA=="}},
+    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "0CMV77YvNkBlmVmzgLw0QN4ltfV5AjZAaSqMgbeqNkBPpulj8wM3QIB7wbdS/jRA83WIfcmDN0A43cTniw41QA=="}},
+    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "GxY+/gcfJ0BoaQdLA9YqQE9Zq9UOTiNAUQlEpRXVJ0BU2/ibv+gpQEjYAscBOCRAH8DuL5dRJkBQ8C+o99cpQA=="}},
+    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "NUUJM9M75j80/SzpwoPVP7RU3st2WuY/3oMtpiGj5T/Emr2exIjcP+DmImYZq94/dFnz37tf7j9KUc4gY+vqP5IP/FV8Tdg/LjlNmHBh7T8="}},
+    "comfort_price": {"$f64": "405d8a5ecf354e6e", "repr": "118.1620367069788"},
+    "protection_price": {"$f64": "40858b82fba1ff0e", "repr": "689.4389565139734"}
    },
-   "result": {"$f64": "40b575fad102eaa9", "repr": "5493.979751760759"}
+   "result": {"$f64": "40cd6188a6f1462a", "repr": "15043.06759468008"}
   },
   {
    "label": "8 slots, 5 temperatures from slot 3",
    "args": {
-    "temperatures": {"$nd": {"dtype": "<f8", "shape": [5, 3], "b64": "lcUvoTwWFUDSSa+Vr1cvQIsrLzwd+TFAZBXk9PiwJ0ABdeGVbgk4QOGvDZr/0jpAwM/Nri89KUDWx4gOW0oiQHRMnrOjijdASdfZ1lE6MkA8haVyEf4uQJfDkRPQEzZArcYycjybOUDJcQTHjmUnQN+31HBLmjdA"}},
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [5, 3], "b64": "zC9G0Y52JkDYsfT5n+gzQJYlx1F8xTBAYqgYYortGkB6eV+x+ggxQNPcqi99lTpA4mrVmUZ0OEB88wTOtQwkQB5cXHyZrCNAyfQ7BIldOUCiEdG5tPItQIKpcWsNfR9A+usGJ75pOkCEhPbhxEI4QO0vdKl9eidA"}},
     "start_slot": 3,
-    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "/RBl4z9IM0DnCB4taFMzQL34ZUNA3TNAwWY8lidPM0Cp/PGrSFYzQIjoPicY5jRAAELkhpMjNEDGaxCr/MkzQA=="}},
-    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "LjimE/myNUAh5Sw/g1U0QJh2uSEguzVAsUEeZDbQNUACS+uHhzM2QMphbz3cNDdANHK06YyeNUD5ZBRroDc1QA=="}},
-    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "xO1Nta/YI0AS26lMC1wsQJbzKfhm/ixADEdafqPNJUBYJMxDcHUjQO7S9CDw8ShAzx9B27UGKkAkpjy50UApQA=="}},
-    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "7JcTNUVt4D9qgv0+0tXdP2hP0iG13+Y/SoZ78X0q7T+I/xlBw5ncP8LRejpFMeg/TPzp4HaA1j+0m3Zi/MDlP7AC6osiV9Y/elvUF7CM7T8="}},
-    "comfort_price": {"$f64": "40613704cfa58cf0", "repr": "137.71933729490365"},
-    "protection_price": {"$f64": "408f6252492251f9", "repr": "1004.2901785546557"}
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "tBtCHPe7M0A/NBtHnnIzQJpQU8TImzNAa8thojwANEBTYJwd5HEzQIonnBPHYDRAnEG5HAL5M0A2ltO1WC4zQA=="}},
+    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "WJu0uQ9kNkDur4dAy381QCbvs5zB3DVAGSb4IczxNUApri21Z/c1QPeSQyHObTZAdmUIlaLxNkAE4g+JOrA1QA=="}},
+    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "YqziwsvBJUAlrX4WsUInQIxmDyigzSxATxEdaOC9I0AQMY0dm4grQIBKUtb54ChAXmrGUgm5LUA8AZw1FREoQA=="}},
+    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "dOusIpIY5D8v6r1itkPZP05JV59WueM/1N6mh7ZUzD+mhTY22C7rPx0XFe6uas0/AnZzSsUB0T/mIL6NwJLpP8Y0oAtM4ug/9zVypg7u0j8="}},
+    "comfort_price": {"$f64": "4055bff0f0e8b917", "repr": "86.99908087469917"},
+    "protection_price": {"$f64": "4083982a57994167", "repr": "627.0206748936733"}
    },
-   "result": {"$f64": "409d1595183c0447", "repr": "1861.395600259553"}
+   "result": {"$f64": "4097e1b0b4b07c04", "repr": "1528.4225642753308"}
   },
   {
    "label": "8 slots, 5 temperatures from slot 6",
    "args": {
-    "temperatures": {"$nd": {"dtype": "<f8", "shape": [5, 3], "b64": "XdJNOgJXOUA+uFXMdgQ0QEhKtHvndxdA9nbQ/51vGEBIiQGTR2I2QHPxYJ59zTRAT3IlX8QXL0CUPsXmQAAoQOOZBJmitRpAv243Gi1IOkAslXemZlU7QFQUuYU1CDtAQf3XQe2OFUDG+W6crgs4QC2cjAX2iSxA"}},
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [5, 3], "b64": "fokGMRuZLkAQAAOXtOUbQNlkOjXW1ilAstWkG+aLO0B/edLpfOg1QGim1XggyihAoY7EUI/6LUC6RwmcP8w2QP+ROVGSfzZA2KOxMQ5NMECIglLYf1QzQJxsAYqU1jZAmoBkts9+G0A/MTzEXYUnQKY+XRx5ZTRA"}},
     "start_slot": 6,
-    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "BAzf+GhKM0CdHrFL2uQ0QBpSQOoAazRAJsXpBvoANECuWamVbEE0QJPVNfKKzzRAtiTk/xjjNEBcrhFlrXYzQA=="}},
-    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "SApkMFW3NECM2BaUZxY3QPHyJKddDzZA8xLkLXK7NUCzaIxmmYg1QOy2ZToC7zZAr9REVFr/NUCDeZiog3E1QA=="}},
-    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "Jy5/2OJeIUBFzCCQyAkmQKhwC+EozyZA2FEsDQDwJkDg9Hw+DjkrQMrrKiR27SJAtkXcL4MwJ0A21qeqbq0qQA=="}},
-    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "+Mn/mUzd5j/Ym+rtMD7TP9J8MQeT+O0/rHVw+ouN5z/cGVNdc0fQP/yKeQ5ai+o/Eo661mDh7T9d3iJ/YDPMP/q0AyFpGN4/12FuFpnh2D8="}},
-    "comfort_price": {"$f64": "406137608a610ac3", "repr": "137.7305347342827"},
-    "protection_price": {"$f64": "408d8832f731d514", "repr": "945.0248855488921"}
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "Who5ecdeM0A1oZhvkT0zQN8ocjzVhzRADlVxxa9eNECFgEboRVIzQBkyurAQFjNAgxgCk6XQM0DCzKBZxb4zQA=="}},
+    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "8sJfv41hNEAE40pAbcw0QKSEUUMyJDdA66SU0Al0NkD0aWLbQd00QKShtfPIrTRA6oeD/BCDNUAoT10Wyv00QA=="}},
+    "protection_min": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "cKnhu7afKUBMsjIw8TslQNb8A6/iOipAEvzZfubQK0Dwg8yfDiQiQDzz40nWTyxA8t2/WgZsJUDeo+dtCHQgQA=="}},
+    "hours": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ht2I920F7T9k6UyXyTPtP6RSNqyWK+o/ngebB6dy7z8HM9dNOgHaP+0mv1gHC94/akP3H98i5D+k3Xl1EpLlP+yiaTxyk+U/RxIhG0YDzj8="}},
+    "comfort_price": {"$f64": "404bd697f32f4f73", "repr": "55.676512144184834"},
+    "protection_price": {"$f64": "40811eb2053c4c2f", "repr": "547.8369240484952"}
    },
-   "result": {"$f64": "40c7d5c6d50e7f4c", "repr": "12203.553376972348"}
+   "result": {"$f64": "408b79f30d2f6875", "repr": "879.2436774924996"}
   },
   {
    "label": "4 slots, 1 temperatures from slot 0",
    "args": {
-    "temperatures": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "YBZ/TIgpLUCJJri8PNIUQE7O4U8KRDpA"}},
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "yhQoVEvEOUA5JEfrMOMeQOELB+8rcSlA"}},
     "start_slot": 0,
-    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "t/TaiAF3NEA/q87IGuQzQAUczi3PnTNARHsx3t5vM0A="}},
-    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "LcJomRYfN0Di0Z9h9tc1QHbJ3TOJejVA5d43p9ByNEA="}},
-    "protection_min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "FLOOiyFCKUAJBiaxcCUjQHTHeUMhdCRA/rL0QG0JLEA="}},
-    "hours": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OOmJ4BNm6D9+1B2YQlfuP8fDtt4fptk/ZLJjLMNc6D811lrDpr7gP/LTp78N9Og/"}},
-    "comfort_price": {"$f64": "405ff4fe2e1b375d", "repr": "127.82801392228926"},
-    "protection_price": {"$f64": "4082a021892d3037", "repr": "596.0163749246921"}
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "OvBBQhRLNEDLdLqMJ18zQOlyIoFCtTNATbMAH+j6NEA="}},
+    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "jcj+AYIGNkDzm6J/Qdo1QEI6wmjjiTZAGTFcL+/WNkA="}},
+    "protection_min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wwwHDtcpLUDFLOULEPkhQLrT8m1kBCtA9mIc+KtKK0A="}},
+    "hours": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "pRVwl13U3D9+G6chVDvsP+WmnW926d4/1BVBUYmJ6j++GX0f5TLvPyKtpCkeTOA/"}},
+    "comfort_price": {"$f64": "404d813274d31786", "repr": "59.00935230548116"},
+    "protection_price": {"$f64": "408e076a2e346078", "repr": "960.9268459407749"}
    },
    "result": {"$f64": "0000000000000000", "repr": "0.0"}
   },
   {
    "label": "12 slots, 13 temperatures from slot 0",
    "args": {
-    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "imqqNIE8K0AoLpmBwPsyQKaDHi2ZDTJAtY2SuaS5OEBby9HQzYo6QNzfkr6rsS5AutpaWq9qKEASA/+mt6cnQJbubfvHziBAs7WYGv1BOkDr9lBPhDA6QACJ0Rq3+DNAzw1rMyC1IUD1rJh6VnQ2QM4pOcAHMyhAYANZDbZiJUBmkFuTQpAnQHf9d1e5ZzZA+brrEgwVNUD2FooWaiw5QAxQtvt1qjBA1qPM82ZXIkDr065DM4EbQCfULaKxAipAZ+7lXFm3OUCKFuX7llg0QK5hpqfgnjVATDGSL1UiHkA6pX+YGVguQHXuEg/VORtAGP2/bm7lLEDpFLYnc1g1QI6sl4V6NBhADBYgOGzCJUBAZ2tdPbMwQAg4JGy3ISZAg0Cg3kNAIUAktrP8epcmQCnZiW6ZsjlA"}},
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [13, 3], "b64": "gPqeysfDKEBkOeOOUjU7QJ8Aed4+sxtA4INJkJFNHUDFfV6wVe4bQAmu80IiSCdAlv2dy2n/OEAiW/b0BHAzQPod8HQ+4yVA9ALsjbMiGkBnvvIsi7oUQFb+p7QcCyJANDh9B8zPKEAlwRs9eNk6QMVni+lanhVAMFLU5198IkAMO39QvCwpQM0/DWon3iRAgJp8veyXLkCWWK0jYBUsQEaL9HT/9zFALbNclXidMUAHnAEerNsmQCaN1ZpBdxpAe16LiscfNEC7gAu2s6M5QLh4ACh6dy5AfJGkcsrRHEByuASAE983QDtjc/FQYCdAATTbiDTtNECEoOLtwfAhQPk0GHYTgy5AlOF7gOdFMUD7uX8TeEkXQBHbxwjRWTlAoDZg9z2fM0D1H13CqAIUQMAk9ffvtDNA"}},
     "start_slot": 0,
-    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "KG3nyORvM0Ahxg6NAw40QM3t6aRdJDNAiGw1DqRMM0DsOvU0XUw0QFSKf2rZdjRAv9aoCjfHM0CY1EBn2Vw0QOfwK4mEdTNAuSxpjqF3NEABHWa1kfAzQCMeFVOMFDNA"}},
-    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "vOsUidW4NUA2NibKcS82QGDEz9vvnzVAbpK29yEbNUD53Rio6bQ2QEa8lC2kbDdA5EejvEVHNUDQUIU8raU1QCT1oSM3ejVA4yGBuYzXNUCu+JTA/Ec2QIDX13+f0TVA"}},
-    "protection_min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "KrbUPO0uJEATJfu8OXogQEvi4BnY3ClAzruUfiWzIEDXZHroUzkrQBgZK9NkBytAKtuTrcrEKkDA/AibzB4qQFUo5Xbx/CtAtdofX29XKED++hWxMdgnQGRXru0ZMCtA"}},
-    "hours": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "6Mf8W0qp7z/wNWHzlOPXP4oZUq6G1uc/7OVnOQqy5j+MhMp7F0DqPxiDBvcrqu8/d6mG5Vb51j80mDfmn4DqP5yiSUIIbuQ/d5C8CkYu0z++FxbmYwzrP8SzwqD+Quc/4BvU/MdQ0z8OQ/kmLYbuPw=="}},
-    "comfort_price": {"$f64": "4062a0f11e79dede", "repr": "149.02943347742888"},
-    "protection_price": {"$f64": "4086ccbbd69bca8a", "repr": "729.5917179270921"}
+    "comfort_min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "N+0InvOtM0A/6HQk7680QD0b9vJFnDNAFc0n4HwrM0DOeP//ZFE0QNNt/OzbwjNAArMx/RdxM0Bw1Dp/I4wzQA5qTPrzNTRAFGGI+ykFNEC5VZTD7nk0QGU2bizYtzRA"}},
+    "comfort_max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "UKCO4G+NNUAASZP+fU82QD4MK8/FHTVAk+nX3ME0NEDzzydMN4c2QNsPl3s9FzZA3bpJNlE1NUA26WBKpRU1QOzI3eK/5TVAOFJ4XO0FNUAnBQzj1hU2QGse2yX1zjVA"}},
+    "protection_min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MgdTcEXlI0CmCrO6ytEhQG4vGyyD1SZAVN3bATuFK0ABym33Y9gsQPs465vLkyhAPCvVcHcjIEB9YGYlwTMnQL8UL6sunydAtCjCGVh6JUCONahX5fcjQD6GNgkVdyZA"}},
+    "hours": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "YjxARmxH7T9aCbIXqr/sP+KI34zwQ+U/Nl5M3owG7D+kTQFkh6frP8YW0JHnt+0/onyQXfdO7z/gaF+Sk6naPzehFnwsz9s/cAzqLd565T8qKHDtArLmP5RHZ7eSP+Y/8PDE7npa5T8vWEfGdXHdPw=="}},
+    "comfort_price": {"$f64": "40562135c3b44975", "repr": "88.51890652280947"},
+    "protection_price": {"$f64": "40843b7dca5a5f1f", "repr": "647.4364211139945"}
    },
-   "result": {"$f64": "40d3dbc763b27d2e", "repr": "20335.11546003556"}
+   "result": {"$f64": "40c8dcc03a8aacaa", "repr": "12729.501786550816"}
   },
   {
    "label": "sums of very different sizes",

@@ -6,7 +6,7 @@ mod support;
 use eos_objective::fullcharge::FULL_CHARGE_MIN_LEAD_HOURS;
 use eos_objective::reserve::{
     DEFAULT_RESERVE_WINDOW_DURATION, DEFAULT_RESERVE_WINDOW_START, ReservePercent, ReserveTargets,
-    reserve_targets,
+    reserve_import_threshold_w, reserve_targets,
 };
 use eos_parity::{Error, Value};
 use support::{common, compare_outcome, number, replay, reserve_targets_value};
@@ -76,4 +76,33 @@ fn reserve_targets_match_python() -> Result<(), Error> {
         ));
         Ok(())
     })
+}
+
+#[test]
+fn reserve_import_threshold_w_matches_python() -> Result<(), Error> {
+    replay(
+        "objective/reserve/reserve_import_threshold_w",
+        |call, report| {
+            let actual = reserve_import_threshold_w(number(call.arg("planned_import_w")?)?);
+            report.add(compare_outcome(call, actual));
+            Ok(())
+        },
+    )
+}
+
+#[test]
+fn reserve_import_threshold_w_matches_python_over_random_imports() -> Result<(), Error> {
+    replay(
+        "objective/reserve/reserve_import_threshold_w_each",
+        |call, report| {
+            let imports = call.arg("planned_import_w")?.to_f64s()?;
+            assert_eq!(imports.len(), call.sweep_count()?);
+            let actual: Vec<f64> = imports
+                .iter()
+                .map(|&import| reserve_import_threshold_w(import).expect("a finite import"))
+                .collect();
+            report.add(call.compare_result(actual));
+            Ok(())
+        },
+    )
 }
