@@ -12381,6 +12381,30 @@ uses epoch microseconds. The legacy forecasts cover two process-local calendar
 days. Only `gesamtlast_simple` converts the yearly input from Wh to kWh. The
 adjusted route replaces its meter before parsing individual readings (`f/load`).
 
+### The overview (`overview`)
+
+`overview::build` ports `server/rest/predictionoverview.py` as a function of the
+settings, the time, a `Source` of stored series and the `Extras` of other packages
+(plan, learning status, absences). `overview/stores.rs` reads the containers, the
+server fills in the extras. Golden cases: `predictionoverview/{days,sections,prices,plans,heat}`,
+REST cases: `d/overview`, `d/overview_autumn`, `d/overview_zone`, `e/overview`.
+
+| Rule | Case |
+|---|---|
+| Days are calendar days of the site: 23 and 25 hours at the clock changes, also for zones with half hours. | `days`, `d/overview_zone`, `d/overview_autumn` |
+| `Series.round` scales and rounds (`np::round_digits`), `round(float(x), n)` rounds the exact decimal (`py::round_digits`). Both occur in one answer. | `sections`, `prices` |
+| A missing series, meter or setting leaves out its part only. | `sections` |
+| A part that cannot be read (plan, learning, absences) is left out with a warning. | `runtime/overview.rs` |
+
+The request reads only: it starts no forecast and creates no adaptive PV archive
+(`Archive::stored_status`) and no file (`prediction_overview_creates_and_changes_no_file`).
+
+Own limits: 500,000 stored forecast values per answer and 10,000,000 meter readings
+(400), 4 MiB for the file with the price quantiles, which must be a regular file.
+
+Deliberate difference: a quantile file with empty `hours_utc` raises a `TypeError`
+in pandas (500). Here the answer has no price band.
+
 ### Outside the parity bar
 
 The HTTP layer refuses more than 250,000 JSON entries or 64 nested containers,

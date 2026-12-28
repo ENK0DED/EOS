@@ -788,6 +788,12 @@ TARGETS = {
             "what the configuration still needs before EOS can predict and optimize",
         ),
         Target(
+            "prediction_overview",
+            "predictionoverview",
+            "parity.targets.predictionoverview",
+            "the overview of forecasts, measurements and plans for the coming days",
+        ),
+        Target(
             "optimization_comfort",
             "optimization/comfort",
             "parity.targets.optimizationcomfort",
