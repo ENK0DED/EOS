@@ -10843,8 +10843,8 @@ already.
 `provider` and `container`. The caller owns each instance and supplies settings,
 transport and the eos-time context. The store indexes whole UTC seconds. Series
 carry UTC microseconds. The first enabled provider accepting a key wins, even
-with an empty result. A container deletion reports the last enabled provider's
-key error. Updates finish all providers before reporting enabled failures.
+with an empty result. A container deletion reports a key error only if no enabled
+provider has the key. Updates finish all providers before reporting enabled failures.
 
 Call sites under `src/akkudoktoreos` and the combinations they use:
 
@@ -10860,9 +10860,18 @@ Call sites under `src/akkudoktoreos` and the combinations they use:
 
 `data/sequence/run_series` exercises both Berlin clock changes. The mean uses
 NumPy reduceat order without NaNs and compensated sums with NaNs. Interval mean
-samples the preceding value at each whole second. `run_compact` checks dense means
-and sparse floor snapping. The import models try frame then dated data before
-plain JSON. Successful model paths omit the caller's prefix and timing overrides.
+weighs the last known value by the time it holds within the interval, the final one for
+one second. Text has no mean and is filled with the last or next category. The
+neighbours of a window for `context` skip records without the key. `run_compact` checks
+dense means and sparse floor snapping. The import models try frame then dated data
+before plain JSON. An import checks all values before it stores the first.
+
+`validity` holds `validity_seconds` of `optimization/forecast.py` and
+`PredictionImportProvider._drop_covered_values`: `ImportOptions::replace_covered` turns
+it on for predictions (`data/import/run_covered`). Naive date-times of an import are
+local times of the location. `import::with_naive_input_timezone` replaces the ContextVar
+of `core/pydantic.py`; `data/import/run_location` covers it. A naive index of a data
+frame (`_localize_import_index`) cannot occur, Rust frames always carry a time zone.
 
 `measurement`, `household`, `quality`, `settings` and `batterycapacity` use the
 existing channel models, thermal sample types, device profile resolution and
@@ -10895,9 +10904,7 @@ The on-disk tests in `eos-data/tests/storage.rs` cover restart, DST, quality,
 retention, compaction, retries, reader snapshots and admin statistics.
 See “On-demand histories” for loading and eviction. Each record is limited to
 1 MiB before and after compression, 32 nesting levels and 4,096 fields per dict.
-Interleaved writes use an indexed tail until an ordered read. For spans over
-seven days, interval means weight runs of identical one-second samples by count,
-which can change the last bits of the sum.
+Interleaved writes use an indexed tail until an ordered read.
 
 Outside the parity bar: Python singletons, asyncio locks, tracebacks, log output,
 set iteration order, unused DataSequence.to_dataframe and arbitrary pandas dtypes

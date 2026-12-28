@@ -135,7 +135,20 @@
   "s92": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "XI/C9Si6hUBcj8L1KLqFQA=="}},
   "s93": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "XI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVAXI/C9Si6hUBcj8L1KLqFQFyPwvUouoVA"}},
   "s94": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
-  "s95": {"$nd": {"dtype": "|b1", "shape": [30], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}}
+  "s95": {"$nd": {"dtype": "|b1", "shape": [30], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}},
+  "s96": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AHj7D28lBgAAHI/mbyUGAA=="}},
+  "s97": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "APzxMWklBgAAoIUIaiUGAABEGd9qJQYAAOistWslBgAAjECMbCUGAAAw1GJtJQYAANRnOW4lBgAAePsPbyUGAA=="}},
+  "s98": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAAQQAAAAAAAABBA"}},
+  "s99": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AFheW2glBgAA/PExaSUGAACghQhqJQYAAEQZ32olBgAA6Ky1ayUGAACMQIxsJQYAADDUYm0lBgAA1Gc5biUGAA=="}},
+  "s100": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAEEAAAAAAAAAQQAAAAAAAAARAAAAAAAAABEAAAAAAAAAEQAAAAAAAAARAAAAAAAAABEAAAAAAAAAEQA=="}},
+  "s101": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAAAQQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAABEAAAAAAAAD4fw=="}},
+  "s102": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AKCFCGolBgAARBnfaiUGAA=="}},
+  "s103": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s104": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}},
+  "s105": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPw/AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAcQA=="}},
+  "s106": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AFheW2glBgAA/PExaSUGAACghQhqJQYAAEQZ32olBgAA6Ky1ayUGAACMQIxsJQYA"}},
+  "s107": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "q6qqqqqqSkAAAAAAAIBRQAAAAAAAgFFAAAAAAACAUUAAAAAAAIBRQAAAAAAAgFZA"}},
+  "s108": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAATkAAAAAAAABOQAAAAAAAAE5AAAAAAAAATkAAAAAAAABOQAAAAAAAgFZA"}}
  },
  "calls": [
   {
@@ -17892,6 +17905,1336 @@
             "price_kwh",
             {"$f64": "3fbcb923a29c779b", "repr": "0.11220000000000001"}
            ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "categories and context",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "configured": ["load0_mr", "grid_import_mr"]
+    },
+    "ops": [
+     [
+      "update",
+      {
+       "dt": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "label": "rain",
+       "load0_mr": "on",
+       "power_w": {"$f64": "4049000000000000", "repr": "50.0"},
+       "grid_import_mr": "1.5"
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-26T22:50:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "power_w": {"$f64": "4051800000000000", "repr": "70.0"}
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-26T23:59:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "price_wh": {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-27T00:30:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "label": "snow",
+       "load0_mr": 4,
+       "grid_import_mr": 2
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-27T00:40:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "label": "rain",
+       "load0_mr": true
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "label": null,
+       "power_w": {"$f64": "4056800000000000", "repr": "90.0"},
+       "load0_mr": null
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-27T03:01:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "price_wh": {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+      }
+     ],
+     [
+      "update",
+      {
+       "dt": ["2024-10-27T05:00:00+00:00", "Europe/Berlin"]
+      },
+      {
+       "label": "sun",
+       "load0_mr": {"$f64": "4004000000000000", "repr": "2.5"},
+       "grid_import_mr": "7"
+      }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "ffill",
+       "resample_method": "mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "ffill",
+       "resample_method": "mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "label",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "load0_mr",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "ffill",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "ffill",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "load0_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-26T23:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T07:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "ffill",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T03:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "ffill",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "grid_import_mr",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "grid_import_mr",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "grid_import_mr",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T06:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T08:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "first",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "power_w",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": null,
+       "resample_method": "interval_mean",
+       "boundary": "context",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "ffill",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "power_w",
+      {
+       "start_datetime": null,
+       "end_datetime": null,
+       "fill_method": "ffill",
+       "resample_method": "mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "array",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "bfill",
+       "resample_method": "interval_mean",
+       "boundary": "strict",
+       "dropna": true,
+       "align_to_interval": true
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "linear",
+       "resample_method": "first",
+       "boundary": "strict",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "series",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "mean",
+       "boundary": "context",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ],
+     [
+      "array",
+      "power_w",
+      {
+       "start_datetime": {
+        "dt": ["2024-10-27T00:00:00+00:00", "Europe/Berlin"]
+       },
+       "end_datetime": {
+        "dt": ["2024-10-27T02:00:00+00:00", "Europe/Berlin"]
+       },
+       "fill_method": "none",
+       "resample_method": "mean",
+       "boundary": "context",
+       "dropna": false,
+       "align_to_interval": false
+      }
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s96"},
+      "name": "label",
+      "dtype": "str",
+      "list": ["sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": ["sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s96"},
+      "name": "label",
+      "dtype": "str",
+      "list": ["sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": ["sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s97"},
+      "name": "label",
+      "dtype": "str",
+      "list": ["snow", "snow", "sun", "sun", "sun", "sun", "sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": ["snow", "snow", "sun", "sun", "sun", "sun", "sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s97"},
+      "name": "label",
+      "dtype": "object",
+      "list": [null, "snow", "snow", "snow", "snow", "snow", "sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": [null, "snow", "snow", "snow", "snow", "snow", "sun", "sun"]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s97"},
+      "name": "label",
+      "dtype": "str",
+      "list": [
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       "snow",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       "sun",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": [
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       "snow",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       "sun",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s91"},
+      "name": "load0_mr",
+      "dtype": "object",
+      "float": {"$shared": "s98"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s98"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s99"},
+      "name": "load0_mr",
+      "dtype": "object",
+      "list": [
+       "on",
+       "on",
+       4,
+       4,
+       4,
+       4,
+       4,
+       {"$f64": "4004000000000000", "repr": "2.5"}
+      ]
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "list": [
+       "on",
+       "on",
+       4,
+       4,
+       4,
+       4,
+       4,
+       {"$f64": "4004000000000000", "repr": "2.5"}
+      ]
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s97"},
+      "name": "load0_mr",
+      "dtype": "object",
+      "float": {"$shared": "s100"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s100"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s91"},
+      "name": "load0_mr",
+      "dtype": "object",
+      "float": {"$shared": "s98"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s98"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s97"},
+      "name": "load0_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s101"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s101"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AQABAQEBAAE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s102"},
+      "name": "grid_import_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s103"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s103"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s91"},
+      "name": "grid_import_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s104"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s104"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s99"},
+      "name": "grid_import_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s105"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s105"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s96"},
+      "name": "grid_import_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s96"},
+      "name": "grid_import_mr",
+      "dtype": "float64",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s106"},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$shared": "s107"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAAAAAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s107"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAAAAAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s106"},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$shared": "s108"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAAAAAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "float64",
+      "float": {"$shared": "s108"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAAAAAAA"}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s102"},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s102"},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "ok": {
+      "index": {"$shared": "s102"},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}}
+     }
+    },
+    {
+     "ok": {
+      "dtype": "object",
+      "float": {"$shared": "s40"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+     }
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", "on"],
+              ["grid_import_mr", "1.5"]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4049000000000000", "repr": "50.0"}
+           ],
+           ["price_wh", null],
+           ["label", "rain"],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:50:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4051800000000000", "repr": "70.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:59:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", 4],
+              ["grid_import_mr", 2]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "snow"],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:40:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", true]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "rain"],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              ["load0_mr", null]
+             ]
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4056800000000000", "repr": "90.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T04:01:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "3f33a92a30553261", "repr": "0.0003"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "3fd3333333333333", "repr": "0.3"}
+           ]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T06:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "4004000000000000", "repr": "2.5"}
+              ],
+              ["grid_import_mr", "7"]
+             ]
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "sun"],
+           ["price_kwh", null]
           ]
          }
         ]

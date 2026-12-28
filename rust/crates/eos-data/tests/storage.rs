@@ -170,6 +170,54 @@ fn provider(db: &DatabaseStore) -> eos_data::Result<DataSequence> {
         .with_store(db.store("LoadImport")?.expect("enabled")))
 }
 
+/// tests/test_weatherimport.py: an import replaces numbers and text that are not loaded from
+/// the database yet.
+#[test]
+fn an_import_after_a_restart_drops_the_stored_values_it_covers() -> TestResult {
+    let folder = Folder::new();
+    let start = datetime("2024-01-01T00:00Z", "UTC")?;
+    let import = |seq: &mut DataSequence, step: &str, power: &str, label: &str, n: usize| {
+        let list = |item: &str| vec![item; n].join(",");
+        let text = format!(
+            r#"{{"start_datetime":"2024-01-01T00:00:00Z","interval":"{step}","power_w":[{}],"label":[{}]}}"#,
+            list(power),
+            list(label)
+        );
+        let options = eos_data::import::ImportOptions {
+            replace_covered: true,
+            ..Default::default()
+        };
+        seq.import_from_json(&text, &options)
+    };
+    let mut seq = provider(&DatabaseStore::new(folder.env("SQLite"))?)?;
+    import(&mut seq, "15 minutes", "1.0", r#""snow""#, 24)?;
+    seq.save()?;
+    drop(seq);
+
+    let mut seq = provider(&DatabaseStore::new(folder.env("SQLite"))?)?;
+    assert_eq!(seq.len(), 0);
+    import(&mut seq, "1 hour", "5.0", r#""rain""#, 4)?;
+    seq.save()?;
+    drop(seq);
+
+    let mut seq = provider(&DatabaseStore::new(folder.env("SQLite"))?)?;
+    let (dates, power) = seq.key_to_lists("power_w", None, None, true)?;
+    let expected: Vec<i64> = (0..4)
+        .map(|h| h * 60)
+        .chain((16..24).map(|q| q * 15))
+        .collect();
+    let minutes = dates
+        .iter()
+        .map(|dt| Ok((instant_us(dt)? - instant_us(&start)?) / 60_000_000))
+        .collect::<eos_data::Result<Vec<_>>>()?;
+    assert_eq!(minutes, expected);
+    assert!(power[..4].iter().all(|v| py_eq(v, &Value::Float(5.0))));
+    let (_, label) = seq.key_to_lists("label", None, None, true)?;
+    assert_eq!(label.len(), 12);
+    assert!(py_eq(&label[3], &"rain".into()) && py_eq(&label[4], &"snow".into()));
+    Ok(())
+}
+
 #[test]
 fn live_settings_preserve_history_warnings_and_pending_writes() -> TestResult {
     let dir = Folder::new();

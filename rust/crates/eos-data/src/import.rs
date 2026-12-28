@@ -1,6 +1,5 @@
-//! `DataImportMixin` of `core/dataabc.py` (lines 1863–2372) and the import models
-//! `PydanticDateTimeData` and `PydanticDateTimeDataFrame` of `core/pydantic.py`
-//! (lines 956–1229).
+//! `DataImportMixin` of `core/dataabc.py` and the import models `PydanticDateTimeData` and
+//! `PydanticDateTimeDataFrame` of `core/pydantic.py`.
 //!
 //! The import methods are methods of [`DataSequence`]; the input Python reads from the
 //! energy management (`ems_start_datetime`) is a field of [`ImportOptions`]. The two
@@ -9,6 +8,7 @@
 //! [`Frame`] that `PydanticDateTimeDataFrame.to_dataframe()` builds; it is the only data
 //! frame the callers pass to `import_from_dataframe` (see `rust/PORTING.md`).
 
+use std::cell::RefCell;
 use std::sync::{Arc, OnceLock};
 
 use eos_core::pathlib::{Fs, PyPath};
@@ -19,13 +19,13 @@ use eos_pydantic::schema::{
     Field, FieldValidatorFn, ModelBuilder, ModelClass, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::{FnError, Info};
-use eos_pydantic::value::{Dict, Int, PyErrorValue, Value, py_set};
+use eos_pydantic::value::{Dict, PyErrorValue, Value, py_set};
 use eos_pydantic_time::objects::{as_datetime, from_datetime, from_duration};
 use eos_pydantic_time::value::{fn_error, to_input};
 use eos_pydantic_time::zones::zoneinfo_key_validator;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_datetime, to_duration};
-use eos_time::duration::{DurClass, Duration, IntervalEnd};
+use eos_time::duration::Duration;
 use eos_time::error::PyError;
 use eos_time::pystr;
 
@@ -33,7 +33,7 @@ use crate::error::{DataError, Result};
 use crate::record::DATE_TIME;
 use crate::sequence::DataSequence;
 use crate::series::Column;
-use crate::timestamp::{DbTimestamp, generate_timestamps, to_local};
+use crate::timestamp::{DbTimestamp, generate_timestamps, instant_us};
 
 /// The module of the import models.
 const PYDANTIC_MODULE: &str = "akkudoktoreos.core.pydantic";
@@ -59,6 +59,9 @@ pub struct ImportOptions {
     pub interval: Option<Duration>,
     /// `ems_start_datetime`: the start of the energy management, the default start.
     pub ems_start: Option<DateTime>,
+    /// Whether imported values remove the stored ones they cover, as those of a
+    /// `PredictionImportProvider` do.
+    pub replace_covered: bool,
 }
 
 impl ImportOptions {
@@ -67,6 +70,7 @@ impl ImportOptions {
     pub fn defaults(&self) -> Self {
         Self {
             ems_start: self.ems_start.clone(),
+            replace_covered: self.replace_covered,
             ..Self::default()
         }
     }
@@ -91,8 +95,8 @@ pub struct FrameColumn {
     /// The values (`tolist()`): date-times of a `datetime64` column are date-time values,
     /// `NaT` is `None`.
     pub values: Column,
-    /// Whether the dtype is `datetime64` (the `date_time` column made from the index, a
-    /// column of a `datetime64` dtype).
+    /// Whether the dtype is `datetime64` (the `date_time` column made from the index, one of
+    /// `datetime_columns`, a column of a `datetime64` dtype).
     pub datetime: bool,
 }
 
@@ -127,11 +131,36 @@ fn value_or_type_error(error: &PyError) -> bool {
     error.is_value_error() || error.kind.name() == "TypeError"
 }
 
-/// `to_datetime(value)`.
-fn datetime_of(value: &Value) -> std::result::Result<DateTime, PyError> {
+thread_local! {
+    static NAIVE_INPUT_TIMEZONE: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with `naive_input_timezone` set: the models of `core/pydantic.py` read times
+/// without an offset as local times of `zone`, else of the host.
+pub fn with_naive_input_timezone<T>(zone: &str, f: impl FnOnce() -> T) -> T {
+    struct Restore(Option<String>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            NAIVE_INPUT_TIMEZONE.with(|zone| *zone.borrow_mut() = self.0.take());
+        }
+    }
+    let _restore = Restore(NAIVE_INPUT_TIMEZONE.with(|slot| slot.replace(Some(zone.to_owned()))));
+    f()
+}
+
+/// `naive_input_timezone.get()`: the zone of times without an offset in validated input,
+/// `None` for the one of the host.
+#[must_use]
+pub fn naive_input_timezone() -> Option<String> {
+    NAIVE_INPUT_TIMEZONE.with(|zone| zone.borrow().clone())
+}
+
+/// `to_datetime(value, in_timezone=zone)`.
+fn datetime_in(value: &Value, zone: Option<&str>) -> std::result::Result<DateTime, PyError> {
     let input = to_input(value)
         .ok_or_else(|| PyError::value(format!("Unsupported date input type: {}", value.repr())))?;
-    match to_datetime(&input, &Input::None, &Input::None, false, false)? {
+    let zone = zone.map_or(Input::None, |zone| Input::Str(zone.to_owned()));
+    match to_datetime(&input, &Input::None, &zone, false, false)? {
         Formatted::Value(dt) => Ok(dt),
         Formatted::Text(_) => Err(PyError::value("to_datetime returned text")),
     }
@@ -161,25 +190,25 @@ fn duration_of(value: &Value) -> std::result::Result<Duration, PyError> {
     }
 }
 
-/// `str(duration)`: `in_words()`, for an `Interval` its `repr` `<Interval [start -> end]>`
-/// (`Interval.__str__`; `Duration::str` of eos-time gives the words for both).
-fn duration_str(duration: &Duration) -> Result<String> {
-    if duration.class == DurClass::Interval
-        && let Some(interval) = &duration.interval
-    {
-        let end = |end: &IntervalEnd| -> Result<String> {
-            Ok(match end {
-                IntervalEnd::DateTime(dt) => dt.str()?,
-                IntervalEnd::Date(date) => date.isoformat(),
-            })
-        };
-        return Ok(format!(
-            "<Interval [{} -> {}]>",
-            end(&interval.start)?,
-            end(&interval.end)?
-        ));
+/// `f"{seconds:g}"`: six significant digits without trailing zeros.
+fn seconds_text(seconds: f64) -> String {
+    let text = format!("{seconds:.5e}");
+    let (digits, exponent) = text.split_once('e').unwrap_or((&text, "0"));
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    let trim = |text: &str| -> String {
+        if text.contains('.') {
+            text.trim_end_matches('0').trim_end_matches('.').to_owned()
+        } else {
+            text.to_owned()
+        }
+    };
+    if (-4..6).contains(&exponent) {
+        let decimals = usize::try_from(5 - exponent).unwrap_or(0);
+        trim(&format!("{seconds:.decimals$}"))
+    } else {
+        let sign = if exponent < 0 { '-' } else { '+' };
+        format!("{}e{sign}{:02}", trim(digits), exponent.abs())
     }
-    Ok(duration.str())
 }
 
 /// The truth value of `value is not None and not pd.isna(value)`: whether an import
@@ -258,11 +287,6 @@ fn is_stored(value: &Value) -> Result<bool> {
     }
 }
 
-/// `str(exception)` of an error that an import wraps into its message.
-fn wrapped(error: &DataError) -> String {
-    error.py_str()
-}
-
 // ------------------------------------------------------------------ the models
 
 /// `PydanticDateTimeData.validate_root`.
@@ -270,14 +294,18 @@ fn validate_root(value: &Value) -> std::result::Result<Value, FnError> {
     let Value::Dict(dict) = value else {
         return Ok(value.clone());
     };
-    for (_, v) in dict.iter() {
-        if let Value::List(items) = v
-            && items.iter().all(|item| matches!(item, Value::None))
-        {
-            return Err(FnError::Value(
-                "Lists cannot contain only None values.".into(),
-            ));
-        }
+    // A list with only None must not cost the values of the other lists.
+    let mut lists = dict
+        .iter()
+        .filter_map(|(_, v)| match v {
+            Value::List(items) => Some(items),
+            _ => None,
+        })
+        .peekable();
+    if lists.peek().is_some() && lists.flatten().all(|item| matches!(item, Value::None)) {
+        return Err(FnError::Value(
+            "Lists cannot contain only None values.".into(),
+        ));
     }
     let mut lengths: Vec<usize> = Vec::new();
     for (_, v) in dict.iter() {
@@ -295,7 +323,7 @@ fn validate_root(value: &Value) -> std::result::Result<Value, FnError> {
     let mut out = dict.clone();
     let start_key = Value::Str("start_datetime".into());
     if let Some(start) = dict.get(&start_key) {
-        let dt = datetime_of(start).map_err(|e| fn_error(&e))?;
+        let dt = datetime_in(start, naive_input_timezone().as_deref()).map_err(|e| fn_error(&e))?;
         out.insert(start_key, from_datetime(dt));
     }
     let interval_key = Value::Str("interval".into());
@@ -330,10 +358,10 @@ pub fn datetime_data_model() -> Arc<ModelClass> {
         .clone()
 }
 
-/// `_input_datetime_index_key(index, None)`: `to_datetime(to_datetime(index),
-/// as_string=True, in_timezone="UTC")`.
-fn input_index_key(key: &Value) -> std::result::Result<String, PyError> {
-    datetime_text(&datetime_of(key)?, "UTC")
+/// `_input_datetime_index_key(index, None)`: `to_datetime(to_datetime(index,
+/// in_timezone=naive_input_timezone), as_string=True, in_timezone="UTC")`.
+fn input_index_key(key: &Value, zone: Option<&str>) -> std::result::Result<String, PyError> {
+    datetime_text(&datetime_in(key, zone)?, "UTC")
 }
 
 /// The key set of a row equals `columns` (`set(row.keys()) == columns`).
@@ -341,8 +369,7 @@ fn same_columns(row: &Dict, columns: &Dict) -> bool {
     row.len() == columns.len() && row.iter().all(|(k, _)| columns.get(k).is_some())
 }
 
-/// `PydanticDateTimeDataFrame.validate_data` (mode `before`). `datetime_columns` is no
-/// field validated before `data`, so the conversion of the date-time columns does nothing.
+/// `PydanticDateTimeDataFrame.validate_data` (mode `before`).
 fn validate_data(value: &Value) -> std::result::Result<Value, FnError> {
     if !truthy(value) {
         return Ok(value.clone());
@@ -369,8 +396,9 @@ fn validate_data(value: &Value) -> std::result::Result<Value, FnError> {
         }
     }
     let mut out = Dict::new();
+    let zone = naive_input_timezone();
     for (key, row) in rows.iter() {
-        match input_index_key(key) {
+        match input_index_key(key, zone.as_deref()) {
             Ok(text) => out.insert(Value::Str(text), row.clone()),
             Err(e) if value_or_type_error(&e) => {
                 return Err(FnError::Value(format!(
@@ -458,11 +486,57 @@ fn render_index_in_tz(instance: &mut Value) -> std::result::Result<(), FnError> 
     };
     let mut rendered = Dict::new();
     for (key, row) in data.iter() {
-        let dt = datetime_of(key).map_err(|e| fn_error(&e))?;
+        let dt = datetime_in(key, None).map_err(|e| fn_error(&e))?;
         let text = datetime_text(&dt, &zone).map_err(|e| fn_error(&e))?;
         rendered.insert(Value::Str(text), row.clone());
     }
     *data = rendered;
+    Ok(())
+}
+
+/// `PydanticDateTimeDataFrame.convert_datetime_columns` (model validator, mode `after`): a
+/// missing value becomes `None`.
+fn convert_datetime_columns(instance: &mut Value) -> std::result::Result<(), FnError> {
+    let Value::Model(model) = instance else {
+        return Ok(());
+    };
+    let zone = match model.get("tz") {
+        Some(Value::Str(zone)) if !zone.is_empty() => Some(zone.clone()),
+        _ => naive_input_timezone(),
+    };
+    let columns = match model.get("datetime_columns") {
+        Some(Value::List(columns)) => columns.clone(),
+        _ => return Ok(()),
+    };
+    let Some((_, Value::Dict(data))) = model.dict.iter_mut().find(|(name, _)| name == "data")
+    else {
+        return Ok(());
+    };
+    let invalid =
+        |message: String| FnError::Value(format!("Invalid datetime value in column: {message}"));
+    let mut converted = Dict::new();
+    for (key, row) in data.iter() {
+        let mut row = row.clone();
+        if let Value::Dict(row) = &mut row {
+            for column in &columns {
+                let Some(value) = row.get(column) else {
+                    continue;
+                };
+                let new = if is_stored(value).map_err(|e| invalid(e.py_str()))? {
+                    match datetime_in(value, zone.as_deref()) {
+                        Ok(dt) => from_datetime(dt),
+                        Err(e) if value_or_type_error(&e) => return Err(invalid(py_str(&e))),
+                        Err(e) => return Err(fn_error(&e)),
+                    }
+                } else {
+                    Value::None
+                };
+                row.insert(column.clone(), new);
+            }
+        }
+        converted.insert(key.clone(), row);
+    }
+    *data = converted;
     Ok(())
 }
 
@@ -511,6 +585,12 @@ pub fn datetime_dataframe_model() -> Arc<ModelClass> {
                     "render_index_in_tz",
                     ModelValidatorFn::AfterInPlace(Arc::new(|instance, _| {
                         render_index_in_tz(instance)
+                    })),
+                )
+                .model_validator(
+                    "convert_datetime_columns",
+                    ModelValidatorFn::AfterInPlace(Arc::new(|instance, _| {
+                        convert_datetime_columns(instance)
                     })),
                 )
                 .field_validator(
@@ -604,12 +684,12 @@ fn to_utc_column(column: &Column) -> Result<Column> {
                     return Err(unsupported());
                 }
                 shape = Some(this);
-                let dt = datetime_of(&value)?;
+                let dt = datetime_in(&value, None)?;
                 let dt = if this.0 {
                     dt
                 } else {
                     // A text without offset is UTC for pandas.
-                    datetime_of(&Value::Str(format!("{text}+00:00")))?
+                    datetime_in(&Value::Str(format!("{text}+00:00")), None)?
                 };
                 from_datetime(dt.astimezone(&eos_time::tz::utc())?)
             }
@@ -690,10 +770,15 @@ pub fn to_dataframe(instance: &Value) -> Result<Frame> {
             .as_str_like()
             .map(str::to_owned)
             .ok_or_else(|| DataError::not_supported("a column name that is no str"))?;
+        // pandas infers `datetime64` for the converted `datetime_columns`.
+        let datetime = values.iter().any(|v| as_datetime(v).is_some())
+            && values
+                .iter()
+                .all(|v| as_datetime(v).is_some() || matches!(v, Value::None));
         columns.push(FrameColumn {
             name: text,
             values: Column::infer(values),
-            datetime: false,
+            datetime,
         });
     }
     let index = if data.is_empty() {
@@ -824,7 +909,103 @@ fn import_field<T>(
     }
 }
 
+/// The imported values of the keys: each list belongs to the same date-times.
+type ImportValues = Vec<(String, Vec<Value>)>;
+
+fn processing_error(key: &str, error: DataError) -> DataError {
+    if error.class == "NotSupported" {
+        return error;
+    }
+    DataError::value(format!(
+        "Error processing values for key '{key}': {}",
+        error.py_str()
+    ))
+}
+
 impl DataSequence {
+    /// `_import_timezone()`: the zone of imported times without an offset, that of the
+    /// location, never the host's.
+    #[must_use]
+    pub fn import_timezone(&self) -> String {
+        match &self.settings.timezone {
+            Some(zone) if !zone.is_empty() => zone.clone(),
+            _ => "UTC".to_owned(),
+        }
+    }
+
+    /// `_raise_no_import_key(keys, key_prefix)`: reports data of which nothing can be
+    /// imported; no error without keys.
+    fn no_import_key(&self, mut keys: Vec<String>, key_prefix: &str) -> Result<()> {
+        if keys.is_empty() {
+            return Ok(());
+        }
+        keys.sort();
+        let mut allowed = self.record_keys_writable();
+        allowed.retain(|key| key.starts_with(key_prefix));
+        allowed.sort();
+        Err(DataError::value(format!(
+            "No key of the import data can be imported: {}. Allowed keys: {}.",
+            keys.join(", "),
+            allowed.join(", ")
+        )))
+    }
+
+    /// `_store_import_values(value_datetimes, import_values, interval)`: `None` and NaN keep
+    /// the stored value. All values are checked first, so a rejected import leaves the
+    /// stored values as they are.
+    fn store_import_values(
+        &mut self,
+        datetimes: &[DateTime],
+        values: ImportValues,
+        interval: &Duration,
+        replace_covered: bool,
+    ) -> Result<()> {
+        let mut updates = Vec::new();
+        for (key, values) in values {
+            let checked = datetimes
+                .iter()
+                .zip(values)
+                .filter_map(|(dt, value)| match is_stored(&value) {
+                    Ok(true) => Some(Ok((dt, value))),
+                    Ok(false) => None,
+                    Err(error) => Some(Err(error)),
+                })
+                .collect::<Result<Vec<_>>>()
+                .and_then(|pairs| {
+                    for (dt, value) in &pairs {
+                        if key == DATE_TIME {
+                            return Err(self.multiple_values(&key));
+                        }
+                        self.record_class().create(vec![
+                            (DATE_TIME.to_owned(), from_datetime((*dt).clone())),
+                            (key.clone(), value.clone()),
+                        ])?;
+                    }
+                    Ok(pairs)
+                })
+                .map_err(|e| processing_error(&key, e))?;
+            updates.push((key, checked));
+        }
+        for (key, pairs) in updates {
+            let stored = (|| {
+                if replace_covered {
+                    let mut starts = pairs
+                        .iter()
+                        .map(|(dt, _)| instant_us(dt))
+                        .collect::<Result<Vec<_>>>()?;
+                    starts.sort_unstable();
+                    self.drop_covered_values(&key, &starts, interval.total_seconds())?;
+                }
+                for (dt, value) in pairs {
+                    self.update_value(dt, vec![(key.clone(), value)])?;
+                }
+                Ok(())
+            })();
+            stored.map_err(|e| processing_error(&key, e))?;
+        }
+        Ok(())
+    }
+
     /// `import_from_dict(import_data, key_prefix, start_datetime, interval)`: the lists of
     /// the writable keys with the prefix, one value per `interval` from `start_datetime`
     /// (from the data, else the argument, else the start of the energy management); `None`
@@ -833,15 +1014,18 @@ impl DataSequence {
     /// # Errors
     ///
     /// The exceptions of the reference with their messages: `ValueError` for a bad
-    /// `start_datetime` or `interval`, a value that is no list, lists of different
-    /// lengths and values that fail (wrapped as `Error processing values for key ...`);
-    /// `ZeroDivisionError` for a zero interval; `NotImplementedError` for an interval
-    /// that does not divide an hour; the validation errors of the record fields; `TypeError`
-    /// and `AttributeError` for data that are no dict.
+    /// `start_datetime` or `interval`, data without an importable key, a value that is no
+    /// list, lists of different lengths and values that fail (wrapped as `Error processing
+    /// values for key ...`); `NotImplementedError` for an interval that is no positive
+    /// number of whole seconds that divides an hour; `TypeError` and `AttributeError` for
+    /// data that are no dict.
     pub fn import_from_dict(&mut self, data: &Value, options: &ImportOptions) -> Result<()> {
+        let zone = self.import_timezone();
         let mut start = options.start_datetime.clone();
         if contains(data, "start_datetime")? {
-            start = Some(import_field(data, "start_datetime", datetime_of)?);
+            start = Some(import_field(data, "start_datetime", |value| {
+                datetime_in(value, Some(&zone))
+            })?);
         }
         if start.is_none() {
             start.clone_from(&options.ems_start);
@@ -855,19 +1039,10 @@ impl DataSequence {
             None => duration_of(&Value::Str("1 hour".into()))?,
         };
         let total = interval.total_seconds();
-        let ratio = 3600.0 / total;
-        if total == 0.0 {
-            return Err(DataError::new(
-                "ZeroDivisionError",
-                "float division by zero",
-            ));
-        }
-        let steps = crate::timestamp::int_of_seconds(ratio)?;
-        #[allow(clippy::cast_precision_loss, clippy::float_cmp)]
-        if total * steps as f64 != 3600.0 {
+        if total < 1.0 || total % 1.0 != 0.0 || 3600.0 % total != 0.0 {
             return Err(DataError::not_implemented(format!(
-                "Interval {} does not fit into hour.",
-                duration_str(&interval)?
+                "Interval {} seconds does not fit into hour in whole seconds.",
+                seconds_text(total)
             )));
         }
         let Value::Dict(dict) = data else {
@@ -878,6 +1053,7 @@ impl DataSequence {
         };
         let writable = self.record_keys_writable();
         let mut keys: Vec<(String, &Value)> = Vec::new();
+        let mut names = Vec::new();
         for (key, value) in dict.iter() {
             let Some(name) = key.as_str_like() else {
                 return Err(DataError::new(
@@ -885,76 +1061,44 @@ impl DataSequence {
                     format!("'{}' object has no attribute 'startswith'", type_name(key)),
                 ));
             };
-            if name.starts_with(options.key_prefix.as_str())
-                && writable.iter().any(|w| w == name)
-                && name != "start_datetime"
-                && name != "interval"
-            {
+            if name == "start_datetime" || name == "interval" {
+                continue;
+            }
+            names.push(name.to_owned());
+            if name.starts_with(options.key_prefix.as_str()) && writable.iter().any(|w| w == name) {
                 keys.push((name.to_owned(), value));
             }
         }
         if keys.is_empty() {
-            return Ok(());
+            return self.no_import_key(names, &options.key_prefix);
         }
-        let mut lengths: Vec<(Value, Value)> = Vec::new();
-        for (key, value) in &keys {
+        let mut lengths = Dict::new();
+        let mut lists: ImportValues = Vec::new();
+        for (key, value) in keys {
             let (Value::List(items) | Value::Tuple(items)) = value else {
                 return Err(DataError::value(format!(
                     "Value for key '{key}' must be a list, tuple, or array"
                 )));
             };
-            lengths.push((
-                Value::Str(key.clone()),
-                Value::Int(Int::Small(len_i64(items))),
-            ));
+            lengths.insert(key.clone().into(), len_i64(items).into());
+            lists.push((key, items.clone()));
         }
-        let first = lengths.first().map(|(_, n)| n.clone());
-        if lengths.iter().any(|(_, n)| {
-            first
-                .as_ref()
-                .is_some_and(|f| !eos_pydantic::value::py_eq(f, n))
-        }) {
-            let mut shown = Dict::new();
-            for (key, n) in &lengths {
-                shown.insert(key.clone(), n.clone());
-            }
+        let count = lists.first().map_or(0, |(_, items)| items.len());
+        if lists.iter().any(|(_, items)| items.len() != count) {
             return Err(DataError::value(format!(
                 "All value lists must have the same length. Found lengths: {}",
-                Value::Dict(shown).repr()
+                Value::Dict(lengths).repr()
             )));
         }
-        let count = match first {
-            Some(Value::Int(Int::Small(n))) => n,
-            _ => 0,
-        };
         let Some(start) = start else {
             return Err(DataError::value("Timezone-aware datetime required"));
         };
-        let start_ts = DbTimestamp::from_datetime(&start)?;
-        for (key, value) in keys {
-            let (Value::List(items) | Value::Tuple(items)) = value else {
-                continue;
-            };
-            let result: Result<()> = (|| {
-                for (ts, item) in generate_timestamps(start_ts, count, total)?.zip(items) {
-                    let dt = ts.to_datetime()?;
-                    if is_stored(item)? {
-                        self.update_value(&dt, vec![(key.clone(), item.clone())])?;
-                    }
-                }
-                Ok(())
-            })();
-            match result {
-                Err(e) if e.class == "IndexError" || e.class == "TypeError" => {
-                    return Err(DataError::value(format!(
-                        "Error processing values for key '{key}': {}",
-                        wrapped(&e)
-                    )));
-                }
-                other => other?,
-            }
-        }
-        Ok(())
+        let start = DbTimestamp::from_datetime(&start)?;
+        let count = i64::try_from(count).unwrap_or(i64::MAX);
+        let datetimes = generate_timestamps(start, count, total)?
+            .map(DbTimestamp::to_datetime)
+            .collect::<Result<Vec<_>>>()?;
+        self.store_import_values(&datetimes, lists, &interval, options.replace_covered)
     }
 
     /// `import_from_dataframe(df, key_prefix, start_datetime, interval)` of a frame
@@ -966,71 +1110,52 @@ impl DataSequence {
     /// # Errors
     ///
     /// `ValueError("Timezone-aware datetime required")` for a frame without rows and
-    /// without start; `ValueError("Error processing column '<column>': <error>")` for a
-    /// value that fails.
+    /// without start; `ValueError` for a frame without an importable column and
+    /// `ValueError("Error processing values for key '<column>': <error>")` for a value
+    /// that fails.
     pub fn import_from_dataframe(&mut self, frame: &Frame, options: &ImportOptions) -> Result<()> {
+        let zone = self.import_timezone();
         let index = match &frame.index {
             Some(index) => {
                 let mut out = Vec::with_capacity(index.len());
                 for dt in index {
-                    match to_local(dt) {
+                    match datetime_in(&from_datetime(dt.clone()), Some(&zone)) {
                         Ok(dt) => out.push(dt),
-                        Err(e) if e.is_value_error() || e.is_type_error() => {
+                        Err(e) if value_or_type_error(&e) => {
                             return Err(DataError::value(format!(
                                 "Invalid datetime index in DataFrame: {}",
-                                e.py_str()
+                                py_str(&e)
                             )));
                         }
-                        Err(e) => return Err(e),
+                        Err(e) => return Err(e.into()),
                     }
                 }
                 Some(out)
             }
             None => None,
         };
-        let start = options
-            .start_datetime
-            .clone()
-            .or_else(|| options.ems_start.clone());
         let writable = self.record_keys_writable();
-        let columns: Vec<&FrameColumn> = frame
-            .columns
-            .iter()
+        // The index of a data frame may come as a column, too.
+        let columns = || frame.columns.iter().filter(|c| c.name != DATE_TIME);
+        let values: ImportValues = columns()
             .filter(|c| {
                 c.name.starts_with(options.key_prefix.as_str()) && writable.contains(&c.name)
             })
+            .map(|c| (c.name.clone(), c.values.to_values()))
             .collect();
-        if columns.is_empty() {
-            return Ok(());
+        if values.is_empty() {
+            let names = columns().map(|c| c.name.clone()).collect();
+            return self.no_import_key(names, &options.key_prefix);
         }
         let Some(index) = index else {
-            if start.is_none() {
+            if options.start_datetime.is_none() && options.ems_start.is_none() {
                 return Err(DataError::value("Timezone-aware datetime required"));
             }
             // No rows: nothing to import.
             return Ok(());
         };
-        for FrameColumn { name, values, .. } in columns {
-            let result: Result<()> = (|| {
-                for (dt, value) in index.iter().zip(values.to_values()) {
-                    if is_stored(&value)? {
-                        self.update_value(dt, vec![(name.clone(), value)])?;
-                    }
-                }
-                Ok(())
-            })();
-            match result {
-                Err(e) if e.class == "NotSupported" => return Err(e),
-                Err(e) => {
-                    return Err(DataError::value(format!(
-                        "Error processing column '{name}': {}",
-                        wrapped(&e)
-                    )));
-                }
-                Ok(()) => {}
-            }
-        }
-        Ok(())
+        let interval = duration_of(&Value::Str("1 hour".into()))?;
+        self.store_import_values(&index, values, &interval, options.replace_covered)
     }
 
     /// `import_from_json(json_str, key_prefix, start_datetime, interval)`: the text as
@@ -1059,7 +1184,11 @@ impl DataSequence {
     }
 
     fn import_json_text(&mut self, text: &str, options: &ImportOptions) -> Result<()> {
-        match model::model_validate_json(&datetime_dataframe_model(), text, None) {
+        let zone = self.import_timezone();
+        let validate = |class: &Arc<ModelClass>| {
+            with_naive_input_timezone(&zone, || model::model_validate_json(class, text, None))
+        };
+        match validate(&datetime_dataframe_model()) {
             Ok(frame) => {
                 let frame = to_dataframe(&frame)?;
                 return self.import_from_dataframe(&frame, &options.defaults());
@@ -1067,13 +1196,10 @@ impl DataSequence {
             Err(ModelError::Validation(_)) => {}
             Err(ModelError::Raised(error)) => return Err(DataError::from_value_error(&error)),
         }
-        match model::model_validate_json(&datetime_data_model(), text, None) {
+        match validate(&datetime_data_model()) {
             Ok(data) => {
                 let dict = datetime_data_to_dict(&data)?;
-                match self.import_from_dict(&dict, &options.defaults()) {
-                    Err(e) if e.class == "ValidationError" => {}
-                    other => return other,
-                }
+                return self.import_from_dict(&dict, &options.defaults());
             }
             Err(ModelError::Validation(_)) => {}
             Err(ModelError::Raised(error)) => return Err(DataError::from_value_error(&error)),

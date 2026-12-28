@@ -58,7 +58,7 @@
     [],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
@@ -101,6 +101,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -128,13 +136,14 @@
     null,
     [
      ["Source", false],
-     ["Second", false]
+     ["Second", false],
+     ["Other", false]
     ],
     [],
     [],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "error": ["KeyError", "\"No data found for key 'power_w'.\""]
@@ -177,6 +186,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -209,7 +226,7 @@
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -270,6 +287,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -297,13 +322,14 @@
     ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
      ["Source", false],
-     ["Second", false]
+     ["Second", false],
+     ["Other", false]
     ],
     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -364,6 +390,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -396,7 +430,7 @@
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -457,6 +491,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -484,13 +526,14 @@
     ["Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
      ["Source", false],
-     ["Second", false]
+     ["Second", false],
+     ["Other", false]
     ],
     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -551,6 +594,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -584,7 +635,7 @@
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -645,6 +696,14 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]
@@ -672,13 +731,14 @@
     ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:", "Provider Second fails on update - enabled=True, force_enable=True, force_update=False:"],
     [
      ["Source", false],
-     ["Second", false]
+     ["Second", false],
+     ["Other", false]
     ],
     ["date_time", "label", "power_w", "price_kwh", "price_wh"],
     ["date_time", "label", "power_w", "price_wh"],
     "Second",
     {
-     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second'])'."]
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
     },
     {
      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
@@ -739,6 +799,219 @@
       ],
       [
        "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ]
+     ]
+    },
+    null,
+    null
+   ]
+  },
+  {
+   "label": "['Source', 'Other'] force False",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "active": ["Source", "Other"],
+    "failing": ["Source", "Second"],
+    "force": false
+   },
+   "result": [
+    ["Provider Source fails on update - enabled=True, force_enable=False, force_update=True:"],
+    [
+     ["Source", true],
+     ["Other", true]
+    ],
+    ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
+    ["date_time", "label", "other_w", "power_w", "price_wh"],
+    "Second",
+    {
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+    },
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+     "name": "power_w",
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+     "name": "power_w",
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
+    },
+    {
+     "error": ["ValueError", "keys must not be empty."]
+    },
+    [
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    {
+     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
+    },
+    null,
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "name": "power_w",
+     "dtype": "object",
+     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    false,
+    false,
+    {
+     "dict": [
+      [
+       "Source",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ]
+     ]
+    },
+    null,
+    null
+   ]
+  },
+  {
+   "label": "['Source', 'Other'] force True",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "active": ["Source", "Other"],
+    "failing": ["Source", "Second"],
+    "force": true
+   },
+   "result": [
+    ["Provider Source fails on update - enabled=True, force_enable=True, force_update=False:"],
+    [
+     ["Source", false],
+     ["Second", false],
+     ["Other", false]
+    ],
+    ["date_time", "label", "other_w", "power_w", "price_kwh", "price_wh"],
+    ["date_time", "label", "other_w", "power_w", "price_wh"],
+    "Second",
+    {
+     "error": ["ValueError", "Unknown provider id: 'unknown' of 'dict_keys(['Source', 'Second', 'Other'])'."]
+    },
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+     "name": "power_w",
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+     "name": "power_w",
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "dtype": "float64",
+     "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    {
+     "error": ["KeyError", "\"No data found for key 'absent' in enabled providers '['Source', 'Other']'.\""]
+    },
+    {
+     "error": ["ValueError", "keys must not be empty."]
+    },
+    [
+     {
+      "index": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFheW2glBgA="}},
+      "name": "power_w",
+      "dtype": "float64",
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEkA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    {
+     "error": ["KeyError", "'Failed to retrieve data for key \\'absent\\': \"No data found for key \\'absent\\' in enabled providers \\'[\\'Source\\', \\'Other\\']\\'.\"'"]
+    },
+    null,
+    {
+     "index": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "name": "power_w",
+     "dtype": "object",
+     "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    false,
+    false,
+    {
+     "dict": [
+      [
+       "Source",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Second",
+       {
+        "dict": [
+         ["enabled", false]
+        ]
+       }
+      ],
+      [
+       "Other",
        {
         "dict": [
          ["enabled", false]

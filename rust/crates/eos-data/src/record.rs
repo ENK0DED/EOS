@@ -314,7 +314,8 @@ impl RecordClass {
     }
 
     /// `setattr(record, key, value)` (`DataRecord.__setattr__`): a field is validated, a
-    /// configured key is stored as it is.
+    /// configured key is stored as it is. A new channel value of a `MeasurementDataRecord`
+    /// has no quality until it is given: that of the replaced reading goes.
     ///
     /// # Errors
     ///
@@ -325,13 +326,14 @@ impl RecordClass {
         }
         if self.is_configured(key) {
             record.set_configured(key, value);
+            record.remove_quality(key);
             return Ok(());
         }
         Err(self.no_attribute(key))
     }
 
     /// `delattr(record, key)` (`DataRecord.__delattr__`): a field is set to `None`
-    /// (`configured_data` to `{}`), a configured value removed.
+    /// (`configured_data` to `{}`), a configured value removed, with its quality.
     ///
     /// # Errors
     ///
@@ -347,6 +349,7 @@ impl RecordClass {
             return model::setattr(&mut record.0, key, empty).map_err(DataError::from_model);
         }
         if record.remove_configured(key) || self.is_configured(key) {
+            record.remove_quality(key);
             return Ok(());
         }
         Err(self.no_attribute(key))
@@ -362,25 +365,39 @@ impl RecordClass {
             .map_err(|e| DataError::new(e.class, e.message))
     }
 
-    /// `record.model_dump(exclude_unset=True)` as pairs.
+    /// The merge of `DataSequence._insert_by_datetime`: the set fields of `record` that are
+    /// not `None` replace those of `stored`. Fields holding a dictionary, e.g.
+    /// `configured_data`, are merged by key: a key with the value `None` clears the stored
+    /// value, a missing key keeps it.
     ///
     /// # Errors
     ///
-    /// The exception of a computed field.
-    pub fn dump_unset(&self, record: &DataRecord) -> Result<Vec<(String, Value)>> {
-        let options = DumpOptions {
-            exclude_unset: true,
-            ..DumpOptions::default()
+    /// The `ValidationError` of a field.
+    pub fn merge(&self, stored: &mut DataRecord, record: &DataRecord) -> Result<()> {
+        let Some(incoming) = record.model() else {
+            return Ok(());
         };
-        let dumped = serialize::model_dump(&record.0, &options)
-            .map_err(|e| DataError::new(e.class, e.message))?;
-        Ok(match dumped {
-            Value::Dict(dict) => dict
-                .iter()
-                .filter_map(|(k, v)| Some((k.as_str_like()?.to_owned(), v.clone())))
-                .collect(),
-            _ => Vec::new(),
-        })
+        for (field, value) in &incoming.dict {
+            let set = field == CONFIGURED_DATA || incoming.fields_set.contains(field);
+            if !set || field == DATE_TIME || matches!(value, Value::None) {
+                continue;
+            }
+            let value = match (value, stored.model().and_then(|m| m.get(field))) {
+                (Value::Dict(new), Some(Value::Dict(old))) => {
+                    if new.is_empty() {
+                        continue;
+                    }
+                    let mut merged = old.clone();
+                    for (key, value) in new.iter() {
+                        merged.insert(key.clone(), value.clone());
+                    }
+                    Value::Dict(merged)
+                }
+                _ => value.clone(),
+            };
+            model::setattr(&mut stored.0, field, value).map_err(DataError::from_model)?;
+        }
+        Ok(())
     }
 
     /// The descriptions `key_from_description` matches: per model field the
@@ -538,6 +555,16 @@ impl DataRecord {
     pub fn remove_configured(&mut self, key: &str) -> bool {
         self.configured_dict()
             .is_some_and(|dict| dict.remove(&Value::Str(key.to_owned())).is_some())
+    }
+
+    /// `record.sample_quality.pop(key, None)` of a `MeasurementDataRecord`.
+    fn remove_quality(&mut self, key: &str) {
+        if let Some(model) = self.model_mut()
+            && let Some((_, Value::Dict(quality))) =
+                model.dict.iter_mut().find(|(k, _)| k == "sample_quality")
+        {
+            quality.remove(&Value::Str(key.to_owned()));
+        }
     }
 
     /// `record.date_time = dt` without validation (`_validate_record` assigns the result

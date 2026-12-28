@@ -24,7 +24,7 @@ use eos_time::tz::TzArg;
 use crate::error::{DataError, Result};
 use crate::record::{DATE_TIME, DataRecord, RecordClass};
 use crate::resample;
-use crate::series::{Column, Series};
+use crate::series::{Column, Numeric, Series};
 use crate::store::{MAX_RANGE_BYTES, RecordStore, batch_size, range_too_large};
 use crate::timestamp::{
     Bound, DbTimestamp, TimeWindow, datetime_utc, floor_div, instant_us, iso_string, now,
@@ -632,8 +632,14 @@ impl DataSequence {
     ///
     /// # Errors
     ///
-    /// `KeyError("Key '<key>' is not in writable record keys: [...]")`.
+    /// `KeyError("Key '<key>' is not in writable record keys: [...]")`; another text for
+    /// `date_time`, the index of the records.
     pub fn validate_key_writable(&self, key: &str) -> Result<()> {
+        if key == DATE_TIME {
+            return Err(DataError::key(
+                "Key 'date_time' is the index of the records, not a writable value",
+            ));
+        }
         if self.class.has_writable_key(key) {
             return Ok(());
         }
@@ -927,7 +933,7 @@ impl DataSequence {
     // ---------------------------------------------------------------- insert and update
 
     /// `insert_by_datetime(record)`: inserts the record, or merges its set fields into the
-    /// record in its second.
+    /// record in its second ([`RecordClass::merge`]).
     ///
     /// # Errors
     ///
@@ -939,14 +945,8 @@ impl DataSequence {
         let ts = DbTimestamp::from_datetime(&dt)?;
         match self.find(ts, &TimeWindow::Exact, &|_, _| true)? {
             Some(pos) => {
-                let fields = self.class.dump_unset(&record)?;
-                for (field, value) in fields {
-                    if !self.class.has_writable_key(&field) {
-                        continue;
-                    }
-                    if let Some(existing) = self.records.get_mut(pos) {
-                        self.class.set(existing, &field, value)?;
-                    }
+                if let Some(existing) = self.records.get_mut(pos) {
+                    self.class.merge(existing, &record)?;
                 }
                 self.mark_dirty(pos);
                 Ok(())
@@ -995,8 +995,7 @@ impl DataSequence {
     ///
     /// # Errors
     ///
-    /// `KeyError` for a key that is not writable; the validation errors of the fields;
-    /// `TypeError` when the pairs name `date_time` and no record is at `date`.
+    /// `KeyError` for a key that is not writable; the validation errors of the fields.
     pub fn update_value(&mut self, date: &DateTime, values: Vec<(String, Value)>) -> Result<()> {
         for (key, _) in &values {
             self.validate_key_writable(key)?;
@@ -1004,9 +1003,6 @@ impl DataSequence {
         let ts = DbTimestamp::from_datetime(date)?;
         match self.find(ts, &TimeWindow::Exact, &|_, _| true)? {
             None => {
-                if values.iter().any(|(k, _)| k == DATE_TIME) {
-                    return Err(self.multiple_values(DATE_TIME));
-                }
                 let mut data = vec![(DATE_TIME.to_owned(), from_datetime(date.clone()))];
                 data.extend(values);
                 let record = self.class.create(data)?;
@@ -1025,8 +1021,7 @@ impl DataSequence {
     }
 
     /// `TypeError` of `RecordClass(date_time=..., **{"date_time": ...})`.
-    #[must_use]
-    pub fn multiple_values(&self, key: &str) -> DataError {
+    pub(crate) fn multiple_values(&self, key: &str) -> DataError {
         let model = &self.class.model;
         let qualname = model.qualname.clone().unwrap_or_else(|| model.name.clone());
         let name = match &model.module {
@@ -1042,14 +1037,10 @@ impl DataSequence {
         let ts = DbTimestamp::from_datetime(date)?;
         match self.find(ts, &TimeWindow::Exact, &|_, _| true)? {
             None => {
-                let data = if key == DATE_TIME {
-                    vec![(DATE_TIME.to_owned(), value)]
-                } else {
-                    vec![
-                        (DATE_TIME.to_owned(), from_datetime(date.clone())),
-                        (key.to_owned(), value),
-                    ]
-                };
+                let data = vec![
+                    (DATE_TIME.to_owned(), from_datetime(date.clone())),
+                    (key.to_owned(), value),
+                ];
                 let record = self.class.create(data)?;
                 self.insert_new(record, true)
             }
@@ -1114,7 +1105,7 @@ impl DataSequence {
         }
     }
 
-    fn visit_key(
+    pub(crate) fn visit_key(
         &mut self,
         key: &str,
         start: Option<&DateTime>,
@@ -1291,108 +1282,54 @@ impl DataSequence {
             }
         };
         let freq = freq_us(&freq)?;
+        // The window and its context are read on their own: the records between them hold no
+        // value for this key.
         let mut query_start = start.clone();
         let mut query_end = end.clone();
+        let mut ranges = vec![(start.clone(), end.clone())];
         if query.boundary == "context" {
-            if let Some(qs) = &query_start {
+            if let Some(qs) = &start {
                 let ts = DbTimestamp::from_datetime(qs)?;
-                if let Some(prev) = self.db_previous_timestamp(ts)? {
-                    query_start = Some(prev.to_datetime()?);
+                if let Some(prev) = self.neighbour_with_value(key, ts, true, query.dropna)? {
+                    let previous = prev.to_datetime()?;
+                    ranges.insert(0, (Some(previous.clone()), Some(next_second(&previous)?)));
+                    query_start = Some(previous);
                 }
             }
             if let Some(e) = &end {
                 let ts = DbTimestamp::from_datetime(e)?;
-                let one = eos_time::datetime::Units {
-                    seconds: eos_time::timedelta::Num::Int(1),
-                    ..eos_time::datetime::Units::default()
-                };
-                query_end = Some(match self.db_next_timestamp(ts)? {
-                    None => e.add(&one)?,
-                    Some(next) => next.to_datetime()?.add(&one)?,
-                });
-            }
-        }
-        let mut bins = None;
-        let mut last = None;
-        let mut push = |time: i64, value: Value, dummy: bool| -> Result<()> {
-            let boolean = matches!(value, Value::Bool(_));
-            let x = crate::series::numeric_of(&value);
-            if bins.is_none() {
-                let origin = match &start {
-                    None if dummy => {
-                        floor_div(time, 86_400 * US_PER_SECOND) * 86_400 * US_PER_SECOND
-                    }
-                    _ => {
-                        let stamp = start.as_ref().map(instant_us).transpose()?.unwrap_or(time);
-                        let seconds = crate::timestamp::int_of_seconds(interval.total_seconds())?;
-                        if query.align_to_interval && seconds > 0 {
-                            let epoch = crate::timestamp::int_of_seconds(
-                                datetime_utc(stamp)?.timestamp()?,
-                            )?;
-                            floor_div(epoch, seconds)
-                                .checked_mul(seconds)
-                                .and_then(|v| v.checked_mul(US_PER_SECOND))
-                                .ok_or_else(|| {
-                                    DataError::not_supported("interval alignment overflow")
-                                })?
-                        } else {
-                            stamp
-                        }
-                    }
-                };
-                // The lower bound is rounded down to a whole second. At most
-                // one real sample can precede the requested fractional instant.
-                let prepend = match &query_start {
-                    Some(qs) if time >= instant_us(qs)? => {
-                        Some(instant_us(&qs.minus_duration(&interval)?)?)
-                    }
-                    _ => None,
-                };
-                let mut aggregation =
-                    resample::Aggregation::new(method, prepend.unwrap_or(time), freq, origin)?;
-                if let Some(t) = prepend {
-                    aggregation.push(t, x, boolean)?;
+                let after = next_second(e)?;
+                if let Some(window) = ranges.last_mut() {
+                    window.1 = Some(after.clone());
                 }
-                bins = Some(aggregation);
+                query_end = Some(after);
+                if let Some(next) = self.neighbour_with_value(key, ts, false, query.dropna)? {
+                    let next = next.to_datetime()?;
+                    let after = next_second(&next)?;
+                    ranges.push((Some(next), Some(after.clone())));
+                    query_end = Some(after);
+                }
             }
-            if let Some(aggregation) = &mut bins {
-                aggregation.push(time, x, boolean)?;
-            }
-            last = Some((time, x, boolean));
-            Ok(())
-        };
-        let mut empty = true;
-        self.visit_key(
+        }
+        let request = Resampling {
             key,
-            query_start.as_ref(),
-            query_end.as_ref(),
-            query.dropna,
-            |dt, value| {
-                empty = false;
-                push(instant_us(dt)?, value, false)
-            },
-        )?;
-        if empty {
-            let dummy = match start.as_ref().or(end.as_ref()) {
-                Some(dt) => instant_us(dt)?,
-                None => instant_us(&now()?)?,
-            };
-            push(dummy, Value::None, true)?;
-        }
-        let mut bins = bins.ok_or_else(|| DataError::runtime("Missing resampling origin"))?;
-        if let (Some(qe), Some((time, x, boolean))) = (&query_end, last)
-            && time < instant_us(qe)?
-        {
-            bins.push(instant_us(qe)?, x, boolean)?;
-        }
-        let resampled = bins.finish()?;
-        let filled = match fill.unwrap_or("time") {
-            "linear" | "time" => resample::interpolate_time(&resampled.index, &resampled.values),
-            "ffill" => resample::ffill(&resampled.values),
-            "bfill" => resample::bfill(&resampled.values),
-            _ => resampled.values,
+            query,
+            interval: &interval,
+            freq,
+            start: start.as_ref(),
+            end: end.as_ref(),
+            query_start: query_start.as_ref(),
+            query_end: query_end.as_ref(),
+            ranges: &ranges,
         };
-        let (mut out_index, mut out_values) = (resampled.index, filled);
+        // A value that is no number makes the series categorical.
+        let resampled = match self.resample(&request, false)? {
+            Some(resampled) => resampled,
+            None => self
+                .resample(&request, true)?
+                .ok_or_else(|| DataError::runtime("Missing resampling origin"))?,
+        };
+        let (mut out_index, mut out_values) = (resampled.index, resampled.values);
         if let Some(s) = &start
             && !out_index.is_empty()
         {
@@ -1407,6 +1344,136 @@ impl DataSequence {
                 resample::truncate(&out_index, &out_values, None, Some(after));
         }
         Ok(Series::new(Some(key.to_owned()), out_index, out_values))
+    }
+
+    /// The nearest record before or after `ts` that holds a value for the key; any record
+    /// without `dropna`.
+    fn neighbour_with_value(
+        &mut self,
+        key: &str,
+        ts: DbTimestamp,
+        before: bool,
+        dropna: bool,
+    ) -> Result<Option<DbTimestamp>> {
+        if !dropna {
+            return if before {
+                self.db_previous_timestamp(ts)
+            } else {
+                self.db_next_timestamp(ts)
+            };
+        }
+        let (start, end) = if before {
+            (Bound::Start, Bound::At(ts))
+        } else {
+            (Bound::At(ts.after()), Bound::End)
+        };
+        let class = self.class.clone();
+        let mut found = None;
+        self.scan(start, end, before, |ts, record, _| {
+            if !is_na(&Self::value_of(&class, record, key)?) {
+                found = Some(ts);
+            }
+            Ok(found.is_none())
+        })?;
+        Ok(found)
+    }
+
+    /// Aggregates and fills the samples of a query: numbers, or categories. `None` if a
+    /// value is no number.
+    fn resample(
+        &mut self,
+        request: &Resampling<'_>,
+        categories: bool,
+    ) -> Result<Option<resample::Resampled>> {
+        let mut bins: Option<Bins> = None;
+        let mut last = None;
+        let mut numeric = true;
+        let mut push = |time: i64, value: Value, dummy: bool| -> Result<()> {
+            if !categories
+                && !is_na(&value)
+                && matches!(crate::series::numeric_of(&value), Numeric::Nan)
+            {
+                numeric = false;
+            }
+            if !numeric {
+                return Ok(());
+            }
+            let mut first = None;
+            let bins = match &mut bins {
+                Some(bins) => bins,
+                None => {
+                    // The lower bound is rounded down to a whole second. At most one real
+                    // sample can precede the requested fractional instant.
+                    first = match request.query_start {
+                        Some(qs) if time >= instant_us(qs)? => {
+                            Some(instant_us(&qs.minus_duration(request.interval)?)?)
+                        }
+                        _ => None,
+                    };
+                    let from = first.unwrap_or(time);
+                    let origin = request.origin(time, dummy)?;
+                    bins.insert(if categories {
+                        Bins::Categories(resample::Categories::new(from, request.freq, origin)?)
+                    } else {
+                        let method = &request.query.resample_method;
+                        Bins::Numbers(resample::Aggregation::new(
+                            method,
+                            from,
+                            request.freq,
+                            origin,
+                        )?)
+                    })
+                }
+            };
+            if let Some(first) = first {
+                bins.repeat(first, &value)?;
+            }
+            bins.push(time, &value)?;
+            last = Some((time, value));
+            Ok(())
+        };
+        let mut empty = true;
+        for (start, end) in request.ranges {
+            let dropna = request.query.dropna;
+            self.visit_key(
+                request.key,
+                start.as_ref(),
+                end.as_ref(),
+                dropna,
+                |dt, value| {
+                    empty = false;
+                    push(instant_us(dt)?, value, false)
+                },
+            )?;
+        }
+        if empty {
+            let dummy = match request.start.or(request.end) {
+                Some(dt) => instant_us(dt)?,
+                None => instant_us(&now()?)?,
+            };
+            push(dummy, Value::None, true)?;
+        }
+        if !numeric {
+            return Ok(None);
+        }
+        let mut bins = bins.ok_or_else(|| DataError::runtime("Missing resampling origin"))?;
+        if let (Some(qe), Some((time, value))) = (request.query_end, last)
+            && time < instant_us(qe)?
+        {
+            bins.repeat(instant_us(qe)?, &value)?;
+        }
+        let fill = request.query.fill_method.as_deref();
+        let mut resampled = match bins {
+            Bins::Categories(bins) => return Ok(Some(bins.finish(fill))),
+            Bins::Numbers(bins) => bins.finish()?,
+        };
+        resampled.values = match fill.unwrap_or("time") {
+            "linear" | "time" => resample::interpolate_time(&resampled.index, &resampled.values),
+            "ffill" => resample::ffill(&resampled.values),
+            "bfill" => resample::bfill(&resampled.values),
+            _ => resampled.values,
+        };
+        Ok(Some(resampled))
     }
 
     /// `key_to_array(key, ...)`: the values of `key_to_series`, a float array with NaN as
@@ -1533,9 +1600,20 @@ impl DataSequence {
         start: Option<&DateTime>,
         end: Option<&DateTime>,
     ) -> Result<impl FnOnce() + use<'a>> {
-        self.validate_key_writable(key)?;
         let start = Self::bound_ts(start)?.map_or(Bound::Start, Bound::At);
         let end = Self::bound_ts(end)?.map_or(Bound::End, Bound::At);
+        self.prepare_delete_where(key, start, end, |_| true)
+    }
+
+    /// [`Self::prepare_delete`] in the records of a range that `selected` accepts.
+    pub(crate) fn prepare_delete_where<'a, F: Fn(DbTimestamp) -> bool>(
+        &'a mut self,
+        key: &str,
+        start: Bound,
+        end: Bound,
+        selected: F,
+    ) -> Result<impl FnOnce() + use<'a, F>> {
+        self.validate_key_writable(key)?;
         let is_field = self.class.model.fields.iter().any(|f| f.name == key);
         let class = self.class.clone();
         let mut changed = Vec::new();
@@ -1546,7 +1624,7 @@ impl DataSequence {
             } else {
                 record.configured_value(key).is_some()
             };
-            if present {
+            if present && selected(ts) {
                 charge(
                     &mut remaining,
                     if cost == 0 {
@@ -2145,6 +2223,73 @@ impl DataSequence {
         self.db_save_records()?;
         Ok(deleted)
     }
+}
+
+/// The arguments of one `key_to_series`, normalized, and what it reads.
+struct Resampling<'a> {
+    key: &'a str,
+    query: &'a SeriesQuery,
+    interval: &'a Duration,
+    freq: i64,
+    start: Option<&'a DateTime>,
+    end: Option<&'a DateTime>,
+    query_start: Option<&'a DateTime>,
+    query_end: Option<&'a DateTime>,
+    ranges: &'a [(Option<DateTime>, Option<DateTime>)],
+}
+
+impl Resampling<'_> {
+    /// The origin of the bins: the start of the query, else the first sample, aligned to
+    /// the interval if asked for. The day of the only instant without a sample.
+    fn origin(&self, first: i64, dummy: bool) -> Result<i64> {
+        if self.start.is_none() && dummy {
+            let day = 86_400 * US_PER_SECOND;
+            return Ok(floor_div(first, day) * day);
+        }
+        let stamp = self.start.map(instant_us).transpose()?.unwrap_or(first);
+        let seconds = crate::timestamp::int_of_seconds(self.interval.total_seconds())?;
+        if !self.query.align_to_interval || seconds <= 0 {
+            return Ok(stamp);
+        }
+        let epoch = crate::timestamp::int_of_seconds(datetime_utc(stamp)?.timestamp()?)?;
+        floor_div(epoch, seconds)
+            .checked_mul(seconds)
+            .and_then(|v| v.checked_mul(US_PER_SECOND))
+            .ok_or_else(|| DataError::not_supported("interval alignment overflow"))
+    }
+}
+
+enum Bins {
+    Numbers(resample::Aggregation),
+    Categories(resample::Categories),
+}
+
+impl Bins {
+    fn repeat(&mut self, time: i64, value: &Value) -> Result<()> {
+        match self {
+            Self::Numbers(_) => self.push(time, value),
+            Self::Categories(bins) => bins.repeat(time, value),
+        }
+    }
+
+    fn push(&mut self, time: i64, value: &Value) -> Result<()> {
+        match self {
+            Self::Numbers(bins) => bins.push(
+                time,
+                crate::series::numeric_of(value),
+                matches!(value, Value::Bool(_)),
+            ),
+            Self::Categories(bins) => bins.push(time, value),
+        }
+    }
+}
+
+fn next_second(dt: &DateTime) -> Result<DateTime> {
+    let one = eos_time::datetime::Units {
+        seconds: eos_time::timedelta::Num::Int(1),
+        ..eos_time::datetime::Units::default()
+    };
+    Ok(dt.add(&one)?)
 }
 
 /// `min(db_max.to_datetime(), now)`: a record of the future, e.g. of a forecast or a

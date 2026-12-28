@@ -42,6 +42,7 @@ fn update(u: &mut Update<'_, '_>, section: &str, field: &str) -> Result<()> {
     let options = ImportOptions {
         key_prefix: section.into(),
         ems_start: u.inputs.start.cloned(),
+        replace_covered: true,
         ..Default::default()
     };
     if let Some(path) = attr(settings, "import_file_path").filter(|v| !matches!(v, Value::None)) {

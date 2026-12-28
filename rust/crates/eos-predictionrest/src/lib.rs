@@ -234,6 +234,7 @@ fn import(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         } else {
             Some(state.runtime.start(state.config).map_err(internal)?)
         },
+        replace_covered: true,
         ..Default::default()
     };
     let provider = state.prediction.provider_by_id(id).map_err(internal)?;
