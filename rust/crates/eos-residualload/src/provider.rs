@@ -570,6 +570,7 @@ pub fn update_with_training(
 ) -> Result<Option<String>> {
     let path = inputs.engine.cache.folder.join("uncertainty.json");
     if read(&path, 1 << 20)
+        .ok()
         .and_then(|b| serde_json::from_slice::<Json>(&b).ok())
         .is_none_or(|v| v["model_basis"] != BASIS_VERSION)
         && let Err(e) = std::fs::remove_file(path)
@@ -589,6 +590,17 @@ pub fn update_with_training(
     )?;
     inputs.engine.fallback = None;
     if training.window().is_none() {
+        // The published prices cover the horizon, and no price of the model could be used.
+        // The reference asks it all the same and logs why it has no forecast, so only that
+        // is found out here.
+        let readiness = |engine: &mut ResidualLoadEngine, day, known: &Series, _| {
+            engine.readiness(day, known).map(|reason| (None, reason))
+        };
+        let reason = apply_model(readiness, sequence, inputs)
+            .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str())));
+        if let Some(reason) = reason.filter(|reason| reason != "ok") {
+            inputs.engine.log_fallback(&reason);
+        }
         return Ok(None);
     }
     let wait = inputs.prices.wait;

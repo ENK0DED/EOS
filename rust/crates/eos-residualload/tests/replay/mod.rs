@@ -11,7 +11,7 @@ use eos_time::{
     datetimeutil::Input,
     tzdb::TzSource,
 };
-use std::{cell::RefCell, fs};
+use std::{cell::RefCell, fs, os::unix::fs::PermissionsExt};
 
 fn clock(us: i64) -> Context {
     Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(us))
@@ -310,25 +310,7 @@ fn provider() -> std::result::Result<(), Error> {
             })
         });
         let mut result = result.as_list()?.to_vec();
-        let mut logged = messages(entries).as_list()?.to_vec();
-        // With prices for the whole horizon the port does not ask the model. The reference
-        // does, and reports its answer.
-        let text = |m: &G| Ok::<_, Error>(m.as_list()?[2].as_str()?.to_owned());
-        let texts = logged
-            .iter()
-            .map(text)
-            .collect::<std::result::Result<Vec<_>, _>>()?;
-        if texts
-            .iter()
-            .any(|t| t.starts_with("No electricity price prediction needed"))
-        {
-            let recorded = call.result().expect("a result").as_list()?;
-            let last = recorded.last().expect("the log").as_list()?.last();
-            let last = last.expect("a message").clone();
-            assert!(text(&last)?.contains("falling back to ETS ("));
-            logged.push(last);
-        }
-        result.push(G::List(logged));
+        result.push(messages(entries));
         report.add(call.compare_result(G::List(result)));
     }
     fs::remove_dir_all(cache.folder).unwrap();
@@ -949,17 +931,47 @@ fn damaged_files_failed_updates_and_repeated_fallbacks_are_logged() {
     )
     .unwrap();
     let (mut engine, logged) = load();
-    let calibration = "WARNING ResidualLoad: calibration unavailable (ValueError); raw U3 retained";
+    let damaged = "ValueError: the checksum differs: the file is damaged or of another version";
+    let calibration = |reason: &str| {
+        format!("WARNING ResidualLoad: calibration unavailable ({reason}); raw U3 retained")
+    };
+    let history = |reason: &str| {
+        format!("WARNING ResidualLoad: could not read error history ({reason}); rebuilding")
+    };
+    assert_eq!(logged, [history(damaged), calibration(damaged)]);
+    // Each file has its own reason: the content of the policy, a folder, no permission.
+    fs::remove_file(path(format!("calibration_{BASIS_VERSION}.rl"))).unwrap();
+    fs::remove_file(path(format!("records_{BASIS_VERSION}.rl"))).unwrap();
+    fs::create_dir(path(format!("records_{BASIS_VERSION}.rl"))).unwrap();
     assert_eq!(
-        logged,
+        load().1,
         [
-            "WARNING ResidualLoad: could not read error history (error history basis differs); \
-             rebuilding",
-            calibration,
+            history("ValueError: not a regular file"),
+            calibration("ValueError: calibration policy differs")
         ]
     );
-    fs::remove_file(path(format!("calibration_{BASIS_VERSION}.rl"))).unwrap();
-    assert_eq!(load().1[1], calibration);
+    let policy = path(format!("calibration_policy_{BASIS_VERSION}.json"));
+    fs::set_permissions(&policy, PermissionsExt::from_mode(0o000)).unwrap();
+    // The administrator may read every file.
+    if fs::read(&policy).is_err() {
+        assert_eq!(
+            load().1[1],
+            calibration("PermissionError: Permission denied (os error 13)")
+        );
+    }
+    let month = Day::parse("2026-03-01").unwrap();
+    fs::write(path("stage_a_2026-03.rl".into()), "x").unwrap();
+    let (loaded, logged) = eos_log::capture(eos_log::Level::Info, || {
+        crate::engine::load_models(&cache, &mut StageA::default(), month)
+    });
+    assert!(!loaded);
+    assert_eq!(
+        texts(logged),
+        [format!(
+            "WARNING ResidualLoad: could not read saved model stage_a_2026-03.rl ({damaged}); \
+             retraining"
+        )]
+    );
 
     let hour = 3_600_000_000;
     let ((), logged) = eos_log::capture(eos_log::Level::Info, || {
