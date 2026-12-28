@@ -10,8 +10,7 @@ use eos_commonsettings::runtime::{FixedEnvironment, Runtime};
 use eos_config::classes::Sections;
 use eos_config::config::{ConfigEos, Host, Inputs};
 use eos_config::error::Error;
-use eos_providersettings::seams::HostResolver;
-use eos_pydantic::value::{Dict, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, Value};
 
 /// `__version__` of the reference.
 pub const VERSION: &str = "0.4.2.dev2612280362093933";
@@ -27,21 +26,6 @@ pub fn package_root() -> String {
         .unwrap_or(root)
         .to_string_lossy()
         .into_owned()
-}
-
-/// `localhost` is `127.0.0.1`, no other name is known.
-pub struct Localhost;
-
-impl HostResolver for Localhost {
-    fn gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue> {
-        if name.eq_ignore_ascii_case("localhost") {
-            return Ok(Some("127.0.0.1".to_owned()));
-        }
-        Err(PyErrorValue {
-            class: "gaierror".to_owned(),
-            message: "[Errno -2] Name or service not known".to_owned(),
-        })
-    }
 }
 
 /// The clock of the recording.
@@ -136,8 +120,7 @@ impl World {
                 .collect(),
         ));
         let inputs = self.inputs(environ, cli);
-        let mut sections = Sections::live(&inputs);
-        sections.providers.host_resolver = Arc::new(Localhost);
+        let sections = Sections::live(&inputs);
         ConfigEos::new(
             inputs,
             sections,

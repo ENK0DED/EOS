@@ -36,6 +36,17 @@ fn at<T>(us: i64, run: impl FnOnce() -> T) -> T {
     with_context(context, run)
 }
 
+/// Without a broker.
+fn new_adapter(token: Option<&str>) -> Adapter {
+    let broker = Arc::new(eos_mqtt::Unreachable::default());
+    Adapter::new(token.map(Into::into), broker, Arc::new(|_, _| {}))
+}
+
+fn messages(adapter: &Adapter) -> Vec<&str> {
+    let notes = adapter.diagnostics().iter();
+    notes.map(|note| note.message.as_str()).collect()
+}
+
 struct Wire {
     fixtures: Fixtures,
     calls: Mutex<Vec<(PreparedRequest, Timeout)>>,
@@ -73,7 +84,6 @@ fn settings(world: &World, adapter: &Adapter, wire: Arc<Wire>, init: Json) -> Co
     ];
     let inputs = world.inputs(env, Dict::new());
     let mut sections = Sections::live(&inputs);
-    sections.providers.host_resolver = Arc::new(support::Localhost);
     sections.providers.adapter_provider_ids = Arc::new(ProviderIds);
     sections.providers.homeassistant = adapter.runtime(wire);
     let mut runtime = Runtime::system();
@@ -141,7 +151,7 @@ fn recorded_configuration_fields() -> Result<(), eos_parity::Error> {
             200,
             br#"[{"entity_id":"sensor.pv"},{"entity_id":"sensor.eos_x"},{"entity_id":"a.b"}]"#,
         )]));
-        let mut adapter = Adapter::new((scenario == "runtime").then(|| "stand-in".into()));
+        let mut adapter = new_adapter((scenario == "runtime").then_some("stand-in"));
         let config = settings(&world, &adapter, wire.clone(), json!({}));
         if scenario == "runtime" {
             adapter.set_publication(
@@ -186,7 +196,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         state("sensor.bad", "on"),
         Fixture::reply("GET", GET, 200, b"{}"),
     ]));
-    let mut adapter = Adapter::new(Some("stand-in".into()));
+    let mut adapter = new_adapter(Some("stand-in"));
     let mut config = settings(
         &world,
         &adapter,
@@ -227,7 +237,6 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         .unwrap();
     m.report_conversion_failure("test");
     let stage = Stage::DataAcquisition {
-        start: &start,
         observation: &observation,
     };
     for pass in 0..2 {
@@ -236,7 +245,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         })
         .unwrap();
         assert_eq!(adapter.meter_keys_changed(), pass == 0);
-        let log = adapter.diagnostics().join("\n");
+        let log = messages(&adapter).join("\n");
         assert_eq!(
             log.contains("Legacy device measurement key"),
             pass == 0,
@@ -275,6 +284,7 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
             .configured_value("existing"),
         Some(Value::Float(1.0))
     ));
+    assert!(m.sequence.get_by_datetime(&start, None).unwrap().is_none());
     let device = m
         .sequence
         .get_by_datetime(&observation, None)
@@ -288,18 +298,16 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
         device.configured_value("battery1-soc-factor"),
         Some(Value::Float(0.75))
     ));
-    assert!(device.configured_value("sensor.load").is_none());
-    let meters = m.sequence.get_by_datetime(&start, None).unwrap().unwrap();
     for (id, value) in [
         ("sensor.load", 12.5),
         ("sensor.export", 0.0),
         ("sensor.import", 13.2),
         ("sensor.pv", 1.25),
     ] {
-        assert!(matches!(meters.configured_value(id),Some(Value::Float(f)) if *f == value));
+        assert!(matches!(device.configured_value(id),Some(Value::Float(f)) if *f == value));
     }
-    assert!(meters.configured_value("sensor.bad").is_none());
-    assert!(meters.configured_value("sensor.missing").is_none());
+    assert!(device.configured_value("sensor.bad").is_none());
+    assert!(device.configured_value("sensor.missing").is_none());
     assert!(m.measurement_channel("sensor.missing").is_ok());
     assert_eq!(
         list(
@@ -307,7 +315,13 @@ fn acquisition_registers_meters_and_keeps_real_device_times() {
                 .get_nested_value("measurement/load_emr_keys")
                 .unwrap()
         ),
-        ["existing", "sensor.bad", "sensor.missing", "sensor.load"]
+        [
+            "existing",
+            "sensor.bad",
+            "sensor.missing",
+            "sensor.load",
+            "sensor.load"
+        ]
     );
     let get = |path| {
         config
@@ -391,7 +405,7 @@ fn dispatch_uses_the_active_row_and_instruction_per_resource() {
         ));
     }
     let wire = Arc::new(Wire::new(fixtures));
-    let mut adapter = Adapter::new(Some("stand-in".into()));
+    let mut adapter = new_adapter(Some("stand-in"));
     let mut config = settings(
         &world,
         &adapter,
@@ -415,28 +429,37 @@ fn dispatch_uses_the_active_row_and_instruction_per_resource() {
     })
     .unwrap();
     let calls = wire.take();
-    assert_eq!(calls.len(), 5);
-    assert_eq!(body(&calls[0].0), json!({"state":12.5,"attributes":{}}));
-    assert_eq!(body(&calls[1].0), json!({"state":null,"attributes":{}}));
+    assert_eq!(calls.len(), 6);
+    let bodies: Vec<_> = calls[..3].iter().map(|call| body(&call.0)).collect();
     assert_eq!(
-        body(&calls[2].0),
-        json!({"state":"charge","attributes":{"operation_mode_factor":0.8,"peak_shaving_threshold_w":0.0}})
+        bodies,
+        [json!("unknown"), json!(12.5), json!("unknown")]
+            .map(|s| json!({"state":s,"attributes":{}}))
     );
     assert_eq!(
         body(&calls[3].0),
-        json!({"state":"heat","attributes":{"operation_mode_factor":0.25}})
+        json!({"state":"charge","attributes":{"operation_mode_factor":0.8,"peak_shaving_threshold_w":0.0}})
     );
     assert_eq!(
         body(&calls[4].0),
+        json!({"state":"heat","attributes":{"operation_mode_factor":0.25}})
+    );
+    assert_eq!(
+        body(&calls[5].0),
         json!({
-            "bat_op_mode":"CHARGE","bat_op_factor":0.8,"bat_peak_shaving_threshold_w":0.0,
+            "bat@slot_op_mode":"CHARGE","bat@slot_op_factor":0.8,
+            "bat@slot_peak_shaving_threshold_w":0.0,
             "pump_op_mode":"HEAT","pump_op_factor":0.25,"other_op_mode":"<unknown>","other_op_factor":0.0
         })
     );
     assert_eq!(
-        adapter.diagnostics(),
+        messages(&adapter),
         [
-            "'missing'",
+            "The solution has no value 'missing' for the entity 'sensor.eos_missing', which is \
+             set to unknown. Check the name in adapter.homeassistant.solution_entity_ids, unless \
+             the value exists only at times, e.g. a PV charge limit.",
+            "EOS parity: no network and no fixture for POST \
+             http://supervisor/core/api/states/sensor.eos_missing",
             "Failed to update sensor.eos_bat@slot: response"
         ]
     );
@@ -483,7 +506,8 @@ fn dispatch_uses_the_active_row_and_instruction_per_resource() {
         assert_eq!(calls.len(), 1);
         assert_eq!(body(&calls[0].0), json!({}));
     }
-    assert!(wire.fixtures.unanswered().is_empty());
+    let missing = format!("POST {CORE_API}/states/sensor.eos_missing");
+    assert!(wire.fixtures.unanswered().iter().all(|url| *url == missing));
     assert!(
         adapter
             .enabled_providers(&config)
@@ -531,9 +555,12 @@ fn entity_conversion_and_reader_errors() {
     assert!(missing.set_entity_state("a", true.into(), None).is_err());
     assert!(fixtures.outgoing().is_empty());
     let client = HomeAssistant::new(&fixtures, Some("stand-in"));
-    assert_eq!(client.read_measurement_value("a").unwrap(), None);
+    assert_eq!(client.read_measurement_value("a", None).unwrap(), None);
     assert_eq!(
-        client.read_measurement_value("b").unwrap_err().message,
+        client
+            .read_measurement_value("b", None)
+            .unwrap_err()
+            .message,
         "State 'playing' of entity 'b' is not a number."
     );
     assert_eq!(
@@ -550,7 +577,7 @@ fn entity_conversion_and_reader_errors() {
 #[test]
 fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
     let world = World::new("failures");
-    let mut adapter = Adapter::new(None);
+    let mut adapter = new_adapter(None);
     let ok = Arc::new(Wire::new(vec![Fixture::reply("GET", GET, 200, b"null")]));
     let mut config = settings(
         &world,
@@ -562,12 +589,11 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
     );
     assert_eq!(
         adapter.provider_by_id("bad").err().unwrap().message,
-        "Unknown provider id: 'bad' of 'dict_keys(['HomeAssistant', 'NodeRED'])'."
+        "Unknown provider id: 'bad' of 'dict_keys(['HomeAssistant', 'NodeRED', 'MQTT'])'."
     );
     let mut m = Measurement::new(config.section("measurement").unwrap(), &[]).unwrap();
     let start = datetime_utc(SLOT).unwrap();
     let stage = Stage::DataAcquisition {
-        start: &start,
         observation: &start,
     };
     adapter
@@ -581,50 +607,36 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
     .unwrap();
     assert_eq!(ok.take().len(), 1);
     assert_eq!(
-        adapter.diagnostics(),
-        ["Missing SUPERVISOR_TOKEN environment variable."]
+        messages(&adapter),
+        [
+            "No Home Assistant access token available. Set 'adapter.homeassistant.token' (and \
+             'base_url') when EOS is not running as a Home Assistant add-on."
+        ]
     );
-    for (status, body, class, detail) in [
+    let failure = |detail: String| {
+        format!("NodeRED `data_aquisition` fails at `http://127.0.0.1:1880`: {detail}")
+    };
+    let no_detail = |body| failure(format!("No error details for data '{{}}' '{body}'"));
+    for (status, body, text) in [
         (
             403,
             r#"{"detail":"not allowed"}"#,
-            "RuntimeError",
-            "not allowed",
+            failure("not allowed".into()),
         ),
-        (
-            500,
-            "upstream",
-            "RuntimeError",
-            "No error details for data '{}' 'upstream'",
-        ),
-        (
-            500,
-            "{}",
-            "RuntimeError",
-            "No error details for data '{}' '{}'",
-        ),
-        (200, "", "JSONDecodeError", "Expecting value"),
-        (
-            400,
-            "[]",
-            "AttributeError",
-            "'list' object has no attribute 'get'",
-        ),
+        (500, "upstream", no_detail("upstream")),
+        (500, "{}", no_detail("{}")),
+        (400, "[]", "'list' object has no attribute 'get'".into()),
     ] {
         let wire = Fixtures::new(vec![Fixture::reply("GET", GET, status, body.as_bytes())]);
         let error = at(OBSERVATION, || {
             adapter.update_data(&mut config, &mut m, &wire, stage, true)
         })
         .unwrap_err();
-        assert_eq!(error.class, class);
-        if class == "RuntimeError" {
-            assert_eq!(
-                error.message,
-                format!("NodeRED `data_aquisition` fails at `http://127.0.0.1:1880`: {detail}")
-            );
-        } else {
-            assert!(error.message.contains(detail));
-        }
+        assert_eq!(error.class, "RuntimeError");
+        assert_eq!(
+            error.message,
+            format!("Adapter NodeRED fails on update:\n{text}\n")
+        );
         let updated = |id| {
             instant_us(
                 adapter
@@ -657,7 +669,8 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
     .unwrap_err();
     assert_eq!(
         error.message,
-        "NodeRED `control_dispatch` fails at `http://127.0.0.1:1880`: dispatch failed"
+        "Adapter NodeRED fails on update:\nNodeRED `control_dispatch` fails at \
+         `http://127.0.0.1:1880`: dispatch failed\n"
     );
     assert_eq!(
         list(config.get_nested_value("optimization/keys").unwrap()),
@@ -715,7 +728,7 @@ fn pv_reader_selects_only_the_token_for_the_requested_api() {
 
 #[test]
 fn configuration_handles_unreachable_or_invalid_entity_lists() {
-    let adapter = Adapter::new(Some("stand-in".into()));
+    let adapter = new_adapter(Some("stand-in"));
     let url = format!("{CORE_API}/states");
     for (status, body) in [
         (500, b"error".as_slice()),
@@ -731,7 +744,7 @@ fn configuration_handles_unreachable_or_invalid_entity_lists() {
         assert!(
             adapter
                 .runtime(wire.clone())
-                .homeassistant_entity_ids()
+                .homeassistant_entity_ids(None, None)
                 .unwrap()
                 .is_empty()
         );
@@ -746,7 +759,7 @@ fn configuration_handles_unreachable_or_invalid_entity_lists() {
         assert!(
             adapter
                 .runtime(wire.clone())
-                .homeassistant_entity_ids()
+                .homeassistant_entity_ids(None, None)
                 .unwrap()
                 .is_empty()
         );
@@ -778,7 +791,7 @@ fn discovery_ignores_nested_attributes_and_preserves_duplicate_entity_ids() {
 #[test]
 fn excessive_setting_paths_are_rejected_before_io() {
     let world = World::new("paths");
-    let mut adapter = Adapter::new(Some("stand-in".into()));
+    let mut adapter = new_adapter(Some("stand-in"));
     let wire = Arc::new(Wire::new(vec![]));
     let mut config = settings(
         &world,
@@ -793,16 +806,12 @@ fn excessive_setting_paths_are_rejected_before_io() {
     let mut measurement = Measurement::new(config.section("measurement").unwrap(), &[]).unwrap();
     let start = datetime_utc(SLOT).unwrap();
     let error = adapter
-        .acquire(
-            &mut config,
-            &mut measurement,
-            wire.as_ref(),
-            &start,
-            &start,
-            false,
-        )
+        .acquire(&mut config, &mut measurement, wire.as_ref(), &start, false)
         .unwrap_err();
-    assert_eq!(error.class, "NotSupported");
+    assert!(
+        error.message.contains("setting path is too deep"),
+        "{error}"
+    );
     assert!(wire.take().is_empty());
 }
 
@@ -887,7 +896,7 @@ fn acquisition_reads_live_settings_between_providers() {
             &mut self,
             config: &mut ConfigEos,
             stage: eos_ems::Stage,
-            start: &DateTime,
+            _: &DateTime,
             observation: &DateTime,
             measurement: &mut Measurement,
             force_enable: bool,
@@ -896,14 +905,7 @@ fn acquisition_reads_live_settings_between_providers() {
             assert_eq!(stage, eos_ems::Stage::DataAcquisition);
             assert_eq!(instant_us(observation).unwrap(), OBSERVATION);
             self.adapter
-                .acquire(
-                    config,
-                    measurement,
-                    self.wire,
-                    start,
-                    observation,
-                    force_enable,
-                )
+                .acquire(config, measurement, self.wire, observation, force_enable)
                 .map_err(|error| eos_ems::Error::of(&error))
         }
 
@@ -925,7 +927,7 @@ fn acquisition_reads_live_settings_between_providers() {
             );
             let record = measurement
                 .sequence
-                .get_by_datetime(start, None)
+                .get_by_datetime(&datetime_utc(OBSERVATION).unwrap(), None)
                 .unwrap()
                 .unwrap();
             assert!(matches!(
@@ -937,7 +939,7 @@ fn acquisition_reads_live_settings_between_providers() {
         }
     }
     let world = World::new("live-settings");
-    let mut adapter = Adapter::new(Some("stand-in".into()));
+    let mut adapter = new_adapter(Some("stand-in"));
     let wire = Arc::new(Wire::new(vec![
         state("sensor.port", "2880"),
         state("sensor.invalid", "65535"),
@@ -990,6 +992,6 @@ fn acquisition_reads_live_settings_between_providers() {
         "65535"
     );
     assert_eq!(adapter.diagnostics().len(), 1);
-    assert!(adapter.diagnostic_is_error(0));
+    assert!(adapter.diagnostics()[0].kind.is_error());
     assert!(measurement.measurement_channel("sensor.load").is_ok());
 }

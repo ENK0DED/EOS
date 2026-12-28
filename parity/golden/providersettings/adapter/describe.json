@@ -483,6 +483,272 @@
    }
   },
   {
+   "label": "MQTTAdapterCommonSettings",
+   "args": {
+    "model": "MQTTAdapterCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "host",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "MQTT broker host name or IP address, without scheme and port. If unset, the broker of the Home Assistant Supervisor MQTT service is used.",
+       "examples": ["list", "core-mosquitto"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "port",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "MQTT broker port (default 1883). Ignored without 'host': the Supervisor provides the port.",
+       "examples": ["list", 1883]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": ["Ge(ge=1)", "Le(le=65535)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "username",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "MQTT username. Ignored without 'host': the Supervisor provides the login.",
+       "examples": ["list", "mqtt_user"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "password",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "MQTT password. Ignored without 'host': the Supervisor provides the login.",
+       "examples": ["list", "secret"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "discovery_prefix",
+      "required": false,
+      "default": "homeassistant",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Home Assistant MQTT discovery prefix.",
+       "examples": ["list", "homeassistant"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["_PydanticGeneralMetadata(pattern='^[^#+]*[^#+/]$')"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "base_topic",
+      "required": false,
+      "default": "eos",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Base topic for state topics. It also sets the node ID of the Home Assistant discovery topics and the unique IDs, so EOS instances with different base topics on one broker get separate entities.",
+       "examples": ["list", "eos"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["_PydanticGeneralMetadata(pattern='^[^#+]+$')"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "homeassistant_discovery",
+      "required": false,
+      "default": true,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Publish Home Assistant MQTT discovery messages. While set, the Home Assistant adapter does not write the entities published here through the Home Assistant API, unless the broker is unreachable or refuses the login. Unset it for a broker Home Assistant does not use.",
+       "examples": ["list", true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "solution_keys",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optimization solution keys to publish, e.g. 'costs_amt'. If unset, all keys of the solution are published (except 'date_time').",
+       "examples": [
+        "list",
+        ["list", "costs_amt", "grid_consumption_energy_wh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "device_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Device (resource) IDs whose instructions are published. If unset, the instructions of all devices are published.",
+       "examples": [
+        "list",
+        ["list", "battery1", "ev11"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_host",
+      "fields": ["host"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "doc": "Common settings for the MQTT adapter."
+   }
+  },
+  {
    "label": "AdapterCommonSettings",
    "args": {
     "model": "AdapterCommonSettings"

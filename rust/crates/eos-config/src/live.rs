@@ -11,8 +11,7 @@ use eos_devsettings::profile::{
 use eos_devsettings::profileadapter::{EosProfileStore, PrecomputedCurveFactory};
 use eos_profile::profilestore::ProfileStore;
 use eos_providersettings::seams::{
-    AdapterProviderIds, HomeAssistantRuntime, HostResolver, PredictionProviderIds, ProviderKind,
-    Seams,
+    AdapterProviderIds, HomeAssistantRuntime, PredictionProviderIds, ProviderKind, Seams,
 };
 use eos_pydantic::value::{Dict, PyErrorValue};
 use eos_time::datetimeutil::{Formatted, Input, to_datetime};
@@ -64,7 +63,6 @@ impl Sections {
             providers: Seams {
                 prediction_provider_ids: Arc::new(ProviderIds),
                 record_attributes: Arc::new(eos_data::settings::DataRecordAttributes),
-                host_resolver: Arc::new(Resolver),
                 adapter_provider_ids: Arc::new(ProviderIds),
                 homeassistant: Arc::new(NoHomeAssistant),
             },
@@ -151,13 +149,6 @@ impl InverterProfileStore for Profiles {
     }
 }
 
-struct Resolver;
-impl HostResolver for Resolver {
-    fn gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue> {
-        runtime::current().hosts.gethostbyname(name).map(Some)
-    }
-}
-
 /// The order of prediction.py:PredictionProviderType and adapter.py:adapter_providers.
 struct ProviderIds;
 
@@ -208,7 +199,9 @@ impl PredictionProviderIds for ProviderIds {
 
 impl AdapterProviderIds for ProviderIds {
     fn adapter_provider_ids(&self) -> Vec<String> {
-        vec!["HomeAssistant".to_owned(), "NodeRED".to_owned()]
+        ["HomeAssistant", "NodeRED", "MQTT"]
+            .map(str::to_owned)
+            .to_vec()
     }
 }
 
@@ -216,7 +209,11 @@ impl AdapterProviderIds for ProviderIds {
 struct NoHomeAssistant;
 
 impl HomeAssistantRuntime for NoHomeAssistant {
-    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+    fn homeassistant_entity_ids(
+        &self,
+        _base_url: Option<&str>,
+        _token: Option<&str>,
+    ) -> Result<Vec<String>, PyErrorValue> {
         Ok(Vec::new())
     }
 

@@ -371,3 +371,30 @@ pub fn common_settings_tail(
         )
         .build()
 }
+
+/// `config/homeassistantaccess.py:HomeAssistantAccessSettings`: its fields, which the
+/// settings of the Home Assistant adapter and of the PV forecast from Home Assistant inherit
+/// as their first ones.
+#[must_use]
+pub fn home_assistant_access_fields(builder: ModelBuilder) -> ModelBuilder {
+    builder
+        .field(
+            "base_url",
+            Type::optional(Type::Str),
+            Field::default(Value::None).json_schema_extra(schema_extra(
+                "Base URL of the Home Assistant instance. Only required when EOS is not \
+                 running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), \
+                 e.g. with Home Assistant Container.",
+                Some(vec![Value::from("http://homeassistant.local:8123")]),
+            )),
+        )
+        .field(
+            "token",
+            Type::optional(Type::Str),
+            Field::default(Value::None).json_schema_extra(schema_extra(
+                "Long-lived access token for the Home Assistant instance. Only required \
+                 when EOS is not running as a Home Assistant add-on.",
+                Some(vec![Value::None]),
+            )),
+        )
+}

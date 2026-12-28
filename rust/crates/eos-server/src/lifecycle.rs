@@ -112,7 +112,12 @@ impl Application {
             let _schedule = matches!(job, Operation::Schedule).then(|| self.monitor.scheduled());
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
-                Operation::Save => self.save_for_exit(),
+                Operation::Save => {
+                    let saved = self.save_for_exit();
+                    // At most two seconds, for the last messages to the broker.
+                    self.close_adapters();
+                    saved
+                }
                 Operation::Autosave => self.autosave_settings(),
                 Operation::Clear => {
                     eos_cache::filestore::cache_clear(&self.data.cache, false).map_err(failed)

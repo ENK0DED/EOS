@@ -32,6 +32,19 @@ pub struct Connections {
     pub wait: fn(u64),
 }
 
+/// The messages of the MQTT adapter about its connection. They name no login and no host.
+pub(crate) fn broker_log(log: &Arc<impl LogSink + 'static>) -> eos_adapter::Log {
+    let log = Arc::clone(log);
+    Arc::new(move |severity, text: &str| {
+        let level = match severity {
+            eos_adapter::Severity::Info => Level::Info,
+            eos_adapter::Severity::Warning => Level::Warning,
+            eos_adapter::Severity::Error => Level::Error,
+        };
+        log.log(LogRecord::loguru(level, text));
+    })
+}
+
 /// A single bounded sender keeps a slow notification target off the planning worker.
 pub struct Notifications(mpsc::SyncSender<UrlRequest>, crate::monitor::Monitor);
 
@@ -154,7 +167,7 @@ impl Services for Run<'_> {
         &mut self,
         config: &mut ConfigEos,
         stage: Stage,
-        start: &DateTime,
+        _: &DateTime,
         observation: &DateTime,
         measurement: &mut Measurement,
         force_enable: bool,
@@ -166,14 +179,10 @@ impl Services for Run<'_> {
         let generation = config.settings_generation();
         let transport = c.transport.as_ref();
         let result = match (stage, published) {
-            (Stage::DataAcquisition, _) => c.adapter.acquire(
-                config,
-                measurement,
-                transport,
-                start,
-                observation,
-                force_enable,
-            ),
+            (Stage::DataAcquisition, _) => {
+                c.adapter
+                    .acquire(config, measurement, transport, observation, force_enable)
+            }
             (Stage::ControlDispatch, Some(plan)) => c.adapter.dispatch(
                 config,
                 transport,
@@ -188,9 +197,8 @@ impl Services for Run<'_> {
                 c.adapter.meter_keys_changed() || generation != config.settings_generation();
         }
         if enabled {
-            let failures = (0..c.adapter.diagnostics().len())
-                .filter(|&i| c.adapter.diagnostic_is_error(i))
-                .count();
+            let failures = c.adapter.diagnostics().iter();
+            let failures = failures.filter(|note| note.kind.is_error()).count();
             let errors = failures + usize::from(result.is_err());
             if stage == Stage::ControlDispatch {
                 self.changes.delivery_errors = Some(errors);
@@ -198,13 +206,13 @@ impl Services for Run<'_> {
                 c.monitor.acquisition(errors);
             }
         }
-        for index in 0..c.adapter.diagnostics().len() {
-            let (level, summary) = if c.adapter.diagnostic_is_error(index) {
-                (Level::Error, "Home Assistant entity update failed")
+        for note in c.adapter.diagnostics() {
+            let level = if note.kind.is_error() {
+                Level::Error
             } else {
-                (Level::Warning, "Legacy Home Assistant measurement key")
+                Level::Warning
             };
-            c.log.log(LogRecord::loguru(level, summary));
+            c.log.log(LogRecord::loguru(level, note.kind.summary()));
         }
         result.map_err(|error| Error::of(&error))
     }

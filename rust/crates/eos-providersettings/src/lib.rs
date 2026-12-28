@@ -27,7 +27,7 @@ use std::sync::Arc;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::EnumClass;
 
-use crate::adapter::{homeassistant, nodered};
+use crate::adapter::{homeassistant, mqtt, nodered};
 use crate::measurement::{batterycapacity, household};
 use crate::prediction::{
     elecfee, elecfeefixed, elecfeeimport, elecprice, elecpriceakkudoktor, elecpriceenergycharts,
@@ -172,11 +172,13 @@ impl Classes {
         // Adapters.
         let adapter_homeassistant =
             homeassistant::home_assistant_adapter_common_settings(&seams.homeassistant);
-        let adapter_nodered = nodered::node_red_adapter_common_settings(&seams.host_resolver);
+        let adapter_nodered = nodered::node_red_adapter_common_settings();
+        let adapter_mqtt = mqtt::mqtt_adapter_common_settings();
         let adapter = adapter::adapter::adapter_common_settings(
             &seams.adapter_provider_ids,
             &adapter_homeassistant,
             &adapter_nodered,
+            &adapter_mqtt,
         );
 
         let models = vec![
@@ -226,6 +228,7 @@ impl Classes {
             battery_capacity,
             adapter_homeassistant,
             adapter_nodered,
+            adapter_mqtt,
             adapter,
         ];
         Self {

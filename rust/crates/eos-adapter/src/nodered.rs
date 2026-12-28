@@ -6,31 +6,26 @@ use eos_loadfeed::support::{check_body, field, http_error};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 
-use crate::{Error, Result, adapterabc::mode};
+use crate::dispatch::{instruction_payload, resource_id};
+use crate::{Error, Result};
 
 fn controls(plan: &Value) -> Result<Dict> {
     let mut data = Dict::new();
     for instruction in get_active_instructions(plan, None).map_err(Error::from_core)? {
-        let id = field(&instruction, "id").as_str_like().ok_or_else(|| {
-            Error::new(
-                "AttributeError",
-                "'NoneType' object has no attribute 'find'",
-            )
-        })?;
-        // Node-RED splits on the first @. BaseInstruction.resource_id uses the last.
-        let resource = id.split_once('@').map_or(id, |(prefix, _)| prefix);
-        let mode = mode(&instruction);
-        let name = mode.as_ref().map_or("<unknown>", |m| m.id);
-        let factor = mode
-            .as_ref()
-            .map_or(Value::Float(0.0), |m| m.factor.clone());
-        data.insert(format!("{resource}_op_mode").into(), name.into());
+        let resource = resource_id(&instruction)?;
+        // Node-RED keeps the mode id as it is and lists other instruction types as unknown.
+        let (mode, values) =
+            instruction_payload(&instruction).unwrap_or_else(|| ("<unknown>", Dict::new()));
+        let factor = values
+            .get_str("operation_mode_factor")
+            .cloned()
+            .unwrap_or(Value::Float(0.0));
+        data.insert(format!("{resource}_op_mode").into(), mode.into());
         data.insert(format!("{resource}_op_factor").into(), factor);
-        if let Some(threshold) = mode.and_then(|m| m.threshold) {
-            data.insert(
-                format!("{resource}_peak_shaving_threshold_w").into(),
-                threshold.clone(),
-            );
+        for key in ["peak_shaving_threshold_w", "pv_charge_limit_w"] {
+            if let Some(value) = values.get_str(key) {
+                data.insert(format!("{resource}_{key}").into(), value.clone());
+            }
         }
     }
     Ok(data)
@@ -85,10 +80,7 @@ pub(crate) fn update(
         };
         return Err(failure(detail));
     }
-    if plan.is_none() {
-        // A successful HTTP exchange alone doesn't advance update_datetime.
-        check_body(&response.content)?;
-        response.json().map_err(http_error)?;
-    }
+    // The acquisition only notifies Node-RED: any answer is accepted, also one that is no
+    // JSON.
     Ok(())
 }

@@ -64,17 +64,6 @@ pub trait RecordAttributes: Send + Sync {
     fn record_attribute(&self, key: &str) -> Result<bool, PyErrorValue>;
 }
 
-// WAITING (eos-server): `server/server.py` is ported there, `socket` with it.
-/// The name lookup of `server/server.py:validate_ip_or_hostname`.
-pub trait HostResolver: Send + Sync {
-    /// `socket.gethostbyname(name)`; `None` where it returns `None`.
-    ///
-    /// # Errors
-    ///
-    /// The exception of the lookup (`socket.gaierror` of an unknown name).
-    fn gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue>;
-}
-
 // WAITING (eos-adapter): the adapters of `adapter/adapter.py` and their `provider_id()`
 // are ported there.
 /// `adapter/adapter.py:adapter_providers()`, which the adapter settings ask for its ids.
@@ -91,10 +80,18 @@ pub trait AdapterProviderIds: Send + Sync {
 pub trait HomeAssistantRuntime: Send + Sync {
     /// `homeassistant_entity_ids`: the entity ids of the Home Assistant instance.
     ///
+    /// The adapter of the reference reads `base_url` and `token` from the active
+    /// configuration, which holds the settings instance whose field is computed; here they
+    /// are the values of that instance.
+    ///
     /// # Errors
     ///
     /// The `TypeError` of a `HomeAssistant` provider that is no `HomeAssistantAdapter`.
-    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue>;
+    fn homeassistant_entity_ids(
+        &self,
+        base_url: Option<&str>,
+        token: Option<&str>,
+    ) -> Result<Vec<String>, PyErrorValue>;
     /// `eos_solution_entity_ids`: `sensor.eos_` and each optimization solution key.
     ///
     /// # Errors
@@ -116,8 +113,6 @@ pub struct Seams {
     pub prediction_provider_ids: Arc<dyn PredictionProviderIds>,
     /// See [`RecordAttributes`].
     pub record_attributes: Arc<dyn RecordAttributes>,
-    /// See [`HostResolver`].
-    pub host_resolver: Arc<dyn HostResolver>,
     /// See [`AdapterProviderIds`].
     pub adapter_provider_ids: Arc<dyn AdapterProviderIds>,
     /// See [`HomeAssistantRuntime`].

@@ -17,6 +17,7 @@ eos-adapter.workspace = true
 eos-ems.workspace = true
 eos-emsrest.workspace = true
 eos-logging.workspace = true
+eos-mqtt.workspace = true
 eos-livepv.workspace = true
 eos-presencerest.workspace = true
 eos-predictionrest.workspace = true
