@@ -1637,3 +1637,84 @@ fn a_broken_file_never_replaces_one_set_aside_before() -> TestResult {
         },
     )
 }
+
+#[test]
+fn a_resampled_text_is_shared_and_its_answer_is_bounded() -> TestResult {
+    let text = "x".repeat(1024);
+    let start = datetime("2025-01-01T00:00Z", "UTC")?;
+    let mut seq = DataSequence::new(parity_record(None), "weather");
+    seq.update_value(&start, vec![("label".into(), text.clone().into())])?;
+    let query = |end: &str| -> Result<SeriesQuery, Box<dyn std::error::Error>> {
+        Ok(SeriesQuery {
+            start: Some(start.clone()),
+            end: Some(datetime(end, "UTC")?),
+            interval: Some(common::duration(&"1 minute".into())?),
+            ..SeriesQuery::default()
+        })
+    };
+    let short = query("2025-01-01T02:00Z")?;
+    let Column::Str(texts) = seq.key_to_series("label", &short)?.values else {
+        panic!("a column of text");
+    };
+    let first = texts[0].as_ref().unwrap();
+    assert_eq!((texts.len(), &**first), (120, text.as_str()));
+    for other in &texts {
+        assert!(std::sync::Arc::ptr_eq(first, other.as_ref().unwrap()));
+    }
+    // 86,400 slots of a kilobyte are more than 64 MiB.
+    let long = query("2025-03-02T00:00Z")?;
+    let refused = |seq: &mut DataSequence| {
+        let error = seq.key_to_series("label", &long).unwrap_err();
+        assert_eq!(error.class, "NotSupported");
+        assert!(error.message.contains("bytes of text"), "{}", error.message);
+        assert!(seq.key_to_array("label", &long).is_err());
+    };
+    refused(&mut seq);
+    // A column of numbers and text is one of objects.
+    seq.update_value(
+        &datetime("2025-03-01T23:59Z", "UTC")?,
+        vec![("label".into(), "1".into())],
+    )?;
+    refused(&mut seq);
+    // Only the answer counts, not what is filled before it.
+    let mut late = query("2025-03-01T02:00Z")?;
+    late.start = Some(datetime("2025-03-01T00:00Z", "UTC")?);
+    assert_eq!(seq.key_to_series("label", &late)?.len(), 120);
+    Ok(())
+}
+
+#[test]
+fn the_text_of_a_data_frame_is_bounded() -> TestResult {
+    use eos_data::{container::DataContainer, provider::Provider, record::RecordClass};
+    use eos_pydantic::schema::{Field, Type};
+    let class = RecordClass::new("TextRecord", None, &[], |builder| {
+        ["sky", "wind"].iter().fold(builder, |builder, name| {
+            let optional = Type::Optional(Box::new(Type::Str));
+            builder.field(name, optional, Field::default(Value::None))
+        })
+    });
+    let mut group = DataContainer::new(vec![Box::new(Provider::new(
+        "Text",
+        class,
+        |(): &()| true,
+        |_, (), _| Ok(()),
+    ))]);
+    let start = datetime("2025-01-01T00:00Z", "UTC")?;
+    let text = Value::from("x".repeat(1024));
+    group.provider_by_id("Text")?.sequence_mut().update_value(
+        &start,
+        vec![("sky".into(), text.clone()), ("wind".into(), text)],
+    )?;
+    let query = SeriesQuery {
+        start: Some(start),
+        end: Some(datetime("2025-01-28T00:00Z", "UTC")?),
+        interval: Some(common::duration(&"1 minute".into())?),
+        ..SeriesQuery::default()
+    };
+    // 38,880 slots of a kilobyte: one column fits, two do not.
+    let keys = ["sky".to_owned(), "wind".to_owned()];
+    assert!(group.keys_to_dataframe(&(), &keys[..1], &query).is_ok());
+    let error = group.keys_to_dataframe(&(), &keys, &query).unwrap_err();
+    assert_eq!(error.class, "NotSupported");
+    Ok(())
+}

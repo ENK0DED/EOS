@@ -142,9 +142,22 @@ const DEFAULT_INITIAL_HOURS: i64 = 48;
 /// Unreadable records remembered for the report.
 const UNREADABLE_NOTES: usize = 1000;
 
+/// The records one scan could not read: the key and the exception class. A damaged database
+/// can hold any number of them, so only the first [`UNREADABLE_NOTES`] are kept.
+#[derive(Default)]
+struct Unreadable(Vec<(DbTimestamp, String)>);
+
+impl Unreadable {
+    fn push(&mut self, ts: DbTimestamp, class: String) {
+        if self.0.len() < UNREADABLE_NOTES {
+            self.0.push((ts, class));
+        }
+    }
+}
+
 // Writes and memory stores lack the decoder's cost. Charge the dumped values
 // recursively, including configured data, lists, and measurement quality.
-fn value_bytes(value: &Value) -> usize {
+pub(crate) fn value_bytes(value: &Value) -> usize {
     size_of::<Value>()
         + match value {
             Value::Str(s) => s.len(),
@@ -368,8 +381,8 @@ impl DataSequence {
         Ok(record)
     }
 
-    fn note_unreadable(&mut self, rows: Vec<(DbTimestamp, String)>) {
-        for (ts, class) in rows {
+    fn note_unreadable(&mut self, rows: Unreadable) {
+        for (ts, class) in rows.0 {
             if self.unreadable.len() < UNREADABLE_NOTES {
                 self.unreadable.entry(ts).or_insert((class, false));
             }
@@ -464,7 +477,7 @@ impl DataSequence {
             return Ok(());
         };
         let mut staged = Vec::new();
-        let mut unreadable = Vec::new();
+        let mut unreadable = Unreadable::default();
         let mut bytes = 0usize;
         let mut complete = true;
         let mut more = true;
@@ -495,7 +508,7 @@ impl DataSequence {
                 let record = match dump.and_then(|dump| self.read_stored(ts, &dump)) {
                     Ok(record) => record,
                     Err(error) => {
-                        unreadable.push((ts, error.class));
+                        unreadable.push(ts, error.class);
                         return Ok(true);
                     }
                 };
@@ -576,7 +589,7 @@ impl DataSequence {
             let record = match dump.and_then(|dump| self.read_stored(ts, &dump)) {
                 Ok(record) => record,
                 Err(error) => {
-                    self.note_unreadable(vec![(ts, error.class)]);
+                    self.note_unreadable(Unreadable(vec![(ts, error.class)]));
                     return Ok(());
                 }
             };
@@ -1360,6 +1373,14 @@ impl DataSequence {
     /// than [`resample::MAX_BINS`] bins.
     #[allow(clippy::too_many_lines)]
     pub fn key_to_series(&mut self, key: &str, query: &SeriesQuery) -> Result<Series> {
+        let series = self.resampled_series(key, query)?;
+        // The caller renders the text of every slot.
+        resample::check_text_bytes(series.values.text_bytes())?;
+        Ok(series)
+    }
+
+    /// [`DataSequence::key_to_series`] without the limit of its text, which the slots share.
+    fn resampled_series(&mut self, key: &str, query: &SeriesQuery) -> Result<Series> {
         let fill = query.fill_method.as_deref();
         if !matches!(
             fill,
@@ -1588,7 +1609,13 @@ impl DataSequence {
         }
         let fill = request.query.fill_method.as_deref();
         let mut resampled = match bins {
-            Bins::Categories(bins) => return Ok(Some(bins.finish(fill))),
+            Bins::Categories(bins) => {
+                let start = request.start.map(instant_us).transpose()?;
+                let end = request.end.map(instant_us).transpose()?;
+                return bins
+                    .finish(fill, start, end.map(|e| e - US_PER_SECOND))
+                    .map(Some);
+            }
             Bins::Numbers(bins) => bins.finish()?,
         };
         resampled.values = match fill.unwrap_or("time") {
@@ -1660,7 +1687,7 @@ impl DataSequence {
         limit: usize,
     ) -> Result<(Vec<DbTimestamp>, Bound)> {
         let mut keys = Vec::new();
-        let mut unreadable = Vec::new();
+        let mut unreadable = Unreadable::default();
         let mut next = end;
         store.scan(&self.namespace, start, end, false, &mut |ts, dump, _| {
             if self.deleted.contains(&ts) || self.position(ts).is_some() {
@@ -1668,7 +1695,7 @@ impl DataSequence {
             } else {
                 match dump.and_then(|dump| self.read_stored(ts, &dump)) {
                     Ok(_) => keys.push(ts),
-                    Err(error) => unreadable.push((ts, error.class)),
+                    Err(error) => unreadable.push(ts, error.class),
                 }
             }
             if keys.len() < limit {
@@ -2273,8 +2300,8 @@ impl DataSequence {
                 align_to_interval: true,
                 ..SeriesQuery::default()
             };
-            let array = match self.key_to_array(&key, &query) {
-                Ok(a) => a,
+            let array = match self.resampled_series(&key, &query) {
+                Ok(series) => series.values,
                 Err(e) if e.is_key_error() || e.is_type_error() || e.is_value_error() => continue,
                 Err(e) => return Err(e),
             };
@@ -2303,9 +2330,12 @@ impl DataSequence {
             for (offset, &epoch) in times.iter().enumerate() {
                 let values = compacted
                     .iter()
-                    .filter_map(|(k, column)| match column.get(page * 128 + offset) {
-                        Some(Value::None) | None => None,
-                        Some(v) => Some((k.clone(), v)),
+                    .filter_map(|(k, column)| {
+                        let value = column.get(page * 128 + offset)?;
+                        // `key_to_array` has None for a missing number.
+                        let missing = matches!(value, Value::None)
+                            || matches!(column, Column::Float(_)) && is_na(&value);
+                        (!missing).then(|| (k.clone(), value))
                     })
                     .collect();
                 buckets.insert(epoch, values);
@@ -2500,4 +2530,18 @@ pub fn json_dumps_str(value: &Value) -> Result<String> {
         ..DumpsOptions::default()
     };
     pyjson::dumps(value, &options).map_err(DataError::from_core)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scan_remembers_a_bounded_number_of_unreadable_records() {
+        let mut rows = Unreadable::default();
+        for i in 0..3 * UNREADABLE_NOTES as i64 {
+            rows.push(DbTimestamp(i), "ValueError".into());
+        }
+        assert_eq!(rows.0.len(), UNREADABLE_NOTES);
+    }
 }
