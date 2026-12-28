@@ -18,7 +18,7 @@ use std::sync::LazyLock;
 use eos_config::config::ConfigEos;
 use eos_config::general::path_of;
 use eos_config::secretnames::is_secret_key;
-use eos_providersettings::adapter::mqtt::idna_host;
+use eos_providersettings::idna;
 use eos_pydantic::value::{Int, Value};
 use regex::Regex;
 
@@ -452,7 +452,9 @@ impl Found {
         };
         let host = host.trim_matches(['[', ']', '.']).to_lowercase();
         // A connection names a host beyond ASCII by its ASCII form.
-        let ascii = (!host.is_ascii()).then(|| idna_host(&host)).flatten();
+        let ascii = (!host.is_ascii())
+            .then(|| idna::encode(&host).ok())
+            .flatten();
         for host in ascii.into_iter().chain([host]) {
             if !host.is_empty() && !PUBLIC.contains(&host.as_str()) {
                 self.hosts.push(host);
