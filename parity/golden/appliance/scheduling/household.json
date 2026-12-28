@@ -5,22 +5,22 @@
  "description": "Households planned as the request layer does: a daily dishwasher with a morning and an evening cycle and a gap, a washing machine and a dryer once with windows and deadlines, a daily water heater of two cycles without windows, a pool pump with two windows of one cycle; runs in progress, reported starts and ends, completed cycles, the exact and the strict rule; DST days of 23 and 25 hours, slots of 15, 20, 30 and 60 minutes, an observation in the grace and later in slot 0, and the estimates beyond the horizon.",
  "causes": true,
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -380,7 +380,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -613,7 +613,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -839,7 +839,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -1146,7 +1146,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -1393,7 +1393,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -2541,7 +2541,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -2774,7 +2774,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -3000,7 +3000,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -3297,7 +3297,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -3544,7 +3544,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -4682,7 +4682,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -4771,7 +4771,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -4853,7 +4853,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -5006,7 +5006,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -5109,7 +5109,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -5671,7 +5671,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -5760,7 +5760,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -5842,7 +5842,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -5985,7 +5985,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -6088,7 +6088,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -6650,7 +6650,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -6787,7 +6787,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -6924,7 +6924,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -7085,7 +7085,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -7236,7 +7236,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -7990,7 +7990,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -8127,7 +8127,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -8264,7 +8264,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -8415,7 +8415,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -8566,7 +8566,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -9320,7 +9320,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -9505,7 +9505,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -9683,7 +9683,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -9942,7 +9942,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -10151,7 +10151,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -11097,7 +11097,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -11282,7 +11282,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -11460,7 +11460,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -11709,7 +11709,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -11918,7 +11918,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -12874,7 +12874,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -13107,7 +13107,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -13333,7 +13333,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -13640,7 +13640,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -13887,7 +13887,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -15035,7 +15035,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -15268,7 +15268,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -15494,7 +15494,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -15791,7 +15791,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -16038,7 +16038,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -17176,7 +17176,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -17265,7 +17265,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -17347,7 +17347,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -17500,7 +17500,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -17603,7 +17603,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -18165,7 +18165,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -18254,7 +18254,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -18336,7 +18336,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -18479,7 +18479,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -18582,7 +18582,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -19144,7 +19144,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -19281,7 +19281,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -19418,7 +19418,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -19579,7 +19579,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -19730,7 +19730,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -20484,7 +20484,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -20621,7 +20621,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -20758,7 +20758,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -20909,7 +20909,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -21060,7 +21060,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -21814,7 +21814,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -21999,7 +21999,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -22177,7 +22177,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -22436,7 +22436,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -22645,7 +22645,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -23591,7 +23591,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -23776,7 +23776,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -23954,7 +23954,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -24203,7 +24203,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -24412,7 +24412,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -25368,7 +25368,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -25601,7 +25601,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -25827,7 +25827,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -26134,7 +26134,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -26381,7 +26381,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -27529,7 +27529,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -27762,7 +27762,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -27988,7 +27988,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -28285,7 +28285,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -28532,7 +28532,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -29670,7 +29670,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -29759,7 +29759,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -29841,7 +29841,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -29994,7 +29994,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -30097,7 +30097,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -30659,7 +30659,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -30748,7 +30748,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -30830,7 +30830,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -30973,7 +30973,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -31076,7 +31076,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -31638,7 +31638,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -31775,7 +31775,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -31912,7 +31912,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -32073,7 +32073,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -32224,7 +32224,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -32978,7 +32978,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -33115,7 +33115,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -33252,7 +33252,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -33403,7 +33403,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -33554,7 +33554,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -34308,7 +34308,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -34493,7 +34493,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -34671,7 +34671,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -34930,7 +34930,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -35139,7 +35139,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -36085,7 +36085,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -36270,7 +36270,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -36448,7 +36448,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -36697,7 +36697,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -36906,7 +36906,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -37862,7 +37862,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -38095,7 +38095,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -38321,7 +38321,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -38628,7 +38628,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -38875,7 +38875,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -40023,7 +40023,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -40256,7 +40256,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -40482,7 +40482,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -40779,7 +40779,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -41026,7 +41026,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -42164,7 +42164,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -42253,7 +42253,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -42335,7 +42335,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -42488,7 +42488,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -42591,7 +42591,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -43153,7 +43153,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -43242,7 +43242,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -43324,7 +43324,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -43467,7 +43467,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -43570,7 +43570,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -44132,7 +44132,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -44269,7 +44269,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -44406,7 +44406,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -44567,7 +44567,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -44718,7 +44718,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -45472,7 +45472,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -45609,7 +45609,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -45746,7 +45746,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -45897,7 +45897,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -46048,7 +46048,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -46802,7 +46802,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -46987,7 +46987,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -47165,7 +47165,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -47424,7 +47424,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -47633,7 +47633,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -48579,7 +48579,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -48764,7 +48764,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -48942,7 +48942,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -49191,7 +49191,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -49400,7 +49400,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -50356,7 +50356,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -50589,7 +50589,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -50815,7 +50815,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -51122,7 +51122,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -51369,7 +51369,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -52517,7 +52517,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 8],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -52750,7 +52750,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -52976,7 +52976,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -53273,7 +53273,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 20],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -53520,7 +53520,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 12],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -54658,7 +54658,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -54747,7 +54747,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -54829,7 +54829,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -54982,7 +54982,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -55085,7 +55085,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -55647,7 +55647,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 3],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -55736,7 +55736,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -55818,7 +55818,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 1,
+      "separation": [1, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -55961,7 +55961,7 @@
         false
        ]
       ],
-      "min_gap_slots": 5,
+      "separation": [5, 6],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -56064,7 +56064,7 @@
         false
        ]
       ],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -56626,7 +56626,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -56763,7 +56763,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -56900,7 +56900,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -57061,7 +57061,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -57212,7 +57212,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -57966,7 +57966,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -58103,7 +58103,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -58240,7 +58240,7 @@
         false
        ]
       ],
-      "min_gap_slots": 2,
+      "separation": [2, 2],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -58391,7 +58391,7 @@
         false
        ]
       ],
-      "min_gap_slots": 10,
+      "separation": [10, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -58542,7 +58542,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 6],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -59296,7 +59296,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -59481,7 +59481,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -59659,7 +59659,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -59918,7 +59918,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -60127,7 +60127,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -61073,7 +61073,7 @@
         false
        ]
       ],
-      "min_gap_slots": 6,
+      "separation": [6, 7],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -61258,7 +61258,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -61436,7 +61436,7 @@
      },
      {
       "runs": [],
-      "min_gap_slots": 3,
+      "separation": [3, 4],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -61685,7 +61685,7 @@
         false
        ]
       ],
-      "min_gap_slots": 15,
+      "separation": [15, 16],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -61894,7 +61894,7 @@
         false
        ]
       ],
-      "min_gap_slots": 9,
+      "separation": [9, 10],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -62707,7 +62707,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -62974,7 +62974,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -63979,7 +63979,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -64236,7 +64236,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -65219,7 +65219,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -65486,7 +65486,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -66469,7 +66469,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -66726,7 +66726,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -67741,7 +67741,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -68008,7 +68008,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -69023,7 +69023,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -69280,7 +69280,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -70263,7 +70263,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -70540,7 +70540,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -71166,7 +71166,7 @@
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
-     {"$f64": "406f400000000000", "repr": "250.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
@@ -71178,7 +71178,7 @@
      {"$f64": "4087700000000000", "repr": "750.0"},
      {"$f64": "4085e00000000000", "repr": "700.0"},
      {"$f64": "4071300000000000", "repr": "275.0"},
-     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
@@ -71523,7 +71523,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 2,
       "strict_rule": true,
       "open_orders": {
@@ -71800,7 +71800,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -72426,7 +72426,7 @@
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
-     {"$f64": "406f400000000000", "repr": "250.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "406f400000000000", "repr": "250.0"},
@@ -72438,7 +72438,7 @@
      {"$f64": "4087700000000000", "repr": "750.0"},
      {"$f64": "4085e00000000000", "repr": "700.0"},
      {"$f64": "4071300000000000", "repr": "275.0"},
-     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "406f400000000000", "repr": "250.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
@@ -72815,7 +72815,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -73072,7 +73072,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -74087,7 +74087,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -74344,7 +74344,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -75369,7 +75369,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -75636,7 +75636,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": false,
       "open_orders": {
@@ -76661,7 +76661,7 @@
         false
        ]
       ],
-      "min_gap_slots": 8,
+      "separation": [8, 9],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -76918,7 +76918,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 1,
       "strict_rule": true,
       "open_orders": {
@@ -77872,7 +77872,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -78105,7 +78105,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -79059,7 +79059,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -79292,7 +79292,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -80214,7 +80214,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -80447,7 +80447,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -81369,7 +81369,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -81602,7 +81602,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -82507,7 +82507,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -83412,7 +83412,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -84301,7 +84301,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -85190,7 +85190,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -86097,7 +86097,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -87004,7 +87004,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -88114,7 +88114,7 @@
         false
        ]
       ],
-      "min_gap_slots": 20,
+      "separation": [20, 21],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {
@@ -88671,7 +88671,7 @@
         false
        ]
       ],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": true,
       "open_orders": {
@@ -88938,7 +88938,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": null,
@@ -89172,7 +89172,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": null,
@@ -89414,7 +89414,7 @@
         false
        ]
       ],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 2,
       "strict_rule": false,
       "open_orders": {
@@ -90032,43 +90032,43 @@
      {"$f64": "4029000000000000", "repr": "12.5"},
      {"$f64": "4029000000000000", "repr": "12.5"},
      {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "408fa40000000000", "repr": "1012.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4080040000000000", "repr": "512.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
-     {"$f64": "4029000000000000", "repr": "12.5"},
      {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "408fa40000000000", "repr": "1012.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4080040000000000", "repr": "512.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
+     {"$f64": "4029000000000000", "repr": "12.5"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
      {"$f64": "0000000000000000", "repr": "0.0"},
@@ -90312,7 +90312,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 4,
+      "separation": [4, 5],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": null,
@@ -91242,7 +91242,7 @@
     "appliances": [
      {
       "runs": [],
-      "min_gap_slots": 12,
+      "separation": [12, 13],
       "missing_runs": 0,
       "strict_rule": false,
       "open_orders": {

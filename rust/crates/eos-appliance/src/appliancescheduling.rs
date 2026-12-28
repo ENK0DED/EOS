@@ -336,18 +336,6 @@ fn position(index: &Int, len: usize) -> Result<usize> {
     .into())
 }
 
-/// The date of a window value check: `window.value is not None and int(window.value) ==
-/// cycle` (`int` raises for an infinite value), compared as Python ints.
-fn is_cycle(window: &ValueTimeWindow, cycle: Option<&Int>) -> Result<bool> {
-    match window.value {
-        None => Ok(false),
-        Some(value) => {
-            let index = Int::trunc_f64(value)?;
-            Ok(cycle.is_some_and(|c| *c == index))
-        }
-    }
-}
-
 /// A slot of the port: an int below `total_slots` (an `i64`), which the reference has
 /// checked before.
 fn slot_index(slot: &Int) -> Result<i64> {
@@ -614,16 +602,26 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         })
     }
 
-    /// The windows of the settings whose value is the cycle (`window.value is not None and
-    /// int(window.value) == cycle`); with `None` none is, but `int` is still evaluated.
-    fn cycle_windows(&self, cycle: Option<&Int>) -> Result<Vec<&'a TimeWindow>> {
+    /// `_cycle_windows(cycle)`: the windows of a cycle by its position among the distinct
+    /// indices `int(window.value)`, 0 for the lowest; empty if it has none
+    /// (`CycleTimeWindowSequence.cycle_windows`). `int` raises for an infinite value.
+    fn cycle_windows(&self, cycle: &Int) -> Result<Vec<&'a TimeWindow>> {
         let mut windows = Vec::new();
         for window in self.settings.cycle_time_windows().unwrap_or(&[]) {
-            if is_cycle(window, cycle)? {
-                windows.push(&window.window);
+            if let Some(value) = window.value {
+                windows.push((Int::trunc_f64(value)?, &window.window));
             }
         }
-        Ok(windows)
+        let indices: BTreeSet<&Int> = windows.iter().map(|(index, _)| index).collect();
+        let index = cycle
+            .to_i64()
+            .and_then(|cycle| usize::try_from(cycle).ok())
+            .and_then(|cycle| indices.into_iter().nth(cycle).cloned());
+        Ok(windows
+            .iter()
+            .filter(|(value, _)| Some(value) == index.as_ref())
+            .map(|&(_, window)| window)
+            .collect())
     }
 
     /// `order_mask(start, whole_run=...)`: the cycles whose windows contain the run, or
@@ -649,7 +647,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         // A Python int: only the bits that are set are kept.
         let mut cycle = Int::zero();
         while cycle < self.num_cycles {
-            let windows = self.cycle_windows(Some(&cycle))?;
+            let windows = self.cycle_windows(&cycle)?;
             if windows.is_empty() || windows_allow_run(&windows, start, &duration, true)? {
                 match cycle.to_i64() {
                     Some(cycle) => mask.or_shift(cycle)?,
@@ -739,11 +737,8 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
                 if cycles.len() == CYCLE_BOUND {
                     return Err(too_many_cycles(&self.num_cycles));
                 }
-                let windows: Vec<TimeWindow> = self
-                    .cycle_windows(Some(&cycle))?
-                    .into_iter()
-                    .cloned()
-                    .collect();
+                let windows: Vec<TimeWindow> =
+                    self.cycle_windows(&cycle)?.into_iter().cloned().collect();
                 push(&mut cycles, windows, "the windows of each cycle")?;
                 cycle = cycle.add(&Int::from(1_i64));
             }
@@ -864,14 +859,33 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         )?)
     }
 
-    /// `separation_slots`: slots between the starts of two consecutive cycles.
+    /// `separation(slot0)`: the distance between the starts of two consecutive cycles.
     ///
     /// # Errors
     ///
     /// The `OverflowError` of a gap beyond the floats (`int too large to convert to
-    /// float`) or of a gap of infinitely many slots (`math.ceil(inf)`).
-    pub fn separation_slots(&self) -> Result<Int> {
-        Ok(Int::from(self.run_slots).add(&self.gap_slots()?))
+    /// float`) or of a gap of infinitely many slots (`math.ceil(inf)`), and the errors of
+    /// the date-time arithmetic.
+    pub fn separation(&self, slot0: &DateTime) -> Result<RunSeparation> {
+        self.check_fields(&[slot0])?;
+        let slots = Int::from(self.run_slots).add(&self.gap_slots()?);
+        let mut after_now = slots.clone();
+        if self.starts_within_slot(slot0)? && !self.within_start_grace(slot0)? {
+            let end = self.run_end_datetime(0, slot0)?.timestamp()? - slot0.timestamp()?;
+            let free = end + self.min_cycle_gap_h.mul(&Int::from(3600_i64)).to_f64()?;
+            after_now = after_now.max(Int::ceil_f64(free / self.slot_seconds - 1e-9)?);
+        }
+        Ok(RunSeparation { slots, after_now })
+    }
+
+    /// `_starts_within_slot(slot0)`: whether the planning time, a possible start, lies
+    /// within slot 0.
+    fn starts_within_slot(&self, slot0: &DateTime) -> Result<bool> {
+        let Some(now) = &self.planning_time else {
+            return Ok(false);
+        };
+        let (origin, at) = (slot0.timestamp()?, now.timestamp()?);
+        Ok(origin < at && at < origin + self.slot_seconds)
     }
 
     /// `pin_run_in_progress(slot0, observation)`: fix the remainder of the run in progress
@@ -963,7 +977,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
     ///
     /// # Errors
     ///
-    /// The errors of [`ApplianceTimes::separation_slots`].
+    /// The errors of the gap in slots, see [`ApplianceTimes::separation`].
     pub fn next_cycle_earliest_slot(&self) -> Result<Int> {
         if !self.run_in_progress() {
             return Ok(Int::zero());
@@ -1122,12 +1136,11 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         let immediate = match now {
             None => false,
             Some(now) => {
-                let origin = slot0.timestamp()?;
-                let at = now.timestamp()?;
-                origin < at
-                    && at < slot0.timestamp()? + self.slot_seconds
+                // The run starts now, not with slot 0: it must end within the horizon.
+                self.starts_within_slot(slot0)?
                     && *earliest_slot <= Int::zero()
-                    && Int::from(run_slots) <= end
+                    && now.timestamp()? - slot0.timestamp()? + duration_seconds
+                        <= end.to_f64()? * self.slot_seconds + 1e-6
                     && match &self.earliest_start_datetime {
                         None => true,
                         Some(earliest) => earliest.timestamp()? <= now.timestamp()?,
@@ -1152,7 +1165,10 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
                 "Cycle index is outside the configured cycle range.",
             ));
         }
-        let cycle_windows = self.cycle_windows(cycle_index)?;
+        let cycle_windows = match cycle_index {
+            None => Vec::new(),
+            Some(cycle) => self.cycle_windows(cycle)?,
+        };
         let shared: Option<Vec<&TimeWindow>> =
             self.settings.time_windows().map(|w| w.iter().collect());
         let windows_allow = |start: &DateTime, duration: &Duration| -> Result<bool> {
@@ -1210,12 +1226,9 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         self.check_fields(&[slot0])?;
         if start_slot == 0
             && let Some(planning) = &self.planning_time
+            && self.starts_within_slot(slot0)?
         {
-            let origin = slot0.timestamp()?;
-            let at = planning.timestamp()?;
-            if origin < at && at < slot0.timestamp()? + self.slot_seconds {
-                return Ok(add_seconds(planning, self.run_duration_seconds)?);
-            }
+            return Ok(add_seconds(planning, self.run_duration_seconds)?);
         }
         Ok(add_seconds(
             slot0,
@@ -1393,6 +1406,30 @@ fn sorted_by<K: Ord>(
     Ok(keyed.into_iter().map(|(_, run)| run).collect())
 }
 
+/// `RunSeparation`: slots between the starts of two consecutive runs, the run plus the
+/// minimum gap.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunSeparation {
+    /// `slots`: distance after a run that starts with its slot.
+    pub slots: Int,
+    /// `after_now`: distance after a run in slot 0. It starts at the planning time and not
+    /// at the start of the slot, so it can end one slot later.
+    pub after_now: Int,
+}
+
+impl RunSeparation {
+    /// `next_start(start)`: the first slot at which another run may start after the one at
+    /// `start`.
+    #[must_use]
+    pub fn next_start(&self, start: i64) -> Int {
+        Int::from(start).add(if start == 0 {
+            &self.after_now
+        } else {
+            &self.slots
+        })
+    }
+}
+
 /// `AppliancePlanInput`: what the planning needs to know about one appliance.
 #[derive(Clone, Debug)]
 pub struct AppliancePlanInput<'a, S: ApplianceSettings + ?Sized> {
@@ -1400,8 +1437,8 @@ pub struct AppliancePlanInput<'a, S: ApplianceSettings + ?Sized> {
     pub model: ApplianceTimes<'a, S>,
     /// `runs`: the runs to plan, in chronological order of their allowed slots.
     pub runs: Vec<ApplianceRun>,
-    /// `min_gap_slots`: minimum distance between the starts of consecutive runs.
-    pub min_gap_slots: Int,
+    /// `separation`: minimum distance between the starts of consecutive runs.
+    pub separation: RunSeparation,
     /// `missing_runs`: due runs that do not fit and are not in `runs`.
     pub missing_runs: Int,
     /// `strict_rule`: the strict rule was used.
@@ -1570,7 +1607,7 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
     }
     // The plan places the runs in this order; cycle numbers identify windows, they do not
     // impose a temporal order.
-    let separation = model.separation_slots()?;
+    let separation = model.separation(slot0)?;
     let mut ordered = fitting_order(&runs, &separation, &Int::zero())?;
     if ordered.is_empty() {
         ordered = sorted_by(&runs, start_order)?;
@@ -1579,7 +1616,7 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
     Ok(AppliancePlanInput {
         model,
         runs: planned,
-        min_gap_slots: separation,
+        separation,
         missing_runs: Int::zero(),
         strict_rule: false,
         open_orders: None,
@@ -1595,7 +1632,7 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
     relaxed_by_cycle: &[bool],
     strict: bool,
 ) -> Result<AppliancePlanInput<'a, S>> {
-    let separation = model.separation_slots()?;
+    let separation = model.separation(slot0)?;
     let first_date = slot0.date();
     let once = model.schedule_mode == ScheduleMode::Once;
     let mut by_date: ByDate<Vec<ApplianceRun>> = vec![(first_date, Vec::new())];
@@ -1664,7 +1701,7 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
     Ok(AppliancePlanInput {
         model,
         runs: planned,
-        min_gap_slots: separation,
+        separation,
         missing_runs: missing,
         strict_rule: strict,
         open_orders: Some(orders),
@@ -1718,7 +1755,7 @@ impl Iterator for Combinations {
 pub fn choose_orders(
     runs: &[ApplianceRun],
     orders: &OpenOrders,
-    separation: &Int,
+    separation: &RunSeparation,
     planned: &Mask,
     earliest: &Int,
 ) -> Result<Vec<ApplianceRun>> {
@@ -1806,7 +1843,7 @@ fn start_order(run: &ApplianceRun) -> Result<(i64, i64, Int)> {
 /// sorted.
 pub fn fitting_order(
     runs: &[ApplianceRun],
-    separation: &Int,
+    separation: &RunSeparation,
     earliest: &Int,
 ) -> Result<Vec<ApplianceRun>> {
     let ordered = sorted_by(runs, start_order)?;
@@ -1826,7 +1863,7 @@ pub fn fitting_order(
 
 /// `_fit_in_order(runs, separation, earliest)`: whether all runs fit one after the other,
 /// each at its earliest start.
-fn fit_in_order(runs: &[ApplianceRun], separation: &Int, earliest: &Int) -> bool {
+fn fit_in_order(runs: &[ApplianceRun], separation: &RunSeparation, earliest: &Int) -> bool {
     let mut earliest = earliest.clone();
     for run in runs {
         let index = run
@@ -1835,7 +1872,7 @@ fn fit_in_order(runs: &[ApplianceRun], separation: &Int, earliest: &Int) -> bool
         let Some(&start) = run.allowed_starts.get(index) else {
             return false;
         };
-        earliest = Int::from(start).add(separation);
+        earliest = separation.next_start(start);
     }
     true
 }
@@ -1881,11 +1918,14 @@ pub fn daily_run_has_no_room<S: ApplianceSettings + ?Sized>(
 
 /// `_pin_relaxed_runs(runs, separation)`: the runs of a missed deadline reduced to the
 /// earliest joint placement.
-fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Result<Vec<ApplianceRun>> {
+fn pin_relaxed_runs(
+    runs: &[ApplianceRun],
+    separation: &RunSeparation,
+) -> Result<Vec<ApplianceRun>> {
     let mut result = Vec::with_capacity(runs.len());
     let mut previous: Option<i64> = None;
     for run in runs {
-        let bound = previous.map(|p| Int::from(p).add(separation));
+        let bound = previous.map(|p| separation.next_start(p));
         let usable: Vec<i64> = run
             .allowed_starts
             .iter()
@@ -2061,7 +2101,7 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                     Some(start) => start,
                     None => run.first()?,
                 };
-                earliest = Int::from(start).add(&item.min_gap_slots);
+                earliest = item.separation.next_start(start);
                 let same = |d: &Option<Date>| match (d, &run.date) {
                     (None, None) => true,
                     (Some(a), Some(b)) => same_date(a, b),
@@ -2077,7 +2117,7 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                 }
             }
         }
-        let gap_slots = Int::from(appliance.run_slots).add(&appliance.gap_slots()?);
+        let separation = &item.separation;
         let first_start = Int::from(start_slot).max(appliance.next_cycle_earliest_slot()?);
         for (date, cycle_slots) in &by_date {
             let planned_after = after_planned
@@ -2121,7 +2161,7 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                 let chosen = choose_orders(
                     &possible,
                     open_orders,
-                    &gap_slots,
+                    separation,
                     &if skip_planned_days {
                         planned
                     } else {
@@ -2142,7 +2182,7 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                         deadline_relaxed: false,
                     })
                     .collect();
-                let fitting = fitting_order(&candidates, &gap_slots, &earliest)?;
+                let fitting = fitting_order(&candidates, separation, &earliest)?;
                 if !fitting.is_empty() {
                     order = fitting.iter().map(|run| run.cycle.clone()).collect();
                 }
@@ -2155,6 +2195,7 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                 let Some(&start) = slots.iter().find(|&&s| Int::from(s) >= earliest) else {
                     continue;
                 };
+                earliest = separation.next_start(start);
                 let (start, start_slot) = (i128::from(start), i128::from(start_slot));
                 let run_end = (start + i128::from(appliance.run_slots)).min(i128::from(end_slot));
                 add_slice(
@@ -2164,7 +2205,6 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                     &appliance.run_energy_wh,
                     run_end - start,
                 )?;
-                earliest = Int::from(start).add(&gap_slots);
             }
         }
     }
@@ -2248,7 +2288,10 @@ mod tests {
             let input = AppliancePlanInput {
                 model,
                 runs: Vec::new(),
-                min_gap_slots: Int::from(1_i64),
+                separation: RunSeparation {
+                    slots: Int::from(1_i64),
+                    after_now: Int::from(1_i64),
+                },
                 missing_runs: Int::zero(),
                 strict_rule: false,
                 open_orders: None,
