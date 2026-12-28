@@ -122,8 +122,8 @@ class TestCoverage:
 
     def test_the_openapi_document_has_the_operations_of_the_brief(self) -> None:
         operations = _operations()
-        assert len(operations) == 75
-        assert len({path for _, path in operations}) == 66
+        assert len(operations) == 80
+        assert len({path for _, path in operations}) == 71
 
     def test_every_operation_has_a_successful_exchange(self) -> None:
         requests = [
@@ -147,6 +147,7 @@ class TestCoverage:
         }
 
 
+GREEDY = "/v1/config/{path}"
 # The route of an unknown optimization algorithm: outside /openapi.json, before the PDF.
 UNKNOWN_ALGORITHM = "/v1/energy-management/optimization/solution/{algorithm}"
 
@@ -158,7 +159,9 @@ def _credited(requests: list[tuple[str, str]]) -> set[tuple[str, str]]:
     plus the unknown-algorithm route outside it) whose method and path match.
     """
     order: list[tuple[str, str]] = []
-    for operation in _operations():
+    # The document groups by path: the greedy route stands where its PUT is registered.
+    operations = sorted(_operations(), key=lambda operation: operation[1] == GREEDY)
+    for operation in operations:
         if operation == ("GET", "/v1/energy-management/optimization/solution/GENETIC/pdf"):
             order.append(("GET", UNKNOWN_ALGORITHM))
         order.append(operation)
@@ -175,8 +178,7 @@ def _credited(requests: list[tuple[str, str]]) -> set[tuple[str, str]]:
 
 def _route_pattern(path: str) -> re.Pattern[str]:
     """The paths a route template matches; ``/v1/config/{path}`` is greedy (``path:path``)."""
-    greedy = path == "/v1/config/{path}"
-    segment = ".+" if greedy else "[^/]+"
+    segment = ".+" if path == GREEDY else "[^/]+"
     return re.compile("^" + re.sub(r"\\\{[^}]+\\\}", segment, re.escape(path)) + "$")
 
 

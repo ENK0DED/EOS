@@ -213,11 +213,11 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     app.log.exception("RequestValidationError", "private");
     app.log.log(LogRecord::loguru(Level::Debug, "private"));
     log.ems_diagnostics(&[
-        "Prediction update failed - phase test:\nprivate".into(),
-        "Adapter update failed: private".into(),
-        "Tail forecast shortened: private".into(),
-        "The thermal plan is valid for private".into(),
-        "private".into(),
+        "Prediction update failed - phase test:\nhttps://example.org/private failed".into(),
+        "Adapter update failed: no answer".into(),
+        "No recent state of charge of battery 'bat1'; planned as 0 %.".into(),
+        "The thermal plan is valid for 900 s".into(),
+        "Optimization notification to http://example.org works again.".into(),
     ]);
     log.ems_error("private");
     app.log.log(LogRecord::loguru(
@@ -250,13 +250,14 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         assert!(text.contains("GET request - HTTP 200"));
         assert!(text.contains("Request validation failed"));
         assert!(text.contains("Prediction update failed"));
-        assert!(text.contains("Set thermal.plan_ttl_seconds higher"));
+        assert!(text.contains("https://example.org failed"));
+        assert!(text.contains("The thermal plan is valid for 900 s"));
         assert!(text.contains("Provider ElecPriceFixed fails on update"));
         assert!(text.contains("Selected prediction provider failed"));
         assert!(text.contains("Forced update of disabled prediction provider failed"));
         assert!(text.contains("Adapter update failed"));
         assert!(text.contains("The entity ids of 'old' have to be changed"));
-        assert!(text.contains("Tail forecast shortened"));
+        assert!(text.contains("battery 'bat1'; planned as 0 %."));
         assert!(text.contains("café 🦀"));
     }
     let records: Vec<Json> = file

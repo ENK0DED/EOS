@@ -251,26 +251,23 @@ impl Logger {
         self.emit("CRITICAL", "server", message);
     }
 
-    /// Record the most recent `EnergyManagement.log`. Diagnostic details can
-    /// include provider replies, identifiers, configuration values and URLs.
+    /// Record the most recent `EnergyManagement.log`. The filter in front of the outputs
+    /// removes private values; errors of providers and adapters name no foreign values.
     pub fn ems_diagnostics(&self, messages: &[String]) {
+        const FAILURES: [&str; 3] = [
+            "Prediction update failed",
+            "Adapter update failed",
+            "Energy management run failed",
+        ];
         for message in messages {
-            let (level, summary) = if message.starts_with("Prediction update failed") {
-                (Level::Error, "Prediction update failed")
-            } else if message.starts_with("Adapter update failed") {
-                (Level::Error, "Adapter update failed")
-            } else if message.starts_with("Tail forecast shortened:") {
-                (Level::Warning, "Tail forecast shortened")
-            } else if message.starts_with("The thermal plan is valid for") {
-                (
-                    Level::Warning,
-                    "The thermal plan can end before the next run. Set thermal.plan_ttl_seconds \
-                     higher than ems.interval plus the duration of two runs.",
-                )
+            let level = if FAILURES.iter().any(|start| message.starts_with(start)) {
+                Level::Error
+            } else if message.ends_with(" works again.") {
+                Level::Info
             } else {
-                (Level::Warning, "EMS planning diagnostic")
+                Level::Warning
             };
-            self.emit(record::level_name(level), "ems", summary);
+            self.emit(record::level_name(level), "ems", message);
         }
     }
 

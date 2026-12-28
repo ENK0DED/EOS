@@ -821,17 +821,18 @@ impl EnergyManagement {
         self.events.push(Event::TaskResolved);
         let outcome = run_planning(task, run)?;
         check_stop(services)?;
-        self.log.extend(outcome.task.warnings.iter().map(|warning| {
-            if warning.code == "thermal_not_planned" {
-                format!(
-                    "Heat source {} was omitted from the plan. {}",
+        for warning in &outcome.task.warnings {
+            match warning.code.as_str() {
+                // Logged where the update failed.
+                "prediction_update_failed" => {}
+                "thermal_not_planned" => self.log.push(format!(
+                    "Heat source {} is not planned, the other devices are: {}",
                     warning.devices.join(", "),
                     warning.message
-                )
-            } else {
-                warning.message.clone()
+                )),
+                _ => self.log.push(warning.message.clone()),
             }
-        }));
+        }
         services.before_publish(&outcome)?;
         let ttl = settings.plan_ttl_seconds;
         let pause = float_of(field(section(config, "ems")?, "interval")).unwrap_or(300.0);

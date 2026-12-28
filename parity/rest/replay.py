@@ -468,9 +468,7 @@ def _end_problems(
     if process.returncode not in allowed and not problems:
         problems.append(f"end: exit status {process.returncode}, expected one of {list(allowed)}")
     after = scenario_module.snapshot(root, watch)
-    problems += [
-        f"end: {item}" for item in _files_difference(expected, files, after, str(root))
-    ]
+    problems += [f"end: {item}" for item in _files_difference(expected, files, after, str(root))]
     return problems
 
 

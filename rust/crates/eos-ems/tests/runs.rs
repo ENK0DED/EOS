@@ -1050,7 +1050,7 @@ fn heating_warnings_distinguish_omission_from_unknown_presence() {
             assert!(
                 ems.log
                     .iter()
-                    .any(|line| line.contains("hp was omitted") && line.contains(reason))
+                    .any(|line| line.contains("hp is not planned") && line.contains(reason))
             );
             reading(0, &mut measurement);
         }
