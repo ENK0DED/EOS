@@ -92,12 +92,36 @@ const COMPUTED: [&str; 7] = [
     "weather_dhi",
 ];
 
+/// The message about a changed page of `size` bytes for the log. The error quotes the page
+/// as the reference does; the log tells what is missing, and how much there was.
+fn unquoted(message: &str, size: usize) -> String {
+    if let Some((start, _)) = message.split_once(", got None from ") {
+        return format!("{start}, got None from {size} bytes.");
+    }
+    if let Some((start, heading)) = message.split_once(" dates from ") {
+        let heading = heading.trim_start_matches("<h2>");
+        let length = heading.trim_end_matches("</h2>.").chars().count();
+        return format!("{start} dates from a heading of {length} characters.");
+    }
+    if let Some((start, rest)) = message.split_once("detail `")
+        && let Some((name, end)) = rest.split_once('`')
+        && mapped(name).is_none()
+        && !FIELDS.iter().any(|(_, description)| *description == name)
+    {
+        let length = name.chars().count();
+        return format!("{start}an unexpected detail ({length} characters){end}");
+    }
+    message.to_owned()
+}
+
 fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
-    for (name, _) in &day {
+    for (index, (name, _)) in day.iter().enumerate() {
         if mapped(name).is_none() {
             eos_log::warning!(
                 MODULE,
-                "Clearoutside schema change. Unexpected detail name '{name}'."
+                "Clearoutside schema change. Unexpected detail name at index {index} \
+                 ({} characters).",
+                name.chars().count()
             );
         }
     }
@@ -295,7 +319,11 @@ fn update_page(
             };
             parse().inspect_err(|e: &DataError| {
                 if e.message.starts_with(page::CHANGED) {
-                    eos_log::error!(MODULE, "{}", e.message);
+                    let size = match data {
+                        Value::Bytes(bytes) => bytes.len(),
+                        _ => 0,
+                    };
+                    eos_log::error!(MODULE, "{}", unquoted(&e.message, size));
                 }
             })
         },

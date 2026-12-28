@@ -165,6 +165,20 @@ fn stale_meters_warn_once_per_end() {
         }))
     })
 }
+/// The reference keeps the exact end: a later one in the same second is a new one.
+#[test]
+fn stale_meters_warn_again_for_an_end_in_the_same_second() {
+    let mut reported = None;
+    let levels = [".1", ".1", ".9"].map(|fraction| {
+        let text = format!("2025-01-01T00:00:00{fraction}Z");
+        let last = datetime(Input::Str(text), None).unwrap();
+        let ((), entries) = eos_log::capture(Level::Debug, || {
+            report_stale(&mut reported, "meter", &last).unwrap();
+        });
+        entries[0].level
+    });
+    assert_eq!(levels, [Level::Warning, Level::Debug, Level::Warning]);
+}
 #[test]
 fn consumption() {
     replay("loadfeed/interpolator/consumption", |c| {

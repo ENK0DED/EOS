@@ -11218,8 +11218,17 @@ from `eos-elecprice` and revisions from `eos-pricefeed`. It writes the fields of
 `uncertainty.json` in Python order. A missing archive starts empty. A damaged
 or incompatible one also disables calibration for this engine. Pruning keeps
 later issues when replaying earlier days, subject to a 366-issue archive limit.
-The port uses versioned, checksummed `.rl` caches. Refresh rebuilds the price
+The port uses versioned, checksummed `.rl` caches, and its warnings about them name the
+class and the reason it finds (`... unavailable (ValueError: the checksum differs: ...)`).
+Refresh rebuilds the price
 curve, so historical revisions can affect error records sooner than in Python.
+
+With published prices for the whole horizon the reference still trains and runs the model
+and then uses none of its prices. The port only checks whether the model could answer
+(`ResidualLoadEngine::readiness`) and logs the same reason for a fallback, but starts no
+refresh and no training. So a missing cache is reported as "being populated" at most every
+six hours until a horizon needs the model, and messages of a training, a calibration or a
+price revision do not appear in this case.
 
 The price-feed limits above apply to published slots, with at most 512 fallback
 dates. Hourly SMARD permits 1 MiB per reply, 4,096 rows per chunk, 768 selected
@@ -12441,8 +12450,9 @@ class. Do not collect messages in a list or a registry.
 
 - **Destination.** The sink of the thread (`with_sink`, `attach`), else that of the
   process (`install`, called once by the server). Without one nothing happens. The
-  arguments are evaluated only if the sink takes the level. The crate stores nothing and
-  takes no lock; a message a sink itself causes is dropped.
+  message is formatted only if the sink takes the level; the expressions in it are always
+  evaluated. The crate stores nothing and takes no lock; a message a sink itself causes,
+  in `enabled` or in `write`, is dropped.
 - **Threads.** A thread that a crate starts passes `eos_log::current()` on with
   `with_sink`, else its messages miss the log of a test.
 - **Text.** `{}` of a Python float is `float_repr`, of a date-time `.str()?`, of an
@@ -12450,11 +12460,19 @@ class. Do not collect messages in a list or a registry.
 - **Lasting conditions.** Where the reference logs once and then at DEBUG until the
   condition clears, keep that state beside the provider and log the repeat with `debug!`.
   Other DEBUG messages are not ported.
-- **Secrets.** Nothing beyond what the reference logs. The request URL, headers and
-  status that `pvforecastakkudoktor.py` logs at INFO are left out.
+- **Private values.** The sink of the server replaces them (see "Live logging"), so a
+  message needs no care of its own, with one exception: do not quote an answer of a
+  service or a file. Name the damaged part by its place, kind and size
+  (`eos_data::foreign::{kind, reason}`), which the filter cannot do. The own error text of
+  Tibber stays, cut to 200 characters. The request URL, headers and status that
+  `pvforecastakkudoktor.py` logs at INFO are left out. The reference shows all of this.
+- **Damaged entries.** `foreign::Skipped` names the first five by position, then writes
+  one message with their number. The reference writes one message per entry.
 - **Tests.** In the recorder `parity/logcapture.py` (`messages`), in the replay
   `eos_log::capture`: both give level, module and text from INFO up. `LEFT_OUT` lists what
-  the port does not write.
+  the port does not write. `Case::own_messages` takes a table of the recorded texts this
+  port words differently, each with its own text or `None`, and fails on a row that fits no
+  message. Never copy a recorded message into the observed ones.
 
 State that is a class attribute upstream is kept per provider or registry
 (`_zone_warning_logged`, `_warned_features`). A PV meter that has been silent for longer
@@ -12470,8 +12488,28 @@ is used but not written to the settings. An unknown one is `INFO` with an error 
 does not repeat it. `Logger` is a sink of `eos-log`: the messages of the library crates
 keep their text and their module (`record.name`). Requests of the periodic polling are logged at DEBUG. HTTP and EMS
 events use safe summaries. The sinks write synchronously to stderr and UTF-8
-Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
-request targets and raw exception text are omitted.
+Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks are omitted.
+
+Unlike upstream, `privacy::Known` cleans every message once, before any output takes it.
+It runs on the whole text, and the cut to the longest message comes after it.
+
+| In a message | In the log |
+|---|---|
+| a URL, also as urllib3 writes it (`with url: /...`) | scheme, host and port |
+| a host of the configuration (Home Assistant, MQTT, Node-RED, the server, mDNS, an own base URL), with and without a scheme, also in its IDNA form | `<host>`; hosts of public services stay |
+| the value of a secret setting (`eos_config::secretnames`) from 4 characters on, also URL-encoded, and what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name | `***` |
+| the coordinates of the settings, and what follows `latitude=`, `lat=`, `longitude=` or `lon=` | `***` |
+| the data, config, cache and home folders | `<data>`, `<config>`, `<cache>`, `<home>`; the file name stays |
+| `input_value=` of a validation error | left out; place and reason stay |
+
+`Logger::update` reads these values from the live configuration, and former ones stay
+replaced until a restart. Names of devices, meters and entities stay, because they are
+needed to find a fault. The filter does not know: an address that is not configured (such
+as the one a host name resolves to), a login name that stands alone, one coordinate with
+few digits (`52.5`), folders outside the four above, free text a service wrote about its
+own error, and lines written before. It changes neither the diagnostic reports nor the
+answers of the API. See `eos-logging/src/privacy/tests.rs` and
+`no_output_shows_what_the_configuration_holds`.
 
 The file rotates at 100 MB. Archive names use Loguru's Linux mtime fallback.
 Rotation requires hard links and prunes only timestamped EOS archives at least

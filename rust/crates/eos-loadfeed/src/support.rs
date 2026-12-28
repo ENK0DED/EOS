@@ -166,7 +166,14 @@ pub fn request_logged(
         if !e.is_instance("RequestException") {
             return http_error(e);
         }
-        eos_log::error!(failure.module, "{}: {}", failure.message, e.message());
+        // The error of a refused header quotes it, and with it the token.
+        let text = match e.message().split_once(" in header value: ") {
+            Some((reason, _)) if e.is_instance("InvalidHeader") => {
+                format!("{reason} in the value of a header")
+            }
+            _ => e.message().to_owned(),
+        };
+        eos_log::error!(failure.module, "{}: {text}", failure.message);
         DataError::runtime(failure.error)
     })
 }
@@ -239,6 +246,34 @@ pub fn validate(class: &Arc<ModelClass>, body: &[u8], trailing: bool) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_token_with_a_line_break_is_not_logged() {
+        let transport = eos_requests::Fixtures::from_json("[]").unwrap();
+        let failure = Failure {
+            module: "prediction.loadvrm",
+            message: "Failed to fetch",
+            error: "Failed",
+        };
+        let (result, logged) = eos_log::capture(eos_log::Level::Debug, || {
+            let headers = [("Authorization", "Bearer first\nsecond")];
+            request_logged(
+                &transport,
+                "https://a.example",
+                &headers,
+                30,
+                None,
+                &failure,
+            )
+        });
+        assert_eq!(result.err().unwrap().message, "Failed");
+        assert_eq!(logged.len(), 1);
+        assert_eq!(
+            logged[0].message,
+            "Failed to fetch: Invalid leading whitespace, reserved character(s), or return \
+             character(s) in the value of a header"
+        );
+    }
 
     #[test]
     fn preflight_counts_only_unquoted_json() {

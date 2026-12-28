@@ -21,6 +21,8 @@ use std::collections::BTreeMap;
 /// Provider id in the prediction registry.
 pub const PROVIDER_ID: &str = "ElecPriceTibber";
 const MODULE: &str = "prediction.elecpricetibber";
+/// The longest error message of the service in the log, in characters.
+const MESSAGE: usize = 200;
 /// Minimum history retained for weekly extrapolation.
 pub const HISTORIC_HOURS_MIN: i64 = 840;
 /// Endpoint for both requests.
@@ -295,6 +297,34 @@ pub fn request_forecast(inputs: &mut PriceInputs<'_>, transport: &dyn Transport)
     )
 }
 
+/// What Tibber says of a rejected query: its own error messages, at most
+/// [`MESSAGE`] characters. The reference quotes the answer, which can hold prices, the id
+/// and the address of the home.
+fn rejection(body: &[u8]) -> String {
+    let answer = bounded(body)
+        .ok()
+        .and_then(|text| eos_coremodel::pyjson::loads(text).ok());
+    let errors = match &answer {
+        Some(Value::Dict(answer)) => answer.get_str("errors").map_or(&[][..], list),
+        _ => &[],
+    };
+    let messages: Vec<&str> = errors
+        .iter()
+        .filter_map(|error| match error {
+            Value::Dict(error) => error.get_str("message")?.as_str_like(),
+            _ => None,
+        })
+        .collect();
+    if messages.is_empty() {
+        return format!("an answer of {} bytes without an error message", body.len());
+    }
+    let text = messages.join("; ");
+    match text.char_indices().nth(MESSAGE) {
+        Some((end, _)) => format!("{}...", &text[..end]),
+        None => text,
+    }
+}
+
 fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>> {
     let token = inputs
         .settings
@@ -326,10 +356,7 @@ fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>>
                 "Tibber rejected the quarter-hourly priceInfo query (HTTP {}): {} - falling back \
                  to hourly today/tomorrow prices.",
                 response.status_code,
-                String::from_utf8_lossy(&response.content)
-                    .chars()
-                    .take(300)
-                    .collect::<String>()
+                rejection(&response.content)
             );
             continue;
         }
@@ -401,4 +428,19 @@ pub fn update_with_training(
         },
         training,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rejection_is_quoted_up_to_its_longest_length() {
+        let body = |text: &str| format!(r#"{{"errors":[{{"message":"{text}"}}]}}"#);
+        let text = "ä".repeat(MESSAGE);
+        assert_eq!(rejection(body(&text).as_bytes()), text);
+        let long = body(&format!("{text}street"));
+        assert_eq!(rejection(long.as_bytes()), format!("{text}..."));
+        assert_eq!(MESSAGE, 200);
+    }
 }

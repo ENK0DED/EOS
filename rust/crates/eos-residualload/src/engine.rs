@@ -51,26 +51,34 @@ fn window_days(value: &Json) -> Option<Num> {
     }
 }
 
-fn policy(cache: &DataCache) -> Option<Json> {
+fn policy(cache: &DataCache) -> Result<Json> {
     let bytes = read(
         &cache
             .folder
             .join(format!("calibration_policy_{BASIS_VERSION}.json")),
         65536,
     )?;
-    let policy: Json = serde_json::from_slice(&bytes).ok()?;
-    (policy["basis_version"] == BASIS_VERSION
+    let policy: Json = serde_json::from_slice(&bytes)
+        .map_err(|_| Error::value("the calibration policy is no JSON"))?;
+    let valid = policy["basis_version"] == BASIS_VERSION
         && matches!(policy["mode"].as_str(), Some("additive" | "normalized"))
         && window_days(&policy["window_days"]).is_some()
-        && policy.get("outward_only").is_none_or(Json::is_boolean))
-    .then_some(policy)
+        && policy.get("outward_only").is_none_or(Json::is_boolean);
+    if !valid {
+        return Err(Error::value("calibration policy differs"));
+    }
+    Ok(policy)
 }
 
-fn archive(cache: &DataCache) -> Option<Value> {
-    let bytes = cache.archive()?;
+fn archive(cache: &DataCache) -> Result<Value> {
+    decode_archive(&cache.archive()?)
+        .ok_or_else(|| Error::value("calibration archive basis differs"))
+}
+
+fn decode_archive(bytes: &[u8]) -> Option<Value> {
     // Dict in the calibration API uses linear key lookup. Check the shape
     // of our files before building Python-style values from disk.
-    let doc: Json = serde_json::from_slice(&bytes).ok()?;
+    let doc: Json = serde_json::from_slice(bytes).ok()?;
     if doc.as_object()?.len() != 3
         || doc["schema_version"] != calibration::SCHEMA_VERSION
         || doc["basis_version"] != BASIS_VERSION
@@ -129,19 +137,26 @@ impl Calibration {
     /// A missing archive starts empty. A damaged one also disables calibration
     /// for the lifetime of this engine, as in _load_calibration.
     pub fn load(cache: &DataCache) -> Result<Self> {
-        let archived = archive(cache);
-        let usable =
-            archived.is_some() || cache.missing(&format!("calibration_{BASIS_VERSION}.rl"));
-        let policy = if usable { policy(cache) } else { None };
-        let configured = !cache.missing(&format!("calibration_policy_{BASIS_VERSION}.json"));
-        if !usable || (configured && policy.is_none()) {
+        let mut raw = calibration::new_archive(BASIS_VERSION)?;
+        let mut read = || -> Result<Option<Json>> {
+            if !cache.missing(&format!("calibration_{BASIS_VERSION}.rl")) {
+                raw = archive(cache)?;
+            }
+            if cache.missing(&format!("calibration_policy_{BASIS_VERSION}.json")) {
+                return Ok(None);
+            }
+            policy(cache).map(Some)
+        };
+        let policy = read().unwrap_or_else(|e| {
             eos_log::warning!(
                 MODULE,
-                "ResidualLoad: calibration unavailable (ValueError); raw U3 retained"
+                "ResidualLoad: calibration unavailable ({}: {e}); raw U3 retained",
+                e.class
             );
-        }
+            None
+        });
         Ok(Self {
-            raw: archived.unwrap_or(calibration::new_archive(BASIS_VERSION)?),
+            raw,
             policy,
             dirty: false,
         })
@@ -273,16 +288,19 @@ impl History {
 }
 
 /// `_load_models`: whether the models of the month are in memory or could be read.
-fn load_models(cache: &DataCache, stage: &mut StageA, month: Day) -> bool {
-    let loaded = cache.load_month(stage, month);
+pub(crate) fn load_models(cache: &DataCache, stage: &mut StageA, month: Day) -> bool {
     let name = format!("stage_a_{}.rl", month.year_month());
-    if !loaded && !cache.missing(&name) {
+    let Err(e) = cache.read_month(stage, month) else {
+        return true;
+    };
+    if !cache.missing(&name) {
         eos_log::warning!(
             MODULE,
-            "ResidualLoad: could not read saved model {name} (the file is damaged); retraining"
+            "ResidualLoad: could not read saved model {name} ({}: {e}); retraining",
+            e.class
         );
     }
-    loaded
+    false
 }
 
 /// Fit the models of a month and note the time it takes.
@@ -470,12 +488,13 @@ pub struct ResidualLoadEngine {
 impl ResidualLoadEngine {
     /// Load this folder once. Supply an owned transport for automatic asynchronous refresh.
     pub fn new(cache: DataCache, background: Option<Background>) -> Result<Self> {
-        if !cache.missing(&format!("records_{BASIS_VERSION}.rl")) && cache.load_records().is_none()
+        if !cache.missing(&format!("records_{BASIS_VERSION}.rl"))
+            && let Err(e) = cache.load_records()
         {
             eos_log::warning!(
                 MODULE,
-                "ResidualLoad: could not read error history (error history basis differs); \
-                 rebuilding"
+                "ResidualLoad: could not read error history ({}: {e}); rebuilding",
+                e.class
             );
         }
         Ok(Self {
@@ -749,23 +768,37 @@ impl ResidualLoadEngine {
         result
     }
 
-    /// Issue the forecast or give the reason to keep the base provider's ETS slots.
-    pub fn forecast(
+    /// Why there is no forecast for the issue day, `ok` if there is one. Unlike
+    /// [`ResidualLoadEngine::forecast`] this neither runs a model nor starts a refresh.
+    pub(crate) fn readiness(&mut self, day: Day, known: &Series) -> Result<String> {
+        self.poll();
+        Ok(match self.prepare(day, known, None)? {
+            Ok(_) => "ok".into(),
+            Err(reason) => reason,
+        })
+    }
+
+    /// The inputs, the knowledge of the issue day and the month of the model, or the reason
+    /// why there is no forecast. Starts a refresh for `today` where data is missing or old.
+    fn prepare(
         &mut self,
         day: Day,
         known: &Series,
-        today: Day,
-    ) -> Result<(Option<ForecastOutcome>, String)> {
-        self.poll();
-        self.requested_month = Some(month_start(day));
+        today: Option<Day>,
+    ) -> Result<std::result::Result<(Inputs, Knowledge, Day), String>> {
+        let refresh = |engine: &mut Self| {
+            if let Some(today) = today {
+                engine.start_refresh(today);
+            }
+        };
         let Some(inputs) = self.inputs(Some(known))? else {
-            self.start_refresh(today);
-            return Ok((None, "Data cache is being populated".into()));
+            refresh(self);
+            return Ok(Err("Data cache is being populated".into()));
         };
         if self.history.weather_at == 0
             || now().saturating_sub(self.history.weather_at) > WEATHER_REFRESH
         {
-            self.start_refresh(today)
+            refresh(self);
         }
         let mut month = month_start(day);
         let prev = month_start(month.plus_days(-1));
@@ -779,12 +812,12 @@ impl ResidualLoadEngine {
             .thresholds
             .retain(|w, _| (first..=last).contains(w));
         if !load_models(&self.cache, &mut self.stage, month) {
-            self.start_refresh(today);
+            refresh(self);
             if !load_models(&self.cache, &mut self.stage, prev) {
-                return Ok((
-                    None,
-                    format!("Stage A model for {} is being trained", month.year_month()),
-                ));
+                return Ok(Err(format!(
+                    "Stage A model for {} is being trained",
+                    month.year_month()
+                )));
             }
             month = prev;
         }
@@ -802,13 +835,28 @@ impl ResidualLoadEngine {
                         .count()
                 });
             if count < 20 {
-                self.start_refresh(today);
-                return Ok((
-                    None,
-                    format!("Weather forecast for day D+{n} is missing from the cache"),
-                ));
+                refresh(self);
+                return Ok(Err(format!(
+                    "Weather forecast for day D+{n} is missing from the cache"
+                )));
             }
         }
+        Ok(Ok((inputs, k, month)))
+    }
+
+    /// Issue the forecast or give the reason to keep the base provider's ETS slots.
+    pub fn forecast(
+        &mut self,
+        day: Day,
+        known: &Series,
+        today: Day,
+    ) -> Result<(Option<ForecastOutcome>, String)> {
+        self.poll();
+        self.requested_month = Some(month_start(day));
+        let (inputs, k, month) = match self.prepare(day, known, Some(today))? {
+            Ok(ready) => ready,
+            Err(reason) => return Ok((None, reason)),
+        };
         let key = Key {
             day,
             month,

@@ -192,13 +192,14 @@ pub fn mirror_prices(
     state: &mut ProviderState,
     purchase: Option<&mut DataSequence>,
 ) -> Result<Option<Series>> {
+    // Without a start nothing can be fetched, so the prices held stay.
+    let start = forecast::start(&inputs.horizon)?;
     inputs.force_update |= state.source.drop_other(
         &inputs.zone(),
         sequence,
         &KEYS,
         &mut state.highest_orig_datetime,
     )?;
-    let start = forecast::start(&inputs.horizon)?;
     let Some(purchase_zone) = inputs
         .purchase_zone()
         .filter(|_| inputs.direct_marketing_enabled)

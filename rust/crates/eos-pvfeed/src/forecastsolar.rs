@@ -1,5 +1,6 @@
 //! prediction/pvforecastforecastsolar.py. Integrate each plane before combining it.
 use super::*;
+use eos_data::foreign::Skipped;
 use eos_numeric::py;
 use eos_requests::{Arguments, Response, Seconds, Timeout, Transport};
 use eos_time::{datetime::Units, timedelta::Num};
@@ -93,16 +94,16 @@ pub fn interval_power(watts: &Value, timezone: &Value, zone: Option<&str>) -> Re
     if entries.iter().count() > MAX_ROWS {
         return Err(limit());
     }
-    for (k, v) in entries.iter() {
+    let mut skipped = Skipped::new(
+        eos_log::Level::Warning,
+        MODULE,
+        "Forecast.Solar: skipping unparseable timestamp",
+    );
+    for (index, (k, v)) in entries.iter().enumerate() {
         let dt = match wall_time(k, &tz).and_then(|d| Ok(d.in_timezone(&tz)?)) {
             Ok(dt) => dt,
             Err(e) => {
-                eos_log::warning!(
-                    MODULE,
-                    "Forecast.Solar: skipping unparseable timestamp {}: {}",
-                    k.repr(),
-                    e.py_str()
-                );
+                skipped.entry(index, k, &e);
                 continue;
             }
         };

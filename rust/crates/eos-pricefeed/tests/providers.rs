@@ -225,16 +225,82 @@ fn update(name: &str, config: &Json, transport: &Fixtures) -> G {
     ])
 }
 
+/// The reference logs the rejected values, this port places and reasons.
+const SMARD: [(&str, Option<&str>); 7] = [
+    (
+        "SMARD price schema change: 1 validation error for SmardChunk\nmeta_data\n  Field required [type=missing, input_value={'series': []}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        Some("SMARD price schema change: Field: meta_data\nError: Field required\nType: missing\n"),
+    ),
+    (
+        "SMARD price schema change: 1 validation error for SmardChunk\n  Invalid JSON: EOF while parsing a list at line 1 column 1 [type=json_invalid, input_value=b'[', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+        Some(
+            "SMARD price schema change: Field: \nError: Invalid JSON: EOF while parsing a list at line 1 column 1\nType: json_invalid\n",
+        ),
+    ),
+    (
+        "SMARD index schema change: 1 validation error for SmardIndex\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value=b'{', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+        Some(
+            "SMARD index schema change: Field: \nError: Invalid JSON: EOF while parsing an object at line 1 column 1\nType: json_invalid\n",
+        ),
+    ),
+    (
+        "SMARD index schema change: 1 validation error for SmardIndex\ntimestamps\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        Some(
+            "SMARD index schema change: Field: timestamps\nError: Field required\nType: missing\n",
+        ),
+    ),
+    (
+        "SMARD index schema change: 1 validation error for SmardIndex\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+        Some(
+            "SMARD index schema change: Field: \nError: Input should be an object\nType: model_type\n",
+        ),
+    ),
+    (
+        "SMARD index schema change: 1 validation error for SmardIndex\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+        Some(
+            "SMARD index schema change: Field: \nError: Input should be an object\nType: model_type\n",
+        ),
+    ),
+    (
+        "SMARD price schema change: 1 validation error for SmardChunk\nseries.0.1\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='text', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+        Some(
+            "SMARD price schema change: Field: series -> 0 -> 1\nError: Input should be a valid number, unable to parse string as a number\nType: float_parsing\n",
+        ),
+    ),
+];
+
+/// The reference logs the start of the answer, this port the errors in it.
+const TIBBER: [(&str, Option<&str>); 3] = [
+    (
+        "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): {\"errors\":[{\"message\":\"one\"},{\"message\":\"two\"}]} - falling back to hourly today/tomorrow prices.",
+        Some(
+            "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): one; two - falling back to hourly today/tomorrow prices.",
+        ),
+    ),
+    (
+        "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): {\"data\":{\"viewer\":{\"homes\":[{\"id\":\"empty\"},{\"id\":\"active\",\"currentSubscription\":{\"priceInfoRange\":{\"nodes\":[{\"startsAt\":\"2024-12-09T23:00:00+00:00\",\"total\":1.2,\"energy\":null}]},\"priceInfo\":{\"today\":[{\"startsAt\":\"2024-12-10T00:00:00+00:00\",\"total\":-4.5,\"energy\":null},{\"startsAt\":\"2024-12-10T01:00:00+ - falling back to hourly today/tomorrow prices.",
+        Some(
+            "Tibber rejected the quarter-hourly priceInfo query (HTTP 200): an answer of 367 bytes without an error message - falling back to hourly today/tomorrow prices.",
+        ),
+    ),
+    (
+        "Tibber rejected the quarter-hourly priceInfo query (HTTP 503): {\"data\":{\"viewer\":{\"homes\":[{\"id\":\"empty\"},{\"id\":\"active\",\"currentSubscription\":{\"priceInfoRange\":{\"nodes\":[{\"startsAt\":\"2024-12-09T23:00:00+00:00\",\"total\":1.2,\"energy\":null}]},\"priceInfo\":{\"today\":[{\"startsAt\":\"2024-12-10T00:00:00+00:00\",\"total\":-4.5,\"energy\":null},{\"startsAt\":\"2024-12-10T01:00:00+ - falling back to hourly today/tomorrow prices.",
+        Some(
+            "Tibber rejected the quarter-hourly priceInfo query (HTTP 503): an answer of 355 bytes without an error message - falling back to hourly today/tomorrow prices.",
+        ),
+    ),
+];
+
 #[test]
 fn providers() -> Result<(), Error> {
     let mut report = Report::new();
-    for case in [
-        "pricefeed/update_akkudoktor",
-        "pricefeed/update_energycharts",
-        "pricefeed/update_smard",
-        "pricefeed/update_tibber",
+    for (case, own) in [
+        ("pricefeed/update_akkudoktor", &[][..]),
+        ("pricefeed/update_energycharts", &[]),
+        ("pricefeed/update_smard", &SMARD),
+        ("pricefeed/update_tibber", &TIBBER),
     ] {
-        for call in &Case::load(case)?.calls {
+        for call in &Case::load(case)?.own_messages(own)?.calls {
             let config: Json = serde_json::from_str(call.arg("config")?.as_str()?).unwrap();
             let fixtures = Fixtures::from_json(call.arg("fixtures")?.as_str()?).unwrap();
             let ctx = Context::new(
@@ -426,4 +492,36 @@ fn metadata() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+/// `ElecPriceEnergyCharts._update_data` checks the start before it drops the prices of the
+/// former market.
+#[test]
+fn prices_of_another_market_stay_without_a_start() {
+    let schema = elec_price_energy_charts_common_settings(&energy_charts_bidding_zones());
+    let Value::Model(settings) = model_validate_json(&schema, "{}", None).unwrap() else {
+        panic!("settings")
+    };
+    let mut seq = DataSequence::new(record_class(), ec::PROVIDER_ID);
+    let stamp = datetime_utc(1_733_785_200_000_000).unwrap();
+    seq.update_value(&stamp, vec![(KEYS.raw.into(), Value::Float(1e-4))])
+        .unwrap();
+    let mut state = State::default();
+    state.source.updated("AT", true);
+    for (start, held) in [(None, 1), (Some(&stamp), 0)] {
+        let mut inputs = PriceInputs {
+            cache: None,
+            settings: &settings,
+            timezone: "Europe/Berlin",
+            start,
+            hours: Some(48),
+            force_update: false,
+            fees: None,
+            state: &mut state,
+            wait: &|_| {},
+        };
+        ec::update(&mut seq, &mut inputs, &Fixtures::new(vec![])).expect_err("no answer");
+        let raw = seq.key_to_raw_series(KEYS.raw, None, None, true).unwrap();
+        assert_eq!(raw.len(), held);
+    }
 }

@@ -28,6 +28,7 @@
 //! semantics of Python's `re` (`sre` of CPython 3.13, backtracking included, see each
 //! matcher); `rust/PORTING.md` lists the cases that prove them.
 
+pub use eos_config::secretnames::is_secret_key;
 use eos_pydantic::value::{Dict, EnumKind, Int, ModelInstance, Value, py_eq, py_hash};
 
 use crate::error::{Error, Result};
@@ -90,51 +91,7 @@ const INT_MAX_STR_DIGITS: usize = 4300;
 /// `{t(501, 0): 1, t(501, 1): 2}` of 501 nested tuples is returned with both entries.
 pub const KEY_NESTING: usize = 500;
 
-/// `_SECRET_NAMES`.
-const SECRET_NAMES: [&str; 10] = [
-    "token",
-    "access_token",
-    "api_key",
-    "apikey",
-    "password",
-    "passwd",
-    "secret",
-    "dsn",
-    "sesskey",
-    "eosdash_sesskey",
-];
-
-/// `_SECRET_SUFFIXES`.
-const SECRET_SUFFIXES: [&str; 6] = [
-    "_token",
-    "_password",
-    "_secret",
-    "_api_key",
-    "_apikey",
-    "_sesskey",
-];
-
 // ------------------------------------------------------------------ keys
-
-/// `str.lower()`.
-///
-/// Rust's `to_lowercase` applies the full Unicode mappings and the final sigma as
-/// Python's does; the Unicode versions of the two can differ for characters added after
-/// the older one.
-fn lower(text: &str) -> String {
-    text.to_lowercase()
-}
-
-/// `is_secret_key(name)` of a name in lower case.
-fn is_secret_lowered(lowered: &str) -> bool {
-    SECRET_NAMES.contains(&lowered) || SECRET_SUFFIXES.iter().any(|s| lowered.ends_with(s))
-}
-
-/// `is_secret_key(name)`: whether a configuration key names a secret.
-#[must_use]
-pub fn is_secret_key(name: &str) -> bool {
-    is_secret_lowered(&lower(name))
-}
 
 /// `str(int)`, which CPython refuses beyond [`INT_MAX_STR_DIGITS`] digits (the sign not
 /// counted).
@@ -333,7 +290,7 @@ fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> 
 
 /// `key.lower()` of a dict key: only a `str` (also a str enum member) has it.
 fn key_lower(key: &Value) -> Result<String> {
-    key.as_str_like().map(lower).ok_or_else(|| {
+    key.as_str_like().map(str::to_lowercase).ok_or_else(|| {
         Error::attribute(format!(
             "'{}' object has no attribute 'lower'",
             class_name(key)

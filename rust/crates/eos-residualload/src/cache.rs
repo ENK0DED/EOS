@@ -10,7 +10,7 @@ use eos_gbm::{
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
-    io::{Read, Write},
+    io::{ErrorKind, Read, Write},
     path::Path,
     sync::atomic::{AtomicU64, Ordering},
 };
@@ -24,18 +24,39 @@ impl From<std::io::Error> for Error {
     }
 }
 
-pub(crate) fn read(path: &Path, max: usize) -> Option<Vec<u8>> {
-    let meta = fs::symlink_metadata(path).ok()?;
-    if !meta.is_file() || meta.len() > max as u64 {
-        return None;
+/// Why a file cannot be read, with the class of Python.
+fn unreadable(e: std::io::Error) -> Error {
+    let class = match e.kind() {
+        ErrorKind::NotFound => "FileNotFoundError",
+        ErrorKind::PermissionDenied => "PermissionError",
+        _ => "OSError",
+    };
+    Error::new(class, e.to_string())
+}
+
+/// A regular file of at most `max` bytes.
+pub(crate) fn read(path: &Path, max: usize) -> Result<Vec<u8>> {
+    let too_long = || Error::value(format!("the file is longer than {max} bytes"));
+    let meta = fs::symlink_metadata(path).map_err(unreadable)?;
+    if !meta.is_file() {
+        return Err(Error::value("not a regular file"));
+    }
+    if meta.len() > max as u64 {
+        return Err(too_long());
     }
     let mut buf = Vec::new();
     File::open(path)
-        .ok()?
-        .take(max as u64 + 1)
-        .read_to_end(&mut buf)
-        .ok()?;
-    (buf.len() <= max).then_some(buf)
+        .and_then(|file| file.take(max as u64 + 1).read_to_end(&mut buf))
+        .map_err(unreadable)?;
+    if buf.len() > max {
+        return Err(too_long());
+    }
+    Ok(buf)
+}
+
+/// The checksum fits, but not the content: only a fault of this port writes that.
+fn incomplete() -> Error {
+    Error::value("the content of the file is incomplete")
 }
 
 pub(crate) fn atomic(path: &Path, bytes: &[u8]) -> Result<()> {
@@ -126,14 +147,16 @@ impl DataCache {
         bytes.extend(digest(name, &bytes));
         atomic(&self.folder.join(name), &bytes)
     }
-    fn load(&self, name: &str, max: usize) -> Option<Vec<u8>> {
+    fn load(&self, name: &str, max: usize) -> Result<Vec<u8>> {
         let mut bytes = read(&self.folder.join(name), max + 32)?;
-        let n = bytes.len().checked_sub(32)?;
-        if bytes[n..] != digest(name, &bytes[..n]) {
-            return None;
-        }
+        let end = bytes.len().checked_sub(32);
+        let Some(n) = end.filter(|&n| bytes[n..] == digest(name, &bytes[..n])) else {
+            return Err(Error::value(
+                "the checksum differs: the file is damaged or of another version",
+            ));
+        };
         bytes.truncate(n);
-        Some(bytes)
+        Ok(bytes)
     }
     pub(crate) fn save_frame(&self, name: &str, frame: &Frame) -> Result<()> {
         if frame.len() > MAX_ROWS || frame.columns.iter().any(|c| c.len() != frame.len()) {
@@ -150,7 +173,7 @@ impl DataCache {
         self.save(name, out.0)
     }
     fn frame(&self, name: &str, width: usize) -> Option<Frame> {
-        let bytes = self.load(name, 8 + 8 * (width + 1) * MAX_ROWS)?;
+        let bytes = self.load(name, 8 + 8 * (width + 1) * MAX_ROWS).ok()?;
         let mut r = Reader(&bytes);
         let n = r.size(MAX_ROWS)?;
         if r.0.len() != 8 * n * (width + 1) {
@@ -215,34 +238,31 @@ impl DataCache {
     /// Import only after validating every predictor. Strictly forward child
     /// references guarantee termination in eos-gbm's prediction loop.
     pub fn load_month(&self, stage: &mut StageA, month: Day) -> bool {
+        self.read_month(stage, month).is_ok()
+    }
+    /// [`DataCache::load_month`] with the reason for a failure.
+    pub(crate) fn read_month(&self, stage: &mut StageA, month: Day) -> Result<()> {
         if stage.has_month(month) {
-            return true;
+            return Ok(());
         }
-        let Some(bytes) = self.load(&format!("stage_a_{}.rl", month.year_month()), 32 << 20) else {
-            return false;
-        };
+        let bytes = self.load(&format!("stage_a_{}.rl", month.year_month()), 32 << 20)?;
         let mut r = Reader(&bytes);
         let mut models = std::collections::BTreeMap::new();
         for lead in WEATHER_LEADS {
             for target in 0..4 {
                 let model = match r.boolean() {
                     Some(false) => None,
-                    Some(true) => {
-                        let Some(model) = decode_model(&mut r) else {
-                            return false;
-                        };
-                        Some(model)
-                    }
-                    None => return false,
+                    Some(true) => Some(decode_model(&mut r).ok_or_else(incomplete)?),
+                    None => return Err(incomplete()),
                 };
                 models.insert((month, lead, target), model);
             }
         }
         if !r.0.is_empty() {
-            return false;
+            return Err(incomplete());
         }
         stage.import_month(models);
-        true
+        Ok(())
     }
     /// Save complete historical issues, in issue order.
     pub fn save_records(&self, records: &[(String, ErrorRecord)]) -> Result<()> {
@@ -258,41 +278,49 @@ impl DataCache {
         self.save(&format!("records_{BASIS_VERSION}.rl"), b.0)
     }
     /// Hour and occurrence keys are implied by the market days.
-    pub fn load_records(&self) -> Option<Vec<(String, ErrorRecord)>> {
+    ///
+    /// # Errors
+    ///
+    /// Why the file cannot be read.
+    pub fn load_records(&self) -> Result<Vec<(String, ErrorRecord)>> {
         let buf = self.load(&format!("records_{BASIS_VERSION}.rl"), 1 << 20)?;
-        let mut r = Reader(&buf);
-        let mut records = Vec::new();
-        for _ in 0..r.size(366)? {
-            let day = Day::from_epoch_days(r.size(80_000)? as i64);
-            let mut n = vec![];
-            for lead in TARGET_DAYS {
-                let hours = target_hours_of(day, lead);
-                let (hour, occ) = hour_keys(&hours).into_iter().unzip();
-                n.push((
-                    lead.to_string(),
-                    RecordDay {
-                        hour,
-                        occ,
-                        e_r: r.array(hours.len())?,
-                        e_p: r.array(hours.len())?,
-                    },
-                ));
-            }
-            records.push((day.iso(), ErrorRecord { day: day.iso(), n }));
-        }
-        r.0.is_empty().then_some(records)
+        decode_records(&buf).ok_or_else(incomplete)
     }
     /// Whether there is no such file. One that cannot be read is not missing.
     pub(crate) fn missing(&self, name: &str) -> bool {
         std::fs::symlink_metadata(self.folder.join(name))
             .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
     }
-    pub(crate) fn archive(&self) -> Option<Vec<u8>> {
+    pub(crate) fn archive(&self) -> Result<Vec<u8>> {
         self.load(&format!("calibration_{BASIS_VERSION}.rl"), 8 << 20)
     }
     pub(crate) fn save_archive(&self, buf: Vec<u8>) -> Result<()> {
         self.save(&format!("calibration_{BASIS_VERSION}.rl"), buf)
     }
+}
+
+fn decode_records(bytes: &[u8]) -> Option<Vec<(String, ErrorRecord)>> {
+    let mut r = Reader(bytes);
+    let mut records = Vec::new();
+    for _ in 0..r.size(366)? {
+        let day = Day::from_epoch_days(r.size(80_000)? as i64);
+        let mut n = vec![];
+        for lead in TARGET_DAYS {
+            let hours = target_hours_of(day, lead);
+            let (hour, occ) = hour_keys(&hours).into_iter().unzip();
+            n.push((
+                lead.to_string(),
+                RecordDay {
+                    hour,
+                    occ,
+                    e_r: r.array(hours.len())?,
+                    e_p: r.array(hours.len())?,
+                },
+            ));
+        }
+        records.push((day.iso(), ErrorRecord { day: day.iso(), n }));
+    }
+    r.0.is_empty().then_some(records)
 }
 
 fn decode_model(r: &mut Reader<'_>) -> Option<Model> {
