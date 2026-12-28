@@ -915,6 +915,24 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             _dispatch(solution=WITHOUT_LIMIT, events=[["ack"]]),
         ],
     ),
+    "a message that is lost": _scenario(
+        _adapters("MQTT", mqtt={**BROKER, "device_ids": []}),
+        [
+            _dispatch(),
+            # The broker never got the value: no None for it.
+            _dispatch(solution=WITHOUT_LIMIT, events=[["refused", 5]]),
+            _dispatch(monotonic=1061.0, solution=WITHOUT_LIMIT),
+            _dispatch(monotonic=1062.0, events=[["connected"], ["ack"]]),
+            _dispatch(monotonic=1063.0, solution=WITHOUT_LIMIT, events=[["ack"]]),
+            # The None is lost with the connection of the former login: sent again.
+            _dispatch(
+                monotonic=1064.0,
+                solution=WITHOUT_LIMIT,
+                change={"adapter/mqtt/username": "other"},
+            ),
+            _dispatch(monotonic=1065.0, solution=WITHOUT_LIMIT, events=[["connected"], ["ack"]]),
+        ],
+    ),
     "mqtt settings change": _scenario(
         _adapters("MQTT", mqtt={"host": "broker.test", "base_topic": "site/e\u00f6s 1"}),
         [
