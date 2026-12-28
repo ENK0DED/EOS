@@ -329,17 +329,18 @@ pub fn fit_azimuth_factors(
     }
     let n = (360.0 / s.width as f64).round_ties_even() as usize;
     // Only the two energy totals per bin enter the regularized fit.
-    let mut bins = vec![(0.0, 0.0); n];
+    let mut bins = vec![(Vec::new(), Vec::new()); n];
     for ((&m, &a), &angle) in model.iter().zip(actual).zip(azimuth) {
         let i = (remainder(angle, 360.0) / (360.0 / n as f64)) as usize;
         let bin = &mut bins[i.min(n - 1)];
-        bin.0 += m;
-        bin.1 += a;
+        bin.0.push(m);
+        bin.1.push(a);
     }
     let clip = |v| np::clip(v, s.min, s.max);
     let mut factors: Vec<_> = bins
         .into_iter()
         .map(|(weight, measured)| {
+            let (weight, measured) = (np::sum(&weight), np::sum(&measured));
             let shape = if weight > 0.0 {
                 let raw = measured / (weight * global);
                 (weight * raw + s.prior) / (weight + s.prior)
@@ -371,18 +372,21 @@ pub fn fit_azimuth_factors(
 
 struct Sample {
     day: i64,
+    /// Time of day, counted in slots from the start of the grid.
+    slot: i64,
     model: f64,
     actual: f64,
     angle: f64,
 }
 
+/// Compensated sum of the pandas groups.
 #[derive(Default)]
-struct Sum {
-    value: f64,
+pub(crate) struct Sum {
+    pub(crate) value: f64,
     error: f64,
 }
 impl Sum {
-    fn add(&mut self, v: f64) {
+    pub(crate) fn add(&mut self, v: f64) {
         let y = v - self.error;
         let t = self.value + y;
         self.error = t - self.value - y;
@@ -390,36 +394,120 @@ impl Sum {
     }
 }
 
-fn healthy_days(s: &Settings, samples: &[Sample], capacity: f64) -> BTreeSet<i64> {
-    let mut days = BTreeMap::<i64, (Sum, Sum)>::new();
-    for row in samples {
-        let (model, actual) = days.entry(row.day).or_default();
-        model.add(row.model);
-        actual.add(row.actual);
+/// `Series.quantile(0.75)`, NaN without values.
+fn upper_quartile(values: impl Iterator<Item = f64>) -> f64 {
+    let mut values: Vec<_> = values.collect();
+    if values.is_empty() {
+        return f64::NAN;
     }
-    let floor = py::max(0.5 * capacity / 1000.0, 1.0);
-    let mut ratios: Vec<_> = days
-        .iter()
-        .filter_map(|(&d, (m, a))| {
-            let r = a.value / m.value;
-            (m.value >= floor && r.is_finite()).then_some((d, r))
-        })
-        .collect();
-    let mut healthy: BTreeSet<_> = days.keys().copied().collect();
-    if ratios.len() < s.healthy {
-        return healthy;
-    }
-    ratios.sort_by(|a, b| a.1.total_cmp(&b.1));
-    let q = (ratios.len() - 1) as f64 * 0.75;
-    let (a, b) = (ratios[q.floor() as usize].1, ratios[q.ceil() as usize].1);
-    let quartile = if q.fract() < 0.5 {
+    values.sort_by(f64::total_cmp);
+    let q = (values.len() - 1) as f64 * 0.75;
+    let (a, b) = (values[q.floor() as usize], values[q.ceil() as usize]);
+    if q.fract() < 0.5 {
         a + (b - a) * q.fract()
     } else {
         b - (b - a) * (1.0 - q.fract())
-    };
-    let outage: BTreeSet<_> = ratios
+    }
+}
+
+struct Day {
+    ratio: f64,
+    /// Enough modelled energy to tell an outage from the weather.
+    candidate: bool,
+    /// A slot of the day has no known irradiance.
+    gap: bool,
+    judged: bool,
+}
+
+/// The known hours of a gap day can be the shaded or the unshaded ones, whose ratio is no
+/// measure for a whole day. Convert it with the same hours of the complete healthy days.
+fn judge_gap_days(s: &Settings, samples: &[Sample], days: &mut BTreeMap<i64, Day>, minimum: f64) {
+    let complete = |d: &Day| d.candidate && !d.gap;
+    let limit = upper_quartile(days.values().filter(|d| complete(d)).map(|d| d.ratio)) * s.outage;
+    // Modelled and measured energy by slot.
+    let mut usual = BTreeMap::<i64, (Sum, Sum)>::new();
+    // Modelled, measured, usual and expected energy by gap day.
+    let mut known = BTreeMap::<i64, [Sum; 4]>::new();
+    for row in samples {
+        if days
+            .get(&row.day)
+            .is_some_and(|d| complete(d) && d.ratio >= limit)
+        {
+            let (model, actual) = usual.entry(row.slot).or_default();
+            model.add(row.model);
+            actual.add(row.actual);
+        }
+    }
+    for row in samples {
+        if days.get(&row.day).is_some_and(|d| d.gap)
+            && let Some((model, actual)) = usual.get(&row.slot)
+        {
+            let expected = row.model * (actual.value / model.value);
+            let sums = known.entry(row.day).or_default();
+            for (sum, v) in sums
+                .iter_mut()
+                .zip([row.model, row.actual, model.value, expected])
+            {
+                sum.add(v);
+            }
+        }
+    }
+    let (model, actual): (Vec<_>, Vec<_>) = usual.values().map(|(m, a)| (m.value, a.value)).unzip();
+    let total = np::sum(&model);
+    let ratio = np::sum(&actual) / total;
+    for (day, [model, actual, usual, expected]) in &known {
+        if let Some(day) = days.get_mut(day).filter(|_| expected.value > 0.0) {
+            day.ratio = ratio * actual.value / expected.value;
+            // Little energy also compared with the same hours: a low-yield day.
+            day.judged &= day.candidate || model.value / usual.value * total >= minimum;
+        }
+    }
+}
+
+/// Days without a probable outage. `gaps` are the days with unknown irradiance.
+fn healthy_days(
+    s: &Settings,
+    samples: &[Sample],
+    gaps: &BTreeSet<i64>,
+    capacity: f64,
+) -> BTreeSet<i64> {
+    let mut energy = BTreeMap::<i64, (Sum, Sum)>::new();
+    for row in samples {
+        let (model, actual) = energy.entry(row.day).or_default();
+        model.add(row.model);
+        actual.add(row.actual);
+    }
+    let minimum = py::max(0.5 * capacity / 1000.0, 1.0);
+    let mut days: BTreeMap<_, _> = energy
         .into_iter()
-        .filter_map(|(day, r)| (r < quartile * s.outage).then_some(day))
+        .map(|(day, (model, actual))| {
+            let ratio = actual.value / model.value;
+            let candidate = model.value >= minimum && ratio.is_finite();
+            let gap = gaps.contains(&day);
+            let judged = candidate || gap;
+            (
+                day,
+                Day {
+                    ratio,
+                    candidate,
+                    gap,
+                    judged,
+                },
+            )
+        })
+        .collect();
+    let mut healthy: BTreeSet<_> = days.keys().copied().collect();
+    if days.values().any(|d| d.gap) {
+        judge_gap_days(s, samples, &mut days, minimum);
+    }
+    let candidates = || days.values().filter(|d| d.candidate);
+    if candidates().count() < s.healthy {
+        return healthy;
+    }
+    let limit = upper_quartile(candidates().map(|d| d.ratio)) * s.outage;
+    let outage: BTreeSet<_> = days
+        .iter()
+        .filter_map(|(&day, d)| (d.judged && d.ratio < limit).then_some(day))
         .collect();
     // Bridge only an isolated gap, using the original outage set.
     healthy.retain(|d| {
@@ -475,6 +563,8 @@ pub(crate) fn fit(
     let angle = mean(&frame.azimuth)?;
     let hours = grid.step as f64 / HOUR as f64;
     let floor = py::max(0.02 * capacity / 1000.0 * hours, 0.05 * hours);
+    let slots = 24 * HOUR / grid.step;
+    let mut gaps = BTreeSet::new();
     let mut samples = Vec::new();
     for ((t, power), angle) in ac
         .index
@@ -482,8 +572,15 @@ pub(crate) fn fit(
         .zip(ac.values.as_floats())
         .zip(angle.values.as_floats())
     {
+        let slot = (t - grid.start) / grid.step;
         let model = power / 1000.0 * hours;
-        let actual = energy[((t - grid.start) / grid.step) as usize];
+        let actual = energy[slot as usize];
+        let rows =
+            starts.partition_point(|&v| v < t)..starts.partition_point(|&v| v < t + grid.step);
+        if frame.lacks_irradiance(rows.clone()) {
+            gaps.insert(day(t, zone)?);
+            continue;
+        }
         if !model.is_finite()
             || !actual.is_finite()
             || !angle.is_finite()
@@ -492,15 +589,14 @@ pub(crate) fn fit(
         {
             continue;
         }
-        if let Some(snow) = &frame.possible {
-            let a = starts.partition_point(|&v| v < t);
-            let b = starts.partition_point(|&v| v < t + grid.step);
-            if snow[a..b].iter().any(|v| *v) {
-                continue;
-            }
+        if let Some(snow) = &frame.possible
+            && snow[rows].contains(&true)
+        {
+            continue;
         }
         samples.push(Sample {
             day: day(t, zone)?,
+            slot: slot % slots,
             model,
             actual,
             angle,
@@ -508,7 +604,7 @@ pub(crate) fn fit(
     }
     let mut first = day(lookback_start(grid.end, s.days, zone)?, zone)?;
     if s.filter {
-        let healthy = healthy_days(s, &samples, capacity);
+        let healthy = healthy_days(s, &samples, &gaps, capacity);
         samples.retain(|v| healthy.contains(&v.day));
         if healthy.range(first..).count() < s.healthy {
             first = healthy
@@ -573,6 +669,11 @@ pub fn apply_calibration(
             groups.entry(day(time, zone)?).or_default().push(i);
         }
         for indices in groups.values() {
+            // The total of a day with unknown irradiance is not known. Its other rows
+            // keep the factors of their azimuth.
+            if indices.iter().any(|&i| frame.lacks_irradiance(i..i + 1)) {
+                continue;
+            }
             let ac: Vec<_> = indices.iter().map(|&i| frame.ac[i]).collect();
             let shape: Vec<_> = indices.iter().map(|&i| scale[i]).collect();
             let model = np::sum(&ac);

@@ -1,14 +1,15 @@
 //! Stepwise NREL coverage and measurement feedback of `pvforecastakkudoktorlocal.py`.
 
 use crate::{
-    HOUR, MAX_CELLS, Settings, bounds,
-    calibration::{MeterSource, Period, samples},
+    HOUR, MAX_CELLS, MINUTE, Settings, bounds,
+    calibration::{MeterSource, Period, Sum, samples},
     local::Frame,
     weather::Snow,
 };
-use eos_data::{DataError, Result};
+use eos_data::{DataError, Result, timestamp::floor_div};
 use eos_numeric::np;
 use eos_pvlib::npmath::sind;
+use std::collections::BTreeMap;
 
 /// Plane columns consumed by the snow model, in forecast order.
 pub struct Plane {
@@ -178,11 +179,43 @@ pub(crate) fn observations(
         let t = grid.start + i as i64 * grid.step;
         let first = starts.partition_point(|&v| v < t);
         let end = starts.partition_point(|&v| v < t + grid.step);
-        if end - first == (grid.step / s.step()) as usize {
+        if end - first == (grid.step / s.step()) as usize && !frame.lacks_irradiance(first..end) {
             result.push((first, end, kwh));
         }
     }
     Ok(result)
+}
+
+/// Sunshine lets the snow slide off below 0 °C as well. Assume the mean of the known days
+/// at the same time of day where the irradiance is unknown, instead of darkness.
+pub(crate) fn assume_usual_sun(frame: &Frame, planes: &mut [Plane]) {
+    if !frame.unknown.contains(&true) {
+        return;
+    }
+    let minute = |time: i64| (time - floor_div(time, 24 * HOUR) * 24 * HOUR) / MINUTE;
+    for plane in planes {
+        let mut known = BTreeMap::<i64, (Sum, f64)>::new();
+        let rows = || frame.times.iter().zip(&frame.unknown);
+        for ((&time, _), &poa) in rows()
+            .zip(&plane.poa)
+            .filter(|((_, unknown), _)| !**unknown)
+        {
+            let (sum, count) = known.entry(minute(time)).or_default();
+            sum.add(poa);
+            *count += 1.0;
+        }
+        for ((time, _), poa) in rows()
+            .zip(&mut plane.poa)
+            .filter(|((_, unknown), _)| **unknown)
+        {
+            let mean = known
+                .get(&minute(*time))
+                .map_or(0.0, |(sum, count)| sum.value / count);
+            if mean > *poa {
+                *poa = mean;
+            }
+        }
+    }
 }
 
 pub(crate) fn apply(frame: &mut Frame, planes: &[Plane], coverage: Coverage) {

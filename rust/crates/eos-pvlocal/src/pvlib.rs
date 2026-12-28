@@ -2,7 +2,7 @@
 //! reusable inputs. Rebuild them from the trusted distribution CSVs instead of
 //! loading Python pickles.
 
-use crate::{NO_PLANES, bounds, index, write};
+use crate::{AC, DC, HOUR, NO_PLANES, bounds, index, write};
 use eos_data::{
     DataError, Result,
     sequence::DataSequence,
@@ -11,6 +11,7 @@ use eos_data::{
 use eos_pvlib::{
     prediction::pvforecastpvlib::{self as pv, ModelError, PvlibPowerError},
     sam::SamDatabase,
+    times::{DatetimeIndex, Unit},
 };
 use eos_time::{
     datetime::{DateTime, Units},
@@ -84,8 +85,50 @@ pub struct PvlibInputs<'a> {
     pub planes: &'a [pv::Plane],
     /// Tables from [Databases::from_csv].
     pub databases: &'a Databases,
-    /// Already resampled prediction columns, including their index.
+    /// Already resampled prediction columns, including their index. Wind speed in km/h.
     pub weather: &'a dyn Fn(Query) -> Result<pv::PvWeather<'a>>,
+    /// Instants of the stored values of each of [REQUIRED] since [stamps_start].
+    pub stamps: &'a [Vec<i64>; 4],
+    /// `weather.provider`.
+    pub weather_provider: Option<&'a str>,
+    /// `general.timezone`.
+    pub zone: &'a str,
+}
+
+/// Weather the calculation cannot do without (`_weather_end`).
+pub const REQUIRED: [&str; 4] = [
+    "weather_temp_air",
+    "weather_ghi",
+    "weather_dni",
+    "weather_dhi",
+];
+
+/// First instant whose stored values count for the end of the weather data.
+pub fn stamps_start(start: &DateTime) -> Result<DateTime> {
+    Ok(start.start_of("day")?.subtract(&Units {
+        days: Num::Int(1),
+        ..Default::default()
+    })?)
+}
+
+/// `_weather_end`: the end of the value that ends first, or `day` without values.
+fn weather_end(inputs: &PvlibInputs<'_>, day: DateTime) -> Result<DateTime> {
+    let mut first = i64::MAX;
+    for stamps in inputs.stamps {
+        let Some(&last) = stamps.last() else {
+            return Ok(day);
+        };
+        // The usual distance of the values: there may be a gap before the last one.
+        let mut steps: Vec<_> = stamps.windows(2).map(|p| p[1] - p[0]).collect();
+        let step = if steps.is_empty() {
+            HOUR
+        } else {
+            let middle = (steps.len() - 1) / 2;
+            *steps.select_nth_unstable(middle).1
+        };
+        first = first.min(last + step);
+    }
+    datetime_in(first, inputs.zone)
 }
 
 /// `add_cyclic_hour_features`: sine and cosine of fractional wall-clock hour.
@@ -139,7 +182,6 @@ pub fn weather_query(start: &DateTime, hours: i64) -> Result<Query> {
     })
 }
 
-// WAITING (eos-data provider): connect the prediction store to the weather query.
 /// `_update_data`: run the CEC model and store the unrounded DC and AC powers.
 pub fn update(
     sequence: &mut DataSequence,
@@ -150,6 +192,7 @@ pub fn update(
         return Err(DataError::value(NO_PLANES));
     }
     let query = weather_query(inputs.start, inputs.hours)?;
+    let end = query.end;
     let w = (inputs.weather)(query)?;
     bounds(w.index.len(), inputs.planes.len())?;
     if [w.temp_air, w.wind_speed, w.ghi, w.dhi, w.dni]
@@ -158,6 +201,46 @@ pub fn update(
     {
         return Err(DataError::value("PV weather column length mismatch"));
     }
+    let mut rows = w.index.len();
+    if rows > 0 {
+        // The weather is extrapolated to the end of the horizon with its last values. That
+        // is no forecast: leave the time behind the weather data without PV power.
+        let weather_end = weather_end(inputs, inputs.start.start_of("day")?)?;
+        for key in [DC, AC] {
+            sequence.key_delete_by_datetime(key, Some(&weather_end), None)?;
+        }
+        let known = instant_us(&weather_end)?;
+        if known < end {
+            rows = w
+                .index
+                .nanoseconds()
+                .partition_point(|&ns| ns < known * 1000);
+            if rows == 0 {
+                let end = inputs.start.add(&Units {
+                    hours: Num::Int(inputs.hours),
+                    ..Default::default()
+                })?;
+                return Err(DataError::value(format!(
+                    "PVForecastPVLib: the weather data of '{}' end at {}, before the end of the prediction at {}. There is no PV forecast from then on.",
+                    inputs.weather_provider.unwrap_or("None"),
+                    weather_end.str()?,
+                    end.str()?
+                )));
+            }
+        }
+    }
+    let index = DatetimeIndex::new(w.index.nanoseconds()[..rows].to_vec(), Unit::Microsecond)
+        .map_err(|e| DataError::value(e.to_string()))?;
+    // Stored in km/h, the temperature model expects m/s.
+    let wind_speed: Vec<_> = w.wind_speed[..rows].iter().map(|v| v / 3.6).collect();
+    let w = pv::PvWeather {
+        index: &index,
+        temp_air: &w.temp_air[..rows],
+        wind_speed: &wind_speed,
+        ghi: &w.ghi[..rows],
+        dhi: &w.dhi[..rows],
+        dni: &w.dni[..rows],
+    };
     let power = pv::calculate_pvlib_power(
         &w,
         inputs.latitude,

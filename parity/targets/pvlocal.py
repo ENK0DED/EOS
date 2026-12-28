@@ -223,6 +223,24 @@ class _Measurement:
             result[key] = at[1:] - at[:-1]
         return result
 
+    async def cumulative_meter_intervals(
+        self, keys: list[str], windows: list[tuple[Any, Any, int]]
+    ) -> list[Any]:
+        """The conversion shared by calibration and snow, noted as one per window."""
+        results: list[Any] = []
+        for start, end, seconds in windows:
+            try:
+                results.append(
+                    await self.meter_energy_kwh(keys, start, end, pd.Timedelta(seconds=seconds))
+                )
+            except ValueError as error:
+                results.append(error)
+        return results
+
+    @staticmethod
+    def intervals_to_kwh(slots: np.ndarray) -> np.ndarray:
+        return slots
+
     def report_conversion_failure(self, consumer: str, message: str) -> None:
         self.calls.append(["report_conversion_failure", consumer, message])
 
@@ -282,7 +300,10 @@ class _Local:
     _settings = local.PVForecastAkkudoktorLocal._settings
     provider_id = local.PVForecastAkkudoktorLocal.provider_id
     _horizon_days = local.PVForecastAkkudoktorLocal._horizon_days
+    _calibration_lookback_days = local.PVForecastAkkudoktorLocal._calibration_lookback_days
+    _fetch_open_meteo = local.PVForecastAkkudoktorLocal._fetch_open_meteo
     _weather_frame = local.PVForecastAkkudoktorLocal._weather_frame
+    _fill_irradiance_gaps = local.PVForecastAkkudoktorLocal._fill_irradiance_gaps
     _snow_weather = local.PVForecastAkkudoktorLocal._snow_weather
     _horizon_elevation = staticmethod(local.PVForecastAkkudoktorLocal._horizon_elevation)
     _tracked_orientation = staticmethod(local.PVForecastAkkudoktorLocal._tracked_orientation)
@@ -295,6 +316,8 @@ class _Local:
     _pv_measurement_window = local.PVForecastAkkudoktorLocal._pv_measurement_window
     _calibration_interval_minutes = local.PVForecastAkkudoktorLocal._calibration_interval_minutes
     _fit_azimuth_factors = local.PVForecastAkkudoktorLocal._fit_azimuth_factors
+    _meter_grid = local.PVForecastAkkudoktorLocal._meter_grid
+    _shared_meter_grids = local.PVForecastAkkudoktorLocal._shared_meter_grids
     _pv_production_total_kwh = local.PVForecastAkkudoktorLocal._pv_production_total_kwh
     _fit_calibration = local.PVForecastAkkudoktorLocal._fit_calibration
     _interpolate_azimuth_factors = staticmethod(
@@ -306,6 +329,11 @@ class _Local:
     _apply_snow = local.PVForecastAkkudoktorLocal._apply_snow
     _holds_usable_forecast = local.PVForecastAkkudoktorLocal._holds_usable_forecast
     _update_local_data = local.PVForecastAkkudoktorLocal._update_local_data
+    _replace_forecast = local.PVForecastAkkudoktorLocal._replace_forecast
+    _drop_off_grid_records = local.PVForecastAkkudoktorLocal._drop_off_grid_records
+    _report_irradiance_gap = local.PVForecastAkkudoktorLocal._report_irradiance_gap
+    _measured_key = None
+    record_keys_writable = ("date_time", "pvforecast_dc_power", "pvforecast_ac_power")
 
     def __init__(
         self,
@@ -313,19 +341,15 @@ class _Local:
         ems_start_us: int,
         measurement: _Measurement,
         records: Optional[dict[int, dict[str, Any]]] = None,
-        enabled: bool = True,
     ) -> None:
         self.config = config
         self.ems_start_datetime = _datetime(ems_start_us)
         self.measurement = measurement
         self._stale_calibration_reported_end = None
         self._stale_snow_reported_end = None
+        self._irradiance_gap_reported = None
         self.records: dict[int, dict[str, Any]] = dict(records or {})
-        self._enabled = enabled
         self.update_datetime: Any = None
-
-    def enabled(self) -> bool:
-        return self._enabled
 
     def _request_local_forecast(self, force_update: Optional[bool] = False) -> Any:
         return _UNWRAPPED_REQUEST(self)
@@ -347,6 +371,26 @@ class _Local:
             dates.append(_datetime(stamp))
             values.append(value)
         return dates, values
+
+    async def key_to_raw_series(self, key: str, dropna: bool = True) -> pd.Series:
+        rows = [
+            (_datetime(stamp), np.nan if row.get(key) is None else float(row[key]))
+            for stamp, row in sorted(self.records.items())
+        ]
+        index = pd.to_datetime([stamp for stamp, _ in rows], utc=True)
+        series = pd.Series([value for _, value in rows], index=index, dtype=float)
+        return series.dropna() if dropna else series
+
+    async def key_delete_by_datetime(
+        self, key: str, start_datetime: Any, end_datetime: Any
+    ) -> None:
+        for stamp, row in self.records.items():
+            if _datetime_us(start_datetime) <= stamp < _datetime_us(end_datetime):
+                row[key] = None
+
+    async def delete_by_datetime(self, start_datetime: Any, end_datetime: Any) -> None:
+        start, end = _datetime_us(start_datetime), _datetime_us(end_datetime)
+        self.records = {t: row for t, row in self.records.items() if not start <= t < end}
 
     async def max_datetime(self) -> Any:
         return _datetime(max(self.records)) if self.records else None
@@ -417,7 +461,8 @@ def _frame_columns(frame: pd.DataFrame) -> dict[str, Any]:
 
 
 def _calls(measurement: _Measurement) -> list[Any]:
-    return copy.deepcopy(measurement.calls)
+    """The questions by operation: calibration and snow may ask in turn or at once."""
+    return sorted(copy.deepcopy(measurement.calls), key=lambda call: call[0])
 
 
 # --------------------------------------------------------------------------------------
@@ -539,10 +584,16 @@ def apply_calibration(
     ac_cap_w: float,
     global_factor: Optional[float],
     timezone: Optional[str],
+    irradiance_unknown: np.ndarray,
 ) -> dict[str, Any]:
     """``_apply_calibration`` of a frame on a UTC index of ``index_us``."""
     frame = pd.DataFrame(
-        {"dc_power": dc_power, "ac_power": ac_power, "solar_azimuth": solar_azimuth},
+        {
+            "dc_power": dc_power,
+            "ac_power": ac_power,
+            "solar_azimuth": solar_azimuth,
+            "irradiance_unknown": irradiance_unknown,
+        },
         index=pd.DatetimeIndex(index_us * 1000, tz="UTC").as_unit("us"),
     )
     result = _Local._apply_calibration(
@@ -612,7 +663,6 @@ def update_local_data(
     meters: dict[str, list[list[float]]],
     keys: Optional[list[str]],
     records: list[list[Any]],
-    enabled: bool,
 ) -> dict[str, Any]:
     """``_update_local_data()``: the records afterwards, or the exception.
 
@@ -626,7 +676,7 @@ def update_local_data(
         for stamp, dc, ac in records
     }
     provider: Any = _Local(
-        _config(settings, planes, place, keys), ems_start_us, measurement, before, enabled
+        _config(settings, planes, place, keys), ems_start_us, measurement, before
     )
     raised = None
     with _pinned(fixtures, now_us) as noted:
@@ -662,14 +712,24 @@ class _PVLib:
     _get_model = pvlibprovider.PVForecastPVLib._get_model
     _find_closest_model = pvlibprovider.PVForecastPVLib._find_closest_model
     _warn_once = pvlibprovider.PVForecastPVLib._warn_once
+    _weather_end = pvlibprovider.PVForecastPVLib._weather_end
     provider_id = pvlibprovider.PVForecastPVLib.provider_id
 
-    def __init__(self, config: Any, start: Any, weather: pd.DataFrame) -> None:
+    def __init__(
+        self,
+        config: Any,
+        start: Any,
+        weather: pd.DataFrame,
+        stamps: dict[str, list[int]],
+        records: dict[int, dict[str, Optional[float]]],
+    ) -> None:
         self.config = config
         self.ems_start_datetime = start
         self.prediction = self
         self.weather = weather
-        self.records: dict[int, dict[str, float]] = {}
+        self.stamps = stamps
+        self.records = records
+        self._weather_end_reported = None
         self.query: list[Any] = []
         self._warned_features: set[str] = set()
 
@@ -687,6 +747,17 @@ class _PVLib:
         ]
         return self.weather
 
+    async def key_to_raw_series(self, key: str, start_datetime: Any) -> pd.Series:
+        """The stored values of the weather: only their instants count."""
+        start = _datetime_us(start_datetime)
+        stamps = [_datetime(t) for t in self.stamps[key] if t >= start]
+        return pd.Series(1.0, index=pd.to_datetime(stamps, utc=True))
+
+    async def key_delete_by_datetime(self, key: str, start_datetime: Any) -> None:
+        for stamp, row in self.records.items():
+            if stamp >= _datetime_us(start_datetime):
+                row[key] = None
+
     async def _update_value(self, stamp: Any, key: str, value: float) -> None:
         self.records.setdefault(_datetime_us(stamp), {})[key] = value
 
@@ -699,7 +770,8 @@ def _tables(archived: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
     def table(kind: str) -> pd.DataFrame:
         root = reference.source_checkout()
         if archived:
-            return pvlibprovider._load_cec_database(
+            # Not _load_cec_database: it builds a missing database in the configured folder.
+            return pvlibprovider._read_cec_database(
                 root / "tests" / "testdata" / "pvforecastpvlib" / f"cec_{kind}.pbz2"
             )
         data = root / "src" / "akkudoktoreos" / "data"
@@ -729,23 +801,41 @@ def _archive_csv(table: pd.DataFrame, model: str, keys: list[str]) -> str:
 
 
 def update_pvlib(
-    planes: list[dict[str, Any]], place: dict[str, Any], weather: dict[str, Any], start_us: int
+    planes: list[dict[str, Any]],
+    place: dict[str, Any],
+    weather: dict[str, Any],
+    start_us: int,
+    stamps: dict[str, list[int]],
+    records: list[list[Any]],
 ) -> dict[str, Any]:
-    """Record the prediction query and writes of PVForecastPVLib._update_data."""
+    """Record the prediction query and the records after PVForecastPVLib._update_data.
+
+    ``stamps`` are the instants of the stored weather values, ``records`` the records
+    before, ``[us, dc, ac]``.
+    """
     index = pd.DatetimeIndex(weather["index"] * 1000, tz="UTC").as_unit("us")
     frame = pd.DataFrame({k: v for k, v in weather.items() if k != "index"}, index=index)
+    config = _config(None, planes, place, None)
+    config.weather = types.SimpleNamespace(provider="OpenMeteo")
     provider: Any = _PVLib(
-        _config(None, planes, place, None),
+        config,
         _datetime(start_us).in_timezone(place["timezone"]),
         frame,
+        stamps,
+        {t: {"pvforecast_dc_power": dc, "pvforecast_ac_power": ac} for t, dc, ac in records},
     )
+    raised = None
     modules, inverters = _tables("archive" in place)
     with (
         mock.patch.object(pvlibprovider, "_cec_modules", return_value=modules),
         mock.patch.object(pvlibprovider, "_cec_inverters", return_value=inverters),
     ):
-        asyncio.run(provider._update_data())
+        try:
+            asyncio.run(provider._update_data())
+        except Exception as error:  # noqa: BLE001 - every exception is a result here
+            raised = [type(error).__name__, str(error)]
     return {
+        "raised": raised,
         "query": provider.query,
         "records": [
             [t, r["pvforecast_dc_power"], r["pvforecast_ac_power"]]
@@ -781,7 +871,8 @@ def _pvlib_cases() -> list[Case]:
     update = Case(
         "pvlocal/update_pvlib",
         update_pvlib,
-        "PVLib on the prediction store's quarter hours, with the CEC fixtures.",
+        "PVLib on the prediction store's quarter hours, with the CEC fixtures, up to the end of "
+        "the weather data.",
     )
     plane = dict(
         surface_tilt=7.0,
@@ -832,8 +923,11 @@ def _pvlib_cases() -> list[Case]:
                 grid, times, np.nan_to_num(np.asarray(values, dtype=float))
             )
         feature.call(label, grid, TIMEZONE)
-        update.call(label, [plane], archived, weather, times[0])
-        update.call(label + " current", [plane], place, weather, times[0])
+        stored = {
+            "weather_" + key: list(times) for key in ("temp_air", "ghi", "dni", "dhi")
+        }
+        update.call(label, [plane], archived, weather, times[0], stored, [])
+        update.call(label + " current", [plane], place, weather, times[0], stored, [])
         update.call(
             label + " shared",
             [
@@ -843,19 +937,34 @@ def _pvlib_cases() -> list[Case]:
             archived,
             weather,
             times[0],
+            stored,
+            [],
         )
-    update.call("no plane", [], place, weather, times[0])
-    update.call("missing module", [dict(plane, module_model=None)], place, weather, times[0])
-    update.call("unknown module", [dict(plane, module_model="unknown")], place, weather, times[0])
+
+    def call(label: str, planes: list[dict[str, Any]], **stamps: list[int]) -> None:
+        after = [[times[i], 100.0 + i, 90.0 + i] for i in (0, 5, 30, 48)]
+        update.call(label, planes, place, weather, times[0], {**stored, **stamps}, after)
+
+    call("no plane", [])
+    call("missing module", [dict(plane, module_model=None)])
+    call("unknown module", [dict(plane, module_model="unknown")])
+    call("weather ends within the horizon", [plane], weather_dni=times[:30])
+    call("gaps before the last value", [plane], weather_ghi=[*times[:20], times[25], times[31]])
+    call("one value the day before", [plane], weather_dhi=[times[0] - 20 * HOUR_US])
+    call("one value ends in the horizon", [plane], weather_dhi=[times[6]])
+    call("only older values", [plane], weather_temp_air=[times[0] - 25 * HOUR_US])
+    call("weather covers the horizon exactly", [plane], weather_ghi=times[:48])
     update.call(
         "ratings",
         [dict(plane, module_model="410", inverter_model="10000")],
         place,
         weather,
         times[0],
+        stored,
+        [],
     )
     weather["weather_ghi"][0] = np.nan
-    update.call("missing weather", [plane], place, weather, times[0])
+    update.call("missing weather", [plane], place, weather, times[0], stored, [])
     return [feature, update]
 
 
@@ -1022,7 +1131,6 @@ def record() -> list[Case]:
             meters,
             keys,
             [],
-            True,
         )
     quarter = _quarter_hours(_short(feb["openmeteo"], 72))
     start = _us("2026-02-17T00:00:00Z")
@@ -1068,9 +1176,8 @@ def record() -> list[Case]:
         ("missing block", _answer({}), []),
         ("replace", _answer(small), [[_us(small["hourly"]["time"][0] + "Z"), 30.0, 20.0]]),
     ):
-        update.call(label, hourly, PLANES, place, fixtures, start, start, {}, None, records, True)
-    update.call("no planes", None, [], place, [], start, start, {}, None, [], True)
-    update.call("disabled", None, [], place, [], start, start, {}, None, [], False)
+        update.call(label, hourly, PLANES, place, fixtures, start, start, {}, None, records)
+    update.call("no planes", None, [], place, [], start, start, {}, None, [])
     update.call(
         "quarter hours",
         None,
@@ -1082,9 +1189,137 @@ def record() -> list[Case]:
         {},
         None,
         [],
-        True,
     )
+    _gap_cases(place, small, weather, forecast, update)
     return [horizon, request, weather, power, forecast, update, *_fit_cases(place), *_pvlib_cases()]
+
+
+def _gapped(answer: dict[str, Any], *gaps: tuple[Any, ...]) -> dict[str, Any]:
+    """The answer with null in ``[first, stop, *variables]`` of its finest block."""
+    changed = copy.deepcopy(answer)
+    block = changed.get("minutely_15") or changed["hourly"]
+    for first, stop, *variables in gaps:
+        for variable in variables or local.IRRADIANCE_VARIABLES:
+            block[variable][first:stop] = [None] * len(block[variable][first:stop])
+    return changed
+
+
+def _gap_cases(
+    place: dict[str, Any], small: dict[str, Any], weather: Case, forecast: Case, update: Case
+) -> None:
+    """Missing irradiance: at night, short and long by day, at the ends of the answer."""
+    hourly = dict(resolution_minutes=60)
+    start = _us(small["hourly"]["time"][0] + "Z")
+    negative = copy.deepcopy(small)
+    for variable in local.OPENMETEO_VARIABLES:
+        negative["hourly"][variable][9:12] = [-1.5, -0.0, None]
+    weather.call("negative and missing", hourly, negative)
+    quarter = _quarter_hours(small)
+    for label, gaps in (
+        ("an hour", [(44, 48)]),
+        ("an hour and a quarter", [(44, 49, "direct_normal_irradiance")]),
+        ("night and sunrise", [(0, 30)]),
+        ("sunset and night", [(60, 93)]),
+        ("overlap", [(40, 43, "diffuse_radiation"), (42, 47, "shortwave_radiation")]),
+    ):
+        answer = json.dumps(_gapped(quarter, *gaps))
+        forecast.call("gap " + label, None, PLANES[1:2], place, answer, start, {}, None, None, True)
+    held = [[start + i * HOUR_US, 1000.0 + i, None if i == 11 else 900.0 + i] for i in range(24)]
+    one_hour = _gapped(small, (11, 12, "shortwave_radiation"))
+    three_hours = _gapped(small, (10, 13))
+    finer = [[start + i * HOUR_US // 4, float(i), float(i)] for i in range(-9, 60)]
+    for label, options, answer, records in (
+        ("one missing hour", hourly, one_hour, []),
+        ("gap without a former forecast", hourly, three_hours, []),
+        ("gap keeps the former forecast", hourly, three_hours, held),
+        ("no known row", hourly, _gapped(_midday(small), (0, 24)), held),
+        ("hourly after quarter hours", hourly, small, finer),
+        ("quarter hours after hourly", None, quarter, held),
+    ):
+        update.call(
+            label, options, PLANES, place, _answer(answer), start, start, {}, None, records
+        )
+    fit = dict(calibration_enabled=True, calibration_days=3, calibration_reference_days=9)
+    for season, name, days, stamp in (
+        ("feb", "pvforecast_snow_feb2026.json", 0, "2026-02-21T08:00:00+01:00"),
+        ("summer", "pvforecast_snow_feb2026.json", 125, "2026-06-26T18:00:00+02:00"),
+    ):
+        fixture = _moved(_testdata(name), days, snow=days == 0)
+        hours = fixture["openmeteo"]["hourly"]["time"]
+        now = _us(stamp)
+        position = next(i for i, t in enumerate(hours) if _us(t + "Z") >= now)
+        gaps = [(position - 24 * back + 2, position - 24 * back + 5) for back in (1, 2, 3, 5)]
+        answer = json.dumps(_gapped(fixture["openmeteo"], *gaps, (position + 26, None)))
+        for label, options in (
+            ("fit", dict(hourly, **fit)),
+            ("combined", dict(hourly, snow_enabled=True, **fit)),
+            ("unshifted", dict(hourly, snow_enabled=True, shift_to_interval_start=False)),
+        ):
+            forecast.call(
+                f"{season} {label} with gaps",
+                options,
+                PLANES,
+                place,
+                answer,
+                now,
+                _meters(fixture, now),
+                ["pv_meter"],
+                None,
+                True,
+            )
+
+
+def _midday(answer: dict[str, Any]) -> dict[str, Any]:
+    """The daylight hours only."""
+    return {
+        "elevation": answer["elevation"],
+        "hourly": {name: values[10:15] for name, values in answer["hourly"].items()},
+    }
+
+
+def _fit_gap_cases(place: dict[str, Any], fit: Case) -> None:
+    """Fourteen June days with known hours on some of them, as in the upstream tests."""
+    first = _us("2026-06-01T00:00:00+02:00")
+    count = 14 * 24
+    hour, day = np.arange(count) % 24, np.arange(count) // 24
+    clear = np.where((hour > 5) & (hour < 20), np.sin((hour - 5) / 15 * np.pi), 0.0) * 9000.0
+    clear = np.round(clear * (1.0 + 0.03 * np.cos(day * 1.7)), 3)
+    shaded = np.where(hour < 15, 1.0, 0.3) * np.where(day < 7, 1.0, 0.8)
+    unshaded = np.where(hour < 10, 1.0, 0.2)
+    dull = np.where(np.isin(day, [9, 11, 13]), 0.08, 1.0)
+    partial = np.select([day < 5, (day >= 10) & (day < 13)], [1.0, 0.5], 0.7)
+    late, even = np.isin(day, [9, 10, 11, 12]), np.isin(day, [7, 9, 11, 13])
+    scenarios: tuple[tuple[str, np.ndarray, np.ndarray, np.ndarray], ...] = (
+        ("shaded known hours, consecutive days", clear, shaded, late & (hour < 16)),
+        ("shaded known hours, every other day", clear, shaded, even & (hour < 16)),
+        ("unshaded known hours", clear, unshaded, late & (hour >= 10)),
+        ("partial outage", clear, partial, (day >= 10) & (hour >= 10) & (hour < 12)),
+        ("outage with few known hours", clear, np.where(late, 0.2, 0.8), late & (hour < 17)),
+        ("low yield", clear * dull, np.where(dull < 1, 0.4, 0.8), (dull < 1) & (hour < 8)),
+        ("other known hours", clear, np.where(hour < 7, 0.0, 0.9), late & (hour >= 7)),
+        ("every day", clear, partial, hour < 12),
+    )
+    stamps = [first + i * HOUR_US for i in range(count + 1)]
+    for label, model, factor, unknown in scenarios:
+        energy = np.cumsum([0.0, *np.round(model * factor / 1000.0, 4)])
+        for options in (dict(calibration_days=7), dict(calibration_min_healthy_days=5)):
+            fit.call(
+                f"gap, {label}, {next(iter(options))}",
+                dict(options, resolution_minutes=60, calibration_enabled=True),
+                PLANES,
+                place,
+                dict(
+                    index=np.array(stamps[:-1], dtype=np.int64),
+                    # Too low where one variable is missing.
+                    ac_power=np.where(unknown, model * 0.3, model),
+                    solar_azimuth=hour * 15.0,
+                    irradiance_unknown=unknown,
+                ),
+                stamps[-1],
+                {"pv_meter": [[t, float(v)] for t, v in zip(stamps, energy)]},
+                ["pv_meter"],
+                None,
+            )
 
 
 def _fit_cases(place: dict[str, Any]) -> list[Case]:
@@ -1148,7 +1383,20 @@ def _fit_cases(place: dict[str, Any]) -> list[Case]:
             2200.0 if width else 0.0,
             0.87 if width else None,
             TIMEZONE,
+            np.zeros(96, dtype=bool),
         )
+    apply.call(
+        "unknown on the first local day",
+        index,
+        model * 1100,
+        model * 1000,
+        azimuth,
+        np.array([0.6, 1.4, 0.9, 1.1]),
+        0.0,
+        0.87,
+        TIMEZONE,
+        np.arange(96) == 3,
+    )
     for step in (15, 60):
         stamps = [first + i * step * 60 * US for i in range(24 * 60 // step * 7 + 1)]
         energy = np.cumsum(
@@ -1163,6 +1411,7 @@ def _fit_cases(place: dict[str, Any]) -> list[Case]:
             index=np.array(stamps[:-1], dtype=np.int64),
             ac_power=np.full(len(stamps) - 1, 1000.0),
             solar_azimuth=np.arange(len(stamps) - 1, dtype=float) % 360,
+            irradiance_unknown=np.zeros(len(stamps) - 1, dtype=bool),
         )
         options = dict(
             resolution_minutes=step,
@@ -1230,12 +1479,14 @@ def _fit_cases(place: dict[str, Any]) -> list[Case]:
             index=np.array(stamps[:-1], dtype=np.int64),
             ac_power=np.full(168, 1000.0),
             solar_azimuth=np.full(168, 150.0),
+            irradiance_unknown=np.zeros(168, dtype=bool),
         ),
         stamps[-1],
         {"pv_meter": [[t, float(v)] for t, v in zip(stamps, energy)]},
         ["pv_meter"],
         None,
     )
+    _fit_gap_cases(place, fit)
     for i, obs in enumerate(
         (
             None,

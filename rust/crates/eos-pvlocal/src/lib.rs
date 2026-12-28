@@ -11,6 +11,7 @@ pub mod snow;
 pub mod weather;
 
 use eos_data::{DataError, Result, sequence::DataSequence, timestamp::datetime_utc};
+use eos_pvfeed::{AC, DC};
 use eos_pvlib::times::{DatetimeIndex, Unit};
 use eos_pydantic::value::Value;
 pub use settings::{Settings, local_plane, pvlib_plane};
@@ -20,8 +21,6 @@ const MINUTE: i64 = 60_000_000;
 const MAX_ROWS: usize = 16_384;
 const MAX_CELLS: usize = 1_048_576;
 const NO_PLANES: &str = "Requested PV forecast, but no planes configured.";
-const AC: &str = "pvforecast_ac_power";
-const DC: &str = "pvforecast_dc_power";
 
 fn bounds(rows: usize, planes: usize) -> Result<()> {
     if rows > MAX_ROWS || planes > 256 || rows.saturating_mul(planes) > MAX_CELLS {

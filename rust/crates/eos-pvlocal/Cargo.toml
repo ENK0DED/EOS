@@ -14,6 +14,7 @@ workspace = true
 [dependencies]
 eos-data.workspace = true
 eos-numeric.workspace = true
+eos-pvfeed.workspace = true
 eos-providersettings.workspace = true
 eos-pvlib.workspace = true
 eos-pydantic.workspace = true

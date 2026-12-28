@@ -56,6 +56,9 @@ fn float(v: &G) -> f64 {
 fn array(v: &G) -> Vec<f64> {
     v.to_f64s().unwrap()
 }
+fn flags(v: &G) -> Vec<bool> {
+    v.as_array().unwrap().to_bool().unwrap()
+}
 fn get<'a>(v: &'a G, key: &str) -> &'a G {
     v.get(key).unwrap()
 }
@@ -140,6 +143,22 @@ fn sequence() -> DataSequence {
     DataSequence::new(class, "pv")
 }
 
+/// The sequence with rows of `[us, dc, ac]`.
+fn stored(rows: &G) -> Result<DataSequence> {
+    let mut seq = sequence();
+    for row in list(rows) {
+        let r = list(row);
+        seq.update_value(
+            &datetime_utc(int(&r[0]))?,
+            vec![
+                ("pvforecast_dc_power".into(), py(&r[1])),
+                ("pvforecast_ac_power".into(), py(&r[2])),
+            ],
+        )?;
+    }
+    Ok(seq)
+}
+
 fn records(seq: &mut DataSequence) -> Result<G> {
     let mut rows = Vec::new();
     for r in seq.records()? {
@@ -202,12 +221,16 @@ fn weather_columns() {
 }
 
 fn frame(f: Frame) -> G {
+    let rows = f.times.len();
     let mut m = Map::new();
     m.insert("index", f.times);
     m.insert("dc_power", f.dc);
     m.insert("ac_power", f.ac);
     m.insert("solar_elevation", f.elevation);
     m.insert("solar_azimuth", f.azimuth);
+    let mut unknown = f.unknown;
+    unknown.resize(rows, false);
+    m.insert("irradiance_unknown", Array::from_bool(&[rows], &unknown));
     if let Some(snow) = f.possible {
         m.insert("snow_possible", Array::from_bool(&[snow.len()], &snow));
     }
@@ -215,6 +238,13 @@ fn frame(f: Frame) -> G {
         m.insert("snow_coverage", snow);
     }
     m.into()
+}
+
+/// The questions by operation, as the reference recorded them.
+fn sorted(calls: &RefCell<Vec<G>>) -> G {
+    let mut calls = calls.take();
+    calls.sort_by(|a, b| text(&list(a)[0]).cmp(text(&list(b)[0])));
+    G::List(calls)
 }
 
 fn event(e: Event, keys: &G) -> G {
@@ -285,8 +315,6 @@ fn local_call(
     let calls = RefCell::new(Vec::new());
     let delays = RefCell::new(Vec::new());
     let inputs = LocalInputs {
-        provider: (!matches!(c.args().get("enabled"), Some(G::Bool(false))))
-            .then_some(local::PROVIDER_ID),
         settings: &settings(c)?,
         planes: &planes,
         site: &site(c),
@@ -322,10 +350,7 @@ fn forecast_frame() {
         local_call(c, |inputs, calls, _| {
             let data = pyjson::loads(text(arg(c, "data"))).unwrap();
             let f = local::forecast_frame(inputs, &data, arg(c, "calibrate").as_bool().unwrap())?;
-            Ok(G::map([
-                ("frame", frame(f)),
-                ("calls", G::List(calls.take())),
-            ]))
+            Ok(G::map([("frame", frame(f)), ("calls", sorted(calls))]))
         })
     });
 }
@@ -334,17 +359,7 @@ fn local_update() {
     replay("pvlocal/update_local_data", |c| {
         local_call(c, |inputs, calls, delays| {
             let transport = fixtures(c);
-            let mut seq = sequence();
-            for row in list(arg(c, "records")) {
-                let r = list(row);
-                seq.update_value(
-                    &datetime_utc(int(&r[0]))?,
-                    vec![
-                        ("pvforecast_dc_power".into(), py(&r[1])),
-                        ("pvforecast_ac_power".into(), py(&r[2])),
-                    ],
-                )?;
-            }
+            let mut seq = stored(arg(c, "records"))?;
             let (error, updated) = match local::update(&mut seq, inputs, &transport) {
                 Ok(Some(dt)) => (G::Null, G::from(dt.isoformat('T')?)),
                 Ok(None) => (G::Null, G::Null),
@@ -354,7 +369,7 @@ fn local_update() {
                 ("raised", error),
                 ("records", records(&mut seq)?),
                 ("update_datetime", updated),
-                ("calls", G::List(calls.take())),
+                ("calls", sorted(calls)),
                 ("outgoing", strings(&transport.outgoing())),
                 ("sleeps", G::List(delays.take())),
             ]))
@@ -403,6 +418,7 @@ fn apply_calibration() {
             dc: array(arg(c, "dc_power")),
             ac: array(arg(c, "ac_power")),
             azimuth: array(arg(c, "solar_azimuth")),
+            unknown: flags(arg(c, "irradiance_unknown")),
             ..Default::default()
         };
         calibration::apply_calibration(
@@ -424,8 +440,8 @@ fn fit_calibration() {
                 times: get(v, "index").to_i64s().unwrap(),
                 ac: array(get(v, "ac_power")),
                 azimuth: array(get(v, "solar_azimuth")),
-                possible: field(v, "snow_possible")
-                    .map(|v| v.as_array().unwrap().to_bool().unwrap()),
+                unknown: flags(get(v, "irradiance_unknown")),
+                possible: field(v, "snow_possible").map(flags),
                 ..Default::default()
             };
             let result = calibration::fit_calibration(
@@ -436,7 +452,7 @@ fn fit_calibration() {
                 inputs.site.timezone.as_deref().unwrap(),
             )?;
             let fit = result.map_or(G::Null, |r| G::list([G::Float(r.global), r.factors.into()]));
-            Ok(G::map([("result", fit), ("calls", G::List(calls.take()))]))
+            Ok(G::map([("result", fit), ("calls", sorted(calls))]))
         })
     });
 }
@@ -579,7 +595,7 @@ fn pvlib_update() {
             "weather_dni",
         ]
         .map(|k| array(get(w, k)));
-        let query = RefCell::new(G::Null);
+        let query = RefCell::new(G::List(vec![]));
         let read = |q: pvlib::Query| {
             query.replace(G::list([
                 G::list(q.keys),
@@ -601,8 +617,18 @@ fn pvlib_update() {
                 dni: &dni,
             })
         };
+        let start = datetime_in(int(arg(c, "start_us")), site.timezone.as_deref().unwrap())?;
+        let first = instant_us(&pvlib::stamps_start(&start)?)?;
+        let stamps = pvlib::REQUIRED.map(|key| {
+            let mut stamps = list(get(arg(c, "stamps"), key))
+                .iter()
+                .map(int)
+                .collect::<Vec<_>>();
+            stamps.retain(|&t| t >= first);
+            stamps
+        });
         let inputs = pvlib::PvlibInputs {
-            start: &datetime_in(int(arg(c, "start_us")), site.timezone.as_deref().unwrap())?,
+            start: &start,
             hours: site.hours.unwrap(),
             latitude: site.latitude.unwrap(),
             longitude: site.longitude.unwrap(),
@@ -610,10 +636,14 @@ fn pvlib_update() {
             planes: &planes,
             databases: archive.as_ref().unwrap_or(&db),
             weather: &read,
+            stamps: &stamps,
+            weather_provider: Some("OpenMeteo"),
+            zone: site.timezone.as_deref().unwrap(),
         };
-        let mut seq = sequence();
-        pvlib::update(&mut seq, &inputs, &Fixtures::from_json("[]").unwrap())?;
+        let mut seq = stored(arg(c, "records"))?;
+        let outcome = pvlib::update(&mut seq, &inputs, &Fixtures::from_json("[]").unwrap());
         Ok(G::map([
+            ("raised", outcome.map_or_else(|e| raised(&e), |()| G::Null)),
             ("query", query.into_inner()),
             ("records", records(&mut seq)?),
         ]))

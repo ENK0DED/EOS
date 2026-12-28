@@ -1,13 +1,12 @@
 //! `prediction/pvforecastakkudoktorlocal.py:PVForecastAkkudoktorLocal`.
 
 use crate::{
-    AC, NO_PLANES, Settings, bounds,
+    AC, DC, NO_PLANES, Settings, bounds,
     calibration::{self, Measurements, MeterSource},
     index,
     settings::number,
     snow,
     weather::{self, Site},
-    write,
 };
 use eos_data::{
     DataError, Result,
@@ -15,6 +14,7 @@ use eos_data::{
     timestamp::{datetime_in, datetime_utc, instant_us},
 };
 use eos_numeric::py;
+use eos_pvfeed::records::replace_forecast;
 use eos_pvlib::{
     location::{Location, lookup_altitude},
     prediction::pvforecastakkudoktorlocal as pv,
@@ -26,15 +26,8 @@ use eos_time::datetime::DateTime;
 /// The local backend shares its provider ID with the remote one.
 pub const PROVIDER_ID: &str = "PVForecastAkkudoktor";
 
-/// `PVForecastProvider.enabled`. The caller selects the local backend.
-pub fn enabled(provider: Option<&str>) -> bool {
-    provider == Some(PROVIDER_ID)
-}
-
 /// Input of the local forecast model.
 pub struct LocalInputs<'a, M = Measurements<'a>> {
-    /// Selected provider.
-    pub provider: Option<&'a str>,
     /// Validated local settings.
     pub settings: &'a Settings,
     /// Planes in configuration order.
@@ -62,6 +55,9 @@ pub struct Frame {
     pub elevation: Vec<f64>,
     /// Solar azimuth in degrees.
     pub azimuth: Vec<f64>,
+    /// Rows that lack the irradiance by day, empty if there is none. Their power is too
+    /// low until [`forecast_frame`] ends, then NaN.
+    pub unknown: Vec<bool>,
     /// Intervals excluded from calibration for snow.
     pub possible: Option<Vec<bool>>,
     /// Modelled snow coverage after weighting the planes.
@@ -75,6 +71,7 @@ impl Frame {
         if self.ac.len() != n
             || self.azimuth.len() != n
             || (!self.dc.is_empty() && self.dc.len() != n)
+            || (!self.unknown.is_empty() && self.unknown.len() != n)
             || self.possible.as_ref().is_some_and(|v| v.len() != n)
             || self.times.windows(2).any(|p| p[0] >= p[1])
             || self.times.iter().any(|t| t.checked_mul(1000).is_none())
@@ -82,6 +79,12 @@ impl Frame {
             return Err(DataError::value("Invalid PV model columns or time grid"));
         }
         Ok(())
+    }
+    /// Whether the irradiance of any of the rows is unknown.
+    pub(crate) fn lacks_irradiance(&self, rows: std::ops::Range<usize>) -> bool {
+        self.unknown
+            .get(rows)
+            .is_some_and(|rows| rows.contains(&true))
     }
     pub(crate) fn starts(&self, s: &Settings) -> Result<Vec<i64>> {
         self.validate()?;
@@ -113,7 +116,7 @@ pub fn forecast_frame(
     calibrate: bool,
 ) -> Result<Frame> {
     let s = inputs.settings;
-    let weather = weather::weather_frame(s, data)?;
+    let mut weather = weather::weather_frame(s, data)?;
     let n = weather.times.len();
     bounds(n, inputs.planes.len())?;
     // eos-pvlib interpolates a copy of the complete horizon for each row.
@@ -144,6 +147,8 @@ pub fn forecast_frame(
     };
     let g = pv::forecast_geometry(&index(&weather.times)?, s.minutes, &location)
         .map_err(|e| DataError::value(e.to_string()))?;
+    let unknown =
+        weather::fill_irradiance_gaps(s, &mut weather, &g.solar_position.apparent_elevation)?;
     let [temp, _, wind, ghi, dhi, dni] = &weather.columns;
     let columns = pv::Weather {
         shortwave_radiation: ghi,
@@ -197,12 +202,29 @@ pub fn forecast_frame(
         ac,
         elevation: g.solar_position.apparent_elevation,
         azimuth: g.solar_position.azimuth,
+        unknown,
         possible,
         coverage: None,
     };
-    if !calibrate {
-        return Ok(frame);
+    if calibrate {
+        correct(inputs, &mut frame, &weather, planes)?;
     }
+    for ((dc, ac), &unknown) in frame.dc.iter_mut().zip(&mut frame.ac).zip(&frame.unknown) {
+        if unknown {
+            (*dc, *ac) = (f64::NAN, f64::NAN);
+        }
+    }
+    Ok(frame)
+}
+
+/// Calibration and snow coverage of `_forecast_frame`.
+fn correct(
+    inputs: &LocalInputs<'_, impl MeterSource>,
+    frame: &mut Frame,
+    weather: &weather::Weather,
+    mut planes: Vec<snow::Plane>,
+) -> Result<()> {
+    let s = inputs.settings;
     let meters = &inputs.measurements;
     let zone = inputs.site.timezone.as_deref().unwrap_or("UTC");
     let calibration_days = if s.calibrate { s.history() } else { 0 };
@@ -225,9 +247,9 @@ pub fn forecast_frame(
         None
     };
     let (capacity, peak) = capacities(inputs.planes);
-    if let Some(fit) = calibration::fit(s, &frame, meters, period, capacity, zone)? {
+    if let Some(fit) = calibration::fit(s, frame, meters, period, capacity, zone)? {
         let raw = frame.ac.clone();
-        calibration::apply_calibration(&mut frame, &fit.factors, capacity, Some(fit.global), zone)?;
+        calibration::apply_calibration(frame, &fit.factors, capacity, Some(fit.global), zone)?;
         for p in &mut planes {
             for ((v, &before), &after) in p.clear.iter_mut().zip(&raw).zip(&frame.ac) {
                 if before > 0.0 {
@@ -236,14 +258,16 @@ pub fn forecast_frame(
             }
         }
     }
-    if let Some(w) = weather.snow
+    if let Some(w) = &weather.snow
         && !planes.is_empty()
     {
-        let observations = snow::observations(s, &frame, meters, period, peak, zone)?;
-        let coverage = snow::simulate_snow_coverage(s, &w, temp, &planes, &observations, peak)?;
-        snow::apply(&mut frame, &planes, coverage);
+        snow::assume_usual_sun(frame, &mut planes);
+        let observations = snow::observations(s, frame, meters, period, peak, zone)?;
+        let temp = &weather.columns[0];
+        let coverage = snow::simulate_snow_coverage(s, w, temp, &planes, &observations, peak)?;
+        snow::apply(frame, &planes, coverage);
     }
-    Ok(frame)
+    Ok(())
 }
 
 fn usable(sequence: &mut DataSequence, start: i64) -> Result<bool> {
@@ -274,9 +298,6 @@ pub fn update_with_request(
     inputs: &LocalInputs<'_, impl MeterSource>,
     request: impl FnOnce() -> Result<Value>,
 ) -> Result<Option<DateTime>> {
-    if !enabled(inputs.provider) {
-        return Ok(None);
-    }
     if inputs.planes.is_empty() {
         return Err(DataError::value(NO_PLANES));
     }
@@ -285,15 +306,34 @@ pub fn update_with_request(
         Err(_) if usable(sequence, inputs.start)? => return Ok(None),
         Err(e) => return Err(e),
     };
-    let frame = forecast_frame(inputs, &data, true)?;
-    for ((&time, dc), ac) in frame.times.iter().zip(frame.dc).zip(frame.ac) {
-        write(
-            sequence,
-            time,
-            py::round_digits(dc, 1),
-            py::round_digits(ac, 1),
-        )?;
+    let mut frame = forecast_frame(inputs, &data, true)?;
+    if frame.ac.iter().any(|v| v.is_nan()) {
+        // Keep what an earlier forecast says there. Without one the value stays missing.
+        for (key, values) in [(DC, &mut frame.dc), (AC, &mut frame.ac)] {
+            let held = sequence.key_to_raw_series(key, None, None, true)?;
+            let powers = held.values.as_floats();
+            for (time, value) in frame.times.iter().zip(values) {
+                if value.is_nan()
+                    && let Ok(row) = held.index.binary_search(time)
+                {
+                    *value = powers[row];
+                }
+            }
+        }
     }
+    let mut slots = Vec::with_capacity(frame.times.len());
+    for ((&time, dc), ac) in frame.times.iter().zip(frame.dc).zip(frame.ac) {
+        if !dc.is_nan() && !ac.is_nan() {
+            slots.push((
+                datetime_utc(time)?,
+                vec![
+                    (DC.into(), Value::Float(py::round_digits(dc, 1))),
+                    (AC.into(), Value::Float(py::round_digits(ac, 1))),
+                ],
+            ));
+        }
+    }
+    replace_forecast(sequence, slots)?;
     Ok(Some(datetime_in(
         eos_time::context::now_us(),
         inputs.site.timezone.as_deref().unwrap_or("UTC"),
