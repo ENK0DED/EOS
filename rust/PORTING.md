@@ -11069,10 +11069,13 @@ D+2 through D+5 revision fits, immutable daily issues and shifted price bands.
 market of its stored prices, the last market it requested and the pause of 15 minutes
 after a source did not answer. Prices of another market are deleted and the next request
 bypasses the cache. After an outage the request starts at the last published price. The
-caller keeps the state (`State.source`, `ProviderState.source`). `pricesequence` replays
-such updates in order through the registry of `eos-liveprices`. Wattwerk sends no request
-if the published prices cover the horizon but the history is short, so the horizons of
-that recording end after the last published price.
+caller keeps the state (`State.source`, `ProviderState.source`) in memory only, as the
+reference does: after a restart the market of the stored prices is unknown, and those the
+first request does not replace stay.
+Energy-Charts is asked for 35 days again while the stored history holds at most 336 hours,
+also if the published prices cover the horizon. The one-hour cache and the pause limit
+these requests. `pricesequence` replays such updates in order through the registry of
+`eos-liveprices`.
 
 The synchronous updates take `PriceInputs`. The optional one-hour cache revalidates
 response bytes in its own namespace. `RevisionInputs` takes Stage A and the price

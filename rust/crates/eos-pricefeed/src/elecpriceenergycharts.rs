@@ -255,7 +255,6 @@ pub fn update_with_training(
         &past,
         &now,
         highest.filter(|_| !inputs.force_update),
-        inputs.hours,
     )?
     // The source did not answer a short time ago.
     .filter(|_| inputs.force_update || highest.is_none() || !inputs.state.source.paused())
@@ -322,17 +321,26 @@ pub fn update(
     update_from(sequence, inputs, transport, request_forecast)
 }
 
-/// Cadence needs only the last 96 deltas. Keep a little over four days at
-/// hourly resolution, even when years of prices are available.
+/// The instants of the published prices the slot size is inferred from: those of the last 96
+/// hours, or the last 97 if there are fewer in that time, however old they are.
 pub fn recent_prices(sequence: &mut DataSequence, key: &str, last: i64) -> Result<Vec<i64>> {
-    Ok(sequence
-        .key_to_raw_series(
-            key,
-            Some(&datetime_utc(last - 96 * 3600 * US_PER_SECOND)?),
-            Some(&datetime_utc(last + US_PER_SECOND)?),
-            true,
-        )?
-        .index)
+    let Some(first) = sequence.min_datetime()? else {
+        return Ok(Vec::new());
+    };
+    let first = instant_us(&first)?.min(last);
+    let end = datetime_utc(last + US_PER_SECOND)?;
+    let mut span = 96 * 3600 * US_PER_SECOND;
+    loop {
+        // Do not load years of prices to find the last ones.
+        let from = last.saturating_sub(span).max(first);
+        let index = sequence
+            .key_to_raw_series(key, Some(&datetime_utc(from)?), Some(&end), true)?
+            .index;
+        if index.len() > 96 || from == first {
+            return Ok(index);
+        }
+        span = span.saturating_mul(8);
+    }
 }
 
 /// Select the normal backfill request, a horizon refresh or no request.
@@ -344,25 +352,19 @@ pub fn fetch_start<'a>(
     past: &'a DateTime,
     now: &DateTime,
     highest: Option<i64>,
-    hours: Option<i64>,
 ) -> Result<Option<&'a DateTime>> {
     let Some(last) = highest else {
         return Ok(Some(past));
     };
-    let source = recent_prices(sequence, key, last)?;
-    let published =
-        !source.is_empty() && complete(now, last, coverage_resolution_seconds(&source))?;
-    let start_us = instant_us(start)?;
-    if published && hours.is_some_and(|h| last - start_us >= h.saturating_mul(3600 * US_PER_SECOND))
-    {
-        return Ok(None);
-    }
     let history = sequence
         .key_to_raw_series(key, Some(past), Some(start), true)?
         .index;
+    // A short history is requested again, also if the published prices cover the horizon.
     let threshold = 336 * (3600 / resolution_seconds(&history));
     if history.len() as i64 <= threshold {
         return Ok(Some(past));
     }
+    let source = recent_prices(sequence, key, last)?;
+    let published = complete(now, last, coverage_resolution_seconds(&source))?;
     Ok((!published).then_some(start))
 }

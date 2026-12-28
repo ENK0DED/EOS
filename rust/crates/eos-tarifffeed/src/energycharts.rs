@@ -329,7 +329,6 @@ pub fn update_with_training(
         &past,
         &now,
         highest.filter(|_| !force_update),
-        inputs.horizon.hours,
     )?
     // The source did not answer a short time ago.
     .filter(|_| force_update || highest.is_none() || !state.source.paused())

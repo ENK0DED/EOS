@@ -156,7 +156,7 @@ def price_sequence(steps: str) -> list[Any]:
         stack.enter_context(patch.object(coreabc, "get_prediction", return_value=container))
         for step in json.loads(steps):
             values.update(step.get("set", {}))
-            harness.set_clock(step["now"] * 1_000_000)
+            harness.set_clock(step["now"] * 1_000_000 + step.get("micros", 0))
             requests.adapters.HTTPAdapter.send = send  # type: ignore[method-assign]
             harness._pin_network([harness.Fixture.from_json(f) for f in step["fixtures"]])
             with stand_ins({"timezone": BERLIN, "ems_start": [step["start"], BERLIN]}) as config:
@@ -260,11 +260,7 @@ def _fees(minutes: str) -> dict[str, Any]:
 
 
 def _at(seconds: int, fixtures: list[Any], **options: Any) -> dict[str, Any]:
-    """A step ``seconds`` after midnight, with the start of the energy management in its hour.
-
-    The Rust port asks for no prices that are published and cover the horizon, so the
-    horizon has to end after the last published price where a request is expected.
-    """
+    """A step ``seconds`` after midnight, with the start of the energy management in its hour."""
     now = DAY + seconds
     start = now - now % HOUR
     return {"now": now, "start": start, "from": start - HOUR, "fixtures": fixtures, **options}
@@ -281,15 +277,15 @@ def _markets(case: Case) -> None:
             f"energy-charts zone {label}",
             json.dumps(
                 [
-                    _at(0, [old], set={**both, **options, "hours": 25}),
+                    _at(0, [old], set={**both, **options}),
                     # Only the purchase price has the new zone, so nothing is mirrored.
                     _at(600, [new], set={"elecprice_zone": "AT"}),
                     _at(1200, [down], set={"elecprice_zone": "FR", "feedintariff_zone": "FR"}),
                     _at(1800, [new]),
-                    _at(later, [old], set={"hours": 12}),
+                    _at(later, [old]),
                     # The new zone fails, so the old prices are gone.
                     _at(later + 60, [down], set={"elecprice_zone": "HR"}),
-                    _at(later + 120, [new], set={"feedintariff_zone": "HR"}),
+                    _at(later + 120, [new], set={"feedintariff_zone": "HR", "hours": 12}),
                 ]
             ),
         )
@@ -301,7 +297,7 @@ def _markets(case: Case) -> None:
             f"smard series {label}",
             json.dumps(
                 [
-                    _at(0, _smard(quarters), set={**smard, **options, "hours": 25}, **late),
+                    _at(0, _smard(quarters), set={**smard, **options}, **late),
                     _at(60, _smard(quarters, region="AT"), set={"region": "AT"}, **late),
                     _at(120, _smard(quarters, 4170, "AT"), set={"filter_id": 4170}, **late),
                     # The mirror needs the same zone: another filter is no bidding zone.
@@ -314,7 +310,7 @@ def _markets(case: Case) -> None:
                     _at(
                         240,
                         [*_smard(quarters, region="AT"), old],
-                        set={"filter_id": 4169},
+                        set={"filter_id": 4169, "hours": 25},
                         **late,
                     ),
                 ]
@@ -401,6 +397,64 @@ def _outages(case: Case) -> None:
         )
 
 
+def _history(case: Case) -> None:
+    both = {"elecprice": "ElecPriceEnergyCharts", "feedintariff": "FeedInTariffEnergyCharts"}
+    today = _prices(DAY, 24)
+    incomplete = _energy([point for i, point in enumerate(today) if i != 3])
+    corrected = _energy(_prices(DAY - 24 * HOUR, 48, base=80.0))
+    midnight = {"start": DAY, "from": DAY - 24 * HOUR}
+    # The published prices cover the horizon in each of these updates.
+    case.call(
+        "short history behind published prices",
+        json.dumps(
+            [
+                _at(0, [incomplete], set=both, **midnight),
+                _at(3720, [corrected], **midnight),
+            ]
+        ),
+    )
+    case.call(
+        "outage with a short history",
+        json.dumps(
+            [
+                _at(0, [incomplete], set=both, **midnight),
+                _at(3720, [_energy([], error="connection")], **midnight),
+                _at(3780, [], **midnight),
+                _at(3720 + 900, [corrected], **midnight),
+            ]
+        ),
+    )
+    past = [[name, DAY - 400 * HOUR, 400] for name in both.values()]
+    case.call(
+        "enough history behind published prices",
+        json.dumps([_at(0, [_energy(today)], set=both, history=past), _at(3720, [])]),
+    )
+    # The history has 336 prices, then one more. The next ones are published.
+    edge = _energy(_prices(DAY - 336 * HOUR, 360))
+    case.call(
+        "history of two weeks",
+        json.dumps([_at(0, [edge], set=both), _at(60, [edge]), _at(HOUR, [])]),
+    )
+    quarters = _prices(DAY - 100 * HOUR, 401, 900)
+    sparse = [(t, p if i < 8 or i == 400 else None) for i, (t, p) in enumerate(quarters)]
+    case.call(
+        "quarter-hours before a long gap",
+        json.dumps([_at(0, [_energy(sparse)], set=both, **{"from": DAY - 100 * HOUR})]),
+    )
+    # The pause ends with the second it falls into.
+    down = _energy([], error="connection")
+    case.call(
+        "pause within a second",
+        json.dumps(
+            [
+                _at(0, [down], set=both, history=past, micros=900_000),
+                _at(899, [], micros=999_999),
+                _at(900, [_energy(today)], micros=100_000),
+            ]
+        ),
+    )
+
+
 def _slots(case: Case) -> None:
     tibber = {"elecprice": "ElecPriceTibber", "feedintariff": "FeedInTariffTibber"}
     quarters = _prices(DAY, 96, 900)
@@ -440,9 +494,9 @@ def _slots(case: Case) -> None:
         "hourly prices with quarter-hour fees",
         json.dumps(
             [
-                _at(0, [_energy(_prices(DAY, 6))], set={**both, "fees": _fees("45"), "hours": 9}),
+                _at(0, [_energy(_prices(DAY, 6))], set={**both, "fees": _fees("45")}),
                 _at(60, [_energy(gaps)]),
-                _at(120, [_energy([(t, None) for t, _ in gaps])]),
+                _at(120, [_energy([(t, None) for t, _ in gaps])], set={"hours": 9}),
             ]
         ),
     )
@@ -461,5 +515,6 @@ def record() -> list[Case]:
         harness._pin_clock(DAY * 1_000_000)
         _markets(case)
         _outages(case)
+        _history(case)
         _slots(case)
     return [case]

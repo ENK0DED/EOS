@@ -67,11 +67,12 @@ impl SourceState {
         }
     }
 
-    /// `_requests_paused()`.
+    /// `_requests_paused()`: `compare_datetimes` compares whole seconds.
     #[must_use]
     pub fn paused(&self) -> bool {
+        let second = |us: i64| py::floor_div_int(us, US_PER_SECOND).ok();
         self.paused_until_us
-            .is_some_and(|until| eos_time::context::now_us() < until)
+            .is_some_and(|until| second(eos_time::context::now_us()) < second(until))
     }
 
     /// `_holds_other_market(market)`.

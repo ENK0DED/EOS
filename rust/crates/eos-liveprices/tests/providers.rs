@@ -382,14 +382,13 @@ fn tariff_cache_preserves_fetch_time_until_force_or_expiry() {
         ] {
             run.set("feedintariff/provider", id);
             let before = run.transport.outgoing().len();
-            // The cache file's original TTL is inclusive. Rewriting it on
-            // force does not change expiration until the store clears it.
+            // The hour of the cache file is inclusive.
             for (elapsed, force, requests, fetched) in [
                 (0, false, 1, 0),
                 (300, false, 1, 0),
                 (600, true, 2, 600),
                 (3600, false, 2, 600),
-                (3601, false, 3, 3601),
+                (4201, false, 3, 4201),
             ] {
                 at(elapsed, || run.update(id, force)).unwrap();
                 assert_eq!(
@@ -570,7 +569,7 @@ fn akkudoktor_distinguishes_an_unset_location_zone_from_explicit_utc() {
 }
 
 #[test]
-fn covered_horizons_clear_training_and_skip_model_refresh() {
+fn covered_horizons_clear_training_and_repeat_a_short_history_hourly() {
     at(0, || {
         let mut run = Run::new(smard(), None);
         let id = "ElecPriceResidualLoad";
@@ -593,8 +592,13 @@ fn covered_horizons_clear_training_and_skip_model_refresh() {
             // Until the next fetch, never label the old fit with new settings.
             assert!(run.models.training(id, &run.config).is_none());
             let before = run.transport.outgoing().len();
-            at(3601, || run.update(id, false)).unwrap();
-            assert_eq!(run.transport.outgoing().len(), before);
+            // One day of history: 35 days again, once for the new horizon, then once per hour
+            // of the request cache.
+            for (elapsed, requests) in [(60, 1), (3601, 1), (3660, 1), (3661, 2)] {
+                at(elapsed, || run.update(id, false)).unwrap();
+                let sent = run.transport.outgoing().len() - before;
+                assert_eq!(sent, requests, "{id} at {elapsed}");
+            }
             assert!(run.models.training(id, &run.config).is_none());
         }
     });

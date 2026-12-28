@@ -150,7 +150,8 @@ fn replay(steps: &[Json]) -> G {
                 Inputs::new(&config, &mut measurement, Some(&start), &cache, &transport);
             inputs.wait = &|_| {};
             let force = step["force"].as_bool().unwrap_or(false);
-            let clock = Clock::Frozen(step["now"].as_i64().unwrap() * 1_000_000);
+            let micros = step["micros"].as_i64().unwrap_or(0);
+            let clock = Clock::Frozen(step["now"].as_i64().unwrap() * 1_000_000 + micros);
             let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), clock);
             let result = with_context(context, || {
                 prediction.update_provider(&id, &mut inputs, false, force)
