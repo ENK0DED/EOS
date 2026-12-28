@@ -57,6 +57,7 @@ export const overrides: { files: string[]; rules: Rules }[] = [
       "src/components/Flow.vue",
       "src/components/ForecastPlot.vue",
       "src/components/ForecastTracks.vue",
+      "src/components/PriceOutlook.vue",
       "src/devices/DeviceDetail.vue",
     ],
     rules: {

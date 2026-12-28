@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
-import { base, ingress, fits, recording } from "./ingress";
+import { base, ingress, fits, newerServer, recording } from "./ingress";
 import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
 
@@ -48,6 +48,9 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await page.getByRole("button", { name: "Refresh forecasts" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   expect(app.calls).toContain("POST prediction/update?force_update=true");
+  // An older server leaves out the comparison without an error.
+  expect(app.calls).toContain("GET prediction/overview");
+  await expect(page.getByRole("heading", { name: "Forecast and reality" })).toHaveCount(0);
   app.check();
 });
 
@@ -254,6 +257,7 @@ test("a closed preview cannot block a later run when the new check times out", a
   app.check();
 });
 
+const failedRun = "00000000-0000-4000-8000-000000000002";
 test("a failed run retains the plan, blocks duplicates and can be retried", async ({ page }) => {
   const app = await ingress(page);
   await page.goto(base);
@@ -270,7 +274,7 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
     return route.fulfill({
       status: 422,
       contentType: "application/problem+json",
-      body: answers.runFailed.body,
+      json: { ...JSON.parse(answers.runFailed.body), report_id: failedRun },
     });
   };
   const start = page.getByRole("button", { name: "Start planning" });
@@ -280,6 +284,10 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   await expect(page.getByRole("dialog")).toContainText("Planning…");
   hold.resolve();
   await expect(page.getByRole("dialog")).toContainText("Missing or invalid PV");
+  const report = new RegExp(`#/system\\?report=${failedRun}$`);
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Open the report" }),
+  ).toHaveAttribute("href", report);
   expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
   app.state.run = async (route) =>
     route.fulfill({ contentType: "application/json", body: answers.plan.body });
@@ -308,7 +316,15 @@ test("a fresh server, an outage and a recovery have distinct states", async ({ p
 test("system status, provider refresh and confirmed restart", async ({ page }) => {
   await page.clock.install();
   const app = await ingress(page);
-  await page.goto(base + "#/system");
+  await newerServer(page);
+  await page.goto(base + "#/system?report=" + failedRun);
+  const report = page.getByRole("dialog", { name: /^Report · Sep 16/ });
+  await expect(report).toContainText('"error": "KeyError"');
+  const file = page.waitForEvent("download");
+  await report.getByRole("button", { name: "Download" }).click();
+  expect((await file).suggestedFilename()).toBe(failedRun + ".json");
+  await report.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^View the report of/ })).toHaveCount(3);
   await expect(page.getByText("plan 1 ready")).toBeVisible();
   await expect(page.getByText("Active storage")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
@@ -355,6 +371,7 @@ for (const [width, language] of [
 ] as const) {
   test("all pages fit at " + width + " in " + language, async ({ page }) => {
     const app = await ingress(page);
+    await newerServer(page);
     await page.setViewportSize({ width, height: 820 });
     await page.goto(base);
     await expect(page.locator(".flow")).toBeVisible();
@@ -391,6 +408,11 @@ for (const [width, language] of [
       await page.goto(base + "#/" + path);
       await expect(page.locator("main")).toHaveAttribute("data-page", "/" + path);
       await expect(page.locator("main h1").first()).toBeAttached();
+      if (path === "forecast") {
+        const review = page.locator("section", { has: page.locator("table") });
+        await expect(review).toHaveCount(2);
+        await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
+      }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
         useInnerText: true,

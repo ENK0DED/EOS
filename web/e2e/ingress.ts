@@ -2,6 +2,7 @@
 import { expect, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
+import { golden } from "../src/api/fixtures/golden";
 import { forecasts } from "../src/api/fixtures/forecasts";
 import type { Model, Models } from "../src/api";
 
@@ -92,6 +93,9 @@ const files: Record<string, string> = {
   "energy-management/optimization/solution/OHMRAKEL42": "report",
 };
 
+const newer =
+  /^(config\/readiness|homeassistant\/location|prediction\/overview|energy-management\/reports)/;
+
 function initialState() {
   return {
     /** The configuration the page has, from the last answer that carried all of it. */
@@ -147,6 +151,8 @@ function override(route: Route, { name, method }: Call, state: State) {
     });
   if (name === "models" && method === "GET") return route.fulfill({ json: models });
 
+  // The recordings are of a server before these routes.
+  if (newer.test(name)) return reply(route, answers.statusMissing);
   if (name === "energy-management/workload" && method === "GET") return state.workload(route);
   if (name === "energy-management/run" && method === "POST") return state.run(route);
   if (state.fresh && name === "config") return reply(route, answers.configDefault);
@@ -166,9 +172,7 @@ async function configValue(route: Route, path: string[], state: State) {
 function recordedReply(route: Route, { name, method, url }: Call, state: State) {
   const [area, ...path] = name.split("/").map(decodeURIComponent);
   if (area === "config" && path.length && method === "GET" && path[0] !== "backup")
-    return path[0] === "readiness"
-      ? reply(route, answers.statusMissing)
-      : configValue(route, path, state);
+    return configValue(route, path, state);
   if (files[name] && method === "GET")
     return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
   if (name === "resource/status") return reply(route, answers.statusMissing);
@@ -226,6 +230,31 @@ export async function ingress(page: Page) {
     return route.abort();
   });
   return { calls, state, check: () => expect(errors).toEqual([]) };
+}
+
+/** Answer the routes of the newer reference server from its recordings. */
+export async function newerServer(page: Page) {
+  const serve = (target: string, body: string) =>
+    page.route("**" + target, (route) => route.fulfill({ contentType: "application/json", body }));
+  const overview = JSON.parse(golden("d/overview").get("measured")!.body);
+  // The recordings have no price range, which needs the trained price model.
+  const estimated = overview.price.price.slice(-24) as [number, number][];
+  overview.price.estimated_from = estimated[0]![0];
+  overview.price.band = estimated.map(([time, n]) => ({
+    time,
+    p10: n - 9,
+    p25: n - 4,
+    p50: n,
+    p75: n + 5,
+    p90: n + 12,
+  }));
+  await serve("/v1/prediction/overview", JSON.stringify(overview));
+  await serve("/v1/config/readiness", golden("c/readiness").get("missing settings")!.body);
+  await serve("/v1/homeassistant/location", golden("a/location").get("location")!.body);
+  for (const label of ["list", "report"]) {
+    const { target, body } = golden("a/reports").get(label)!;
+    await serve(target, body);
+  }
 }
 
 /** Check document width after local fonts have loaded. */
