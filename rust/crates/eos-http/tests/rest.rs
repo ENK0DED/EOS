@@ -222,7 +222,8 @@ fn c_first_step_step_requests_match_with_stand_in_jobs() {
         "supervise_eosdash",
         "autosave_config",
         "cache_clear",
-        "save_eos_database",
+        "save_measurements",
+        "save_predictions",
         "compact_eos_database",
         "manage_energy",
     ] {
@@ -232,6 +233,7 @@ fn c_first_step_step_requests_match_with_stand_in_jobs() {
                 JobFn::Sync(Arc::new(|| Ok(()))),
                 name,
                 PyNum::Float(300.0),
+                None,
                 None,
             )
             .unwrap_or_else(|error| panic!("{}", error.error.str()));

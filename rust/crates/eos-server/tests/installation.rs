@@ -43,7 +43,8 @@ fn editing_the_path_does_not_move_history_or_redirect_pending_writes()
         .provider_by_id("WeatherImport")?
         .sequence
         .update_value(&when, vec![("weather_temp_air".into(), 15.0.into())])?;
-    live.stores().save_database()?;
+    live.stores().save_predictions()?;
+    live.stores().save_measurements()?;
     drop(live);
     assert!(!next.join("db").exists());
 

@@ -1,7 +1,7 @@
 r"""Send raw HTTP/1.1 bytes to two servers and compare what they answer on the wire.
 
 The REST cases (``replay.py``) send well-formed requests, one per connection, and compare
-status, headers and body. What the HTTP server of the reference (uvicorn 0.54 with
+status, headers and body. What the HTTP server of the reference (uvicorn 0.58 with
 httptools 0.8, i.e. llhttp) does with the bytes of a connection is not in them: malformed
 request heads, framing of request bodies, ``Expect: 100-continue``, keep-alive and
 pipelining, ``connection: close``. This client sends each probe of ``PROBES`` as raw bytes
@@ -425,7 +425,7 @@ def write_answers(path: Path, recorded: dict[str, bytes]) -> None:
     document = {
         "format": _FORMAT,
         "description": (
-            "Answers of the reference server (uvicorn 0.54, httptools 0.8) to the raw "
+            "Answers of the reference server (uvicorn 0.58, httptools 0.8) to the raw "
             "probes of parity/rest/wire.py, date and server lines blanked, the port and "
             "the length of a body holding it normalized; the bytes "
             "sent and the answer zlib-compressed, in base64."

@@ -24,6 +24,7 @@ handler) is cut off. ``create_error_page`` is recorded on its own.
 """
 
 import math
+import uuid
 from enum import Enum
 from typing import Any, Optional
 
@@ -156,6 +157,12 @@ _RAISES: dict[str, Any] = {
     ),
     "problem with cause": lambda: rest_error.EOSProblem(
         status=500, title="Failed", detail="x", cause=ValueError("inner")
+    ),
+    "problem with report": lambda: rest_error.EOSProblem(
+        422,
+        "Planning failed",
+        "x",
+        report_id=uuid.UUID("0b9f6c1e-3c0a-4f0e-9a53-8f6f2f1c7d42"),
     ),
     "http": lambda: HTTPException(404, "Key 'x' is not available."),
     "http dict detail": lambda: HTTPException(400, detail={"a": 1}),

@@ -19,7 +19,7 @@ use eos_http::{
     eosroutes::{Kind, RouteRow},
     log::Level,
     parity::Pins,
-    problem::Raised,
+    problem::{HttpException, Raised},
     request::Request,
 };
 use eos_legacy::Legacy;
@@ -365,31 +365,44 @@ impl Application {
         Ok(app)
     }
 
-    fn control(&mut self, restart: bool) -> HandlerResult {
-        let action = if restart {
-            let saved = self.save_for_exit();
-            self.monitor.saved(saved.is_ok());
-            saved.map_err(internal)?;
-            Exit::Restart {
-                data: text(&self.config, "general/data_folder_path"),
-                config: text(&self.config, "general/config_folder_path"),
+    /// The restart or shutdown endpoint. It answers without the owner, which can be busy with
+    /// a run. The state is saved when the server has stopped, see [`crate::lifecycle`]: a new
+    /// process starts only after this one.
+    fn control(&self, name: &'static str) -> (&'static str, Probe) {
+        let restart = name == "fastapi_admin_server_restart_post";
+        let settings = self.settings.subscribe();
+        let (stop, monitor, log) = (self.stop.clone(), self.monitor.clone(), self.log.clone());
+        let probe = Arc::new(move || {
+            let exit = if restart {
+                settings.borrow().restart()
+            } else {
+                Exit::Stop
+            };
+            // A restart does not replace a stop, but a stop replaces a restart.
+            if !stop.send_if_modified(|current| {
+                let accepted = !restart || current.is_none();
+                if accepted {
+                    *current = Some(exit);
+                }
+                accepted
+            }) {
+                return Err(HttpException::new(503, "Server stopping").into());
             }
-        } else {
-            Exit::Stop
-        };
-        self.monitor.drain();
-        self.stop.send_replace(Some(action));
-        Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
-            (
-                "message".into(),
-                Value::from(if restart {
-                    "Restarting EOS..."
-                } else {
-                    "Stopping EOS..."
-                }),
-            ),
-            ("pid".into(), Value::from(i64::from(std::process::id()))),
-        ]))))
+            monitor.drain();
+            log.event(Level::Info, name);
+            Ok(Reply::Content(Value::Dict(Dict::from_str_pairs(vec![
+                (
+                    "message".into(),
+                    Value::from(if restart {
+                        "Restarting EOS..."
+                    } else {
+                        "Stopping EOS..."
+                    }),
+                ),
+                ("pid".into(), Value::from(i64::from(std::process::id()))),
+            ]))))
+        });
+        (name, probe)
     }
 
     fn dispatch(
@@ -409,11 +422,7 @@ impl Application {
             return self.models(row, &request);
         }
         if path.starts_with("/v1/admin/") {
-            return match row.2 {
-                "fastapi_admin_server_restart_post" => self.control(true),
-                "fastapi_admin_server_shutdown_post" => self.control(false),
-                name => self.data.stores().handle(name),
-            };
+            return self.data.stores().handle(row.2);
         }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
@@ -467,10 +476,9 @@ impl Application {
                 ems,
                 changes,
                 connections: &mut self.connections,
-                database: &self.data.database,
                 archive: &self.archive,
             };
-            let reply = eos_predictionrest::handle(
+            return eos_predictionrest::handle(
                 row,
                 request,
                 &mut eos_predictionrest::State {
@@ -482,22 +490,6 @@ impl Application {
                     inverters: eos_solar::inverters,
                 },
             );
-            // Both refresh endpoints run the full registry. Preserve validation
-            // errors and disclose partial success when online weather ran out.
-            if reply.is_ok()
-                && matches!(
-                    row.2,
-                    "fastapi_prediction_update" | "fastapi_prediction_update_provider"
-                )
-                && self.weather.summary(config)["state"] == "error"
-            {
-                return Err(eos_http::problem::EosProblem::new(
-                    503,
-                    "Weather forecast unavailable",
-                    "No configured weather source covered the forecast window. Other providers may have updated. See /v1/models for weather details.",
-                ).into());
-            }
-            return reply;
         }
         let mut run = changes.track(prediction, &mut self.connections);
         let result = eos_emsrest::handle(
@@ -628,7 +620,10 @@ impl Service for Application {
         )
     }
     fn probes(&self) -> Vec<(&'static str, Probe)> {
-        self.published.probes()
+        let mut probes = self.published.probes();
+        probes.push(self.control("fastapi_admin_server_restart_post"));
+        probes.push(self.control("fastapi_admin_server_shutdown_post"));
+        probes
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
@@ -647,7 +642,10 @@ impl Service for Application {
                 );
             }
             if row.2 == "fastapi_admin_database_save_post" {
-                self.monitor.saved(reply.is_ok());
+                self.monitor.saved("measurements", reply.is_ok());
+                if reply.is_ok() {
+                    self.monitor.saved("predictions", true);
+                }
             }
             self.finish(changes, Some((row, &reply)));
             reply
@@ -659,7 +657,6 @@ struct Forecast<'a> {
     ems: &'a mut EnergyManagement,
     changes: &'a mut RunChanges,
     connections: &'a mut Connections,
-    database: &'a eos_data::store::DatabaseStore,
     archive: &'a eos_livepv::Archive,
 }
 
@@ -687,14 +684,21 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
         self.ems
             .run_mut(c, m, &mut run, &options)
             .map(drop)
-            .map_err(|error| DataError::runtime(error.to_string()))
+            .map_err(|error| DataError::new(error.class, error.message))
     }
-    fn refresh_measurement(&mut self, c: &ConfigEos, m: &mut Measurement) -> eos_data::Result<()> {
-        eos_config::measurement::refresh(
-            c,
-            m,
-            self.database.sequence_settings(text(c, "general/timezone")),
-        )
+    fn update_provider(
+        &mut self,
+        c: &ConfigEos,
+        m: &mut Measurement,
+        p: &mut Prediction,
+        id: &str,
+        force_enable: bool,
+        force_update: bool,
+    ) -> eos_data::Result<()> {
+        let mut run = self.changes.track(p, self.connections);
+        self.ems
+            .update_prediction_provider(c, m, &mut run, id, force_enable, force_update)
+            .map_err(|error| DataError::new(error.class, error.message))
     }
     fn overview(&mut self, c: &ConfigEos, now: &DateTime) -> eos_predictionrest::overview::Extras {
         overview::extras(self.ems, self.archive, c, now)
@@ -794,6 +798,29 @@ mod settings_tests {
         };
         assert_eq!(response.status, 200);
         serde_json::from_slice(&response.body).unwrap()
+    }
+
+    #[test]
+    fn a_stop_replaces_a_restart_but_not_the_other_way_round() {
+        let world = support::World::new("exit");
+        let app = application(&world);
+        let requested = app.stop.subscribe();
+        let (restart, stop) = (
+            "fastapi_admin_server_restart_post",
+            "fastapi_admin_server_shutdown_post",
+        );
+        assert!(app.control(restart).1().is_ok());
+        let folder = Some(world.text.clone());
+        assert_eq!(
+            *requested.borrow(),
+            Some(Exit::Restart {
+                data: folder.clone(),
+                config: folder,
+            })
+        );
+        assert!(app.control(stop).1().is_ok());
+        assert!(app.control(restart).1().is_err());
+        assert_eq!(*requested.borrow(), Some(Exit::Stop));
     }
 
     #[test]
@@ -943,7 +970,7 @@ mod settings_tests {
         assert!(!app.data.measurement.sequence.db_enabled());
         assert_eq!(app.data.measurement.sequence.len(), 1);
         fs::remove_file(&file).unwrap();
-        app.data.stores().save_database().unwrap();
+        app.data.stores().save_measurements().unwrap();
         assert!(file.is_file());
         assert_eq!(
             success(config(&mut app, "GET", "database/provider", "")),
@@ -1010,7 +1037,7 @@ mod settings_tests {
     fn loading_the_cache_does_not_write_its_index() {
         let world = support::World::new("cache-load");
         let mut app = application(&world);
-        app.data.stores().save().unwrap();
+        app.data.stores().save_cache().unwrap();
         let index = world.root.join("cache/cachefilestore.json");
         fs::write(&index, "{ }").unwrap();
         app.data

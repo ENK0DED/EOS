@@ -1,4 +1,4 @@
-//! The server: uvicorn 0.54 with `httptools` (`HttpToolsProtocol`, `RequestResponseCycle`)
+//! The server: uvicorn 0.58 with `httptools` (`HttpToolsProtocol`, `RequestResponseCycle`)
 //! as `akkudoktoreos.server.eos` runs it, on one event loop.
 //!
 //! A connection is one task, a state machine of uvicorn's protocol object:
@@ -163,18 +163,19 @@ impl Default for ServerConfig {
 }
 
 /// The message of uvicorn's access line (`httptools_impl.py`): `'%s - "%s %s HTTP/%s" %d'`
-/// of `get_client_addr`, the method, `get_path_with_query_string` (the path quoted, the
-/// raw query), the HTTP version and the status.
+/// of `get_client_addr`, the method, `get_path_with_query_string` (the path and the query
+/// as sent, a `"` as `%22`), the HTTP version and the status.
 fn access_line(request: &Request, status: u16) -> String {
     let client = request
         .client
         .as_ref()
         .map_or_else(String::new, |(host, port)| format!("{host}:{port}"));
-    let mut target = pyurl::quote(&request.path, "/");
+    let mut target = pyurl::decode_latin1(&request.raw_path);
     if !request.query_string.is_empty() {
         target.push('?');
         target.push_str(&pyurl::decode_latin1(&request.query_string));
     }
+    let target = target.replace('"', "%22");
     format!(
         "{client} - \"{} {target} HTTP/{}\" {status}",
         request.method, request.http_version

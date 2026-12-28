@@ -115,6 +115,35 @@ pub struct Run<'a> {
 }
 
 impl Services for Run<'_> {
+    fn update_provider(
+        &mut self,
+        config: &ConfigEos,
+        id: &str,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        force_update: bool,
+    ) -> Result<()> {
+        let c = &self.connections;
+        let mut inputs = Inputs::new(
+            config,
+            measurement,
+            Some(start),
+            &c.cache,
+            c.transport.as_ref(),
+        );
+        inputs.wait = &c.wait;
+        self.prediction
+            .update_provider(id, &mut inputs, force_enable, force_update)
+            .map_err(|error| {
+                if let Some(name) = eos_prediction::provider_name(id) {
+                    let enabled = self.prediction.enabled_provider_ids(config).contains(&name);
+                    c.log.provider_failure(name, enabled);
+                }
+                Error::of(&error)
+            })
+    }
+
     fn update_prediction_with_config(
         &mut self,
         config: &ConfigEos,
