@@ -4,7 +4,9 @@ use eos_data::{
     sequence::DataSequence,
     series::Series,
     timestamp::{datetime_in, datetime_utc, instant_us},
+    validity::validity_seconds,
 };
+use eos_numeric::py;
 use eos_parity::{Case, Error, Report, Value as G};
 use eos_pricefeed::{
     elecpriceabc::*, elecpriceakkudoktor as ak, elecpriceenergycharts as ec, elecpricesmard as sm,
@@ -26,31 +28,35 @@ use eos_time::{
 use serde_json::Value as Json;
 use std::cell::RefCell;
 
-// optimization/forecast.py:bounded_forecast_array on the complete record set,
-// at whole-second boundaries. Never extrapolate past one native interval.
+// optimization/forecast.py:bounded_forecast_array on the complete record set.
 fn optimizer(series: &Series, start: i64, step: i64) -> G {
-    let cadence = series
-        .index
-        .windows(2)
-        .map(|p| p[1] - p[0])
-        .min()
-        .unwrap_or(3_600_000_000)
-        .min(3_600_000_000);
-    let values = series.values.as_floats();
+    let records: Vec<f64> = series.index.iter().map(|t| *t as f64 / 1e6).collect();
+    let (stamps, values): (Vec<f64>, Vec<f64>) = records
+        .iter()
+        .zip(series.values.as_floats())
+        .filter(|(_, v)| v.is_finite())
+        .unzip();
+    let validity = validity_seconds(&stamps, &records);
+    let (start, step_seconds) = (start as f64 / 1e6, step as f64);
     G::list((0..21600 / step).map(|n| {
-        let left = start + n * step * 1_000_000;
-        let width = step * 1_000_000;
-        let right = left + width;
-        let mut covered = 0;
+        let left = start + n as f64 * step_seconds;
+        let right = left + step_seconds;
+        let mut covered = 0.0;
         let mut weighted = 0.0;
-        for (&t, &v) in series.index.iter().zip(&values) {
-            let overlap = (right.min(t + cadence) - left.max(t)).max(0);
-            if overlap > 0 && v.is_finite() {
+        for (i, &stamp) in stamps.iter().enumerate() {
+            let next = stamps.get(i + 1).copied().unwrap_or(f64::INFINITY);
+            let end = py::min(stamp + validity[i], next);
+            let overlap = py::max(0.0, py::min(right, end) - py::max(left, stamp));
+            if overlap > 0.0 {
                 covered += overlap;
-                weighted += overlap as f64 / width as f64 * v;
+                weighted += overlap / step_seconds * values[i];
             }
         }
-        if covered == width { weighted } else { f64::NAN }
+        if (covered - step_seconds).abs() < 1e-6 {
+            weighted
+        } else {
+            f64::NAN
+        }
     }))
 }
 

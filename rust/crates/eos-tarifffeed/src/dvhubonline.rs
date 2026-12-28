@@ -3,7 +3,9 @@
 
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
+use eos_data::series::{Column, Series};
 use eos_pricefeed::RequestCache;
+use eos_pricefeed::priceabc::{FEE_INTERVAL_US, PriceKeys};
 use eos_pydantic::value::{Int, Value};
 use eos_pydantic_time::value::to_input;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
@@ -13,7 +15,7 @@ use crate::common::{
     Horizon, PriceSeries, Result, Sleep, check_body, date_text, datetime_at, datetime_of,
     duration_text, get_with_retries, now_in, request_error,
 };
-use crate::feedintariff::{ProviderState, RAW_KEY, store_gross};
+use crate::feedintariff::{GROSS_KEY, ProviderState, RAW_KEY, store_gross_with};
 use crate::store::key_from_price_series;
 
 /// `FeedInTariffDvhubOnline.provider_id()`.
@@ -166,9 +168,16 @@ pub fn parse_data(data: &Value, horizon: &Horizon) -> Result<PriceSeries> {
     Ok(series)
 }
 
+/// The price hooks: this provider only serves published prices, so a missing slot has no
+/// price with fees either.
+pub const KEYS: PriceKeys = PriceKeys {
+    fills_gaps: false,
+    ..crate::feedintariff::KEYS
+};
+
 /// `FeedInTariffDvhubOnline._update_data`: requests two days
-/// before the start up to the end of the horizon, stores the published slots as
-/// `feed_in_tariff_raw_wh` and applies fees.
+/// before the start up to the end of the horizon, replaces the stored slots from then on
+/// by the published ones as `feed_in_tariff_raw_wh` and applies fees.
 ///
 /// # Errors
 ///
@@ -201,13 +210,19 @@ pub fn update_cached(
     transport: &dyn Transport,
     sleep: Sleep<'_>,
     fees: Option<&mut DataSequence>,
-    cache: RequestCache<'_>,
+    mut cache: RequestCache<'_>,
 ) -> Result<()> {
     let Some(start) = inputs.horizon.ems_start.as_ref() else {
         return Err(DataError::value("Start DateTime not set: None"));
     };
     let start_date = date_text(Some(&start.minus_duration(&duration_text("2 days")?)?))?;
     let end_date = date_text(inputs.horizon.end_datetime()?.as_ref())?;
+    cache.force_update |= state.source.drop_other(
+        &inputs.zone,
+        sequence,
+        &KEYS,
+        &mut state.highest_orig_datetime,
+    )?;
     let arguments = format!("{start_date}:{end_date}");
     let data = cache.value(PROVIDER_ID, Some(&arguments), || {
         request_forecast(transport, inputs, &start_date, &end_date, sleep, state)
@@ -218,10 +233,27 @@ pub fn update_cached(
             "No dvhub.online feed-in tariff data available",
         ));
     };
+    // The response replaces the stored prices, slots it omits are withdrawn.
+    let from = datetime_of(&Input::Str(start_date), &inputs.horizon.zone_input())?;
+    for key in [RAW_KEY, GROSS_KEY] {
+        sequence.key_delete_by_datetime(key, Some(&from), None)?;
+    }
     key_from_price_series(sequence, RAW_KEY, &series)?;
     let zone = inputs.horizon.timezone.as_deref();
     let highest = datetime_at(last, zone)?;
-    store_gross(sequence, fees, &datetime_at(first, zone)?, &highest)?;
+    store_gross_with(sequence, &KEYS, fees, &datetime_at(first, zone)?, &highest)?;
+    if first == last {
+        // Without a second timestamp the planning takes the price for an hourly one.
+        sequence.key_from_series(
+            GROSS_KEY,
+            &Series::new(
+                None,
+                vec![last + FEE_INTERVAL_US],
+                Column::Float(vec![f64::NAN]),
+            ),
+        )?;
+    }
+    state.source.updated(&inputs.zone, true);
     state.highest_orig_datetime = Some(highest);
     Ok(())
 }

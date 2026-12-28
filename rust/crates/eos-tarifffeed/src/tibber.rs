@@ -2,13 +2,14 @@
 
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
+use eos_data::timestamp::instant_us;
 use eos_pricefeed::RequestCache;
 use eos_pricefeed::priceabc::resolution_seconds;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
 
-use crate::answers::{TibberPricePoint, TibberResponse, validate_tibber};
+use crate::answers::{TibberPricePoint, TibberResponse, TibberSubscription, validate_tibber};
 use crate::common::{Horizon, PriceSeries, Result, datetime_of, now_in, request_error};
 use crate::feedintariff::ProviderState;
 use crate::forecast::{self, Market};
@@ -109,16 +110,15 @@ pub fn request_cached(
     Ok(data)
 }
 
-/// History, today and tomorrow for the requested or first subscribed home.
-pub fn price_points<'a>(
+fn select_subscription<'a>(
     response: &'a TibberResponse,
     home_id: Option<&str>,
-) -> Result<Vec<&'a TibberPricePoint>> {
+) -> Result<&'a TibberSubscription> {
     let homes = response
         .homes
         .as_ref()
         .ok_or_else(|| DataError::value("Tibber response does not contain data"))?;
-    let subscription = if let Some(id) = home_id.filter(|s| !s.is_empty()) {
+    if let Some(id) = home_id.filter(|s| !s.is_empty()) {
         homes
             .iter()
             .find(|h| h.id == id)
@@ -127,13 +127,56 @@ pub fn price_points<'a>(
             .as_ref()
             .ok_or_else(|| {
                 DataError::value(format!("Tibber home '{id}' has no current subscription"))
-            })?
+            })
     } else {
         homes
             .iter()
             .find_map(|h| h.current_subscription.as_ref())
-            .ok_or_else(|| DataError::value("No Tibber home with a current subscription found"))?
+            .ok_or_else(|| DataError::value("No Tibber home with a current subscription found"))
+    }
+}
+
+/// `_check_resolution`: refuses a response whose current prices are not native quarter-hour
+/// prices. Each published day is checked on its own: the history has many more points and
+/// may have another resolution.
+pub fn check_resolution(response: &TibberResponse, home_id: Option<&str>) -> Result<()> {
+    let Some((today, tomorrow)) = &select_subscription(response, home_id)?.price_info else {
+        return Ok(());
     };
+    for points in [today, tomorrow] {
+        if points.len() < 2 {
+            continue;
+        }
+        let index = points
+            .iter()
+            .map(|point| {
+                instant_us(&datetime_of(
+                    &Input::Str(point.starts_at.clone()),
+                    &Input::Str("UTC".into()),
+                )?)
+            })
+            .collect::<Result<Vec<_>>>()?;
+        native_resolution(&index)?;
+    }
+    Ok(())
+}
+
+fn native_resolution(index: &[i64]) -> Result<()> {
+    match resolution_seconds(index) {
+        900 => Ok(()),
+        seconds => Err(DataError::value(format!(
+            "FeedInTariffTibber requires native 15-minute prices; received {seconds}-second \
+             intervals"
+        ))),
+    }
+}
+
+/// History, today and tomorrow for the requested or first subscribed home.
+pub fn price_points<'a>(
+    response: &'a TibberResponse,
+    home_id: Option<&str>,
+) -> Result<Vec<&'a TibberPricePoint>> {
+    let subscription = select_subscription(response, home_id)?;
     let mut points = Vec::new();
     if let Some(history) = &subscription.price_info_range {
         points.extend(history);
@@ -234,14 +277,12 @@ pub fn update_with_training(
     training.reset();
     let start = forecast::start(&inputs.horizon)?;
     let fetched = request_cached(inputs, state, transport, cache).and_then(|data| {
+        check_resolution(&data, inputs.home_id.as_deref())?;
         let series = parse_data(&data, inputs)?;
-        let seconds = resolution_seconds(&series.index);
-        if seconds != 900 {
-            return Err(DataError::value(format!("FeedInTariffTibber requires native 15-minute prices; received {seconds}-second intervals")));
-        }
+        native_resolution(&series.index)?;
         Ok(series)
     });
-    let first = forecast::accept(sequence, state, start, fetched, false)?;
+    let first = forecast::accept(sequence, state, start, fetched, None)?;
     forecast::finish(
         sequence,
         fees,

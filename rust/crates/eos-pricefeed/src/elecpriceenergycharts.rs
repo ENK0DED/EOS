@@ -10,14 +10,20 @@ use eos_data::{
     series::Series,
     timestamp::{datetime_in, datetime_utc, instant_us, to_local},
 };
-use eos_pydantic::schema::Type;
+use eos_pydantic::{
+    schema::{Field, ModelBuilder, ModelClass, ModelValidatorFn, Type},
+    value::{ModelInstance, Value},
+};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::{
     datetime::{DateTime, Units},
     datetimeutil::Input,
     timedelta::Num,
 };
-use std::collections::BTreeMap;
+use std::{
+    collections::BTreeMap,
+    sync::{Arc, OnceLock},
+};
 
 /// Provider id in the prediction registry.
 pub const PROVIDER_ID: &str = "ElecPriceEnergyCharts";
@@ -38,19 +44,34 @@ pub struct EnergyChartsElecPrice {
     pub deprecated: bool,
 }
 
-/// `_validate_data`. The two arrays need not have the same length.
-pub fn validate_data(body: &[u8]) -> Result<EnergyChartsElecPrice> {
-    let class = required(
-        "EnergyChartsElecPrice",
+/// `EnergyChartsElecPrice`, shared with the feed-in tariff provider.
+#[must_use]
+pub fn energy_charts_class() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| {
         [
             ("license_info", Type::Str),
             ("unix_seconds", Type::list(Type::Int)),
             ("price", Type::list(Type::Float)),
             ("unit", Type::Str),
             ("deprecated", Type::Bool),
-        ],
-    );
-    let data = validate(body, &class, None)?;
+        ]
+        .into_iter()
+        .fold(
+            ModelBuilder::new("EnergyChartsElecPrice"),
+            |builder, (key, ty)| builder.field(key, ty, Field::required()),
+        )
+        .model_validator(
+            "_drop_missing_prices",
+            ModelValidatorFn::Before(Arc::new(|data: &Value, _| Ok(drop_missing_prices(data)))),
+        )
+        .build()
+    })
+}
+
+/// `_validate_data`. The two arrays need not have the same length.
+pub fn validate_data(body: &[u8]) -> Result<EnergyChartsElecPrice> {
+    let data = validate(body, energy_charts_class(), None)?;
     Ok(EnergyChartsElecPrice {
         license_info: field(&data, "license_info").str(),
         unix_seconds: list(field(&data, "unix_seconds"))
@@ -62,11 +83,38 @@ pub fn validate_data(body: &[u8]) -> Result<EnergyChartsElecPrice> {
             .map(number)
             .collect::<Result<_>>()?,
         unit: field(&data, "unit").str(),
-        deprecated: matches!(
-            field(&data, "deprecated"),
-            eos_pydantic::value::Value::Bool(true)
-        ),
+        deprecated: matches!(field(&data, "deprecated"), Value::Bool(true)),
     })
+}
+
+/// `_drop_missing_prices`: a slot without a price is dropped, the others stay usable.
+fn drop_missing_prices(data: &Value) -> Value {
+    let mut data = data.clone();
+    if let Value::Dict(fields) = &mut data
+        && let (Some(Value::List(times)), Some(Value::List(prices))) =
+            (fields.get_str("unix_seconds"), fields.get_str("price"))
+        && prices.iter().any(|p| matches!(p, Value::None))
+    {
+        let (times, prices) = times
+            .iter()
+            .zip(prices)
+            .filter(|(_, price)| !matches!(price, Value::None))
+            .map(|(time, price)| (time.clone(), price.clone()))
+            .unzip();
+        fields.insert(Value::from("unix_seconds"), Value::List(times));
+        fields.insert(Value::from("price"), Value::List(prices));
+    }
+    data
+}
+
+/// `_market()`: the bidding zone of Energy-Charts, the filter and region of SMARD.
+#[must_use]
+pub fn market(settings: &ModelInstance) -> String {
+    let text = |key| settings.get(key).map(Value::str);
+    match text("filter_id") {
+        Some(filter) => format!("{filter}/{}", text("region").unwrap_or_else(|| "DE".into())),
+        None => text("bidding_zone").unwrap_or_else(|| "DE-LU".into()),
+    }
 }
 
 /// `_parse_data`: zip to the shorter length and convert EUR/MWh to EUR/Wh.
@@ -184,6 +232,13 @@ pub fn update_with_training(
 ) -> Result<()> {
     training.reset();
     let now = datetime_in(eos_time::context::now_us(), inputs.timezone)?;
+    let market = market(inputs.settings);
+    let state = &mut *inputs.state;
+    let dropped =
+        state
+            .source
+            .drop_other(&market, sequence, &KEYS, &mut state.highest_orig_datetime)?;
+    inputs.force_update |= dropped;
     let start = inputs.start_time()?;
     let mut gross_start = instant_us(start)?;
     let past = past(start)?;
@@ -201,8 +256,18 @@ pub fn update_with_training(
         &now,
         highest.filter(|_| !inputs.force_update),
         inputs.hours,
-    )? {
+    )?
+    // The source did not answer a short time ago.
+    .filter(|_| inputs.force_update || highest.is_none() || !inputs.state.source.paused())
+    {
+        // An outage leaves days after the newest published price. Ask from there, so the
+        // prices replace what was extrapolated for them.
+        let first = match highest {
+            Some(last) if last < instant_us(first)? => &datetime_utc(last)?,
+            _ => first,
+        };
         let day = to_local(first)?.to_date_string()?;
+        inputs.state.source.paused_until_us = None;
         let fetched = request(inputs, Some(&day), transport)
             .and_then(|data| parse_data(&data, inputs.timezone))
             .and_then(|prices| {
@@ -217,8 +282,9 @@ pub fn update_with_training(
                     return Err(DataError::not_supported("sparse published price series"));
                 }
                 let latest = to_local(&datetime_utc(last)?)?;
-                store(sequence, &prices)?;
+                store(sequence, &prices, 0)?;
                 inputs.state.highest_orig_datetime = Some(latest);
+                inputs.state.source.updated(&market, true);
                 highest = Some(last);
                 gross_start = from;
                 Ok(())
@@ -226,6 +292,8 @@ pub fn update_with_training(
         // A port limit must not silently turn a rejected write into a fresh forecast.
         if highest.is_none() || fetched.as_ref().is_err_and(|e| e.class == "NotSupported") {
             fetched?;
+        } else if let Err(error) = &fetched {
+            inputs.state.source.pause(error);
         }
     }
     let last =
@@ -234,10 +302,13 @@ pub fn update_with_training(
     finish(
         sequence,
         inputs,
-        gross_start,
-        last,
-        resolution_seconds(&source),
-        crate::training::Market::Exchange,
+        &Published {
+            gross_start,
+            highest: last,
+            resolution: resolution_seconds(&source),
+            market: crate::training::Market::Exchange,
+            store,
+        },
         training,
     )
 }

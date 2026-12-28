@@ -17,7 +17,7 @@ pub struct TrainingWindow {
     pub lookback_days: i64,
     /// First training slot after clipping the available history.
     pub start_us: i64,
-    /// Last publication, excluded from the fit as in the reference.
+    /// Last published slot, included in the fit as in the reference.
     pub end_us: i64,
     /// Seconds per training and forecast slot.
     pub interval_seconds: i64,
@@ -38,9 +38,6 @@ pub enum Market {
     Exchange,
     /// Tibber filters non-finite prices and needs longer seasons.
     Tibber,
-    /// A repeated local hour can place the next published observation
-    /// after the wall-clock maximum. It still provides resampling context.
-    Akkudoktor(Option<i64>),
 }
 
 /// Per-update training policy and diagnostics, independent of history retention.
@@ -87,8 +84,8 @@ impl Extrapolation {
         self.window
     }
 
-    /// Read only the usable history ending at the last publication. Include that
-    /// endpoint for interpolation only. Never read a previous predicted tail.
+    /// Read only the usable history through the slot of the last publication. Never
+    /// read the slots of a previous predicted tail.
     pub fn forecast(
         &mut self,
         sequence: &mut DataSequence,
@@ -103,14 +100,15 @@ impl Extrapolation {
             return Err(DataError::not_supported("price forecast size or cadence"));
         }
         let step = seconds * US_PER_SECOND;
-        let lower = highest.saturating_sub(self.lookback_days * 86_400 * US_PER_SECOND);
+        let end = highest.saturating_add(step);
+        let lower = end.saturating_sub(self.lookback_days * 86_400 * US_PER_SECOND);
         let mut cursor = DbTimestamp(floor_div(lower, US_PER_SECOND) - 1);
         // Mixed-cadence repricing may have written gross-only records.
         // Never let one of those extend the actual training window.
         let first = loop {
             let Some(t) = sequence
                 .db_next_timestamp(cursor)?
-                .filter(|t| t.instant() < highest)
+                .filter(|t| t.instant() < end)
             else {
                 return Err(DataError::value("No data available"));
             };
@@ -119,24 +117,23 @@ impl Extrapolation {
             }
             cursor = t;
         };
-        if (highest - first) / step > MAX_SLOTS as i64 {
+        if (end - first) / step > MAX_SLOTS as i64 {
             return Err(DataError::not_supported("price training grid too large"));
         }
-        let context_end = match market {
-            Market::Akkudoktor(Some(t)) if t > highest && t.saturating_sub(highest) < step => t,
-            _ => highest,
+        // The stored Tibber prices may start within a slot of the forecast.
+        let from = match market {
+            Market::Tibber => floor_div(first, step) * step,
+            Market::Exchange => first,
         };
         let query = SeriesQuery {
-            start: Some(datetime_utc(first)?),
-            end: Some(datetime_utc(context_end.saturating_add(US_PER_SECOND))?),
+            start: Some(datetime_utc(from)?),
+            end: Some(datetime_utc(end)?),
             interval: Some(duration_of_seconds(&seconds.to_string())?),
             boundary: "strict".into(),
             fill_method: Some("linear".into()),
             ..SeriesQuery::default()
         };
-        let series = sequence.key_to_series(key, &query)?;
-        let mut history = series.values.as_floats();
-        history.truncate(series.index.partition_point(|t| *t < highest));
+        let mut history = sequence.key_to_series(key, &query)?.values.as_floats();
         if matches!(market, Market::Tibber) {
             history.retain(|v| v.is_finite());
         }
@@ -243,7 +240,7 @@ mod tests {
     fn short_lookback_excludes_old_prices_and_prior_forecasts() -> Result<()> {
         let h = 3600 * US_PER_SECOND;
         let mut seq = DataSequence::new(record_class(), "Price");
-        let index = vec![-100_000 * h, -25 * h, -24 * h, -h, 0, 100_000 * h];
+        let index = vec![-100_000 * h, -24 * h, -23 * h, 0, h, 100_000 * h];
         let raw = Series::new(
             None,
             index,
@@ -254,7 +251,7 @@ mod tests {
         let forecast = training.forecast(&mut seq, KEYS.raw, 0, 3600, 2, Market::Exchange)?;
         assert_eq!(forecast, [12.5; 2]);
         let fit = training.window().unwrap();
-        assert_eq!(fit.start_us, -24 * h);
+        assert_eq!(fit.start_us, -23 * h);
         assert_eq!(fit.samples, 24);
         assert_eq!(fit.seasonal_period, None);
         assert!((fit.training_rmse_wh.unwrap() - (575.0_f64 / 12.0).sqrt()).abs() < 1e-12);
@@ -292,7 +289,8 @@ mod tests {
         assert_eq!(fit.samples, 35 * 96);
         assert_eq!(fit.seasonal_period, Some(672));
         for (i, &v) in forecast.iter().enumerate() {
-            assert!((v - price(i as i64)).abs() < 1e-12);
+            // The forecast starts after the newest published slot.
+            assert!((v - price(i as i64 + 1)).abs() < 1e-12);
         }
         Ok(())
     }

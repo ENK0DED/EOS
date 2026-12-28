@@ -144,7 +144,10 @@ pub fn request_forecast(
     };
     let other = match ec::request_forecast(&mut fallback, start, transport) {
         Ok(other) => other,
-        Err(e) if source_outage(&e) => return primary,
+        Err(e) if source_outage(&e) => {
+            fallback.state.source.pause(&e);
+            return primary;
+        }
         Err(e) => return Err(e),
     };
     if other.unit.split_whitespace().collect::<String>() != "EUR/MWh"

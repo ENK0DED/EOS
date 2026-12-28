@@ -17,6 +17,7 @@ use eos_data::{
     store::{MemoryStore, RecordStore},
     timestamp::{DbTimestamp, datetime_in, datetime_utc, instant_us, parse_datetime},
 };
+use eos_parity::{Case, Report, Value as Golden};
 use eos_prediction::{
     Inputs, Prediction, Window, cache_request, historic_hours_min, prediction_provider_ids,
     request_config_context,
@@ -211,12 +212,20 @@ fn file_then_inline_and_error_paths() -> Result<()> {
     let mut p = Prediction::new(&c)?;
     refresh(&mut p, &c)?;
     assert_eq!(values(&mut p, &c, eos_loadfeed::POWER), [4., 2., 3.]);
-    merge(&mut c,&w.rooted_in(r#"{"feedintariff":{"provider":"FeedInTariffImport","feedintariffimport":{"import_file_path":"<root>/load.json"}},"pvforecast":{"provider":"PVForecastImport","pvforecastimport":{"import_json":""}}}"#));
+    let tariff = w.root.join("tariff.json");
+    std::fs::write(&tariff, r#"{"feed_in_tariff_wh":[0.0001,0.0002]}"#).unwrap();
+    merge(&mut c,&w.rooted_in(r#"{"feedintariff":{"provider":"FeedInTariffImport","feedintariffimport":{"import_file_path":"<root>/tariff.json"}}}"#));
+    refresh(&mut p, &c)?;
+    assert_eq!(values(&mut p, &c, "feed_in_tariff_wh"), [0.0001, 0.0002]);
+    merge(&mut c,&w.rooted_in(r#"{"pvforecast":{"provider":"PVForecastImport","pvforecastimport":{"import_json":""}}}"#));
     std::fs::remove_file(file).unwrap();
+    std::fs::remove_file(tariff).unwrap();
     let e = refresh(&mut p, &c).unwrap_err();
     assert_eq!(e.class, "RuntimeError");
-    assert!(e.message.contains("no attribute 'feedintariffimport'"));
-    assert!(e.message.contains("No such file or directory"));
+    for file in ["load.json", "tariff.json"] {
+        let missing = format!("No such file or directory: '{}/{file}'", w.text);
+        assert!(e.message.contains(&missing), "{}", e.message);
+    }
     assert!(e.message.contains("Invalid JSON string ''"));
     Ok(())
 }
@@ -281,18 +290,18 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
     );
     let mut p = Prediction::new(&c)?;
     refresh(&mut p, &c)?;
-    for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
-        assert_eq!(values(&mut p, &c, key), [0., 0.]);
-    }
-    assert_eq!(p.provider_by_id("ElecFeeFixed")?.sequence.len(), 1);
-    merge(&mut c, r#"{"prediction":{"hours":10000}}"#);
-    refresh(&mut p, &c)?;
-    for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
-        assert_eq!(values(&mut p, &c, key), [0., 0.]);
+    // An empty schedule charges nothing in each quarter of the horizon.
+    for hours in [48, 1000] {
+        merge(&mut c, &format!(r#"{{"prediction":{{"hours":{hours}}}}}"#));
+        refresh(&mut p, &c)?;
+        for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
+            assert_eq!(values(&mut p, &c, key), vec![0.; hours * 4], "{key}");
+        }
+        assert_eq!(p.provider_by_id("ElecFeeFixed")?.sequence.len(), hours * 4);
     }
     merge(
         &mut c,
-        r#"{"prediction":{"hours":500000},"elecprice":{"elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[{"start_time":"00:00","duration":"30 minutes","value":0.1}]}}}}"#,
+        r#"{"prediction":{"hours":10001},"elecprice":{"elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[{"start_time":"00:00","duration":"30 minutes","value":0.1}]}}}}"#,
     );
     assert!(
         refresh(&mut p, &c)
@@ -336,7 +345,7 @@ fn presence_limits_do_not_disable_fixed_prices() -> Result<()> {
     let start = datetime_utc(START)?;
     let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
     p.update_provider("ElecPriceFixed", &mut inputs, false, false)?;
-    assert_eq!(values(&mut p, &c, KEYS.gross), [0., 0.]);
+    assert_eq!(values(&mut p, &c, KEYS.gross), [0.; 192]);
     assert!(
         p.update_provider("Missing", &mut inputs, false, false)
             .is_err()
@@ -742,23 +751,19 @@ fn import_refresh_keeps_the_rest_timestamp_and_respects_data_interval() -> Resul
     Ok(())
 }
 
-#[test]
-fn fixed_forecasts_match_python_across_clock_changes_and_gaps() {
-    use eos_parity::{Case, Report, Value as Golden};
-    let mut report = Report::new();
-    for call in Case::load("prediction/fixed_forecasts").unwrap().calls {
-        let w = World::new("schedule");
-        let mut c = config(&w);
-        merge(&mut c, call.arg("settings").unwrap().as_str().unwrap());
-        let start = datetime_in(
-            call.arg("start").unwrap().as_i64().unwrap() * 1_000_000,
-            "Europe/Berlin",
-        )
-        .unwrap();
-        let mut p = Prediction::new(&c).unwrap();
-        let mut m = measurement(&c);
-        let cache = Registry::new();
-        let transport = Fixtures::new(Vec::new());
+/// The records of the fixed providers after each update and its warnings about slots
+/// without a window.
+fn fixed_updates(steps: &[(i64, String)]) -> (Vec<Golden>, Vec<Golden>) {
+    let w = World::new("schedule");
+    let mut c = config(&w);
+    let mut p = Prediction::new(&c).unwrap();
+    let mut m = measurement(&c);
+    let cache = Registry::new();
+    let transport = Fixtures::new(Vec::new());
+    let mut updates = Vec::new();
+    for (start, settings) in steps {
+        merge(&mut c, settings);
+        let start = datetime_in(start * 1_000_000, "Europe/Berlin").unwrap();
         let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &transport);
         p.update_data(&mut inputs, false, false).unwrap();
         let mut results = Vec::new();
@@ -782,7 +787,44 @@ fn fixed_forecasts_match_python_across_clock_changes_and_gaps() {
             }
             results.push(Golden::list(rows));
         }
-        report.add(call.compare_result(Golden::list(results)));
+        updates.push(Golden::list(results));
+    }
+    let warnings = cache
+        .take_logs()
+        .into_iter()
+        .filter(|log| log.message.contains("no time window for"))
+        .map(|log| Golden::Str(log.message))
+        .collect();
+    (updates, warnings)
+}
+
+#[test]
+fn fixed_forecasts_match_python_across_clock_changes_and_gaps() {
+    let mut report = Report::new();
+    for call in Case::load("prediction/fixed_forecasts").unwrap().calls {
+        let start = call.arg("start").unwrap().as_i64().unwrap();
+        let settings = call.arg("settings").unwrap().as_str().unwrap();
+        let (mut updates, _) = fixed_updates(&[(start, settings.to_owned())]);
+        report.add(call.compare_result(updates.remove(0)));
+    }
+    report.finish();
+}
+
+#[test]
+fn fixed_schedule_changes_replace_stored_prices_and_report_gaps() {
+    let mut report = Report::new();
+    for call in Case::load("prediction/fixed_schedule_changes")
+        .unwrap()
+        .calls
+    {
+        let steps: Vec<(i64, serde_json::Value)> =
+            serde_json::from_str(call.arg("steps").unwrap().as_str().unwrap()).unwrap();
+        let steps: Vec<_> = steps.iter().map(|(at, s)| (*at, s.to_string())).collect();
+        let (results, warnings) = fixed_updates(&steps);
+        report.add(call.compare_result(Golden::map([
+            ("results", Golden::list(results)),
+            ("warnings", Golden::list(warnings)),
+        ])));
     }
     report.finish();
 }

@@ -770,6 +770,12 @@ TARGETS = {
             "Fixed fee, price and tariff schedules in a shared prediction pass",
         ),
         Target(
+            "pricesequence",
+            "pricesequence",
+            "parity.targets.pricesequence",
+            "price and tariff providers over several updates: market changes and source outages",
+        ),
+        Target(
             "forecastvalidity",
             "forecastvalidity",
             "parity.targets.forecastvalidity",

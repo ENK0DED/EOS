@@ -8,7 +8,7 @@
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::instant_us;
-use eos_pydantic::value::Value;
+use eos_pricefeed::priceabc::MAX_SLOTS;
 use eos_time::datetime::{DateTime, Units};
 use eos_time::timedelta::Num;
 use eos_timewindow::configabc::ValueTimeWindowSequence;
@@ -48,17 +48,18 @@ pub struct ElecFeeFixedInputs {
 
 /// `start_datetime.add(hours=total_hours)` of pendulum.
 ///
-/// Only nonempty schedules expand the whole interval into quarter hours.
-pub fn add_hours(start: &DateTime, hours: Option<i64>, expand: bool) -> Result<DateTime> {
+/// The schedule expands the whole interval into quarter hours, an empty one into zeros, so
+/// it is bounded like a price forecast.
+pub fn add_hours(start: &DateTime, hours: Option<i64>) -> Result<DateTime> {
     let Some(hours) = hours else {
         return Err(eos_data::DataError::type_error(
             "bad operand type for abs(): 'NoneType'",
         ));
     };
-    if !(0..=87_840_000).contains(&hours) || (expand && hours > 8192) {
-        return Err(eos_data::DataError::not_supported(
-            "fixed schedule beyond 32768 slots",
-        ));
+    if !(0..=MAX_SLOTS as i64 / 4).contains(&hours) {
+        return Err(eos_data::DataError::not_supported(format!(
+            "fixed schedule beyond {MAX_SLOTS} slots"
+        )));
     }
     Ok(start.add(&Units {
         hours: Num::Int(hours),
@@ -92,8 +93,7 @@ pub(crate) fn window_series(
 
 /// `ElecFeeFixed._update_data`: for each fee key, the value of its windows on the
 /// 15-minute grid from the start of the energy management over `prediction.hours` (per Wh
-/// for the `_wh` keys: the kWh value divided by 1000), or a single 0.0 at the start where
-/// the key has no window.
+/// for the `_wh` keys: the kWh value divided by 1000), 0.0 where the key has no window.
 ///
 /// # Errors
 ///
@@ -101,17 +101,8 @@ pub(crate) fn window_series(
 // WAITING (eos-data provider): `update(sequence, inputs)` of the provider trait.
 pub fn update_elecfeefixed(sequence: &mut DataSequence, inputs: &ElecFeeFixedInputs) -> Result<()> {
     for (key, windows) in ELEC_FEE_KEYS.iter().zip(&inputs.windows) {
-        if windows.windows.is_empty() {
-            // update_value(None, ...) normalizes the date through to_datetime(None).
-            let start = match &inputs.horizon.ems_start {
-                Some(dt) => dt.clone(),
-                None => crate::common::now_in(&eos_time::datetimeutil::Input::None)?,
-            };
-            sequence.update_value(&start, vec![((*key).to_owned(), Value::Float(0.0))])?;
-            continue;
-        }
         let start = ems_start(&inputs.horizon)?;
-        let end = add_hours(start, inputs.horizon.hours, true)?;
+        let end = add_hours(start, inputs.horizon.hours)?;
         let (index, mut values) = window_series(windows, start, &end, true)?;
         if key.ends_with("_wh") {
             for value in &mut values {

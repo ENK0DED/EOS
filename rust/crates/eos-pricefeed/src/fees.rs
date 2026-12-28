@@ -1,27 +1,22 @@
-//! Fee interpolation on a regular price grid without materializing the gaps
-//! between the requested range and neighbouring fee records.
+//! Fees on a regular price grid, each valid until the next one, without materializing
+//! the gap between the requested range and the fee record before it.
 
 use crate::{
     Result,
     priceabc::{PriceKeys, US_PER_SECOND, duration_of_seconds},
 };
 use eos_data::{
-    resample,
     sequence::{DataSequence, SeriesQuery},
     series::Column,
     timestamp::{DbTimestamp, datetime_utc, floor_div},
 };
 use eos_numeric::pyfmt;
-use std::collections::VecDeque;
 
 pub(crate) const BATCH: i64 = 2048;
 
 struct FeeColumn {
     key: &'static str,
-    previous: Option<(i64, f64)>,
-    pending: VecDeque<(i64, f64)>,
-    cursor: i64,
-    end: i64,
+    valid: Option<f64>,
     step: i64,
 }
 
@@ -31,31 +26,19 @@ fn point(fees: &mut DataSequence, key: &str, stamp: DbTimestamp) -> Result<f64> 
 }
 
 impl FeeColumn {
-    fn new(
-        fees: &mut DataSequence,
-        key: &'static str,
-        first: i64,
-        end: i64,
-        step: i64,
-    ) -> Result<Self> {
+    fn new(fees: &mut DataSequence, key: &'static str, first: i64, step: i64) -> Result<Self> {
         let start = DbTimestamp(floor_div(first, US_PER_SECOND));
         // With no earlier record, DataSequence prepends the first observation
         // one interval before the query, even if it is after the price window.
-        let previous = if let Some(t) = fees.db_previous_timestamp(start)? {
-            Some((floor_div(t.instant(), step) * step, point(fees, key, t)?))
-        } else if let Some(t) = fees.db_next_timestamp(DbTimestamp(start.0 - 1))? {
-            Some((first - step, point(fees, key, t)?))
-        } else {
-            None
+        let stamp = match fees.db_previous_timestamp(start)? {
+            Some(t) => Some(t),
+            None => fees.db_next_timestamp(DbTimestamp(start.0 - 1))?,
         };
-        Ok(Self {
-            key,
-            previous: previous.filter(|(_, v)| !v.is_nan()),
-            pending: VecDeque::new(),
-            cursor: first,
-            end,
-            step,
-        })
+        let valid = match stamp {
+            Some(t) => Some(point(fees, key, t)?).filter(|v| !v.is_nan()),
+            None => None,
+        };
+        Ok(Self { key, valid, step })
     }
 
     fn query(&self, start: i64, end: i64) -> Result<SeriesQuery> {
@@ -71,87 +54,32 @@ impl FeeColumn {
         })
     }
 
-    // Include the endpoint and the first strictly later observation, as in
-    // boundary="context". Only their bin labels matter for interpolation.
-    fn right_context(&mut self, fees: &mut DataSequence) -> Result<()> {
-        let end = DbTimestamp(floor_div(self.end, US_PER_SECOND));
-        let next = fees.db_next_timestamp(end)?;
-        let mut label = self.end;
-        let mut value = point(fees, self.key, end)?;
-        if let Some(t) = next {
-            let bin = floor_div(t.instant(), self.step) * self.step;
-            if bin == label {
-                // Both observations and the repeated boundary value can
-                // fall in the same bin. Use the data layer's exact mean.
-                let query = self.query(self.end, t.after().instant())?;
-                value = fees
-                    .key_to_series(self.key, &query)?
-                    .values
-                    .as_floats()
-                    .first()
-                    .copied()
-                    .unwrap_or(f64::NAN);
-            } else if value.is_nan() {
-                value = point(fees, self.key, t)?;
-                label = bin;
-            }
-        }
-        if !value.is_nan() {
-            self.pending.push_back((label, value));
-        }
-        Ok(())
-    }
-
-    // Read ahead to one real anchor beyond the requested batch, even when
-    // an entire page consists of nulls. Retain at most one extra page.
+    // A fee is valid until the next one, it does not change gradually. The grid of
+    // the prices is contiguous, so a batch reads exactly its own slots.
     fn values(&mut self, fees: &mut DataSequence, index: &[i64]) -> Result<Vec<f64>> {
-        let last = index[index.len() - 1];
-        while self.cursor < self.end && self.pending.back().is_none_or(|(t, _)| *t < last) {
-            let end = self
-                .cursor
-                .saturating_add(self.step.saturating_mul(BATCH))
-                .min(self.end);
-            let page = fees.key_to_series(self.key, &self.query(self.cursor, end)?)?;
-            self.pending.extend(
-                page.index
-                    .into_iter()
-                    .zip(page.values.as_floats())
-                    .filter(|(_, v)| !v.is_nan()),
-            );
-            self.cursor = end;
-            if end == self.end {
-                self.right_context(fees)?;
-            }
-        }
-        let mut labels = Vec::with_capacity(index.len() + 2);
-        let mut values = Vec::with_capacity(index.len() + 2);
-        if let Some((t, v)) = self.previous {
-            labels.push(t);
-            values.push(v);
-        }
-        let offset = labels.len();
+        let (Some(&first), Some(&last)) = (index.first(), index.last()) else {
+            return Ok(Vec::new());
+        };
+        let end = last.saturating_add(self.step);
+        let page = fees.key_to_series(self.key, &self.query(first, end)?)?;
+        let mut set = page
+            .index
+            .into_iter()
+            .zip(page.values.as_floats())
+            .filter(|(_, v)| !v.is_nan())
+            .peekable();
+        let mut values = Vec::with_capacity(index.len());
         for &t in index {
-            labels.push(t);
-            if self.pending.front().is_some_and(|(stamp, _)| *stamp == t) {
-                self.previous = self.pending.pop_front();
-                values.push(self.previous.map_or(f64::NAN, |(_, v)| v));
-            } else {
-                values.push(f64::NAN);
+            while let Some((_, v)) = set.next_if(|(stamp, _)| *stamp <= t) {
+                self.valid = Some(v);
             }
+            values.push(self.valid.unwrap_or(0.0));
         }
-        if let Some(&(t, v)) = self.pending.front() {
-            labels.push(t);
-            values.push(v);
-        }
-        let filled = resample::interpolate_time(&labels, &Column::Float(values)).as_floats();
-        Ok(filled[offset..offset + index.len()]
-            .iter()
-            .map(|&v| if v.is_nan() { 0.0 } else { v })
-            .collect())
+        Ok(values)
     }
 }
 
-/// Keep each fee's interpolation anchors across gross-price batches.
+/// Keep the valid value of each fee across gross-price batches.
 pub(crate) struct Fees<'a> {
     provider: Option<&'a mut DataSequence>,
     columns: Vec<FeeColumn>,
@@ -163,7 +91,6 @@ impl<'a> Fees<'a> {
         provider: Option<&'a mut DataSequence>,
         keys: &'a PriceKeys,
         first: i64,
-        end: i64,
         step: i64,
     ) -> Result<Self> {
         let mut this = Self {
@@ -177,8 +104,7 @@ impl<'a> Fees<'a> {
             && keys.fees.iter().all(|key| fees.validate_key(key).is_ok())
         {
             for key in keys.fees {
-                this.columns
-                    .push(FeeColumn::new(fees, key, first, end, step)?);
+                this.columns.push(FeeColumn::new(fees, key, first, step)?);
             }
         }
         Ok(this)

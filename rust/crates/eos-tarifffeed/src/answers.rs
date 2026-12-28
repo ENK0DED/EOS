@@ -47,23 +47,6 @@ fn empty_list() -> Field {
     Field::factory("list", || Value::List(Vec::new()))
 }
 
-/// `EnergyChartsElecPrice`.
-fn energy_charts_class() -> &'static Arc<ModelClass> {
-    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
-    CLASS.get_or_init(|| {
-        model(
-            "EnergyChartsElecPrice",
-            "akkudoktoreos.prediction.elecpriceenergycharts",
-        )
-        .field("license_info", Type::Str, Field::required())
-        .field("unix_seconds", list_of(Type::Int), Field::required())
-        .field("price", list_of(Type::Float), Field::required())
-        .field("unit", Type::Str, Field::required())
-        .field("deprecated", Type::Bool, Field::required())
-        .build()
-    })
-}
-
 /// `AkkudoktorElecPrice` with `AkkudoktorElecPriceMeta` and `AkkudoktorElecPriceValue`.
 fn akkudoktor_class() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
@@ -251,13 +234,16 @@ pub struct EnergyChartsElecPrice {
     pub price: Vec<f64>,
 }
 
-/// `ElecPriceEnergyCharts._validate_data(content)`.
+/// `ElecPriceEnergyCharts._validate_data(content)`, without the slots that have no price.
 ///
 /// # Errors
 ///
 /// `ValueError` with the text of the validation errors.
 pub fn validate_energy_charts(content: &[u8]) -> Result<EnergyChartsElecPrice> {
-    let instance = validate(energy_charts_class(), content)?;
+    let instance = validate(
+        eos_pricefeed::elecpriceenergycharts::energy_charts_class(),
+        content,
+    )?;
     let unix_seconds = list(field(&instance, "unix_seconds"))
         .iter()
         .map(|value| match value {
