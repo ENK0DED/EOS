@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { inject, computed, type Ref } from "vue";
+import { computed, inject, provide, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { Badge } from "@/components/ui/badge";
 import { jsonDraftKey } from "./editor";
-import { deepEqual, getAt, pathText, touches } from "./draft";
+import { deepEqual, getAt, pathText, setAt, touches } from "./draft";
 import { useFieldLabels } from "./labels";
 import {
   check,
@@ -102,7 +102,28 @@ function child(field: ChildField) {
     label: field.label,
   };
 }
+
+/** Counts the times the entries of a list changed place or content other than by an edit here. */
+const entriesChanged = inject<Ref<number> | null>("entriesChanged", null);
+let edited: unknown;
+const replaced = shallowRef(0);
+if (kind.value === "list") {
+  provide("entriesChanged", replaced);
+  watch(
+    () => props.value,
+    (next, previous) => {
+      if (!deepEqual(next, previous) && !deepEqual(next, edited)) replaced.value += 1;
+      edited = undefined;
+    },
+  );
+}
 function update(at: Path, next: unknown) {
+  const own = at.length > props.path.length;
+  // Entries are known by their place only. A new one at the end leaves the others alone.
+  const appended =
+    Array.isArray(next) && Array.isArray(props.value) && next.length > props.value.length;
+  if (own) edited = setAt(edited ?? props.value, at.slice(props.path.length), next);
+  else if (appended) edited = next;
   emit("update", at, next);
 }
 </script>
@@ -171,7 +192,12 @@ function update(at: Path, next: unknown) {
       @json-draft="(text) => jsonDrafts?.change(path, text)"
       @update="(next) => update(path, next)"
     />
-    <PeakPower v-if="fromModules" :disabled="disabled" @update="(next) => update(path, next)" />
+    <PeakPower
+      v-if="fromModules"
+      :key="entriesChanged ?? 0"
+      :disabled="disabled"
+      @update="(next) => update(path, next)"
+    />
   </div>
 </template>
 <style scoped>

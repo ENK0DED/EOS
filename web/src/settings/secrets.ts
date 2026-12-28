@@ -52,6 +52,13 @@ export function stripMasked(value: unknown): unknown {
   return value;
 }
 
+/** Whether the value of the key holds a credential in clear, itself or anywhere below it. */
+export function containsSecret(key: string, value: unknown): boolean {
+  if (value !== null && typeof value === "object")
+    return Object.entries(value).some(([name, item]) => containsSecret(name, item));
+  return isSecretKey(key) && value != null && value !== "" && !isMasked(key, value);
+}
+
 /** Whether the value holds a mask anywhere below it. */
 export function containsMask(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(containsMask);

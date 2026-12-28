@@ -38,6 +38,8 @@ export function formats(locale: string, timeZone: string, minor = false) {
     return cache.get(key)!.format(value);
   };
   const clock = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
+  const time = dateTime(clock);
+  const zonedTime = dateTime({ ...clock, timeZoneName: "shortOffset" });
   return {
     currency,
     priceUnit,
@@ -48,7 +50,10 @@ export function formats(locale: string, timeZone: string, minor = false) {
     money: (value: number | null | undefined, digits = 2) => number(value, digits, currency),
     shortDate: dateTime({ month: "short", day: "numeric" }),
     date: dateTime({ weekday: "long", day: "numeric", month: "long" }),
-    time: dateTime(clock),
+    time,
+    /** The time, with its offset in the hour that repeats at the end of summer time. */
+    exactTime: (ms: number) =>
+      [-1, 1].some((step) => time(ms) === time(ms + step * 3_600_000)) ? zonedTime(ms) : time(ms),
     stamp: dateTime({ ...clock, day: "numeric", month: "short", timeZoneName: "shortOffset" }),
     fullStamp: dateTime({
       ...clock,
@@ -79,6 +84,7 @@ export function useFormat() {
     shortDate: (ms: number) => f.value.shortDate(ms),
     date: (ms: number) => f.value.date(ms),
     time: (ms: number) => f.value.time(ms),
+    exactTime: (ms: number) => f.value.exactTime(ms),
     stamp: (ms: number) => f.value.stamp(ms),
     fullStamp: (ms: number) => f.value.fullStamp(ms),
     day: (ms: number) => f.value.day(ms),

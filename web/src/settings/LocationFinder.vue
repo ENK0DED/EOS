@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Fill in the coordinates from a search for a place or from Home Assistant. */
-import { computed, onScopeDispose, shallowRef } from "vue";
+import { computed, nextTick, onScopeDispose, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Home01Icon, Search01Icon } from "@hugeicons/core-free-icons";
@@ -27,7 +27,10 @@ const places = shallowRef<readonly Place[]>([]);
 const message = shallowRef<string | null>(null);
 const failed = shallowRef(false);
 const supported = shallowRef(true);
-const canSearch = computed(() => !props.disabled && !pending.value && isSearchable(text.value));
+const canSearch = computed(() => !props.disabled && isSearchable(text.value));
+const status = useTemplateRef("status");
+/** Keep the focus here when the button that had it goes away. */
+const rest = () => nextTick(() => status.value?.focus());
 const lifetime = new AbortController();
 onScopeDispose(() => lifetime.abort());
 
@@ -53,7 +56,7 @@ const search = () =>
     if (!isSearchable(text.value)) return;
     try {
       const found = await findPlaces(text.value, locale.value, lifetime.signal);
-      show(found, found.length ? null : t("settings.place.none"));
+      show(found, t("settings.place.found", found.length));
     } catch {
       show([], t("settings.place.unavailable"), true);
     }
@@ -63,9 +66,12 @@ const askHome = () =>
   look("home", async () => {
     try {
       const home = await read(api.homeLocation());
-      show([{ name: "Home Assistant", ...home }]);
+      show([{ name: "Home Assistant", ...home }], t("settings.place.found", 1));
     } catch (error) {
-      if (isApiError(error) && isNotFound(error)) supported.value = false;
+      if (isApiError(error) && isNotFound(error)) {
+        supported.value = false;
+        void rest();
+      }
       const access = isApiError(error) && error.status === 503;
       show([], t(access ? "settings.place.homeAccess" : "settings.place.homeFailed"), true);
     }
@@ -76,6 +82,7 @@ function use({ latitude, longitude }: Place) {
   emit("update", ["general", "longitude"], longitude);
   text.value = "";
   show([], t("settings.place.used"));
+  void rest();
 }
 const position = (place: Place) =>
   [place.latitude, place.longitude]
@@ -98,7 +105,12 @@ const position = (place: Place) =>
             :placeholder="t('settings.place.example')"
             @value-change="(next: string) => (text = next)"
           />
-          <Button type="submit" variant="outline" size="lg" :disabled="!canSearch">
+          <Button
+            type="submit"
+            variant="outline"
+            size="lg"
+            :disabled="!canSearch || pending === 'home'"
+          >
             <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
               t(pending === "search" ? "settings.place.searching" : "settings.place.search")
             }}
@@ -111,13 +123,21 @@ const position = (place: Place) =>
       v-if="homeAssistant && supported"
       class="justify-self-start"
       variant="outline"
-      :disabled="disabled || !!pending"
+      :disabled="disabled || pending === 'search'"
       @click="askHome"
     >
       <HugeiconsIcon :icon="Home01Icon" :stroke-width="2" aria-hidden="true" />{{
         t(pending === "home" ? "settings.place.asking" : "settings.place.fromHome")
       }}
     </Button>
+    <p
+      ref="status"
+      tabindex="-1"
+      :role="failed ? 'alert' : 'status'"
+      :class="failed ? 'problem' : message ? 'muted' : 'sr-only'"
+    >
+      {{ message }}
+    </p>
     <ul v-if="places.length" class="divide-y" :aria-label="t('settings.place.results')">
       <li
         v-for="place in places"
@@ -138,9 +158,6 @@ const position = (place: Place) =>
         >
       </li>
     </ul>
-    <p v-if="message" :role="failed ? 'alert' : 'status'" :class="failed ? 'problem' : 'muted'">
-      {{ message }}
-    </p>
     <i18n-t keypath="settings.place.credit" tag="p" class="hint" scope="global">
       <a class="underline" href="https://www.geonames.org/" target="_blank" rel="noreferrer"
         >GeoNames</a

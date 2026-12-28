@@ -3,21 +3,24 @@ import {
   acceptServer,
   applyEdits,
   createJsonDrafts,
+  createSecretTags,
   guardedWrite,
+  isHidden,
   jsonDraftKey,
   refusal,
   saveEdits,
 } from "./editor";
-import { computed, provide, shallowRef, watch } from "vue";
+import { computed, nextTick, provide, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
+import { Effect } from "effect";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, type Config, type Readiness } from "@/api";
+import { api, isApiError, isNotFound, type ApiError, type Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -40,7 +43,10 @@ import {
   touches,
   type Change,
 } from "./draft";
-import { nodeAt, problemsOf, rootNode, titleOf, type Path } from "./schema";
+import { problemsAt, rootNode, titleOf, type Path } from "./schema";
+import { containsSecret } from "./secrets";
+import { usePathLabel } from "./labels";
+import type { ReadinessState } from "./readiness";
 import {
   changesIn,
   isSectionId,
@@ -49,7 +55,7 @@ import {
   type Section,
   type SectionId,
 } from "./sections";
-import { needsSetup } from "./setup";
+import { needsSetup, openSteps } from "./setup";
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -58,18 +64,16 @@ provide("initialField", typeof route.query.path === "string" ? route.query.path 
 const { config, busy, unsaved, loading, loadError, execute, read, applyConfig, refresh } =
   useHome();
 
-/** Null while it is read and on a server that cannot tell. */
-const readiness = shallowRef<Readiness | null>(null);
-watch(
-  config,
-  async (next, _, onCleanup) => {
-    let current = true;
-    onCleanup(() => (current = false));
-    const answer = next && (await read(api.readiness()).catch(() => null));
-    if (current) readiness.value = answer;
-  },
-  { immediate: true },
-);
+const readiness = shallowRef<ReadinessState>("loading");
+let readinessCheck = 0;
+async function checkReadiness() {
+  const check = ++readinessCheck;
+  const answer = await read(api.readiness()).catch((error: unknown) =>
+    isApiError(error) && isNotFound(error) ? "absent" : "failed",
+  );
+  if (check === readinessCheck) readiness.value = answer;
+}
+watch(config, (next) => next && void checkReadiness(), { immediate: true });
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
@@ -90,6 +94,8 @@ const open = computed<Change[]>(() =>
 const jsonDrafts = createJsonDrafts();
 provide(jsonDraftKey, jsonDrafts);
 const invalid = computed(jsonDrafts.entries);
+const secretTags = createSecretTags((path) => read(api.configValue(path)));
+const pathLabel = usePathLabel();
 const pending = computed(() => [
   ...open.value,
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
@@ -97,33 +103,48 @@ const pending = computed(() => [
 
 /** An edit that waits for a decision, because the server's value changed as well. */
 type Conflict = { path: Path; removal: boolean };
-const conflicts = shallowRef<Conflict[]>([]);
+const raised = shallowRef<Conflict[]>([]);
+const conflicts = computed(() => raised.value.filter(stillOpen));
 function stillOpen({ path, removal }: Conflict) {
+  if (invalid.value.some((field) => touches(field, path))) return true;
   const [server, own] = [getAt(base.value, path), getAt(draft.value, path)];
   return removal ? server !== undefined && own === undefined : !deepEqual(server, own);
 }
+/** Add conflicts, one for each path, and drop those that are settled. */
+function raise(found: readonly Conflict[]) {
+  const all = [...raised.value, ...found].filter(stillOpen);
+  raised.value = [...new Map(all.map((item) => [JSON.stringify(item.path), item])).values()];
+}
 
-function settle(conflict: Conflict, useServer: boolean) {
+const heading = useTemplateRef("heading");
+const conflictList = useTemplateRef("conflictList");
+async function settle(conflict: Conflict, useServer: boolean) {
+  const { path } = conflict;
+  const replaced = secretTags.below(pathText(path));
+  secretTags.forget(pathText(path));
   if (useServer && draft.value) {
-    draft.value = takeOver(draft.value, base.value, conflict.path);
-    clearErrors(conflict.path);
-  }
-  conflicts.value = conflicts.value.filter((item) => item !== conflict);
+    for (const field of invalid.value) if (touches(field, path)) jsonDrafts.change(field.path);
+    draft.value = takeOver(draft.value, base.value, path);
+  } else replaced.forEach(secretTags.begin);
+  clearErrors(path);
+  raised.value = raised.value.filter((item) => item !== conflict);
+  // The pressed button is gone: go on with the next decision, or with the page.
+  await nextTick();
+  (conflictList.value?.querySelector("button") ?? heading.value)?.focus();
 }
 
 function loadDraft(next: Config, pending: readonly Change[]) {
-  const shown = base.value && draft.value ? { base: base.value, draft: draft.value } : undefined;
+  const shown =
+    base.value && draft.value
+      ? { base: base.value, draft: draft.value, invalid: invalid.value }
+      : undefined;
   const accepted = acceptServer(next, pending, shown);
   base.value = accepted.base;
   draft.value = accepted.draft;
-  const unresolved = [
-    ...conflicts.value,
+  raise([
     ...accepted.conflicts.map((path) => ({ path, removal: true })),
     ...accepted.changed.map((path) => ({ path, removal: false })),
-  ].filter(stillOpen);
-  conflicts.value = [
-    ...new Map(unresolved.map((item) => [JSON.stringify(item.path), item])).values(),
-  ];
+  ]);
 }
 
 watch(
@@ -142,7 +163,9 @@ const section = computed<SectionId>(() => {
   return initialSection;
 });
 const current = computed(() => sections.find((item) => item.id === section.value)!);
-const setupNeeded = computed(() => (config.value ? needsSetup(config.value) : false));
+const setupNeeded = computed(
+  () => !!config.value && openSteps(config.value, readiness.value).length > 0,
+);
 
 const pathsOf = (item: Section): Path[] => {
   if (item.id === "advanced") return [[]];
@@ -156,14 +179,17 @@ const counts = computed(() =>
 );
 
 const problems = computed(() =>
-  open.value.flatMap((change) => problemsOf(nodeAt(change.path), change.value, change.path)),
+  open.value.flatMap((change) => problemsAt(change.path, change.value)),
 );
 const disabled = computed(() => busy.value !== null);
 
 function update(path: Path, value: unknown) {
   if (!draft.value) return;
+  const stored = getAt(base.value, path);
+  if (value === stored) secretTags.forget(pathText(path));
+  else if (isHidden(path, stored)) secretTags.begin(pathText(path));
   draft.value = setAt(draft.value, path, value);
-  conflicts.value = conflicts.value.filter(stillOpen);
+  raise([]);
   clearErrors(path);
 }
 
@@ -183,26 +209,49 @@ function stageWeatherPreset() {
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
   if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
-  const program = applyEdits(open.value, paths, guardedWrite(api, base.value), invalid.value);
+  const edits = open.value;
+  const write = guardedWrite(api, base.value, secretTags);
+  const program = applyEdits(edits, paths, write, invalid.value, base.value);
   if (!program) return false;
   const outcome = await execute(program, "settings");
   if (!outcome) return false;
+  outcome.accepted.forEach(secretTags.forget);
   if (outcome.last) {
     loadDraft(outcome.last, outcome.remaining);
     applyConfig(outcome.last, outcome.persistence === "pending");
   }
   const { failed } = outcome;
-  const reason = failed && refusal(failed.error);
+  if (!failed) {
+    errors.value = {};
+    return changesIn(outcome.remaining, paths).length === 0;
+  }
+  const { path, error } = failed;
+  const reason = refusal(error);
+  // The write may be in effect, which does not put it into the file.
+  if (reason === "unanswered") unsaved.value = true;
   // Show what the server has now, before the edit is tried again.
-  if (reason) await refresh();
-  errors.value = failed
-    ? { [failed.path]: reason ? t(`settings.refusal.${reason}`) : failed.error.message }
-    : {};
-  return outcome.failed === null && changesIn(outcome.remaining, paths).length === 0;
+  if (reason) {
+    await refresh();
+    await nextTick();
+  }
+  if (reason === "stale")
+    raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
+  const edit = edits.find((change) => pathText(change.path) === path);
+  if (reason === "unanswered" && !open.value.some((change) => pathText(change.path) === path)) {
+    // Read back: the server has the value.
+    errors.value = {};
+    return changesIn(pending.value, paths).length === 0;
+  }
+  const secret = edit && containsSecret(edit.path.at(-1) ?? "", edit.value);
+  errors.value = {
+    [path]: reason || secret ? t(`settings.refusal.${reason ?? "secret"}`) : error.message,
+  };
+  return false;
 }
 
 function discard() {
-  conflicts.value = [];
+  raised.value = [];
+  secretTags.clear();
   jsonDrafts.discard();
   if (base.value) draft.value = structuredClone(base.value);
   errors.value = {};
@@ -215,6 +264,12 @@ async function save(): Promise<boolean> {
   applyConfig(saved.last, false);
   return true;
 }
+/** Save everything, then tell with a fresh answer whether something is missing. */
+async function finish(): Promise<boolean> {
+  if (!(await save())) return false;
+  await checkReadiness();
+  return true;
+}
 async function reset() {
   const next = await execute(api.resetConfig(), "reset");
   if (next) {
@@ -223,7 +278,11 @@ async function reset() {
   }
 }
 async function revert(id: string) {
-  const next = await execute(api.revertConfig(id), "revert");
+  const lost = (error: ApiError) =>
+    Effect.sync(() => {
+      if (refusal(error) === "unanswered") unsaved.value = true;
+    });
+  const next = await execute(api.revertConfig(id).pipe(Effect.tapError(lost)), "revert");
   if (next) {
     discard();
     applyConfig(next, true);
@@ -242,7 +301,7 @@ useEventListener(window, "beforeunload", (event: BeforeUnloadEvent) => {
 });
 const refused = computed(() => {
   const [path, message] = Object.entries(errors.value)[0] ?? [];
-  return path === undefined ? null : { path, message };
+  return path === undefined ? null : { path: pathLabel(path.split("/")), message };
 });
 function leave() {
   const target = leaving.value;
@@ -308,31 +367,35 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
-        <div
-          v-for="item in conflicts"
-          :key="JSON.stringify(item.path)"
-          class="line flex-wrap gap-3"
-        >
-          <p role="alert" class="problem">
-            {{
-              t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
-                path: pathText(item.path),
-              })
-            }}
-          </p>
-          <Button variant="outline" :disabled="disabled" @click="settle(item, true)">{{
-            item.removal
-              ? t("settings.keepEntry", { name: item.path.at(-1) })
-              : t("settings.useServer")
-          }}</Button>
-          <Button variant="outline" :disabled="disabled" @click="settle(item, false)">{{
-            item.removal
-              ? t("settings.confirmRemoval", { name: item.path.at(-1) })
-              : t("settings.keepEdit")
-          }}</Button>
+        <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
+          <div
+            v-for="item in conflicts"
+            :key="JSON.stringify(item.path)"
+            class="line flex-wrap gap-3"
+          >
+            <p role="alert" class="problem">
+              {{
+                t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
+                  path: pathLabel(item.path),
+                })
+              }}
+            </p>
+            <Button variant="outline" :disabled="disabled" @click="settle(item, true)">{{
+              item.removal
+                ? t("settings.keepEntry", { name: item.path.at(-1) })
+                : t("settings.useServer")
+            }}</Button>
+            <Button variant="outline" :disabled="disabled" @click="settle(item, false)">{{
+              item.removal
+                ? t("settings.confirmRemoval", { name: item.path.at(-1) })
+                : t("settings.keepEdit")
+            }}</Button>
+          </div>
         </div>
         <div class="content-head">
-          <h2 class="section-title">{{ t(`settings.section.${section}`) }}</h2>
+          <h2 ref="heading" tabindex="-1" class="section-title">
+            {{ t(`settings.section.${section}`) }}
+          </h2>
           <p class="muted">{{ t(`settings.sectionHint.${section}`) }}</p>
         </div>
 
@@ -352,7 +415,7 @@ const status = computed(() => {
 
         <LocationFinder
           v-if="section === 'location'"
-          :home-assistant="!!readiness"
+          :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
           :disabled="disabled"
           @update="update"
         />
@@ -366,7 +429,8 @@ const status = computed(() => {
           :disabled="disabled"
           :readiness="readiness"
           :apply="apply"
-          :finish="save"
+          :finish="finish"
+          @recheck="checkReadiness"
           @update="update"
         />
 

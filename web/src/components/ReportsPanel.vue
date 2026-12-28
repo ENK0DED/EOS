@@ -40,7 +40,7 @@ async function show(id: string) {
   selected.value = id;
   text.value = null;
   const report = await read(api.failureReport(id)).catch(() => undefined);
-  if (selected.value === id) text.value = report && JSON.stringify(report, null, 2);
+  if (selected.value === id) text.value = report;
 }
 watch(
   () => props.initial,
