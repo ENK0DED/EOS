@@ -26,5 +26,6 @@ pub mod series;
 pub mod settings;
 pub mod store;
 pub mod timestamp;
+pub mod validity;
 
 pub use error::{DataError, Result};

@@ -770,6 +770,12 @@ TARGETS = {
             "Fixed fee, price and tariff schedules in a shared prediction pass",
         ),
         Target(
+            "forecastvalidity",
+            "forecastvalidity",
+            "parity.targets.forecastvalidity",
+            "how long a stored forecast value is valid",
+        ),
+        Target(
             "optimization_comfort",
             "optimization/comfort",
             "parity.targets.optimizationcomfort",
