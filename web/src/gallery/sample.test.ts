@@ -63,7 +63,11 @@ describe("the sample home", () => {
       api.setConfig("prediction/hours", 24),
       api.modelAction("adaptive-pv", "retrain"),
       api.run({}, "id"),
+      api.readiness(),
+      api.homeLocation(),
+      api.predictionOverview(),
+      api.failureReports().pipe(Effect.flatMap(([newest]) => api.failureReport(newest!.report_id))),
     ]);
-    await expect(Effect.runPromise(read)).resolves.toHaveLength(12);
+    await expect(Effect.runPromise(read)).resolves.toHaveLength(16);
   });
 });

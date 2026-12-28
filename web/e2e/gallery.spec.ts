@@ -29,6 +29,7 @@ test("the gallery opens from the About dialog and shows every sample without the
     "These zones are no longer available.",
     "The home time zone changed. Check the times",
     "Could not read the zone.",
+    "Musterstadt, Hessen, Germany",
   ])
     await expect(page.locator("[data-specimen]").getByText(text).first()).toBeVisible();
 

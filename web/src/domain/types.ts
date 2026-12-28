@@ -71,6 +71,8 @@ export interface Entry {
   readonly soc: number | null;
   /** Electric power [kW]; for a battery the change of its stored energy. */
   readonly power: number | null;
+  /** Highest power a battery takes from solar surplus [kW], if its adapter applies a limit. */
+  readonly solarLimit?: number | null;
   /** Planned heat output [kW]. */
   readonly heat: number | null;
   /** Energy of the device in the interval [kWh]. */

@@ -41,7 +41,7 @@ function use() {
     >
     <CollapsiblePanel>
       <form class="flex flex-wrap items-end gap-3 pt-3" @submit.prevent="use">
-        <Field class="field grow basis-32" :disabled="disabled">
+        <Field class="field grow basis-44" :disabled="disabled">
           <FieldLabel class="label">{{ t("settings.modules.count") }}</FieldLabel>
           <NumberInput
             :value="count"
@@ -53,7 +53,7 @@ function use() {
             <NumberInputGroup class="control"><NumberInputControl /></NumberInputGroup>
           </NumberInput>
         </Field>
-        <Field class="field grow basis-32" :disabled="disabled">
+        <Field class="field grow basis-44" :disabled="disabled">
           <FieldLabel class="label">{{ t("settings.modules.watts") }}</FieldLabel>
           <NumberInput
             :value="watts"
