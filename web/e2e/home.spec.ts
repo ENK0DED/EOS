@@ -1800,6 +1800,71 @@ test("keeping a secret that somebody set meanwhile still asks when it changes ag
   app.check();
 });
 
+test("the set-up keeps edits in view and tells a failed check from nothing missing", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.elecfee.provider = "ElecFeeFixed";
+  config.prediction.hours = 12;
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/**", (route) => {
+    const request = route.request();
+    if (request.method() !== "PUT") return route.fallback();
+    const [section, key] = request.url().split("/v1/config/")[1]!.split("/");
+    if (key) config[section!][key] = request.postDataJSON();
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/setup");
+  const steps = page.locator(".steps");
+  await steps.getByRole("button", { name: /Prices/ }).click();
+  // Clearing the fees keeps their field until the change is applied.
+  const fees = page.locator('[id="field-elecfee/provider"]');
+  await fees.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Not set" }).click();
+  await expect(fees.getByRole("combobox")).toContainText("Not set");
+  await page.getByRole("button", { name: "Apply and continue" }).click();
+  await expect(steps.locator("[aria-current=step]")).toContainText("Planning");
+  expect(config.elecfee.provider).toBeNull();
+  // An older server does not check, so the page tells that the forecasts end too early.
+  await expect(page.getByText(/^The forecasts cover 12 h, but the plan covers 24 h/)).toBeVisible();
+  let ready: (() => void) | undefined;
+  await page.route("**/v1/config/readiness", async (route) => {
+    await new Promise<void>((resolve) => {
+      ready = resolve;
+    });
+    return route.fulfill(problem(503, "Busy", "Busy"));
+  });
+  // An edit during the check after the save stays in view.
+  const finish = page.getByRole("button", { name: "Apply and save all changes", exact: true });
+  await finish.click();
+  await expect.poll(() => ready).toBeDefined();
+  const hours = page.locator('[id="field-prediction/hours"] input[type=text]');
+  await hours.fill("20");
+  await hours.press("Tab");
+  ready!();
+  await expect(page.getByText("Wattwerk could not check what is still missing.")).toBeVisible();
+  await expect(hours).toHaveValue("20");
+  await expect(page.locator(".done")).toHaveCount(0);
+  await page.unroute("**/v1/config/readiness");
+  let status = 503;
+  await page.route("**/v1/config/readiness", (route) =>
+    status === 503
+      ? route.fulfill(problem(503, "Busy", "Busy"))
+      : route.fulfill({ body: golden("c/readiness").get("first start")!.body }),
+  );
+  await finish.click();
+  const result = page.locator(".done");
+  await expect(result).toContainText("could not check everything, but some settings");
+  status = 200;
+  await result.getByRole("button", { name: "Try again" }).click();
+  await expect(result).not.toContainText("could not check");
+  await steps.getByRole("button", { name: /Planning/ }).click();
+  await expect(result).toHaveCount(0);
+  await expect(hours).toHaveValue("20");
+  app.check();
+});
+
 test("wizard steps leave separate changes pending until an explicit save of all settings", async ({
   page,
 }) => {

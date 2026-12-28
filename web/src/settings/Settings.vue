@@ -296,11 +296,14 @@ async function save(): Promise<boolean> {
   applyConfig(saved.last, false);
   return true;
 }
-/** Save everything, then tell with a fresh answer whether something is missing. */
+/**
+ * Save everything, then tell with a fresh answer whether something is missing. False also with
+ * edits made during that check, so that no result takes the place of their fields.
+ */
 async function finish(): Promise<boolean> {
   if (!(await save())) return false;
   await checkReadiness();
-  return true;
+  return pending.value.length === 0;
 }
 
 /**

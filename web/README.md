@@ -36,8 +36,9 @@ after you decided to keep your replacement.
 Names of new devices use letters, digits, `-` and `_`. Blank list and map entries are refused.
 
 **Set-up** lists for each step what the server still needs before it can plan, and on the
-last step what is open elsewhere. If that check fails, it says so. The page applies its own
-rules only with a server that has no `GET /v1/config/readiness`. In the **Location** step you can search for a place.
+last step what is open elsewhere. If that check fails, it says so and offers to try again. The
+page applies its own, smaller set of rules (forecast sources, solar panels and horizons) only
+without an answer of `GET /v1/config/readiness`. In the **Location** step you can search for a place.
 The browser sends the text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only
 when you start the search, and Wattwerk does not store it. **Ask Home Assistant** reads the
 position of the home that Home Assistant knows. Both only fill in the fields. In **Solar**,

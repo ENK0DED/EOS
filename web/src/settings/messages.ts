@@ -858,9 +858,17 @@ const settings: Copy = {
       "Wattwerk has what it needs to plan. The first plan appears on the overview.",
       "Wattwerk hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",
     ],
+    doneManual: [
+      "Wattwerk has what it needs. It plans only when you start a run.",
+      "Wattwerk hat alles Nötige. Es plant nur, wenn du eine Planung startest.",
+    ],
     doneUnknown: [
       "Wattwerk could not check whether settings needed for planning are missing.",
       "Wattwerk konnte nicht prüfen, ob für die Planung nötige Angaben fehlen.",
+    ],
+    unknownMissing: [
+      "Wattwerk could not check everything, but some settings needed for planning are still missing.",
+      "Wattwerk konnte nicht alles prüfen, aber einige für die Planung nötige Angaben fehlen noch.",
     ],
     unknown: [
       "Wattwerk could not check what is still missing.",
