@@ -112,7 +112,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -175,7 +176,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/a%2Fb%20c%3F%C3%A4?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/a%2Fb%20c%3F%C3%A4?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -238,7 +240,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -301,7 +304,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -369,7 +373,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -431,7 +436,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -494,7 +500,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -557,7 +564,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -620,7 +628,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=7"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=7"],
+    "messages": []
    }
   },
   {
@@ -683,7 +692,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastpvnode", "Failed to fetch pvforecast from pvnode: 401 Client Error: Error for url: https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    ]
    }
   },
   {
@@ -742,7 +754,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastpvnode", "Failed to fetch pvforecast from pvnode: EOS parity: fixture fails GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    ]
    }
   },
   {
@@ -805,7 +820,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -868,7 +884,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -931,7 +948,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -994,7 +1012,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1057,7 +1076,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1120,7 +1140,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1183,7 +1204,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1246,7 +1268,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1309,7 +1332,13 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [9], "b64": "AAAAAAAAAAAA"}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvnode", "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]"],
+     ["WARNING", "prediction.pvforecastpvnode", "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]"],
+     ["WARNING", "prediction.pvforecastpvnode", "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]"],
+     ["WARNING", "prediction.pvforecastpvnode", "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]"]
+    ]
    }
   },
   {
@@ -1372,7 +1401,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1435,7 +1465,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   },
   {
@@ -1498,7 +1529,8 @@
       "none": {"$shared": "s9"}
      }
     },
-    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"],
+    "messages": []
    }
   }
  ]

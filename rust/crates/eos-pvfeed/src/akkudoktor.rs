@@ -8,6 +8,7 @@ use eos_time::datetimeutil::compare_datetimes;
 use std::sync::Arc;
 /// PVForecastAkkudoktor.provider_id.
 pub const ID: &str = "PVForecastAkkudoktor";
+const MODULE: &str = "prediction.pvforecastakkudoktor";
 /// Configuration paths used by predictionabc.cache_request.
 pub const CACHE_PATHS: &[&str] = &[
     "general/latitude",
@@ -146,9 +147,38 @@ fn schema() -> Arc<ModelClass> {
         )
         .build()
 }
+/// An answer that is not as expected, logged and raised.
+fn schema_change(text: String) -> DataError {
+    eos_log::error!(MODULE, "Akkudoktor schema change: {text}");
+    DataError::value(text)
+}
+/// `_update_data` before it asks for a forecast of either backend.
+///
+/// # Errors
+///
+/// No planes are configured.
+pub fn check_planes(settings: &ModelInstance) -> Result<()> {
+    if list(section(settings, "planes")?).is_empty() {
+        let text = "Requested PV forecast, but no planes configured.";
+        eos_log::error!(MODULE, "Configuration error: {text}");
+        return Err(DataError::value(text));
+    }
+    Ok(())
+}
+/// The advice to use the local backend, on each update with the remote one.
+pub fn warn_remote() {
+    eos_log::warning!(
+        MODULE,
+        "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. \
+         It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set \
+         `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast \
+         inside EOS."
+    );
+}
 /// _validate_data, with field locations and messages from model_validate_json.
 pub fn parse(body: &[u8]) -> Result<Value> {
     validate(&schema(), body, true)
+        .inspect_err(|e| eos_log::error!(MODULE, "Akkudoktor schema change: {}", e.message))
 }
 /// _url for a single plane, including optional horizon and the API azimuth convention.
 pub fn plane_url(i: &AkkudoktorInputs<'_>, plane: &Value) -> Result<String> {
@@ -156,8 +186,11 @@ pub fn plane_url(i: &AkkudoktorInputs<'_>, plane: &Value) -> Result<String> {
         DataError::type_error("float() argument must be a string or a real number, not 'NoneType'")
     })?;
     let required = |key| {
-        number(field(plane, key))
-            .ok_or_else(|| DataError::value(format!("{ID} is missing plane {key} configuration")))
+        number(field(plane, key)).ok_or_else(|| {
+            let text = format!("{ID} is missing plane {key} configuration");
+            eos_log::error!(MODULE, "{text}");
+            DataError::value(text)
+        })
     };
     let mut params = vec![
         (
@@ -220,11 +253,6 @@ fn index_error() -> DataError {
 /// First answer contributes all planes. Later answers contribute their first plane.
 pub fn forecast(i: &AkkudoktorInputs<'_>, t: &dyn Transport) -> Result<Value> {
     let planes = i.site.planes()?;
-    if planes.is_empty() {
-        return Err(DataError::value(
-            "Requested PV forecast, but no planes configured.",
-        ));
-    }
     if text(section(i.site.settings, "akkudoktor")?, "backend") == "local" {
         return Err(DataError::not_implemented(
             "Use the local Akkudoktor provider",
@@ -300,6 +328,8 @@ pub fn update(
     i: &AkkudoktorInputs<'_>,
     t: &dyn Transport,
 ) -> Result<DateTime> {
+    check_planes(i.site.settings)?;
+    warn_remote();
     let data = forecast(i, t)?;
     apply(seq, i, &data)?;
     datetime(Input::None, i.site.zone)
@@ -310,7 +340,7 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     let zone = i.site.zone;
     let answer = text(field(data, "meta"), "timezone");
     if zone != Some(answer) {
-        return Err(DataError::value(format!(
+        return Err(schema_change(format!(
             "Configured timezone '{}' does not match Akkudoktor timezone '{answer}'.",
             zone.unwrap_or("None")
         )));
@@ -328,14 +358,14 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
         let last = values.last().ok_or_else(index_error)?;
         let dt = date(field(last, "datetime"), zone)?;
         if compare_datetimes(&dt, &horizon, &Input::None)?.lt() {
-            return Err(DataError::value(format!(
+            return Err(schema_change(format!(
                 "The forecast must cover at least the `{}` prediction horizon, but only data up to `{}` is given in forecast data for plane `{idx}`.",
                 horizon.str()?,
                 dt.str()?
             )));
         }
         if (values.len() as i64) < count {
-            return Err(DataError::value(format!(
+            return Err(schema_change(format!(
                 "The forecast must cover at least `{count}` hours, but only `{}` data sets are given in forecast data for plane `{idx}`.",
                 values.len()
             )));

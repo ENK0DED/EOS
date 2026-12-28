@@ -849,27 +849,30 @@ fn recorded_pv_forecasts_through_the_adapter_reader() {
             .ok()
             .and_then(|v| v.as_str().ok());
         let client = HomeAssistant::new(&wire, supervisor);
-        let answer = client
-            .pv_entity(
-                field(settings, "base_url").as_str_like(),
-                field(settings, "token").as_str_like(),
-                field(settings, "entity_id").as_str_like().unwrap(),
-            )
-            .and_then(|state| {
-                update(
-                    &mut seq,
-                    &HomeAssistantInputs {
-                        settings: &model,
-                        zone,
-                        hours: setup.get("hours").unwrap().as_i64().unwrap(),
-                        start: start.as_ref(),
-                        supervisor_token: None,
-                        entity_state: Some(&state),
-                    },
-                    &wire,
+        let answer = feed::logged(eos_log::Level::Info, || {
+            client
+                .pv_entity(
+                    field(settings, "base_url").as_str_like(),
+                    field(settings, "token").as_str_like(),
+                    field(settings, "entity_id").as_str_like().unwrap(),
                 )
-            });
-        feed::result(&mut seq, &wire, answer.err(), None)
+                .and_then(|state| {
+                    update(
+                        &mut seq,
+                        &HomeAssistantInputs {
+                            settings: &model,
+                            zone,
+                            hours: setup.get("hours").unwrap().as_i64().unwrap(),
+                            start: start.as_ref(),
+                            supervisor_token: None,
+                            entity_state: Some(&state),
+                        },
+                        &wire,
+                    )
+                })
+                .err()
+        });
+        feed::result(&mut seq, &wire, answer, None)
     });
 }
 

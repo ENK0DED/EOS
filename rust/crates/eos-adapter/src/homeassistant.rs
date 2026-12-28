@@ -10,7 +10,7 @@ use eos_data::{
     timestamp::{instant_us, now},
 };
 use eos_emplan::emplan::plan::get_active_instructions;
-use eos_loadfeed::support::{check_body, field, http_error, list, request};
+use eos_loadfeed::support::{Failure, check_body, field, http_error, list, request_logged};
 use eos_optimization::solution::{Column, OptimizationSolution};
 use eos_providersettings::adapter::homeassistant::HOMEASSISTANT_ENTITY_ID_PREFIX as PREFIX;
 use eos_pydantic::value::{Dict, Value};
@@ -112,21 +112,19 @@ impl<'a> HomeAssistant<'a> {
         };
         let token = token.filter(|s| !s.is_empty()).ok_or_else(|| Error::runtime(
             "No Home Assistant access token available. Set 'pvforecast.homeassistant.token' (and 'base_url') when EOS is not running as a Home Assistant add-on."))?;
-        request(
-            self.transport,
-            &format!("{api}/states/{id}"),
-            &[
-                ("Authorization", &format!("Bearer {token}")),
-                ("Content-Type", "application/json"),
-            ],
-            30,
-            None,
-            Some(&format!(
-                "Failed to fetch pvforecast entity '{id}' from Home Assistant"
-            )),
-        )?
-        .json()
-        .map_err(http_error)
+        let url = format!("{api}/states/{id}");
+        let headers = [
+            ("Authorization", &*format!("Bearer {token}")),
+            ("Content-Type", "application/json"),
+        ];
+        let failure = Failure {
+            module: "prediction.pvforecasthomeassistant",
+            message: &format!("Failed to fetch pvforecast entity '{id}'"),
+            error: &format!("Failed to fetch pvforecast entity '{id}' from Home Assistant"),
+        };
+        request_logged(self.transport, &url, &headers, 30, None, &failure)?
+            .json()
+            .map_err(http_error)
     }
 
     /// Write one entity. Only 200 and 201 count as successful updates.

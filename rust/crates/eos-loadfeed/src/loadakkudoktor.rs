@@ -12,6 +12,9 @@ use eos_time::{
     timedelta::Num,
 };
 
+const MODULE: &str = "prediction.loadakkudoktor";
+/// `LOAD_ADJUSTMENT_STALE_DAYS`: load meters older than this correct nothing.
+const STALE_DAYS: i64 = 7;
 /// LoadAkkudoktor.provider_id.
 pub const ID: &str = "LoadAkkudoktor";
 /// LoadAkkudoktorAdjusted.provider_id.
@@ -28,10 +31,12 @@ pub type Profile = Vec<[[f64; 24]; 2]>;
 /// uncompressed, as little-endian C-order float64 NPY v1 arrays.
 pub fn load_data(energy: Option<f64>) -> Result<Profile> {
     let energy = energy.ok_or_else(|| {
-        DataError::value(concat!(
+        let text = concat!(
             "An error occurred while loading data: unsupported operand type(s) for *: ",
             "'float' and 'NoneType'"
-        ))
+        );
+        eos_log::error!(MODULE, "{text}");
+        DataError::value(text)
     })?;
     let mut bytes =
         include_bytes!("../../../../src/akkudoktoreos/data/load_profiles.npz").as_slice();
@@ -84,21 +89,42 @@ pub struct Meter<'a> {
     /// Hourly kWh for the interval returned by measurement_window, or the conversion error.
     pub readings: std::result::Result<&'a [f64], &'a str>,
 }
+/// Whether the common period of the load meters ended too long ago.
+fn stale(start: &DateTime, last: &DateTime) -> Result<bool> {
+    // compare_datetimes(...).lt uses the integer seconds difference.
+    let limit = last.add(&Units {
+        days: Num::Int(STALE_DAYS),
+        ..Default::default()
+    })?;
+    Ok(limit.int_timestamp()? < start.int_timestamp()?)
+}
+/// Log load meters that stopped reporting: as a warning once per `last`, whose second
+/// `reported` keeps, then as debug.
+pub fn report_stale(reported: &mut Option<i64>, last_key: &str, last: &DateTime) -> Result<()> {
+    let second = last.int_timestamp()?;
+    let level = if reported.replace(second) == Some(second) {
+        eos_log::Level::Debug
+    } else {
+        eos_log::Level::Warning
+    };
+    eos_log::log(
+        level,
+        MODULE,
+        format_args!(
+            "{ADJUSTED_ID}: load meter '{last_key}' last reported at {}, more than \
+             {STALE_DAYS} days ago - no load adjustment.",
+            last.str()?
+        ),
+    );
+    Ok(())
+}
 /// The full hours of the last seven elapsed days, if the period is fresh.
 pub fn measurement_window(
     start: &DateTime,
     first: &DateTime,
     last: &DateTime,
 ) -> Result<Option<(DateTime, DateTime)>> {
-    // compare_datetimes(...).lt uses the integer seconds difference.
-    if last
-        .add(&Units {
-            days: Num::Int(7),
-            ..Default::default()
-        })?
-        .int_timestamp()?
-        < start.int_timestamp()?
-    {
+    if stale(start, last)? {
         return Ok(None);
     }
     let end = last.start_of("hour")?;
@@ -172,6 +198,8 @@ pub struct AdjustmentStatus {
     pub queried: bool,
     /// The interval supplied to load_total_kwh. On success clear the conversion failure.
     pub window: Option<(DateTime, DateTime)>,
+    /// The load meters are too old: call [`report_stale`].
+    pub stale: bool,
     /// Conversion error to report instead of clearing it.
     pub failure: Option<String>,
 }
@@ -209,6 +237,17 @@ fn write_profile(
         queried: adjusted && !i.keys.is_empty(),
         ..Default::default()
     };
+    if adjusted && !status.queried {
+        eos_log::info!(
+            MODULE,
+            "{ADJUSTED_ID}: measurement.load_emr_keys is not configured - no load adjustment."
+        );
+    }
+    if status.queried
+        && let Some(m) = &i.meter
+    {
+        status.stale = stale(i.start, m.last)?;
+    }
     let mut correction = [[0.; 24]; 2];
     if status.queried
         && let Some(m) = &i.meter

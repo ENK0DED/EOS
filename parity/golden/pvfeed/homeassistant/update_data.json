@@ -127,7 +127,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [68], "b64": "AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -187,7 +188,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -245,7 +247,8 @@
       "none": {"$shared": "s5"}
      }
     },
-    "outgoing": ["GET http://supervisor/core/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://supervisor/core/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -301,7 +304,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -357,7 +361,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -413,7 +418,8 @@
       "none": {"$shared": "s5"}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -469,7 +475,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Failed to fetch pvforecast entity 'sensor.pv1_power_now': 401 Client Error: Error for url: http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    ]
    }
   },
   {
@@ -521,7 +530,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Failed to fetch pvforecast entity 'sensor.pv1_power_now': EOS parity: fixture fails GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    ]
    }
   },
   {
@@ -577,7 +589,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -633,7 +646,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -689,7 +703,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."]
+    ]
    }
   },
   {
@@ -745,7 +762,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -801,7 +819,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."]
+    ]
    }
   },
   {
@@ -857,7 +878,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."]
+    ]
    }
   },
   {
@@ -913,7 +937,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -969,7 +994,13 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 'a': string indices must be integers, not 'str'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 'b': string indices must be integers, not 'str'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 'c': string indices must be integers, not 'str'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."]
+    ]
    }
   },
   {
@@ -1025,7 +1056,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 'a': string indices must be integers, not 'str'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."]
+    ]
    }
   },
   {
@@ -1081,7 +1116,18 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': '2026-08-18T06:15:00+02:00'}: 'watts'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'watts': 3.0}: 'datetime'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': 'garbage', 'watts': 4.0}: Date string garbage does not match any known formats."],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': '2026-08-18T06:45:00+02:00', 'watts': 'x'}: could not convert string to float: 'x'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': '2026-08-18T07:00:00+02:00', 'watts': None}: float() argument must be a string or a real number, not 'NoneType'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': 1787033700.5, 'watts': [1]}: float() argument must be a string or a real number, not 'list'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': [1], 'watts': 6.0}: Unsupported date input type: <class 'list'>"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 'not an entry': string indices must be integers, not 'str'"],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry 3: 'int' object is not subscriptable"]
+    ]
    }
   },
   {
@@ -1137,7 +1183,11 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": [
+     ["ERROR", "prediction.pvforecasthomeassistant", "Skipping malformed forecast entry {'datetime': 'x', 'watts': 1.0}: Date string x does not match any known formats."],
+     ["ERROR", "prediction.pvforecasthomeassistant", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."]
+    ]
    }
   },
   {
@@ -1193,7 +1243,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -1256,7 +1307,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -1312,7 +1364,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -1394,7 +1447,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   },
   {
@@ -1475,7 +1529,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [18], "b64": "AAAAAAAAAAAAAAAAAAAAAAAA"}}
      }
     },
-    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"],
+    "messages": []
    }
   }
  ]

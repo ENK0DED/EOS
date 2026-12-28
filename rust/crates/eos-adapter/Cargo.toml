@@ -28,5 +28,6 @@ serde_json.workspace = true
 
 [dev-dependencies]
 eos-ems.workspace = true
+eos-log.workspace = true
 eos-parity.workspace = true
 eos-pvfeed.workspace = true

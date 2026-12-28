@@ -272,6 +272,22 @@ fn load_profiles_adjust_covered_hours_and_report_meter_state() -> Result<()> {
     assert_eq!(adjusted[11], 2250.);
     assert_eq!(plain[10], adjusted[10]);
     assert!(t.outgoing().is_empty());
+
+    // Silent for more than a week: warned about once, then a debug message.
+    let later = datetime_in(NOW + 8 * 24 * HOUR, "Europe/Berlin")?;
+    let mut inputs = Inputs::new(&c, &mut m, Some(&later), &cache, &t);
+    let ((), entries) = eos_log::capture(eos_log::Level::Debug, || {
+        for _ in 0..2 {
+            p.update_provider(load::ADJUSTED_ID, &mut inputs, false, false)
+                .unwrap();
+        }
+    });
+    let levels: Vec<_> = entries
+        .iter()
+        .filter(|e| e.message.contains("load meter 'meter' last reported at"))
+        .map(|e| e.level.name())
+        .collect();
+    assert_eq!(levels, ["WARNING", "DEBUG"]);
     Ok(())
 }
 

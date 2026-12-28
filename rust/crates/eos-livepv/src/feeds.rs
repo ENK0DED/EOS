@@ -12,12 +12,21 @@ use eos_pydantic::value::Value;
 use eos_requests::Transport;
 use eos_time::{datetime::DateTime, datetimeutil::Input};
 
-pub(super) fn profile(u: &mut Update<'_, '_>) -> Result<()> {
+/// `reported` is the end of the load meters last reported as stale.
+pub(super) fn profile(u: &mut Update<'_, '_>, reported: &mut Option<i64>) -> Result<()> {
     let config = u.inputs.config;
     let settings = settings(config, "load")?;
     let start = start(u)?;
     let hours = hours(u)?;
     let adjusted = u.id == load::ADJUSTED_ID;
+    let year_energy = field(
+        section(settings, "loadakkudoktor")?,
+        "loadakkudoktor_year_energy_kwh",
+    );
+    if number(year_energy).is_none() {
+        // Without the energy nothing else is read.
+        load::load_data(None)?;
+    }
     let mut keys = Vec::new();
     if adjusted {
         let measurement = config.section("measurement").unwrap_or(&Value::None);
@@ -77,6 +86,9 @@ pub(super) fn profile(u: &mut Update<'_, '_>) -> Result<()> {
         load::update
     };
     let (stamp, feedback) = update(&mut u.base.sequence, &input, u.inputs.transport)?;
+    if let Some(p) = period.as_ref().filter(|_| feedback.stale) {
+        load::report_stale(reported, &p.last_key, &p.last)?;
+    }
     if let Some(message) = &feedback.failure {
         measurement.report_conversion_failure(u.id, message);
     } else if feedback.window.is_some() {
@@ -171,11 +183,8 @@ fn latitude_offset(lat: f64, lon: f64, start_us: i64) -> Result<f64> {
 pub fn remote_akkudoktor(u: &mut Update<'_, '_>) -> Result<()> {
     let zone = u.base.sequence.settings.timezone.clone();
     let site = planes(u.inputs.config, zone.as_deref())?;
-    if list(section(site.settings, "planes")?).is_empty() {
-        return Err(DataError::value(
-            "Requested PV forecast, but no planes configured.",
-        ));
-    }
+    akkudoktor::check_planes(site.settings)?;
+    akkudoktor::warn_remote();
     let start = start(u)?;
     let offset = latitude_offset(
         site.latitude.unwrap_or_default(),
