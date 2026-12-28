@@ -8,7 +8,6 @@
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::instant_us;
-use eos_pricefeed::priceabc::MAX_SLOTS;
 use eos_time::datetime::{DateTime, Units};
 use eos_time::timedelta::Num;
 use eos_timewindow::configabc::ValueTimeWindowSequence;
@@ -20,6 +19,9 @@ use crate::timewindow_error;
 pub const ELEC_FEE_FIXED: &str = "ElecFeeFixed";
 /// Fixed schedules inherit the prediction provider's zero-hour history requirement.
 pub const HISTORIC_HOURS_MIN: i64 = 0;
+
+/// The longest horizon of a fixed schedule: 32768 quarter hours.
+const MAX_HOURS: i64 = 8192;
 
 /// The keys of `ElecFeeDataRecord`, in the order `ElecFeeFixed._update_data` writes them.
 pub const ELEC_FEE_KEYS: [&str; 4] = [
@@ -49,17 +51,17 @@ pub struct ElecFeeFixedInputs {
 /// `start_datetime.add(hours=total_hours)` of pendulum.
 ///
 /// The schedule expands the whole interval into quarter hours, an empty one into zeros, so
-/// it is bounded like a price forecast.
+/// it is bounded.
 pub fn add_hours(start: &DateTime, hours: Option<i64>) -> Result<DateTime> {
     let Some(hours) = hours else {
         return Err(eos_data::DataError::type_error(
             "bad operand type for abs(): 'NoneType'",
         ));
     };
-    if !(0..=MAX_SLOTS as i64 / 4).contains(&hours) {
-        return Err(eos_data::DataError::not_supported(format!(
-            "fixed schedule beyond {MAX_SLOTS} slots"
-        )));
+    if !(0..=MAX_HOURS).contains(&hours) {
+        return Err(eos_data::DataError::not_supported(
+            "fixed schedule beyond 32768 slots",
+        ));
     }
     Ok(start.add(&Units {
         hours: Num::Int(hours),

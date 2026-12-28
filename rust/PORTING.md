@@ -11140,7 +11140,7 @@ To bound work before JSON decoding, responses are limited to 2 MiB, 24 levels,
 128 fields per object, 8,192 entries per array, 80,000 commas outside strings,
 8,192 bytes per encoded string and runs of 4,300 digits outside strings.
 Oversized inputs get `NotSupported` and follow each provider's usual outage policy.
-Fixed schedules, also empty ones, are limited to 10,000 hours. Service rows are written in stable
+Fixed schedules, also empty ones, are limited to 8,192 hours. Service rows are written in stable
 whole-second order to avoid repeated front insertions.
 
 ## Weather forecasts (`eos-weather`)
@@ -11906,7 +11906,7 @@ the DST correction in `predictionabc.py`. Fixed schedules use elapsed hours inst
 The six imports and three fixed schedules run in the registry. File imports precede
 inline data. Neither fixed nor configured imports change the refresh
 timestamp. Fixed prices use 15-minute raw values in amount/Wh and the shared gross
-price calculation. Schedules are bounded at 10,000 hours, 4,096 windows per schedule and
+price calculation. Schedules are bounded at 8,192 hours, 4,096 windows per schedule and
 four million slot/window comparisons. The settings models supply the schedules.
 An empty schedule writes zeros over the whole horizon, so nothing of an earlier one
 stays. A warning names the slots that no window of the price schedule contains.
@@ -12365,7 +12365,7 @@ They do not set global limits on how much history SQLite can keep.
 | --- | --- | --- | --- |
 | 8.1 Price history | Fits the retained series, subject to available resources. | Keeps the fit separate from storage. Uses up to 35 days by default and supports 1–365 days. | Storing years in SQLite no longer requires a fit over years. A single grid or forecast still has a 40,000-slot budget. |
 | 8.2 Residual-load prices | Reuses the market curve across refreshes. | Rebuilds the curve and keeps at most 366 forecast issues. Background scheduling, backoff and cache lifetime differ. | A corrected market price can change historical error statistics sooner. A refresh may become available at a different time. |
-| 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, 4,096 windows per schedule and four million slot/window checks for nonempty schedules. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both use zero defaults for empty schedules. |
+| 8.3 Fixed schedules | Expands the configured windows without the native work budgets. | At most 8,192 hours, also for empty schedules, 4,096 windows per schedule and four million slot/window checks. Rejects a step that cannot advance. | A large repeating schedule can be refused, even below the horizon limit. Both write zeros over the horizon for empty schedules. |
 | 8.4 Weather | Uses one provider and counts ClearOutside hours from midnight. | Offers ordered fallbacks, validated caching and age-limited reuse. Reads rolling hours using HTML5. Limits replies to 2 MiB and forecasts to 8,784 hours. | Displayed hours can shift forecasts and solar radiation. Extra labels are allowed, invalid readings are rejected and a partial response cannot overwrite a good forecast. Unusable coverage triggers fallback or explicit failure. |
 | 8.5 Solar and load | Can use arbitrary Python profile archives and does not impose the same input budgets. | Bundled profiles. Online limits include 4 MiB replies, 64 planes and 8,192 hours or slots, depending on provider. Local solar allows 256 planes, 16,384 weather rows and two million requested readings per scan. | Old and unrelated meter rows no longer consume the PV budget. Extremely dense PV readings within one calibration window can still exceed it. Custom archives need a supported profile. |
 | 8.6 Adaptive PV | Uses Python's archive and cache formats. | Uses a separate SQLite archive or memory. Limits include 64 planes, 32 weather models and 250,000 readings per sync. Long snapshots stream in pages. | A fresh installation learns from new observations. Forecast errors can outlive training snapshots. Remote Akkudoktor offsets are reproducible by site and hour. |

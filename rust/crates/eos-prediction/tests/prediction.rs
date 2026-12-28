@@ -293,7 +293,7 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
     let mut p = Prediction::new(&c)?;
     refresh(&mut p, &c)?;
     // An empty schedule charges nothing in each quarter of the horizon.
-    for hours in [48, 1000] {
+    for hours in [48, 8192] {
         merge(&mut c, &format!(r#"{{"prediction":{{"hours":{hours}}}}}"#));
         refresh(&mut p, &c)?;
         for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
@@ -303,7 +303,7 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
     }
     merge(
         &mut c,
-        r#"{"prediction":{"hours":10001},"elecprice":{"elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[{"start_time":"00:00","duration":"30 minutes","value":0.1}]}}}}"#,
+        r#"{"prediction":{"hours":8193},"elecprice":{"elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[{"start_time":"00:00","duration":"30 minutes","value":0.1}]}}}}"#,
     );
     assert!(
         refresh(&mut p, &c)
