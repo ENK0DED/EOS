@@ -255,6 +255,86 @@
     "settings": "default"
    },
    "result": false
+  },
+  {
+   "label": "standby: auto",
+   "args": {
+    "problem": "standby",
+    "settings": "auto"
+   },
+   "result": false
+  },
+  {
+   "label": "standby: fixed",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed"
+   },
+   "result": false
+  },
+  {
+   "label": "standby: targets",
+   "args": {
+    "problem": "standby",
+    "settings": "targets"
+   },
+   "result": true
+  },
+  {
+   "label": "standby+tail: lookahead",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead"
+   },
+   "result": false
+  },
+  {
+   "label": "standby+tail: ceiling",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling"
+   },
+   "result": false
+  },
+  {
+   "label": "slotheat: fixed",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed"
+   },
+   "result": false
+  },
+  {
+   "label": "slotheat: auto",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto"
+   },
+   "result": false
+  },
+  {
+   "label": "slotheat+tail: lookahead",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead"
+   },
+   "result": false
+  },
+  {
+   "label": "heated: fixed",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed"
+   },
+   "result": false
+  },
+  {
+   "label": "quarter: auto",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto"
+   },
+   "result": false
   }
  ]
 }

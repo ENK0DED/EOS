@@ -15,18 +15,21 @@
 
 use std::sync::Arc;
 
+use eos_appliance::appliancescheduling::START_GRACE_SECONDS;
 use eos_coremodel::pydantic::{DumpArgs, model_dump};
 use eos_emplan::emplan::{ddbc, frbc, plan as emplan};
-use eos_kernel::simulate::SimulationResult;
+use eos_kernel::simulate::{SimulationResult, simulate};
 use eos_kernel::{Plan, PlanningProblem};
-use eos_numeric::NdArray;
 use eos_numeric::pyfmt::{float_fixed, float_repr};
+use eos_numeric::{NdArray, np};
 use eos_objective::objective::ObjectiveBreakdown;
+use eos_objective::reserve::reserve_import_threshold_w;
 use eos_objective::tailvalue::{tail_diagnostics, tail_plan};
 use eos_objective::terminalvalue::ValueCurve;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::Value;
 use eos_pydantic_time::objects::from_datetime;
+use eos_search::actions::slot_scale;
 use eos_thermal::thermalmodels::{temperature_interval, thermal_plan};
 use eos_time::datetime::{DateTime, DtClass};
 use eos_time::datetimeutil::{Formatted, Input, to_datetime};
@@ -121,20 +124,29 @@ pub(crate) fn item<T>(values: &[T], index: usize) -> Result<&T> {
 
 // ---------------------------------------------------------------- modes
 
-/// `battery_operation(grid_charge, discharge_limit, pv_charge, export)`: the operation
-/// mode and factor of the controls of one battery and slot.
+/// `battery_operation(grid_charge, discharge_limit, pv_charge, export,
+/// carries_pv_limit=...)`: the operation mode and factor of the controls of one battery and
+/// slot. With `carries_pv_limit` the instructions of the battery carry the PV charge
+/// ceiling as a power.
 ///
 /// # Errors
 ///
 /// `ValueError` for a combination the operation modes cannot carry.
-pub fn battery_operation(g: f64, d: f64, p: f64, e: f64) -> Result<(BatteryOperationMode, f64)> {
-    let pv_on = p > 0.5;
+pub fn battery_operation(
+    g: f64,
+    d: f64,
+    p: f64,
+    e: f64,
+    carries_pv_limit: bool,
+) -> Result<(BatteryOperationMode, f64)> {
+    let pv_on = p > LEVEL_TOLERANCE;
+    let pv_full = p > 1.0 - LEVEL_TOLERANCE;
     let (g_r, d_r, p_r, e_r) = (float_repr(g), float_repr(d), float_repr(p), float_repr(e));
     if g > 0.0 {
-        if d > 0.0 || e > 0.0 || !pv_on {
+        if d > 0.0 || e > 0.0 || !pv_full {
             return Err(Error::value(format!(
-                "Grid charging together with discharging, export or no PV charging is illegal \
-                 (g={g_r}, d={d_r}, p={p_r}, e={e_r})."
+                "Grid charging together with discharging, export or limited PV charging is \
+                 illegal (g={g_r}, d={d_r}, p={p_r}, e={e_r})."
             )));
         }
         return Ok((BatteryOperationMode::ForcedCharge, g));
@@ -148,8 +160,14 @@ pub fn battery_operation(g: f64, d: f64, p: f64, e: f64) -> Result<(BatteryOpera
         }
         return Ok((BatteryOperationMode::GridSupportExport, e));
     }
+    if pv_on && !pv_full && !carries_pv_limit {
+        return Err(Error::value(format!(
+            "No operation mode carries a PV charge limit (p={p_r}); set \
+             adapter_supports_pv_charge_limit of the battery."
+        )));
+    }
     if d > 0.0 {
-        if !pv_on {
+        if !pv_on && !carries_pv_limit {
             return Err(Error::value(format!(
                 "No operation mode carries discharging with PV charging switched off (d={d_r}); \
                  disable pv_charge_switchable of the battery."
@@ -252,6 +270,147 @@ pub fn appliance_running(task: &PlanningTask<'_>, plan: &Plan, index: usize) -> 
         }
     }
     Ok(running)
+}
+
+/// `_period_in_progress(task, index)`: the rest of the run in progress of an appliance,
+/// from the start of slot 0 on. It lasts to its expected end; past it, through slot 0, as
+/// the device still reports it.
+fn period_in_progress(
+    task: &PlanningTask<'_>,
+    index: usize,
+) -> Result<Option<(DateTime, DateTime)>> {
+    let model = &item(&task.appliance_inputs, index)?.model;
+    let Some(end) = &model.pinned_end_datetime else {
+        return Ok(None);
+    };
+    let mut end = end.clone();
+    if end.timestamp()? <= task.grid.observation.timestamp()? {
+        end = task
+            .grid
+            .slot_start(*item(&task.appliance_pinned_end_slots, index)?)?;
+    }
+    Ok(Some((task.grid.start.clone(), end)))
+}
+
+/// `appliance_periods(task, plan, index)`: the actual start and end of the times an
+/// appliance runs, in order.
+///
+/// A cycle in slot 0 starts at the time of the planning and not with the slot, so its end
+/// lies within a slot. Cycles that touch or overlap are one period.
+///
+/// # Errors
+///
+/// `IndexError` for an appliance the task does not have, the errors of the date-times.
+pub fn appliance_periods(
+    task: &PlanningTask<'_>,
+    plan: &Plan,
+    index: usize,
+) -> Result<Vec<(DateTime, DateTime)>> {
+    let mut runs: Vec<(DateTime, DateTime)> =
+        period_in_progress(task, index)?.into_iter().collect();
+    for &slot in row(&plan.appliance_starts, index)? {
+        if slot < 0 {
+            continue;
+        }
+        let now = slot == 0 && task.grid.first_slot_fraction()? < 1.0;
+        let begin = if now {
+            task.grid.observation.clone()
+        } else {
+            task.grid.slot_start(slot)?
+        };
+        let end = item(&task.appliance_inputs, index)?
+            .model
+            .run_end_datetime(slot, &task.grid.start)?;
+        runs.push((begin, end));
+    }
+    let mut periods: Vec<(DateTime, DateTime)> = Vec::new();
+    for (begin, end) in runs {
+        match periods.last_mut() {
+            Some(last) if begin.timestamp()? <= last.1.timestamp()? => {
+                if end.timestamp()? > last.1.timestamp()? {
+                    last.1 = end;
+                }
+            }
+            _ => periods.push((begin, end)),
+        }
+    }
+    Ok(periods)
+}
+
+/// `appliance_starts_from_periods(task, index, periods)`: the cycle starts that give
+/// periods (the inverse of [`appliance_periods`]). `periods` holds the time stamps of the
+/// start and end of each period.
+///
+/// # Errors
+///
+/// `ValueError` if a period is no whole number of runs. At the end of the horizon, a run
+/// may be cut by the grace for a start shortly after the start of slot 0.
+pub fn appliance_starts_from_periods(
+    task: &PlanningTask<'_>,
+    index: usize,
+    periods: &[(f64, f64)],
+) -> Result<Vec<i64>> {
+    let grid = &task.grid;
+    let zone = grid
+        .start
+        .timezone_name()
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "UTC".to_owned());
+    let horizon_end = grid.slot_start(task.problem.slots() as i64)?.timestamp()?;
+    let model = &item(&task.appliance_inputs, index)?.model;
+    let in_progress = period_in_progress(task, index)?;
+    let origin = grid.start.timestamp()?;
+    let mut starts = Vec::new();
+    for &(begin, end) in periods {
+        let mut moment = begin;
+        if let Some((_, rest_end)) = &in_progress
+            && begin <= origin
+        {
+            // Cycles of the plan may follow without a break.
+            moment = rest_end.timestamp()?;
+        }
+        while moment < end - 1e-3 {
+            let slot =
+                eos_numeric::py::floor_div(moment - origin + 1e-3, grid.interval_seconds as f64)
+                    .map_err(|_| Error::new("ZeroDivisionError", "float floor division by zero"))?;
+            if !slot.is_finite() || slot.abs() >= 9.0e18 {
+                return Err(Error::undefined("a slot beyond 64 bits"));
+            }
+            let slot = slot as i64;
+            starts.push(slot);
+            let run_end = model.run_end_datetime(slot, &grid.start)?.timestamp()?;
+            // A start in slot 0 within the grace counts as one at the start of the slot.
+            let nominal_end = origin + model.run_duration_seconds;
+            let cut_by_horizon = slot == 0
+                && nominal_end <= horizon_end + 1e-3
+                && horizon_end + 1e-3 <= end + 2e-3
+                && run_end - nominal_end <= START_GRACE_SECONDS;
+            // A run shorter than a slot cannot be followed by another one in the same slot.
+            if run_end <= moment + 1e-3 || (run_end > end + 1.0 && !cut_by_horizon) {
+                let text = |stamp: f64| -> Result<String> {
+                    match to_datetime(
+                        &Input::Float(stamp),
+                        &Input::None,
+                        &Input::Str(zone.clone()),
+                        false,
+                        false,
+                    )? {
+                        Formatted::Value(moment) => Ok(moment.isoformat(' ')?),
+                        Formatted::Text(text) => Ok(text),
+                    }
+                };
+                return Err(Error::value(format!(
+                    "The time {} to {} of appliance {} is no whole number of runs of {} s.",
+                    text(begin)?,
+                    text(end)?,
+                    item(&task.appliance_ids, index)?,
+                    format_g(model.run_duration_seconds)
+                )));
+            }
+            moment = run_end;
+        }
+    }
+    Ok(starts)
 }
 
 /// `appliance_starts_from_running(task, index, running)`: the cycle starts that give a
@@ -358,6 +517,132 @@ pub fn controls_of(task: &PlanningTask<'_>, plan: &Plan) -> Result<Vec<(String, 
         );
     }
     Ok(controls)
+}
+
+/// `HOUSE_COLUMNS`: columns of the solution frame that belong to no device.
+pub const HOUSE_COLUMNS: [&str; 11] = [
+    "load_energy_wh",
+    "grid_feedin_energy_wh",
+    "grid_consumption_energy_wh",
+    "costs_amt",
+    "revenue_amt",
+    "losses_energy_wh",
+    "genetic_ac_charge_factor",
+    "genetic_dc_charge_factor",
+    "genetic_discharge_allowed_factor",
+    "genetic_battery_grid_export_allowed_factor",
+    "genetic_ev_charge_factor",
+];
+/// `FORECAST_COLUMNS`: columns of the prediction frame that belong to no device.
+pub const FORECAST_COLUMNS: [&str; 5] = [
+    "pvforecast_ac_energy_wh",
+    "loadforecast_energy_wh",
+    "elec_price_amt_kwh",
+    "feed_in_tariff_amt_kwh",
+    "weather_air_temp_celcius",
+];
+/// `HEAT_SOURCE_COLUMNS`: columns of the prediction frame per heat source.
+pub const HEAT_SOURCE_COLUMNS: [&str; 5] = [
+    "planned_heat_w",
+    "presence_probability",
+    "presence_comfort_weight",
+    "planned_electric_w",
+    "room_temperature_c",
+];
+
+/// The names of one table of [`output_names`]: `(device id, name)`.
+pub type OutputNames = Vec<(String, String)>;
+
+/// `output_names(task)`: the names the results are published under, each with the device
+/// it belongs to. Per table (`controls`, `solution`, `prediction`) the pairs `(device id,
+/// name)`, with an empty id for the figures of the house.
+#[must_use]
+pub fn output_names(task: &PlanningTask<'_>) -> [(&'static str, OutputNames); 3] {
+    fn modes(names: &mut OutputNames, device: &str, all: &[&'static str]) {
+        for mode in all {
+            for part in ["op_mode", "op_factor"] {
+                names.push((
+                    device.to_owned(),
+                    format!("{device}_{}_{part}", mode.to_lowercase()),
+                ));
+            }
+        }
+    }
+    let house = |names: &[&str]| -> OutputNames {
+        std::iter::once("date_time")
+            .chain(names.iter().copied())
+            .map(|name| (String::new(), name.to_owned()))
+            .collect()
+    };
+    let battery_names = battery_mode_names();
+    let appliance_names: Vec<&'static str> = ApplianceOperationMode::ALL
+        .iter()
+        .map(|mode| mode.as_str())
+        .collect();
+    let mut controls = OutputNames::new();
+    let mut solution = house(&HOUSE_COLUMNS);
+    let mut prediction = house(&FORECAST_COLUMNS);
+    for device in &task.battery_ids {
+        for part in ["grid_charge", "discharge_limit", "pv_charge", "export"] {
+            controls.push((device.clone(), format!("{device}_{part}")));
+        }
+        solution.push((device.clone(), format!("{device}_soc_factor")));
+        modes(&mut solution, device, &battery_names);
+    }
+    for device in &task.vehicle_ids {
+        controls.push((device.clone(), format!("{device}_charge")));
+        for part in ["soc_factor", "energy_wh"] {
+            solution.push((device.clone(), format!("{device}_{part}")));
+        }
+        modes(&mut solution, device, &battery_names);
+    }
+    for device in &task.appliance_ids {
+        controls.push((device.clone(), format!("{device}_starts")));
+        solution.push((device.clone(), format!("{device}_energy_wh")));
+        modes(&mut solution, device, &appliance_names);
+    }
+    for info in &task.thermal {
+        let device = &info.source_id;
+        controls.push((device.clone(), format!("{device}_heat_w")));
+        for part in HEAT_SOURCE_COLUMNS {
+            prediction.push((device.clone(), format!("{device}_{part}")));
+        }
+    }
+    [
+        ("controls", controls),
+        ("solution", solution),
+        ("prediction", prediction),
+    ]
+}
+
+/// `check_output_names(task)`: no device overwrites the results of another one or of the
+/// house.
+///
+/// # Errors
+///
+/// `PlanningRejection` if two names are equal, e.g. the grid charging of battery `bat` and
+/// the charging of vehicle `bat_grid`.
+pub fn check_output_names(task: &PlanningTask<'_>) -> Result<()> {
+    for (_, names) in output_names(task) {
+        let mut owners: Vec<(&str, &str)> = Vec::new();
+        for (device, name) in &names {
+            if let Some((_, owner)) = owners.iter().find(|(known, _)| *known == name) {
+                let ids = [*owner, device.as_str()]
+                    .iter()
+                    .filter(|id| !id.is_empty())
+                    .map(|id| str_repr(id))
+                    .collect::<Vec<_>>()
+                    .join(" and ");
+                return Err(Error::rejection(format!(
+                    "The results of the device {ids} would overwrite others: the name {} is \
+                     not unique. Change a device id.",
+                    str_repr(name)
+                )));
+            }
+            owners.push((name, device));
+        }
+    }
+    Ok(())
 }
 
 /// `dict[key] = value`: a key that is there keeps its place.
@@ -482,6 +767,7 @@ fn battery_mode_names() -> Vec<&'static str> {
 ///
 /// The `ValueError` of [`battery_operation`] with the battery and slot.
 pub fn battery_modes(task: &PlanningTask<'_>, plan: &Plan, index: usize) -> Result<Vec<Mode>> {
+    let carries_pv_limit = task.search.pv_limitable_of(index);
     let grid = row(&plan.battery_grid_charge, index)?;
     let discharge = row(&plan.battery_discharge_limit, index)?;
     let pv = row(&plan.battery_pv_charge, index)?;
@@ -489,7 +775,13 @@ pub fn battery_modes(task: &PlanningTask<'_>, plan: &Plan, index: usize) -> Resu
     (0..task.problem.slots())
         .map(|slot| {
             let at = |values: &[f64]| item(values, slot).copied();
-            match battery_operation(at(grid)?, at(discharge)?, at(pv)?, at(export)?) {
+            match battery_operation(
+                at(grid)?,
+                at(discharge)?,
+                at(pv)?,
+                at(export)?,
+                carries_pv_limit,
+            ) {
                 Ok((mode, factor)) => Ok((mode.as_str(), factor)),
                 Err(error) => Err(Error::value(format!(
                     "Battery {}, slot {slot}: {}",
@@ -499,6 +791,28 @@ pub fn battery_modes(task: &PlanningTask<'_>, plan: &Plan, index: usize) -> Resu
             }
         })
         .collect()
+}
+
+/// `pv_charge_limits_w(task, plan, index)`: the PV charge limit of a battery per slot
+/// \[W\], `None` if its adapter applies none. The rated charge power stands for "no limit",
+/// so every slot has a power to apply.
+///
+/// # Errors
+///
+/// `IndexError` for a battery the plan or the problem does not have.
+pub fn pv_charge_limits_w(
+    task: &PlanningTask<'_>,
+    plan: &Plan,
+    index: usize,
+) -> Result<Option<Vec<f64>>> {
+    if !task.search.pv_limitable_of(index) {
+        return Ok(None);
+    }
+    let ceilings = row(&plan.battery_pv_charge, index)?;
+    let rated_w = item(&task.problem.batteries, index)?.max_charge_power_w;
+    Ok(Some(
+        ceilings.iter().map(|ceiling| ceiling * rated_w).collect(),
+    ))
 }
 
 /// `vehicle_modes(plan, index)`.
@@ -616,6 +930,13 @@ pub fn solution_frames(
             &battery_modes(task, plan, number)?,
             &battery_names,
         );
+        if let Some(limits) = pv_charge_limits_w(task, plan, number)? {
+            insert(
+                &mut columns,
+                format!("{device}_pv_charge_limit_w"),
+                Column::Floats(limits),
+            );
+        }
     }
     for (number, device) in task.vehicle_ids.iter().enumerate() {
         let soc = row(&result.vehicle_soc_pct, number)?
@@ -892,7 +1213,312 @@ pub fn optimization_solution_of(
 
 // ---------------------------------------------------------------- instructions
 
-/// The instructions of one device: a new one only where the mode or factor changes.
+/// `reserve_slots(problem)`: per battery and slot whether a reserve applies there.
+///
+/// These are the slots of the reserve windows: the battery has a discharge floor above its
+/// minimum SoC (`StorageParams.discharge_floor_pct`).
+///
+/// # Errors
+///
+/// Those of the kernel arrays.
+pub fn reserve_slots(problem: &PlanningProblem) -> Result<Vec<Vec<bool>>> {
+    let floors = &problem
+        .kernel_arrays()
+        .map_err(|e| Error::of(&e))?
+        .storage_floor;
+    problem
+        .batteries
+        .iter()
+        .enumerate()
+        .map(|(number, unit)| {
+            let least = unit.min_soc_pct / 100.0 * unit.capacity_wh;
+            Ok(row(floors, number)?
+                .iter()
+                .map(|&floor| floor > least)
+                .collect())
+        })
+        .collect()
+}
+
+/// `simulate(problem, plan, slot_soc_wh=...)` from slot 0.
+fn simulated(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    slot_soc_wh: Option<&NdArray<f64>>,
+) -> Result<SimulationResult> {
+    simulate(problem, plan, 0, None, None, slot_soc_wh).map_err(|e| Error::of(&e))
+}
+
+/// `reserve_limited_slots(problem, plan, simulation)`: per battery and slot whether its
+/// reserve limits what the battery gives the house.
+///
+/// Inside a reserve window the simulation stops planned discharge at the reserve. The real
+/// battery knows only its minimum SoC: told to discharge for the house, it would go on and
+/// spend the reserve on the planned load. Such a slot is one in which the plan lets the
+/// battery discharge for the house and the battery starts at or below the reserve, or,
+/// started from the planned state of charge, discharges more without its floor (each
+/// battery is compared with only its own floor removed). Only for batteries whose executor
+/// applies the import threshold (`StorageParams.peak_shaving`). Slots in which the battery
+/// exports to the grid keep their instruction.
+///
+/// # Errors
+///
+/// Those of the kernel arrays and of the simulation.
+pub fn reserve_limited_slots(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    simulation: &SimulationResult,
+) -> Result<Vec<Vec<bool>>> {
+    let slots = problem.slots();
+    let mut limited = vec![vec![false; slots]; problem.batteries.len()];
+    let floors = problem
+        .kernel_arrays()
+        .map_err(|e| Error::of(&e))?
+        .storage_floor
+        .clone();
+    let reserved = reserve_slots(problem)?;
+    for (number, unit) in problem.batteries.iter().enumerate() {
+        if !unit.peak_shaving {
+            continue;
+        }
+        let discharge = row(&plan.battery_discharge_limit, number)?;
+        let export = row(&plan.battery_export, number)?;
+        let serves: Vec<bool> = (0..slots)
+            .map(|slot| {
+                Ok(reserved[number][slot]
+                    && *item(discharge, slot)? > 0.0
+                    && *item(export, slot)? == 0.0)
+            })
+            .collect::<Result<_>>()?;
+        if !serves.contains(&true) {
+            continue;
+        }
+        let mut args = (**problem).clone();
+        args.batteries[number].discharge_floor_pct = None;
+        let unfloored = PlanningProblem::new(args).map_err(|e| Error::of(&e))?;
+        let without = simulated(&unfloored, plan, Some(&simulation.soc_wh))?;
+        let free = row(&without.discharge_raw_wh, number)?;
+        let planned = row(&simulation.discharge_raw_wh, number)?;
+        let soc = row(&simulation.soc_wh, number)?;
+        let floor = row(&floors, number)?;
+        for slot in 0..slots {
+            let more = *item(free, slot)? > *item(planned, slot)? + 1e-6;
+            let at_reserve = *item(soc, slot)? <= *item(floor, slot)? + 1e-6;
+            limited[number][slot] = serves[slot] && (more || at_reserve);
+        }
+    }
+    Ok(limited)
+}
+
+/// `planned_import_w(problem, plan, simulation)`: the grid import power the plan expects
+/// while its devices run, per slot \[W\].
+///
+/// The mean import of the slot, with two corrections for loads that draw more than their
+/// mean of the slot while they run: a vehicle that is full after a part of the slot is
+/// counted with its rated charge power at the planned level for the whole slot, and a
+/// cycle of an appliance that the plan starts right away in a first slot already running
+/// is counted over a whole slot. A corrected slot is taken from the net exchange with the
+/// grid. A reserve planned as a margin on the load (`PlanningProblem.load_margin_wh`) is
+/// not consumption to expect and is left out.
+///
+/// # Errors
+///
+/// Those of the simulation, `IndexError` for a plan with fewer devices than the problem.
+pub fn planned_import_w(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    simulation: &SimulationResult,
+) -> Result<Vec<f64>> {
+    let without_margin;
+    let resimulated;
+    let (problem, simulation) = if problem.load_margin_wh.is_empty() {
+        (problem, simulation)
+    } else {
+        let mut args = (**problem).clone();
+        // `load_wh - load_margin_wh`: both have a value per slot.
+        for (load, margin) in args.load_wh.iter_mut().zip(&problem.load_margin_wh) {
+            *load -= margin;
+        }
+        args.load_margin_wh = Vec::new();
+        without_margin = PlanningProblem::new(args).map_err(|e| Error::of(&e))?;
+        resimulated = simulated(&without_margin, plan, Some(&simulation.soc_wh))?;
+        (&without_margin, &resimulated)
+    };
+    let slots = problem.slots();
+    let hours: Vec<f64> = slot_scale(problem)
+        .iter()
+        .map(|scale| problem.slot_duration_h * scale)
+        .collect();
+    let at = |values: &[f64], slot: usize| item(values, slot).copied();
+    let mean_w: Vec<f64> = (0..slots)
+        .map(|slot| Ok(at(&simulation.grid_import_wh, slot)? / hours[slot]))
+        .collect::<Result<_>>()?;
+    let mut extra_w = vec![0.0; slots];
+    let batteries = problem.batteries.len();
+    for (index, vehicle) in problem.vehicles.iter().enumerate() {
+        let storage = batteries + index;
+        let soc = row(&simulation.soc_wh, storage)?;
+        let charged = row(&simulation.charge_raw_wh, storage)?;
+        let level = row(&plan.vehicle_charge, index)?;
+        let full_wh = vehicle.max_soc_pct / 100.0 * vehicle.capacity_wh - 1e-6;
+        for slot in 0..slots {
+            // `np.append(soc_wh[storage, 1:], final_soc_wh[storage])`.
+            let after_wh = if slot + 1 < slots {
+                at(soc, slot + 1)?
+            } else {
+                at(&simulation.final_soc_wh, storage)?
+            };
+            let charging_w = at(level, slot)? * vehicle.max_charge_power_w;
+            let above_mean_w = np::maximum(charging_w - at(charged, slot)? / hours[slot], 0.0);
+            extra_w[slot] += if after_wh >= full_wh {
+                above_mean_w
+            } else {
+                0.0
+            };
+        }
+    }
+    if slots > 0 && problem.first_slot_fraction < 1.0 {
+        for (index, appliance) in problem.appliances.iter().enumerate() {
+            let starts_now = row(&plan.appliance_starts, index)?
+                .iter()
+                .filter(|&&start| start == 0)
+                .count();
+            let first = appliance.run_energy_wh.first().ok_or_else(|| {
+                Error::new(
+                    "IndexError",
+                    "index 0 is out of bounds for axis 0 with size 0",
+                )
+            })?;
+            let energy_wh = starts_now as f64 * first;
+            extra_w[0] += energy_wh / problem.slot_duration_h - energy_wh / hours[0];
+        }
+    }
+    let stored = np::sum_axis0(&simulation.battery_pv_charge_wh);
+    (0..slots)
+        .map(|slot| {
+            let surplus_wh = at(&simulation.grid_export_wh, slot)? + at(&stored, slot)?;
+            let net_w = mean_w[slot] - surplus_wh / hours[slot];
+            Ok(if extra_w[slot] != 0.0 {
+                np::maximum(net_w + extra_w[slot], 0.0)
+            } else {
+                mean_w[slot]
+            })
+        })
+        .collect()
+}
+
+/// `battery_import_thresholds(problem, plan, simulation)`: per battery and slot the grid
+/// import above which the battery covers the house \[W\].
+///
+/// Only for a battery whose executor applies the threshold (`StorageParams.peak_shaving`):
+/// the connection limit, and in the slots of a reserve window ([`reserve_slots`]) the
+/// import the plan expects ([`planned_import_w`], `reserve_import_threshold_w`). The lower
+/// of both applies; `None` where neither does. Where the plan charges the battery from the
+/// grid, and while a full charge is held, the reserve sets no threshold.
+///
+/// # Errors
+///
+/// Those of [`planned_import_w`] and [`reserve_slots`]; `ValueError` or `OverflowError`
+/// for an expected import that is no finite number.
+pub fn battery_import_thresholds(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    simulation: &SimulationResult,
+) -> Result<Vec<Vec<Option<f64>>>> {
+    let expected_w = planned_import_w(problem, plan, simulation)?;
+    let reserved = reserve_slots(problem)?;
+    let mut thresholds = Vec::with_capacity(problem.batteries.len());
+    for (number, unit) in problem.batteries.iter().enumerate() {
+        let limit = if unit.peak_shaving {
+            problem.grid.import_limit_w
+        } else {
+            None
+        };
+        let mut values = Vec::with_capacity(problem.slots());
+        for slot in 0..problem.slots() {
+            let mut value = limit;
+            if unit.peak_shaving
+                && reserved[number][slot]
+                && *item(row(&plan.battery_grid_charge, number)?, slot)? == 0.0
+                && slot as i64 >= unit.full_charge_hold_slots
+            {
+                let reserve_w =
+                    reserve_import_threshold_w(expected_w[slot]).map_err(|e| Error::of(&e))?;
+                value = Some(match value {
+                    None => reserve_w,
+                    Some(limit) => eos_numeric::py::min(limit, reserve_w),
+                });
+            }
+            values.push(value);
+        }
+        thresholds.push(values);
+    }
+    Ok(thresholds)
+}
+
+/// `battery_instruction_modes(task, plan, index, limited)`: the operation mode and factor
+/// per slot of a battery as its instructions carry them.
+///
+/// The modes of the plan ([`battery_modes`]), with a hold instead of "discharge for the
+/// house" where the reserve limits what the battery gives the house
+/// ([`reserve_limited_slots`]): the import threshold of the instruction then delivers the
+/// planned discharge.
+///
+/// # Errors
+///
+/// Those of [`battery_modes`] and [`battery_operation`].
+pub fn battery_instruction_modes(
+    task: &PlanningTask<'_>,
+    plan: &Plan,
+    index: usize,
+    limited: &[Vec<bool>],
+) -> Result<Vec<Mode>> {
+    let mut modes = battery_modes(task, plan, index)?;
+    let carries_pv_limit = task.search.pv_limitable_of(index);
+    let held = limited.get(index).ok_or_else(|| {
+        Error::new(
+            "IndexError",
+            format!(
+                "index {index} is out of bounds for axis 0 with size {}",
+                limited.len()
+            ),
+        )
+    })?;
+    for (slot, _) in held.iter().enumerate().filter(|(_, flag)| **flag) {
+        let pv = *item(row(&plan.battery_pv_charge, index)?, slot)?;
+        let (mode, factor) = battery_operation(0.0, 0.0, pv, 0.0, carries_pv_limit)?;
+        *modes
+            .get_mut(slot)
+            .ok_or_else(|| Error::new("IndexError", "list assignment index out of range"))? =
+            (mode.as_str(), factor);
+    }
+    Ok(modes)
+}
+
+/// `emit` of `energy_management_plan_of`: adds one instruction to the plan.
+fn emit(
+    plan: &mut Value,
+    class: &Arc<ModelClass>,
+    resource: &str,
+    moment: &DateTime,
+    mode: &str,
+    factor: f64,
+    fields: Vec<(&'static str, Value)>,
+) -> Result<()> {
+    let mut kwargs = vec![
+        ("resource_id", Value::from(resource)),
+        ("execution_time", from_datetime(moment.clone())),
+        ("actuator_id", Value::from(resource)),
+        ("operation_mode_id", Value::from(mode)),
+        ("operation_mode_factor", Value::Float(factor)),
+    ];
+    kwargs.extend(fields);
+    let instruction = instantiate(class, kwargs)?;
+    Ok(emplan::add_instruction(plan, instruction)?)
+}
+
+/// `add` of `energy_management_plan_of`: the instructions of one device, a new one only
+/// where the mode, the factor, the PV charge limit or the import threshold changes.
 #[allow(clippy::too_many_arguments)]
 fn add_instructions(
     plan: &mut Value,
@@ -901,48 +1527,56 @@ fn add_instructions(
     modes: &[Mode],
     start: &DateTime,
     interval: i64,
-    first_execution: Option<&DateTime>,
-    stops: &[(usize, DateTime)],
-    fields: &[(&str, Value)],
+    pv_limits: Option<&[f64]>,
+    thresholds: Option<&[Option<f64>]>,
 ) -> Result<()> {
-    let emit = |plan: &mut Value, moment: &DateTime, mode: &str, factor: f64| -> Result<()> {
-        let mut kwargs = vec![
-            ("resource_id", Value::from(resource)),
-            ("execution_time", from_datetime(moment.clone())),
-            ("actuator_id", Value::from(resource)),
-            ("operation_mode_id", Value::from(mode)),
-            ("operation_mode_factor", Value::Float(factor)),
-        ];
-        kwargs.extend(fields.iter().cloned());
-        let instruction = instantiate(class, kwargs)?;
-        Ok(emplan::add_instruction(plan, instruction)?)
-    };
-    let mut last: Option<(&str, f64)> = None;
+    let mut last: Option<(&str, f64, Option<f64>, Option<f64>)> = None;
     for (slot, &(mode, factor)) in modes.iter().enumerate() {
-        if last != Some((mode, factor)) {
-            last = Some((mode, factor));
-            let moment = match (slot, first_execution) {
-                (0, Some(first)) => first.clone(),
-                _ => add_seconds(start, interval * slot as i64)?,
-            };
-            emit(plan, &moment, mode, factor)?;
-        }
-        if let Some((_, stop)) = stops.iter().find(|(s, _)| *s == slot) {
-            let off = ApplianceOperationMode::Off.as_str();
-            last = Some((off, 1.0));
-            emit(plan, stop, off, 1.0)?;
+        let limit = pv_limits
+            .map(|limits| item(limits, slot).copied())
+            .transpose()?;
+        let threshold = match thresholds {
+            Some(values) => *item(values, slot)?,
+            None => None,
+        };
+        if last != Some((mode, factor, limit, threshold)) {
+            last = Some((mode, factor, limit, threshold));
+            let mut fields: Vec<(&'static str, Value)> = Vec::new();
+            if let Some(limit) = limit {
+                fields.push(("pv_charge_limit_w", Value::Float(limit)));
+            }
+            if thresholds.is_some() {
+                fields.push((
+                    "peak_shaving_threshold_w",
+                    threshold.map_or(Value::None, Value::Float),
+                ));
+            }
+            let moment = add_seconds(start, interval * slot as i64)?;
+            emit(plan, class, resource, &moment, mode, factor, fields)?;
         }
     }
     Ok(())
 }
 
-/// `energy_management_plan_of(task, plan)`: the plan as instructions, the model
-/// `EnergyManagementPlan` of `eos-emplan`.
+/// `energy_management_plan_of(task, plan, simulation)`: the plan as instructions, a new
+/// one only where one of its values changes; the model `EnergyManagementPlan` of
+/// `eos-emplan`. `simulation` is the simulation of the plan; `None` simulates it.
+///
+/// A battery with a reserve whose executor applies the import threshold
+/// (`adapter_supports_peak_shaving`) gets, inside its reserve windows, the grid import the
+/// plan expects as that threshold ([`battery_import_thresholds`]), and a hold instead of
+/// "discharge for the house" where the reserve limits what the battery gives the house
+/// ([`battery_instruction_modes`]). The control values of the plan and the series of the
+/// solution stay as simulated.
 ///
 /// # Errors
 ///
-/// Those of the modes, the date-times and the models.
-pub fn energy_management_plan_of(task: &PlanningTask<'_>, plan: &Plan) -> Result<Value> {
+/// Those of the modes, the simulation, the date-times and the models.
+pub fn energy_management_plan_of(
+    task: &PlanningTask<'_>,
+    plan: &Plan,
+    simulation: Option<&SimulationResult>,
+) -> Result<Value> {
     let start = &task.grid.start;
     let interval = task.grid.interval_seconds;
     let mut result = instantiate(
@@ -957,13 +1591,19 @@ pub fn energy_management_plan_of(task: &PlanningTask<'_>, plan: &Plan) -> Result
             ("comment", Value::from("OHMRAKEL42 energy management plan.")),
         ],
     )?;
+    let own;
+    let simulation = match simulation {
+        Some(simulation) => simulation,
+        None => {
+            own = simulated(&task.problem, plan, None)?;
+            &own
+        }
+    };
+    let limited = reserve_limited_slots(&task.problem, plan, simulation)?;
+    let import_thresholds = battery_import_thresholds(&task.problem, plan, simulation)?;
     for (number, device) in task.battery_ids.iter().enumerate() {
-        let shaves = item(&task.problem.batteries, number)?.peak_shaving;
-        let threshold = match (shaves, task.problem.grid.import_limit_w) {
-            (true, Some(limit)) => Value::Float(limit),
-            _ => Value::None,
-        };
-        let modes = battery_modes(task, plan, number)?;
+        let modes = battery_instruction_modes(task, plan, number, &limited)?;
+        let pv_limits = pv_charge_limits_w(task, plan, number)?;
         add_instructions(
             &mut result,
             frbc::frbc_instruction(),
@@ -971,9 +1611,8 @@ pub fn energy_management_plan_of(task: &PlanningTask<'_>, plan: &Plan) -> Result
             &modes,
             start,
             interval,
-            None,
-            &[],
-            &[("peak_shaving_threshold_w", threshold)],
+            pv_limits.as_deref(),
+            Some(item(&import_thresholds, number)?),
         )?;
     }
     for (number, device) in task.vehicle_ids.iter().enumerate() {
@@ -985,47 +1624,46 @@ pub fn energy_management_plan_of(task: &PlanningTask<'_>, plan: &Plan) -> Result
             start,
             interval,
             None,
-            &[],
-            &[],
+            None,
         )?;
     }
-    let fraction = task.grid.first_slot_fraction()?;
+    let off = ApplianceOperationMode::Off.as_str();
+    let run = ApplianceOperationMode::Run.as_str();
+    let ddbc_class = ddbc::ddbc_instruction();
     for (number, device) in task.appliance_ids.iter().enumerate() {
-        let modes = appliance_modes(&appliance_running(task, plan, number)?);
-        let mut first = None;
-        let mut stops: Vec<(usize, DateTime)> = Vec::new();
-        if !task.appliance_inputs.is_empty() {
-            let model = &item(&task.appliance_inputs, number)?.model;
-            for &planned in row(&plan.appliance_starts, number)? {
-                if planned < 0 {
-                    continue;
-                }
-                if planned == 0 && fraction < 1.0 {
-                    first = Some(task.grid.observation.clone());
-                }
-                let end = model.run_end_datetime(planned, start)?;
-                let last_slot = planned + model.run_slots - 1;
-                if end.timestamp()? < task.grid.slot_start(last_slot + 1)?.timestamp()? {
-                    let last_slot = usize::try_from(last_slot)
-                        .map_err(|_| Error::undefined("a run before slot 0"))?;
-                    match stops.iter_mut().find(|(slot, _)| *slot == last_slot) {
-                        Some(entry) => entry.1 = end,
-                        None => stops.push((last_slot, end)),
-                    }
-                }
+        if task.appliance_inputs.is_empty() {
+            let modes = appliance_modes(&appliance_running(task, plan, number)?);
+            add_instructions(
+                &mut result,
+                ddbc_class,
+                device,
+                &modes,
+                start,
+                interval,
+                None,
+                None,
+            )?;
+            continue;
+        }
+        let periods = appliance_periods(task, plan, number)?;
+        let waits = match periods.first() {
+            None => true,
+            Some((begin, _)) => begin.timestamp()? > task.grid.observation.timestamp()?,
+        };
+        if waits {
+            emit(&mut result, ddbc_class, device, start, off, 1.0, Vec::new())?;
+        }
+        for (begin, end) in &periods {
+            emit(&mut result, ddbc_class, device, begin, run, 1.0, Vec::new())?;
+            if end.timestamp()?
+                < task
+                    .grid
+                    .slot_start(task.problem.slots() as i64)?
+                    .timestamp()?
+            {
+                emit(&mut result, ddbc_class, device, end, off, 1.0, Vec::new())?;
             }
         }
-        add_instructions(
-            &mut result,
-            ddbc::ddbc_instruction(),
-            device,
-            &modes,
-            start,
-            interval,
-            first.as_ref(),
-            &stops,
-            &[],
-        )?;
     }
     let empty =
         matches!(attribute(&result, "instructions")?, Value::List(items) if items.is_empty());
@@ -1180,8 +1818,9 @@ fn plan_from_modes(
     task: &PlanningTask<'_>,
     battery_modes: &[(String, Vec<(String, f64)>)],
     vehicle_modes: &[(String, Vec<(String, f64)>)],
-    running: &[(String, Vec<bool>)],
+    starts_by_id: &[(String, Vec<i64>)],
     heat: &[(String, Vec<f64>)],
+    pv_limits_by_id: &[(String, Vec<f64>)],
 ) -> Result<Plan> {
     let mut plan = Plan::idle(&task.problem)?;
     for (number, device) in task.battery_ids.iter().enumerate() {
@@ -1203,6 +1842,30 @@ fn plan_from_modes(
                 })? = value;
             }
         }
+        let rated_w = item(&task.problem.batteries, number)?.max_charge_power_w;
+        if let Some((_, limits)) = pv_limits_by_id.iter().find(|(id, _)| id == device)
+            && rated_w > 0.0
+        {
+            let cells = row_mut(&mut plan.battery_pv_charge, number)?;
+            if limits.len() != cells.len() {
+                return Err(Error::new(
+                    "IndexError",
+                    format!(
+                        "boolean index did not match indexed array along axis 1; size of axis \
+                         is {} but size of corresponding boolean axis is {}",
+                        cells.len(),
+                        limits.len()
+                    ),
+                ));
+            }
+            for (cell, limit) in cells.iter_mut().zip(limits) {
+                let ceiling = limit / rated_w;
+                // Without a limit the operation mode alone counts.
+                if !ceiling.is_nan() {
+                    *cell = ceiling;
+                }
+            }
+        }
     }
     for (number, device) in task.vehicle_ids.iter().enumerate() {
         for (slot, (mode, factor)) in by_id(vehicle_modes, device)?.iter().enumerate() {
@@ -1218,7 +1881,7 @@ fn plan_from_modes(
         }
     }
     for (number, device) in task.appliance_ids.iter().enumerate() {
-        let starts = appliance_starts_from_running(task, number, by_id(running, device)?)?;
+        let starts = by_id(starts_by_id, device)?;
         let cells = row_mut(&mut plan.appliance_starts, number)?;
         cells.iter_mut().for_each(|c| *c = -1);
         if starts.len() > cells.len() {
@@ -1226,7 +1889,7 @@ fn plan_from_modes(
                 "Appliance {device} has more runs than planned cycles."
             )));
         }
-        cells[..starts.len()].copy_from_slice(&starts);
+        cells[..starts.len()].copy_from_slice(starts);
     }
     for (number, info) in task.thermal.iter().enumerate() {
         let values = by_id(heat, &info.source_id)?;
@@ -1287,18 +1950,14 @@ pub fn plan_from_frames(
             })
             .collect()
     };
-    let mut batteries = Vec::new();
-    for device in &task.battery_ids {
-        batteries.push((device.clone(), modes_of(device)?));
-    }
-    let mut vehicles = Vec::new();
-    for device in &task.vehicle_ids {
-        vehicles.push((device.clone(), modes_of(device)?));
-    }
-    let mut running = Vec::new();
-    for device in &task.appliance_ids {
+    let mut starts_by_id = Vec::new();
+    for (number, device) in task.appliance_ids.iter().enumerate() {
         let flags = solution.floats(&format!("{device}_run_op_mode"))?;
-        running.push((device.clone(), flags.iter().map(|&f| f == 1.0).collect()));
+        let running: Vec<bool> = flags.iter().map(|&f| f == 1.0).collect();
+        starts_by_id.push((
+            device.clone(),
+            appliance_starts_from_running(task, number, &running)?,
+        ));
     }
     let mut heat = Vec::new();
     for info in &task.thermal {
@@ -1312,9 +1971,31 @@ pub fn plan_from_frames(
             prediction.floats(&format!("{}_planned_heat_w", info.source_id))?,
         ));
     }
-    // `_plan_from_modes` takes the battery modes before the vehicle modes are read; both
-    // read before the plan is built, as in the reference.
-    plan_from_modes(task, &batteries, &vehicles, &running, &heat)
+    // The arguments of `_plan_from_modes` in their order: the modes of the batteries, of
+    // the vehicles, then the PV charge limits.
+    let mut batteries = Vec::new();
+    for device in &task.battery_ids {
+        batteries.push((device.clone(), modes_of(device)?));
+    }
+    let mut vehicles = Vec::new();
+    for device in &task.vehicle_ids {
+        vehicles.push((device.clone(), modes_of(device)?));
+    }
+    let mut pv_limits = Vec::new();
+    for device in &task.battery_ids {
+        let name = format!("{device}_pv_charge_limit_w");
+        if solution.column(&name).is_some() {
+            pv_limits.push((device.clone(), solution.floats(&name)?));
+        }
+    }
+    plan_from_modes(
+        task,
+        &batteries,
+        &vehicles,
+        &starts_by_id,
+        &heat,
+        &pv_limits,
+    )
 }
 
 /// An attribute of an instruction model.
@@ -1351,7 +2032,8 @@ pub fn plan_from_instructions(
     };
     let frbc_class = frbc::frbc_instruction();
     let ddbc_class = ddbc::ddbc_instruction();
-    let per_slot = |device: &str| -> Result<Vec<(String, f64)>> {
+    // `own_instructions(device)`: the instructions of a device with their times, in order.
+    let own_instructions = |device: &str| -> Result<Vec<(f64, &Value)>> {
         let mut own: Vec<(f64, &Value)> = Vec::new();
         for instruction in &items {
             if matches!(attribute(instruction, "resource_id")?, Value::Str(id) if id == device) {
@@ -1362,14 +2044,26 @@ pub fn plan_from_instructions(
             }
         }
         own.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        Ok(own)
+    };
+    let mode_of = |instruction: &Value| -> Result<String> {
+        Ok(match attribute(instruction, "operation_mode_id")? {
+            Value::Str(text) => text,
+            Value::Enum(member) => member.value().as_str_like().unwrap_or_default().to_owned(),
+            other => other.repr(),
+        })
+    };
+    // `active_per_slot(device)`: the instruction that holds at the start of each slot.
+    let active_per_slot = |device: &str| -> Result<Vec<&Value>> {
+        let own = own_instructions(device)?;
         if own.is_empty() {
             return Err(Error::value(format!(
                 "The plan has no instruction for {device}."
             )));
         }
-        let mut modes = Vec::new();
+        let mut active = Vec::new();
         for &moment in &starts {
-            let Some((_, chosen)) = own.iter().rev().find(|(time, _)| *time <= moment + 1e-6)
+            let Some(&(_, chosen)) = own.iter().rev().find(|(time, _)| *time <= moment + 1e-6)
             else {
                 return Err(Error::value(format!(
                     "No instruction for {device} at the start of the plan."
@@ -1386,35 +2080,47 @@ pub fn plan_from_instructions(
                     "Unexpected instruction type for {device}."
                 )));
             }
-            let mode = match attribute(chosen, "operation_mode_id")? {
-                Value::Str(text) => text,
-                Value::Enum(member) => member.value().as_str_like().unwrap_or_default().to_owned(),
-                other => other.repr(),
-            };
-            let factor = match attribute(chosen, "operation_mode_factor")? {
-                Value::Float(f) => f,
-                Value::Int(i) => i.to_f64().unwrap_or(f64::NAN),
-                _ => {
-                    return Err(Error::new(
-                        "TypeError",
-                        "operation_mode_factor is no number",
-                    ));
-                }
-            };
-            modes.push((mode, factor));
+            active.push(chosen);
         }
-        Ok(modes)
+        Ok(active)
     };
-    let mut running = Vec::new();
-    for device in &task.appliance_ids {
-        let run = ApplianceOperationMode::Run.as_str();
-        running.push((
-            device.clone(),
-            per_slot(device)?
-                .iter()
-                .map(|(mode, _)| mode == run)
-                .collect(),
-        ));
+    let per_slot = |device: &str| -> Result<Vec<(String, f64)>> {
+        active_per_slot(device)?
+            .into_iter()
+            .map(|chosen| {
+                let factor = match attribute(chosen, "operation_mode_factor")? {
+                    Value::Float(f) => f,
+                    Value::Int(i) => i.to_f64().unwrap_or(f64::NAN),
+                    _ => {
+                        return Err(Error::new(
+                            "TypeError",
+                            "operation_mode_factor is no number",
+                        ));
+                    }
+                };
+                Ok((mode_of(chosen)?, factor))
+            })
+            .collect()
+    };
+    let mut pv_limits = Vec::new();
+    for device in &task.battery_ids {
+        let mut limits = Vec::new();
+        for chosen in active_per_slot(device)? {
+            // `getattr(one, "pv_charge_limit_w", None)`: an instruction of an appliance has
+            // none.
+            let is_frbc =
+                matches!(chosen, Value::Model(model) if Arc::ptr_eq(&model.class, frbc_class));
+            limits.push(if is_frbc {
+                match attribute(chosen, "pv_charge_limit_w")? {
+                    Value::Float(limit) => limit,
+                    Value::Int(limit) => limit.to_f64().unwrap_or(f64::NAN),
+                    _ => f64::NAN,
+                }
+            } else {
+                f64::NAN
+            });
+        }
+        pv_limits.push((device.clone(), limits));
     }
     let heat_by_id: Vec<(String, Vec<f64>)> = task
         .thermal
@@ -1434,7 +2140,37 @@ pub fn plan_from_instructions(
     for device in &task.vehicle_ids {
         vehicles.push((device.clone(), per_slot(device)?));
     }
-    plan_from_modes(task, &batteries, &vehicles, &running, &heat_by_id)
+    let run = ApplianceOperationMode::Run.as_str();
+    let mut starts_by_id = Vec::new();
+    for (number, device) in task.appliance_ids.iter().enumerate() {
+        let cycle_starts = if task.appliance_inputs.is_empty() {
+            let running: Vec<bool> = per_slot(device)?
+                .iter()
+                .map(|(mode, _)| mode == run)
+                .collect();
+            appliance_starts_from_running(task, number, &running)?
+        } else {
+            let own = own_instructions(device)?;
+            let horizon_end = task.grid.slot_start(slots as i64)?.timestamp()?;
+            let mut periods = Vec::new();
+            for (position, (begin, instruction)) in own.iter().enumerate() {
+                let end = own.get(position + 1).map_or(horizon_end, |(time, _)| *time);
+                if mode_of(instruction)? == run {
+                    periods.push((*begin, end));
+                }
+            }
+            appliance_starts_from_periods(task, number, &periods)?
+        };
+        starts_by_id.push((device.clone(), cycle_starts));
+    }
+    plan_from_modes(
+        task,
+        &batteries,
+        &vehicles,
+        &starts_by_id,
+        &heat_by_id,
+        &pv_limits,
+    )
 }
 
 // ---------------------------------------------------------------- all representations
@@ -1713,7 +2449,7 @@ pub fn build_outcome<'a>(
         objective.push(("reserve_penalty_eur", b.reserve_penalty_eur));
     }
     let optimization_solution = optimization_solution_of(&task, &plan, &result, b)?;
-    let instructions = energy_management_plan_of(&task, &plan)?;
+    let instructions = energy_management_plan_of(&task, &plan, Some(&result))?;
     let thermal = thermal_plans_of(&task, &plan, &result, parts.plan_ttl_seconds)?;
     let mut grid_charge_limit: Vec<(String, f64)> = Vec::new();
     for inverter in &task.problem.inverters {

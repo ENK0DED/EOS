@@ -13,7 +13,7 @@ use support::{
 /// The calls of the case `planning_problem` that the types of the port cannot express, by
 /// label, each with the reason it is not replayed. A call that starts with "python only"
 /// and is not listed here fails the test.
-const PYTHON_ONLY: [(&str, &str); 4] = [
+const PYTHON_ONLY: [(&str, &str); 5] = [
     (
         "python only: pv_wh with two dimensions",
         "pv_wh is a Vec<f64>, which has one dimension",
@@ -25,6 +25,10 @@ const PYTHON_ONLY: [(&str, &str); 4] = [
     (
         "python only: a tail with two dimensions",
         "tail_load_wh is a Vec<f64>, which has one dimension",
+    ),
+    (
+        "python only: a load margin with two dimensions",
+        "load_margin_wh is a Vec<f64>, which has one dimension",
     ),
     (
         "python only: a first slot fraction that is the int 2",
@@ -72,6 +76,7 @@ fn problem_value(problem: &PlanningProblem) -> Value {
             "tail_feed_in_tariff_per_wh",
             floats(&problem.tail_feed_in_tariff_per_wh),
         ),
+        ("load_margin_wh", floats(&problem.load_margin_wh)),
     ])
 }
 
@@ -169,6 +174,7 @@ fn planning_problem_validates_like_post_init() -> Result<(), Error> {
                     "tail_feed_in_tariff_per_wh",
                     floats(&problem.tail_feed_in_tariff_per_wh),
                 ),
+                ("load_margin_wh", floats(&problem.load_margin_wh)),
             ])
         });
         report.add(compare_outcome(call, actual));

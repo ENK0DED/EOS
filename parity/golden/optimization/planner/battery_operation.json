@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "optimization/planner/battery_operation",
  "function": "parity.targets.optimizationplanner:battery_operation",
- "description": "battery_operation of every carried combination and every refused one, at the boundaries (PV charge 0.5, discharge ceiling 1 within the tolerance).",
+ "description": "battery_operation of every carried combination and every refused one, at the boundaries (PV charge on and full and discharge ceiling 1 within the tolerance), each for a battery whose instructions carry a PV charge limit and for one without.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -41,12 +41,13 @@
  },
  "calls": [
   {
-   "label": "g=0.0 d=0.0 p=0.0 e=0.0",
+   "label": "g=0.0 d=0.0 p=0.0 e=0.0 limit=False",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
     "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
    },
    "result": [
     "IDLE",
@@ -54,12 +55,69 @@
    ]
   },
   {
-   "label": "g=0.0 d=0.0 p=1.0 e=0.0",
+   "label": "g=0.0 d=0.0 p=0.0 e=0.0 limit=True",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1e-09 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1e-09 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1.0000000000000003e-09 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3e112e0be826d696", "repr": "1.0000000000000003e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries a PV charge limit (p=1.0000000000000003e-09); set adapter_supports_pv_charge_limit of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1.0000000000000003e-09 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3e112e0be826d696", "repr": "1.0000000000000003e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
    },
    "result": [
     "NON_EXPORT",
@@ -67,168 +125,69 @@
    ]
   },
   {
-   "label": "g=0.0 d=0.0 p=0.5 e=0.0",
+   "label": "g=0.0 d=0.0 p=0.999999999 e=0.0 limit=False",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "3fe0000000000000", "repr": "0.5"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "p": {"$f64": "3fefffffff768fa1", "repr": "0.999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
    },
    "raises": {
     "type": "ValueError",
-    "message": "No operation mode carries a PV charge limit (p=0.5); set adapter_supports_pv_charge_limit of the battery."
+    "message": "No operation mode carries a PV charge limit (p=0.999999999); set adapter_supports_pv_charge_limit of the battery."
    }
   },
   {
-   "label": "g=0.0 d=0.0 p=0.5000001 e=0.0",
+   "label": "g=0.0 d=0.0 p=0.999999999 e=0.0 limit=True",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "3fe0000035afe535", "repr": "0.5000001"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "No operation mode carries a PV charge limit (p=0.5000001); set adapter_supports_pv_charge_limit of the battery."
-   }
-  },
-  {
-   "label": "g=0.0 d=0.3 p=1.0 e=0.0",
-   "args": {
-    "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3fd3333333333333", "repr": "0.3"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "p": {"$f64": "3fefffffff768fa1", "repr": "0.999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
    },
    "result": [
-    "SELF_CONSUMPTION",
-    {"$f64": "3fd3333333333333", "repr": "0.3"}
-   ]
-  },
-  {
-   "label": "g=0.7 d=0.0 p=1.0 e=0.0",
-   "args": {
-    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
-    "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
-   },
-   "result": [
-    "FORCED_CHARGE",
-    {"$f64": "3fe6666666666666", "repr": "0.7"}
-   ]
-  },
-  {
-   "label": "g=0.0 d=1.0 p=0.0 e=0.5",
-   "args": {
-    "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "3fe0000000000000", "repr": "0.5"}
-   },
-   "result": [
-    "GRID_SUPPORT_EXPORT",
-    {"$f64": "3fe0000000000000", "repr": "0.5"}
-   ]
-  },
-  {
-   "label": "g=0.0 d=0.9999999999 p=0.0 e=1.0",
-   "args": {
-    "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "3ff0000000000000", "repr": "1.0"}
-   },
-   "result": [
-    "GRID_SUPPORT_EXPORT",
+    "NON_EXPORT",
     {"$f64": "3ff0000000000000", "repr": "1.0"}
    ]
   },
   {
-   "label": "g=0.0 d=0.99999999 p=0.0 e=1.0",
+   "label": "g=0.0 d=0.0 p=0.9999999989999999 e=0.0 limit=False",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3feffffffaa19c47", "repr": "0.99999999"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "3ff0000000000000", "repr": "1.0"}
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.99999999, p=0.0, e=1.0)."
-   }
-  },
-  {
-   "label": "g=0.5 d=0.2 p=1.0 e=0.0",
-   "args": {
-    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
-    "d": {"$f64": "3fc999999999999a", "repr": "0.2"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.2, p=1.0, e=0.0)."
-   }
-  },
-  {
-   "label": "g=0.5 d=0.0 p=1.0 e=0.1",
-   "args": {
-    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "3fb999999999999a", "repr": "0.1"}
+    "p": {"$f64": "3fefffffff768fa0", "repr": "0.9999999989999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
    },
    "raises": {
     "type": "ValueError",
-    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=1.0, e=0.1)."
+    "message": "No operation mode carries a PV charge limit (p=0.9999999989999999); set adapter_supports_pv_charge_limit of the battery."
    }
   },
   {
-   "label": "g=0.5 d=0.0 p=0.0 e=0.0",
+   "label": "g=0.0 d=0.0 p=0.9999999989999999 e=0.0 limit=True",
    "args": {
-    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "p": {"$f64": "3fefffffff768fa0", "repr": "0.9999999989999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=0.0, e=0.0)."
-   }
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
   },
   {
-   "label": "g=0.0 d=1.0 p=1.0 e=0.5",
-   "args": {
-    "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "3fe0000000000000", "repr": "0.5"}
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.0, p=1.0, e=0.5)."
-   }
-  },
-  {
-   "label": "g=0.0 d=0.5 p=0.0 e=0.5",
-   "args": {
-    "g": {"$f64": "0000000000000000", "repr": "0.0"},
-    "d": {"$f64": "3fe0000000000000", "repr": "0.5"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "3fe0000000000000", "repr": "0.5"}
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.5, p=0.0, e=0.5)."
-   }
-  },
-  {
-   "label": "g=0.0 d=0.4 p=0.0 e=0.0",
+   "label": "g=0.0 d=0.4 p=1e-09 e=0.0 limit=False",
    "args": {
     "g": {"$f64": "0000000000000000", "repr": "0.0"},
     "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
-    "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "p": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
    },
    "raises": {
     "type": "ValueError",
@@ -236,12 +195,251 @@
    }
   },
   {
-   "label": "g=-0.0 d=-0.0 p=0.0 e=-0.0",
+   "label": "g=0.0 d=0.4 p=1e-09 e=0.0 limit=True",
    "args": {
-    "g": {"$f64": "8000000000000000", "repr": "-0.0"},
-    "d": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd999999999999a", "repr": "0.4"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.3 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries a PV charge limit (p=0.3); set adapter_supports_pv_charge_limit of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.3 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd999999999999a", "repr": "0.4"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.9999999999 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd999999999999a", "repr": "0.4"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.9999999999 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd999999999999a", "repr": "0.4"}
+   ]
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.3 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.7, d=0.0, p=0.3, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.3 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.7, d=0.0, p=0.3, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.9999999999 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "FORCED_CHARGE",
+    {"$f64": "3fe6666666666666", "repr": "0.7"}
+   ]
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.9999999999 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "FORCED_CHARGE",
+    {"$f64": "3fe6666666666666", "repr": "0.7"}
+   ]
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.99999999 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3feffffffaa19c47", "repr": "0.99999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.7, d=0.0, p=0.99999999, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.7 d=0.0 p=0.99999999 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3feffffffaa19c47", "repr": "0.99999999"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.7, d=0.0, p=0.99999999, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1e-10 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3ddb7cdfd9d7bdbb", "repr": "1e-10"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3fe0000000000000", "repr": "0.5"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1e-10 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3ddb7cdfd9d7bdbb", "repr": "1e-10"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3fe0000000000000", "repr": "0.5"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1e-08 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3e45798ee2308c3a", "repr": "1e-08"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.0, p=1e-08, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1e-08 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3e45798ee2308c3a", "repr": "1e-08"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.0, p=1e-08, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.00000001 p=0.0 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000002af31dc", "repr": "1.00000001"},
     "p": {"$f64": "0000000000000000", "repr": "0.0"},
-    "e": {"$f64": "8000000000000000", "repr": "-0.0"}
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.00000001, p=0.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.00000001 p=0.0 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000002af31dc", "repr": "1.00000001"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.00000001, p=0.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.0 p=nan e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
    },
    "result": [
     "IDLE",
@@ -249,12 +447,489 @@
    ]
   },
   {
-   "label": "g=nan d=0.0 p=1.0 e=0.0",
+   "label": "g=0.0 d=0.0 p=nan e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.3 p=nan e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "p": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries discharging with PV charging switched off (d=0.3); disable pv_charge_switchable of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.3 p=nan e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "p": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd3333333333333", "repr": "0.3"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=1.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=0.5 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries a PV charge limit (p=0.5); set adapter_supports_pv_charge_limit of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.0 p=0.5 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.0 p=0.5000001 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fe0000035afe535", "repr": "0.5000001"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries a PV charge limit (p=0.5000001); set adapter_supports_pv_charge_limit of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.0 p=0.5000001 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3fe0000035afe535", "repr": "0.5000001"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.3 p=1.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd3333333333333", "repr": "0.3"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.3 p=1.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd3333333333333", "repr": "0.3"}
+   ]
+  },
+  {
+   "label": "g=0.7 d=0.0 p=1.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "FORCED_CHARGE",
+    {"$f64": "3fe6666666666666", "repr": "0.7"}
+   ]
+  },
+  {
+   "label": "g=0.7 d=0.0 p=1.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "FORCED_CHARGE",
+    {"$f64": "3fe6666666666666", "repr": "0.7"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=1.0 p=0.0 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3fe0000000000000", "repr": "0.5"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=1.0 p=0.0 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3fe0000000000000", "repr": "0.5"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.9999999999 p=0.0 e=1.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.9999999999 p=0.0 e=1.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3feffffffff24190", "repr": "0.9999999999"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "GRID_SUPPORT_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=0.0 d=0.99999999 p=0.0 e=1.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3feffffffaa19c47", "repr": "0.99999999"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.99999999, p=0.0, e=1.0)."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.99999999 p=0.0 e=1.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3feffffffaa19c47", "repr": "0.99999999"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.99999999, p=0.0, e=1.0)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.2 p=1.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.2, p=1.0, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.2 p=1.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.2, p=1.0, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.0 p=1.0 e=0.1 limit=False",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=1.0, e=0.1)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.0 p=1.0 e=0.1 limit=True",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=1.0, e=0.1)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.0 p=0.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=0.0, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.5 d=0.0 p=0.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid charging together with discharging, export or limited PV charging is illegal (g=0.5, d=0.0, p=0.0, e=0.0)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1.0 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.0, p=1.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=1.0 p=1.0 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=1.0, p=1.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.5 p=0.0 e=0.5 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.5, p=0.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.5 p=0.0 e=0.5 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "carries_pv_limit": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries export with PV charging on or with a discharge ceiling below 1 (d=0.5, p=0.0, e=0.5)."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.0 e=0.0 limit=False",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No operation mode carries discharging with PV charging switched off (d=0.4); disable pv_charge_switchable of the battery."
+   }
+  },
+  {
+   "label": "g=0.0 d=0.4 p=0.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "0000000000000000", "repr": "0.0"},
+    "d": {"$f64": "3fd999999999999a", "repr": "0.4"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "SELF_CONSUMPTION",
+    {"$f64": "3fd999999999999a", "repr": "0.4"}
+   ]
+  },
+  {
+   "label": "g=-0.0 d=-0.0 p=0.0 e=-0.0 limit=False",
+   "args": {
+    "g": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "d": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=-0.0 d=-0.0 p=0.0 e=-0.0 limit=True",
+   "args": {
+    "g": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "d": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "p": {"$f64": "0000000000000000", "repr": "0.0"},
+    "e": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "carries_pv_limit": true
+   },
+   "result": [
+    "IDLE",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=nan d=0.0 p=1.0 e=0.0 limit=False",
    "args": {
     "g": {"$f64": "7ff8000000000000", "repr": "nan"},
     "d": {"$f64": "0000000000000000", "repr": "0.0"},
     "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
-    "e": {"$f64": "0000000000000000", "repr": "0.0"}
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": false
+   },
+   "result": [
+    "NON_EXPORT",
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "g=nan d=0.0 p=1.0 e=0.0 limit=True",
+   "args": {
+    "g": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "d": {"$f64": "0000000000000000", "repr": "0.0"},
+    "p": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "e": {"$f64": "0000000000000000", "repr": "0.0"},
+    "carries_pv_limit": true
    },
    "result": [
     "NON_EXPORT",

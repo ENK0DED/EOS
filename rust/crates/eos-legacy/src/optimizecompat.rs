@@ -580,6 +580,7 @@ mod tests {
             devices,
             vec![],
             vec![],
+            vec![],
             &Default::default(),
         )?;
         let mut outcome = run_planning(

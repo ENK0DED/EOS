@@ -292,6 +292,55 @@
     "type": "ValueError",
     "message": "Maximum allowed size exceeded"
    }
+  },
+  {
+   "label": "standby",
+   "args": {
+    "scenario": "standby"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "qA/D/EL8uUBioGGyiEK9QPCmCF/5VblA"}}
+  },
+  {
+   "label": "standbyshave",
+   "args": {
+    "scenario": "standbyshave"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "standbypair",
+   "args": {
+    "scenario": "standbypair"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "standbyresidue",
+   "args": {
+    "scenario": "standbyresidue"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "ceiling",
+   "args": {
+    "scenario": "ceiling"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "ceilingpart",
+   "args": {
+    "scenario": "ceilingpart"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "slotheat",
+   "args": {
+    "scenario": "slotheat"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "42YkA2CSs0A="}}
   }
  ]
 }

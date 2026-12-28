@@ -1,8 +1,8 @@
 {
  "format": "eos-golden/3",
- "case": "optimization/devices/save",
- "function": "parity.targets.optimizationdevices:save",
- "description": "Empty and populated registry cache values.",
+ "case": "objective/objective/expected_electric_w_barred",
+ "function": "parity.targets.objective:expected_electric_w_barred",
+ "description": "expected_electric_w of a device barred from a slot on: in all of the last 24 hours (the mean of the power it draws at all times), in a part of them, and never.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -41,29 +41,39 @@
  },
  "calls": [
   {
-   "label": "empty",
+   "label": "barred from slot 0",
    "args": {
-    "ctx": {
-     "local": "Europe/Berlin",
-     "now": 1789546830250000
-    },
-    "populated": false
+    "first": 0
    },
-   "result": "{\n    \"keep_history\": true,\n    \"history_size\": 100,\n    \"latest\": {},\n    \"history\": {}\n}"
+   "result": {"$f64": "4014000000000000", "repr": "5.0"}
   },
   {
-   "label": "populated",
+   "label": "barred from slot 6",
    "args": {
-    "ctx": {
-     "local": "Europe/Berlin",
-     "now": 1789546830250000
-    },
-    "populated": true
+    "first": 6
    },
-   "raises": {
-    "type": "TypeError",
-    "message": "unhashable type: 'dict'"
-   }
+   "result": {"$f64": "4014000000000000", "repr": "5.0"}
+  },
+  {
+   "label": "barred from slot 7",
+   "args": {
+    "first": 7
+   },
+   "result": {"$f64": "408021811277a676", "repr": "516.1880235049891"}
+  },
+  {
+   "label": "barred from slot 18",
+   "args": {
+    "first": 18
+   },
+   "result": {"$f64": "407d395ec2b07a28", "repr": "467.5856348889961"}
+  },
+  {
+   "label": "barred from slot 30",
+   "args": {
+    "first": 30
+   },
+   "result": {"$f64": "407d7733d4698a2f", "repr": "471.4501537439964"}
   }
  ]
 }

@@ -169,7 +169,7 @@ fn plan(
     let grid = build_time_grid(&sizes, &observation.start_of("hour")?, &observation)?;
     let (inputs, compat) =
         Compatibility::from_model(&model_validate_json(configured_request(), input, None)?)?;
-    let forecasts = forecasts(&grid, &mut Empty, &inputs.forecasts)?;
+    let (forecasts, _) = forecasts(&grid, &mut Empty, &inputs.forecasts, false, true)?;
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/akkudoktoreos");
     let profiles = Arc::new(EosProfileStore::new(Arc::new(ProfileStore::new(
         root.join("absent"),
@@ -191,7 +191,7 @@ fn plan(
         log: &mut vec![],
     }
     .resolve(&devices, &[])?;
-    let task = planning_task(grid, forecasts, resolved, vec![], vec![], &settings)?;
+    let task = planning_task(grid, forecasts, resolved, vec![], vec![], vec![], &settings)?;
     let outcome = run_planning(
         task,
         PlanningRun {
@@ -453,6 +453,7 @@ fn simulated(
         grid,
         forecasts,
         devices,
+        vec![],
         vec![],
         vec![],
         &Default::default(),

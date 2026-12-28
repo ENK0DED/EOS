@@ -80,6 +80,7 @@ pub fn terminal_settings(value: &Value) -> Result<TerminalValueSettings, Error> 
         lookahead: value.get("lookahead")?.as_bool()?,
         window_slots: value.get("window_slots")?.as_i64()?,
         tail_charge_rates: common::floats(value.get("tail_charge_rates")?)?,
+        tail_discharge_limit: number(value.get("tail_discharge_limit")?)?,
         tail_export_rates: common::floats(value.get("tail_export_rates")?)?,
         appliance_estimate_window_wh: optional_array(value.get("appliance_estimate_window_wh")?)?,
         appliance_estimate_tail_wh: optional_array(value.get("appliance_estimate_tail_wh")?)?,
@@ -105,6 +106,10 @@ pub fn terminal_settings_value(settings: &TerminalValueSettings) -> Value {
         (
             "tail_charge_rates",
             Value::list(settings.tail_charge_rates.iter().copied()),
+        ),
+        (
+            "tail_discharge_limit",
+            Value::from(settings.tail_discharge_limit),
         ),
         (
             "tail_export_rates",
@@ -415,6 +420,10 @@ pub fn curve_fields(curve: &ValueCurve) -> Value {
             ("min_soc_wh", Value::from(trace.min_soc_wh)),
             ("conversion", Value::from(trace.conversion)),
             ("slot_duration_h", Value::from(trace.slot_duration_h)),
+            (
+                "import_excess_eur_per_wh",
+                Value::from(trace.import_excess_eur_per_wh),
+            ),
         ])
     });
     Value::map([
@@ -563,6 +572,7 @@ pub fn inverter_value(inverter: &InverterParams) -> Value {
             "dc_to_ac_efficiency_reference_load_fraction",
             Value::from(inverter.dc_to_ac_efficiency_reference_load_fraction),
         ),
+        ("standby_power_w", Value::from(inverter.standby_power_w)),
     ])
 }
 

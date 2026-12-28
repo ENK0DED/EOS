@@ -36,44 +36,28 @@ pub use snapshot::config_snapshot;
 /// Masks the secrets of a tree (`server/rest/secrets.py`), `None` if it cannot.
 pub type Redact<'a> = &'a dyn Fn(&Value) -> Option<Value>;
 
-/// Valid slots per series in one window of the forecasts (`ForecastCoverageWindow`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct CoverageWindow {
-    /// Slots of the window.
-    pub requested_slots: i64,
-    /// Valid slots of the PV forecast.
-    pub pv: i64,
-    /// Valid slots of the load forecast.
-    pub load: i64,
-    /// Valid slots of the import price.
-    pub import_price: i64,
-    /// Valid slots of the feed-in tariff.
-    pub feed_in_tariff: i64,
+/// Coverage of the control horizon and of the requested tail (`ForecastCoverage`), and the
+/// valid slots per series in one of its windows (`ForecastCoverageWindow`): what a
+/// `ForecastCoverageError` of the planning carries ([`Error::coverage`]).
+pub use eos_ems::{ForecastCoverage as Coverage, ForecastCoverageWindow as CoverageWindow};
+
+fn series(window: &CoverageWindow) -> [i64; 4] {
+    [
+        window.pv,
+        window.load,
+        window.import_price,
+        window.feed_in_tariff,
+    ]
 }
 
-impl CoverageWindow {
-    fn series(&self) -> [i64; 4] {
-        [self.pv, self.load, self.import_price, self.feed_in_tariff]
-    }
-
-    fn value(&self) -> Value {
-        snapshot::dict(vec![
-            ("requested_slots", self.requested_slots.into()),
-            ("pv", self.pv.into()),
-            ("load", self.load.into()),
-            ("import_price", self.import_price.into()),
-            ("feed_in_tariff", self.feed_in_tariff.into()),
-        ])
-    }
-}
-
-/// Coverage of the control horizon and of the requested tail (`ForecastCoverage`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Coverage {
-    /// The control horizon.
-    pub control: CoverageWindow,
-    /// The requested tail.
-    pub tail: CoverageWindow,
+fn window_value(window: &CoverageWindow) -> Value {
+    snapshot::dict(vec![
+        ("requested_slots", window.requested_slots.into()),
+        ("pv", window.pv.into()),
+        ("load", window.load.into()),
+        ("import_price", window.import_price.into()),
+        ("feed_in_tariff", window.feed_in_tariff.into()),
+    ])
 }
 
 /// `PLANNING_REJECTIONS` and `PredictionUpdateError` with their subclasses, which `except`
@@ -129,7 +113,7 @@ impl Diagnostics {
         }
         let gap = coverage.map(|coverage| {
             let window = &coverage.control;
-            window.series().map(|valid| valid < window.requested_slots)
+            series(window).map(|valid| valid < window.requested_slots)
         });
         let saved = (gap.is_none() || gap != last).then(|| save(failure, coverage));
         if scheduled && !matches!(saved, Some(Err(_))) {
@@ -203,8 +187,8 @@ pub fn save_report(
         report.push((
             "forecast_coverage",
             snapshot::dict(vec![
-                ("control", coverage.control.value()),
-                ("tail", coverage.tail.value()),
+                ("control", window_value(&coverage.control)),
+                ("tail", window_value(&coverage.tail)),
             ]),
         ));
     }

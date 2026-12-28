@@ -44,7 +44,12 @@
   "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/AAAAAAAAAAA="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA4D8="}},
-  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADgP5qZmZmZmdk/AAAAAAAAAAA="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAOA/AAAAAAAA4D8="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/AAAAAAAAAAA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPh/AAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -1030,6 +1035,996 @@
    "label": "pv off, nan, True",
    "args": {
     "action": {"$shared": "s4"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 999.0, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 999.0, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, nan, False",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge under a PV ceiling, nan, True",
+   "args": {
+    "action": {"$shared": "s5"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 999.0, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 999.0, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, nan, False",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "feed all PV in, nan, True",
+   "args": {
+    "action": {"$shared": "s6"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 999.0, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export under a PV ceiling, 999.0, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export under a PV ceiling, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export under a PV ceiling, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, nan, False",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export under a PV ceiling, nan, True",
+   "args": {
+    "action": {"$shared": "s7"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 999.0, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 999.0, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, nan, False",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "a PV ceiling, nan, True",
+   "args": {
+    "action": {"$shared": "s8"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 999.0, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 999.0, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, nan, False",
+   "args": {
+    "action": {"$shared": "s9"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge with a PV ceiling of NaN, nan, True",
+   "args": {
+    "action": {"$shared": "s9"},
     "state": {"$f64": "7ff8000000000000", "repr": "nan"},
     "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
     "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},

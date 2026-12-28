@@ -273,6 +273,201 @@
     {"$f64": "4107d3a9f3cd929c", "repr": "195189.24404444254"},
     {"$f64": "402604345913f002", "repr": "11.008211883243352"}
    ]
+  },
+  {
+   "label": "slotheat: fixed, plan None",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40eacfe8fb510cec", "repr": "54911.280678296316"},
+    {"$f64": "40f82d1612a2a232", "repr": "99025.37954963071"},
+    {"$f64": "4010028e8261726c", "repr": "4.002496754834834"}
+   ]
+  },
+  {
+   "label": "slotheat: fixed, plan 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40c459558d8aaa5b", "repr": "10418.668382008726"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fb6d4e4dffef389", "repr": "0.08918600529336919"}
+   ]
+  },
+  {
+   "label": "slotheat: fixed, plan 9",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40bc5c5ceba96ef0", "repr": "7260.362970914444"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "slotheat: auto, plan None",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40eacfe8fb510cec", "repr": "54911.280678296316"},
+    {"$f64": "40f82d1612a2a232", "repr": "99025.37954963071"},
+    {"$f64": "4010028e8261726c", "repr": "4.002496754834834"}
+   ]
+  },
+  {
+   "label": "slotheat: auto, plan 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40c459558d8aaa5b", "repr": "10418.668382008726"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fb6d4e4dffef389", "repr": "0.08918600529336919"}
+   ]
+  },
+  {
+   "label": "slotheat: auto, plan 9",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40bc5c5ceba96ef0", "repr": "7260.362970914444"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "slotheat+tail: lookahead, plan None",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40eacfe8fb510cec", "repr": "54911.280678296316"},
+    {"$f64": "40f82d1612a2a232", "repr": "99025.37954963071"},
+    {"$f64": "4011ddab867b0c98", "repr": "4.466474629650428"}
+   ]
+  },
+  {
+   "label": "slotheat+tail: lookahead, plan 1",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40c459558d8aaa5b", "repr": "10418.668382008726"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fb97a724deb4373", "repr": "0.09952463533705984"}
+   ]
+  },
+  {
+   "label": "slotheat+tail: lookahead, plan 9",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40bc5c5ceba96ef0", "repr": "7260.362970914444"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated: fixed, plan None",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40d6c7ab5f6ea21b", "repr": "23326.67769971686"},
+    {"$f64": "40dc9cd9e1955816", "repr": "29299.40439351656"},
+    {"$f64": "400614d5ad0d4a5e", "repr": "2.7601731795960367"}
+   ]
+  },
+  {
+   "label": "heated: fixed, plan 1",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40ca20619538ed02", "repr": "13376.762366405226"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated: fixed, plan 9",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "40b4575981162f08", "repr": "5207.349625956042"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: auto, plan None",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "plan": null
+   },
+   "result": [
+    {"$f64": "40ddd071d125c35e", "repr": "30529.778390351094"},
+    {"$f64": "40d601489df544b8", "repr": "22533.134640996082"},
+    {"$f64": "4007e800f2be3fc4", "repr": "2.9882830585774816"}
+   ]
+  },
+  {
+   "label": "quarter: auto, plan 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "plan": 1
+   },
+   "result": [
+    {"$f64": "40a34fde3508d744", "repr": "2471.933998371389"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: auto, plan 9",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "plan": 9
+   },
+   "result": [
+    {"$f64": "409a9a88523b1f08", "repr": "1702.6331261861505"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "3fa1b4e7411809f5", "repr": "0.0345833079300241"}
+   ]
   }
  ]
 }

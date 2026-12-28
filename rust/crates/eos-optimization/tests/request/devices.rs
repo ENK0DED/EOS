@@ -1,17 +1,20 @@
 //! Replays optimizationdevices.py on the packaged device profiles.
+use super::super::{encode_datetime, py};
 use super::{Appliance, context, datetime, list, names, number, warning_values};
 use eos_devsettings::{
     common::{float_of, instance},
     devicemeasurement::MeasurementSource,
     profileadapter::EosProfileStore,
 };
-use eos_optimization::devices::{RegistryCache, ResourceKey, ResourceRegistry};
+use eos_optimization::devices::{ResourceKey, ResourceRegistry};
 use eos_optimization::grid::{GridSizes, TimeGrid, add_seconds, build_time_grid};
 use eos_optimization::requestdevices::{
     DeviceResolver, Devices, ElectricDevices, Measurements, Observations, Reading,
 };
+use eos_optimization::task::ThermalDeviceInfo;
 use eos_optimization::thermal::{
-    Blocks, Estimate, blocked, check_blocks, slot_presence, under_weight,
+    Blocks, Estimate, at_shared_comfort_price, blocked, check_blocks, periods_of, slot_presence,
+    under_weight, wall_blocks,
 };
 use eos_optimization::{Error as OptError, Result as OptResult};
 use eos_parity::{Call, Case, Error, Report, Value};
@@ -160,6 +163,19 @@ fn device_value(d: &ElectricDevices<'_>) -> Value {
             })),
         ),
         ("rates", list(&d.charge_rates)),
+        ("load_margin_wh", list(&d.load_margin_wh)),
+        (
+            "pv_charge_limit",
+            Value::list(
+                d.battery_settings
+                    .iter()
+                    .map(|b| b.adapter_supports_pv_charge_limit),
+            ),
+        ),
+        (
+            "peak_shaving",
+            Value::list(d.batteries.iter().map(|s| s.peak_shaving)),
+        ),
         (
             "appliances",
             Value::list(d.appliance_inputs.iter().map(|a| {
@@ -266,7 +282,7 @@ fn thermal(call: &Call) -> Result<OptResult<Value>, Error> {
                 add_seconds(&g.start, pair[1].as_i64()?).unwrap(),
             ));
         }
-        blocks.insert(id.clone(), periods);
+        blocks.push((id.clone(), periods));
     }
     let mut rows = vec![];
     for v in call.arg("rows")?.as_list()? {
@@ -279,7 +295,7 @@ fn thermal(call: &Call) -> Result<OptResult<Value>, Error> {
     }
     let allow = call.arg("allow")?.as_bool()?;
     Ok(check_blocks(&blocks, &["hp"]).and_then(|()| {
-        let mask = blocked(&g, blocks.get("hp").map_or(&[], Vec::as_slice))?;
+        let mask = blocked(&g, periods_of(&blocks, "hp"))?;
         let p = slot_presence(&g, &rows, 1, allow)?;
         Ok(Value::list([
             mask.map_or(Value::Null, Value::list),
@@ -294,12 +310,95 @@ fn thermal(call: &Call) -> Result<OptResult<Value>, Error> {
     }))
 }
 
-fn registry(call: &Call, save: bool) -> Result<OptResult<Value>, Error> {
-    let mut reg = if save {
-        ResourceRegistry::new(true, 100)
-    } else {
-        ResourceRegistry::new(call.arg("keep")?.as_bool()?, call.arg("size")?.as_i64()?)
+/// `thermal_blocks`: the blocks of the resolver for the site zone; `hp` is enabled.
+fn thermal_blocks(call: &Call) -> Result<OptResult<Value>, Error> {
+    let mut blocks = Blocks::new();
+    for entry in call.arg("blocks")?.as_list()? {
+        let [id, rows] = entry.as_list()? else {
+            return Err(Error::Value("a heat source and its blocks".into()));
+        };
+        let mut periods = vec![];
+        for row in rows.as_list()? {
+            let [start, end] = row.as_list()? else {
+                return Err(Error::Value("a block is a start and an end".into()));
+            };
+            periods.push((datetime(start)?, datetime(end)?));
+        }
+        blocks.push((id.as_str()?.to_owned(), periods));
+    }
+    let zone = match call.arg("timezone")? {
+        Value::Null => None,
+        zone => Some(zone.as_str()?),
     };
+    let resolved = wall_blocks(&blocks, zone).and_then(|walls| {
+        check_blocks(&walls, &["hp"])?;
+        Ok(walls)
+    });
+    let walls = match resolved {
+        Ok(walls) => walls,
+        Err(error) => return Ok(Err(error)),
+    };
+    let mut result = vec![];
+    for (id, periods) in &walls {
+        let mut rows = vec![];
+        for (start, end) in periods {
+            rows.push(Value::list([
+                encode_datetime(start).map_err(py)?,
+                encode_datetime(end).map_err(py)?,
+            ]));
+        }
+        result.push(Value::list([Value::from(id.as_str()), Value::List(rows)]));
+    }
+    Ok(Ok(Value::List(result)))
+}
+
+#[test]
+fn shared_comfort_price_cases() -> Result<(), Error> {
+    let mut search = super::Search::load()?;
+    let unit = search.problem("heated")?.thermal[0].clone();
+    let mut report = Report::new();
+    for call in &Case::load("optimization/devices/at_shared_comfort_price")?.calls {
+        // A device that keeps its weights returns the array it was given.
+        let _ = call.aliases();
+        let prices = call.arg("prices")?.as_list()?;
+        let presence = call.arg("presence")?.as_list()?;
+        let weights = call.arg("weights")?.as_list()?;
+        let mut devices = vec![];
+        for (number, ((price, present), weight)) in
+            prices.iter().zip(presence).zip(weights).enumerate()
+        {
+            let params = unit
+                .clone()
+                .with_under_weight(weight.to_ndarray_f64()?)
+                .map_err(|e| Error::Value(e.to_string()))?;
+            devices.push(ThermalDeviceInfo {
+                source_id: format!("hp{number}"),
+                zone_id: format!("zone{number}"),
+                params,
+                bands: vec![],
+                comfort_eur_per_kh: price.as_f64()?,
+                protection_eur_per_kh: 1.0,
+                presence_probability: None,
+                presence_comfort_weight: present.as_bool()?.then(|| vec![1.0; unit.slots()]),
+            });
+        }
+        let outcome = at_shared_comfort_price(devices).map(|devices| {
+            Value::list(devices.iter().map(|info| {
+                let weight = info.params.under_weight();
+                Value::Array(eos_parity::Array::from_f64(
+                    weight.shape(),
+                    weight.as_slice(),
+                ))
+            }))
+        });
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+fn registry(call: &Call) -> Result<OptResult<Value>, Error> {
+    let mut reg = ResourceRegistry::new(call.arg("keep")?.as_bool()?, call.arg("size")?.as_i64()?);
     let key = ResourceKey {
         resource_id: "bat".into(),
         actuator_id: None,
@@ -313,21 +412,12 @@ fn registry(call: &Call, save: bool) -> Result<OptResult<Value>, Error> {
         &eos_time::tz::TzArg::Local,
     )
     .unwrap();
-    if !save || call.arg("populated")?.as_bool()? {
-        for &value in if save {
-            &[2.0][..]
-        } else {
-            &[1.0, 2.0, 3.0][..]
-        } {
-            let status = Py::Dict(Dict::from_str_pairs(vec![
-                ("type".into(), "FRBCStorageStatus".into()),
-                ("present_fill_level".into(), Py::Float(value)),
-            ]));
-            reg.update_status(key.clone(), &status, &now).unwrap();
-        }
-    }
-    if save {
-        return Ok(reg.dump().map(Value::Str));
+    for value in [1.0, 2.0, 3.0] {
+        let status = Py::Dict(Dict::from_str_pairs(vec![
+            ("type".into(), "FRBCStorageStatus".into()),
+            ("present_fill_level".into(), Py::Float(value)),
+        ]));
+        reg.update_status(key.clone(), &status, &now).unwrap();
     }
     let level = |v: &Py| {
         number(float_of(
@@ -350,8 +440,8 @@ fn device_cases() -> Result<(), Error> {
     for file in [
         "optimization/devices/resolve",
         "optimization/devices/thermal",
+        "optimization/devices/thermal_blocks",
         "optimization/devices/registry",
-        "optimization/devices/save",
     ] {
         for call in &Case::load(file)?.calls {
             let _ = call.aliases();
@@ -359,7 +449,8 @@ fn device_cases() -> Result<(), Error> {
             let result = with_context(ctx, || match file {
                 "optimization/devices/resolve" => replay(call, &store),
                 "optimization/devices/thermal" => thermal(call),
-                _ => registry(call, file.ends_with("/save")),
+                "optimization/devices/thermal_blocks" => thermal_blocks(call),
+                _ => registry(call),
             })?;
             report.add(call.compare_outcome(result));
         }
@@ -368,29 +459,6 @@ fn device_cases() -> Result<(), Error> {
     Ok(())
 }
 
-#[test]
-fn registry_reload_is_atomic() {
-    struct Cache(String);
-    impl RegistryCache for Cache {
-        fn replace(&mut self, key: &str, text: &str) -> OptResult<()> {
-            assert_eq!(key, "resource_registry");
-            self.0 = text.into();
-            Ok(())
-        }
-        fn read(&self, key: &str) -> OptResult<Option<String>> {
-            assert_eq!(key, "resource_registry");
-            Ok(Some(self.0.clone()))
-        }
-    }
-    let mut cache = Cache(String::new());
-    ResourceRegistry::new(true, 5).save(&mut cache).unwrap();
-    let mut registry = ResourceRegistry::default();
-    assert_eq!(registry.load(&cache).unwrap(), None);
-    assert!(registry.keep_history);
-    cache.0 = "{".into();
-    assert!(registry.load(&cache).unwrap().is_some());
-    assert_eq!(registry.history_size, 5);
-}
 mod comfort;
 mod heat;
 mod rest;

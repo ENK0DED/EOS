@@ -142,6 +142,11 @@ fn a_grid_beyond_the_memory_bound_is_undefined() -> Result<(), eos_parity::Error
         grid_export_limit_w: None,
         export_capacity_by_rate_wh: None,
         pv_charge_switchable: true,
+        discharge_limit: 1.0,
+        grid_import_limit_w: None,
+        import_excess_eur_per_wh: 0.0,
+        highest_wh: None,
+        pv_inverters: &[],
     };
     assert_undefined_by(build_tail_value_curve(&args), "(1099511627776,)");
     Ok(())

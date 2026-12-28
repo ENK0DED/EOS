@@ -65,6 +65,14 @@
    "result": true
   },
   {
+   "label": "default, 3",
+   "args": {
+    "settings": "default",
+    "battery": 3
+   },
+   "result": true
+  },
+  {
    "label": "coarse, 0",
    "args": {
     "settings": "coarse",
@@ -85,6 +93,14 @@
    "args": {
     "settings": "coarse",
     "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "coarse, 3",
+   "args": {
+    "settings": "coarse",
+    "battery": 3
    },
    "result": false
   },
@@ -113,6 +129,14 @@
    "result": true
   },
   {
+   "label": "own, 3",
+   "args": {
+    "settings": "own",
+    "battery": 3
+   },
+   "result": true
+  },
+  {
    "label": "fewer, 0",
    "args": {
     "settings": "fewer",
@@ -135,6 +159,110 @@
     "battery": 2
    },
    "result": true
+  },
+  {
+   "label": "fewer, 3",
+   "args": {
+    "settings": "fewer",
+    "battery": 3
+   },
+   "result": true
+  },
+  {
+   "label": "limit, 0",
+   "args": {
+    "settings": "limit",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "limit, 1",
+   "args": {
+    "settings": "limit",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "limit, 2",
+   "args": {
+    "settings": "limit",
+    "battery": 2
+   },
+   "result": true
+  },
+  {
+   "label": "limit, 3",
+   "args": {
+    "settings": "limit",
+    "battery": 3
+   },
+   "result": true
+  },
+  {
+   "label": "limitsome, 0",
+   "args": {
+    "settings": "limitsome",
+    "battery": 0
+   },
+   "result": false
+  },
+  {
+   "label": "limitsome, 1",
+   "args": {
+    "settings": "limitsome",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "limitsome, 2",
+   "args": {
+    "settings": "limitsome",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "limitsome, 3",
+   "args": {
+    "settings": "limitsome",
+    "battery": 3
+   },
+   "result": false
+  },
+  {
+   "label": "limitrest, 0",
+   "args": {
+    "settings": "limitrest",
+    "battery": 0
+   },
+   "result": false
+  },
+  {
+   "label": "limitrest, 1",
+   "args": {
+    "settings": "limitrest",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "limitrest, 2",
+   "args": {
+    "settings": "limitrest",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "limitrest, 3",
+   "args": {
+    "settings": "limitrest",
+    "battery": 3
+   },
+   "result": false
   }
  ]
 }

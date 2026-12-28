@@ -507,6 +507,135 @@
     "type": "IndexError",
     "message": "index 0 is out of bounds for axis 0 with size 0"
    }
+  },
+  {
+   "label": "standby: auto, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "standby: fixed, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "standby: targets, vehicle 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, vehicle 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "slotheat: fixed, vehicle 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "slotheat: auto, vehicle 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, vehicle 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "heated: fixed, vehicle 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "vehicle": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "quarter: auto, vehicle 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "vehicle": 0
+   },
+   "result": null
+  },
+  {
+   "label": "quarter: auto, vehicle 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "vehicle": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
   }
  ]
 }

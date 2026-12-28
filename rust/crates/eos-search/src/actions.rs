@@ -5,6 +5,15 @@
 //! numbers `(grid charge level, discharge ceiling, PV charging, export level)` for a
 //! battery and `(charge level, 0, 0, 0)` for a vehicle. All of it is plain Python and
 //! numpy in the reference, no compiled code.
+//!
+//! With a feed-in limit and a battery whose PV charge power can be limited the table also
+//! has "fill the export limit" (PV charging takes only the surplus the limit would
+//! curtail) and, up to the last slot with such a surplus, "feed all PV in".
+//!
+//! The functions of the PV charge ceilings ([`end_waiting`], [`feed_in_first`],
+//! [`release_pv_limit`] and the ceiling of [`battery_actions`]) check the plan
+//! ([`Plan::validate`]) before they read its rows, where the reference reads the rows as
+//! numpy does: a plan of other shapes is an error here.
 
 use eos_kernel::{Plan, PlanningProblem, SimulationResult, simulate};
 use eos_models::storage::{StorageParams, levels_with_steps};
@@ -12,7 +21,9 @@ use eos_numeric::{NdArray, np, py};
 use eos_objective::objective::Objective;
 
 use crate::broadcast;
+use crate::dpkernel::MANDATORY;
 use crate::error::{Error, tuple_item};
+use crate::search::Clock;
 use crate::settings::{SearchSettings, sorted_floats};
 
 /// Column of the grid charge level of an action.
@@ -26,6 +37,9 @@ pub const COL_EXPORT: usize = 3;
 /// Number of columns of an action.
 pub const N_COLUMNS: usize = 4;
 
+/// Two plans that cost the same can differ by the rounding of their sums \[EUR\].
+pub const ROUNDING_EUR: f64 = 1e-9;
+
 /// The actions of one device for every slot.
 ///
 /// Port of the frozen dataclass `actions.py:ActionTable`.
@@ -33,7 +47,8 @@ pub const N_COLUMNS: usize = 4;
 pub struct ActionTable {
     /// `(slots, actions, 4)` control values.
     pub values: NdArray<f64>,
-    /// `(slots, actions)` 1 where the action is worth trying in the slot (`uint8`).
+    /// `(slots, actions)` 1 where the action is worth trying in the slot, [`MANDATORY`] for
+    /// the held action of a full charge, the only one of its slot (`uint8`).
     pub valid: NdArray<u8>,
     /// `(slots, actions)` cost of the action that the simulation does not report \[EUR\].
     pub extra: NdArray<f64>,
@@ -163,7 +178,8 @@ pub fn held_slots(problem: &PlanningProblem, battery: usize) -> Result<usize, Er
 /// Returns the control values of a held full charge.
 ///
 /// Port of `actions.py:held_action`: grid charging at the highest level with PV charging,
-/// or PV charging only where the inverter cannot charge from the grid.
+/// or PV charging only where the inverter cannot charge from the grid. The named tuple
+/// `BatteryControls` of the reference in its order, as `np.asarray` reads it.
 ///
 /// # Errors
 ///
@@ -328,6 +344,439 @@ pub fn import_headroom(
     Ok(NdArray::from_vec(&shape, values).expect("the broadcast shape"))
 }
 
+/// Returns whether a plan may limit the PV charge power of a battery to fill the export
+/// limit.
+///
+/// Port of `actions.py:pv_limit_possible`.
+///
+/// # Errors
+///
+/// `IndexError("tuple index out of range")` for a battery the problem does not have.
+pub fn pv_limit_possible(
+    problem: &PlanningProblem,
+    settings: &SearchSettings,
+    battery: usize,
+) -> Result<bool, Error> {
+    let unit = tuple_item(&problem.batteries, battery)?;
+    Ok(settings.pv_limitable_of(battery)
+        && problem.grid.export_limit_w.is_some()
+        && unit.max_charge_power_w > 0.0
+        && unit.capacity_wh > 0.0)
+}
+
+/// Returns per slot the PV charge ceiling that takes just the surplus that is curtailed.
+///
+/// Port of `actions.py:_export_limit_ceiling`. The surplus is the one left while the
+/// battery takes no PV: what the feed-in limit and the inverters cut off, after the other
+/// devices as planned. 0 where nothing is curtailed, 1 where the battery cannot take more
+/// than the whole of it.
+///
+/// - `discharge_limit`: discharge ceiling of the battery beside the PV charge ceiling, one
+///   per slot.
+/// - `soc_wh`: state of charge of the storages at the start of each slot; `None` for a
+///   battery that has energy in every slot (an empty one where it may not discharge),
+///   beside the others as planned.
+///
+/// # Errors
+///
+/// What [`Plan::validate`] and [`simulate`] return; `IndexError` for a battery the problem
+/// does not have.
+pub fn export_limit_ceiling(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    battery: usize,
+    discharge_limit: &[f64],
+    soc_wh: Option<&NdArray<f64>>,
+) -> Result<Vec<f64>, Error> {
+    plan.validate(problem)?;
+    let unit = tuple_item(&problem.batteries, battery)?;
+    let mut idle = neutral_plan(plan, Some(battery), None)?;
+    row_mut(&mut idle.battery_pv_charge, battery).fill(0.0);
+    let own_soc;
+    let soc_wh = match soc_wh {
+        Some(soc_wh) => soc_wh,
+        None => {
+            // Left out of the whole plan, the battery would change the energy in the other
+            // ones.
+            let mut soc = simulate(problem, plan, 0, None, None, None)?.soc_wh;
+            // Above its minimum a battery that shaves peaks would discharge even at a limit
+            // of zero. `np.any`: every value but zero counts, NaN too.
+            let level_pct = if discharge_limit.iter().any(|&limit| limit != 0.0) {
+                unit.max_soc_pct
+            } else {
+                unit.min_soc_pct
+            };
+            row_mut(&mut soc, battery).fill(level_pct / 100.0 * unit.capacity_wh);
+            own_soc = soc;
+            &own_soc
+        }
+    };
+    row_mut(&mut idle.battery_discharge_limit, battery).copy_from_slice(discharge_limit);
+    let result = simulate(problem, &idle, 0, None, None, Some(soc_wh))?;
+    // The AC balance of the house, without the battery. What has no other use is curtailed.
+    let discharged = np::sum_axis0(&result.battery_discharge_ac_wh);
+    let charged = np::sum_axis0(&result.battery_pv_charge_wh);
+    let rated = unit.max_charge_power_w * problem.slot_duration_h;
+    let scale = slot_scale(problem);
+    Ok((0..problem.slots())
+        .map(|slot| {
+            let curtailed_wh = problem.pv_wh[slot] + result.grid_import_wh[slot] + discharged[slot]
+                - result.load_wh[slot]
+                - charged[slot]
+                - result.grid_export_wh[slot];
+            let rated_wh = rated * scale[slot];
+            // Less than a millionth of the rated power is rounding, not a surplus.
+            if curtailed_wh > 1e-6 * rated_wh {
+                np::minimum(curtailed_wh / rated_wh, 1.0)
+            } else {
+                0.0
+            }
+        })
+        .collect())
+}
+
+/// Returns the slots in which two simulations move the same energy in every device and
+/// the grid.
+///
+/// Port of `actions.py:_same_slots`: no value of the eight arrays is further apart than
+/// `tolerance_wh` (a NaN difference is not apart). The arrays are compared as numpy does,
+/// see [`normalize_discharge`].
+fn same_slots(
+    result: &SimulationResult,
+    reference: &SimulationResult,
+    tolerance_wh: f64,
+) -> Result<Dense<bool>, Error> {
+    let near = |a: f64, b: f64| {
+        let apart = (a - b).abs() > tolerance_wh;
+        !apart
+    };
+    let mut same: Dense<bool> = (
+        vec![result.grid_import_wh.len()],
+        vec![true; result.grid_import_wh.len()],
+    );
+    for (after, before) in [
+        (&result.grid_import_wh, &reference.grid_import_wh),
+        (&result.grid_export_wh, &reference.grid_export_wh),
+    ] {
+        let close = broadcast::map((&[after.len()], after), (&[before.len()], before), near)?;
+        and_in_place(&mut same, (&close.0, &close.1))?;
+    }
+    for (after, before) in [
+        (&result.charge_raw_wh, &reference.charge_raw_wh),
+        (&result.charge_stored_wh, &reference.charge_stored_wh),
+        (&result.discharge_raw_wh, &reference.discharge_raw_wh),
+        (&result.discharge_dc_wh, &reference.discharge_dc_wh),
+        (
+            &result.battery_discharge_ac_wh,
+            &reference.battery_discharge_ac_wh,
+        ),
+        (
+            &result.battery_grid_charge_ac_wh,
+            &reference.battery_grid_charge_ac_wh,
+        ),
+    ] {
+        let close = broadcast::map(whole(after), whole(before), near)?;
+        // `~np.any(apart, axis=0)`
+        let all = broadcast::all_axis0((&close.0, &close.1));
+        and_in_place(&mut same, (&all.0, &all.1))?;
+    }
+    Ok(same)
+}
+
+/// Returns how many slots there are up to the last one in which PV is cut off, 0 without
+/// one.
+///
+/// Port of `actions.py:_slots_to_last_curtailed`. `plan` has the batteries waiting.
+fn slots_to_last_curtailed(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    batteries: &[usize],
+) -> Result<usize, Error> {
+    let slots = problem.slots();
+    let mut curtailed = vec![false; slots];
+    for &battery in batteries {
+        let discharge = if problem.batteries[battery].max_discharge_power_w > 0.0 {
+            1.0
+        } else {
+            0.0
+        };
+        // `{0.0, discharge}`: one limit for a battery that cannot discharge.
+        let limits: &[f64] = if discharge == 0.0 {
+            &[0.0]
+        } else {
+            &[0.0, 1.0]
+        };
+        for &limit in limits {
+            let ceiling = export_limit_ceiling(problem, plan, battery, &vec![limit; slots], None)?;
+            for (slot, &ceiling) in ceiling.iter().enumerate() {
+                curtailed[slot] |= ceiling > 0.0;
+            }
+        }
+    }
+    Ok(curtailed
+        .iter()
+        .rposition(|&slot| slot)
+        .map_or(0, |last| last + 1))
+}
+
+/// Returns the batteries whose PV charge power a plan may limit.
+fn limitable_batteries(
+    problem: &PlanningProblem,
+    settings: &SearchSettings,
+) -> Result<Vec<usize>, Error> {
+    let mut batteries = Vec::new();
+    for battery in 0..problem.batteries.len() {
+        if pv_limit_possible(problem, settings, battery)? {
+            batteries.push(battery);
+        }
+    }
+    Ok(batteries)
+}
+
+/// Returns `plan` without the PV charge ceilings after the last slot in which PV is cut
+/// off; `None` if no battery can limit or none is limited (the reference returns the plan
+/// object itself then).
+///
+/// Port of `actions.py:end_waiting`. The plan of the last run may wait for a peak that the
+/// new forecast does not have any more.
+///
+/// # Errors
+///
+/// What [`Plan::validate`], [`simulate`] and [`held_slots`] return.
+pub fn end_waiting(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    settings: &SearchSettings,
+) -> Result<Option<Plan>, Error> {
+    let batteries = limitable_batteries(problem, settings)?;
+    if batteries.is_empty() {
+        return Ok(None);
+    }
+    plan.validate(problem)?;
+    if !batteries.iter().any(|&battery| {
+        row(&plan.battery_pv_charge, battery)
+            .iter()
+            .any(|&pv| pv < 1.0)
+    }) {
+        return Ok(None);
+    }
+    let slots = problem.slots();
+    let mut waiting = plan.copy();
+    for &battery in &batteries {
+        row_mut(&mut waiting.battery_pv_charge, battery).fill(0.0);
+    }
+    let first_later = slots_to_last_curtailed(problem, &waiting, &batteries)?;
+    let mut ended = plan.copy();
+    for &battery in &batteries {
+        let hold = held_slots(problem, battery)?;
+        let pv = row(&plan.battery_pv_charge, battery);
+        let discharge = row(&plan.battery_discharge_limit, battery);
+        let export = row(&plan.battery_export, battery);
+        let target = row_mut(&mut ended.battery_pv_charge, battery);
+        // A held full charge keeps its own action.
+        for slot in hold.max(first_later)..slots {
+            // No PV charging without discharging is the idle mode, and part of the export
+            // mode.
+            let limited = pv[slot] > 0.0 || discharge[slot] > 0.0;
+            if limited && export[slot] == 0.0 {
+                target[slot] = 1.0;
+            }
+        }
+    }
+    Ok(Some(ended))
+}
+
+/// Returns `plan` with every battery waiting for the PV that is cut off, as a start plan.
+///
+/// Port of `actions.py:feed_in_first`. Several batteries can take the surplus of each
+/// other: one that waits alone gains nothing, and the search takes no move that gains
+/// nothing. `None` with fewer than two such batteries or where nothing is cut off.
+///
+/// # Errors
+///
+/// What [`Plan::validate`], [`simulate`] and [`held_slots`] return.
+pub fn feed_in_first(
+    problem: &PlanningProblem,
+    plan: &Plan,
+    settings: &SearchSettings,
+) -> Result<Option<Plan>, Error> {
+    let batteries = limitable_batteries(problem, settings)?;
+    if batteries.len() < 2 {
+        return Ok(None);
+    }
+    plan.validate(problem)?;
+    let slots = problem.slots();
+    let mut waiting = plan.copy();
+    for &battery in &batteries {
+        // Without discharging, no PV charging is the idle mode, which needs a switchable
+        // battery.
+        let switchable = settings.pv_switchable_of(battery);
+        let hold = held_slots(problem, battery)?;
+        let discharge = row(&plan.battery_discharge_limit, battery);
+        let grid = row(&plan.battery_grid_charge, battery);
+        let target = row_mut(&mut waiting.battery_pv_charge, battery);
+        // A held full charge keeps its own action.
+        for slot in hold..slots {
+            let waits = (discharge[slot] > 0.0 || switchable)
+                && problem.pv_wh[slot] > 0.0
+                && grid[slot] == 0.0;
+            if waits {
+                target[slot] = 0.0;
+            }
+        }
+    }
+    let later = slots_to_last_curtailed(problem, &waiting, &batteries)?;
+    if later == 0 {
+        return Ok(None);
+    }
+    for battery in 0..plan.battery_pv_charge.shape()[0] {
+        let given = &row(&plan.battery_pv_charge, battery)[later..];
+        row_mut(&mut waiting.battery_pv_charge, battery)[later..].copy_from_slice(given);
+    }
+    Ok(Some(waiting))
+}
+
+/// Raises the PV charge ceilings that the plan does not need, so the battery fills early;
+/// `None` if no battery has a ceiling to look at (the reference returns the plan object
+/// itself then).
+///
+/// Port of `actions.py:release_pv_limit`. Every ceiling takes at least what is curtailed,
+/// if the objective of the plan does not rise. A ceiling that does not bind then is lifted
+/// if the simulation stays the same. A ceiling that feeds PV in stays. A battery with a
+/// ceiling gives a new plan also where no ceiling changes, as in the reference.
+///
+/// After `deadline` (a reading of `clock`, `time.perf_counter()` of the reference) no
+/// further ceiling is tried on its own; without a deadline the clock is not read.
+///
+/// # Errors
+///
+/// What [`Plan::validate`], [`simulate`] and [`Objective::evaluate`] return.
+pub fn release_pv_limit(
+    problem: &PlanningProblem,
+    objective: &Objective<'_>,
+    plan: &Plan,
+    settings: &SearchSettings,
+    deadline: Option<f64>,
+    clock: &mut dyn Clock,
+) -> Result<Option<Plan>, Error> {
+    let batteries = limitable_batteries(problem, settings)?;
+    if batteries.is_empty() {
+        return Ok(None);
+    }
+    plan.validate(problem)?;
+    let slots = problem.slots();
+    // A stop from outside ends the tries like the deadline (`Clock::stopped`).
+    let out_of_time = |clock: &mut dyn Clock| {
+        clock.stopped()
+            || match deadline {
+                Some(deadline) => clock.perf_counter() >= deadline,
+                None => false,
+            }
+    };
+    let total = |plan: &Plan, result: &SimulationResult| -> Result<f64, Error> {
+        Ok(objective.evaluate(plan, result, None)?.total_eur)
+    };
+    let mut candidate: Option<Plan> = None;
+    for battery in batteries {
+        let ceilings = row(&plan.battery_pv_charge, battery);
+        let discharge = row(&plan.battery_discharge_limit, battery);
+        let export = row(&plan.battery_export, battery);
+        // With export PV charging off is part of the mode, without PV an idle battery may
+        // idle.
+        let limited: Vec<bool> = (0..slots)
+            .map(|slot| {
+                ceilings[slot] < 1.0
+                    && export[slot] == 0.0
+                    && (ceilings[slot] > 0.0 || discharge[slot] > 0.0 || problem.pv_wh[slot] > 0.0)
+            })
+            .collect();
+        if !limited.iter().any(|&slot| slot) {
+            continue;
+        }
+        let current = candidate.as_ref().unwrap_or(plan);
+        let mut reference = simulate(problem, current, 0, None, None, None)?;
+        let mut trial = current.copy();
+        let needed = export_limit_ceiling(
+            problem,
+            current,
+            battery,
+            discharge,
+            Some(&reference.soc_wh),
+        )?;
+        let raised: Vec<usize> = (0..slots)
+            .filter(|&slot| limited[slot] && needed[slot] > ceilings[slot])
+            .collect();
+        for &slot in &raised {
+            row_mut(&mut trial.battery_pv_charge, battery)[slot] = needed[slot];
+        }
+        let mut now_eur = total(current, &reference)?;
+        let result = simulate(problem, &trial, 0, None, None, None)?;
+        if total(&trial, &result)? <= now_eur + ROUNDING_EUR {
+            candidate = Some(trial);
+            reference = result;
+        } else {
+            // One ceiling has to stay: raise the others, the earliest first.
+            for &slot in &raised {
+                if out_of_time(clock) {
+                    break;
+                }
+                let mut trial = candidate.as_ref().unwrap_or(plan).copy();
+                row_mut(&mut trial.battery_pv_charge, battery)[slot] = needed[slot];
+                let result = simulate(problem, &trial, 0, None, None, None)?;
+                let trial_eur = total(&trial, &result)?;
+                if trial_eur <= now_eur + ROUNDING_EUR {
+                    candidate = Some(trial);
+                    reference = result;
+                    now_eur = trial_eur;
+                }
+            }
+        }
+        let current = candidate.as_ref().unwrap_or(plan);
+        let mut trial = current.copy();
+        for (value, &limited) in row_mut(&mut trial.battery_pv_charge, battery)
+            .iter_mut()
+            .zip(&limited)
+        {
+            if limited {
+                *value = 1.0;
+            }
+        }
+        let result = simulate(problem, &trial, 0, None, None, Some(&reference.soc_wh))?;
+        // A battery at its upper limit has room for a rounding error.
+        let same = same_slots(&result, &reference, 1e-6)?;
+        let free: Vec<usize> = (0..slots)
+            .filter(|&slot| limited[slot] && same.1[slot])
+            .collect();
+        if free.is_empty() {
+            continue;
+        }
+        let mut released = current.copy();
+        for &slot in &free {
+            row_mut(&mut released.battery_pv_charge, battery)[slot] = 1.0;
+        }
+        // The slots were compared one by one: the rounding errors of one slot reach the
+        // next.
+        let now_eur = total(current, &reference)?;
+        let result = simulate(problem, &released, 0, None, None, None)?;
+        if total(&released, &result)? <= now_eur + ROUNDING_EUR {
+            candidate = Some(released);
+            continue;
+        }
+        for &slot in &free {
+            if out_of_time(clock) {
+                break;
+            }
+            let mut released = candidate.as_ref().unwrap_or(plan).copy();
+            row_mut(&mut released.battery_pv_charge, battery)[slot] = 1.0;
+            let result = simulate(problem, &released, 0, None, None, None)?;
+            if total(&released, &result)? <= now_eur + ROUNDING_EUR {
+                candidate = Some(released);
+            }
+        }
+    }
+    Ok(candidate)
+}
+
 /// Returns whether two rows of a result are equal in every slot: `np.all(a == b, axis=0)`
 /// of the arrays of all devices, per slot.
 fn all_equal_per_slot(left: &NdArray<f64>, right: &NdArray<f64>) -> Vec<bool> {
@@ -466,11 +915,6 @@ fn whole<T>(array: &NdArray<T>) -> (&[usize], &[T]) {
     (array.shape(), array.as_slice())
 }
 
-/// Returns a vector as an operand of one dimension.
-fn vector(values: &[f64]) -> ([usize; 1], &[f64]) {
-    ([values.len()], values)
-}
-
 /// Writes `target &= other` of numpy.
 fn and_in_place(target: &mut Dense<bool>, other: (&[usize], &[bool])) -> Result<(), Error> {
     broadcast::in_place(&target.0, other.0)?;
@@ -585,9 +1029,10 @@ pub fn normalize_discharge(
 ///
 /// Port of `actions.py:release_reserve`. A held slot (no grid charging, no export, no
 /// discharging) where a floor above the minimum state of charge applies gets the largest
-/// discharge ceiling with PV charging on, if its simulation stays the same. The rows of
-/// the plan and a given reference are read and compared as numpy does, see
-/// [`normalize_discharge`].
+/// discharge ceiling with PV charging on, if its simulation stays the same. The mandatory
+/// hold of a full charge keeps its action. A battery whose PV charge power can be limited
+/// keeps its PV ceiling ([`release_pv_limit`] decides on it). The rows of the plan and a
+/// given reference are read and compared as numpy does, see [`normalize_discharge`].
 ///
 /// # Errors
 ///
@@ -625,6 +1070,13 @@ pub fn release_reserve(
             let zero: Vec<bool> = values.iter().map(|&value| value == 0.0).collect();
             held = and(&held, (shape, &zero))?;
         }
+        // A held full charge keeps its action: `held[:hold] = False`, the first entries
+        // along the first axis.
+        let inner: usize = held.0.iter().skip(1).product();
+        let hold = held_slots(problem, battery)?;
+        for value in held.1.iter_mut().take(hold.saturating_mul(inner)) {
+            *value = false;
+        }
         if !held.1.iter().any(|&slot| slot) {
             continue;
         }
@@ -641,34 +1093,14 @@ pub fn release_reserve(
         let mut trial = current.copy();
         let mask = (held.0.as_slice(), held.1.as_slice());
         broadcast::mask_fill(&mut trial.battery_discharge_limit, battery, mask, top)?;
-        broadcast::mask_fill(&mut trial.battery_pv_charge, battery, mask, 1.0)?;
-        let result = simulate(problem, &trial, 0, None, None, Some(&reference.soc_wh))?;
-        let mut same = held.clone();
-        for (after, before) in [
-            (&result.charge_raw_wh, &reference.charge_raw_wh),
-            (&result.discharge_raw_wh, &reference.discharge_raw_wh),
-            (&result.discharge_dc_wh, &reference.discharge_dc_wh),
-            (
-                &result.battery_discharge_ac_wh,
-                &reference.battery_discharge_ac_wh,
-            ),
-            (
-                &result.battery_grid_charge_ac_wh,
-                &reference.battery_grid_charge_ac_wh,
-            ),
-        ] {
-            let equal = equal(whole(after), whole(before))?;
-            let all = broadcast::all_axis0((&equal.0, &equal.1));
-            and_in_place(&mut same, (&all.0, &all.1))?;
+        let limitable = pv_limit_possible(problem, settings, battery)?;
+        if !limitable {
+            // Else a PV ceiling goes with discharging.
+            broadcast::mask_fill(&mut trial.battery_pv_charge, battery, mask, 1.0)?;
         }
-        let (import_shape, import) = vector(&result.grid_import_wh);
-        let (import_before, import_reference) = vector(&reference.grid_import_wh);
-        let imports = equal((&import_shape, import), (&import_before, import_reference))?;
-        let (export_shape, export) = vector(&result.grid_export_wh);
-        let (export_before, export_reference) = vector(&reference.grid_export_wh);
-        let exports = equal((&export_shape, export), (&export_before, export_reference))?;
-        let grid = and(&imports, (&exports.0, &exports.1))?;
-        and_in_place(&mut same, (&grid.0, &grid.1))?;
+        let result = simulate(problem, &trial, 0, None, None, Some(&reference.soc_wh))?;
+        let moved = same_slots(&result, reference, 0.0)?;
+        let same = and(&held, (&moved.0, &moved.1))?;
         if same.1.iter().any(|&slot| slot) {
             let mut released = current.copy();
             set_where(
@@ -678,13 +1110,17 @@ pub fn release_reserve(
                 top,
                 broadcast::item(&current.battery_discharge_limit, battery)?,
             )?;
-            set_where(
-                &mut released.battery_pv_charge,
-                battery,
-                &same,
-                1.0,
-                broadcast::item(&current.battery_pv_charge, battery)?,
-            )?;
+            if !limitable {
+                // `trial.battery_pv_charge[battery]` is 1 where the slot is held, and `same`
+                // holds in held slots only.
+                set_where(
+                    &mut released.battery_pv_charge,
+                    battery,
+                    &same,
+                    1.0,
+                    broadcast::item(&current.battery_pv_charge, battery)?,
+                )?;
+            }
             candidate = Some(released);
         }
     }
@@ -780,6 +1216,47 @@ pub fn battery_actions(
         discharge_rank: Vec::new(),
         export_row: Vec::new(),
     };
+    let top_discharge = discharge_levels.last().copied().unwrap_or(0.0);
+    // What is curtailed beside an empty battery and, where that is more, beside a
+    // discharging one. Each comes with the discharge limit of its column.
+    let mut ceilings: Vec<(f64, Vec<f64>)> = Vec::new();
+    if pv_limit_possible(problem, settings, battery)? {
+        let resting = export_limit_ceiling(problem, plan, battery, &vec![0.0; slots], None)?;
+        ceilings.push((0.0, resting.clone()));
+        if top_discharge > 0.0 {
+            ceilings.push((top_discharge, resting.clone()));
+            let discharging =
+                export_limit_ceiling(problem, plan, battery, &vec![top_discharge; slots], None)?;
+            let more: Vec<bool> = discharging
+                .iter()
+                .zip(&resting)
+                .map(|(&discharging, &resting)| discharging > resting + 1e-9)
+                .collect();
+            if more.iter().any(|&slot| slot) {
+                let beside: Vec<f64> = discharging
+                    .iter()
+                    .zip(&more)
+                    .map(|(&ceiling, &more)| if more { ceiling } else { 0.0 })
+                    .collect();
+                ceilings.push((top_discharge, beside));
+            }
+        }
+    }
+    // `np.any` of the ceilings per slot: every value but zero counts.
+    let curtailed: Vec<bool> = (0..slots)
+        .map(|slot| ceilings.iter().any(|(_, ceiling)| ceiling[slot] != 0.0))
+        .collect();
+    // Without curtailment there is nothing to make room for.
+    let limits_pv = curtailed.iter().any(|&slot| slot);
+    // Without discharging, no PV charging at all is the idle mode: only for a switchable
+    // battery.
+    let feeds_all = limits_pv && (top_discharge > 0.0 || pv_switchable);
+    if feeds_all {
+        // First, so that it wins a tie: a battery that takes no PV anyway then does not
+        // stand in the way of the plans of the others. `release_pv_limit` lifts such a
+        // ceiling at the end.
+        table.add([0.0, top_discharge, 0.0, 0.0], None, false);
+    }
     if pv_switchable {
         table.add([0.0, 0.0, 0.0, 0.0], None, false);
     }
@@ -794,7 +1271,14 @@ pub fn battery_actions(
         table.add([0.0, 1.0, 0.0, level], None, true);
     }
 
-    let count = table.rows.len() + 1; // the last column is "fill the grid limit"
+    // One column follows for "fill the grid limit" and, if possible, those for "fill the
+    // export limit".
+    let fill = table.rows.len();
+    let count = if limits_pv {
+        fill + 1 + ceilings.len()
+    } else {
+        fill + 1
+    };
     let mut values = NdArray::try_filled(&[slots, count, N_COLUMNS], 0.0)?;
     for slot in 0..slots {
         for (index, action) in table.rows.iter().enumerate() {
@@ -859,7 +1343,6 @@ pub fn battery_actions(
         }
     }
 
-    let fill = count - 1;
     for slot in 0..slots {
         valid[[slot, fill]] = 0;
     }
@@ -929,17 +1412,42 @@ pub fn battery_actions(
             valid[[slot, fill]] = u8::from(level > 0.0 && !listed(level, &grid_levels));
         }
     }
+    if limits_pv {
+        for (offset, (discharge, ceiling)) in ceilings.iter().enumerate() {
+            let column = fill + 1 + offset;
+            for slot in 0..slots {
+                values[[slot, column, COL_DISCHARGE]] = *discharge;
+                values[[slot, column, COL_PV]] = ceiling[slot];
+                // 1 is plain PV charging.
+                valid[[slot, column]] = u8::from(ceiling[slot] > 0.0 && ceiling[slot] < 1.0);
+            }
+        }
+    }
+    if feeds_all {
+        // Feeding all PV in makes room for what is curtailed later. Without PV it changes
+        // nothing.
+        let last = curtailed
+            .iter()
+            .rposition(|&slot| slot)
+            .expect("a curtailed slot");
+        for slot in 0..slots {
+            valid[[slot, 0]] = u8::from(problem.pv_wh[slot] > 0.0 && slot <= last);
+        }
+    }
     let hold = held_slots(problem, battery)?;
     if hold > 0 {
-        // A held full charge leaves only its own action (one of the rows, never the fill).
+        // A held full charge leaves only its own action: one of the rows before the fill,
+        // never the fill or a PV ceiling after it.
         let wanted = held_action(problem, battery)?;
         for slot in 0..hold {
-            for index in 0..count - 1 {
+            for index in 0..fill {
                 let same = (0..N_COLUMNS)
                     .all(|column| (values[[slot, index, column]] - wanted[column]).abs() <= 1e-12);
-                valid[[slot, index]] = u8::from(same);
+                valid[[slot, index]] = if same { MANDATORY } else { 0 };
             }
-            valid[[slot, fill]] = 0;
+            for index in fill..count {
+                valid[[slot, index]] = 0;
+            }
         }
     }
     Ok(ActionTable {

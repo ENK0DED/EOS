@@ -120,6 +120,10 @@ pub struct RequestSettings {
     pub import_limit_penalty_eur_per_kwh: f64,
     /// `feedintariff.direct_marketing_enabled`.
     pub direct_marketing_enabled: bool,
+    /// Whether a feed-in tariff provider is configured (`feedintariff.provider` is not
+    /// `None`). Without one the planning takes a feed-in tariff of 0 where the prediction
+    /// holds no value.
+    pub feed_in_tariff_provider: bool,
 }
 
 impl Default for RequestSettings {
@@ -151,6 +155,7 @@ impl Default for RequestSettings {
             export_limit_w: None,
             import_limit_penalty_eur_per_kwh: 10.0,
             direct_marketing_enabled: false,
+            feed_in_tariff_provider: false,
         }
     }
 }
@@ -200,6 +205,23 @@ pub fn problem_of(
             *first *= fraction;
         }
     }
+    // A reserve as a margin on the load forecast (reserve_mode "load_margin"); its slot 0
+    // is already the part ahead.
+    let margin = devices.load_margin_wh.clone();
+    if !margin.is_empty() {
+        load = match (load.len(), margin.len()) {
+            (held, added) if held == added => {
+                load.iter().zip(&margin).map(|(a, b)| a + b).collect()
+            }
+            (_, 1) => load.iter().map(|a| a + margin[0]).collect(),
+            (1, _) => margin.iter().map(|b| load[0] + b).collect(),
+            (held, added) => {
+                return Err(Error::value(format!(
+                    "operands could not be broadcast together with shapes ({held},) ({added},) "
+                )));
+            }
+        };
+    }
     let rest = usize::MAX;
     let args = PlanningProblemArgs {
         batteries: devices.batteries.clone(),
@@ -222,6 +244,7 @@ pub fn problem_of(
         tail_load_wh: slice(&forecasts.load_wh, control, rest),
         tail_import_price_per_wh: slice(&forecasts.price_per_wh, control, rest),
         tail_feed_in_tariff_per_wh: slice(&forecasts.tariff_per_wh, control, rest),
+        load_margin_wh: margin,
         ..PlanningProblemArgs::new(
             grid.slot_duration_h(),
             pv,
@@ -272,6 +295,10 @@ pub fn search_of(
         battery_pv_switchable: battery_settings
             .iter()
             .map(|device| device.pv_charge_switchable)
+            .collect(),
+        battery_pv_limitable: battery_settings
+            .iter()
+            .map(|device| device.adapter_supports_pv_charge_limit)
             .collect(),
         dp_transitions: settings.effort.dp_transitions(),
         max_passes: settings.effort.max_passes(),
@@ -360,12 +387,37 @@ pub fn objective_of(
         });
         pv_switchable &= search.pv_switchable_of(index);
     }
+    // Local discharge of the pool: each battery at its own highest ceiling.
+    let powers: Vec<f64> = problem
+        .batteries
+        .iter()
+        .map(|unit| unit.max_discharge_power_w)
+        .collect();
+    let discharge_w = py::sum(&powers);
+    let ceilings: Vec<f64> = powers
+        .iter()
+        .enumerate()
+        .map(|(index, &power)| {
+            // `max(levels, default=0.0)`.
+            let levels = search.discharge_levels_of(index);
+            let highest = levels.split_first().map_or(0.0, |(&first, rest)| {
+                rest.iter().copied().fold(first, py::max)
+            });
+            power * highest
+        })
+        .collect();
+    let ceiling_w = py::sum(&ceilings);
     let terminal = TerminalValueSettings {
         mode: if auto { "AUTO" } else { "FIXED" }.to_owned(),
         fixed_price_per_wh: settings.terminal_value_euro_per_kwh / 1000.0,
         lookahead: grid.requested_tail_slots > 0,
         window_slots,
         tail_charge_rates: devices.charge_rates.clone(),
+        tail_discharge_limit: if discharge_w > 0.0 {
+            ceiling_w / discharge_w
+        } else {
+            1.0
+        },
         tail_export_rates: shared_levels(&export_levels),
         tail_pv_charge_switchable: pv_switchable,
         appliance_estimate_window_wh: window_estimate,
@@ -429,6 +481,7 @@ pub fn space_of(inputs: &[ApplianceInput<'_>]) -> Result<SearchSpace> {
         appliances.push(ApplianceSchedule {
             allowed_starts: allowed,
             min_gap_slots: slots(&item.separation.slots)?,
+            first_gap_slots: Some(slots(&item.separation.after_now)?),
         });
     }
     Ok(SearchSpace { appliances })
@@ -437,8 +490,8 @@ pub fn space_of(inputs: &[ApplianceInput<'_>]) -> Result<SearchSpace> {
 /// The end of `PlanningRequest.resolve`: the planning task of resolved devices, thermal
 /// devices and forecasts.
 ///
-/// `thermal_warnings` are those of `ThermalResolver.resolve_available`; they follow the
-/// warnings of the devices.
+/// `forecast_warnings` are those of [`forecasts`], `thermal_warnings` those of
+/// `ThermalResolver.resolve_available`: the warnings of the devices stand between them.
 ///
 /// # Errors
 ///
@@ -448,6 +501,7 @@ pub fn planning_task<'a>(
     forecasts: Forecasts,
     devices: ElectricDevices<'a>,
     thermal: Vec<ThermalDeviceInfo>,
+    forecast_warnings: Vec<PlanningWarning>,
     thermal_warnings: Vec<PlanningWarning>,
     settings: &RequestSettings,
 ) -> Result<PlanningTask<'a>> {
@@ -463,7 +517,8 @@ pub fn planning_task<'a>(
         .iter()
         .map(|item| slots(&item.model.pinned_end_slot))
         .collect::<Result<Vec<_>>>()?;
-    let mut warnings = devices.warnings;
+    let mut warnings = forecast_warnings;
+    warnings.extend(devices.warnings);
     warnings.extend(thermal_warnings);
     Ok(PlanningTask {
         problem,
@@ -509,37 +564,108 @@ pub struct RuntimeForecasts {
     pub feed_in_tariff_per_wh: Option<Vec<f64>>,
 }
 
-/// `PlanningRequest._forecasts`: share one prediction update across omitted series.
+/// The module of the reference that logs the messages of this file.
+const MODULE: &str = "optimization.request.request";
+
+/// The message of the planning without a feed-in tariff provider (`_without_remuneration`).
+pub const NO_FEED_IN_PROVIDER: &str = "No feed-in tariff provider is configured \
+    (feedintariff.provider): planning with a feed-in tariff of 0. Set a provider to plan \
+    with a remuneration.";
+
+/// `_feed_in_default_warned`: whether the planning has warned about a missing feed-in tariff
+/// provider in this process.
+static FEED_IN_DEFAULT_WARNED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// `_without_remuneration`: the feed-in tariff series with 0 for every missing value (NaN),
+/// for a system without a feed-in tariff provider. Values that the prediction holds stay.
+///
+/// The first run of the process that needs the zeros logs [`NO_FEED_IN_PROVIDER`] as a
+/// warning, later ones as a debug message.
+pub fn without_remuneration(tariffs: &mut [f64]) {
+    if !tariffs.iter().any(|value| value.is_nan()) {
+        return;
+    }
+    if FEED_IN_DEFAULT_WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        eos_log::debug!(MODULE, "{NO_FEED_IN_PROVIDER}");
+    } else {
+        eos_log::warning!(MODULE, "{NO_FEED_IN_PROVIDER}");
+    }
+    for value in tariffs.iter_mut().filter(|value| value.is_nan()) {
+        *value = 0.0;
+    }
+}
+
+/// The first line of `str(e)` as the reference names the cause of a failed update:
+/// `str(e).splitlines()[0] if str(e) else type(e).__name__`.
+fn cause_of(error: &Error) -> String {
+    eos_time::pystr::splitlines(&error.message)
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| error.class.to_owned())
+}
+
+/// `PlanningRequest._forecasts`: read or take the four forecast series and cut them to the
+/// grid.
+///
+/// The providers are updated once if a series is read, unless the energy management has
+/// updated them in this run (`predictions_updated`). A failing provider does not stop the
+/// planning: it plans with the data held and notes the failure (a warning
+/// `prediction_update_failed` and a line of the log); series that still miss values in the
+/// control horizon stop it in `slice_forecasts`. Without a feed-in tariff provider
+/// (`feed_in_tariff_provider`) the feed-in tariff is 0 where the prediction holds no value.
 ///
 /// # Errors
-/// A provider error or a gap in the required control horizon.
+/// A store error or a gap in the required control horizon.
 pub fn forecasts(
     grid: &TimeGrid,
     prediction: &mut dyn crate::forecast::PredictionSource,
     supplied: &RuntimeForecasts,
-) -> Result<Forecasts> {
-    let mut updated = false;
+    predictions_updated: bool,
+    feed_in_tariff_provider: bool,
+) -> Result<(Forecasts, Vec<PlanningWarning>)> {
+    let given = [
+        &supplied.pv_forecast_wh,
+        &supplied.total_load,
+        &supplied.electricity_price_per_wh,
+        &supplied.feed_in_tariff_per_wh,
+    ];
+    let mut warnings = Vec::new();
+    if !predictions_updated
+        && given.iter().any(|values| values.is_none())
+        && let Err(error) = prediction.update_data()
+    {
+        let cause = cause_of(&error);
+        // The reference adds the cause, which can quote the answer or the address of a
+        // provider. It stays in the warning of the plan.
+        eos_log::warning!(
+            MODULE,
+            "Prediction update failed, planning with the data held."
+        );
+        warnings.push(PlanningWarning::new(
+            "prediction_update_failed",
+            format!("The predictions could not be updated; planned with the data held. {cause}"),
+            Vec::new(),
+        ));
+    }
     let mut read = |values: &Option<Vec<f64>>, key: &str, energy: bool| {
-        crate::grid::read_series(
-            prediction,
-            grid,
-            key,
-            energy,
-            values.as_deref(),
-            Some(&mut updated),
-        )
+        crate::grid::read_series(prediction, grid, key, energy, values.as_deref())
     };
-    crate::grid::slice_forecasts(
-        grid,
-        &read(&supplied.pv_forecast_wh, "pvforecast_ac_power", true)?,
-        &read(&supplied.total_load, "loadforecast_power_w", true)?,
-        &read(
-            &supplied.electricity_price_per_wh,
-            "elecprice_marketprice_wh",
-            false,
-        )?,
-        &read(&supplied.feed_in_tariff_per_wh, "feed_in_tariff_wh", false)?,
-    )
+    let pv = read(&supplied.pv_forecast_wh, "pvforecast_ac_power", true)?;
+    let load = read(&supplied.total_load, "loadforecast_power_w", true)?;
+    let prices = read(
+        &supplied.electricity_price_per_wh,
+        "elecprice_marketprice_wh",
+        false,
+    )?;
+    let mut tariffs = read(&supplied.feed_in_tariff_per_wh, "feed_in_tariff_wh", false)?;
+    if supplied.feed_in_tariff_per_wh.is_none() && !feed_in_tariff_provider {
+        without_remuneration(&mut tariffs);
+    }
+    Ok((
+        crate::grid::slice_forecasts(grid, &pv, &load, &prices, &tariffs)?,
+        warnings,
+    ))
 }
 
 /// Inputs of `PlanningRequest.resolve` and `run_planning` for one EMS run.
@@ -565,6 +691,10 @@ pub struct PlanningRequest<'a, 'r> {
     pub measurements: &'r dyn crate::requestdevices::Measurements,
     /// Configured sources, blocks and presence data.
     pub thermal: crate::thermal::ThermalResolver<'r>,
+    /// `predictions_updated` of `resolve`: the energy management has already updated the
+    /// predictions successfully in this run; they are not updated again. Standalone
+    /// callers leave it `false`, so the providers are updated.
+    pub predictions_updated: bool,
 }
 
 impl<'a> PlanningRequest<'a, '_> {
@@ -579,9 +709,19 @@ impl<'a> PlanningRequest<'a, '_> {
     ) -> Result<PlanningTask<'a>> {
         self.settings.check_block()?;
         let grid = crate::grid::build_time_grid(self.sizes, self.start, self.observation)?;
-        let series = forecasts(&grid, prediction, self.supplied)?;
+        let (series, forecast_warnings) = forecasts(
+            &grid,
+            prediction,
+            self.supplied,
+            self.predictions_updated,
+            self.settings.feed_in_tariff_provider,
+        )?;
         if series.tail_slots() < grid.requested_tail_slots {
-            log.push(crate::grid::tail_shortened_message(&grid, &series));
+            eos_log::warning!(
+                "optimization.request.grid",
+                "{}",
+                crate::grid::tail_shortened_message(&grid, &series)
+            );
         }
         let ids = self
             .thermal
@@ -599,7 +739,15 @@ impl<'a> PlanningRequest<'a, '_> {
         };
         let devices = resolver.resolve(self.devices, &ids)?;
         let (thermal, warnings) = self.thermal.resolve(&grid, prediction, true)?;
-        planning_task(grid, series, devices, thermal, warnings, self.settings)
+        planning_task(
+            grid,
+            series,
+            devices,
+            thermal,
+            forecast_warnings,
+            warnings,
+            self.settings,
+        )
     }
 }
 
@@ -615,4 +763,39 @@ pub fn plan_request<'a>(
     log: &mut Vec<String>,
 ) -> Result<crate::solution::PlanningOutcome<'a>> {
     crate::planner::run_planning(request.resolve(prediction, log)?, run)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{NO_FEED_IN_PROVIDER, without_remuneration};
+
+    /// The first run of the process that needs the zeros warns; later ones do not, and a
+    /// series without a gap never does.
+    #[test]
+    fn without_remuneration_warns_once() {
+        use eos_log::{Level, capture};
+        let mut complete = [0.1, 0.2];
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut complete));
+        assert_eq!((complete, messages.len()), ([0.1, 0.2], 0));
+        let mut gaps = [0.1, f64::NAN, f64::INFINITY];
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut gaps));
+        assert_eq!(gaps, [0.1, 0.0, f64::INFINITY]);
+        let levels = |messages: &[eos_log::Entry]| -> Vec<(Level, String)> {
+            messages
+                .iter()
+                .map(|entry| (entry.level, entry.message.clone()))
+                .collect()
+        };
+        assert_eq!(
+            levels(&messages),
+            [(Level::Warning, NO_FEED_IN_PROVIDER.to_owned())]
+        );
+        let mut again = [f64::NAN];
+        let ((), messages) = capture(Level::Debug, || without_remuneration(&mut again));
+        assert_eq!(again, [0.0]);
+        assert_eq!(
+            levels(&messages),
+            [(Level::Debug, NO_FEED_IN_PROVIDER.to_owned())]
+        );
+    }
 }

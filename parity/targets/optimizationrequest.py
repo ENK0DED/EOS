@@ -7,9 +7,12 @@ management singleton, time grid, forecasts and resolvers are replaced by recorde
   of ``searchscenarios`` with its control and tail series);
 - the electrical devices are the units of that problem, with the targets of its objective
   settings, a settings descriptor per battery (``discharge_rates``,
-  ``adapter_supports_discharge_limit``, ``grid_export_rates``, ``pv_charge_switchable`` as the
-  validated model holds them) and optionally the appliances of ``appliancescheduling``
-  descriptors, planned as the device resolver plans them;
+  ``adapter_supports_discharge_limit``, ``grid_export_rates``, ``pv_charge_switchable``,
+  ``adapter_supports_pv_charge_limit`` as the validated model holds them), optionally a load
+  margin per slot (``load_margin_wh``, the reserve of batteries with ``reserve_mode =
+  "load_margin"``), own charge rates per battery (``charge_rates``, pooled as the device
+  resolver pools them) and optionally the appliances of ``appliancescheduling`` descriptors,
+  planned as the device resolver plans them;
 - the thermal devices are those of ``optimizationplanner.thermal_inputs``, with optional
   comfort and protection prices per device, and the warnings of the thermal resolver;
 - the configuration holds the recorded fields of ``optimization``, ``optimization.search``,
@@ -22,7 +25,9 @@ end slots, ids and warnings. With ``run`` the task is planned as well (the resul
 and energy management plan.
 
 ``forecasts`` reads the four series of a request (``PlanningRequest._forecasts``) from a
-prediction stand-in that holds each key as a series from the origin of the grid.
+prediction stand-in that holds each key as a series from the origin of the grid (``None`` for a
+slot without a record); its update fails with ``update_error``. ``provider`` is
+``feedintariff.provider`` of the configuration.
 """
 
 import asyncio
@@ -43,6 +48,8 @@ from akkudoktoreos.devices.settings.gridsettings import GridConnectionSettings
 from akkudoktoreos.optimization import planner as pl
 from akkudoktoreos.optimization.objective import ObjectiveSettings
 from akkudoktoreos.optimization.optimization import TerminalValueMode
+from akkudoktoreos.optimization.forecast import ForecastCoverageError
+from akkudoktoreos.optimization.request import devices as rd
 from akkudoktoreos.optimization.request import request as rq
 from akkudoktoreos.optimization.request.devices import ElectricDevices
 from akkudoktoreos.optimization.request.grid import TimeGrid
@@ -64,6 +71,7 @@ DEFAULT_BATTERY = {
     "adapter_supports_discharge_limit": False,
     "grid_export_rates": [0.25, 0.5, 0.75, 1.0],
     "pv_charge_switchable": False,
+    "adapter_supports_pv_charge_limit": False,
 }
 
 
@@ -149,6 +157,11 @@ def _devices(
     batteries = list(problem.batteries)
     if desc.get("soc") is not None:
         batteries[0] = dataclasses.replace(batteries[0], initial_soc_pct=desc["soc"])
+    if desc.get("charge_rates") is not None:
+        batteries = [
+            dataclasses.replace(unit, charge_rates=tuple(rates))
+            for unit, rates in zip(batteries, desc["charge_rates"], strict=True)
+        ]
     appliances = list(problem.appliances)
     appliance_ids = op.ids("dishwasher", len(appliances))
     inputs: list[sch.AppliancePlanInput] = []
@@ -166,7 +179,6 @@ def _devices(
             )
             for planned in inputs
         ]
-    rates = sorted({rate for unit in batteries for rate in unit.charge_rates if rate > 0.0})
     battery_settings: list[Any] = [SimpleNamespace(**item) for item in desc["battery_settings"]]
     return ElectricDevices(
         batteries=batteries,
@@ -182,7 +194,8 @@ def _devices(
         full_charge_targets=list(objective.full_charge_targets),
         reserve_targets=list(objective.reserve_targets),
         battery_settings=battery_settings,
-        charge_rates=tuple(rates) or (1.0,),
+        load_margin_wh=list(desc.get("load_margin_wh") or []),
+        charge_rates=rd.pooled_charge_rates(batteries),
         warnings=[PlanningWarning(**item) for item in desc["warnings"]],
     )
 
@@ -268,11 +281,13 @@ def _task_value(task: Any) -> dict[str, Any]:
                 len(problem.thermal),
             ],
             "initial_soc": [unit.initial_soc_pct for unit in problem.batteries],
+            "load_margin_wh": _floats(problem.load_margin_wh),
         },
         "search": {
             "battery_discharge_levels": [_floats(v) for v in task.search.battery_discharge_levels],
             "battery_export_levels": [_floats(v) for v in task.search.battery_export_levels],
             "battery_pv_switchable": [bool(v) for v in task.search.battery_pv_switchable],
+            "battery_pv_limitable": [bool(v) for v in task.search.battery_pv_limitable],
             "dp_transitions": task.search.dp_transitions,
             "max_passes": task.search.max_passes,
             "time_budget_s": task.search.time_budget_s,
@@ -283,6 +298,7 @@ def _task_value(task: Any) -> dict[str, Any]:
             "lookahead": terminal.lookahead,
             "window_slots": terminal.window_slots,
             "tail_charge_rates": _floats(terminal.tail_charge_rates),
+            "tail_discharge_limit": terminal.tail_discharge_limit,
             "tail_export_rates": _floats(terminal.tail_export_rates),
             "tail_pv_charge_switchable": terminal.tail_pv_charge_switchable,
             "appliance_estimate_window_wh": optional(terminal.appliance_estimate_window_wh),
@@ -306,7 +322,11 @@ def _task_value(task: Any) -> dict[str, Any]:
             ],
         },
         "space": [
-            [[[int(s) for s in starts] for starts in item.allowed_starts], int(item.min_gap_slots)]
+            [
+                [[int(s) for s in starts] for starts in item.allowed_starts],
+                int(item.min_gap_slots),
+                None if item.first_gap_slots is None else int(item.first_gap_slots),
+            ]
             for item in task.space.appliances
         ],
         "pinned": [int(slot) for slot in task.appliance_pinned_end_slots],
@@ -354,8 +374,12 @@ def planning_task(
             absences=[],
         )
 
-        async def read(grid: TimeGrid) -> Any:
-            return forecasts
+        forecast_warnings = [
+            PlanningWarning(**item) for item in devices.get("forecast_warnings") or []
+        ]
+
+        async def read(grid: TimeGrid, *, predictions_updated: bool = False) -> Any:
+            return forecasts, forecast_warnings
 
         request._forecasts = read
         for name in ("_problem", "_search", "_objective"):
@@ -372,36 +396,61 @@ def planning_task(
 class _Prediction:
     """A prediction stand-in: each key a series from the origin of the grid."""
 
-    def __init__(self, series: dict[str, list[float]], grid: TimeGrid) -> None:
+    def __init__(
+        self,
+        series: dict[str, list[Optional[float]]],
+        grid: TimeGrid,
+        error: Optional[str] = None,
+    ) -> None:
         self.series = series
         self.grid = grid
+        self.error = error
         self.updates = 0
 
     async def update_data(self) -> None:
         self.updates += 1
+        if self.error is not None:
+            raise RuntimeError(self.error)
 
     async def key_to_raw_series(self, key: str, **kwargs: Any) -> pd.Series:
         values = self.series[key]
         index = pd.date_range(
             self.grid.origin, periods=len(values), freq=f"{self.grid.interval_seconds}s"
         )
-        return pd.Series(values, index=index)
+        held = [slot for slot, value in enumerate(values) if value is not None]
+        return pd.Series([values[slot] for slot in held], index=index[held], dtype=float)
 
 
 def forecasts(
     ctx: dict[str, Any],
     grid: dict[str, Any],
-    series: dict[str, list[float]],
+    series: dict[str, list[Optional[float]]],
     supplied: dict[str, Optional[list[float]]],
+    predictions_updated: bool,
+    update_error: Optional[str],
+    provider: Optional[str],
 ) -> dict[str, Any]:
     """``PlanningRequest._forecasts`` of a request with ``supplied`` runtime series."""
     with dtu_target._context(ctx):
         time_grid = op.make_grid(grid)
-        prediction = _Prediction(series, time_grid)
+        prediction = _Prediction(series, time_grid, update_error)
         request: Any = SimpleNamespace(
-            prediction=prediction, forecasts=rq.RuntimeForecasts(**supplied)
+            prediction=prediction,
+            forecasts=rq.RuntimeForecasts(**supplied),
+            config=SimpleNamespace(feedintariff=SimpleNamespace(provider=provider)),
         )
-        read, warnings = asyncio.run(rq.PlanningRequest._forecasts(request, time_grid))
+        try:
+            read, warnings = asyncio.run(
+                rq.PlanningRequest._forecasts(
+                    request, time_grid, predictions_updated=predictions_updated
+                )
+            )
+        except ForecastCoverageError as error:
+            return {
+                "error": [type(error).__name__, str(error)],
+                "control": vars(error.coverage.control),
+                "updates": prediction.updates,
+            }
         return {
             "pv_wh": _floats(read.pv_wh),
             "load_wh": _floats(read.load_wh),
@@ -412,6 +461,16 @@ def forecasts(
             "updates": prediction.updates,
             "warnings": [warning.model_dump(mode="json") for warning in warnings],
         }
+
+
+def pooled_charge_rates(powers_w: list[float], rates: list[list[float]]) -> list[float]:
+    """``pooled_charge_rates`` of batteries with these charge powers and charge rates."""
+    unit = ss.problem("small").batteries[0]
+    batteries = [
+        dataclasses.replace(unit, max_charge_power_w=power, charge_rates=tuple(own))
+        for power, own in zip(powers_w, rates, strict=True)
+    ]
+    return list(rd.pooled_charge_rates(batteries))
 
 
 def record() -> list[Case]:
@@ -434,6 +493,9 @@ def _devices_desc(problem: str, **fields: Any) -> dict[str, Any]:
         "soc": None,
         "truncate": None,
         "nan": None,
+        "load_margin_wh": None,
+        "charge_rates": None,
+        "forecast_warnings": [],
     }
     desc.update(fields)
     return desc
@@ -450,7 +512,12 @@ def _cases() -> list[Case]:
         "budget, grid limits and direct marketing, the discharge and export levels of the "
         "batteries, appliances (once, daily, with deadline and gap, one that does not fit), "
         "thermal prices, a blocked planning, short forecasts and a gap, a SoC above its "
-        "limit; planned end to end for small, many, heated and house.",
+        "limit; planned end to end for small, many, heated and house. Batteries whose adapter "
+        "applies a PV charge limit (planned on the setups with a feed-in limit: the limits in "
+        "the instructions and the solution), discharge ceilings below 1 (the discharge limit "
+        "of the tail), a load margin of a reserve (also of a wrong length), charge rates of "
+        "their own per battery, warnings of the forecasts, an appliance with a run in "
+        "progress and one started in slot 0 (the periods of its instructions).",
     )
     start = _dt((2026, 9, 16, 10, 0, 0), op.BERLIN)
     inside = _dt((2026, 9, 16, 10, 20, 30), op.BERLIN)
@@ -698,11 +765,165 @@ def _cases() -> list[Case]:
         run=True,
     )
 
+    # Batteries whose adapter applies a PV charge limit, on the setups with a feed-in limit.
+    for problem, objective in ss.LIMIT_SETUPS:
+        count = len(ss.problem(problem).batteries)
+        for label, flags in (
+            ("every battery limits its PV charge", [True] * count),
+            ("the last battery limits its PV charge", [False] * (count - 1) + [True]),
+            ("no battery limits its PV charge", [False] * count),
+        ):
+            if label.startswith("the last") and problem != "many~curtail":
+                continue
+            if label.startswith("no ") and problem != "small~curtail":
+                continue
+            batteries = [
+                {
+                    **DEFAULT_BATTERY,
+                    "adapter_supports_pv_charge_limit": flag,
+                    "pv_charge_switchable": index % 2 == 1,
+                }
+                for index, flag in enumerate(flags)
+            ]
+            call(
+                f"{problem}: {label}, planned",
+                problem,
+                objective,
+                devices=_devices_desc(
+                    problem,
+                    battery_settings=batteries,
+                    appliances=(
+                        [as_target._appliance(once)] if ss.problem(problem).appliances else None
+                    ),
+                ),
+                settings=settings_desc(export_limit_w=ss.problem(problem).grid.export_limit_w),
+                run=True,
+            )
+    # Discharge ceilings: the tail discharges the pool at the highest ceiling of each battery.
+    for label, rates in (
+        ("ceilings below 1", [[0.2, 0.6]]),
+        ("ceilings of each battery", [[0.5], [0.25, 1.0], [0.1, 0.3]]),
+    ):
+        batteries = [
+            {
+                **DEFAULT_BATTERY,
+                "adapter_supports_discharge_limit": True,
+                "discharge_rates": rates[min(index, len(rates) - 1)],
+            }
+            for index in range(len(many.batteries))
+        ]
+        call(
+            f"discharge {label}",
+            "many",
+            "targets",
+            devices=_devices_desc("many", battery_settings=batteries),
+        )
+    # The reserve as a margin on the load.
+    for problem, objective, observed in (
+        ("small", "fixed", inside),
+        ("small", "fixed", start),
+        ("many", "targets", inside),
+    ):
+        slots = ss.problem(problem).slots
+        margin = [
+            float(50 * (slot % 5 == 3)) + (25.0 if slot == 0 else 0.0) for slot in range(slots)
+        ]
+        where = "inside slot 0" if observed is inside else "on the slot start"
+        call(
+            f"{problem}: load margin, {where}",
+            problem,
+            objective,
+            observed=observed,
+            devices=_devices_desc(problem, load_margin_wh=margin),
+            run=problem == "small" and observed is inside,
+        )
+    call(
+        "a load margin of another length",
+        "small",
+        "fixed",
+        devices=_devices_desc("small", load_margin_wh=[10.0, 20.0, 30.0]),
+    )
+    call(
+        "a negative load margin",
+        "small",
+        "fixed",
+        devices=_devices_desc(
+            "small", load_margin_wh=[-1.0] + [0.0] * (ss.problem("small").slots - 1)
+        ),
+    )
+    # Charge rates of each battery.
+    count = len(many.batteries)
+    for label, own in (
+        ("the same charge rates", [[0.0, 0.5, 1.0]] * count),
+        ("charge rates of their own", [[0.0, 1.0], [0.0, 0.25, 0.5], [0.4]]),
+        ("one battery without grid charging", [[0.0], [0.0, 1.0], [0.0, 0.5, 1.0]]),
+        ("no battery with grid charging", [[0.0]] * count),
+    ):
+        rates = [own[min(index, len(own) - 1)] for index in range(count)]
+        call(
+            f"{label}",
+            "many",
+            "targets",
+            devices=_devices_desc("many", charge_rates=rates),
+        )
+    call(
+        "warnings of the forecasts, the devices and the thermal resolver",
+        "heated",
+        "thermal",
+        devices=_devices_desc(
+            "heated",
+            warnings=[
+                {"code": "battery_soc_missing", "message": "assumed 0 %", "devices": ["battery1"]}
+            ],
+            forecast_warnings=[
+                {
+                    "code": "prediction_update_failed",
+                    "message": "The predictions could not be updated; planned with the data "
+                    "held. boom",
+                    "devices": [],
+                }
+            ],
+        ),
+        thermal_warnings=[
+            {"code": "thermal_not_planned", "message": "left out", "devices": ["heatpump9"]}
+        ],
+    )
+    # The periods of the instructions of appliances.
+    running = as_target._appliance(
+        as_target._appliance_settings("washer", duration_h=3),
+        run_started=_dt((2026, 9, 16, 9, 10, 0), op.BERLIN),
+    )
+    for label, items, observed in (
+        ("a run in progress", [running], inside),
+        ("a run in progress and a daily appliance", [running, as_target._appliance(daily)], inside),
+        (
+            "appliances on the slot start",
+            [as_target._appliance(once), as_target._appliance(daily)],
+            start,
+        ),
+    ):
+        for problem, objective in (("house+tail", "lookahead"), ("flat", "default")):
+            if problem == "flat" and label != "a run in progress":
+                continue
+            call(
+                f"{label} ({problem}), planned",
+                problem,
+                objective,
+                observed=observed,
+                devices=_devices_desc(problem, appliances=items),
+                run=True,
+            )
+
     series = Case(
         "optimization/request/forecasts",
         forecasts,
         "PlanningRequest._forecasts: the four series read from the prediction, supplied by the "
-        "request, or both; series too short for the tail.",
+        "request, or both; series too short for the tail; predictions the energy management "
+        "has updated (no update), an update that fails (a warning, planned with the data "
+        "held; with an empty message the class of the error; of several lines the first), "
+        "no update where every series is supplied; without a feed-in tariff provider a "
+        "feed-in tariff of 0 where the prediction holds no value, with a provider or a "
+        "supplied series the gap stays (and stops the planning in the control horizon).",
     )
     grid = op.grid_fields("small", start, inside, tail_hours=12)
     slots = 48
@@ -718,20 +939,94 @@ def _cases() -> list[Case]:
         "electricity_price_per_wh": None,
         "feed_in_tariff_per_wh": None,
     }
-    series.call("read", op.CTX, grid, read, none)
+    supplied_all = {
+        "pv_forecast_wh": [500.0] * 40,
+        "total_load": [300.0] * 40,
+        "electricity_price_per_wh": [0.0003] * 40,
+        "feed_in_tariff_per_wh": [0.0001] * 40,
+    }
+    series.call("read", op.CTX, grid, read, none, False, None, "FeedInTariffFixed")
+    series.call("supplied", op.CTX, grid, read, supplied_all, False, None, "FeedInTariffFixed")
     series.call(
-        "supplied",
+        "supplied PV only",
         op.CTX,
         grid,
         read,
-        {
-            "pv_forecast_wh": [500.0] * 40,
-            "total_load": [300.0] * 40,
-            "electricity_price_per_wh": [0.0003] * 40,
-            "feed_in_tariff_per_wh": [0.0001] * 40,
-        },
+        {**none, "pv_forecast_wh": [10.0] * 30},
+        False,
+        None,
+        "FeedInTariffFixed",
     )
-    series.call("supplied PV only", op.CTX, grid, read, {**none, "pv_forecast_wh": [10.0] * 30})
     short = {**read, "feed_in_tariff_wh": [0.00008] * 30}
-    series.call("short tariffs", op.CTX, grid, short, none)
-    return [tasks, series]
+    series.call("short tariffs", op.CTX, grid, short, none, False, None, "FeedInTariffFixed")
+    series.call("predictions updated", op.CTX, grid, read, none, True, None, "FeedInTariffFixed")
+    series.call(
+        "predictions updated, update would fail",
+        op.CTX,
+        grid,
+        read,
+        none,
+        True,
+        "boom",
+        "FeedInTariffFixed",
+    )
+    for label, error in (
+        ("update fails", "provider down"),
+        ("update fails without a message", ""),
+        ("update fails with several lines", "first line\nsecond line\r\nthird"),
+    ):
+        series.call(label, op.CTX, grid, read, none, False, error, "FeedInTariffFixed")
+    series.call(
+        "update would fail, every series supplied",
+        op.CTX,
+        grid,
+        read,
+        supplied_all,
+        False,
+        "boom",
+        "FeedInTariffFixed",
+    )
+    # A feed-in tariff with gaps: slots 3 and 30 to the end hold no value.
+    gaps: dict[str, list[Optional[float]]] = dict(read)
+    gaps["feed_in_tariff_wh"] = [
+        None if slot == 3 or slot >= 30 else 0.00008 for slot in range(slots)
+    ]
+    empty: dict[str, list[Optional[float]]] = {**read, "feed_in_tariff_wh": []}
+    for label, held in (("tariff with gaps", gaps), ("no tariff at all", empty)):
+        for provider in (None, "FeedInTariffFixed"):
+            series.call(
+                f"{label}, provider {provider}", op.CTX, grid, held, none, False, None, provider
+            )
+    series.call(
+        "supplied tariff with a gap, no provider",
+        op.CTX,
+        grid,
+        read,
+        {**none, "feed_in_tariff_per_wh": [0.0001] * 12 + [float("nan")] + [0.0001] * 27},
+        False,
+        None,
+        None,
+    )
+    series.call("complete tariff, no provider", op.CTX, grid, read, none, False, None, None)
+
+    pooled = Case(
+        "optimization/request/pooled_charge_rates",
+        pooled_charge_rates,
+        "pooled_charge_rates of batteries: the same levels, levels of their own (each battery "
+        "at its highest level up to the common one), a battery without grid charging, a "
+        "minimum charge power that leaves no level, no charge power at all, no battery.",
+    )
+    for label, powers, own in (
+        ("one battery", [5000.0], [[0.0, 0.5, 1.0]]),
+        ("the same levels", [5000.0, 3000.0], [[0.0, 0.5, 1.0], [1.0, 0.5]]),
+        ("no positive level and one", [5000.0, 5000.0], [[0.0], [0.0, 1.0]]),
+        ("levels of their own", [5000.0, 3000.0], [[0.0, 0.25, 1.0], [0.0, 0.5]]),
+        ("three batteries", [4000.0, 2500.0, 1500.0], [[0.3, 0.6], [1.0], [0.1, 0.2, 0.9]]),
+        ("no battery charges", [5000.0, 3000.0], [[0.0], []]),
+        ("no charge power", [0.0, 0.0], [[0.5], [1.0]]),
+        ("one without charge power", [0.0, 4000.0], [[0.5], [1.0]]),
+        ("no battery", [], []),
+        ("equal pooled levels", [1000.0, 1000.0], [[0.5, 1.0], [0.5]]),
+    ):
+        pooled.call(label, powers, own)
+    return [tasks, series, pooled]

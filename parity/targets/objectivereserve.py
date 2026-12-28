@@ -2,7 +2,7 @@
 
 ``reserve_targets`` and ``ReserveTargets`` take plain values. The time windows of the
 reserve (``default_reserve_time_windows``, ``reserve_window_mask``,
-``reserve_window_percent``) and the functions of ``fullcharge`` take date-times and windows:
+``reserve_window_percent``, ``reserve_load_margin_wh``) and the functions of ``fullcharge`` take date-times and windows:
 their wrappers take the descriptors of ``parity.targets.datetimeutil`` (date-times) and of
 ``parity.targets.timewindow`` (a window as the dict of its fields, a ``ValueTimeWindow``
 with ``value``), and run in the context of ``datetimeutil`` (frozen clock, bundled zone
@@ -93,6 +93,42 @@ def reserve_window_percent(
             slot_seconds,
         ),
     )
+
+
+def reserve_load_margin_wh(
+    ctx: dict[str, Any],
+    windows: list[dict[str, Any]],
+    reserve_percent: Optional[float],
+    min_soc_percent: float,
+    max_soc_percent: float,
+    capacity_wh: float,
+    slot0_datetime: Any,
+    start_slot: int,
+    end_slot: int,
+    slot_seconds: Any,
+    first_slot_fraction: float = 1.0,
+) -> Any:
+    """``reserve_load_margin_wh`` of a ``TimeWindowSequence`` of the windows."""
+    return dtu_target._call(
+        ctx,
+        lambda: rs.reserve_load_margin_wh(
+            _sequence(windows),
+            reserve_percent,
+            min_soc_percent,
+            max_soc_percent,
+            capacity_wh,
+            decode(slot0_datetime),
+            start_slot,
+            end_slot,
+            slot_seconds,
+            first_slot_fraction,
+        ),
+    )
+
+
+def reserve_import_threshold_w_each(planned_import_w: np.ndarray) -> np.ndarray:
+    """Call ``reserve_import_threshold_w`` once per planned import."""
+    return np.array([rs.reserve_import_threshold_w(float(v)) for v in planned_import_w])
 
 
 def _samples(samples: list[list[Any]]) -> list[tuple[Any, Any]]:
@@ -379,6 +415,221 @@ def _reserve_window_cases(rng: np.random.Generator) -> list[Case]:
             float(rng.uniform(600.0, 3600.0)),
         )
     return [defaults, mask, percent]
+
+
+def _margin_cases() -> list[Case]:
+    """Return the cases of the reserve as a margin on the load."""
+    rng = np.random.default_rng(SEED + 1)
+    case = dtu_target._case(
+        "objective/reserve/reserve_load_margin_wh",
+        reserve_load_margin_wh,
+        "reserve_load_margin_wh: the windows and slot origins of reserve_window_mask over two "
+        "days; windows with values that overlap (the first applies for the shared time), "
+        "windows off the slot boundaries, of several days, of no duration and none; a run "
+        "that starts inside a window, exactly at its start and one and two microseconds "
+        "before it; a reserve below the minimum SoC and above the maximum; later, no and "
+        "reversed slots; float slot lengths; stdlib, naive and pydantic origins; random runs.",
+    )
+    ctx = _ctx("Europe/Berlin")
+    battery = (10.0, 95.0, 8000.0)
+    for name, windows in RESERVE_WINDOWS.items():
+        for origin in ("berlin spring", "berlin fall"):
+            for seconds in (3600, 900):
+                case.call(
+                    f"{name}, {origin}, {seconds}",
+                    ctx,
+                    windows,
+                    40.0,
+                    *battery,
+                    SLOT0[origin],
+                    0,
+                    48 * 3600 // seconds,
+                    seconds,
+                )
+    for name, windows in VALUE_WINDOWS.items():
+        for reserve in (None, 20.0, 37.123456789):
+            case.call(
+                f"{name}, reserve {reserve}",
+                ctx,
+                windows,
+                reserve,
+                *battery,
+                SLOT0["berlin fall"],
+                0,
+                96,
+                900,
+            )
+    # A later window that an earlier one covers in part, in whole, and in its middle.
+    covered = [
+        {"start_time": _time((8, 0)), "duration": _dur(hours=2), "value": 30.0},
+        {"start_time": _time((7, 0)), "duration": _dur(hours=6), "value": 50.0},
+        {"start_time": _time((8, 30)), "duration": _dur(minutes=45), "value": 90.0},
+        {"start_time": _time((12, 0)), "duration": _dur(hours=3), "value": 20.0},
+    ]
+    case.call(
+        "covered windows", ctx, covered, None, *battery, SLOT0["berlin summer, 10:20"], 0, 60, 1800
+    )
+    off = [
+        {"start_time": _time((17, 10)), "duration": _dur(minutes=95)},
+        {"start_time": _time((23, 50, 30)), "duration": _dur(minutes=7), "value": 60.0},
+        {"start_time": _time((3, 0)), "duration": _dur(seconds=1), "value": 70.0},
+        {"start_time": _time((4, 0)), "value": 80.0},
+    ]
+    for origin, slot0 in SLOT0.items():
+        case.call(f"off the slots, origin {origin}", ctx, off, 33.3, *battery, slot0, 0, 110, 900)
+        case.call(
+            f"off the slots, origin {origin}, 1234.5",
+            ctx,
+            off,
+            33.3,
+            *battery,
+            slot0,
+            3,
+            70,
+            1234.5,
+        )
+    # The time of the run: slot 0 starts at 05:30, half of it is ahead, the run is at 06:00.
+    half = _dt((2024, 6, 15, 5, 30, 0), BERLIN)
+    for label, start in (
+        ("at the start of the window", (6, 0)),
+        ("a microsecond before the window", (6, 0, 0, 1)),
+        ("two microseconds before the window", (6, 0, 0, 2)),
+        ("inside the window", (5, 45)),
+        ("inside the window that began before slot 0", (5, 0)),
+    ):
+        windows = [{"start_time": _time(start), "duration": _dur(hours=3)}]
+        case.call(
+            f"half a slot ahead, {label}", ctx, windows, 40.0, *battery, half, 0, 30, 3600, 0.5
+        )
+    windows = RESERVE_WINDOWS["default"]
+    slot0 = SLOT0["berlin spring"]
+    for fraction in (1.0, 0.999999, 0.25, 1e-9, 0.0, 1.5, -1.0, NAN):
+        case.call(
+            f"a first slot fraction of {fraction!r}",
+            ctx,
+            windows,
+            40.0,
+            *battery,
+            _dt((2024, 6, 15, 5, 0, 0), BERLIN),
+            0,
+            30,
+            3600,
+            fraction,
+        )
+    for label, reserve, low, high, capacity in (
+        ("a reserve below the minimum SoC", 5.0, 10.0, 95.0, 8000.0),
+        ("a reserve above the maximum SoC", 99.0, 10.0, 95.0, 8000.0),
+        ("a minimum SoC above the maximum", 50.0, 60.0, 40.0, 8000.0),
+        ("no capacity", 50.0, 10.0, 95.0, 0.0),
+        ("a NaN reserve", NAN, 10.0, 95.0, 8000.0),
+        ("a NaN capacity", 50.0, 10.0, 95.0, NAN),
+        ("an infinite capacity", 50.0, 10.0, 95.0, INF),
+        ("no reserve", None, 10.0, 95.0, 8000.0),
+    ):
+        case.call(label, ctx, windows, reserve, low, high, capacity, slot0, 0, 30, 3600)
+    case.call("later slots", ctx, windows, 40.0, *battery, slot0, 20, 60, 600)
+    case.call("no slot", ctx, windows, 40.0, *battery, slot0, 5, 5, 3600)
+    case.call("reversed range", ctx, windows, 40.0, *battery, slot0, 9, 2, 3600)
+    case.call("negative slots", ctx, windows, 40.0, *battery, slot0, -30, -2, 3600)
+    case.call("float slot of an int value", ctx, windows, 40.0, *battery, slot0, 0, 30, 3600.0)
+    case.call("slots of no duration", ctx, windows, 40.0, *battery, slot0, 0, 4, 0)
+    case.call("slots of a negative duration", ctx, windows, 40.0, *battery, slot0, 0, 4, -3600)
+    case.call("slots of a NaN duration", ctx, windows, 40.0, *battery, slot0, 0, 4, NAN)
+    case.call(
+        "slots of a microsecond",
+        ctx,
+        windows,
+        40.0,
+        *battery,
+        _dt((2024, 6, 15, 5, 59, 59, 999990), BERLIN),
+        0,
+        30,
+        1e-6,
+    )
+    stdlib = _dt((2024, 6, 15, 0, 0, 0), BERLIN, "stdlib")
+    case.call("stdlib origin", ctx, windows, 40.0, *battery, stdlib, 0, 2, 3600)
+    case.call("stdlib origin, no slot", ctx, windows, 40.0, *battery, stdlib, 0, 0, 3600)
+    case.call("product beyond 64 bits", ctx, windows, 40.0, *battery, slot0, 2**62, 2**62 + 1, 4)
+    case.call(
+        "new york zone",
+        _ctx("America/New_York"),
+        RESERVE_WINDOWS["evening and night"],
+        40.0,
+        *battery,
+        SLOT0["new york spring"],
+        0,
+        80,
+        1800,
+    )
+    for index in range(16):
+        name = list(RESERVE_WINDOWS)[index % 5]
+        origin = list(SLOT0)[index % 7]
+        valued = [
+            {**window, "value": float(rng.uniform(0.0, 100.0))} if index % 3 == 0 else window
+            for window in RESERVE_WINDOWS[name]
+        ]
+        low = float(rng.uniform(0.0, 20.0))
+        case.call(
+            f"random {index}",
+            ctx,
+            valued,
+            float(rng.uniform(0.0, 100.0)),
+            low,
+            float(rng.uniform(low, 100.0)),
+            float(rng.uniform(2000.0, 15000.0)),
+            SLOT0[origin],
+            int(rng.integers(0, 5)),
+            int(rng.integers(20, 120)),
+            float(rng.uniform(300.0, 5400.0)),
+            float(rng.uniform(0.01, 1.0)),
+        )
+    return [case]
+
+
+def _threshold_cases() -> list[Case]:
+    """Return the cases of the import threshold of a reserve window."""
+    rng = np.random.default_rng(SEED + 2)
+    labelled = Case(
+        "objective/reserve/reserve_import_threshold_w",
+        rs.reserve_import_threshold_w,
+        "reserve_import_threshold_w: whole watts and values within and beyond 1e-9 above them, "
+        "negative imports, zeros, values beyond 2^53, NaN and the infinities.",
+    )
+    for value in (
+        0.0,
+        -0.0,
+        5e-324,
+        1e-10,
+        1e-9,
+        2e-9,
+        0.5,
+        1.0,
+        1.0 + 5e-10,
+        1.0 + 1e-9,
+        1.0 + 2e-9,
+        1.0 - 1e-12,
+        123.4,
+        4500.000000001,
+        4500.000000002,
+        -5.0,
+        -1e-12,
+        2.0**53 + 2.0,
+        1e300,
+        NAN,
+        INF,
+        -INF,
+    ):
+        labelled.call(repr(value), value)
+    each = Case(
+        "objective/reserve/reserve_import_threshold_w_each",
+        reserve_import_threshold_w_each,
+        "reserve_import_threshold_w over random imports, and over whole watts with an offset "
+        "around 1e-9.",
+    )
+    each.sweep("random imports", ("planned_import_w",), rng.uniform(-500.0, 12000.0, 400))
+    whole = np.floor(rng.uniform(0.0, 12000.0, 400))
+    each.sweep("around whole watts", ("planned_import_w",), whole + rng.uniform(-3e-9, 3e-9, 400))
+    return [labelled, each]
 
 
 def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
@@ -723,5 +974,5 @@ def record() -> list[Case]:
     # The cases with dates are recorded with the zone data and the clocks of datetimeutil.
     dtu_target._check_versions()
     with dtu_target._bundled_zone_data(), dtu_target._frozen_clock():
-        dated = [*_reserve_window_cases(rng), *_full_charge_cases(rng)]
-    return [known, targets, case, *dated]
+        dated = [*_reserve_window_cases(rng), *_full_charge_cases(rng), *_margin_cases()]
+    return [known, targets, case, *dated, *_threshold_cases()]

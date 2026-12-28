@@ -135,6 +135,10 @@ impl Settings {
                     field(section(config, "feedintariff")?, "direct_marketing_enabled"),
                     Value::Bool(true)
                 ),
+                feed_in_tariff_provider: !matches!(
+                    field(section(config, "feedintariff")?, "provider"),
+                    Value::None
+                ),
             },
             sizes: GridSizes {
                 interval_seconds: integer(opt, "interval_sec")?,
@@ -157,6 +161,8 @@ pub struct LiveMeasurements<'a> {
 }
 
 impl MeasurementSource for LiveMeasurements<'_> {
+    /// `Measurement.latest_reading`: the latest valid reading at or before the observation,
+    /// at most [`DEVICE_MEASUREMENT_MAX_AGE`] old.
     fn latest_reading(&self, key: &str) -> std::result::Result<Option<f64>, String> {
         let Formatted::Value(age) =
             to_duration(&Input::Str(DEVICE_MEASUREMENT_MAX_AGE.into()), &Input::None)
@@ -164,19 +170,10 @@ impl MeasurementSource for LiveMeasurements<'_> {
         else {
             return Err("Expected duration".into());
         };
-        let value = self
-            .store
+        self.store
             .borrow_mut()
-            .sequence
-            .key_to_value(key, self.observation, Some(&age))
-            .map_err(|e| e.py_str())?;
-        match value {
-            Value::None => Ok(None),
-            Value::Str(s) => eos_time::pystr::float(&s)
-                .map(Some)
-                .map_err(|e| e.to_string()),
-            _ => Ok(float_of(&value)),
-        }
+            .latest_reading(key, self.observation, &age)
+            .map_err(|e| e.py_str())
     }
 }
 

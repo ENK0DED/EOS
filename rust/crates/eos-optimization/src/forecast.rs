@@ -1,11 +1,40 @@
-//! `optimization/forecast.py`: forecast interval averages on a slot grid, without filling
-//! gaps or extrapolating the tail.
+//! `optimization/forecast.py`: forecast coverage and forecast interval averages on a slot
+//! grid, without filling gaps or extrapolating the tail.
 
 use crate::error::{Error, Result};
 use eos_numeric::py::{max as py_max, min as py_min, modulo};
 
 /// Inclusive control grid bound and exclusive live forecast array bound.
 pub const MAX_FORECAST_SLOTS: usize = 400 * 96;
+
+/// `validity_seconds`, `MAX_VALIDITY_SECONDS` and `GRID_CHANGE_DISTANCES` of the reference:
+/// the store of the data needs them too and holds them.
+pub use eos_data::validity::{GRID_CHANGE_DISTANCES, MAX_VALIDITY_SECONDS, validity_seconds};
+
+/// Requested slots and valid counts per series in one forecast window
+/// (`ForecastCoverageWindow`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ForecastCoverageWindow {
+    /// Slots of the window.
+    pub requested_slots: i64,
+    /// Valid slots of the PV forecast.
+    pub pv: i64,
+    /// Valid slots of the load forecast.
+    pub load: i64,
+    /// Valid slots of the import price.
+    pub import_price: i64,
+    /// Valid slots of the feed-in tariff.
+    pub feed_in_tariff: i64,
+}
+
+/// Coverage of the control horizon and the requested forecast tail (`ForecastCoverage`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ForecastCoverage {
+    /// The control horizon.
+    pub control: ForecastCoverageWindow,
+    /// The requested tail.
+    pub tail: ForecastCoverageWindow,
+}
 
 /// The raw series of one prediction key as the store returns it
 /// (`prediction.key_to_raw_series(key=..., dropna=False)`): the records in the order of
@@ -77,9 +106,6 @@ pub fn bounded_forecast_array(
     let Some(series) = series else {
         return Ok(result);
     };
-    if series.records.is_empty() {
-        return Ok(result);
-    }
     let mut records = series.records.clone();
     records.sort_by_key(|&(time, _)| time);
     // `duplicated(keep="last")`: of equal times the last record stays.
@@ -90,17 +116,17 @@ pub fn bounded_forecast_array(
             _ => kept.push(record),
         }
     }
-    let stamps: Vec<f64> = kept.iter().map(|&(time, _)| time as f64 / 1e9).collect();
-    let values: Vec<f64> = kept.iter().map(|&(_, value)| value).collect();
-    let cadence = if stamps.len() > 1 {
-        let smallest = stamps
-            .windows(2)
-            .map(|pair| pair[1] - pair[0])
-            .fold(f64::INFINITY, py_min);
-        py_min(3600.0, smallest)
-    } else {
-        3600.0
-    };
+    if !kept.iter().any(|&(_, value)| value.is_finite()) {
+        return Ok(result);
+    }
+    let record_stamps: Vec<f64> = kept.iter().map(|&(time, _)| time as f64 / 1e9).collect();
+    let (stamps, values): (Vec<f64>, Vec<f64>) = kept
+        .iter()
+        .zip(&record_stamps)
+        .filter(|((_, value), _)| value.is_finite())
+        .map(|(&(_, value), &stamp)| (stamp, value))
+        .unzip();
+    let validity = validity_seconds(&stamps, &record_stamps);
     for (slot, cell) in result.iter_mut().enumerate() {
         let left = start + (slot as f64) * seconds_f;
         let right = left + seconds_f;
@@ -111,7 +137,7 @@ pub fn bounded_forecast_array(
         let mut covered = 0.0;
         let mut weighted = 0.0;
         while position < stamps.len() && stamps[position] < right {
-            let mut source_end = stamps[position] + cadence;
+            let mut source_end = stamps[position] + validity[position];
             if position + 1 < stamps.len() {
                 source_end = py_min(source_end, stamps[position + 1]);
             }
@@ -119,7 +145,7 @@ pub fn bounded_forecast_array(
                 0.0,
                 py_min(right, source_end) - py_max(left, stamps[position]),
             );
-            if overlap != 0.0 && values[position].is_finite() {
+            if overlap != 0.0 {
                 covered += overlap;
                 weighted += (overlap / seconds_f) * values[position];
             }

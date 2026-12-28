@@ -1,8 +1,8 @@
 {
  "format": "eos-golden/3",
  "case": "optimization/grid/finite_prefix",
- "function": "akkudoktoreos.optimization.request.grid:finite_prefix",
- "description": "finite_prefix: NaN and infinities at the start, inside and at the end, limits beyond the length, a start beyond the limit and beyond the length.",
+ "function": "parity.targets.optimizationgrid:finite_prefix",
+ "description": "finite_prefix: NaN and infinities at the start, inside and at the end, limits beyond the length, a start beyond the limit and beyond the length; with nonnegative also values below zero (a negative zero counts as zero).",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -40,7 +40,8 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAAEEAAAAAAAADwfwAAAAAAABhAAAAAAAAA8P8AAAAAAAAgQA=="}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/AAAAAAAAEEAAAAAAAADwfwAAAAAAABhAAAAAAAAA8P8AAAAAAAAgQA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAACEBZ8/jCH26lgQAAAAAAABRAAAAAAAAA+H8AAAAAAAAAwA=="}}
  },
  "calls": [
   {
@@ -162,6 +163,126 @@
     "nonnegative": false
    },
    "result": 0
+  },
+  {
+   "label": "signed, start 0 limit 8, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 0,
+    "limit": 8,
+    "nonnegative": false
+   },
+   "result": 6
+  },
+  {
+   "label": "signed, start 0 limit 8, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 0,
+    "limit": 8,
+    "nonnegative": true
+   },
+   "result": 4
+  },
+  {
+   "label": "signed, start 0 limit 4, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 0,
+    "limit": 4,
+    "nonnegative": false
+   },
+   "result": 4
+  },
+  {
+   "label": "signed, start 0 limit 4, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 0,
+    "limit": 4,
+    "nonnegative": true
+   },
+   "result": 4
+  },
+  {
+   "label": "signed, start 5 limit 8, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 5,
+    "limit": 8,
+    "nonnegative": false
+   },
+   "result": 6
+  },
+  {
+   "label": "signed, start 5 limit 8, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 5,
+    "limit": 8,
+    "nonnegative": true
+   },
+   "result": 6
+  },
+  {
+   "label": "signed, start 4 limit 8, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 4,
+    "limit": 8,
+    "nonnegative": false
+   },
+   "result": 6
+  },
+  {
+   "label": "signed, start 4 limit 8, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 4,
+    "limit": 8,
+    "nonnegative": true
+   },
+   "result": 4
+  },
+  {
+   "label": "signed, start 7 limit 8, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 7,
+    "limit": 8,
+    "nonnegative": false
+   },
+   "result": 8
+  },
+  {
+   "label": "signed, start 7 limit 8, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 7,
+    "limit": 8,
+    "nonnegative": true
+   },
+   "result": 7
+  },
+  {
+   "label": "signed, start 2 limit 3, nonnegative False",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 2,
+    "limit": 3,
+    "nonnegative": false
+   },
+   "result": 3
+  },
+  {
+   "label": "signed, start 2 limit 3, nonnegative True",
+   "args": {
+    "values": {"$shared": "s1"},
+    "start": 2,
+    "limit": 3,
+    "nonnegative": true
+   },
+   "result": 3
   }
  ]
 }

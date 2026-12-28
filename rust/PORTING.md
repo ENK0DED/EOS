@@ -1169,6 +1169,23 @@ from realistic problems.
   (`kernel/problem/scenario`), its random plans once (`kernel/simulate/plans`); every
   other case names the scenario and the position of the plan, and the Rust test builds
   both from those two cases (`rust/crates/eos-kernel/tests/support/mod.rs`).
+- **A scenario is added behind the others.** The seed of the random plans of a problem
+  follows from its place in `kernelscenarios.py:_BUILDERS`, and the objective and search
+  targets build on those plans: a new scenario or one-slot problem goes to the end
+  (`_later_edges`), or every case of the packages above changes.
+- **The standby of idle inverters needs its own problems.** It is drawn only in slots
+  without PV, it takes part of the grid import limit before a held battery shaves the
+  peak, and a discharge ends that of its own inverter only. Random plans over a problem
+  with standby powers (scenario `standby`) show the sums; which inverter is left out and
+  the rule for the residue above the limit show only in the one-slot problems
+  `standbyshave`, `standbypair` and `standbyresidue` and in the calls of
+  `kernel/core/shave_peak` that start with "standby:".
+- **A PV charge ceiling is a factor in `battery_pv_charge`, not a flag.** Values from 1 on
+  leave the limits of the battery, values at or below 0 (and NaN) store nothing, values
+  between are that share of the rated charge power as energy of the slot, scaled by the
+  part of slot 0 still ahead (`kernel/simulate/simulate` "ceiling: ..." and
+  "ceilingpart: ..."). `< 1.0` and `<= 1.0` give the same results there: at 1 the
+  ceiling is the charge cap of the battery itself.
 
 ## scipy (`eos-scipy`)
 
@@ -1824,6 +1841,28 @@ slot length is equivalent (see the table).
 - **The trace keeps no load table.** `TailTrace::inputs` takes the table of the kernel,
   which is the one the reference keeps (`load_table` of `objective.curve_fields` is
   true in every recorded curve).
+
+### Standby, PV charge ceilings and the load margin (upstream up to `d7ec2cbe`)
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `(int(mode), float(grid), float(ceiling), float(export))` of a tail action | `TailAction = (i64, f64, f64, f64)` | The discharge ceiling of a tail action is a float now (`tail_discharge_limit`), no flag. `TailPlanSlot.discharge_allowed` stays a flag: 1 for a ceiling above 0. | `objective/tailvalue/tail_actions` (the calls with a ceiling), `objective/tailvalue/tail_plan` "ceiling" |
+| `max(max_soc, initial_soc)` per battery (`highest_soc_wh`) | `py::max` of the two, then `py::sum` over the pool | The tail states reach up to a state of charge above the operating ceiling. `build_tail_value_curve` without `highest_wh` takes the ceiling or the start of its one battery. | `objective/terminalvalue/highest_soc_wh`; `objective/tailvalue/build_tail_value_curve` "above the ceiling", "started above the ceiling" |
+| `np.average(..., weights=power)` of the standby power and of the reference load fraction of the DC to AC efficiency (`combine_batteries`) | `weighted` by inverter power, as the efficiencies | Not the values of the first inverter. `peak_shaving` of the pool is `all`. | `objective/terminalvalue/combine_batteries` "equal powers, reference load fractions 0.1 and 0.3, standby 10 and 20 W" |
+| `max(final - minimum, 0.0)` of a battery that ends below its minimum | `py::max` in `objective_parts` and `terminal_energy_wh`, `np::maximum` per element in `terminal_credit_many` | The two differ for NaN only: Python's `max` keeps the first argument. | `objective/objective/objective_parts`, `terminal_energy_wh`, `terminal_credit_many` |
+| the windows of `reserve_load_margin_wh` | `reserve_load_margin_wh<W: ReserveWindow>` with the battery and its reserve in `MarginBattery` | An occurrence that has begun (`begin <= now + 1e-6`) carries no margin and still covers later windows. The slot duration is an int or a float (`Num`); the slots of a part are `floor(begin / seconds) ... ceil(end / seconds)`, cut to the run. | `objective/reserve/reserve_load_margin_wh` |
+| `math.ceil(planned_import_w - 1e-9)` (`reserve_import_threshold_w`) | the same, with Python's errors for NaN and the infinities | | `objective/reserve/reserve_import_threshold_w`, `..._each` |
+| the heat a device is expected to give (`expected_slot_electric_w`, `expected_electric_w`) | the heat cut to `0 ... highest heat of the slot`, the electricity from the operating table | A device that may not run in any of the last 24 hours draws the mean of the power it draws at all times. | `objective/objective/expected_slot_electric_w`, `expected_electric_w`, `expected_electric_w_barred` |
+
+Changes no case notices, and why each is the same result: `np::maximum` or `py::max`
+in `terminal_credit_many` (they differ for NaN states only, which the search does not
+make); the heat of `expected_slot_electric_w` not cut at 0 (the recorded calls with heat
+from -500 W on give the same energy as 0 W: the simulation takes a heat below the
+run tolerance as no run); in `reserve.rs` an occurrence
+that ended before the period kept, one day less looked back and `overlap != 0.0` (the
+slots of a part are those it overlaps, and an occurrence of a window ends at most its
+duration after its day).
+
 
 ## eos-timewindow (time windows of the configuration)
 
@@ -6382,6 +6421,29 @@ them). Three changes no case caught at f6cfa2d are caught now: `0.5 * a + 0.5 * 
 sum of 1e308 and 1.1e308 overflows), the two comfort rows of a slot swapped
 (`search/heatplan/plan_heat` "heated, swap"), and the `np.unique` after the inserted target
 of `plan_single` removed (`search/review/solve_given` "inserted target, three nodes").
+
+### PV charge ceilings, the first gap and mandatory actions (upstream up to `d7ec2cbe`)
+
+- `actions.py:_export_limit_ceiling`, `end_waiting`, `feed_in_first` and `release_pv_limit`
+  read rows of a plan they got from a caller. The Rust functions call `Plan::validate`
+  first and return its error; numpy would raise an `IndexError` of its own for a plan of
+  another shape. No caller of the reference passes such a plan
+  (`search/basics/export_limit_ceiling`, `end_waiting`, `feed_in_first`,
+  `release_pv_limit`).
+- `ApplianceSchedule.next_start` adds two Python ints without a bound; the port returns an
+  `i128`, and `starts_after` compares in `i128`. The recorder writes the result as text,
+  because an int beyond 64 bits cannot be recorded (`search/basics/next_start`).
+- `release_pv_limit` stops on the time budget with `time.perf_counter` of `actions.py`, not
+  with the clock of `search.py`. The search hands its `Clock` over, so one scripted clock
+  answers both in the order of the reference (`search/search/solve_limit`, the budgets with
+  a step of 1 s).
+- `dpkernel.py` marks an action of a slot with `2` where the slot allows no other
+  (`MANDATORY`): it is taken even if it is worse than doing nothing. The mask stays a
+  `uint8` array, and every test for "allowed" is `!= 0`, not `== 1`
+  (`search/dpkernel/solve_single`, `usable`).
+- `heatplan.py:first_heat_w` is the first operating point above `RUN_TOLERANCE_W` among the
+  `operating_count` valid ones of the slot, else the tolerance itself; points behind the
+  count are not read (`search/heatplan/first_heat_w`).
 
 ## pydantic-settings and the settings of EOS (`eos-settings`)
 
@@ -12175,6 +12237,42 @@ overrides, all solution views, plan history and failed requests. The published
 task retains appliance runs. The full borrowed settings are available to
 `before_publish`. Worker scheduling, actual transports and traceback formatting
 are outside this package.
+
+### Forecast coverage, blocks in wall time and the outputs of a plan (upstream up to `d7ec2cbe`)
+
+- `ForecastCoverageError` carries its coverage lazily in Python (a property that reads the
+  series again). `Error::forecast_coverage` holds the two windows computed when the error
+  is made; the values are the same, because the series do not change in between
+  (`optimization/grid/forecast_coverage`).
+- `validity_seconds` exists twice until the packages are joined: `forecast.rs` holds the
+  copy the planning uses, `eos_data::validity` the one of the stores. Both are replayed
+  against the same reference function (`optimization/grid/validity_seconds`).
+- `_without_remuneration` logs a warning for the first run of the process that needs the
+  zeros and a debug message later. `without_remuneration` pushes the line for the first
+  run only (a static flag); the debug message is not written.
+- `PlanningRequest.heat_source_blocks` is a dict in the order of the request, and the first
+  block that does not end after its start is the one reported. `Blocks` is therefore a
+  list of pairs, not a sorted map (`optimization/devices/thermal_blocks`, "the first of two
+  faulty heat sources"). A time without timezone is written out and read again as wall
+  time of `general.timezone` (`UTC` for none or an empty one), so a wall time that does
+  not exist or exists twice resolves as `to_datetime` resolves a text.
+- `at_shared_comfort_price` multiplies the first two tiers by `comfort / shared` and the
+  third by `1.0` (`weight * scale` of numpy): the multiplication by one stays, it turns a
+  signalling NaN quiet and keeps `-0.0` (`optimization/devices/at_shared_comfort_price`).
+- `pooled_charge_rates` returns no level when no battery has a positive one; the dataclass
+  default of `ElectricDevices.charge_rates` is still `(1.0,)`
+  (`optimization/request/pooled_charge_rates`).
+- `battery_operation` compares the PV charge ceiling with `LEVEL_TOLERANCE` on both ends
+  (`p > 1e-9` is on, `p > 1 - 1e-9` is full); a NaN ceiling is neither, so it is "off" for
+  a battery whose instructions carry no limit (`optimization/planner/battery_operation`).
+- `check_output_names` keeps the first owner of a name (`owners` of the reference is a
+  dict that is only read after the test), and an empty id (the figures of the house, or a
+  device with an empty id) is left out of the message
+  (`optimization/planner/check_output_names`, "house figure of an appliance", "empty ids").
+- `appliance_starts_from_periods` takes the periods as time stamps (floats) and adds
+  `1e-3` s before the floor division by the interval; the comparison with the end of a
+  run is in seconds as float, not in whole microseconds
+  (`optimization/request/planning_task`, "a run in progress ...").
 
 ## Optimization compatibility (eos-legacy)
 

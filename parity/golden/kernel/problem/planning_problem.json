@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "kernel/problem/planning_problem",
  "function": "parity.targets.kernelproblem:planning_problem",
- "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message). A series without dimension is the series of its one value, and the int 1 is the fraction 1.0: Rust replays those with the values they become.",
+ "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message). A load margin is empty or has a value per slot, none of them negative (a NaN is not). A series without dimension is the series of its one value, and the int 1 is the fraction 1.0: Rust replays those with the values they become.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -46,57 +46,62 @@
   "s3": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/6U37nHHQFD/pTfuccdAUP+lN+5xx0BQ/"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OmPQ8E1kfkDpzdIvkVqHQPJZ70vuTotA+ph6gJAYgkCDwjS3QwCHQDhNwfU2eoVA"}},
   "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OE3B9TZ6hUCDwjS3QwCHQPqYeoCQGIJA8lnvS+5Oi0DpzdIvkVqHQDpj0PBNZH5A"}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsQkBIoGUKvXBvQIkz3xWypHZAkKupO4mUPkA="}},
-  "s7": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsMkBIoGUKvXBfQIkz3xWypGZAkKupO4mULkA="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "OSTUNWaUAz97vfxi23swP3V7m6NGvjc/ec0NU2gIAD8="}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XKCGvNZTzz74+y1rxV/6PpEvSeme/gI/J6+vUQ2nyT4="}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "sEsQNzMfM0DINQwBMN81QA=="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [6, 2, 2], "b64": "r/0gllEs2D+1Exomzf/hP5bkvJ2A6OE/7Fvbpupa2D8pal+ZDJXeP018FsXLrdw/vUH4ri0Yxj/M4nzDYBvoPzf5KmXdGOg/s+UB4245vD9FVkrmiU3mP6F+A20FSsU/Hk/GoGshsj/RLgdphpPpP1pVYOfG0cI/X+NHI0Ij5z8JBdJYaQ7WPyoKfMR5QOI/0uEOJfQt6T9xq1gv6WbAP+GZOy8T8+o/aTAeBAH9wT8J8tvnsgTkP+RnzhBB29Y/"}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "OYjRHST6Ij/7t5T6XgpHP01jbLlWKlA/e8WHBqMNSz8xrv4ENc03P17GRxkO0EM/UKBtN/z0QT/GI1IbbaVOPzw5yDn9x0k/0SSP20mkKT/djI5qHH8vP8yJQwwWnkk/"}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "2n0jwx7Bjz9fqTI7cwOwP4STZzjq+7c/1QKWdrDtoD9BxOnD+9K0P8BfprId4YU/eBL3vW75sz9gbD8XTHyuP/U5XtBWpqs/K9xo0G0eoT+PuMuZjzejPyy7lh6iurc/"}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "DGWqT7s/C8BGZ+4eYuMhQKDhSUuPIta/4O+C2lfxD8CgZcXlMxQWQPiRA+W0BhLA"}},
-  "s15": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "aPKYlb/Q7z9C/g4v0FvqP0Vnn9WXCOk/Y88kTMpX2z9+0Oy39RXqP6jmNnu8Qsw/"}},
-  "s16": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "nIP1I7rmNEAw8ZFhgbUyQAjMrk4AgzNAByyjJ36YM0CCDdlk2a8xQCFsUXPsjzJA"}},
-  "s17": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "x00sh/qjOEAy38Nnxk82QMwhV85HXzdAo9mJrYvqNUCqSsOOCFAyQCg0kiVWhzVA"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "QHccRe2ojkD/nX73JAqXQLEvUbkGa5pAJC87wAjxnECDmTKOz1SjQAAAAAAAAAAAKgNJQ7MdiEA0Xaj5m5aVQCJWQa0Ly55A4k4NqOBcp0C/u6/cQ+hwQL+7r9xD6HBAv7uv3EPocECyFDLFuyGFQLIUMsW7IYVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE7kd+xNhYBAsporED4EkUD+MXzqZUyiQP4xfOplTKJA/jF86mVMokBLqPJGrpmMQEuo8kaumYxAz56HmWmSlEDPnoeZaZKUQB02BfmOqKNA"}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "aKBzyHdWcUAjavT1xNJ+QGZXITomN4FA/H0/5WEYf0AXGkyVZJCJQAAAAAAAAAAA0INg8QqCbEBM9eeXfAl1QAdK6ijVZYNA8vR8meIYikCP03YvBHVOQFVr6eNuWlVA89J+TpV4TkC1ZIHDqKNkQIS/DSc52WVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6AiAym/V1AjL8qlQhNd0Cp5rgAV5mAQKnmuABXmYBAqea4AFeZgEBkmXsVVcRrQLRxKQPvcGdAgN0K89IucUAuQHlJQAhxQCM4l2GdIoJA"}},
-  "s20": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "BQAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
-  "s21": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Gk8YlcLmo0B68Q/LqGx3QA=="}},
-  "s22": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PDHgH97qNUDGRbFgSfg1QA=="}},
-  "s23": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "LMupoRmqMUC88Uix1eIqQAAAAAAAAPD/bb562ciKLkDRLOwiE8UtQPstfru+8CpA"}},
-  "s24": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "WTwEJ/D1HEBXRxXcmUhMQNsFwqQQd0dAN8axxu6tKkBiEaEUlnkiQF7S9faaP0dA"}},
-  "s25": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "jzx7k0047D9MvIRPetz4P/3874PGXgVA7jXOCPze/j/7h4V/iZkFQBScQ4kMJ98/n0LougUWAkDml5elQZ/zP/rvbb+P5gFAwKEVGxqdAkBlx2KRcoH+P8SexgjKMANASTtY61GU/j/tha3rlIgEQHaHktm/2eQ/BS3LKmZ8BUDC2pL67tjsP/LYKdBMD/o/"}},
-  "s26": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "iHEKbZfg8j/OAL1msKzxP9CHhxAxz/E/TywH4jZs0D++KskMQNrEP0mdND4Atd4/Th+subHD5T+IkXDXGMrSPyFTbh+NZ/Q/7rpgI79Wxz9vfpvcH0v0PzRPethXerI/Rmk+0Cet5j/y0FyrTlviP3JylAlNbNg/256xt9498D8ak00jJrz0Pwex5o+oAe4/ytleh/fX6z+q1MEjDIrpP5JktS6aWeE/8b+zNy6M3j+2MWA43tjDP76hWTRiIvY/tnvVyQji8D+9Bx3DeYXsP+hOxuyYxPM/Pt51ZNvNwT8wdsojDHnjPy1V2lSLGdk/"}},
-  "s27": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "GOhQfwWEYECG1BZoxB1NQHJVySSnX2ZAJhfq0oBlY0DiUfRQo2BgQILUN+cQM2JAw0dOg85hXEDAq0FRPF1AQPNlZsUWv1hA9fd1A7VDNEDPCYknQotNQKivh25miVhAAt6gyrefZ0CW1UVK5/peQMqyEup4GDZAuyKIaXzHTUCUGdLc/l9aQFAqKWaAZ1ZAoqgYOg9wT0BDlUhbrftbQF0cx+yQMlJADMLF+vg3OkD0Qe+06w9WQAkAuqXla1pA7Ud879gGXkB4gGuRJpXsP2XN5Zlo0mRAV0T4YdUeaED6jLrennVoQNj9e7ZNAkVA"}},
-  "s28": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VO6DKJXeQ0DUburUeSs2QLMzoG0smExAAAAAAAAA8H8="}},
-  "s29": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3teSAlumM0CqZkH6J8gzQA=="}},
-  "s30": {"$nd": {"dtype": "<f8", "shape": [4, 2, 2], "b64": "SjUKl2Ey1z+nDSjhskXhP5Ay9T5XL+E/eOtv2xhf1z8okVvKrRffPw4QJbJLKN0/g8Irn412xj/6X3VWWYLoP4ObQqWiO+o/UYoC99m5vj/MYo/pmEfoPwMoTuoTLcc/yMO1lDvisT/XC2VNYzrpP/+2RjowkMI/kRZqsZ7S5j8="}},
-  "s31": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "7R6McbrRQj8KatgR5WI2Px4TT970u0w/bTMYP4c6Pj+7uOiqfv1GP9UeukmYqjk/CYF4pnxEQT+dcsl7YKlKPw=="}},
-  "s32": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "GOxas2Troz8Qj2LA48+0P3N/ppSR4bE/j3+bx8/krz+apacgcmRBPxXlEhkDQqY/WPrzin+psz/F8WtdtZ2gPw=="}},
-  "s33": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "oKqtrR7LCUD4h9q9MiMiQN6JmVoPJxfAsGPVbcswIkA="}},
-  "s34": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ogeh0il45z/dOna85DruP9+mDm5OFec/VHHLBqTJ7j8="}},
-  "s35": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6FPUb+NQMkBA3kMoCj0zQMC9IrNsSjJAl2u34NbcM0A="}},
-  "s36": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "PW9qINkRNkAhp0UIpwo3QEQbUccZhDVAvz4uwLnGN0A="}},
-  "s37": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "h0a3ZoMFk0CHRrdmgwWTQNFV+pMtGKFA0VX6ky0YoUBGR4xIv+CiQCpTv3ImXnJAEHv7Lcfrj0AQe/stx+uPQBB7+y3H649AEHv7Lcfrj0AAAAAAAAAAAEB3HEXtqI5A/51+9yQKl0CxL1G5BmuaQCQvO8AI8ZxAxQdUuCxxg0Cs4OOgykKTQEFiiEKkUZ9A8B5GTbNspEBnmxIn6wapQA=="}},
-  "s38": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "MbG6xBV3cUDba0z+2+V2QOO8+qPcQYZAVryufjEwfkD8NYzoeY2CQJWJ/cfatk1ACp+t/xwMekBwfeyRkgpuQHB97JGSCm5AcH3skZIKbkAAAAAAAAAAANbKw+ymOndAA73h9sLog0BbTPVGRRqJQK8t9HovEXxAjZ/1RjEFcUChkx6DQt2CQGd4jLnpUnxAVi0ZSqtYgkCCNo8g+3KOQA=="}},
-  "s39": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "BQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAA="}},
-  "s40": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "TsFX6pB5lEAqQ7KKlbmdQA=="}},
-  "s41": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ByyjJ36YNUCCDdlk2a8zQA=="}},
-  "s42": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ja3fBIZMMEAAAAAAAADw/0zpaVmHiypA6wFSoq+WMkA="}},
-  "s43": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "5MxiYZryQ0AxlaPovZ81QNX+bYFOjUhAzBU7NI9KREA="}},
-  "s44": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "kSB2EqIF6D8IDp/66MMCQObMT0XNouA/D5i2i+QcAUBpx1yawLAHQF5tLHk09ANAbupiY6Nz8j/+u2WQtaf9PxtVFr4AB/s/oLRkTGx/BkBSz/XVpA0DQARM5n3EWuU/"}},
-  "s45": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "LGgLUJkR1z9td/slScPyP/xF8dYMxc0/kv3+DngG7j9MGuGUK3z2P09FWd6qvd8//SerB8yF8z/E+XvXC4PEP1ChF9LXufI/mnXLVYeU7D9WVlhj8evpP2hOYvOGDOA/Bv0uoBYE4j94T6389z72P5i4qonajOI/UCks2cAn8z+QjYQEVnLnP6BpfweInOE/IOGNx3Bq8D82X8sKHsrgPw=="}},
-  "s46": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "7Z4uSiTZaEDHsm+tWFxkQEu4n+phRWNAw76r47jaU0Crv+Kz5iJkQNisvw1A+kFADaQZoDkjZ0BbNom+WilmQHcbICLaAGhARfkDwuUBWkDeB5JsZbwcQMiUhYsXnmFA/uStegsqZUBQJJzgDQU2QLUzOUfsO2JAFfRTnMqPYkBl9PjOHY5XQFq042Z03ARARDOTsYtjY0CgkC8dBYALQA=="}},
-  "s47": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "JrK0Ix5YD0DndXSuEiRFQFqZwsKAo15AAAAAAAAA8H8="}},
-  "s48": {"$nd": {"dtype": "<f8", "shape": [9, 2, 2], "b64": "1UUElq8x3z/dLip+i6jbP328F1OGyeg/dff921yOwj/NUGX5z8HUP00a7MewY+M/LllPjgHJ6T8zTHuyudy/P3ulgmNsGuQ/KSZp+uu61D+jUuFESUnEP+bjfg+QZek/i25k7UwQwz+rztXssNbqP58wwOemCtg//9FOtHCV4z+gMETSUCPgPxNxLbNZV98/kwlB89Xm1z9gZDqyktvjP/7f0D4Zvuc/wUSqzeKlxD9fY/UoGg/iP6IbjJLvsNU/m8ako8WS7T+Ftxb0sBCwP69ZvhNkXuM/uofSXO9s2D8YJQJWwYzCPw2VfI+Bpug/78YbF+bI5T+OXYU3LwPOP7hPbHzvp+w/dWhEur04uT/D3HsSzoC+Py5hZXHt/us/"}},
-  "s49": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "SBzTcTulTz+i1R04fL8jP1LCx7KO1zU/JX1QGQtrQj96LnIEnzBCP6QgjOwwAzU/yWo1jA1LMD9NL36LLS1HPyt4DsHXKU0/cTi+YwF7Tj8+lbMeo507P69IVendXUA/J7hinbivRj9W/m78TDI9P075mOKqP0o/73ggOAdcQT+z7gSNjO5GP4W5btOCAjw/"}},
-  "s50": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "PteX3aROtT+dbRrOBZamP2frebnlHrM/erwaBrOvnD89snT3HdygP9NZa0ew14A/fEq3Ggv2tT+EGfCTxeqYP0I+AEcrHak/B2ELC8ELhz/SCEyNXS+wP/WnVcRHsaU/HJdubtWopD+jz0idh7K4P61D/GNoxKQ/HaN/HXRPmT+So+8R9ma5P3NPaH+MK4M/"}},
-  "s51": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "IN1W8xE497+eCnkhwjYbwKwl82ggMidADBFOLv7RDsBw0XxBDgPov3igkQQTnyJAUDuN9K2+GcCs+I6GzVkVQIR7LzgMOxRA"}},
-  "s52": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "WlDLavL81z/D7rU2PgLqP5FkTRaiLO0/gjO4/8s52j/uFTacms/MP9C9MULDwuk/s7jRq+3V0T8KvuIl2trfP8Av3V2ayuI/"}},
-  "s53": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNrbLn/wzlP/YoftUPrD0egN/3snOGwxu8b7pnqRQ6WX5esPc5c7MKCBuKB1awQsmx2+3mRfFmc812FFRrrF8oZFcHXCx/6cT5JuccBFRy16oSGlUOowo1/n6QTrdoc99XM8hYxmOVxLXJs7W2Wpg/Il9+3rPqxymB6+2itvyRSC9JuMB4+MFvQTpP9L7ns02a/VwWZbTvH2qBk46fhXhldqJnQSpC9cCWvRcc4kSAMAuO2nYw=="}},
-  "s54": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNo7vs734PQb8Q43v+tMS1IJdvi5eOoCu2l5Dkf8VjjGXmlymMvV9uxOaZ8DAxrwlrOZxmqd5qCkwqy3d0KVQ5Rh+1X2y/Vwdf/YZUsrGrMdcNH3qoWCGRnDHKSq7RP27Ut18L1jIWWytsOBUfKuQIpmo8PtAu7qtj0dDklmC+blzC9xkE234/xdV4qTLpvzbf3i8EyCdO6fvOvmv3Mcwsu/dxUvLcFJG8l7OC3MTXVYXbGt5Nli3PRTJjZe8W+uBGkAlqKUIw=="}},
-  "s55": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "BQAAAAAAAAAFAAAAAAAAAAIAAAAAAAAABQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
-  "s56": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "LVaoUB6rOEBqTYXbzlhBQEbKJxIyvThAT5COHKOpQUD84APFcc0SQOBm1Ds04zBAc4jEy/RTOECSwjH+eNpIQC9ieQhzg0lA"}}
+  "s6": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsQkBIoGUKvXBvQIkz3xWypHZAkKupO4mUPkA="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XMStSTKsMkBIoGUKvXBfQIkz3xWypGZAkKupO4mULkA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "OSTUNWaUAz97vfxi23swP3V7m6NGvjc/ec0NU2gIAD8="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "XKCGvNZTzz74+y1rxV/6PpEvSeme/gI/J6+vUQ2nyT4="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "sEsQNzMfM0DINQwBMN81QA=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [6, 2, 2], "b64": "r/0gllEs2D+1Exomzf/hP5bkvJ2A6OE/7Fvbpupa2D8pal+ZDJXeP018FsXLrdw/vUH4ri0Yxj/M4nzDYBvoPzf5KmXdGOg/s+UB4245vD9FVkrmiU3mP6F+A20FSsU/Hk/GoGshsj/RLgdphpPpP1pVYOfG0cI/X+NHI0Ij5z8JBdJYaQ7WPyoKfMR5QOI/0uEOJfQt6T9xq1gv6WbAP+GZOy8T8+o/aTAeBAH9wT8J8tvnsgTkP+RnzhBB29Y/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "OYjRHST6Ij/7t5T6XgpHP01jbLlWKlA/e8WHBqMNSz8xrv4ENc03P17GRxkO0EM/UKBtN/z0QT/GI1IbbaVOPzw5yDn9x0k/0SSP20mkKT/djI5qHH8vP8yJQwwWnkk/"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "2n0jwx7Bjz9fqTI7cwOwP4STZzjq+7c/1QKWdrDtoD9BxOnD+9K0P8BfprId4YU/eBL3vW75sz9gbD8XTHyuP/U5XtBWpqs/K9xo0G0eoT+PuMuZjzejPyy7lh6iurc/"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "DGWqT7s/C8BGZ+4eYuMhQKDhSUuPIta/4O+C2lfxD8CgZcXlMxQWQPiRA+W0BhLA"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "aPKYlb/Q7z9C/g4v0FvqP0Vnn9WXCOk/Y88kTMpX2z9+0Oy39RXqP6jmNnu8Qsw/"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "nIP1I7rmNEAw8ZFhgbUyQAjMrk4AgzNAByyjJ36YM0CCDdlk2a8xQCFsUXPsjzJA"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "x00sh/qjOEAy38Nnxk82QMwhV85HXzdAo9mJrYvqNUCqSsOOCFAyQCg0kiVWhzVA"}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "QHccRe2ojkD/nX73JAqXQLEvUbkGa5pAJC87wAjxnECDmTKOz1SjQAAAAAAAAAAAKgNJQ7MdiEA0Xaj5m5aVQCJWQa0Ly55A4k4NqOBcp0C/u6/cQ+hwQL+7r9xD6HBAv7uv3EPocECyFDLFuyGFQLIUMsW7IYVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE7kd+xNhYBAsporED4EkUD+MXzqZUyiQP4xfOplTKJA/jF86mVMokBLqPJGrpmMQEuo8kaumYxAz56HmWmSlEDPnoeZaZKUQB02BfmOqKNA"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "aKBzyHdWcUAjavT1xNJ+QGZXITomN4FA/H0/5WEYf0AXGkyVZJCJQAAAAAAAAAAA0INg8QqCbEBM9eeXfAl1QAdK6ijVZYNA8vR8meIYikCP03YvBHVOQFVr6eNuWlVA89J+TpV4TkC1ZIHDqKNkQIS/DSc52WVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6AiAym/V1AjL8qlQhNd0Cp5rgAV5mAQKnmuABXmYBAqea4AFeZgEBkmXsVVcRrQLRxKQPvcGdAgN0K89IucUAuQHlJQAhxQCM4l2GdIoJA"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "BQAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Gk8YlcLmo0B68Q/LqGx3QA=="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "PDHgH97qNUDGRbFgSfg1QA=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "LMupoRmqMUC88Uix1eIqQAAAAAAAAPD/bb562ciKLkDRLOwiE8UtQPstfru+8CpA"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "WTwEJ/D1HEBXRxXcmUhMQNsFwqQQd0dAN8axxu6tKkBiEaEUlnkiQF7S9faaP0dA"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "jzx7k0047D9MvIRPetz4P/3874PGXgVA7jXOCPze/j/7h4V/iZkFQBScQ4kMJ98/n0LougUWAkDml5elQZ/zP/rvbb+P5gFAwKEVGxqdAkBlx2KRcoH+P8SexgjKMANASTtY61GU/j/tha3rlIgEQHaHktm/2eQ/BS3LKmZ8BUDC2pL67tjsP/LYKdBMD/o/"}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "iHEKbZfg8j/OAL1msKzxP9CHhxAxz/E/TywH4jZs0D++KskMQNrEP0mdND4Atd4/Th+subHD5T+IkXDXGMrSPyFTbh+NZ/Q/7rpgI79Wxz9vfpvcH0v0PzRPethXerI/Rmk+0Cet5j/y0FyrTlviP3JylAlNbNg/256xt9498D8ak00jJrz0Pwex5o+oAe4/ytleh/fX6z+q1MEjDIrpP5JktS6aWeE/8b+zNy6M3j+2MWA43tjDP76hWTRiIvY/tnvVyQji8D+9Bx3DeYXsP+hOxuyYxPM/Pt51ZNvNwT8wdsojDHnjPy1V2lSLGdk/"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [6, 5], "b64": "GOhQfwWEYECG1BZoxB1NQHJVySSnX2ZAJhfq0oBlY0DiUfRQo2BgQILUN+cQM2JAw0dOg85hXEDAq0FRPF1AQPNlZsUWv1hA9fd1A7VDNEDPCYknQotNQKivh25miVhAAt6gyrefZ0CW1UVK5/peQMqyEup4GDZAuyKIaXzHTUCUGdLc/l9aQFAqKWaAZ1ZAoqgYOg9wT0BDlUhbrftbQF0cx+yQMlJADMLF+vg3OkD0Qe+06w9WQAkAuqXla1pA7Ud879gGXkB4gGuRJpXsP2XN5Zlo0mRAV0T4YdUeaED6jLrennVoQNj9e7ZNAkVA"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VO6DKJXeQ0DUburUeSs2QLMzoG0smExAAAAAAAAA8H8="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OmPQ8E1kXkDpzdIvkVpnQPJZ70vuTmtA+ph6gJAYYkCDwjS3QwBnQDhNwfU2emVA"}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "OmPQ8E1kfkDpzdIvkVqHQPJZ70vuTotA+ph6gJAYgkCDwjS3QwCHQA=="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3teSAlumM0CqZkH6J8gzQA=="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [4, 2, 2], "b64": "SjUKl2Ey1z+nDSjhskXhP5Ay9T5XL+E/eOtv2xhf1z8okVvKrRffPw4QJbJLKN0/g8Irn412xj/6X3VWWYLoP4ObQqWiO+o/UYoC99m5vj/MYo/pmEfoPwMoTuoTLcc/yMO1lDvisT/XC2VNYzrpP/+2RjowkMI/kRZqsZ7S5j8="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "7R6McbrRQj8KatgR5WI2Px4TT970u0w/bTMYP4c6Pj+7uOiqfv1GP9UeukmYqjk/CYF4pnxEQT+dcsl7YKlKPw=="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "GOxas2Troz8Qj2LA48+0P3N/ppSR4bE/j3+bx8/krz+apacgcmRBPxXlEhkDQqY/WPrzin+psz/F8WtdtZ2gPw=="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "oKqtrR7LCUD4h9q9MiMiQN6JmVoPJxfAsGPVbcswIkA="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ogeh0il45z/dOna85DruP9+mDm5OFec/VHHLBqTJ7j8="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6FPUb+NQMkBA3kMoCj0zQMC9IrNsSjJAl2u34NbcM0A="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "PW9qINkRNkAhp0UIpwo3QEQbUccZhDVAvz4uwLnGN0A="}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "h0a3ZoMFk0CHRrdmgwWTQNFV+pMtGKFA0VX6ky0YoUBGR4xIv+CiQCpTv3ImXnJAEHv7Lcfrj0AQe/stx+uPQBB7+y3H649AEHv7Lcfrj0AAAAAAAAAAAEB3HEXtqI5A/51+9yQKl0CxL1G5BmuaQCQvO8AI8ZxAxQdUuCxxg0Cs4OOgykKTQEFiiEKkUZ9A8B5GTbNspEBnmxIn6wapQA=="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "MbG6xBV3cUDba0z+2+V2QOO8+qPcQYZAVryufjEwfkD8NYzoeY2CQJWJ/cfatk1ACp+t/xwMekBwfeyRkgpuQHB97JGSCm5AcH3skZIKbkAAAAAAAAAAANbKw+ymOndAA73h9sLog0BbTPVGRRqJQK8t9HovEXxAjZ/1RjEFcUChkx6DQt2CQGd4jLnpUnxAVi0ZSqtYgkCCNo8g+3KOQA=="}},
+  "s42": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "BQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAA="}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "TsFX6pB5lEAqQ7KKlbmdQA=="}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ByyjJ36YNUCCDdlk2a8zQA=="}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Ja3fBIZMMEAAAAAAAADw/0zpaVmHiypA6wFSoq+WMkA="}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "5MxiYZryQ0AxlaPovZ81QNX+bYFOjUhAzBU7NI9KREA="}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "kSB2EqIF6D8IDp/66MMCQObMT0XNouA/D5i2i+QcAUBpx1yawLAHQF5tLHk09ANAbupiY6Nz8j/+u2WQtaf9PxtVFr4AB/s/oLRkTGx/BkBSz/XVpA0DQARM5n3EWuU/"}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "LGgLUJkR1z9td/slScPyP/xF8dYMxc0/kv3+DngG7j9MGuGUK3z2P09FWd6qvd8//SerB8yF8z/E+XvXC4PEP1ChF9LXufI/mnXLVYeU7D9WVlhj8evpP2hOYvOGDOA/Bv0uoBYE4j94T6389z72P5i4qonajOI/UCks2cAn8z+QjYQEVnLnP6BpfweInOE/IOGNx3Bq8D82X8sKHsrgPw=="}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [4, 5], "b64": "7Z4uSiTZaEDHsm+tWFxkQEu4n+phRWNAw76r47jaU0Crv+Kz5iJkQNisvw1A+kFADaQZoDkjZ0BbNom+WilmQHcbICLaAGhARfkDwuUBWkDeB5JsZbwcQMiUhYsXnmFA/uStegsqZUBQJJzgDQU2QLUzOUfsO2JAFfRTnMqPYkBl9PjOHY5XQFq042Z03ARARDOTsYtjY0CgkC8dBYALQA=="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "JrK0Ix5YD0DndXSuEiRFQFqZwsKAo15AAAAAAAAA8H8="}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [9, 2, 2], "b64": "1UUElq8x3z/dLip+i6jbP328F1OGyeg/dff921yOwj/NUGX5z8HUP00a7MewY+M/LllPjgHJ6T8zTHuyudy/P3ulgmNsGuQ/KSZp+uu61D+jUuFESUnEP+bjfg+QZek/i25k7UwQwz+rztXssNbqP58wwOemCtg//9FOtHCV4z+gMETSUCPgPxNxLbNZV98/kwlB89Xm1z9gZDqyktvjP/7f0D4Zvuc/wUSqzeKlxD9fY/UoGg/iP6IbjJLvsNU/m8ako8WS7T+Ftxb0sBCwP69ZvhNkXuM/uofSXO9s2D8YJQJWwYzCPw2VfI+Bpug/78YbF+bI5T+OXYU3LwPOP7hPbHzvp+w/dWhEur04uT/D3HsSzoC+Py5hZXHt/us/"}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "SBzTcTulTz+i1R04fL8jP1LCx7KO1zU/JX1QGQtrQj96LnIEnzBCP6QgjOwwAzU/yWo1jA1LMD9NL36LLS1HPyt4DsHXKU0/cTi+YwF7Tj8+lbMeo507P69IVendXUA/J7hinbivRj9W/m78TDI9P075mOKqP0o/73ggOAdcQT+z7gSNjO5GP4W5btOCAjw/"}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [9, 2], "b64": "PteX3aROtT+dbRrOBZamP2frebnlHrM/erwaBrOvnD89snT3HdygP9NZa0ew14A/fEq3Ggv2tT+EGfCTxeqYP0I+AEcrHak/B2ELC8ELhz/SCEyNXS+wP/WnVcRHsaU/HJdubtWopD+jz0idh7K4P61D/GNoxKQ/HaN/HXRPmT+So+8R9ma5P3NPaH+MK4M/"}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "IN1W8xE497+eCnkhwjYbwKwl82ggMidADBFOLv7RDsBw0XxBDgPov3igkQQTnyJAUDuN9K2+GcCs+I6GzVkVQIR7LzgMOxRA"}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "WlDLavL81z/D7rU2PgLqP5FkTRaiLO0/gjO4/8s52j/uFTacms/MP9C9MULDwuk/s7jRq+3V0T8KvuIl2trfP8Av3V2ayuI/"}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNrbLn/wzlP/YoftUPrD0egN/3snOGwxu8b7pnqRQ6WX5esPc5c7MKCBuKB1awQsmx2+3mRfFmc812FFRrrF8oZFcHXCx/6cT5JuccBFRy16oSGlUOowo1/n6QTrdoc99XM8hYxmOVxLXJs7W2Wpg/Il9+3rPqxymB6+2itvyRSC9JuMB4+MFvQTpP9L7ns02a/VwWZbTvH2qBk46fhXhldqJnQSpC9cCWvRcc4kSAMAuO2nYw=="}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [9, 5], "zlib": "eNo7vs734PQb8Q43v+tMS1IJdvi5eOoCu2l5Dkf8VjjGXmlymMvV9uxOaZ8DAxrwlrOZxmqd5qCkwqy3d0KVQ5Rh+1X2y/Vwdf/YZUsrGrMdcNH3qoWCGRnDHKSq7RP27Ut18L1jIWWytsOBUfKuQIpmo8PtAu7qtj0dDklmC+blzC9xkE234/xdV4qTLpvzbf3i8EyCdO6fvOvmv3Mcwsu/dxUvLcFJG8l7OC3MTXVYXbGt5Nli3PRTJjZe8W+uBGkAlqKUIw=="}},
+  "s58": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "BQAAAAAAAAAFAAAAAAAAAAIAAAAAAAAABQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "LVaoUB6rOEBqTYXbzlhBQEbKJxIyvThAT5COHKOpQUD84APFcc0SQOBm1Ds04zBAc4jEy/RTOECSwjH+eNpIQC9ieQhzg0lA"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OmPQ8E1kfsDpzdIvkVqHwPJZ70vuTovA+ph6gJAYgsCDwjS3QwCHwDhNwfU2eoXA"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -115,7 +120,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -137,7 +143,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [],
@@ -171,14 +178,15 @@
    "result": {
     "slots": 6,
     "appliance_cycles": [],
-    "pv_wh": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+    "pv_wh": {"$shared": "s6"},
     "load_wh": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAFEAAAAAAAAAQQAAAAAAAAAhAAAAAAAAAAEAAAAAAAADwPwAAAAAAAAAA"}},
     "import_price_per_wh": {"$shared": "s2"},
     "feed_in_tariff_per_wh": {"$shared": "s3"},
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -186,10 +194,10 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "tail_pv_wh": {"$shared": "s6"},
-     "tail_load_wh": {"$shared": "s7"},
-     "tail_import_price_per_wh": {"$shared": "s8"},
-     "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+     "tail_pv_wh": {"$shared": "s7"},
+     "tail_load_wh": {"$shared": "s8"},
+     "tail_import_price_per_wh": {"$shared": "s9"},
+     "tail_feed_in_tariff_per_wh": {"$shared": "s10"}
     }
    },
    "result": {
@@ -199,10 +207,11 @@
     "load_wh": {"$shared": "s1"},
     "import_price_per_wh": {"$shared": "s2"},
     "feed_in_tariff_per_wh": {"$shared": "s3"},
-    "tail_pv_wh": {"$shared": "s6"},
-    "tail_load_wh": {"$shared": "s7"},
-    "tail_import_price_per_wh": {"$shared": "s8"},
-    "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+    "tail_pv_wh": {"$shared": "s7"},
+    "tail_load_wh": {"$shared": "s8"},
+    "tail_import_price_per_wh": {"$shared": "s9"},
+    "tail_feed_in_tariff_per_wh": {"$shared": "s10"},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [],
@@ -259,7 +268,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [],
@@ -313,7 +323,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -334,7 +345,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -355,7 +367,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -376,7 +389,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -401,7 +415,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -436,7 +451,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -482,7 +498,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -610,7 +627,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -666,7 +684,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -702,7 +721,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -739,7 +759,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -749,22 +770,22 @@
     "changes": {
      "thermal": [
       {
-       "initial_temperature_c": {"$shared": "s10"},
-       "dynamics_a": {"$shared": "s11"},
-       "dynamics_b": {"$shared": "s12"},
-       "dynamics_e": {"$shared": "s13"},
-       "outdoor_c": {"$shared": "s14"},
-       "slot_hours": {"$shared": "s15"},
-       "comfort_min_c": {"$shared": "s16"},
-       "comfort_max_c": {"$shared": "s17"},
-       "operating_heat_w": {"$shared": "s18"},
-       "operating_electric_w": {"$shared": "s19"},
-       "operating_count": {"$shared": "s20"},
-       "capacity_wh_per_k": {"$shared": "s21"},
-       "reference_temperature_c": {"$shared": "s22"},
-       "protection_min_c": {"$shared": "s23"},
+       "initial_temperature_c": {"$shared": "s11"},
+       "dynamics_a": {"$shared": "s12"},
+       "dynamics_b": {"$shared": "s13"},
+       "dynamics_e": {"$shared": "s14"},
+       "outdoor_c": {"$shared": "s15"},
+       "slot_hours": {"$shared": "s16"},
+       "comfort_min_c": {"$shared": "s17"},
+       "comfort_max_c": {"$shared": "s18"},
+       "operating_heat_w": {"$shared": "s19"},
+       "operating_electric_w": {"$shared": "s20"},
+       "operating_count": {"$shared": "s21"},
+       "capacity_wh_per_k": {"$shared": "s22"},
+       "reference_temperature_c": {"$shared": "s23"},
+       "protection_min_c": {"$shared": "s24"},
        "blocked": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAEAAQAA"}},
-       "fixed_power_w": {"$shared": "s24"},
+       "fixed_power_w": {"$shared": "s25"},
        "initial_running": false,
        "running_auxiliary_power_w": {"$f64": "4043de952883ee54", "repr": "39.73892694894735"},
        "startup_energy_wh": {"$f64": "40362b79d4ea6ed4", "repr": "22.169827754244423"},
@@ -773,22 +794,22 @@
        "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
        "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
        "expected_slot_heat_w": null,
-       "under_weight": {"$shared": "s25"},
+       "under_weight": {"$shared": "s26"},
        "name": "rough20261223",
-       "defrost_rate_per_hour": {"$shared": "s26"},
-       "defrost_electric_w": {"$shared": "s27"},
+       "defrost_rate_per_hour": {"$shared": "s27"},
+       "defrost_electric_w": {"$shared": "s28"},
        "defrost_flags": ["made_by_hand"],
        "_arrays": [
-        {"$shared": "s11"},
         {"$shared": "s12"},
         {"$shared": "s13"},
         {"$shared": "s14"},
         {"$shared": "s15"},
-        {"$shared": "s18"},
+        {"$shared": "s16"},
         {"$shared": "s19"},
         {"$shared": "s20"},
-        {"$shared": "s24"},
-        {"$shared": "s28"}
+        {"$shared": "s21"},
+        {"$shared": "s25"},
+        {"$shared": "s29"}
        ]
       }
      ]
@@ -804,7 +825,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [
@@ -875,11 +897,96 @@
    }
   },
   {
+   "label": "a load margin",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": {"$shared": "s30"}
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$shared": "s30"}
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "load_margin_wh"],
+       ["result", "load_margin_wh"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "a load margin with a NaN and zeros",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "8000000000000000", "repr": "-0.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPh/AAAAAAAA8D8AAAAAAADwfwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "a load margin of ints",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": [0, 1, 2, 3, 4, 5]
+    }
+   },
+   "result": {
+    "slots": 6,
+    "appliance_cycles": [],
+    "pv_wh": {"$shared": "s0"},
+    "load_wh": {"$shared": "s1"},
+    "import_price_per_wh": {"$shared": "s2"},
+    "feed_in_tariff_per_wh": {"$shared": "s3"},
+    "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$shared": "s6"}
+   }
+  },
+  {
    "label": "load_wh is shorter",
    "args": {
     "scenario": "small",
     "changes": {
-     "load_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "OmPQ8E1kfkDpzdIvkVqHQPJZ70vuTotA+ph6gJAYgkCDwjS3QwCHQA=="}}
+     "load_wh": {"$shared": "s31"}
     }
    },
    "raises": {
@@ -931,10 +1038,10 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "tail_pv_wh": {"$shared": "s6"},
+     "tail_pv_wh": {"$shared": "s7"},
      "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-     "tail_import_price_per_wh": {"$shared": "s8"},
-     "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+     "tail_import_price_per_wh": {"$shared": "s9"},
+     "tail_feed_in_tariff_per_wh": {"$shared": "s10"}
     }
    },
    "raises": {
@@ -947,9 +1054,9 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "tail_pv_wh": {"$shared": "s6"},
-     "tail_load_wh": {"$shared": "s7"},
-     "tail_import_price_per_wh": {"$shared": "s8"},
+     "tail_pv_wh": {"$shared": "s7"},
+     "tail_load_wh": {"$shared": "s8"},
+     "tail_import_price_per_wh": {"$shared": "s9"},
      "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
     }
    },
@@ -963,12 +1070,75 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "tail_import_price_per_wh": {"$shared": "s6"}
+     "tail_import_price_per_wh": {"$shared": "s7"}
     }
    },
    "raises": {
     "type": "ValueError",
     "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "a load margin that is shorter",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": {"$shared": "s31"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must be empty or have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "a load margin of one value",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must be empty or have 6 values like pv_wh."
+   }
+  },
+  {
+   "label": "a load margin with a negative value",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "8000000000000001", "repr": "-5e-324"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must not be negative."
+   }
+  },
+  {
+   "label": "a load margin that is shorter and negative",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": [
+      {"$f64": "bff0000000000000", "repr": "-1.0"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must be empty or have 6 values like pv_wh."
    }
   },
   {
@@ -1119,7 +1289,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -1560,7 +1731,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -1612,22 +1784,22 @@
     "changes": {
      "thermal": [
       {
-       "initial_temperature_c": {"$shared": "s29"},
-       "dynamics_a": {"$shared": "s30"},
-       "dynamics_b": {"$shared": "s31"},
-       "dynamics_e": {"$shared": "s32"},
-       "outdoor_c": {"$shared": "s33"},
-       "slot_hours": {"$shared": "s34"},
-       "comfort_min_c": {"$shared": "s35"},
-       "comfort_max_c": {"$shared": "s36"},
-       "operating_heat_w": {"$shared": "s37"},
-       "operating_electric_w": {"$shared": "s38"},
-       "operating_count": {"$shared": "s39"},
-       "capacity_wh_per_k": {"$shared": "s40"},
-       "reference_temperature_c": {"$shared": "s41"},
-       "protection_min_c": {"$shared": "s42"},
+       "initial_temperature_c": {"$shared": "s32"},
+       "dynamics_a": {"$shared": "s33"},
+       "dynamics_b": {"$shared": "s34"},
+       "dynamics_e": {"$shared": "s35"},
+       "outdoor_c": {"$shared": "s36"},
+       "slot_hours": {"$shared": "s37"},
+       "comfort_min_c": {"$shared": "s38"},
+       "comfort_max_c": {"$shared": "s39"},
+       "operating_heat_w": {"$shared": "s40"},
+       "operating_electric_w": {"$shared": "s41"},
+       "operating_count": {"$shared": "s42"},
+       "capacity_wh_per_k": {"$shared": "s43"},
+       "reference_temperature_c": {"$shared": "s44"},
+       "protection_min_c": {"$shared": "s45"},
        "blocked": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAQ=="}},
-       "fixed_power_w": {"$shared": "s43"},
+       "fixed_power_w": {"$shared": "s46"},
        "initial_running": false,
        "running_auxiliary_power_w": {"$f64": "400f581e23b4b226", "repr": "3.918026236488248"},
        "startup_energy_wh": {"$f64": "40452412ae7475e7", "repr": "42.281820113053804"},
@@ -1636,22 +1808,22 @@
        "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
        "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
        "expected_slot_heat_w": null,
-       "under_weight": {"$shared": "s44"},
+       "under_weight": {"$shared": "s47"},
        "name": "rough20261223",
-       "defrost_rate_per_hour": {"$shared": "s45"},
-       "defrost_electric_w": {"$shared": "s46"},
+       "defrost_rate_per_hour": {"$shared": "s48"},
+       "defrost_electric_w": {"$shared": "s49"},
        "defrost_flags": ["made_by_hand"],
        "_arrays": [
-        {"$shared": "s30"},
-        {"$shared": "s31"},
-        {"$shared": "s32"},
         {"$shared": "s33"},
         {"$shared": "s34"},
+        {"$shared": "s35"},
+        {"$shared": "s36"},
         {"$shared": "s37"},
-        {"$shared": "s38"},
-        {"$shared": "s39"},
-        {"$shared": "s43"},
-        {"$shared": "s47"}
+        {"$shared": "s40"},
+        {"$shared": "s41"},
+        {"$shared": "s42"},
+        {"$shared": "s46"},
+        {"$shared": "s50"}
        ]
       }
      ]
@@ -1736,22 +1908,22 @@
     "changes": {
      "thermal": [
       {
-       "initial_temperature_c": {"$shared": "s10"},
-       "dynamics_a": {"$shared": "s11"},
-       "dynamics_b": {"$shared": "s12"},
-       "dynamics_e": {"$shared": "s13"},
-       "outdoor_c": {"$shared": "s14"},
-       "slot_hours": {"$shared": "s15"},
-       "comfort_min_c": {"$shared": "s16"},
-       "comfort_max_c": {"$shared": "s17"},
-       "operating_heat_w": {"$shared": "s18"},
-       "operating_electric_w": {"$shared": "s19"},
-       "operating_count": {"$shared": "s20"},
-       "capacity_wh_per_k": {"$shared": "s21"},
-       "reference_temperature_c": {"$shared": "s22"},
-       "protection_min_c": {"$shared": "s23"},
+       "initial_temperature_c": {"$shared": "s11"},
+       "dynamics_a": {"$shared": "s12"},
+       "dynamics_b": {"$shared": "s13"},
+       "dynamics_e": {"$shared": "s14"},
+       "outdoor_c": {"$shared": "s15"},
+       "slot_hours": {"$shared": "s16"},
+       "comfort_min_c": {"$shared": "s17"},
+       "comfort_max_c": {"$shared": "s18"},
+       "operating_heat_w": {"$shared": "s19"},
+       "operating_electric_w": {"$shared": "s20"},
+       "operating_count": {"$shared": "s21"},
+       "capacity_wh_per_k": {"$shared": "s22"},
+       "reference_temperature_c": {"$shared": "s23"},
+       "protection_min_c": {"$shared": "s24"},
        "blocked": {"$nd": {"dtype": "|b1", "shape": [6], "b64": "AAEAAQAA"}},
-       "fixed_power_w": {"$shared": "s24"},
+       "fixed_power_w": {"$shared": "s25"},
        "initial_running": false,
        "running_auxiliary_power_w": {"$f64": "4043de952883ee54", "repr": "39.73892694894735"},
        "startup_energy_wh": {"$f64": "40362b79d4ea6ed4", "repr": "22.169827754244423"},
@@ -1760,41 +1932,41 @@
        "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
        "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
        "expected_slot_heat_w": null,
-       "under_weight": {"$shared": "s25"},
+       "under_weight": {"$shared": "s26"},
        "name": "rough20261223",
-       "defrost_rate_per_hour": {"$shared": "s26"},
-       "defrost_electric_w": {"$shared": "s27"},
+       "defrost_rate_per_hour": {"$shared": "s27"},
+       "defrost_electric_w": {"$shared": "s28"},
        "defrost_flags": ["made_by_hand"],
        "_arrays": [
-        {"$shared": "s11"},
         {"$shared": "s12"},
         {"$shared": "s13"},
         {"$shared": "s14"},
         {"$shared": "s15"},
-        {"$shared": "s18"},
+        {"$shared": "s16"},
         {"$shared": "s19"},
         {"$shared": "s20"},
-        {"$shared": "s24"},
-        {"$shared": "s28"}
+        {"$shared": "s21"},
+        {"$shared": "s25"},
+        {"$shared": "s29"}
        ]
       },
       {
        "initial_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "brMt0WnJNEALhCeC/zY2QA=="}},
-       "dynamics_a": {"$shared": "s48"},
-       "dynamics_b": {"$shared": "s49"},
-       "dynamics_e": {"$shared": "s50"},
-       "outdoor_c": {"$shared": "s51"},
-       "slot_hours": {"$shared": "s52"},
+       "dynamics_a": {"$shared": "s51"},
+       "dynamics_b": {"$shared": "s52"},
+       "dynamics_e": {"$shared": "s53"},
+       "outdoor_c": {"$shared": "s54"},
+       "slot_hours": {"$shared": "s55"},
        "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "dJV38WsPMkDATa0jBZA0QCR5p3zXdzRAoZCprKQCNEAXNVC1NAUxQIgCEpeCnTFAX/qyj10XM0CpNviOI1o0QLrZhacpADFA"}},
        "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "rmAjd8AbNEATg76YOh44QJOWrReTtDVANuHPSAYTN0DuYd1ybwQzQOrdJ+WvFDVAQBxNsUVoNEAayJEZfT84QKRrTn04ZjJA"}},
-       "operating_heat_w": {"$shared": "s53"},
-       "operating_electric_w": {"$shared": "s54"},
-       "operating_count": {"$shared": "s55"},
+       "operating_heat_w": {"$shared": "s56"},
+       "operating_electric_w": {"$shared": "s57"},
+       "operating_count": {"$shared": "s58"},
        "capacity_wh_per_k": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "LzFasKM4p0CzfH9WEcmDQA=="}},
        "reference_temperature_c": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "/eaXBAcBNkADPsyY1601QA=="}},
        "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8P/+nELtc3cvQAnlZcCd4zFAkk49fOt0LEBQ74yaFlsrQBdYvSjC1C1AAAAAAAAA8P/a4qxC1j8zQKMJZnQEtCtA"}},
        "blocked": {"$nd": {"dtype": "|b1", "shape": [9], "b64": "AAAAAAEAAAAA"}},
-       "fixed_power_w": {"$shared": "s56"},
+       "fixed_power_w": {"$shared": "s59"},
        "initial_running": true,
        "running_auxiliary_power_w": {"$f64": "402f189765599f46", "repr": "15.548030059042173"},
        "startup_energy_wh": {"$f64": "4028be4241a33e4f", "repr": "12.37159924619405"},
@@ -1809,15 +1981,15 @@
        "defrost_electric_w": {"$nd": {"dtype": "<f8", "shape": [9, 5], "b64": "z2SUvnT2YkB1MzLUkJ9eQLY6cXv9iGRA/dZ7uETLSEBFwUKY21lmQPzxhdxcpFpA+DEWFpJCNkAAz5iqg/c+QM1Eaxa3TmdAGBOKMtUFSUCyOV3ks4hEQC/TRSqH7k9ASN+Go1rDZUBbO/NAWZhmQIyr69zaVVdAG4imixu0Y0D4mzWFci9oQLFDMlH4X1pAgkYGqu3uQECAL5h9Qi1cQJ2HMNih0ldAioLQo4aZYEANWiDwlDsXQHaIwyKwU1tAu8Qn5V8fUUCOebxM8E1SQBCYGjt0/2JA31UHcJkSQkByIQB7n+w0QJG4quJf/1xARDQikkg9TEDtOs71QGVVQGkp9VJ9e2BAUEK6dJucU0D7pzVyMUBoQKV6N4XCZmBAxHmuSYYtVUDAVwGuFLdeQI4ldnPIaGZA6gmW3P1uY0AGPF1MYP1UQHJq+cwTVkpAxcIDmt2fYUBHeicdlTBYQI7B3mm8OWFA"}},
        "defrost_flags": ["made_by_hand"],
        "_arrays": [
-        {"$shared": "s48"},
-        {"$shared": "s49"},
-        {"$shared": "s50"},
         {"$shared": "s51"},
         {"$shared": "s52"},
         {"$shared": "s53"},
         {"$shared": "s54"},
         {"$shared": "s55"},
         {"$shared": "s56"},
+        {"$shared": "s57"},
+        {"$shared": "s58"},
+        {"$shared": "s59"},
         {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Rp9ZZZcYL0BPPqNBQr4oQNCcegY6CEVAAAAAAAAA8H8="}}
        ]
       }
@@ -1965,7 +2137,7 @@
     "scenario": "small",
     "changes": {
      "load_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "tail_pv_wh": {"$shared": "s6"}
+     "tail_pv_wh": {"$shared": "s7"}
     }
    },
    "raises": {
@@ -1978,13 +2150,41 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "tail_pv_wh": {"$shared": "s6"},
+     "tail_pv_wh": {"$shared": "s7"},
      "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    },
    "raises": {
     "type": "ValueError",
     "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "tails differ, a negative load margin",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "tail_pv_wh": {"$shared": "s7"},
+     "load_margin_wh": {"$shared": "s60"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The four tail series must have equal length."
+   }
+  },
+  {
+   "label": "a negative load margin, slot duration 0",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": {"$shared": "s60"},
+     "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must not be negative."
    }
   },
   {
@@ -2183,22 +2383,22 @@
      "appliance_cycles": [1],
      "thermal": [
       {
-       "initial_temperature_c": {"$shared": "s29"},
-       "dynamics_a": {"$shared": "s30"},
-       "dynamics_b": {"$shared": "s31"},
-       "dynamics_e": {"$shared": "s32"},
-       "outdoor_c": {"$shared": "s33"},
-       "slot_hours": {"$shared": "s34"},
-       "comfort_min_c": {"$shared": "s35"},
-       "comfort_max_c": {"$shared": "s36"},
-       "operating_heat_w": {"$shared": "s37"},
-       "operating_electric_w": {"$shared": "s38"},
-       "operating_count": {"$shared": "s39"},
-       "capacity_wh_per_k": {"$shared": "s40"},
-       "reference_temperature_c": {"$shared": "s41"},
-       "protection_min_c": {"$shared": "s42"},
+       "initial_temperature_c": {"$shared": "s32"},
+       "dynamics_a": {"$shared": "s33"},
+       "dynamics_b": {"$shared": "s34"},
+       "dynamics_e": {"$shared": "s35"},
+       "outdoor_c": {"$shared": "s36"},
+       "slot_hours": {"$shared": "s37"},
+       "comfort_min_c": {"$shared": "s38"},
+       "comfort_max_c": {"$shared": "s39"},
+       "operating_heat_w": {"$shared": "s40"},
+       "operating_electric_w": {"$shared": "s41"},
+       "operating_count": {"$shared": "s42"},
+       "capacity_wh_per_k": {"$shared": "s43"},
+       "reference_temperature_c": {"$shared": "s44"},
+       "protection_min_c": {"$shared": "s45"},
        "blocked": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAQ=="}},
-       "fixed_power_w": {"$shared": "s43"},
+       "fixed_power_w": {"$shared": "s46"},
        "initial_running": false,
        "running_auxiliary_power_w": {"$f64": "400f581e23b4b226", "repr": "3.918026236488248"},
        "startup_energy_wh": {"$f64": "40452412ae7475e7", "repr": "42.281820113053804"},
@@ -2207,22 +2407,22 @@
        "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
        "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
        "expected_slot_heat_w": null,
-       "under_weight": {"$shared": "s44"},
+       "under_weight": {"$shared": "s47"},
        "name": "rough20261223",
-       "defrost_rate_per_hour": {"$shared": "s45"},
-       "defrost_electric_w": {"$shared": "s46"},
+       "defrost_rate_per_hour": {"$shared": "s48"},
+       "defrost_electric_w": {"$shared": "s49"},
        "defrost_flags": ["made_by_hand"],
        "_arrays": [
-        {"$shared": "s30"},
-        {"$shared": "s31"},
-        {"$shared": "s32"},
         {"$shared": "s33"},
         {"$shared": "s34"},
+        {"$shared": "s35"},
+        {"$shared": "s36"},
         {"$shared": "s37"},
-        {"$shared": "s38"},
-        {"$shared": "s39"},
-        {"$shared": "s43"},
-        {"$shared": "s47"}
+        {"$shared": "s40"},
+        {"$shared": "s41"},
+        {"$shared": "s42"},
+        {"$shared": "s46"},
+        {"$shared": "s50"}
        ]
       }
      ]
@@ -2318,7 +2518,7 @@
    "args": {
     "scenario": "small",
     "changes": {
-     "load_wh": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+     "load_wh": {"$shared": "s61"}
     }
    },
    "raises": {
@@ -2337,6 +2537,19 @@
    "raises": {
     "type": "ValueError",
     "message": "tail_load_wh must be one-dimensional."
+   }
+  },
+  {
+   "label": "python only: a load margin with two dimensions",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "load_margin_wh": {"$shared": "s61"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_margin_wh must be one-dimensional."
    }
   },
   {
@@ -2383,7 +2596,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   }
  ]

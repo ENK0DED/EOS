@@ -415,7 +415,7 @@ pub(crate) fn configured(o: &PlanningOutcome<'_>, compat: Option<&Compatibility>
             json_dump(terminal)?
         },
     );
-    payload.insert("start_solution_datetime".into(), Value::None);
+    payload.insert("start_solution_datetime".into(), moment(&grid.start)?);
     payload.insert("appliance_starts".into(), Value::Dict(planned));
     payload.insert("appliance_deadline_missed".into(), Value::Dict(missed));
     payload.insert("interval_seconds".into(), grid.interval_seconds.into());

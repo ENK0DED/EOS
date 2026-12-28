@@ -156,6 +156,28 @@
    ]
   },
   {
+   "label": "heated~zero, device 0",
+   "args": {
+    "problem": "heated~zero",
+    "device": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [24, 5], "zlib": "eNpjYIAA6dR1lyWOLnaA0JsxaAZkcKAJwj8wycHn1NR1i31XQOi5CHWzEzpS5fsXO0DozRg0LvM29nlOfyOyAkKnINSVaEupuG5e7AChN2PQuMy7OJ17vs7lFRBaeQtcnQWHuHiX9RIHCL0Fg8ZlXtBcw1WtkishdCZC3cbg2tf33JY6QOitGDQu87TE7XNd+VdB6HiEOn3/9ymfq5Y6QOitGDQu87p38W/4s24VhP6HUDfrSllL2telDhB6KwaNy7x7Yh6iE5VWQ+iibXB1i2Y7PLbXXeYAobdh0LjMa5fPurT86SoIbYpQ18LLpt7JtswBQm/DoHGZ9+9JUpZz6SoIfRThD1fH2/sPhyx1gNBbMWhc5pW0+/keOrwSQgsj1B14cu+j8L8lDhB6CwaNyzxbBvkn8W9XQGhbhLoZC8/e+yC4xAFCb8GgcZkXXbx9hVHyCggNTPcAA/c3cA=="}},
+    {"$nd": {"dtype": "<i8", "shape": [24], "b64": "AwAAAAAAAAAFAAAAAAAAAAMAAAAAAAAABQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAMAAAAAAAAABQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAMAAAAAAAAABQAAAAAAAAADAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAMAAAAAAAAABQAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "heated~zero, device 1",
+   "args": {
+    "problem": "heated~zero",
+    "device": 1
+   },
+   "result": [
+    {"$shared": "s2"},
+    {"$shared": "s1"}
+   ]
+  },
+  {
    "label": "heated~huge, device 0",
    "args": {
     "problem": "heated~huge",

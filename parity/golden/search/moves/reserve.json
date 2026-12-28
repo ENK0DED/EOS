@@ -730,6 +730,198 @@
    ]
   },
   {
+   "label": "small~curtail: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtail: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailhold: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailhold",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 0",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtailfull: fixed, limit, storage 1",
+   "args": {
+    "problem": "small~curtailfull",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 0",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~curtail: fixed, limitrest, storage 1",
+   "args": {
+    "problem": "small~curtail",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "house~curtail: none, limit, storage 0",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "house~curtail: none, limit, storage 1",
+   "args": {
+    "problem": "house~curtail",
+    "objective": "none",
+    "storage": 1
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 0",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    {"$shared": "s0"},
+    {"$f64": "3fb6470b6e045eaa", "repr": "0.08702155528987512"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 1",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    {"$shared": "s1"},
+    {"$f64": "3facdf317360920b", "repr": "0.05639032872594293"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 2",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    {"$shared": "s2"},
+    {"$f64": "3fc16780edf369f5", "repr": "0.1359711801404299"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 3",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 4",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~curtail: targets, limitfewer, storage 5",
+   "args": {
+    "problem": "many~curtail",
+    "objective": "targets",
+    "storage": 5
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
    "label": "many: deadline, default, storage 0",
    "args": {
     "problem": "many",

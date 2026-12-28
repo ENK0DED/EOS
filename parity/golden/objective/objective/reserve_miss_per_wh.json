@@ -741,6 +741,315 @@
     "type": "IndexError",
     "message": "tuple index out of range"
    }
+  },
+  {
+   "label": "standby: auto, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$f64": "3fa495244da5e9fe", "repr": "0.040200361708190954"}
+  },
+  {
+   "label": "standby: auto, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$f64": "3fb02318d2bdce70", "repr": "0.06303553719572519"}
+  },
+  {
+   "label": "standby: auto, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 2
+   },
+   "result": {"$f64": "3fa9c97a9c1ea2aa", "repr": "0.050365287358834124"}
+  },
+  {
+   "label": "standby: auto, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: fixed, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$f64": "3fa07470f0f8aa00", "repr": "0.032138375678488984"}
+  },
+  {
+   "label": "standby: fixed, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "result": {"$f64": "3fa9cd4056eca671", "repr": "0.050394068346872774"}
+  },
+  {
+   "label": "standby: fixed, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 2
+   },
+   "result": {"$f64": "3fa49d95a9261c49", "repr": "0.04026477517896205"}
+  },
+  {
+   "label": "standby: fixed, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: targets, battery 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 0
+   },
+   "result": {"$f64": "3fa3c48a4bf13a23", "repr": "0.03860885788946102"}
+  },
+  {
+   "label": "standby: targets, battery 1",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 1
+   },
+   "result": {"$f64": "3faeff197ae2661d", "repr": "0.060540004969151996"}
+  },
+  {
+   "label": "standby: targets, battery 2",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 2
+   },
+   "result": {"$f64": "3fa8c4218e0a1b5d", "repr": "0.048371361340335574"}
+  },
+  {
+   "label": "standby: targets, battery 3",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, battery 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$f64": "3fa250162d912caa", "repr": "0.03576726251829972"}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 1",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "result": {"$f64": "3facb7146167632a", "repr": "0.05608428658496785"}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 2",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 2
+   },
+   "result": {"$f64": "3fa6f18009ab38e5", "repr": "0.04481124990489763"}
+  },
+  {
+   "label": "standby+tail: lookahead, battery 3",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, battery 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 0
+   },
+   "result": {"$f64": "3fa250162d912caa", "repr": "0.03576726251829972"}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 1",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 1
+   },
+   "result": {"$f64": "3facb7146167632a", "repr": "0.05608428658496785"}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 2",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 2
+   },
+   "result": {"$f64": "3fa6f18009ab38e5", "repr": "0.04481124990489763"}
+  },
+  {
+   "label": "standby+tail: ceiling, battery 3",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "battery": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: fixed, battery 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$f64": "3fae305b1e2d907a", "repr": "0.05896267646201721"}
+  },
+  {
+   "label": "slotheat: fixed, battery 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: auto, battery 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$f64": "3fb855faf8fd1b93", "repr": "0.0950619562037061"}
+  },
+  {
+   "label": "slotheat: auto, battery 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, battery 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "battery": 0
+   },
+   "result": {"$f64": "3fbb370b716831cd", "repr": "0.10630866545415714"}
+  },
+  {
+   "label": "slotheat+tail: lookahead, battery 1",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: fixed, battery 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "battery": 0
+   },
+   "result": {"$f64": "3fc8bca0fcd47f98", "repr": "0.1932564959070049"}
+  },
+  {
+   "label": "heated: fixed, battery 1",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "battery": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: auto, battery 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 0
+   },
+   "result": {"$f64": "3f90478efc80ceee", "repr": "0.015897974168367073"}
+  },
+  {
+   "label": "quarter: auto, battery 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 1
+   },
+   "result": {"$f64": "3f9741a7b1dc9555", "repr": "0.02271139166909582"}
+  },
+  {
+   "label": "quarter: auto, battery 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "battery": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

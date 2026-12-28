@@ -45,10 +45,10 @@
    "args": {
     "target": null,
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -90,10 +90,10 @@
      "value_steps": []
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -148,10 +148,10 @@
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -182,7 +182,7 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "M0ZzhGdW10Dm0dtvIzrbQGEyVTAqqTM/5tHbbyM620CaXURb3x3fQC1DHOviNio/ml1EW98d30BnB27VViriQC1DHOviNho/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "pAUxML301UDq2+Nih53ZQGEyVTAqqTM/6tvjYoed2UAwspaVUUbdQC1DHOviNio/MLKWlVFG3UA5LUHU9UrfQC1DHOviNho/"}}
   },
   {
    "label": "steps below the target and with no value",
@@ -210,10 +210,10 @@
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -244,7 +244,7 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "wBeQZQEs3UCndFajzYDhQC1DHOviNio/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "DUc9fOxx20A5LUHU9UrfQC1DHOviNio/"}}
   },
   {
    "label": "the last step ends at the floor",
@@ -254,16 +254,16 @@
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+       {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
        {"$f64": "3fd3333333333333", "repr": "0.3"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -314,10 +314,10 @@
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -348,7 +348,7 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "ml1EW98dr0AzRnOEZ1bHQGEyVTAqqTM/M0ZzhGdWx0AzRnOEZ1bXQC1DHOviNho/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "MLKWlVFGrUCkBTEwvfTFQGEyVTAqqTM/pAUxML30xUCkBTEwvfTVQC1DHOviNho/"}}
   },
   {
    "label": "a NaN step",
@@ -368,10 +368,10 @@
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -408,20 +408,32 @@
    "label": "random 0",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "404bf18bac2f0e78", "repr": "55.88707496926958"},
+     "target_soc_pct": {"$f64": "4045872e0d146fbe", "repr": "43.056092867831"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "40557699bfb1472c", "repr": "85.85313408195788"},
-       {"$f64": "3fc81afcdec307e1", "repr": "0.1883236015037815"}
+       {"$f64": "403d15e9227e1546", "repr": "29.085588603765494"},
+       {"$f64": "3fb9f367d59aa802", "repr": "0.10137032475418553"}
+      ],
+      [
+       {"$f64": "403bf77993d957d5", "repr": "27.966698875963477"},
+       {"$f64": "3fccfafcb3da2b2d", "repr": "0.2264095190224337"}
+      ],
+      [
+       {"$f64": "405943d07aea18af", "repr": "101.05959961758593"},
+       {"$f64": "3f9e83169da57c80", "repr": "0.029796937343573138"}
+      ],
+      [
+       {"$f64": "40488c44fbe371e7", "repr": "49.09585522275648"},
+       {"$f64": "3fc64486d097c2a5", "repr": "0.173966266490898"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -452,30 +464,88 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "03MUzd281UD+nZkwWLLgQAGwRmsXryg/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "DzjX6+aCz0A5LUHU9UrfQEpMTfGNPv8+"}}
   },
   {
    "label": "random 1",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "4056cc82c8aa7ceb", "repr": "91.1954824128076"},
+     "target_soc_pct": {"$f64": "402d69ccc45fff07", "repr": "14.706640373914992"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "405290a8e4573096", "repr": "74.26030834688785"},
-       {"$f64": "bf86cf8d4a4ae2d0", "repr": "-0.011138061361053359"}
+       {"$f64": "40443bfaee1a20a0", "repr": "40.4685952785087"},
+       {"$f64": "3fbf5dd898e49248", "repr": "0.12252572758422631"}
       ],
       [
-       {"$f64": "4001849e5c1c6499", "repr": "2.189755172363743"},
-       {"$f64": "3fa6776700749980", "repr": "0.043879717641448046"}
+       {"$f64": "4057821b0c108692", "repr": "94.03290082563242"},
+       {"$f64": "3fc80fbf073ff3ad", "repr": "0.18798053602213596"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": null,
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": true,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "FTlb/8+GtUA5bJAeHZ7NQNtzXPxHDyA/OWyQHh2ezUA5LUHU9UrfQFPGTYKUoyg/"}}
+  },
+  {
+   "label": "random 2",
+   "args": {
+    "target": {
+     "target_soc_pct": {"$f64": "4055a59b121b8821", "repr": "86.58758976639412"},
+     "deadline_slot": null,
+     "value_steps": [
+      [
+       {"$f64": "401859c840581e01", "repr": "6.087677960756538"},
+       {"$f64": "3fa21c2b3398e6ec", "repr": "0.03537116055345088"}
+      ],
+      [
+       {"$f64": "40550904fdbab15b", "repr": "84.14092963439673"},
+       {"$f64": "bfb228e43d59c300", "repr": "-0.07093645570581586"}
+      ],
+      [
+       {"$f64": "4056de165ca4d665", "repr": "91.47011486146364"},
+       {"$f64": "3fd85eaf437cc2f6", "repr": "0.3807790907913352"}
+      ]
+     ]
+    },
+    "vehicle": {
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -509,85 +579,23 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
   },
   {
-   "label": "random 2",
-   "args": {
-    "target": {
-     "target_soc_pct": {"$f64": "4039ae874feea852", "repr": "25.681752200857154"},
-     "deadline_slot": null,
-     "value_steps": [
-      [
-       {"$f64": "40471eef7e10c04c", "repr": "46.241683729342725"},
-       {"$f64": "3fd37717f1dcc190", "repr": "0.30414389247291584"}
-      ]
-     ]
-    },
-    "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
-     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
-     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
-     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
-     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
-     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
-     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
-     "charge_rates": [
-      {"$f64": "0000000000000000", "repr": "0.0"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fc999999999999a", "repr": "0.2"},
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd999999999999a", "repr": "0.4"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3fe3333333333333", "repr": "0.6"},
-      {"$f64": "3fe6666666666666", "repr": "0.7"},
-      {"$f64": "3fe999999999999a", "repr": "0.8"},
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "peak_shaving": false,
-     "charge_power_step_w": null,
-     "charge_power_limit_w_by_soc": null,
-     "discharge_power_limit_w_by_soc": null,
-     "charging_efficiency_curve": null,
-     "discharging_efficiency_curve": null,
-     "is_vehicle": true,
-     "available": null,
-     "discharge_floor_pct": null,
-     "full_charge_hold_slots": 0
-    }
-   },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "VJ+kZ3D6w0AhpcAjcfzRQJOAShKw7jM/"}}
-  },
-  {
    "label": "random 3",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "403c933ad05f700a", "repr": "28.57511617975255"},
+     "target_soc_pct": {"$f64": "4040d1e8a49246a2", "repr": "33.639912196563515"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "40520b5df34a8650", "repr": "72.17760927465247"},
-       {"$f64": "3fc6f5daf9c2a1bf", "repr": "0.17937791056944083"}
-      ],
-      [
-       {"$f64": "40512c8d59e3589a", "repr": "68.69612738801735"},
-       {"$f64": "3fd1812d7d397cb6", "repr": "0.27350938061676844"}
-      ],
-      [
-       {"$f64": "40544bf3ca908661", "repr": "81.18675483812105"},
-       {"$f64": "3fd59b8e919f9b48", "repr": "0.33761944027940105"}
-      ],
-      [
-       {"$f64": "401f507309519b40", "repr": "7.828563829046118"},
-       {"$f64": "3f9e8399d9503f80", "repr": "0.029798892868768245"}
+       {"$f64": "405354aa0ec35610", "repr": "77.3228794963436"},
+       {"$f64": "3fc336cd09ca39f1", "repr": "0.15010989168190705"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -618,30 +626,34 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "3BvvrqQ6xkDpoQNs+BLcQAXh34Tsgic/6aEDbPgS3EBSkVytCpTfQIm1WXRQIDY/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "QkIDoLSeyEDLpOFch0vcQGNosibarCM/"}}
   },
   {
    "label": "random 4",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "4048509559c34fdf", "repr": "48.62955781971663"},
+     "target_soc_pct": {"$f64": "40091cfad1eae055", "repr": "3.139150276165348"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "4043aa8244105d43", "repr": "39.33210039900816"},
-       {"$f64": "3fd88b224b5afdee", "repr": "0.3834920631306592"}
+       {"$f64": "4005361b856be23c", "repr": "2.651419679980135"},
+       {"$f64": "3fc98548635b36bd", "repr": "0.19937996722585707"}
       ],
       [
-       {"$f64": "40233b088ec88537", "repr": "9.615299665429673"},
-       {"$f64": "3fcc941a2f91dd8f", "repr": "0.22326972315543656"}
+       {"$f64": "4055777a10c8982e", "repr": "85.8668252905779"},
+       {"$f64": "bfa4b4a75f49a57b", "repr": "-0.04044077909640983"}
+      ],
+      [
+       {"$f64": "40451d25720b5987", "repr": "42.22770524553476"},
+       {"$f64": "3fd98bae44629a4a", "repr": "0.39915043524016325"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -678,20 +690,32 @@
    "label": "random 5",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "40526e523622f4dd", "repr": "73.72376778997155"},
+     "target_soc_pct": {"$f64": "40520d718d9fce23", "repr": "72.21005573850611"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "40513c75622a86dc", "repr": "68.94466451790817"},
-       {"$f64": "3fcb877d2f588905", "repr": "0.215072296255194"}
+       {"$f64": "40528c54928f7d55", "repr": "74.19266189587263"},
+       {"$f64": "3fde64215f1b26e8", "repr": "0.47486147201253326"}
+      ],
+      [
+       {"$f64": "40443e1f42eb19e2", "repr": "40.48532902221247"},
+       {"$f64": "3fbed28e11d40f80", "repr": "0.12040031371367199"}
+      ],
+      [
+       {"$f64": "40520c18582e5947", "repr": "72.18898586775059"},
+       {"$f64": "3fdf53af63625062", "repr": "0.4894827337786919"}
+      ],
+      [
+       {"$f64": "4010f77a01a057be", "repr": "4.2416763548007435"},
+       {"$f64": "3fbda4e3c84b3762", "repr": "0.1157972682951516"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -722,30 +746,30 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "ot51i5Bs2kC2W2IMSybbQACED37aHj8/"}}
   },
   {
    "label": "random 6",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "404b6474d1fd5a1d", "repr": "54.78481507178024"},
+     "target_soc_pct": {"$f64": "40540a12ca748cb9", "repr": "80.15739690191084"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "4037e70f6b480b44", "repr": "23.90257902630698"},
-       {"$f64": "3fb5fae7b48116c8", "repr": "0.08585975796548972"}
+       {"$f64": "4039590709fd8530", "repr": "25.347763656992527"},
+       {"$f64": "3fd39d1e461b98c0", "repr": "0.3064647373815994"}
       ],
       [
-       {"$f64": "3ff1d0140b95b649", "repr": "1.1133003666431185"},
-       {"$f64": "3fd82f84f4f0a68e", "repr": "0.3779003517143814"}
+       {"$f64": "4059247f42505c64", "repr": "100.57026727531189"},
+       {"$f64": "bfadfc094d075337", "repr": "-0.05856350961008732"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -782,28 +806,32 @@
    "label": "random 7",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "4024260484baf0b9", "repr": "10.074253223247398"},
+     "target_soc_pct": {"$f64": "4045338eb2b6df64", "repr": "42.40279230050399"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "4054c15e39287630", "repr": "83.02137593222938"},
-       {"$f64": "3fc565a0cc7acf67", "repr": "0.16716394409524613"}
+       {"$f64": "404c21d6fa2d7d09", "repr": "56.26437308522333"},
+       {"$f64": "3fbacf1c173aa8fc", "repr": "0.10472274367444706"}
       ],
       [
-       {"$f64": "404a3c0b8aaa2069", "repr": "52.469102223462706"},
-       {"$f64": "3fd50069662b6ef8", "repr": "0.3281501291037183"}
+       {"$f64": "404b9e91921f03ea", "repr": "55.23881746782702"},
+       {"$f64": "3fd5234ec781ebbc", "repr": "0.3302800129237615"}
       ],
       [
-       {"$f64": "40555bba79179d1c", "repr": "85.43325640970255"},
-       {"$f64": "3fd15765b1edf2b4", "repr": "0.27095930457998496"}
+       {"$f64": "404c6b3a7775b729", "repr": "56.83772176025224"},
+       {"$f64": "3fd4d12e9b05e14a", "repr": "0.3252674592872792"}
+      ],
+      [
+       {"$f64": "403f5821b173753e", "repr": "31.344264116943343"},
+       {"$f64": "3fc9bf639ffaab35", "repr": "0.20115323363764906"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -834,34 +862,26 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "PUBTiwVZr0DX4JdPXCXgQEEkjlgX6SU/1+CXT1wl4EDpEMKucJ3gQNMvClrxwTE/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "1qSPP4AIz0B5W4UOypbUQCtdcwnTcxs/eVuFDsqW1EDLSFcAgMzUQASfnxkVUTU/"}}
   },
   {
    "label": "random 8",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "40427036d9974585", "repr": "36.87667388807589"},
+     "target_soc_pct": {"$f64": "4058fc51eefb772f", "repr": "99.94250082547363"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "405570ab53536d43", "repr": "85.76045687815808"},
-       {"$f64": "3fd37f5425bca6da", "repr": "0.3046465271496409"}
-      ],
-      [
-       {"$f64": "40193e7ef762544c", "repr": "6.311031213165801"},
-       {"$f64": "bfb8cb53813fb928", "repr": "-0.09685251145831286"}
-      ],
-      [
-       {"$f64": "4056ce052577a6eb", "repr": "91.21906410870331"},
-       {"$f64": "3fd60b1c181dccc6", "repr": "0.344428084899118"}
+       {"$f64": "40597ce3f16c11d1", "repr": "101.95141253999397"},
+       {"$f64": "3fc8b55f47eb8f97", "repr": "0.1930350400135665"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -892,26 +912,30 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "OiiHPt+vzECTX3D7uq3gQGpt9t4e9zM/k19w+7qt4EAYdcMXf73hQKB5R1yLkjY/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
   },
   {
    "label": "random 9",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "4038b26fbc236730", "repr": "24.697017439502076"},
+     "target_soc_pct": {"$f64": "405520f50961b2b4", "repr": "84.51495585003687"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "40573b6461cdf673", "repr": "92.92800183404488"},
-       {"$f64": "3fc6dff749650dfd", "repr": "0.17870989879348534"}
+       {"$f64": "4056f3b3785eba4b", "repr": "91.8078289914203"},
+       {"$f64": "bfac6c5936f666ce", "repr": "-0.05551413341454535"}
+      ],
+      [
+       {"$f64": "4036c760b9a43505", "repr": "22.77881965884173"},
+       {"$f64": "3fd89334c6a190e8", "repr": "0.3839847507245069"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -942,30 +966,38 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "Ch0mEVU2w0AVYksulBLiQE+4cVeCbCc/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
   },
   {
    "label": "random 10",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "404582d8169bff5e", "repr": "43.02221949212138"},
+     "target_soc_pct": {"$f64": "40575405d2a51cae", "repr": "93.31285539745542"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "405adc19afbe2586", "repr": "107.43906777924539"},
-       {"$f64": "3fca2091c1b07685", "repr": "0.20411893804059758"}
+       {"$f64": "3fc88ab7d080c2c8", "repr": "0.1917333381730002"},
+       {"$f64": "3fcd480c43ea0241", "repr": "0.2287612277614404"}
       ],
       [
-       {"$f64": "401c3bb60b853b02", "repr": "7.058311634070153"},
-       {"$f64": "3fd200a842f9f98a", "repr": "0.2812901166979819"}
+       {"$f64": "4050c350465a14fc", "repr": "67.05177458569591"},
+       {"$f64": "3fded0a626a3baa2", "repr": "0.48148492597003145"}
+      ],
+      [
+       {"$f64": "4052baac4c6fadad", "repr": "74.91676627069565"},
+       {"$f64": "3fd702fa65289d86", "repr": "0.3595567691686131"}
+      ],
+      [
+       {"$f64": "4057c496781b2bd9", "repr": "95.07168390897222"},
+       {"$f64": "3fb991f98c6eed70", "repr": "0.09988364866778965"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
@@ -996,26 +1028,26 @@
      "full_charge_hold_slots": 0
     }
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "bdFSct670EBnB27VViriQLFcplMYwSo/"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
   },
   {
    "label": "random 11",
    "args": {
     "target": {
-     "target_soc_pct": {"$f64": "40430e59c1f51241", "repr": "38.11211418596623"},
+     "target_soc_pct": {"$f64": "4054232dc34f383c", "repr": "80.54966814743324"},
      "deadline_slot": null,
      "value_steps": [
       [
-       {"$f64": "4036dd5cc772bd4b", "repr": "22.864696946632915"},
-       {"$f64": "3fc97b6c523296bf", "repr": "0.19907907498889263"}
+       {"$f64": "4044d3d996d33d86", "repr": "41.655077794213"},
+       {"$f64": "3fd33e4aa5b9a99e", "repr": "0.3006769770060148"}
       ]
      ]
     },
     "vehicle": {
-     "capacity_wh": {"$f64": "40e372ab990aba80", "repr": "39829.36243187357"},
-     "initial_soc_pct": {"$f64": "4036663c25c8a6c0", "repr": "22.399355279433394"},
+     "capacity_wh": {"$f64": "40e24bf2fd7e2f5e", "repr": "37471.59344395877"},
+     "initial_soc_pct": {"$f64": "403d6c2e89053934", "repr": "29.42258507134939"},
      "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
-     "max_soc_pct": {"$f64": "405759ef88a3ef5d", "repr": "93.40524497994689"},
+     "max_soc_pct": {"$f64": "405560f61b819a18", "repr": "85.51502120644034"},
      "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},

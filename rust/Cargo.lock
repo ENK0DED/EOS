@@ -771,6 +771,7 @@ dependencies = [
  "eos-emplan",
  "eos-heatpump",
  "eos-kernel",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-objective",
@@ -1112,6 +1113,7 @@ version = "0.0.0"
 dependencies = [
  "eos-kernel",
  "eos-linprog",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-objective",

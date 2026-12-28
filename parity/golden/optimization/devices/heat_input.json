@@ -60,9 +60,65 @@
     "profile": "{\"profile_id\": \"scenario_air_to_air\", \"heat_pump_type\": \"air_to_air\", \"cop_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"cop\": 2.0}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"cop\": 2.6}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"cop\": 3.3}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"cop\": 4.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"cop\": 5.0}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 4000}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5000}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5800}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 6300}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 7000}], \"thermal_min_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}], \"provenance\": {\"source\": \"scenario\", \"quality\": \"user_supplied\", \"electric_power_basis\": \"total_system\"}}",
     "mode": "measured"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'types.SimpleNamespace' object has no attribute 'general'"
+   "result": {
+    "initial_temperature_c": [
+     {"$f64": "4034cccccccccccd", "repr": "20.8"},
+     {"$f64": "4034cccccccccccd", "repr": "20.8"}
+    ],
+    "delivery_temperature_c": [
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"},
+     {"$f64": "4034000000000000", "repr": "20.0"}
+    ],
+    "outdoor_c": [
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"},
+     {"$f64": "4010000000000000", "repr": "4.0"}
+    ],
+    "running": true,
+    "warnings": []
    }
   },
   {
@@ -85,9 +141,14 @@
     "profile": "{\"profile_id\": \"scenario_air_to_air\", \"heat_pump_type\": \"air_to_air\", \"cop_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"cop\": 2.0}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"cop\": 2.6}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"cop\": 3.3}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"cop\": 4.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"cop\": 5.0}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 4000}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5000}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5800}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 6300}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 7000}], \"thermal_min_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}], \"provenance\": {\"source\": \"scenario\", \"quality\": \"user_supplied\", \"electric_power_basis\": \"total_system\"}}",
     "mode": "infer"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'types.SimpleNamespace' object has no attribute 'general'"
+   "result": {
+    "warnings": [
+     {
+      "code": "thermal_not_planned",
+      "message": "The delivered heat of hp cannot be inferred from its electric power (Positive startup energy cannot be separated from an electrical snapshot); bind a delivered heat measurement in devices.heat_sources.<source>.thermal_power_measurement_key.",
+      "devices": ["hp"]
+     }
+    ]
    }
   },
   {
@@ -110,9 +171,14 @@
     "profile": "{\"profile_id\": \"scenario_air_to_air\", \"heat_pump_type\": \"air_to_air\", \"cop_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"cop\": 2.0}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"cop\": 2.6}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"cop\": 3.3}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"cop\": 4.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"cop\": 5.0}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 4000}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5000}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5800}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 6300}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 7000}], \"thermal_min_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}], \"provenance\": {\"source\": \"scenario\", \"quality\": \"user_supplied\", \"electric_power_basis\": \"total_system\"}}",
     "mode": "sensor"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'types.SimpleNamespace' object has no attribute 'general'"
+   "result": {
+    "warnings": [
+     {
+      "code": "thermal_not_planned",
+      "message": "Delivered heat input -9000 W is below the plausible minimum -7000 W (the size of the heat pump, sensor error).",
+      "devices": ["hp"]
+     }
+    ]
    }
   },
   {
@@ -135,9 +201,14 @@
     "profile": "{\"profile_id\": \"scenario_air_to_air\", \"heat_pump_type\": \"air_to_air\", \"cop_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"cop\": 2.0}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"cop\": 2.6}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"cop\": 3.3}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"cop\": 4.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"cop\": 5.0}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 4000}, {\"outdoor_temperature_c\": -7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5000}, {\"outdoor_temperature_c\": 2, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 5800}, {\"outdoor_temperature_c\": 7, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 6300}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 7000}], \"thermal_min_points\": [{\"outdoor_temperature_c\": -20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}, {\"outdoor_temperature_c\": 20, \"delivery_temperature_c\": 20.0, \"thermal_power_w\": 1200.0}], \"provenance\": {\"source\": \"scenario\", \"quality\": \"user_supplied\", \"electric_power_basis\": \"total_system\"}}",
     "mode": "stale"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'types.SimpleNamespace' object has no attribute 'general'"
+   "result": {
+    "warnings": [
+     {
+      "code": "thermal_not_planned",
+      "message": "The measurement of the room temperature of living is unusable: Missing, invalid or stale measurement: room.",
+      "devices": ["hp"]
+     }
+    ]
    }
   }
  ]

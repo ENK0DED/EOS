@@ -471,6 +471,216 @@
     "type": "IndexError",
     "message": "tuple index out of range"
    }
+  },
+  {
+   "label": "standby: auto, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "device": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: fixed, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "device": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby: targets, device 0",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "device": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: lookahead, device 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "device": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "standby+tail: ceiling, device 0",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "device": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: fixed, device 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 0
+   },
+   "result": {"$f64": "3f146b49c38269c9", "repr": "7.78926631731853e-05"}
+  },
+  {
+   "label": "slotheat: fixed, device 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 1
+   },
+   "result": {"$f64": "3f14f7d7b14d9cd5", "repr": "7.998708708855118e-05"}
+  },
+  {
+   "label": "slotheat: fixed, device 2",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "device": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat: auto, device 0",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 0
+   },
+   "result": {"$f64": "3f146b49c38269c9", "repr": "7.78926631731853e-05"}
+  },
+  {
+   "label": "slotheat: auto, device 1",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 1
+   },
+   "result": {"$f64": "3f14f7d7b14d9cd5", "repr": "7.998708708855118e-05"}
+  },
+  {
+   "label": "slotheat: auto, device 2",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "device": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 0",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 0
+   },
+   "result": {"$f64": "3f16c93f153a8a94", "repr": "8.692214515319325e-05"}
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 1",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 1
+   },
+   "result": {"$f64": "3f1766181cebf96e", "repr": "8.925935911105961e-05"}
+  },
+  {
+   "label": "slotheat+tail: lookahead, device 2",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "device": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "heated: fixed, device 0",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 0
+   },
+   "result": {"$f64": "3f16569bd1ef0d0e", "repr": "8.521390962728059e-05"}
+  },
+  {
+   "label": "heated: fixed, device 1",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 1
+   },
+   "result": {"$f64": "3f120686757aa890", "repr": "6.87617842866381e-05"}
+  },
+  {
+   "label": "heated: fixed, device 2",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "device": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "quarter: auto, device 0",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 0
+   },
+   "result": {"$f64": "3f1548aee73d17ac", "repr": "8.119170689466101e-05"}
+  },
+  {
+   "label": "quarter: auto, device 1",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 1
+   },
+   "result": {"$f64": "3f15a8e9bb718afc", "repr": "8.262564266340791e-05"}
+  },
+  {
+   "label": "quarter: auto, device 2",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "device": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

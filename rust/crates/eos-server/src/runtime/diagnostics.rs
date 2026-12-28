@@ -27,8 +27,11 @@ impl Application {
     /// that cannot be saved is only logged.
     pub(super) fn report_run(&mut self, scheduled: bool) -> Option<String> {
         let failure = self.ems.take_failure();
-        // The counts of the valid forecast slots come with the planning (`Error::coverage`).
-        let coverage = None;
+        // The counts of the valid forecast slots come with a `ForecastCoverageError` of the
+        // planning.
+        let coverage = failure
+            .as_ref()
+            .and_then(|failure| failure.error.coverage.as_deref());
         let (config, log) = (&self.config, &self.log);
         let saved = self.diagnostics.finished(
             failure.as_ref(),

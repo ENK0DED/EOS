@@ -108,6 +108,7 @@ fn run(trace: &Json) {
         import_limit_penalty_eur_per_kwh: grid["import_limit_penalty_eur_per_kwh"]
             .as_f64()
             .unwrap_or(10.0),
+        feed_in_tariff_provider: !c["feedintariff"]["provider"].is_null(),
         ..Default::default()
     };
     let apps = appliances(d);
@@ -116,6 +117,7 @@ fn run(trace: &Json) {
         origin: 0,
         step: 3600,
         series: vec![],
+        error: None,
         updates: 0,
     };
     let mut history = Store::default();
@@ -177,8 +179,10 @@ fn run(trace: &Json) {
                     supplied: &input.forecasts,
                     devices: &devices,
                     observations: &input.observations,
-                    max_age_seconds: 300,
+                    // The default of `optimization.measurement_max_age_seconds`.
+                    max_age_seconds: 900,
                     measurements: &history,
+                    predictions_updated: false,
                     thermal: ThermalResolver {
                         sources: &[],
                         zones: &Default::default(),
@@ -186,6 +190,7 @@ fn run(trace: &Json) {
                         age: 600,
                         allow_provisional: false,
                         data: None,
+                        timezone: None,
                     },
                 };
                 let ctx = Context::new(
@@ -300,6 +305,7 @@ fn example_configurations() -> Result<(), eos_parity::Error> {
                     observations: &input.observations,
                     max_age_seconds: 600,
                     measurements: &Store::default(),
+                    predictions_updated: false,
                     thermal: ThermalResolver {
                         sources: &[],
                         zones: &Default::default(),
@@ -307,12 +313,14 @@ fn example_configurations() -> Result<(), eos_parity::Error> {
                         age: 600,
                         allow_provisional: false,
                         data: None,
+                        timezone: None,
                     },
                 };
                 let mut provider = Provider {
                     origin: 0,
                     step: 3600,
                     series: vec![],
+                    error: None,
                     updates: 0,
                 };
                 let out = plan_request(
@@ -405,5 +413,5 @@ fn run_validation() {
         false,
     );
     assert_eq!(valid.absences.len(), 1);
-    assert_eq!(valid.blocks["hp"].len(), 1);
+    assert_eq!(valid.blocks[0].1.len(), 1);
 }

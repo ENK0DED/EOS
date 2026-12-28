@@ -19,7 +19,10 @@ use eos_numeric::{NdArray, py};
 use eos_objective::objective::{Objective, ObjectiveBreakdown};
 use eos_time::pyint::BigInt;
 
-use crate::actions::{drop_cut_charge, import_headroom, normalize_discharge, release_reserve};
+use crate::actions::{
+    ROUNDING_EUR, drop_cut_charge, end_waiting, feed_in_first, import_headroom,
+    normalize_discharge, pv_limit_possible, release_pv_limit, release_reserve,
+};
 use crate::appliances;
 use crate::broadcast;
 use crate::checks::{Violation, check_plan, repair_plan};
@@ -170,6 +173,14 @@ impl Clocks<'_> {
         match self {
             Self::Shared(clock) => clock.perf_counter(),
             Self::Real(clock) => clock.perf_counter(),
+        }
+    }
+
+    /// Returns the clock a part outside the starts reads.
+    fn clock(&mut self) -> &mut dyn Clock {
+        match self {
+            Self::Shared(clock) => &mut **clock,
+            Self::Real(clock) => clock,
         }
     }
 
@@ -587,6 +598,10 @@ impl<'a> DeviceSearch<'a> {
         };
         let mut starts: Vec<(Plan, &str, &[DeviceRef])> = Vec::new();
         let warm = match warm {
+            Some(plan) => Some(end_waiting(problem, &plan, settings)?.unwrap_or(plan)),
+            None => None,
+        };
+        let warm = match warm {
             Some(plan) if settings.secure_targets => Some(secure(plan)?),
             other => other,
         };
@@ -601,6 +616,11 @@ impl<'a> DeviceSearch<'a> {
             }
             for order in orders {
                 starts.push((plan.clone(), order, cold_affected));
+            }
+            if let Some(waiting) = feed_in_first(problem, &plan, settings)? {
+                for order in orders {
+                    starts.push((waiting.clone(), order, cold_affected));
+                }
             }
             if settings.rule_starts {
                 let mut rule =
@@ -637,6 +657,17 @@ impl<'a> DeviceSearch<'a> {
             .map(|(plan, order, start_affected)| (settings, plan, order, start_affected))
             .collect();
         let mut outcomes = self.search_all(jobs, deadline, &mut clocks)?;
+        let mut limits_pv = false;
+        for battery in 0..problem.batteries.len() {
+            if pv_limit_possible(problem, settings, battery)? {
+                limits_pv = true;
+                break;
+            }
+        }
+        if limits_pv {
+            // Released ceilings lower the objective: compare what each plan becomes.
+            outcomes = self.finish_all(outcomes, deadline, &mut clocks)?;
+        }
         let has_warm = warm.is_some();
         let cold_count = outcomes.len() - usize::from(has_warm);
         let cold_range = usize::from(has_warm)..outcomes.len();
@@ -660,7 +691,10 @@ impl<'a> DeviceSearch<'a> {
                 .iter()
                 .map(|order| (&fine, base.clone(), order.as_str(), &[] as &[DeviceRef]))
                 .collect();
-            let refined = self.search_all(jobs, deadline, &mut clocks)?;
+            let mut refined = self.search_all(jobs, deadline, &mut clocks)?;
+            if limits_pv {
+                refined = self.finish_all(refined, deadline, &mut clocks)?;
+            }
             let first_refined = outcomes.len();
             outcomes.extend(refined);
             let refined = first_refined..outcomes.len();
@@ -681,7 +715,11 @@ impl<'a> DeviceSearch<'a> {
             if cold_count == 0 {
                 (best, winner) = (0, "warm");
             } else if !self.passes_check(warm_outcome)? {
-                // The reference logs a warning here; logging is not ported.
+                eos_log::warning!(
+                    "optimization.search.search",
+                    "The plan of the warm start fails the check of the allowed values and is \
+                     discarded; the plan of the search from scratch is used."
+                );
             } else if !best_valid
                 || warm_outcome.breakdown.total_eur
                     <= outcomes[best].breakdown.total_eur + settings.warm_start_keep_margin_eur
@@ -729,24 +767,8 @@ impl<'a> DeviceSearch<'a> {
             }
         }
         let mut best = outcomes.swap_remove(best);
-        let normalized = normalize_discharge(problem, &best.plan, settings, Some(&best.sim))?;
-        let after_normalize = normalized.as_ref().unwrap_or(&best.plan);
-        let dropped = drop_cut_charge(problem, after_normalize)?;
-        let after_drop = dropped
-            .as_ref()
-            .or(normalized.as_ref())
-            .unwrap_or(&best.plan);
-        let released = release_reserve(problem, after_drop, settings, None)?;
-        let changed = released.or(dropped).or(normalized);
-        if let Some(plan) = changed {
-            let sim = simulate(problem, &plan, 0, None, None, None)?;
-            let breakdown = objective.evaluate(&plan, &sim, None)?;
-            best = Outcome {
-                plan,
-                sim,
-                breakdown,
-                ..best
-            };
+        if !limits_pv {
+            best = self.finished(best, deadline, clocks.clock())?;
         }
         let total = clocks.reading() - began;
         stats.seconds.set("total", total);
@@ -758,6 +780,67 @@ impl<'a> DeviceSearch<'a> {
             stats,
             trace: best.trace,
             violations,
+        })
+    }
+
+    /// Returns the outcomes with their plans as they are emitted, in their order.
+    fn finish_all(
+        &self,
+        outcomes: Vec<Outcome>,
+        deadline: Option<f64>,
+        clocks: &mut Clocks<'_>,
+    ) -> Result<Vec<Outcome>, Error> {
+        outcomes
+            .into_iter()
+            .map(|outcome| self.finished(outcome, deadline, clocks.clock()))
+            .collect()
+    }
+
+    /// Returns an outcome with the plan as it is emitted (`_finished`).
+    ///
+    /// The plan gets the largest equivalent discharge ceilings. The batteries cover
+    /// unplanned consumption from a reserve they are only held at, and charge unplanned PV
+    /// where the plan does not feed it in. With PV charge limits newly stored PV can lower
+    /// the objective, so the candidates are finished before they are compared.
+    fn finished(
+        &self,
+        outcome: Outcome,
+        deadline: Option<f64>,
+        clock: &mut dyn Clock,
+    ) -> Result<Outcome, Error> {
+        let (problem, settings) = (self.problem, self.settings);
+        let normalized = normalize_discharge(problem, &outcome.plan, settings, Some(&outcome.sim))?;
+        let after_normalize = normalized.as_ref().unwrap_or(&outcome.plan);
+        let dropped = drop_cut_charge(problem, after_normalize)?;
+        let after_drop = dropped
+            .as_ref()
+            .or(normalized.as_ref())
+            .unwrap_or(&outcome.plan);
+        let released = release_reserve(problem, after_drop, settings, None)?;
+        let kept = released.as_ref().unwrap_or(after_drop);
+        let lifted = release_pv_limit(problem, self.objective, kept, settings, deadline, clock)?;
+        let stored = lifted.is_some();
+        let Some(plan) = lifted.or(released).or(dropped).or(normalized) else {
+            return Ok(outcome);
+        };
+        let sim = simulate(problem, &plan, 0, None, None, None)?;
+        let breakdown = self.objective.evaluate(&plan, &sim, None)?;
+        let mut trace = outcome.trace;
+        // Newly curtailed PV is stored. A trace has the total of its start.
+        if stored
+            && trace
+                .last()
+                .is_some_and(|&last| breakdown.total_eur < last - ROUNDING_EUR)
+        {
+            trace.push(breakdown.total_eur);
+        }
+        Ok(Outcome {
+            plan,
+            sim,
+            breakdown,
+            start: outcome.start,
+            trace,
+            stats: outcome.stats,
         })
     }
 

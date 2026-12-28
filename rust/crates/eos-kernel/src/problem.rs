@@ -17,8 +17,8 @@ use eos_models::storage::{
     StorageParams, levels_with_steps, pack_discharge_floors, pack_storages, rates_without_order,
 };
 use eos_models::thermal::ThermalParams;
+use eos_numeric::NdArray;
 use eos_numeric::pyfmt::{float_repr, shape_repr};
-use eos_numeric::{NdArray, np};
 
 use crate::selfconsumption::load_table;
 
@@ -82,6 +82,10 @@ pub struct PlanningProblemArgs {
     pub tail_import_price_per_wh: Vec<f64>,
     /// Feed-in tariff after the horizon \[EUR/Wh\].
     pub tail_feed_in_tariff_per_wh: Vec<f64>,
+    /// Part of `load_wh` that stands for battery reserves planned as a margin on the load
+    /// forecast \[Wh\]; empty without one. The plan provides for it as for the rest of the
+    /// load. The terminal value leaves it out, as the tail does.
+    pub load_margin_wh: Vec<f64>,
 }
 
 impl PlanningProblemArgs {
@@ -117,6 +121,7 @@ impl PlanningProblemArgs {
             tail_load_wh: Vec::new(),
             tail_import_price_per_wh: Vec::new(),
             tail_feed_in_tariff_per_wh: Vec::new(),
+            load_margin_wh: Vec::new(),
         }
     }
 }
@@ -156,7 +161,7 @@ pub struct KernelArrays {
     pub load_levels: &'static [f64],
     /// Probabilities of the table.
     pub load_values: &'static NdArray<f64>,
-    /// State of charge of all storages at slot 0 \[Wh\], at most the maximum state.
+    /// State of charge of all storages at slot 0 \[Wh\]; not cut at the maximum state.
     pub initial_soc_wh: Vec<f64>,
 }
 
@@ -194,7 +199,8 @@ impl PlanningProblem {
     /// # Errors
     ///
     /// `ValueError` with the message of the reference: series of different lengths, a slot
-    /// duration that is not positive, a first slot fraction outside of (0, 1], no inverter,
+    /// duration that is not positive, a load margin of another length or with a negative
+    /// value, a first slot fraction outside of (0, 1], no inverter,
     /// a battery without exactly one inverter, a vehicle that is not marked as one, cycles
     /// for another number of appliances, a thermal device with another horizon.
     pub fn new(args: PlanningProblemArgs) -> Result<Self, Error> {
@@ -222,6 +228,17 @@ impl PlanningProblem {
         {
             return Err(Error::Value(
                 "The four tail series must have equal length.".to_owned(),
+            ));
+        }
+        if !args.load_margin_wh.is_empty() && args.load_margin_wh.len() != slots {
+            return Err(Error::Value(format!(
+                "load_margin_wh must be empty or have {slots} values like pv_wh."
+            )));
+        }
+        // `np.any(margin < 0.0)`: a NaN is not negative.
+        if args.load_margin_wh.iter().any(|&value| value < 0.0) {
+            return Err(Error::Value(
+                "load_margin_wh must not be negative.".to_owned(),
             ));
         }
         // Python: `not slot_duration_h > 0.0`, which is also true for a NaN.
@@ -350,12 +367,10 @@ impl PlanningProblem {
             self.grid.export_limit_w.unwrap_or(f64::NAN),
         ];
         let fields = &packed.fields;
+        // Not cut at the ceiling: a battery above it, e.g. after a periodic full charge,
+        // holds the energy. The ceiling only bars further charging.
         let initial_soc_wh = (0..storages.len())
-            .map(|storage| {
-                let initial_soc = fields[[storage, 5]] / 100.0 * fields[[storage, 0]];
-                let max_soc = fields[[storage, 7]] / 100.0 * fields[[storage, 0]];
-                np::minimum(initial_soc, max_soc)
-            })
+            .map(|storage| fields[[storage, 5]] / 100.0 * fields[[storage, 0]])
             .collect();
         Ok(KernelArrays {
             constants,
@@ -378,6 +393,37 @@ impl PlanningProblem {
     }
 }
 
+/// The control values of one battery in one slot, as stored in a [`Plan`].
+///
+/// Port of `problem.py:BatteryControls`. The order is the column order of the battery
+/// action tables (grid charge, discharge ceiling, PV charge, export), see
+/// [`BatteryControls::to_array`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BatteryControls {
+    /// Grid charge level.
+    pub grid_charge: f64,
+    /// Discharge ceiling.
+    pub discharge_limit: f64,
+    /// PV charge ceiling.
+    pub pv_charge: f64,
+    /// Grid export level.
+    pub export: f64,
+}
+
+impl BatteryControls {
+    /// Returns the values in the column order of the battery action tables, as
+    /// `np.asarray` of the named tuple.
+    #[must_use]
+    pub fn to_array(self) -> [f64; 4] {
+        [
+            self.grid_charge,
+            self.discharge_limit,
+            self.pv_charge,
+            self.export,
+        ]
+    }
+}
+
 /// The decisions of a plan: one value per device and slot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
@@ -389,7 +435,10 @@ pub struct Plan {
     /// `(batteries, slots)`. The battery covers at most this share of the maximum power of
     /// the remaining load, never more than the load; 0 forbids discharging into the house.
     pub battery_discharge_limit: NdArray<f64>,
-    /// 1 where the battery may charge from PV surplus, else 0.
+    /// PV charge ceiling per battery as factor of its rated charge power, shape
+    /// `(batteries, slots)`. 1 lets the battery take the whole PV surplus, 0 forbids PV
+    /// charging. Between them the battery takes at most this power and the rest of the
+    /// surplus is fed in.
     pub battery_pv_charge: NdArray<f64>,
     /// Grid export level per battery, factor of its rated discharge power (direct
     /// marketing only; 0 = no export), shape `(batteries, slots)`.

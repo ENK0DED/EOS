@@ -336,6 +336,116 @@
     {"$f64": "4059000000000000", "repr": "100.0"},
     {"$f64": "408f400000000000", "repr": "1000.0"}
    ]
+  },
+  {
+   "label": "standby: auto",
+   "args": {
+    "problem": "standby",
+    "settings": "auto"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "standby: fixed",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "standby: targets",
+   "args": {
+    "problem": "standby",
+    "settings": "targets"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "standby+tail: lookahead",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "standby+tail: ceiling",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "slotheat: fixed",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "slotheat: auto",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "slotheat+tail: lookahead",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "heated: fixed",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
+  },
+  {
+   "label": "quarter: auto",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto"
+   },
+   "result": [
+    {"$f64": "4059000000000000", "repr": "100.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"}
+   ]
   }
  ]
 }

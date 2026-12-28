@@ -443,16 +443,34 @@ fn energy_share_pct(
     }
 }
 
+/// Returns the most energy batteries can hold at the end of the control horizon \[Wh\]:
+/// the operating ceiling of the combined battery `pool` plus what each of `batteries` holds
+/// above its own at the start.
+///
+/// Port of `terminalvalue.py:highest_soc_wh`.
+#[must_use]
+pub fn highest_soc_wh(pool: &StorageParams, batteries: &[StorageParams]) -> f64 {
+    let above: Vec<f64> = batteries
+        .iter()
+        .map(|b| py::max(b.initial_soc_pct - b.max_soc_pct, 0.0) / 100.0 * b.capacity_wh)
+        .collect();
+    pool.max_soc_pct / 100.0 * pool.capacity_wh + py::sum(&above)
+}
+
 /// Combines house batteries and their inverters into one battery and one inverter.
 ///
 /// Port of `terminalvalue.py:combine_batteries`.
 ///
 /// One battery is returned unchanged with the inverter of battery 0. Several are summed:
 /// capacities, powers and SoC limits in energy; efficiencies and storage cost are weighted
-/// by capacity (inverter efficiencies by power). Efficiency curves, SoC power limits and
-/// charge levels are kept only if all batteries agree on them, SoC power limits summed;
-/// otherwise constants are used. The inverter of a battery is the last one with its
-/// battery number (a Python dict by battery number).
+/// by capacity (inverter efficiencies, standby power and the reference load fraction of the
+/// DC to AC curve by power). Efficiency curves, SoC power limits and charge levels are kept
+/// only if all batteries agree on them, SoC power limits summed; otherwise constants are
+/// used. The combined battery shaves peaks only if all do. The inverter of a battery is the
+/// last one with its battery number (a Python dict by battery number).
+///
+/// The standby power is a mean because any discharge ends the standby of the one combined
+/// inverter, while a real discharge ends only that of the inverters at work.
 ///
 /// # Errors
 ///
@@ -546,6 +564,7 @@ pub fn combine_batteries(
         max_discharge_power_w: sum_of(|b| b.max_discharge_power_w),
         lcos_per_kwh: weighted(&weights, batteries.iter().map(|b| b.lcos_per_kwh)),
         charge_rates,
+        peak_shaving: batteries.iter().all(|b| b.peak_shaving),
         charge_power_limit_w_by_soc: summed_table(&charge_limits),
         discharge_power_limit_w_by_soc: summed_table(&discharge_limits),
         charging_efficiency_curve: charging_curve,
@@ -587,7 +606,13 @@ pub fn combine_batteries(
         },
         max_ac_charge_power_w: ac_limits.map(|limits| py::sum(&limits)),
         ac_charge_limits_total_charge: units.iter().any(|u| u.ac_charge_limits_total_charge),
-        ..first_unit.clone()
+        dc_to_ac_efficiency_reference_load_fraction: weighted(
+            &power_weights,
+            units
+                .iter()
+                .map(|u| u.dc_to_ac_efficiency_reference_load_fraction),
+        ),
+        standby_power_w: weighted(&power_weights, units.iter().map(|u| u.standby_power_w)),
     };
     Ok((combined, inverter))
 }

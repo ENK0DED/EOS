@@ -39,7 +39,7 @@ SEED = 20261230
 TAIL_SLOTS = 24
 
 # The problems with a tail, by the problem they extend.
-TAILED = ("house", "many", "heated", "rough", "uneven", "derated")
+TAILED = ("house", "many", "heated", "rough", "uneven", "derated", "standby", "slotheat")
 
 # Problems with a tail whose first load is ``-0.0``.
 SIGNED = ("many+signedtail",)
@@ -162,6 +162,8 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
     - ``badestimates``: lookahead with an expected tail load of two values, which numpy
       cannot broadcast against the 24 tail slots.
     - ``exportzero``: lookahead whose export levels hold 0.0 and a repeated level.
+    - ``ceiling``: lookahead with a ceiling of the local discharge of 0.4 and no grid charge
+      level.
     - ``nanexport``, ``nanexports``: lookahead with export levels NaN, 1.0, NaN: the two NaN
       the same float object (one key of the dict of export capacities), or two objects (two
       keys).
@@ -210,6 +212,12 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
             appliance_estimate_window_wh=rng.uniform(50.0, 150.0, window) if full else None,
             appliance_estimate_tail_wh=rng.uniform(50.0, 150.0, tail_slots if full else 2),
         )
+        return replace(lookahead, terminal_value=terminal)
+    if name == "ceiling":
+        lookahead = settings("lookahead", problem_name)
+        if lookahead is None:
+            raise KeyError("lookahead")
+        terminal = replace(lookahead.terminal_value, tail_charge_rates=(), tail_discharge_limit=0.4)
         return replace(lookahead, terminal_value=terminal)
     if name in ("lookahead", "estimates", "exportzero"):
         terminal = TerminalValueSettings(
@@ -275,6 +283,21 @@ SETUPS = (
     ("moment", "targets"),
     ("flat", "default"),
     ("nothing", "default"),
+    # Inverters with standby power, a load margin, a battery that starts above its ceiling
+    # and a grid import limit: the curve follows the forecast without the margin, its grid
+    # ends above the ceiling, and the lookahead prices import above the limit.
+    ("standby", "auto"),
+    ("standby", "fixed"),
+    ("standby", "targets"),
+    ("standby+tail", "lookahead"),
+    ("standby+tail", "ceiling"),
+    # Heat pumps: their expected electricity is load after the horizon and for the best
+    # price a grid charge can earn.
+    ("slotheat", "fixed"),
+    ("slotheat", "auto"),
+    ("slotheat+tail", "lookahead"),
+    ("heated", "fixed"),
+    ("quarter", "auto"),
 )
 
 # Setups only the cases of the constructor record (``settings``, ``objective_state``).

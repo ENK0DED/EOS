@@ -42,6 +42,11 @@ struct Build {
     pv_charge_switchable: Option<bool>,
     grid_export_limit_w: Option<Option<f64>>,
     export_capacity_by_rate_wh: Option<Option<Vec<(f64, f64)>>>,
+    discharge_limit: Option<f64>,
+    grid_import_limit_w: Option<f64>,
+    import_excess_eur_per_wh: Option<f64>,
+    highest_wh: Option<Option<f64>>,
+    pv_inverters: Option<Vec<InverterParams>>,
 }
 
 impl Build {
@@ -78,6 +83,26 @@ impl Build {
                     } else {
                         points(capacities).map(Some)
                     }
+                })
+                .transpose()?,
+            discharge_limit: entries.get("discharge_limit").map(number).transpose()?,
+            grid_import_limit_w: entries.get("grid_import_limit_w").map(number).transpose()?,
+            import_excess_eur_per_wh: entries
+                .get("import_excess_eur_per_wh")
+                .map(number)
+                .transpose()?,
+            highest_wh: entries
+                .get("highest_wh")
+                .map(Value::as_optional_f64)
+                .transpose()?,
+            pv_inverters: entries
+                .get("pv_inverters")
+                .map(|units| {
+                    units
+                        .as_list()?
+                        .iter()
+                        .map(common::inverter_params)
+                        .collect::<Result<Vec<_>, Error>>()
                 })
                 .transpose()?,
         })
@@ -125,6 +150,24 @@ impl Build {
                 }),
             ));
         }
+        if let Some(limit) = self.discharge_limit {
+            entries.push(("discharge_limit", Value::from(limit)));
+        }
+        if let Some(limit) = self.grid_import_limit_w {
+            entries.push(("grid_import_limit_w", Value::from(limit)));
+        }
+        if let Some(price) = self.import_excess_eur_per_wh {
+            entries.push(("import_excess_eur_per_wh", Value::from(price)));
+        }
+        if let Some(highest) = self.highest_wh {
+            entries.push(("highest_wh", highest.map_or(Value::Null, Value::from)));
+        }
+        if let Some(units) = &self.pv_inverters {
+            entries.push((
+                "pv_inverters",
+                Value::list(units.iter().map(inverter_value)),
+            ));
+        }
         Value::map(entries)
     }
 
@@ -169,6 +212,11 @@ impl Build {
                 .as_ref()
                 .and_then(Option::as_deref),
             pv_charge_switchable: self.pv_charge_switchable.unwrap_or(true),
+            discharge_limit: self.discharge_limit.unwrap_or(1.0),
+            grid_import_limit_w: self.grid_import_limit_w,
+            import_excess_eur_per_wh: self.import_excess_eur_per_wh.unwrap_or(0.0),
+            highest_wh: self.highest_wh.flatten(),
+            pv_inverters: self.pv_inverters.as_deref().unwrap_or(&[]),
         }
     }
 
@@ -207,11 +255,11 @@ impl Builds {
 }
 
 /// Returns a recorded action tuple.
-fn action(value: &Value) -> Result<(i64, i64, f64, f64), Error> {
+fn action(value: &Value) -> Result<(i64, f64, f64, f64), Error> {
     let items = value.as_list()?;
     Ok((
         items[0].as_i64()?,
-        items[1].as_i64()?,
+        number(&items[1])?,
         number(&items[2])?,
         number(&items[3])?,
     ))
@@ -224,20 +272,36 @@ fn tail_actions_match_python() -> Result<(), Error> {
             Some(value) => value.as_bool()?,
             None => true,
         };
+        let limit = match call.args().get("discharge_limit") {
+            Some(value) => number(value)?,
+            None => 1.0,
+        };
         let actual = tail_actions(
             &common::floats(call.arg("charge_rates")?)?,
             &common::floats(call.arg("export_rates")?)?,
             call.arg("direct_marketing")?.as_bool()?,
             switchable,
+            limit,
         );
-        let actual = Value::list(actual.into_iter().map(|(dc, discharge, ac, export)| {
-            Value::list([
-                Value::from(dc),
-                Value::from(discharge),
-                Value::from(ac),
-                Value::from(export),
-            ])
-        }));
+        // The reference writes the flags of the discharge as the ints 0 and 1 and the
+        // ceiling of the local discharge, the second action if there is one, as the float
+        // it was given.
+        let ceiling = usize::from(limit > 0.0);
+        let actual = Value::list(actual.into_iter().enumerate().map(
+            |(position, (dc, discharge, ac, export))| {
+                let discharge = if position == ceiling && position == 1 {
+                    Value::from(discharge)
+                } else {
+                    Value::from(py::int(discharge).expect("a flag"))
+                };
+                Value::list([
+                    Value::from(dc),
+                    discharge,
+                    Value::from(ac),
+                    Value::from(export),
+                ])
+            },
+        ));
         report.add(call.compare_result(actual));
         Ok(())
     })
@@ -350,6 +414,7 @@ fn solve_tail_matches_python() -> Result<(), Error> {
             &mut operating,
             &mut continuation_out,
             &mut table,
+            number(call.arg("import_excess_eur_per_wh")?)?,
         );
         report.add(compare_outcome(call, actual.map(|()| Value::Null)));
         report.add(call.compare_after("values_out", values));
@@ -374,6 +439,7 @@ fn replay_tail_matches_python() -> Result<(), Error> {
             number(call.arg("start_state_wh")?)?,
             &mut trace,
             &mut candidates,
+            number(call.arg("import_excess_eur_per_wh")?)?,
         );
         report.add(compare_outcome(call, actual.map(|()| Value::Null)));
         report.add(call.compare_after("trace", &trace));

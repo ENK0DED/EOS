@@ -282,6 +282,96 @@
     "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "R7Iu+8qNoUA="}}
    },
    "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "standby: auto",
+   "args": {
+    "problem": "standby",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "CWKMHuBjVcBH0cXdTmuSQDL0PwLxgIRA"}}
+   },
+   "result": {"$f64": "3fce91fa8cd5d89d", "repr": "0.2388299167320768"}
+  },
+  {
+   "label": "standby: fixed",
+   "args": {
+    "problem": "standby",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "IMXUoIjVsUAF2mnAx3C+QJpqe827eoLA"}}
+   },
+   "result": {"$f64": "3ffcd8eb6387a468", "repr": "1.802958859241949"}
+  },
+  {
+   "label": "standby: targets",
+   "args": {
+    "problem": "standby",
+    "settings": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "TymoJVWuwEBw2CEGkV67QPeElm9wYsJA"}}
+   },
+   "result": {"$f64": "4011d8f33861d459", "repr": "4.461865311594999"}
+  },
+  {
+   "label": "standby+tail: lookahead",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "jQqhUoxyu0DXhlcfEVS8QBTj4z06vLdA"}}
+   },
+   "result": {"$f64": "3ff546e1383b677f", "repr": "1.3298046299518942"}
+  },
+  {
+   "label": "standby+tail: ceiling",
+   "args": {
+    "problem": "standby+tail",
+    "settings": "ceiling",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "xmr4k2zRs0Dxe0k4nWu2QD9fF+QKEYpA"}}
+   },
+   "result": {"$f64": "3ff3dc94e0413e7b", "repr": "1.241352916713281"}
+  },
+  {
+   "label": "slotheat: fixed",
+   "args": {
+    "problem": "slotheat",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "1dJCDmFqw0A="}}
+   },
+   "result": {"$f64": "3fec8a2158d343a3", "repr": "0.8918616042011432"}
+  },
+  {
+   "label": "slotheat: auto",
+   "args": {
+    "problem": "slotheat",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bVVVewxatEA="}}
+   },
+   "result": {"$f64": "3ff298643e8cff17", "repr": "1.1622049754514074"}
+  },
+  {
+   "label": "slotheat+tail: lookahead",
+   "args": {
+    "problem": "slotheat+tail",
+    "settings": "lookahead",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "eThNzXAbjcA="}}
+   },
+   "result": {"$f64": "c00876c1ab4b720a", "repr": "-3.057986582031167"}
+  },
+  {
+   "label": "heated: fixed",
+   "args": {
+    "problem": "heated",
+    "settings": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bpAq+4NuwkA="}}
+   },
+   "result": {"$f64": "3ffd5561bf5947c1", "repr": "1.8333451723633376"}
+  },
+  {
+   "label": "quarter: auto",
+   "args": {
+    "problem": "quarter",
+    "settings": "auto",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "QA7LnsvqokCwCgSiiVGLQKD3HB6z57ZA"}}
+   },
+   "result": {"$f64": "3fd7b079de5688bc", "repr": "0.37014624321649214"}
   }
  ]
 }

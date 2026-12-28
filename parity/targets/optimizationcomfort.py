@@ -42,6 +42,7 @@ def device(
             presence=th.PresenceCommonSettings.model_validate(
                 {"provider": "PresenceHistory", "zones": {"home": {"measurement_key": "present"}}}
             ),
+            general=SimpleNamespace(timezone="Europe/Berlin"),
         )
 
         class History:

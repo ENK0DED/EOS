@@ -23,6 +23,8 @@ pub struct BatterySearchSettings {
     pub grid_export_rates: Option<Vec<f64>>,
     /// `pv_charge_switchable`.
     pub pv_charge_switchable: bool,
+    /// `adapter_supports_pv_charge_limit`.
+    pub adapter_supports_pv_charge_limit: bool,
 }
 
 /// `request/devices.py:ElectricDevices`: the electrical devices of the planning problem,
@@ -52,11 +54,18 @@ pub struct ElectricDevices<'a> {
     pub vehicle_targets: Vec<Option<VehicleTarget>>,
     /// `full_charge_targets`: periodic full charge per battery (`None` where not due).
     pub full_charge_targets: Vec<Option<FullChargeTarget>>,
-    /// `reserve_targets`: reserve for unplanned consumption per battery.
+    /// `reserve_targets`: reserve for unplanned consumption per battery (`None` where it
+    /// has none or no reserve window lies in the control horizon, and with `reserve_mode =
+    /// "load_margin"`).
     pub reserve_targets: Vec<Option<ReserveTargets>>,
+    /// `load_margin_wh`: load per control slot that stands for the reserves of the
+    /// batteries with `reserve_mode = "load_margin"` \[Wh\]; empty without such a battery.
+    /// Slot 0 holds the part still ahead.
+    pub load_margin_wh: Vec<f64>,
     /// `battery_settings`: the settings behind the batteries (for the search levels).
     pub battery_settings: Vec<BatterySearchSettings>,
-    /// `charge_rates`: positive grid charge levels of all batteries, ascending.
+    /// `charge_rates`: positive grid charge levels of the batteries together, ascending,
+    /// see [`pooled_charge_rates`].
     pub charge_rates: Vec<f64>,
     /// `warnings`: notes on inputs that were replaced or adjusted while resolving.
     pub warnings: Vec<PlanningWarning>,
@@ -78,6 +87,7 @@ impl Default for ElectricDevices<'_> {
             vehicle_targets: Vec::new(),
             full_charge_targets: Vec::new(),
             reserve_targets: Vec::new(),
+            load_margin_wh: Vec::new(),
             battery_settings: Vec::new(),
             charge_rates: vec![1.0],
             warnings: Vec::new(),
@@ -85,22 +95,61 @@ impl Default for ElectricDevices<'_> {
     }
 }
 
-impl ElectricDevices<'_> {
-    /// Positive charge levels of all house batteries, as in `DeviceResolver.resolve`.
-    pub fn collect_charge_rates(&mut self) {
-        let mut rates: Vec<_> = self
-            .batteries
-            .iter()
-            .flat_map(|b| b.charge_rates.iter().copied())
-            .filter(|r| *r > 0.0)
-            .collect();
+/// `pooled_charge_rates`: the positive grid charge levels of all batteries together,
+/// ascending.
+///
+/// Batteries with the same levels give these. Otherwise each battery takes its highest
+/// level up to the common one, so the batteries together never charge at a power that one
+/// of them may not have. Empty if no battery may charge from the grid.
+#[must_use]
+pub fn pooled_charge_rates(batteries: &[StorageParams]) -> Vec<f64> {
+    let ascending = |mut rates: Vec<f64>| {
         rates.sort_by(f64::total_cmp);
         rates.dedup();
-        if rates.is_empty() {
-            rates.push(1.0);
-        }
-        self.charge_rates = rates;
+        rates
+    };
+    let own: Vec<Vec<f64>> = batteries
+        .iter()
+        .map(|unit| {
+            ascending(
+                unit.charge_rates
+                    .iter()
+                    .copied()
+                    .filter(|&rate| rate > 0.0)
+                    .collect(),
+            )
+        })
+        .collect();
+    let common = ascending(own.iter().flatten().copied().collect());
+    let powers: Vec<f64> = batteries
+        .iter()
+        .map(|unit| unit.max_charge_power_w)
+        .collect();
+    let power_w = py::sum(&powers);
+    if power_w <= 0.0 || own.iter().all(|rates| *rates == common) {
+        return common;
     }
+    let pooled = common
+        .iter()
+        .map(|&level| {
+            let parts: Vec<f64> = powers
+                .iter()
+                .zip(&own)
+                .map(|(&power, rates)| {
+                    // `max((r for r in rates if r <= level), default=0.0)` of ascending rates.
+                    power
+                        * rates
+                            .iter()
+                            .copied()
+                            .rfind(|&rate| rate <= level)
+                            .unwrap_or(0.0)
+                })
+                .collect();
+            py::sum(&parts) / power_w
+        })
+        .filter(|&rate| rate > 0.0)
+        .collect();
+    ascending(pooled)
 }
 
 impl<'a> ElectricDevices<'a> {
@@ -116,6 +165,9 @@ impl<'a> ElectricDevices<'a> {
     }
 }
 
+/// The module of the reference that logs the messages of the resolver.
+const MODULE: &str = "optimization.request.devices";
+
 use crate::forecast::MAX_FORECAST_SLOTS;
 use crate::grid::{TimeGrid, add_seconds};
 use crate::{Error, Result};
@@ -128,7 +180,8 @@ use eos_devsettings::profile::{BatteryProfileStore, InverterProfileStore};
 use eos_numeric::{py, pyfmt::float_repr};
 use eos_objective::fullcharge::{self, SampleValue};
 use eos_objective::reserve::{
-    ReservePercent, default_reserve_time_windows, reserve_targets, reserve_window_percent,
+    MarginBattery, ReservePercent, ReserveWindow, default_reserve_time_windows,
+    reserve_load_margin_wh, reserve_targets, reserve_window_percent,
 };
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_time::datetime::{DateTime, Units};
@@ -185,6 +238,8 @@ pub struct Storage {
     pub value_steps: Vec<(f64, f64)>,
     /// Default reserve level in percent.
     pub reserve: Option<f64>,
+    /// `reserve_mode == "load_margin"`: the reserve is a margin on the load forecast.
+    pub load_margin: bool,
     /// Reserve time windows with optional individual levels.
     pub windows: Option<TimeWindowSequence<ValueTimeWindow>>,
     /// External completion counter if enabled.
@@ -240,6 +295,7 @@ impl Storage {
                 adapter_supports_discharge_limit: flag("adapter_supports_discharge_limit"),
                 grid_export_rates: rates("grid_export_rates"),
                 pv_charge_switchable: flag("pv_charge_switchable"),
+                adapter_supports_pv_charge_limit: flag("adapter_supports_pv_charge_limit"),
             },
             charge_start: eos_pydantic_time::objects::as_datetime(get("charge_start_datetime"))
                 .cloned(),
@@ -254,6 +310,7 @@ impl Storage {
             duration_h: float_of(get("min_soc_max_duration_h")),
             value_steps,
             reserve: float_of(get("reserve_soc_percentage")),
+            load_margin: get("reserve_mode").as_str_like() == Some("load_margin"),
             counter,
             allow_grid: flag("full_charge_allow_grid"),
             hold_hours: float_of(get("full_charge_hold_hours")),
@@ -507,6 +564,14 @@ impl DeviceResolver<'_> {
             .unwrap_or_else(|| now.clone());
         let held = (now.timestamp()? - began.timestamp()?) / 3600.0;
         if held >= s.max_hold_hours {
+            eos_log::error!(
+                MODULE,
+                "Full charge of {} held for {held:.1} h without an increase of {}; no longer \
+                 holding it (full_charge_max_hold_hours = {} h).",
+                s.id(),
+                s.counter.as_deref().unwrap_or_default(),
+                float_repr(s.max_hold_hours)
+            );
             return Ok((None, None));
         }
         let limit = add_seconds(&began, seconds(s.max_hold_hours)?)?;
@@ -545,7 +610,15 @@ impl DeviceResolver<'_> {
             let samples = self.samples(key, &since(1.0)?)?;
             match fullcharge::completion_counter_deadline(&samples, now, interval)? {
                 Some(dt) => Some(dt),
-                None => fullcharge::full_charge_deadline(&history, now, interval, Num::Int(101))?,
+                None => {
+                    eos_log::warning!(
+                        MODULE,
+                        "No readings of the full charge completion counter {key} of {}; \
+                         counting the interval from the oldest state of charge sample.",
+                        s.id()
+                    );
+                    fullcharge::full_charge_deadline(&history, now, interval, Num::Int(101))?
+                }
             }
         } else {
             fullcharge::full_charge_deadline(
@@ -556,6 +629,11 @@ impl DeviceResolver<'_> {
             )?
         };
         let Some(deadline) = deadline else {
+            eos_log::warning!(
+                MODULE,
+                "No state of charge history for {}; cannot schedule its periodic full charge.",
+                s.id()
+            );
             return Ok(None);
         };
         if deadline.timestamp()? > grid.slot_start(grid.control_slots)?.timestamp()? {
@@ -563,10 +641,26 @@ impl DeviceResolver<'_> {
         }
         let target = policy.soc_percentage as f64;
         unit.max_soc_pct = py::max(unit.max_soc_pct, target);
+        let text = |moment: &DateTime| moment.str().map_err(|e| Error::of(&e));
         if !s.allow_grid {
+            eos_log::info!(
+                MODULE,
+                "Periodic full charge of {} to {}% due by {}; PV surplus only.",
+                s.id(),
+                policy.soc_percentage,
+                text(&deadline)?
+            );
             return Ok(None);
         }
         let enforced = fullcharge::enforced_full_charge_deadline(&deadline, now)?;
+        eos_log::info!(
+            MODULE,
+            "Periodic full charge of {} to {}% due by {}; enforced by {}.",
+            s.id(),
+            policy.soc_percentage,
+            text(&deadline)?,
+            text(&enforced)?
+        );
         let mut full = FullChargeTarget::new(
             target,
             grid.slot_of(&enforced, false)?.clamp(0, grid.control_slots),
@@ -580,11 +674,72 @@ impl DeviceResolver<'_> {
             };
             full.hold_slots = slots(remaining.unwrap_or(0.0) * 3600.0);
             if let Some(end) = until {
+                eos_log::info!(
+                    MODULE,
+                    "Holding the full charge of {} until {} at the earliest; waiting for {} to \
+                     increase.",
+                    s.id(),
+                    text(&end)?,
+                    s.counter.as_deref().unwrap_or_default()
+                );
                 unit.full_charge_hold_slots =
                     slots(end.timestamp()? - grid.start.timestamp()?).max(1);
             }
         }
         Ok(Some(full))
+    }
+
+    /// `_load_margin`: the load per control slot that stands for the reserve of a battery
+    /// \[Wh\] (`reserve_mode = "load_margin"`). Empty without a reserve or without a reserve
+    /// window that begins after the run in the control horizon. The debug message of the
+    /// reference is not logged: the log of the resolver holds warnings.
+    fn load_margin(&self, s: &Storage, unit: &StorageParams) -> Result<Vec<f64>> {
+        let valued = s.windows.as_ref().is_some_and(|sequence| {
+            sequence
+                .windows
+                .iter()
+                .any(|window| window.reserve_value().is_some())
+        });
+        if s.reserve.is_none() && !valued {
+            return Ok(Vec::new());
+        }
+        let g = self.grid;
+        let battery = MarginBattery {
+            reserve_percent: s.reserve,
+            min_soc_percent: unit.min_soc_pct,
+            max_soc_percent: unit.max_soc_pct,
+            capacity_wh: unit.capacity_wh,
+        };
+        let interval = Num::Int(g.interval_seconds);
+        let fraction = g.first_slot_fraction()?;
+        // `windows or default_reserve_time_windows()`: an empty schedule selects the default.
+        let margin = if let Some(windows) = s.windows.as_ref().filter(|w| !w.is_empty()) {
+            reserve_load_margin_wh(
+                windows,
+                &battery,
+                &g.start,
+                0,
+                g.control_slots,
+                interval,
+                fraction,
+            )
+        } else {
+            let windows = default_reserve_time_windows().map_err(|e| Error::of(&e))?;
+            reserve_load_margin_wh(
+                &windows,
+                &battery,
+                &g.start,
+                0,
+                g.control_slots,
+                interval,
+                fraction,
+            )
+        }
+        .map_err(|e| Error::of(&e))?;
+        if !margin.iter().any(|&value| value > 0.0) {
+            return Ok(Vec::new());
+        }
+        Ok(margin)
     }
 
     fn reserve(&self, s: &Storage, unit: &mut StorageParams) -> Result<Option<ReserveTargets>> {
@@ -710,7 +865,10 @@ impl DeviceResolver<'_> {
                     ),
                 );
             }
-            slot = slot.min((h * 3600.0 / grid.interval_seconds as f64 + 1e-9).floor() as i64);
+            // From now on, not from the start of slot 0: the slots count from there.
+            let elapsed = now - grid.start.timestamp()?;
+            let end = elapsed + h * 3600.0;
+            slot = slot.min((end / grid.interval_seconds as f64 + 1e-9).floor() as i64);
         }
         slot = slot.max(1);
         target.deadline_slot = (slot < slots).then_some(slot);
@@ -761,7 +919,22 @@ impl DeviceResolver<'_> {
                     d.vehicle_ids.push(s.id().into());
                 } else {
                     d.full_charge_targets.push(self.full_charge(s, &mut unit)?);
-                    d.reserve_targets.push(self.reserve(s, &mut unit)?);
+                    if s.load_margin {
+                        // The reserve is consumption the forecast may miss: no floor, no
+                        // target.
+                        let margin = self.load_margin(s, &unit)?;
+                        if d.load_margin_wh.is_empty() {
+                            d.load_margin_wh = margin;
+                        } else {
+                            // `zip` of the reference: both have a value per control slot.
+                            for (held, value) in d.load_margin_wh.iter_mut().zip(&margin) {
+                                *held += value;
+                            }
+                        }
+                        d.reserve_targets.push(None);
+                    } else {
+                        d.reserve_targets.push(self.reserve(s, &mut unit)?);
+                    }
                     d.batteries.push(unit);
                     d.battery_ids.push(s.id().into());
                     d.battery_settings.push(s.search.clone());
@@ -851,7 +1024,7 @@ impl DeviceResolver<'_> {
                 d.add_appliance(a.settings.device_id().into(), input);
             }
         }
-        d.collect_charge_rates();
+        d.charge_rates = pooled_charge_rates(&d.batteries);
         Ok(d)
     }
 }

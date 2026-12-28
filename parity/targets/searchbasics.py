@@ -27,12 +27,22 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
   the search settings of their own.
 - ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0, the
   tolerance, no levels and no values.
+- The PV charge ceilings (``pv_limitable_of``, ``pv_limit_possible``,
+  ``export_limit_ceiling``, ``end_waiting``, ``feed_in_first``, ``release_pv_limit`` and the
+  functions above with the settings ``limit``, ``limitsome`` and ``limitrest``): the plans
+  of the setups with a feed-in limit that cuts PV off (``searchscenarios.LIMIT_SETUPS``),
+  also plans with ceilings between 0 and 1 and plans that wait in every slot.
+- ``next_start``, ``starts_before`` and the schedules with a gap of their own after a cycle
+  that starts in slot 0 (``first``).
 """
 
 import json
 import subprocess  # noqa: S404 - runs Python with a fixed script
 import sys
+from contextlib import contextmanager
 from dataclasses import replace
+from types import SimpleNamespace
+from typing import Iterator
 from typing import Any, Optional
 
 import numpy as np
@@ -85,6 +95,11 @@ def pv_switchable_of(settings: str, battery: int) -> bool:
     return ss.settings(settings).pv_switchable_of(battery)
 
 
+def pv_limitable_of(settings: str, battery: int) -> bool:
+    """Call ``SearchSettings.pv_limitable_of``."""
+    return ss.settings(settings).pv_limitable_of(battery)
+
+
 def defaults(name: str, args: tuple) -> Any:
     """Build the dataclass of the given name from the given (required) arguments."""
     classes: dict[str, Any] = {
@@ -95,13 +110,32 @@ def defaults(name: str, args: tuple) -> Any:
     return classes[name](*args)
 
 
-def _schedule(allowed: list[np.ndarray], gap: int) -> ApplianceSchedule:
-    return ApplianceSchedule(tuple(allowed), gap)
+def _schedule(
+    allowed: list[np.ndarray], gap: int, first: Optional[int] = None
+) -> ApplianceSchedule:
+    return ApplianceSchedule(tuple(allowed), gap, first)
 
 
-def runnable(allowed: list[np.ndarray], gap: int, cycles: int) -> tuple:
-    """Call ``ApplianceSchedule.runnable`` of a schedule."""
-    return _schedule(allowed, gap).runnable(cycles)
+def runnable(
+    allowed: list[np.ndarray], gap: int, cycles: int, first: Optional[int] = None
+) -> tuple:
+    """Call ``ApplianceSchedule.runnable`` of a schedule (``first``: ``first_gap_slots``)."""
+    return _schedule(allowed, gap, first).runnable(cycles)
+
+
+def next_start(gap: int, first: Optional[int], start: int) -> str:
+    """Call ``ApplianceSchedule.next_start`` of a schedule with the given gaps.
+
+    Returns the decimal digits of the slot: an int of any size.
+    """
+    return str(_schedule([], gap, first).next_start(start))
+
+
+def starts_before(
+    gap: int, first: Optional[int], allowed: np.ndarray, following: int
+) -> np.ndarray:
+    """Call ``ApplianceSchedule.starts_before`` of a schedule with the given gaps."""
+    return _schedule([], gap, first).starts_before(allowed, following)
 
 
 def anywhere(problem: str, appliance: int, min_gap_slots: Optional[int]) -> ApplianceSchedule:
@@ -114,14 +148,18 @@ def default_space(problem: str) -> SearchSpace:
     return SearchSpace.default(ss.problem(problem))
 
 
-def joint_size(allowed: list[np.ndarray], gap: int, cycles: int) -> int:
+def joint_size(
+    allowed: list[np.ndarray], gap: int, cycles: int, first: Optional[int] = None
+) -> int:
     """Call ``appliances.joint_size``."""
-    return ap.joint_size(_schedule(allowed, gap), cycles)
+    return ap.joint_size(_schedule(allowed, gap, first), cycles)
 
 
-def joint_rows(allowed: list[np.ndarray], gap: int, cycles: int) -> list[np.ndarray]:
+def joint_rows(
+    allowed: list[np.ndarray], gap: int, cycles: int, first: Optional[int] = None
+) -> list[np.ndarray]:
     """Call ``appliances.joint_rows``."""
-    return ap.joint_rows(_schedule(allowed, gap), cycles)
+    return ap.joint_rows(_schedule(allowed, gap, first), cycles)
 
 
 # ``joint_rows`` called from the module frame of a script, as ``python -c`` runs it.
@@ -168,10 +206,14 @@ def joint_rows_from_script(allowed: list[np.ndarray], gap: int, cycles: int) -> 
 
 
 def cycle_rows(
-    allowed: list[np.ndarray], gap: int, current: np.ndarray, cycle: int
+    allowed: list[np.ndarray],
+    gap: int,
+    current: np.ndarray,
+    cycle: int,
+    first: Optional[int] = None,
 ) -> list[np.ndarray]:
     """Call ``appliances.cycle_rows``."""
-    return ap.cycle_rows(_schedule(allowed, gap), current, cycle)
+    return ap.cycle_rows(_schedule(allowed, gap, first), current, cycle)
 
 
 def joint_size_digits(allowed: list[np.ndarray], gap: int, cycles: int) -> str:
@@ -284,6 +326,69 @@ def release_reserve(problem: str, plan: Plan, settings: str, reference: bool) ->
     return _changed(ac.release_reserve(task, plan, ss.settings(settings), given), plan)
 
 
+def pv_limit_possible(problem: str, settings: str, battery: int) -> bool:
+    """Call ``actions.pv_limit_possible``."""
+    return ac.pv_limit_possible(ss.problem(problem), ss.settings(settings), battery)
+
+
+def export_limit_ceiling(
+    problem: str, plan: Plan, battery: int, discharge_limit: Any, given_soc: bool
+) -> np.ndarray:
+    """Call ``actions._export_limit_ceiling``.
+
+    ``discharge_limit`` is one float or a value per slot; with ``given_soc`` the states of
+    charge are those of the simulation of the plan.
+    """
+    task = ss.problem(problem)
+    soc_wh = simulate(task, plan).soc_wh if given_soc else None
+    return ac._export_limit_ceiling(task, plan, battery, discharge_limit, soc_wh)
+
+
+def end_waiting(problem: str, plan: Plan, settings: str) -> Optional[Plan]:
+    """Call ``actions.end_waiting``; None where it returns the plan itself."""
+    return _changed(ac.end_waiting(ss.problem(problem), plan, ss.settings(settings)), plan)
+
+
+def feed_in_first(problem: str, plan: Plan, settings: str) -> Optional[Plan]:
+    """Call ``actions.feed_in_first``."""
+    return ac.feed_in_first(ss.problem(problem), plan, ss.settings(settings))
+
+
+@contextmanager
+def _clock(start: float, step: float) -> Iterator[list[int]]:
+    """Let ``actions`` read a clock whose n-th reading is ``start + step * n``."""
+    calls = [0]
+
+    def perf_counter() -> float:
+        calls[0] += 1
+        return start + step * (calls[0] - 1)
+
+    saved = ac.time
+    ac.time = SimpleNamespace(perf_counter=perf_counter)  # type: ignore[assignment]
+    try:
+        yield calls
+    finally:
+        ac.time = saved
+
+
+def release_pv_limit(
+    problem: str, objective: str, settings: str, plan: Plan, deadline: Optional[float]
+) -> dict[str, Any]:
+    """Call ``actions.release_pv_limit`` on a clock that reads 0.0, 1.0, 2.0, ...
+
+    Returns the plan (None where it is the given plan itself) and the readings of the clock.
+    """
+    with _clock(0.0, 1.0) as calls:
+        result = ac.release_pv_limit(
+            ss.problem(problem),
+            ss.objective(problem, objective),
+            plan,
+            ss.settings(settings),
+            deadline,
+        )
+    return {"plan": _changed(result, plan), "readings": calls[0]}
+
+
 def battery_actions(
     problem: str,
     objective: str,
@@ -310,10 +415,11 @@ def vehicle_actions(
     return ac.vehicle_actions(ss.problem(problem), plan, vehicle, levels_count)
 
 
-def _space(schedules: Optional[list[tuple[list[np.ndarray], int]]]) -> Optional[SearchSpace]:
+def _space(schedules: Optional[list[tuple]]) -> Optional[SearchSpace]:
+    """Return a space of schedules ``(allowed, gap)`` or ``(allowed, gap, first gap)``."""
     if schedules is None:
         return None
-    return SearchSpace(tuple(_schedule(allowed, gap) for allowed, gap in schedules))
+    return SearchSpace(tuple(_schedule(*schedule) for schedule in schedules))
 
 
 def check_plan(
@@ -380,6 +486,28 @@ def _broken(problem: str, plan: Plan, seed: int) -> Plan:
     return broken
 
 
+def _limited_plans(problem: str, seed: int) -> list[tuple[str, Plan]]:
+    """Return plans with PV charge ceilings: random ones, waiting everywhere, and odd values."""
+    rng = np.random.default_rng(seed)
+    task = ss.problem(problem)
+    limit = ss.settings("limit")
+    found = []
+    for choice in (3, 4):
+        plan = ss.plan(problem, choice).copy()
+        shape = plan.battery_pv_charge.shape
+        drawn = rng.random(shape)
+        plan.battery_pv_charge = np.where(rng.random(shape) < 0.6, drawn, plan.battery_pv_charge)
+        found.append((f"ceilings {choice}", ch.repair_plan(task, plan, settings=limit)))
+    waiting = found[0][1].copy()
+    waiting.battery_pv_charge[:] = 0.0
+    found.append(("waiting", waiting))
+    odd = ss.plan(problem, 5).copy()
+    values = np.asarray((NAN, -0.0, -0.3, 1.7, 1e-12, 1.0 - 1e-12, 0.5, 1.0, 0.0))
+    odd.battery_pv_charge = values[rng.integers(len(values), size=odd.battery_pv_charge.shape)]
+    found.append(("odd ceilings", odd))
+    return found
+
+
 _plans: dict[str, list[tuple[str, Plan]]] = {}
 
 
@@ -388,7 +516,7 @@ def plans(problem: str) -> list[tuple[str, Plan]]:
     if problem not in _plans:
         task = ss.problem(problem)
         chosen = [("idle", Plan.idle(task))]
-        index = [s for s, _ in ss.SETUPS].index(problem)
+        index = [s for s, _ in (*ss.SETUPS, *ss.LIMIT_SETUPS)].index(problem)
         for choice in (0, 1):
             random = ss.plan(problem, choice)
             chosen.append((f"random {choice}", random))
@@ -398,6 +526,8 @@ def plans(problem: str) -> list[tuple[str, Plan]]:
                 chosen.append(("broken 0", _broken(problem, repaired, SEED + 31 * index)))
         own = ch.repair_plan(task, ss.plan(problem, 2), settings=ss.settings("own"))
         chosen.append(("own 2", own))
+        if problem in [name for name, _ in ss.LIMIT_SETUPS]:
+            chosen.extend(_limited_plans(problem, SEED + 977 * index))
         _plans[problem] = chosen
     return _plans[problem]
 
@@ -445,14 +575,14 @@ def _setup_cases() -> list[Case]:
 
 def _settings_cases() -> list[Case]:
     found = []
-    for function in (discharge_levels_of, export_levels_of, pv_switchable_of):
+    for function in (discharge_levels_of, export_levels_of, pv_switchable_of, pv_limitable_of):
         case = Case(
             f"search/basics/{function.__name__}",
             function,
             f"SearchSettings.{function.__name__} of the valid settings for the batteries 0 to 2.",
         )
-        for name in ("default", "coarse", "own", "fewer"):
-            for battery in range(3):
+        for name in ("default", "coarse", "own", "fewer", "limit", "limitsome", "limitrest"):
+            for battery in range(4):
                 case.call(f"{name}, {battery}", name, battery)
         found.append(case)
     return found
@@ -523,6 +653,7 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
             close = current.copy()
             close[1] = close[0]
             moved.call(f"{label}: starts without the gap", allowed, gap, close, 1)
+    first_gaps = _first_gap_cases(run, size, rows, moved)
     beyond = np.asarray((2**63 - 1, 1), dtype=np.int64)
     one_each = [np.asarray((0,), dtype=np.int64), np.asarray((1,), dtype=np.int64)]
     moved.call("a start of 2**63 - 1 before, gap 1", one_each, 1, beyond, 1)
@@ -568,7 +699,69 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
             for chosen_gap in gaps:
                 whole.call(f"{problem}, {appliance}, {chosen_gap}", problem, appliance, chosen_gap)
         space.call(problem, problem)
-    return [run, size, rows, from_script, moved, whole, space, digits]
+    return [run, size, rows, from_script, moved, whole, space, digits, *first_gaps]
+
+
+def _first_gap_cases(run: Case, size: Case, rows: Case, moved: Case) -> list[Case]:
+    """Record the gap after a cycle that starts in slot 0 (``first_gap_slots``)."""
+
+    def slots(*values: int) -> np.ndarray:
+        return np.asarray(values, dtype=np.int64)
+
+    schedules = (
+        ("first gap longer", [np.arange(8, dtype=np.int64)] * 3, 2, 3, 3),
+        ("first gap shorter", [np.arange(8, dtype=np.int64)] * 3, 3, 3, 1),
+        ("first gap, no start in slot 0", [slots(1, 2, 5), slots(2, 3, 6)], 2, 2, 4),
+        ("first gap of 0", [slots(0, 1), slots(0, 1, 2)], 2, 2, 0),
+        ("first gap, a window of slot 0 only", [slots(0), slots(0, 1, 2, 3)], 1, 2, 3),
+        ("first gap beyond the next window", [slots(0, 4), slots(2, 5, 6)], 1, 2, 9),
+        ("first gap of 2**63 - 1", [slots(0), slots(5)], 1, 2, 2**63 - 1),
+        ("negative first gap", [slots(0, 3), slots(0, 1, 4)], 2, 2, -1),
+    )
+    for label, allowed, gap, cycles, first in schedules:
+        run.call(label, allowed, gap, cycles, first)
+        size.call(label, allowed, gap, cycles, first)
+        rows.call(label, allowed, gap, cycles, first)
+        count, windows = _schedule(allowed, gap, first).runnable(cycles)
+        current = np.full(cycles, -1, dtype=np.int64)
+        for cycle in range(count):
+            current[cycle] = windows[cycle][0]
+        for cycle in range(cycles):
+            moved.call(f"{label}: earliest, cycle {cycle}", allowed, gap, current, cycle, first)
+        if count >= 2:
+            late = current.copy()
+            late[1] = windows[1][-1]
+            moved.call(f"{label}: the second cycle late", allowed, gap, late, 0, first)
+    following = Case(
+        "search/basics/next_start",
+        next_start,
+        "ApplianceSchedule.next_start: the gap after a cycle in slot 0 and after another one, "
+        "with and without a gap of its own for slot 0.",
+    )
+    before = Case(
+        "search/basics/starts_before",
+        starts_before,
+        "ApplianceSchedule.starts_before: the starts that leave the gap to the next cycle, "
+        "slot 0 with the gap of its own; unsorted and no starts, gaps beyond 64 bits.",
+    )
+    starts = slots(0, 1, 2, 3, 5, 8)
+    for gap, first in (
+        (3, None),
+        (3, 5),
+        (3, 0),
+        (0, 2),
+        (2, -1),
+        (2**63 - 1, None),
+        (1, 2**63 - 1),
+    ):
+        for start in (0, 1, 7, -1, 2**63 - 1):
+            following.call(f"gap {gap}, first {first}, start {start}", gap, first, start)
+        for later in (0, 1, 3, 4, 6, 9, -2):
+            before.call(f"gap {gap}, first {first}, before {later}", gap, first, starts, later)
+    before.call("unsorted starts", 2, 4, slots(6, 0, 3, 0, 1), 4)
+    before.call("no starts", 2, 4, slots(), 4)
+    before.call("before -2**63 with a gap of 2**63 - 1", 2**63 - 1, None, starts, -(2**63))
+    return [following, before]
 
 
 def _level_cases(rng: np.random.Generator) -> list[Case]:
@@ -646,6 +839,17 @@ def _level_cases(rng: np.random.Generator) -> list[Case]:
         "actions.planned_levels for every battery and vehicle of the problems.",
     )
     scale = Case("search/basics/slot_scale", slot_scale, "actions.slot_scale of the problems.")
+    limitable = Case(
+        "search/basics/pv_limit_possible",
+        pv_limit_possible,
+        "actions.pv_limit_possible for every battery of the problems and one behind, with "
+        "settings that let every battery limit its PV charge power, some of them and none; a "
+        "battery without capacity and one without charge power.",
+    )
+    for problem, _ in (*ss.SETUPS, *ss.LIMIT_SETUPS, ("many~curtailnone", "targets")):
+        for battery in range(len(ss.problem(problem).batteries) + 1):
+            for name in ("limit", "limitsome", "default"):
+                limitable.call(f"{problem}, {name}, {battery}", problem, name, battery)
     for problem, _ in ss.SETUPS:
         task = ss.problem(problem)
         for battery in range(len(task.batteries) + 1):
@@ -656,7 +860,7 @@ def _level_cases(rng: np.random.Generator) -> list[Case]:
         for vehicle in range(len(task.vehicles)):
             planned.call(f"{problem}, vehicle {vehicle}", problem, True, vehicle)
         scale.call(problem, problem)
-    return [thinned, positive, *devices, planned, scale]
+    return [thinned, positive, *devices, planned, scale, limitable]
 
 
 def _fill_cases(rng: np.random.Generator) -> list[Case]:
@@ -761,6 +965,7 @@ def _plan_cases() -> list[Case]:
         neutral.call(f"{problem}, both", random, 0, 0)
         neutral.call(f"{problem}, none", random, None, None)
     _short_plan_calls(dropped, neutral, normalized, released)
+    limits = _limit_cases(released)
     later = Case(
         "search/basics/import_headroom_from",
         import_headroom_from,
@@ -774,7 +979,81 @@ def _plan_cases() -> list[Case]:
         for shaves in (False, True):
             tag = f"small~limit, idle, from {start}, {shaves}"
             later.call(tag, "small~limit", idle, start, empty, shaves)
-    return [headroom, dropped, neutral, normalized, released, later]
+    return [headroom, dropped, neutral, normalized, released, later, *limits]
+
+
+# The plans of the larger problems with a feed-in limit that the cases of the ceilings take.
+_FEW = ("idle", "repaired 0", "ceilings 3", "waiting", "odd ceilings")
+
+
+def limit_plans(problem: str) -> list[tuple[str, Plan]]:
+    """Return the plans of a setup with a feed-in limit: all of a small one, a few of a large."""
+    small = ss.problem(problem).slots <= 6
+    return [(label, plan) for label, plan in plans(problem) if small or label in _FEW]
+
+
+def _limit_cases(released: Case) -> list[Case]:
+    """Record the functions of the PV charge ceilings on the setups with a feed-in limit."""
+    ceiling = Case(
+        "search/basics/export_limit_ceiling",
+        export_limit_ceiling,
+        "actions._export_limit_ceiling for every battery of the setups with a feed-in limit: "
+        "beside a battery that rests (limit 0.0), one that discharges (1.0) and the discharge "
+        "ceilings of the plan with the states of charge of its simulation.",
+    )
+    ended = Case(
+        "search/basics/end_waiting",
+        end_waiting,
+        "actions.end_waiting of the plans of the setups with a feed-in limit (None: the plan "
+        "itself).",
+    )
+    first = Case(
+        "search/basics/feed_in_first",
+        feed_in_first,
+        "actions.feed_in_first of the plans of the setups with a feed-in limit (None with "
+        "fewer than two batteries that can limit or without curtailment).",
+    )
+    lifted = Case(
+        "search/basics/release_pv_limit",
+        release_pv_limit,
+        "actions.release_pv_limit of the plans of the setups with a feed-in limit, without "
+        "a deadline and with one the clock reaches at once or after two readings.",
+    )
+    for problem, objective in ss.LIMIT_SETUPS:
+        task = ss.problem(problem)
+        for label, plan in limit_plans(problem):
+            for name in ("limit", "limitsome", "limitrest", "default"):
+                tag = f"{problem}, {label}, {name}"
+                ended.call(tag, problem, plan, name)
+                first.call(tag, problem, plan, name)
+                if name != "default":
+                    released.call(f"{tag}, False", problem, plan, name, False)
+            released.call(f"{problem}, {label}, limit, True", problem, plan, "limit", True)
+            for battery in range(len(task.batteries)):
+                tag = f"{problem}, {label}, battery {battery}"
+                ceiling.call(f"{tag}, resting", problem, plan, battery, 0.0, False)
+                ceiling.call(f"{tag}, discharging", problem, plan, battery, 1.0, False)
+                own = plan.battery_discharge_limit[battery].copy()
+                ceiling.call(f"{tag}, as planned", problem, plan, battery, own, True)
+            for name, deadline in (
+                ("limit", None),
+                ("limitsome", None),
+                ("limit", 0.0),
+                ("limit", 1.5),
+            ):
+                tag = f"{problem}, {label}, {name}, deadline {deadline}"
+                lifted.call(tag, problem, objective, name, plan, deadline)
+    ended.call("small, idle, limit (no feed-in limit)", "small", chosen_idle("small"), "limit")
+    first.call("many, idle, limit", "many", chosen_idle("many"), "limit")
+    lifted.call(
+        "small, idle, limit (no feed-in limit)",
+        "small",
+        "fixed",
+        "limit",
+        chosen_idle("small"),
+        None,
+    )
+    return [ceiling, ended, first, lifted]
 
 
 def _short_plan_calls(dropped: Case, neutral: Case, normalized: Case, released: Case) -> None:
@@ -870,6 +1149,19 @@ def _action_cases() -> list[Case]:
             for label, _, count in calls[:3]:
                 tag = f"{problem}, {index}, {label}, {count}"
                 vehicle.call(tag, problem, chosen[label], index, count)
+    for problem, objective in ss.LIMIT_SETUPS:
+        chosen = dict(plans(problem))
+        for index in range(len(ss.problem(problem).batteries)):
+            for label, name, count in (
+                ("idle", "limit", None),
+                ("repaired 0", "limit", None),
+                ("ceilings 3", "limit", None),
+                ("ceilings 3", "limit", 2),
+                ("waiting", "limitsome", None),
+                ("ceilings 4", "limitrest", None),
+            ):
+                tag = f"{problem}, {index}, {label}, {name}, {count}"
+                battery.call(tag, problem, objective, name, chosen[label], index, count)
     battery.call(
         "small, a battery behind", "small", "fixed", "default", chosen_idle("small"), 1, None
     )
@@ -913,6 +1205,22 @@ def _check_cases(rng: np.random.Generator) -> list[Case]:
                 tag = f"{problem}, {label}, {settings_name}"
                 checked.call(tag, problem, plan, space, settings_name)
                 repaired.call(tag, problem, plan, space, settings_name)
+    for problem, _ in ss.LIMIT_SETUPS:
+        for label, plan in limit_plans(problem):
+            for settings_name in ("limit", "limitsome", "limitrest"):
+                tag = f"{problem}, {label}, {settings_name}"
+                checked.call(tag, problem, plan, None, settings_name)
+                repaired.call(tag, problem, plan, None, settings_name)
+    gapped = dict(plans("many"))["repaired 0"].copy()
+    gapped.appliance_starts[0] = (0, 4)
+    gapped.appliance_starts[1] = (0, 1)
+    wide = [np.arange(40, dtype=np.int64)] * 2
+    for label, schedules in (
+        ("a longer and a shorter gap after slot 0", [(wide, 4, 6), (wide, 2, 1)]),
+        ("the gaps after slot 0 as elsewhere", [(wide, 4, None), (wide, 2, None)]),
+    ):
+        checked.call(f"many: {label}", "many", gapped, schedules, None)
+        repaired.call(f"many: {label}", "many", gapped, schedules, None)
     for problem in ("heated", "quarter"):
         task = ss.problem(problem)
         valid = dict(plans(problem))["repaired 0"]

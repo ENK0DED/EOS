@@ -111,7 +111,8 @@
      "capacity_wh": {"$f64": "40c4000000000000", "repr": "10240.0"},
      "min_soc_wh": {"$f64": "408999999999999a", "repr": "819.2"},
      "conversion": {"$f64": "3feb57bc7f77af64", "repr": "0.85446"},
-     "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "import_excess_eur_per_wh": {"$f64": "3f8314b271e19c4f", "repr": "0.009316820240384297"}
     }
    }
   },

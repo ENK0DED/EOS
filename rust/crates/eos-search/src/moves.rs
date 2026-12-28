@@ -23,6 +23,9 @@ use crate::error::{Error, tuple_item};
 use crate::heatplan::{self, HeatPrices};
 use crate::settings::SearchSettings;
 
+/// The module of the reference that logs the messages of this file.
+const MODULE: &str = "optimization.search.moves";
+
 /// Geometry column of a storage in a pair move: the lowest state \[Wh\].
 pub const G_LOW: usize = 0;
 /// Geometry column: the width of a cell \[Wh\].
@@ -175,8 +178,23 @@ impl<'a> MoveContext<'a> {
         Ok(load)
     }
 
+    /// Returns the state of charge from which on a storage is not charged \[Wh\].
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("tuple index out of range")` for a storage the problem does not have.
+    pub fn full_wh(&self, storage: usize) -> Result<f64, Error> {
+        let problem = self.problem;
+        let unit = match storage.checked_sub(problem.batteries.len()) {
+            None => &problem.batteries[storage],
+            Some(vehicle) => tuple_item(&problem.vehicles, vehicle)?,
+        };
+        Ok(unit.max_soc_pct / 100.0 * unit.capacity_wh)
+    }
+
     /// Returns the lowest and highest state of charge a storage can reach, `None` if it
-    /// is fixed.
+    /// is fixed. A battery can start above its operating ceiling; its range then begins
+    /// there.
     ///
     /// # Errors
     ///
@@ -194,15 +212,15 @@ impl<'a> MoveContext<'a> {
                 .copied()
                 .ok_or_else(|| Error::numpy_index(0, 1, 0))
         };
-        let (unit, low) = if storage < self.batteries {
+        let (unit, low, high) = if storage < self.batteries {
             let unit = &problem.batteries[storage];
             let low = unit.min_soc_pct / 100.0 * unit.capacity_wh;
-            (unit, py::min(low, start(storage)?))
+            let low = py::min(low, start(storage)?);
+            (unit, low, py::max(self.full_wh(storage)?, start(storage)?))
         } else {
             let unit = tuple_item(&problem.vehicles, storage - self.batteries)?;
-            (unit, start(storage)?)
+            (unit, start(storage)?, self.full_wh(storage)?)
         };
-        let high = unit.max_soc_pct / 100.0 * unit.capacity_wh;
         if unit.capacity_wh <= 0.0 || high - low < 1.0 {
             return Ok(None);
         }
@@ -358,7 +376,7 @@ impl<'a> MoveContext<'a> {
             .valid
             .as_slice()
             .iter()
-            .map(|&flag| i64::from(flag))
+            .map(|&flag| i64::from(flag != 0))
             .sum();
         let effort = py::floor_div_int(settings.dp_transitions, py::max(valid, 1))?;
         let count = py::min(py::max(effort, settings.soc_nodes), settings.soc_nodes_max);
@@ -369,6 +387,11 @@ impl<'a> MoveContext<'a> {
         }
         if flag_target_wh > 0.0 && low < flag_target_wh && flag_target_wh < high {
             nodes.push(flag_target_wh);
+            nodes = unique(nodes);
+        }
+        let full = self.full_wh(storage)?;
+        if low < full && full < high {
+            nodes.push(full);
             nodes = unique(nodes);
         }
         // The penalty of the reserve changes its slope at the reserve: its levels are nodes.
@@ -431,7 +454,7 @@ impl<'a> MoveContext<'a> {
             valid: &table.valid,
             extra: &table.extra,
             low_wh: low,
-            high_wh: high,
+            high_wh: full,
             deadline: dp_deadline,
             penalty_target_wh: target_wh,
             penalty_per_wh: per_wh,
@@ -444,12 +467,15 @@ impl<'a> MoveContext<'a> {
             reserve_per_wh,
         };
         let mut chosen = NdArray::filled(&[slots, 4], 0.0);
-        solve_single(
+        let value = solve_single(
             &self.kern,
             &self.house(plan, sim, &load),
             &single,
             &mut chosen,
         )?;
+        if !value.is_finite() {
+            return Ok(None);
+        }
         Ok(Some(self.with_rows(plan, &[(storage, &chosen)])?))
     }
 
@@ -479,6 +505,10 @@ impl<'a> MoveContext<'a> {
         let unit = tuple_item(&problem.thermal, device)?;
         let (levels, counts) = heatplan::heat_levels(unit)?;
         let Some(thermal) = &sim.thermal else {
+            eos_log::warning!(
+                MODULE,
+                "The heat plan of device {device} has no simulation to plan against."
+            );
             return Ok(None); // no thermal result to plan against: no candidate
         };
         let storages = sim.soc_wh.shape()[0];
@@ -517,6 +547,10 @@ impl<'a> MoveContext<'a> {
             .iter()
             .any(|&unsupported| unsupported)
         {
+            eos_log::warning!(
+                MODULE,
+                "The heat plan of device {device} is not finite or above the table."
+            );
             return Ok(None); // the simulation cannot take it: no candidate
         }
         let mut candidate = plan.copy();
@@ -639,7 +673,7 @@ impl<'a> MoveContext<'a> {
             let (low, high) = [range_a, range_b][row];
             let geometry_row = &mut geometry.as_mut_slice()[row * 6..(row + 1) * 6];
             geometry_row[G_LOW] = low;
-            geometry_row[G_HIGH] = high;
+            geometry_row[G_HIGH] = self.full_wh(storage)?;
             geometry_row[G_WIDTH] = py::true_div(high - low, settings.pair_cells as f64)?;
             if storage >= self.batteries {
                 let (deadline, target_wh, per_wh) = self.target_penalty(storage)?;

@@ -1,0 +1,1240 @@
+{
+ "format": "eos-golden/3",
+ "case": "optimization/devices/thermal_blocks",
+ "function": "parity.targets.optimizationdevices:thermal_blocks",
+ "description": "Blocks without timezone as wall time of the site (a zone, none, an empty one), blocks with a timezone, a wall time that does not exist or exists twice, a block that ends at or before its start (the first in the order of the request), and blocks of an unknown or disabled heat source.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": []
+   },
+   "result": []
+  },
+  {
+   "label": "wall time in Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 12, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789552800000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789560000000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "wall time in New York",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "America/New_York",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 12, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "America/New_York"
+        },
+        "offset_us": -14400000000,
+        "epoch_us": 1789574400000000,
+        "tzname": "EDT",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "America/New_York"
+        },
+        "offset_us": -14400000000,
+        "epoch_us": 1789581600000000,
+        "tzname": "EDT",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "wall time without a site zone",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": null,
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 12, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "UTC"
+        },
+        "offset_us": 0,
+        "epoch_us": 1789560000000000,
+        "tzname": "UTC",
+        "dst_us": 0
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "UTC"
+        },
+        "offset_us": 0,
+        "epoch_us": 1789567200000000,
+        "tzname": "UTC",
+        "dst_us": 0
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "wall time with an empty site zone",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 12, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "UTC"
+        },
+        "offset_us": 0,
+        "epoch_us": 1789560000000000,
+        "tzname": "UTC",
+        "dst_us": 0
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "UTC"
+        },
+        "offset_us": 0,
+        "epoch_us": 1789567200000000,
+        "tzname": "UTC",
+        "dst_us": 0
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "wall time of pendulum",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "pendulum",
+         "fields": [2026, 9, 16, 12, 0, 0, 250000],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 12, 0, 0, 250000],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789552800250000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789560000000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "with a timezone",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": {
+          "type": "Timezone",
+          "key": "America/New_York"
+         }
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 16, 30, 0],
+         "fold": 0,
+         "tz": {
+          "type": "Timezone",
+          "key": "UTC"
+         }
+        }
+       ],
+       [
+        {
+         "kind": "datetime",
+         "class": "pendulum",
+         "fields": [2026, 9, 16, 11, 0, 0],
+         "fold": 0,
+         "tz": {
+          "type": "Timezone",
+          "key": "UTC"
+         }
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 18, 0, 0, 0],
+        "fold": 0,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789574400000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 18, 30, 0, 0],
+        "fold": 0,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789576200000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ],
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 13, 0, 0, 0],
+        "fold": 0,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789556400000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789560000000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "a wall time that does not exist",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 3, 29, 2, 30, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 3, 29, 4, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 3, 29, 3, 30, 0, 0],
+        "fold": 0,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1774747800000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 3, 29, 4, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1774749600000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "a wall time that exists twice",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 10, 25, 2, 30, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 10, 25, 2, 45, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 10, 25, 2, 30, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 3600000000,
+        "epoch_us": 1792891800000000,
+        "tzname": "CET",
+        "dst_us": 0
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 10, 25, 2, 45, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 3600000000,
+        "epoch_us": 1792892700000000,
+        "tzname": "CET",
+        "dst_us": 0
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "ends at its start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A block of heat source hp must end after its start: 2026-09-16 12:00:00+02:00 to 2026-09-16 12:00:00+02:00."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 0],
+       ["args", "blocks", 0, 1, 0, 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 0, "fields"],
+       ["args", "blocks", 0, 1, 0, 1, "fields"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "ends before its start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ],
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A block of heat source hp must end after its start: 2026-09-16 14:00:00+02:00 to 2026-09-16 12:00:00+02:00."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 0],
+       ["args", "blocks", 0, 1, 1, 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 0, "fields"],
+       ["args", "blocks", 0, 1, 1, 1, "fields"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 1],
+       ["args", "blocks", 0, 1, 1, 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 1, "fields"],
+       ["args", "blocks", 0, 1, 1, 0, "fields"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "ends at its start by the zones",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": {
+          "type": "Timezone",
+          "key": "UTC"
+         }
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A block of heat source hp must end after its start: 2026-09-16 14:00:00+02:00 to 2026-09-16 14:00:00+02:00."
+   }
+  },
+  {
+   "label": "ends after its start by the zones",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 30, 0],
+         "fold": 0,
+         "tz": {
+          "type": "Timezone",
+          "key": "UTC"
+         }
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "result": [
+    [
+     "hp",
+     [
+      [
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 0, 0, 0],
+        "fold": 1,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789560000000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       },
+       {
+        "kind": "datetime",
+        "class": "pendulum",
+        "fields": [2026, 9, 16, 14, 30, 0, 0],
+        "fold": 0,
+        "tz": {
+         "type": "Timezone",
+         "key": "Europe/Berlin"
+        },
+        "offset_us": 7200000000,
+        "epoch_us": 1789561800000000,
+        "tzname": "CEST",
+        "dst_us": 3600000000
+       }
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "the first of two faulty heat sources",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "zz",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ],
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "A block of heat source zz must end after its start: 2026-09-16 14:00:00+02:00 to 2026-09-16 12:00:00+02:00."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 1],
+       ["args", "blocks", 1, 1, 0, 0],
+       ["args", "blocks", 1, 1, 0, 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "blocks", 0, 1, 0, 1, "fields"],
+       ["args", "blocks", 1, 1, 0, 0, "fields"],
+       ["args", "blocks", 1, 1, 0, 1, "fields"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "unknown heat source",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "other",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Blocks supplied for unknown or disabled heat sources: ['other']."
+   }
+  },
+  {
+   "label": "disabled heat source",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1789546830250000
+    },
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2026, 9, 16, 10, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "timezone": "Europe/Berlin",
+    "blocks": [
+     [
+      "off",
+      []
+     ],
+     [
+      "hp",
+      [
+       [
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 12, 0, 0],
+         "fold": 0,
+         "tz": null
+        },
+        {
+         "kind": "datetime",
+         "class": "stdlib",
+         "fields": [2026, 9, 16, 14, 0, 0],
+         "fold": 0,
+         "tz": null
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Blocks supplied for unknown or disabled heat sources: ['off']."
+   }
+  }
+ ]
+}

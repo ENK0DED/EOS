@@ -80,6 +80,9 @@ pub struct SearchSettings {
     /// Cycles of one appliance are searched jointly while the number of combinations is
     /// at most this.
     pub appliance_joint_limit: i64,
+    /// Per battery whether a plan may limit its PV charge power; a missing entry means no.
+    /// Only used with a grid export limit.
+    pub battery_pv_limitable: Vec<bool>,
 }
 
 impl Default for SearchSettings {
@@ -116,6 +119,7 @@ impl Default for SearchSettings {
             time_budget_s: None,
             min_improvement_eur: 1e-9,
             appliance_joint_limit: 400,
+            battery_pv_limitable: Vec::new(),
         }
     }
 }
@@ -239,6 +243,17 @@ impl SearchSettings {
             self.pv_charge_switchable
         }
     }
+
+    /// Returns whether a plan may limit the power a battery charges from PV (default no).
+    ///
+    /// Port of `settings.py:SearchSettings.pv_limitable_of`.
+    #[must_use]
+    pub fn pv_limitable_of(&self, battery: usize) -> bool {
+        self.battery_pv_limitable
+            .get(battery)
+            .copied()
+            .unwrap_or(false)
+    }
 }
 
 /// Start slots a household appliance may use.
@@ -252,29 +267,65 @@ pub struct ApplianceSchedule {
     pub allowed_starts: Vec<Vec<i64>>,
     /// Minimum distance between the starts of consecutive cycles.
     pub min_gap_slots: i64,
-}
-
-/// Returns `slot >= previous + gap` of Python ints: the sum does not overflow (a gap of
-/// `i64::MAX` after slot 1 is beyond every slot).
-#[must_use]
-pub fn keeps_gap_after(slot: i64, previous: i64, gap: i64) -> bool {
-    i128::from(slot) >= i128::from(previous) + i128::from(gap)
-}
-
-/// Returns `slot <= latest - gap` of Python ints.
-#[must_use]
-pub fn keeps_gap_before(slot: i64, latest: i64, gap: i64) -> bool {
-    i128::from(slot) <= i128::from(latest) - i128::from(gap)
+    /// The same after a cycle that starts in slot 0, i.e. right away within the slot, which
+    /// can end one slot later; `None` for `min_gap_slots`.
+    pub first_gap_slots: Option<i64>,
 }
 
 impl ApplianceSchedule {
-    /// Returns a schedule with the default gap of the dataclass, 0.
+    /// Returns a schedule with the default gaps of the dataclass, 0 and `None`.
     #[must_use]
     pub fn new(allowed_starts: Vec<Vec<i64>>) -> Self {
         Self {
             allowed_starts,
             min_gap_slots: 0,
+            first_gap_slots: None,
         }
+    }
+
+    /// Returns the first slot at which the next cycle may start after the one at `start`.
+    ///
+    /// Port of `settings.py:ApplianceSchedule.next_start`. The sum is one of Python ints: it
+    /// does not overflow (a gap of `i64::MAX` after slot 1 is beyond every slot).
+    #[must_use]
+    pub fn next_start(&self, start: i64) -> i128 {
+        let first = self.first_gap_slots.unwrap_or(self.min_gap_slots);
+        i128::from(start)
+            + i128::from(if start == 0 {
+                first
+            } else {
+                self.min_gap_slots
+            })
+    }
+
+    /// Returns whether a cycle may start at `slot` after one that starts at `previous`:
+    /// `slot >= self.next_start(previous)`.
+    #[must_use]
+    pub fn starts_after(&self, slot: i64, previous: i64) -> bool {
+        i128::from(slot) >= self.next_start(previous)
+    }
+
+    /// Returns the starts of a cycle that leave the gap to the next one at `following`, in
+    /// their order.
+    ///
+    /// Port of `settings.py:ApplianceSchedule.starts_before`: a start in slot 0 fits if
+    /// `next_start(0) <= following`, another one if it is at most
+    /// `following - min_gap_slots`.
+    #[must_use]
+    pub fn starts_before(&self, allowed: &[i64], following: i64) -> Vec<i64> {
+        let latest = i128::from(following) - i128::from(self.min_gap_slots);
+        let first_fits = self.next_start(0) <= i128::from(following);
+        allowed
+            .iter()
+            .copied()
+            .filter(|&slot| {
+                if slot == 0 {
+                    first_fits
+                } else {
+                    i128::from(slot) <= latest
+                }
+            })
+            .collect()
     }
 
     /// Returns how many cycles can run and, per cycle, the start slots that allow it.
@@ -294,7 +345,7 @@ impl ApplianceSchedule {
         for cycle in 0..cycles {
             let mut allowed = tuple_item(&self.allowed_starts, cycle)?.clone();
             if let Some(previous) = previous {
-                allowed.retain(|&slot| keeps_gap_after(slot, previous, self.min_gap_slots));
+                allowed.retain(|&slot| self.starts_after(slot, previous));
             }
             let Some(&first) = allowed.first() else {
                 break;
@@ -307,7 +358,7 @@ impl ApplianceSchedule {
         for cycle in (0..count).rev() {
             let mut allowed = tuple_item(&self.allowed_starts, cycle)?.clone();
             if let Some(latest) = latest {
-                allowed.retain(|&slot| keeps_gap_before(slot, latest, self.min_gap_slots));
+                allowed = self.starts_before(&allowed, latest);
             }
             let last = allowed.last().copied();
             windows.push(allowed);
@@ -342,6 +393,7 @@ impl ApplianceSchedule {
         Ok(Self {
             allowed_starts: vec![slots; cycles],
             min_gap_slots: gap,
+            first_gap_slots: None,
         })
     }
 }

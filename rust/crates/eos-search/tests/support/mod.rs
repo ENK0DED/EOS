@@ -126,6 +126,13 @@ pub fn change_settings(settings: &mut SearchSettings, fields: &Value) -> Result<
             }
             "min_improvement_eur" => settings.min_improvement_eur = number(value)?,
             "appliance_joint_limit" => settings.appliance_joint_limit = value.as_i64()?,
+            "battery_pv_limitable" => {
+                settings.battery_pv_limitable = value
+                    .as_list()?
+                    .iter()
+                    .map(Value::as_bool)
+                    .collect::<Result<_, _>>()?;
+            }
             other => panic!("SearchSettings has no field {other:?}"),
         }
     }
@@ -211,6 +218,16 @@ pub fn settings_value(settings: &SearchSettings) -> Value {
             "appliance_joint_limit",
             Value::from(settings.appliance_joint_limit),
         ),
+        (
+            "battery_pv_limitable",
+            Value::list(
+                settings
+                    .battery_pv_limitable
+                    .iter()
+                    .copied()
+                    .map(Value::from),
+            ),
+        ),
     ])
 }
 
@@ -226,16 +243,30 @@ pub fn slot_lists(value: &Value) -> Result<Vec<Vec<i64>>, Error> {
         .collect()
 }
 
-/// Returns a schedule of a call: its arguments `allowed` and `gap`.
+/// Returns a recorded gap after a cycle in slot 0: `None` for none of its own.
+pub fn first_gap(value: &Value) -> Result<Option<i64>, Error> {
+    if value.is_null() {
+        Ok(None)
+    } else {
+        value.as_i64().map(Some)
+    }
+}
+
+/// Returns a schedule of a call: its arguments `allowed`, `gap` and, where the wrapper has
+/// it, `first`.
 pub fn schedule_of(call: &Call) -> Result<ApplianceSchedule, Error> {
     Ok(ApplianceSchedule {
         allowed_starts: slot_lists(call.arg("allowed")?)?,
         min_gap_slots: call.arg("gap")?.as_i64()?,
+        first_gap_slots: match call.arg("first") {
+            Ok(first) => first_gap(first)?,
+            Err(_) => None,
+        },
     })
 }
 
-/// Returns a space from recorded schedules: a list of `(allowed starts, gap)`, `None` for
-/// the default space.
+/// Returns a space from recorded schedules: a list of `(allowed starts, gap)` or
+/// `(allowed starts, gap, first gap)`, `None` for the default space.
 pub fn space(value: &Value) -> Result<Option<SearchSpace>, Error> {
     if value.is_null() {
         return Ok(None);
@@ -248,6 +279,10 @@ pub fn space(value: &Value) -> Result<Option<SearchSpace>, Error> {
             Ok(ApplianceSchedule {
                 allowed_starts: slot_lists(&parts[0])?,
                 min_gap_slots: parts[1].as_i64()?,
+                first_gap_slots: match parts.get(2) {
+                    Some(first) => first_gap(first)?,
+                    None => None,
+                },
             })
         })
         .collect::<Result<_, Error>>()?;
@@ -272,6 +307,10 @@ pub fn schedule_value(schedule: &ApplianceSchedule) -> Value {
             ),
         ),
         ("min_gap_slots", Value::from(schedule.min_gap_slots)),
+        (
+            "first_gap_slots",
+            schedule.first_gap_slots.map_or(Value::Null, Value::from),
+        ),
     ])
 }
 
@@ -352,6 +391,11 @@ pub fn thermal_value(unit: &ThermalParams) -> Value {
             Value::from(unit.max_electric_power_w()),
         ),
         ("reference_heat_w", Value::from(unit.reference_heat_w())),
+        ("expected_heat_w", Value::from(unit.expected_heat_w())),
+        (
+            "expected_slot_heat_w",
+            unit.expected_slot_heat_w().map_or(Value::Null, Value::from),
+        ),
         ("under_weight", Value::from(unit.under_weight())),
         ("name", Value::from(unit.name())),
         (

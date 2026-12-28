@@ -460,6 +460,227 @@
    }
   },
   {
+   "label": "limit",
+   "args": {
+    "fields": {
+     "battery_pv_limitable": [true, true, true]
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd999999999999a", "repr": "0.4"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe6666666666666", "repr": "0.7"},
+     {"$f64": "3fe999999999999a", "repr": "0.8"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": true,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400,
+    "battery_pv_limitable": [true, true, true]
+   }
+  },
+  {
+   "label": "limitsome",
+   "args": {
+    "fields": {
+     "battery_pv_limitable": [false, true],
+     "pv_charge_switchable": false,
+     "discharge_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": false,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400,
+    "battery_pv_limitable": [false, true]
+   }
+  },
+  {
+   "label": "limitrest",
+   "args": {
+    "fields": {
+     "battery_pv_limitable": [true],
+     "battery_discharge_levels": [
+      []
+     ],
+     "pv_charge_switchable": false
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd999999999999a", "repr": "0.4"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe6666666666666", "repr": "0.7"},
+     {"$f64": "3fe999999999999a", "repr": "0.8"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": false,
+    "battery_discharge_levels": [
+     []
+    ],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400,
+    "battery_pv_limitable": [true]
+   }
+  },
+  {
+   "label": "limitfewer",
+   "args": {
+    "fields": {
+     "battery_pv_limitable": [true, true, true],
+     "soc_nodes": 5,
+     "soc_nodes_max": 41,
+     "dp_transitions": 2000,
+     "pair_levels": 2,
+     "pair_cells": 6,
+     "pair_moves": ["ee", "eb", "bb"],
+     "start_orders": ["vehicles_first"],
+     "random_starts": 1,
+     "refine_factor": 2,
+     "max_passes": 3
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd999999999999a", "repr": "0.4"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe6666666666666", "repr": "0.7"},
+     {"$f64": "3fe999999999999a", "repr": "0.8"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": true,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 5,
+    "soc_nodes_max": 41,
+    "dp_transitions": 2000,
+    "pair_levels": 2,
+    "pair_cells": 6,
+    "pair_corridor": 1,
+    "pair_moves": ["ee", "eb", "bb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 2,
+    "random_starts": 1,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 3,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400,
+    "battery_pv_limitable": [true, true, true]
+   }
+  },
+  {
    "label": "pair move of a no-break space",
    "args": {
     "fields": {

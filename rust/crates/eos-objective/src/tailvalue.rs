@@ -6,14 +6,15 @@
 //! recursion over a grid of stored-energy states finds, per state at the end of the
 //! horizon, the best cash flow the battery can earn in the tail plus the continuation value
 //! after it. The lookahead uses the same slot kernel as the executable plan
-//! ([`eos_kernel::core::run_plan`], one slot at a time).
+//! ([`eos_kernel::core::run_plan`], one slot at a time), with the inverters without a
+//! battery beside that of the battery.
 //!
 //! The curve is neither monotone nor clamped: an empty battery can earn money by charging
 //! at negative prices and selling later.
 
 use eos_kernel::core::{
     self, DV_CHARGE_STORED, DV_DISCHARGE_RAW, KernelInputs, N_DEVICE, N_SERIES, N_TOTALS,
-    PlanArrays, SR_FEED_IN, SR_IMPORT, TO_COST, TO_REVENUE,
+    PlanArrays, SR_FEED_IN, SR_IMPORT, TO_COST, TO_IMPORT_EXCESS, TO_REVENUE,
 };
 use eos_kernel::selfconsumption::load_table;
 use eos_models::inverter::{
@@ -26,17 +27,19 @@ use eos_numeric::{NdArray, View2, np, py};
 use crate::Error;
 use crate::error::numpy_index;
 use crate::solutionmodel::{TailDiagnostics, TailPlanSlot};
-use crate::terminalvalue::{ValueCurve, interpolate, interpolate_with};
+use crate::terminalvalue::{ValueCurve, highest_soc_wh, interpolate, interpolate_with};
 
-/// A tail action: (PV charging allowed, local discharge allowed, grid charge level, export
+/// A tail action: (PV charging allowed, discharge ceiling, grid charge level, export
 /// level). `tailvalue.py:TailAction`.
-pub type TailAction = (i64, i64, f64, f64);
+pub type TailAction = (i64, f64, f64, f64);
 
 /// Returns the actions the lookahead chooses from in every slot.
 ///
 /// Port of `tailvalue.py:tail_actions`.
 ///
-/// Local discharge and grid charging allow PV charging. A switchable battery may idle with
+/// Local discharge takes the highest ceiling the battery may have (`discharge_limit`, the
+/// Python default is 1.0; not above 0, also NaN: no such action). Local discharge and grid
+/// charging allow PV charging. A switchable battery may idle with
 /// PV charging disabled. Direct battery sales always disable PV charging. A level counts
 /// if it is above 0 (not NaN).
 #[must_use]
@@ -45,23 +48,27 @@ pub fn tail_actions(
     export_rates: &[f64],
     direct_marketing: bool,
     pv_charge_switchable: bool,
+    discharge_limit: f64,
 ) -> Vec<TailAction> {
-    let mut actions: Vec<TailAction> = vec![(1, 0, 0.0, 0.0), (1, 1, 0.0, 0.0)];
+    let mut actions: Vec<TailAction> = vec![(1, 0.0, 0.0, 0.0)];
+    if discharge_limit > 0.0 {
+        actions.push((1, discharge_limit, 0.0, 0.0));
+    }
     actions.extend(
         charge_rates
             .iter()
             .filter(|&&rate| rate > 0.0)
-            .map(|&rate| (1, 0, rate, 0.0)),
+            .map(|&rate| (1, 0.0, rate, 0.0)),
     );
     if pv_charge_switchable {
-        actions.push((0, 0, 0.0, 0.0));
+        actions.push((0, 0.0, 0.0, 0.0));
     }
     if direct_marketing {
         actions.extend(
             export_rates
                 .iter()
                 .filter(|&&rate| rate > 0.0)
-                .map(|&rate| (0, 1, 0.0, rate)),
+                .map(|&rate| (0, 1.0, 0.0, rate)),
         );
     }
     actions
@@ -271,9 +278,12 @@ fn step(
     Ok(soc[0])
 }
 
-/// Returns the reward of the last step: revenue minus cost of the slot.
-fn reward(buffers: &Scratch) -> f64 {
-    buffers.totals[TO_REVENUE] - buffers.totals[TO_COST]
+/// Returns the reward of the last step: revenue minus cost of the slot, minus the price of
+/// its import above the limit.
+fn reward(buffers: &Scratch, import_excess_eur_per_wh: f64) -> f64 {
+    buffers.totals[TO_REVENUE]
+        - buffers.totals[TO_COST]
+        - buffers.totals[TO_IMPORT_EXCESS] * import_excess_eur_per_wh
 }
 
 /// Solves the tail backwards; writes values, operating and continuation part per state.
@@ -284,7 +294,8 @@ fn reward(buffers: &Scratch) -> f64 {
 /// the results hold the situation at the start of the tail (the end of the horizon).
 /// `value_table` (slots + 1 rows) keeps the value per state at the start of every slot,
 /// the last row being the continuation; [`replay_tail`] walks the tail forwards with it.
-/// An export action is skipped in a slot whose tariff is `<= 0` (not NaN); a slot where every
+/// `import_excess_eur_per_wh` prices import above the limit, as in the control horizon. An
+/// export action is skipped in a slot whose tariff is `<= 0` (not NaN); a slot where every
 /// action is skipped gives the value `-inf` and sets the operating and the continuation
 /// part of every state to 0.
 ///
@@ -296,6 +307,10 @@ fn reward(buffers: &Scratch) -> f64 {
 /// `TypingError` for an array of another number of dimensions than the reference's (of the
 /// kernel too, before anything is written, also for a tail without slots), and
 /// [`eos_models::Error::Undefined`] for a read or write outside an array.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parameters of the Python function"
+)]
 pub fn solve_tail(
     tail: &TailInputs<'_>,
     states: &[f64],
@@ -304,6 +319,7 @@ pub fn solve_tail(
     operating_out: &mut [f64],
     continuation_out: &mut [f64],
     value_table: &mut NdArray<f64>,
+    import_excess_eur_per_wh: f64,
 ) -> Result<(), Error> {
     let actions: Unchecked<'_, f64, 2> = Unchecked::of("actions", tail.actions)?;
     // Two or more dimensions: `value_table[slot, i] = value` writes every element of a part.
@@ -346,7 +362,7 @@ pub fn solve_tail(
                     tail,
                     actions.sub(action),
                 )?;
-                rewards[i] = reward(&buffers);
+                rewards[i] = reward(&buffers, import_excess_eur_per_wh);
             }
             for i in 0..count {
                 let candidate_operating =
@@ -472,6 +488,7 @@ pub fn replay_tail(
     start_state_wh: f64,
     trace: &mut NdArray<f64>,
     candidates: &mut NdArray<f64>,
+    import_excess_eur_per_wh: f64,
 ) -> Result<(), Error> {
     let actions: Unchecked<'_, f64, 2> = Unchecked::of("actions", tail.actions)?;
     let value_table: Unchecked<'_, f64, 2> = Unchecked::of("value_table", value_table)?;
@@ -491,7 +508,7 @@ pub fn replay_tail(
                 continue;
             }
             let next_state = step(&mut buffers, state, slot, tail, actions.sub(action))?;
-            let reward = reward(&buffers);
+            let reward = reward(&buffers, import_excess_eur_per_wh);
             let remaining = interpolate_with(states, value_table.sub(slot + 1), next_state, false)?;
             let candidate = reward + remaining;
             candidates.fill((slot, action), candidate)?;
@@ -554,6 +571,8 @@ pub struct TailTrace {
     pub conversion: f64,
     /// Slot duration \[h\].
     pub slot_duration_h: f64,
+    /// Price of import above the limit \[EUR/Wh\] (Python default 0.0).
+    pub import_excess_eur_per_wh: f64,
 }
 
 impl TailTrace {
@@ -592,7 +611,8 @@ pub struct TailCurveArgs<'a> {
     pub slot_duration_h: f64,
     /// Import prices of the tail \[EUR/Wh\].
     pub prices_per_wh: &'a [f64],
-    /// Base load of the tail, including expected appliance load \[Wh\].
+    /// Base load of the tail, including the expected load of the appliances and of the
+    /// planned heat pumps \[Wh\].
     pub load_wh: &'a [f64],
     /// PV generation of the tail \[Wh\].
     pub pv_wh: &'a [f64],
@@ -619,6 +639,20 @@ pub struct TailCurveArgs<'a> {
     /// Whether all pooled batteries permit switching off PV charging (Python default
     /// `True`).
     pub pv_charge_switchable: bool,
+    /// Highest ceiling of the local discharge, as factor of the rated power (Python default
+    /// 1.0).
+    pub discharge_limit: f64,
+    /// Grid import power limit \[W\]; `None` means unlimited (the Python default). A battery
+    /// that shaves peaks keeps to it as in the control horizon.
+    pub grid_import_limit_w: Option<f64>,
+    /// Price of import above that limit \[EUR/Wh\] (Python default 0.0).
+    pub import_excess_eur_per_wh: f64,
+    /// Most energy the battery can hold at the start of the tail \[Wh\]; `None` (the Python
+    /// default) for the operating ceiling or the higher initial state of `battery`.
+    pub highest_wh: Option<f64>,
+    /// Inverters without a battery (Python default: none). Their power carries PV to the
+    /// house and to the grid beside the inverter of the battery.
+    pub pv_inverters: &'a [InverterParams],
 }
 
 /// Returns `capacities.get(rate, 0.0)` of a Python dict of float keys.
@@ -657,12 +691,17 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
     }
     let battery = args.battery;
     let packed = pack_storages(std::slice::from_ref(battery), args.slot_duration_h, 1)?;
-    let inverters = pack_inverters(std::slice::from_ref(args.inverter))?;
+    let mut units = Vec::with_capacity(1 + args.pv_inverters.len());
+    units.push(args.inverter.clone());
+    units.extend(args.pv_inverters.iter().cloned());
+    let inverters = pack_inverters(&units)?;
     let capacity = battery.capacity_wh;
     let min_soc_wh = battery.min_soc_pct / 100.0 * capacity;
-    let max_soc_wh = battery.max_soc_pct / 100.0 * capacity;
+    let highest_wh = args
+        .highest_wh
+        .unwrap_or_else(|| highest_soc_wh(battery, std::slice::from_ref(battery)));
     let grid_points = linspace_count(args.grid_points)?;
-    let states = np::linspace(min_soc_wh, max_soc_wh, grid_points);
+    let states = np::linspace(min_soc_wh, highest_wh, grid_points);
     let reference = reference_dc_to_ac_efficiency(args.inverter, args.slot_duration_h)?;
     let usable: Vec<f64> = states
         .iter()
@@ -681,6 +720,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
         export_rates,
         args.direct_marketing,
         args.pv_charge_switchable,
+        args.discharge_limit,
     );
     let columns = if args.export_capacity_by_rate_wh.is_some() {
         5
@@ -690,7 +730,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
     let mut table = Vec::with_capacity(rows.len() * columns);
     for &(dc, discharge, ac_rate, export_rate) in &rows {
         #[allow(clippy::cast_precision_loss, reason = "the flags 0 and 1")]
-        table.extend([dc as f64, discharge as f64, ac_rate, export_rate]);
+        table.extend([dc as f64, discharge, ac_rate, export_rate]);
         if let Some(capacities) = args.export_capacity_by_rate_wh {
             table.push(capacity_of(capacities, export_rate));
         }
@@ -700,7 +740,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
         args.slot_duration_h,
         1.0,
         if args.direct_marketing { 1.0 } else { 0.0 },
-        f64::NAN,
+        args.grid_import_limit_w.unwrap_or(f64::NAN),
         args.grid_export_limit_w.unwrap_or(f64::NAN),
     ];
     let mut result_values = vec![0.0; grid_points];
@@ -729,6 +769,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
             min_soc_wh,
             conversion: battery.discharging_efficiency * reference,
             slot_duration_h: args.slot_duration_h,
+            import_excess_eur_per_wh: args.import_excess_eur_per_wh,
         };
         solve_tail(
             &built.inputs(),
@@ -738,6 +779,7 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
             &mut result_operating,
             &mut result_continuation,
             &mut value_table,
+            args.import_excess_eur_per_wh,
         )?;
         built.value_table = value_table;
         trace = Some(built);
@@ -796,7 +838,7 @@ fn linspace_count(num: i64) -> Result<usize, Error> {
 #[must_use]
 pub fn action_name(action: TailAction) -> &'static str {
     let (dc, discharge, ac_rate, export_rate) = action;
-    name_of(dc != 0, discharge != 0, ac_rate, export_rate)
+    name_of(dc != 0, discharge != 0.0, ac_rate, export_rate)
 }
 
 /// [`action_name`] of the truth values of the two flags.
@@ -897,16 +939,18 @@ pub fn tail_plan(
         start,
         &mut steps,
         &mut candidates,
+        trace.import_excess_eur_per_wh,
     )?;
     // `replay_tail` took the actions: they have two dimensions.
     let width = trace.actions.shape().get(1).copied().unwrap_or(0);
-    // The flags as `flag_of` gives them: Python ints of any size.
+    // The flag as `flag_of` gives it: a Python int of any size. The discharge ceiling is a
+    // float.
     let table: Vec<(f64, f64, f64, f64)> = (0..count)
         .map(|action| {
             let row = &trace.actions.as_slice()[action * width..(action + 1) * width];
             // `a[k]` of the row: numpy's IndexError behind its end.
             let item = |k: usize| -> Result<f64, Error> { Ok(row[numpy_index(k, width)?]) };
-            Ok((flag_of(item(0)?)?, flag_of(item(1)?)?, item(2)?, item(3)?))
+            Ok((flag_of(item(0)?)?, item(1)?, item(2)?, item(3)?))
         })
         .collect::<Result<_, Error>>()?;
     let names: Vec<&str> = table
@@ -964,7 +1008,8 @@ pub fn tail_plan(
             remaining_value_euro: row[RP_REMAINING],
             ac_charge_factor: ac_rate,
             dc_charge_allowed: dc,
-            discharge_allowed: discharge,
+            // `int(discharge > 0.0)`
+            discharge_allowed: if discharge > 0.0 { 1.0 } else { 0.0 },
             battery_grid_export_factor: export_rate,
         });
     }

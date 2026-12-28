@@ -9,7 +9,10 @@ have: a held full charge, an inverter that cannot charge from the grid, a discha
 the inverter with a single battery, charge power steps behind a grid import limit, a thermal
 device whose fixed power lies just above its electric power limit in one slot (the heat plan
 is infeasible), a thermal device that may never run, a thermal device whose first two operating
-heats are finite but sum to infinity, and a vehicle that is never plugged in;
+heats are finite but sum to infinity, a thermal device whose operating table starts at 0 W in
+every other slot (no minimum modulation), a vehicle that is never plugged in, and a feed-in limit
+that cuts PV off (``~curtail``: with one battery, with a held full charge, with a battery that
+starts above its operating ceiling, and with several batteries);
 ``<problem>~long`` repeats the forecasts and every per-slot value of the devices of a problem
 (the larger searches: ``many`` and ``rough`` four times, ``quarter`` twice).
 
@@ -28,6 +31,7 @@ from akkudoktoreos.devices.models.inverter import InverterParams
 from akkudoktoreos.devices.models.storage import StorageParams
 from akkudoktoreos.optimization.kernel import GridConnection, Plan, PlanningProblem
 from akkudoktoreos.optimization.objective import Objective, ObjectiveSettings, VehicleTarget
+from akkudoktoreos.optimization.search.checks import repair_plan
 from akkudoktoreos.optimization.search.settings import SearchSettings
 from parity.targets import objectivescenarios as osc
 
@@ -116,6 +120,14 @@ def _many_hold(p: PlanningProblem) -> dict[str, Any]:
     return {"batteries": tuple(batteries)}
 
 
+def _many_holdshave(p: PlanningProblem) -> dict[str, Any]:
+    # the battery with a reserve and an import threshold holds a full charge into its
+    # reserve window (slots 10 to 29)
+    batteries = list(p.batteries)
+    batteries[1] = replace(batteries[1], full_charge_hold_slots=13)
+    return {"batteries": tuple(batteries)}
+
+
 def _many_vstep(p: PlanningProblem) -> dict[str, Any]:
     (step,) = _rough(10, 1, 400.0, 900.0)
     return {"vehicles": _vehicle(p, 0, charge_power_step_w=step)}
@@ -128,6 +140,46 @@ def _many_away(p: PlanningProblem) -> dict[str, Any]:
 
 def _quarter_hold(p: PlanningProblem) -> dict[str, Any]:
     return {"batteries": _battery(p, 1, full_charge_hold_slots=6)}
+
+
+def _export_limit(p: PlanningProblem, seed: int, low: float, high: float) -> GridConnection:
+    (limit,) = _rough(seed, 1, low, high)
+    return replace(p.grid, export_limit_w=limit)
+
+
+def _small_curtail(p: PlanningProblem) -> dict[str, Any]:
+    return {"grid": _export_limit(p, 30, 1100.0, 1700.0)}
+
+
+def _small_curtailhold(p: PlanningProblem) -> dict[str, Any]:
+    return {
+        "grid": _export_limit(p, 31, 1100.0, 1700.0),
+        "batteries": _battery(p, 0, full_charge_hold_slots=4),
+    }
+
+
+def _small_curtailfull(p: PlanningProblem) -> dict[str, Any]:
+    # starts above its operating ceiling
+    return {
+        "grid": _export_limit(p, 32, 600.0, 900.0),
+        "batteries": _battery(p, 0, initial_soc_pct=93.0, max_soc_pct=80.0, min_soc_pct=10.0),
+    }
+
+
+def _house_curtail(p: PlanningProblem) -> dict[str, Any]:
+    return {"grid": _export_limit(p, 33, 1500.0, 2500.0)}
+
+
+def _many_curtail(p: PlanningProblem) -> dict[str, Any]:
+    return {"grid": _export_limit(p, 34, 2000.0, 3000.0)}
+
+
+def _many_curtailnone(p: PlanningProblem) -> dict[str, Any]:
+    # a battery without capacity and one without charge power: neither can limit its PV charge
+    batteries = list(p.batteries)
+    batteries[0] = replace(batteries[0], capacity_wh=0.0)
+    batteries[1] = replace(batteries[1], max_charge_power_w=0.0)
+    return {"grid": _export_limit(p, 35, 2000.0, 3000.0), "batteries": tuple(batteries)}
 
 
 # The thermal variants copy every device: a copy has not cached its kernel arrays yet
@@ -149,6 +201,17 @@ def _heated_huge(p: PlanningProblem) -> dict[str, Any]:
 def _heated_blocked(p: PlanningProblem) -> dict[str, Any]:
     blocked = np.ones(p.slots, dtype=bool)
     return {"thermal": (replace(p.thermal[0], blocked=blocked), replace(p.thermal[1]))}
+
+
+def _heated_zero(p: PlanningProblem) -> dict[str, Any]:
+    # No minimum modulation: the operating table of every other slot starts at 0 W.
+    unit = p.thermal[0]
+    heat = np.array(unit.operating_heat_w, dtype=float)
+    electric = np.array(unit.operating_electric_w, dtype=float)
+    heat[::2, 0] = 0.0
+    electric[::2, 0] = 0.0
+    changed = replace(unit, operating_heat_w=heat, operating_electric_w=electric)
+    return {"thermal": (changed, replace(p.thermal[1]))}
 
 
 def _tiled(value: Any, slots: int, times: int) -> Any:
@@ -194,6 +257,7 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "small~limit": _small_limit,
     "small~level": _small_level,
     "many~hold": _many_hold,
+    "many~holdshave": _many_holdshave,
     "many~vstep": _many_vstep,
     "many~away": _many_away,
     "quarter~hold": _quarter_hold,
@@ -203,6 +267,13 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "many~long": _long(4),
     "quarter~long": _long(2),
     "rough~long": _long(4),
+    "small~curtail": _small_curtail,
+    "small~curtailhold": _small_curtailhold,
+    "small~curtailfull": _small_curtailfull,
+    "house~curtail": _house_curtail,
+    "many~curtail": _many_curtail,
+    "many~curtailnone": _many_curtailnone,
+    "heated~zero": _heated_zero,
 }
 
 _problems: dict[str, PlanningProblem] = {}
@@ -298,6 +369,30 @@ def _settings_fields() -> dict[str, dict[str, Any]]:
         "badthermal": {"thermal_order": "middle"},
         "badmargin": {"warm_start_keep_margin_eur": -0.001},
         "badmoves": {"pair_moves": ("zz", "ee", "a'b", "zz", "Bb")},
+        "limit": {"battery_pv_limitable": (True, True, True)},
+        "limitsome": {
+            "battery_pv_limitable": (False, True),
+            "pv_charge_switchable": False,
+            "discharge_levels": (0.5, 1.0),
+        },
+        "limitrest": {
+            "battery_pv_limitable": (True,),
+            "battery_discharge_levels": ((),),
+            "pv_charge_switchable": False,
+        },
+        "limitfewer": {
+            "battery_pv_limitable": (True, True, True),
+            "soc_nodes": 5,
+            "soc_nodes_max": 41,
+            "dp_transitions": 2000,
+            "pair_levels": 2,
+            "pair_cells": 6,
+            "pair_moves": ("ee", "eb", "bb"),
+            "start_orders": ("vehicles_first",),
+            "random_starts": 1,
+            "refine_factor": 2,
+            "max_passes": 3,
+        },
     }
 
 
@@ -334,6 +429,37 @@ SETUPS = (
     ("flat", "default"),
     ("nothing", "default"),
 )
+
+# Setups with a feed-in limit that cuts PV off, for the PV charge ceilings (search settings
+# ``limit``, ``limitsome`` and ``limitrest``). Not part of ``SETUPS``: the cases of the other
+# setups stay as they are.
+LIMIT_SETUPS = (
+    ("small~curtail", "fixed"),
+    ("small~curtailhold", "fixed"),
+    ("small~curtailfull", "fixed"),
+    ("house~curtail", "none"),
+    ("many~curtail", "targets"),
+)
+
+
+def move_plan(problem_name: str, settings_name: str) -> Plan:
+    """Return the plan the cases of the moves start from: a repaired random plan.
+
+    With settings that let a battery limit its PV charge power (``limit...``) the plan has
+    PV charge ceilings between 0 and 1 in more than half of its slots.
+    """
+    task = problem(problem_name)
+    chosen = plan(problem_name, 3)
+    if not settings_name.startswith("limit"):
+        return repair_plan(task, chosen)
+    index = [name for name, _ in LIMIT_SETUPS].index(problem_name)
+    rng = np.random.default_rng(SEED + 500 + index)
+    chosen = chosen.copy()
+    shape = chosen.battery_pv_charge.shape
+    drawn = rng.random(shape)
+    chosen.battery_pv_charge = np.where(rng.random(shape) < 0.6, drawn, chosen.battery_pv_charge)
+    return repair_plan(task, chosen, settings=settings(settings_name))
+
 
 # Objectives of setups outside ``SETUPS`` (whose problems appear there once each).
 EXTRA_OBJECTIVES = (("many", "deadline"), ("quarter", "targets"))

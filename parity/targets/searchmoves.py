@@ -30,7 +30,6 @@ import numpy as np
 
 from akkudoktoreos.optimization.kernel import Plan
 from akkudoktoreos.optimization.kernel.simulate import simulate
-from akkudoktoreos.optimization.search import checks
 from akkudoktoreos.optimization.search.actions import ActionTable
 from akkudoktoreos.optimization.search.moves import MoveContext
 from parity.case import Case
@@ -61,6 +60,11 @@ def storage_range(
     """Call ``MoveContext.storage_range`` with the simulation of ``plan``."""
     ctx = _context(problem, objective, settings)
     return ctx.storage_range(storage, simulate(ctx.problem, plan))
+
+
+def full_wh(problem: str, objective: str, storage: int) -> float:
+    """Call ``MoveContext.full_wh``."""
+    return _context(problem, objective, "default").full_wh(storage)
 
 
 def target_penalty(problem: str, objective: str, storage: int) -> tuple[int, float, float]:
@@ -189,6 +193,7 @@ def _cases() -> list[Case]:
         for name, function, description in (
             ("move_context", move_context, "The constants of MoveContext of every setup."),
             ("storage_range", storage_range, "MoveContext.storage_range of every storage."),
+            ("full_wh", full_wh, "MoveContext.full_wh of every storage and one behind."),
             ("target_penalty", target_penalty, "MoveContext.target_penalty of every storage."),
             ("reserve", reserve, "MoveContext.reserve of every storage."),
             ("vehicle_value", vehicle_value, "MoveContext.vehicle_value of every storage."),
@@ -221,7 +226,7 @@ def _cases() -> list[Case]:
         task = ss.problem(problem)
         tag = f"{problem}: {objective}, {settings}"
         storages = len(task.batteries) + len(task.vehicles)
-        repaired = checks.repair_plan(task, ss.plan(problem, 3))
+        repaired = ss.move_plan(problem, settings)
         idle = Plan.idle(task)
         cases["move_context"].call(tag, problem, objective, settings)
         for storage in range(storages + 1):
@@ -230,6 +235,7 @@ def _cases() -> list[Case]:
                     f"{tag}, {name}, storage {storage}", problem, objective, settings, plan, storage
                 )
             cases["target_penalty"].call(f"{tag}, storage {storage}", problem, objective, storage)
+            cases["full_wh"].call(f"{tag}, storage {storage}", problem, objective, storage)
             cases["reserve"].call(f"{tag}, storage {storage}", problem, objective, storage)
             cases["vehicle_value"].call(f"{tag}, storage {storage}", problem, objective, storage)
         for storage in range(storages):

@@ -100,6 +100,15 @@ fn storage_helpers_match_python() -> Result<(), Error> {
         report.add(compare_outcome(call, actual));
         Ok(())
     })?;
+    replay("search/moves/full_wh", |call, report| {
+        let setup = Setup::of(&mut search, call, Some("default"))?;
+        let actual = setup
+            .context()
+            .full_wh(index(call, "storage")?)
+            .map(Value::from);
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })?;
     replay("search/moves/reserve", |call, report| {
         let setup = Setup::of(&mut search, call, Some("default"))?;
         let actual = setup

@@ -73,6 +73,7 @@ def _random_plans(scenario: str) -> list[Plan]:
             PLANS,
             rough_from=ROUGH_FROM,
             hollow=scenario == "hollow",
+            ceilings=scenario == "standby",
         )
     return _plans[scenario]
 
@@ -352,7 +353,9 @@ def _simulate_case(rng: np.random.Generator) -> Case:
         "the thermal devices, in the order of the checks, and the divisions by zero. Then "
         "the problems of one slot (EDGES of kernelscenarios): indices outside an efficiency "
         "curve that read another table inside the packed arrays, and decisions of the "
-        "kernel that only these problems show.",
+        "kernel that only these problems show: among them the standby of idle inverters "
+        "without PV (its part of the grid import limit, what ends it) and PV charge ceilings "
+        "between 0 and 1.",
     )
     for name in ks.VALID:
         case.call(f"{name}: plan 0", name, 0)
@@ -502,6 +505,51 @@ def _simulate_case(rng: np.random.Generator) -> Case:
         "rateshalf: with room for half of it, the level 0.5",
         "rateshalf",
         {"battery_grid_charge": one},
+    )
+    # The standby of idle inverters without PV, and its part of the grid import limit.
+    held = {"battery_discharge_limit": one * 0.0}
+    case.call(
+        "standbyshave: a discharging battery ends the standby of its inverter", "standbyshave"
+    )
+    case.call(
+        "standbyshave: a held battery covers the part of the limit the standby takes, which "
+        "ends the standby",
+        "standbyshave",
+        held,
+    )
+    case.call(
+        "standbyshave: a grid charge of a full battery comes to nothing, the standby stays",
+        "standbyshave",
+        {**held, "battery_grid_charge": one},
+    )
+    case.call(
+        "standbyshave: an empty held battery, the standby is import above the limit",
+        "standbyshave",
+        held,
+        0,
+        np.array([0.0]),
+    )
+    case.call(
+        "standbypair: a held battery cannot end the standby of the other inverter",
+        "standbypair",
+        held,
+    )
+    case.call("standbypair: the standby of the inverter without battery stays", "standbypair")
+    case.call(
+        "standbyresidue: a standby within 1e-9 above the limit is the limit itself",
+        "standbyresidue",
+    )
+    # PV charge ceilings: a share of the rated charge power, the rest is fed in.
+    for ceiling in (0.25, 1.0 - 2.0**-53, 1.0, 1.5, 5e-324, -0.0, -1.0, NAN, INF):
+        case.call(
+            f"ceiling: a PV charge ceiling of {ceiling!r}",
+            "ceiling",
+            {"battery_pv_charge": one * ceiling},
+        )
+    case.call(
+        "ceilingpart: the ceiling is energy of the part of slot 0 still ahead",
+        "ceilingpart",
+        {"battery_pv_charge": one * 0.5},
     )
     return case
 

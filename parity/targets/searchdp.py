@@ -34,7 +34,7 @@ from typing import Any, Callable
 import numpy as np
 
 from akkudoktoreos.optimization.kernel.simulate import simulate
-from akkudoktoreos.optimization.search import checks, dpkernel
+from akkudoktoreos.optimization.search import dpkernel
 from akkudoktoreos.optimization.search.moves import MoveContext
 from parity.case import Case
 from parity.targets import searchscenarios as ss
@@ -225,6 +225,12 @@ SETUPS = (
     ("moment", "targets", "default"),
     ("flat", "default", "default"),
     ("pvonly", "targets", "default"),
+    ("small~curtail", "fixed", "limit"),
+    ("small~curtailhold", "fixed", "limit"),
+    ("small~curtailfull", "fixed", "limit"),
+    ("small~curtail", "fixed", "limitrest"),
+    ("house~curtail", "none", "limit"),
+    ("many~curtail", "targets", "limitfewer"),
 )
 
 
@@ -239,7 +245,7 @@ def _record_moves(
     """Run the moves of a setup with recorders in place of the compiled planners."""
     task = ss.problem(problem)
     ctx = MoveContext(task, ss.objective(problem, objective), ss.settings(settings))
-    plan = checks.repair_plan(task, ss.plan(problem, 3))
+    plan = ss.move_plan(problem, settings)
     sim = simulate(task, plan)
     tag = f"{problem}: {objective}, {settings}"
     state: dict[str, Any] = {}
@@ -428,6 +434,26 @@ def _single_shape_cases(rng: np.random.Generator) -> Case:
         ),
         "chosen of one dimension": _varied(base, chosen=np.zeros(4 * slots)),
     }
+    # A slot without an admissible action gives inf; a mandatory action is taken also where
+    # it changes nothing; another entry than 0 and MANDATORY is an action as 1 is.
+    none = valid.copy()
+    none[slots // 2] = 0
+    calls["no action in a slot"] = _varied(base, valid=none)
+    calls["no action in slot 0"] = _varied(base, valid=np.zeros_like(valid))
+    calls["every action mandatory"] = _varied(base, valid=valid * dpkernel.MANDATORY)
+    charge = int(np.argmax(base["values"][0, :, 0]))
+    forced = np.zeros_like(valid)
+    forced[:, charge] = dpkernel.MANDATORY
+    full = base["nodes"][-1]
+    calls["grid charging mandatory, from a full battery"] = _varied(
+        base, valid=forced, soc_start=float(full)
+    )
+    optional = np.zeros_like(valid)
+    optional[:, charge] = 1
+    calls["grid charging only, from a full battery"] = _varied(
+        base, valid=optional, soc_start=float(full)
+    )
+    calls["entries of 3"] = _varied(base, valid=valid * 3)
     # A storage index beyond the storages: compiled code reaches storage 3 again at the
     # wrapped address (2**61 elements of 8 bytes are 2**64 bytes).
     storage_3 = _first_call(solve_single, "many", "targets", "many: targets, fewer, storage 3")
@@ -568,6 +594,11 @@ def _helper_cases(rng: np.random.Generator) -> list[Case]:
         "discharge": (0.0, 0.5, 1.0, 0.0),
         "export": (0.0, 1.0, 0.0, 0.5),
         "pv off": (0.0, 0.0, 0.0, 0.0),
+        "discharge under a PV ceiling": (0.0, 0.5, 0.4, 0.0),
+        "feed all PV in": (0.0, 1.0, 0.0, 0.0),
+        "export under a PV ceiling": (0.0, 1.0, 0.5, 0.5),
+        "a PV ceiling": (0.0, 0.0, 0.5, 0.0),
+        "discharge with a PV ceiling of NaN": (0.0, 0.5, NAN, 0.0),
     }
     low, high = 1000.0, 9000.0
     for name, action in actions.items():

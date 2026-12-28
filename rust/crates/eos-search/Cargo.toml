@@ -14,6 +14,7 @@ workspace = true
 [dependencies]
 eos-kernel.workspace = true
 eos-linprog.workspace = true
+eos-log.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
 eos-objective.workspace = true

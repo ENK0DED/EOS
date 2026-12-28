@@ -16143,6 +16143,1154 @@
    }
   },
   {
+   "label": "input PV charge limit UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": 2500
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=2500.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":2500.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 2500.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": 2500}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=2500.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3880000000000", "repr": "2500.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":2500.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 2500.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit true UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Value error, The limit is a power in watts, not a boolean.",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "The limit is a power in watts, not a boolean."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Value error, The limit is a power in watts, not a boolean. [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Value error, The limit is a power in watts, not a boolean.\",\"input\":true,\"ctx\":{\"error\":\"The limit is a power in watts, not a boolean.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit true UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Value error, The limit is a power in watts, not a boolean.",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "The limit is a power in watts, not a boolean."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Value error, The limit is a power in watts, not a boolean. [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Value error, The limit is a power in watts, not a boolean.\",\"input\":true,\"ctx\":{\"error\":\"The limit is a power in watts, not a boolean.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit false UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": false
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Value error, The limit is a power in watts, not a boolean.",
+       "input": false,
+       "ctx": {
+        "error": ["exception", "ValueError", "The limit is a power in watts, not a boolean."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Value error, The limit is a power in watts, not a boolean. [type=value_error, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Value error, The limit is a power in watts, not a boolean.\",\"input\":false,\"ctx\":{\"error\":\"The limit is a power in watts, not a boolean.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit false UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": false}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Value error, The limit is a power in watts, not a boolean.",
+       "input": false,
+       "ctx": {
+        "error": ["exception", "ValueError", "The limit is a power in watts, not a boolean."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Value error, The limit is a power in watts, not a boolean. [type=value_error, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Value error, The limit is a power in watts, not a boolean.\",\"input\":false,\"ctx\":{\"error\":\"The limit is a power in watts, not a boolean.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=0.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":0.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 0.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit zero UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=0.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":0.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 0.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit none UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=None, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": null
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": null,
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": null,
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit none UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=None, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": null
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": null,
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": null,
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit negative UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": {"$f64": "bfe0000000000000", "repr": "-0.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit negative UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": -0.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bfe0000000000000", "repr": "-0.5"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit negative zero UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=-0.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":-0.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": -0.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit negative zero UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": -0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=-0.0, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "8000000000000000", "repr": "-0.0"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":-0.0,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": -0.0, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": "2500.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=2500.5, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":2500.5,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 2500.5, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit text UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": \"2500.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "FRBCInstruction(id='battery1@00000000-0000-4000-8000-0000000000bb', execution_time=DateTime(2024, 10, 27, 3, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), abnormal_condition=False, type='FRBCInstruction', actuator_id='inverter', operation_mode_id='charge', operation_mode_factor=0.5, peak_shaving_threshold_w=8000.0, pv_charge_limit_w=2500.5, resource_id='battery1')",
+     "fields_set": ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+     "value": [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 3, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+       "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"}
+      },
+      ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "peak_shaving_threshold_w", "pv_charge_limit_w", "type"],
+      null
+     ],
+     "dump": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 3, 0, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ],
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"},
+      "resource_id": "battery1"
+     },
+     "dump_python_json": {
+      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+      "execution_time": "2024-10-27T03:00:00+01:00",
+      "abnormal_condition": false,
+      "type": "FRBCInstruction",
+      "actuator_id": "inverter",
+      "operation_mode_id": "charge",
+      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+      "pv_charge_limit_w": {"$f64": "40a3890000000000", "repr": "2500.5"},
+      "resource_id": "battery1"
+     },
+     "dump_json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":2500.5,\"resource_id\":\"battery1\"}",
+     "eos_dump_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": 2500.5, \"resource_id\": \"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit inf text UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": "inf"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit inf text UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": \"inf\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit nan UTC python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": {
+     "id": "battery1@00000000-0000-4000-8000-0000000000bb",
+     "execution_time": "2024-10-27T03:00:00+01:00",
+     "abnormal_condition": false,
+     "type": "FRBCInstruction",
+     "actuator_id": "inverter",
+     "operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "peak_shaving_threshold_w": 8000,
+     "pv_charge_limit_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "input PV charge limit nan UTC json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "FRBCInstruction",
+    "data": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27T03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000, \"pv_charge_limit_w\": NaN}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "FRBCInstruction",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "pv_charge_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for FRBCInstruction\npv_charge_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"pv_charge_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
    "label": "input factor one int UTC python",
    "args": {
     "ctx": {

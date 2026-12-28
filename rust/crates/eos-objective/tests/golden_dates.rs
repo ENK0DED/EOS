@@ -11,7 +11,8 @@ use eos_objective::fullcharge::{
     full_charge_deadline, full_charge_hold_start,
 };
 use eos_objective::reserve::{
-    default_reserve_time_windows, reserve_window_mask, reserve_window_percent,
+    MarginBattery, default_reserve_time_windows, reserve_load_margin_wh, reserve_window_mask,
+    reserve_window_percent,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_time::context::with_context;
@@ -98,6 +99,33 @@ fn reserve_window_percent_matches_python() -> Result<(), Error> {
                     .collect(),
             )
         });
+        Ok(call.compare_outcome(actual))
+    })
+}
+
+#[test]
+fn reserve_load_margin_wh_matches_python() -> Result<(), Error> {
+    replay("objective/reserve/reserve_load_margin_wh", |call| {
+        let float = |name: &str| call.arg(name)?.as_f64();
+        let battery = MarginBattery {
+            reserve_percent: match call.arg("reserve_percent")? {
+                Value::Null => None,
+                other => Some(other.as_f64()?),
+            },
+            min_soc_percent: float("min_soc_percent")?,
+            max_soc_percent: float("max_soc_percent")?,
+            capacity_wh: float("capacity_wh")?,
+        };
+        let actual = reserve_load_margin_wh(
+            &sequence(call)?,
+            &battery,
+            &datetime(call.arg("slot0_datetime")?)?,
+            call.arg("start_slot")?.as_i64()?,
+            call.arg("end_slot")?.as_i64()?,
+            number(call.arg("slot_seconds")?)?,
+            float("first_slot_fraction")?,
+        )
+        .map(|margin| Value::List(margin.into_iter().map(Value::Float).collect()));
         Ok(call.compare_outcome(actual))
     })
 }

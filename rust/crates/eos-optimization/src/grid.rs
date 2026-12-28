@@ -13,7 +13,10 @@ use eos_time::timedelta::Num;
 use eos_time::tz::TzArg;
 
 use crate::error::{Error, Result};
-use crate::forecast::{MAX_FORECAST_SLOTS, PredictionSource, bounded_forecast_array};
+use crate::forecast::{
+    ForecastCoverage, ForecastCoverageWindow, MAX_FORECAST_SLOTS, PredictionSource,
+    bounded_forecast_array,
+};
 use crate::pyops::{ceil_int, floor_int, format_g, trunc_int};
 
 /// `(later - earlier).total_seconds()` of two pendulum date-times (an `Interval`).
@@ -302,9 +305,8 @@ impl Forecasts {
 /// Reads one forecast series on the local-day grid, without filling gaps.
 ///
 /// Port of `grid.py:read_series`: `supplied` values are taken as they are; otherwise the
-/// providers are updated once (`updated`) and the series is read from the origin of the
-/// grid to `start + prediction_hours`; `energy` converts power \[W\] to energy per slot
-/// \[Wh\].
+/// series is read from the origin of the grid to `start + prediction_hours`; `energy`
+/// converts power \[W\] to energy per slot \[Wh\]. The request updates the providers.
 ///
 /// # Errors
 ///
@@ -315,18 +317,11 @@ pub fn read_series(
     key: &str,
     energy: bool,
     supplied: Option<&[f64]>,
-    updated: Option<&mut bool>,
 ) -> Result<Vec<f64>> {
     if let Some(values) = supplied {
         return Ok(values.to_vec());
     }
     grid.check_live_forecast()?;
-    if let Some(flag) = updated
-        && !*flag
-    {
-        prediction.update_data()?;
-        *flag = true;
-    }
     let end = add_hours(&grid.start, grid.prediction_hours)?;
     let series = prediction.key_to_raw_series(key)?;
     let mut values = bounded_forecast_array(
@@ -344,15 +339,24 @@ pub fn read_series(
     Ok(values)
 }
 
-/// The end of the contiguous finite stretch of `values[start:]`, capped at `limit`.
+/// `_valid_forecast_slots` for one value: finite, and not negative where `nonnegative`.
+fn valid_forecast_slot(value: f64, nonnegative: bool) -> bool {
+    value.is_finite() && (!nonnegative || value >= 0.0)
+}
+
+/// The end of the contiguous usable stretch of `values[start:]`, capped at `limit`: finite
+/// values, with `nonnegative` also none below zero.
 ///
 /// Port of `grid.py:finite_prefix`, with Python's slice: a start beyond the end gives the
 /// capped end, which may lie before `start`.
 #[must_use]
-pub fn finite_prefix(values: &[f64], start: i64, limit: i64) -> i64 {
+pub fn finite_prefix(values: &[f64], start: i64, limit: i64, nonnegative: bool) -> i64 {
     let mut end = (values.len() as i64).min(limit);
     let (from, to) = slice_bounds(values.len(), start, end);
-    if let Some(offset) = values[from..to].iter().position(|value| !value.is_finite()) {
+    if let Some(offset) = values[from..to]
+        .iter()
+        .position(|&value| !valid_forecast_slot(value, nonnegative))
+    {
         end = start + offset as i64;
     }
     end
@@ -381,13 +385,15 @@ fn slice(values: &[f64], start: i64, end: i64) -> Vec<f64> {
 
 /// Checks the series and cuts them to the control horizon plus the effective tail.
 ///
-/// Port of `grid.py:slice_forecasts`. The request logs the warning for a shortened
-/// tail using [`tail_shortened_message`].
+/// Port of `grid.py:slice_forecasts`. The tail ends before the first slot without a finite
+/// value or with negative PV or load. The request logs the warning for a shortened tail
+/// using [`tail_shortened_message`].
 ///
 /// # Errors
 ///
-/// `ValueError` for an empty forecast, one that does not cover the control horizon,
-/// missing or invalid values in it, or negative PV or load energy.
+/// `ForecastCoverageError` (with the coverage of the series) for an empty forecast, one
+/// that does not cover the control horizon, missing or invalid values in it, or negative
+/// PV or load energy.
 pub fn slice_forecasts(
     grid: &TimeGrid,
     pv: &[f64],
@@ -395,24 +401,59 @@ pub fn slice_forecasts(
     prices: &[f64],
     tariffs: &[f64],
 ) -> Result<Forecasts> {
-    let stop = grid.first + grid.control_slots + grid.requested_tail_slots;
-    let limiting: Vec<String> = [
-        ("load", load),
-        ("pv", pv),
-        ("import price", prices),
-        ("feed-in tariff", tariffs),
-    ]
-    .iter()
-    .filter(|(_, values)| finite_prefix(values, grid.first, stop) < stop)
-    .map(|(name, _)| (*name).to_owned())
-    .collect();
+    let first = grid.first;
+    let last = first + grid.control_slots;
+    let stop = last + grid.requested_tail_slots;
+    let forecast_series = [
+        ("load", load, true),
+        ("pv", pv, true),
+        ("import price", prices, false),
+        ("feed-in tariff", tariffs, false),
+    ];
+    // Common-length slicing would hide valid slots in the longer series.
+    let window = |start: i64, end: i64| -> ForecastCoverageWindow {
+        let valid = |values: &[f64], nonnegative: bool| -> i64 {
+            let (from, to) = slice_bounds(values.len(), start, end);
+            values[from..to]
+                .iter()
+                .filter(|&&value| valid_forecast_slot(value, nonnegative))
+                .count() as i64
+        };
+        ForecastCoverageWindow {
+            requested_slots: end - start,
+            pv: valid(pv, true),
+            load: valid(load, true),
+            import_price: valid(prices, false),
+            feed_in_tariff: valid(tariffs, false),
+        }
+    };
+    let coverage_error = |message: String| -> Error {
+        Error::forecast_coverage(
+            message,
+            ForecastCoverage {
+                control: window(first, last),
+                tail: window(last, stop),
+            },
+        )
+    };
+    let prefix_ends: Vec<(&str, i64)> = forecast_series
+        .iter()
+        .map(|&(name, values, nonnegative)| (name, finite_prefix(values, first, stop, nonnegative)))
+        .collect();
+    let limiting: Vec<String> = prefix_ends
+        .iter()
+        .filter(|&&(_, end)| end < stop)
+        .map(|&(name, _)| name.to_owned())
+        .collect();
     let length = pv
         .len()
         .min(load.len())
         .min(prices.len())
         .min(tariffs.len());
     if length == 0 {
-        return Err(Error::value("Forecast series must be nonempty."));
+        return Err(coverage_error(
+            "Forecast series must be nonempty.".to_owned(),
+        ));
     }
     let (pv, load, prices, tariffs) = (
         &pv[..length],
@@ -420,11 +461,9 @@ pub fn slice_forecasts(
         &prices[..length],
         &tariffs[..length],
     );
-    let first = grid.first;
-    let last = first + grid.control_slots;
     if (length as i64) < last {
-        return Err(Error::value(
-            "Forecast does not cover the positive control horizon.",
+        return Err(coverage_error(
+            "Forecast does not cover the positive control horizon.".to_owned(),
         ));
     }
     for (name, values) in [
@@ -439,7 +478,7 @@ pub fn slice_forecasts(
         if let Some(&index) = missing.first() {
             let left = add_seconds(&grid.origin, index * grid.interval_seconds)?;
             let right = add_seconds(&left, grid.interval_seconds)?;
-            return Err(Error::value(format!(
+            return Err(coverage_error(format!(
                 "Missing or invalid {name} within the control horizon. First invalid \
                  interval: [{}, {}); {} invalid interval(s).",
                 left.isoformat('T')?,
@@ -452,13 +491,17 @@ pub fn slice_forecasts(
         .iter()
         .any(|values| slice(values, first, last).iter().any(|&value| value < 0.0))
     {
-        return Err(Error::value("PV and load energy must be nonnegative."));
+        return Err(coverage_error(
+            "PV and load energy must be nonnegative.".to_owned(),
+        ));
     }
-    let requested = grid.control_slots + grid.requested_tail_slots;
-    let mut available = requested;
-    for values in [load, pv, prices, tariffs] {
-        available = available.min(finite_prefix(values, first, first + requested) - first);
-    }
+    // The shortest original prefix already accounts for the common-length cut.
+    let available = prefix_ends
+        .iter()
+        .map(|&(_, end)| end)
+        .min()
+        .unwrap_or(stop)
+        - first;
     let tail = 0_i64.max(available - grid.control_slots);
     let stop = first + grid.control_slots + tail;
     let cut = |values: &[f64]| slice(values, first, stop);

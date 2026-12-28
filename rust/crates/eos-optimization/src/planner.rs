@@ -24,10 +24,13 @@ use eos_time::datetime::DateTime;
 use crate::error::{Error, Result};
 use crate::grid::seconds_between;
 use crate::solution::{
-    OutcomeParts, PlanningOutcome, Statistics, build_outcome, column, item, row, row_mut,
-    terminal_value_of,
+    OutcomeParts, PlanningOutcome, Statistics, build_outcome, check_output_names, column, item,
+    row, row_mut, terminal_value_of,
 };
 use crate::task::{PlanningTask, PlanningWarning};
+
+/// The module of the reference that logs the messages of this file.
+const MODULE: &str = "optimization.planner";
 
 /// `request/devices.py:APPLIANCE_COUNT_INVALID`.
 pub const APPLIANCE_COUNT_INVALID: &str = "appliance_count_invalid";
@@ -165,7 +168,7 @@ pub fn devices_of(task: &PlanningTask<'_>, ids: &[String]) -> Result<Vec<DeviceR
         .collect();
     if !unknown.is_empty() {
         let names: Vec<&str> = known.iter().map(|(key, _)| *key).collect();
-        return Err(Error::value(format!(
+        return Err(Error::rejection(format!(
             "Unknown devices in changed_devices: {}; planned devices are {}.",
             sorted_repr(&unknown),
             sorted_repr(&names)
@@ -197,10 +200,19 @@ pub fn shifted_start(
         return Ok(None);
     };
     if previous.signature != signature_of(task) {
+        eos_log::info!(
+            MODULE,
+            "Warm start ignored: the devices, horizon or slot duration changed."
+        );
         return Ok(None);
     }
     let elapsed = seconds_between(&task.grid.start, &previous.start)?;
     if elapsed < 0.0 {
+        eos_log::warning!(
+            MODULE,
+            "Warm start ignored: it starts after this run ({}).",
+            previous.start.str().map_err(|e| Error::of(&e))?
+        );
         return Ok(None);
     }
     let shift = eos_numeric::py::floor_div(elapsed, task.grid.interval_seconds as f64)
@@ -209,6 +221,11 @@ pub fn shifted_start(
         return Err(Error::undefined("a shift beyond 64 bits"));
     };
     if shift >= task.problem.slots() as i64 {
+        eos_log::info!(
+            MODULE,
+            "Warm start ignored: all {} slots have elapsed.",
+            task.problem.slots()
+        );
         return Ok(None);
     }
     Ok(Some(shift_plan(
@@ -236,13 +253,14 @@ pub struct PlanningRun<'r> {
 ///
 /// # Errors
 ///
-/// `ValueError` for an unknown device id, an electrical plan that violates the allowed
-/// control values, an objective that is not finite, or a control no operation mode
-/// carries; the errors of the parts.
+/// `ValueError` for an unknown device id, device ids whose results would overwrite each
+/// other, an electrical plan that violates the allowed control values, an objective that
+/// is not finite, or a control no operation mode carries; the errors of the parts.
 pub fn run_planning<'a>(
     task: PlanningTask<'a>,
     run: PlanningRun<'_>,
 ) -> Result<PlanningOutcome<'a>> {
+    check_output_names(&task)?;
     let affected = devices_of(&task, run.changed_devices)?;
     plan(
         task,
@@ -316,6 +334,13 @@ fn hold_valid_heat(
             item(&task.thermal, device)?.source_id.clone(),
             reasons.len(),
         ));
+        eos_log::warning!(
+            MODULE,
+            "The heat plan of {} violates the allowed values ({}); it is replaced by a valid \
+             one.",
+            unit.name(),
+            reasons[0]
+        );
     }
     let result = simulate(problem, &plan, 0, None, None, None)?;
     let objective_value = objective.evaluate(&plan, &result, None)?;
@@ -471,7 +496,7 @@ fn plan<'a>(
             )));
         }
         if !found.objective.total_eur.is_finite() {
-            return Err(Error::value(
+            return Err(Error::rejection(
                 "The objective of the plan is not finite. Check for very large prices, penalties \
                  and values of vehicle energy (soc_value_steps).",
             ));

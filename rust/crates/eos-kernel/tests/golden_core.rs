@@ -193,6 +193,48 @@ fn discharge_to_ac_each() -> Result<(), Error> {
 }
 
 #[test]
+fn idle_standby_wh() -> Result<(), Error> {
+    replay("kernel/core/idle_standby_wh", |call, report| {
+        let actual = core::idle_standby_wh(
+            &array(call, "i_fields")?,
+            &floats(call, "grid_factor")?,
+            &floats(call, "discharged_raw")?,
+            float(call, "slot_h")?,
+            float(call, "scale")?,
+            call.arg("left_out")?.as_i64()?,
+        );
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
+fn idle_standby_wh_each() -> Result<(), Error> {
+    replay("kernel/core/idle_standby_wh_each", |call, report| {
+        let i_fields = array(call, "i_fields")?;
+        let grid_factor = array(call, "grid_factor")?;
+        let discharged_raw = array(call, "discharged_raw")?;
+        let scale = floats(call, "scale")?;
+        let left_out = call.arg("left_out")?.to_i64s()?;
+        let actual: Vec<f64> = (0..scale.len())
+            .map(|row| {
+                core::idle_standby_wh(
+                    &i_fields,
+                    View2::of(&grid_factor).row(row),
+                    View2::of(&discharged_raw).row(row),
+                    float(call, "slot_h")?,
+                    scale[row],
+                    left_out[row],
+                )
+                .map_err(|error| panic!("a sweep does not fail: {error}"))
+            })
+            .collect::<Result<_, Error>>()?;
+        report.add(call.compare_result(actual));
+        Ok(())
+    })
+}
+
+#[test]
 fn shave_peak() -> Result<(), Error> {
     replay("kernel/core/shave_peak", |call, report| {
         let given = packed(call)?;
@@ -213,10 +255,12 @@ fn shave_peak() -> Result<(), Error> {
             &given.curve_x,
             &given.curve_y,
             View2::of(&limits),
+            &floats(call, "grid_factor")?,
             &mut spare,
             index(call, "slot")?,
             float(call, "import_wh")?,
             float(call, "import_cap")?,
+            call.arg("count_standby")?.as_bool()?,
             float(call, "slot_h")?,
             float(call, "scale")?,
             &floats(call, "floor_wh")?,
@@ -257,10 +301,12 @@ fn shave_peak_each() -> Result<(), Error> {
                 &given.curve_x,
                 &given.curve_y,
                 View2::of(&limits),
+                &floats(call, "grid_factor")?,
                 &mut spare.clone(),
                 index(call, "slot")?,
                 import_wh,
                 float(call, "import_cap")?,
+                call.arg("count_standby")?.as_bool()?,
                 float(call, "slot_h")?,
                 float(call, "scale")?,
                 &floor_wh,

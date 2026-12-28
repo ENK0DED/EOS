@@ -1,7 +1,6 @@
 //! `devices/devices.py`: status reports between runs. Settings live in eos-devsettings.
 
 use crate::{Error, Result};
-use eos_coremodel::pydantic::pydantic_base_model;
 use eos_devsettings::common::{field, instance, int_of};
 use eos_emplan::emplan::plan::resource_status;
 use eos_pydantic::adapter::TypeAdapter;
@@ -26,22 +25,6 @@ impl ResourceKey {
         (&self.resource_id, self.actuator_id.as_deref())
     }
 }
-
-/// File operations needed by `ResourceRegistry.save/load`.
-pub trait RegistryCache {
-    /// Replace the file, truncating any previous content.
-    ///
-    /// # Errors
-    /// The cache write failed.
-    fn replace(&mut self, key: &str, text: &str) -> Result<()>;
-    /// Read the cached JSON if present.
-    ///
-    /// # Errors
-    /// The cache lookup failed.
-    fn read(&self, key: &str) -> Result<Option<String>>;
-}
-
-const KEY: &str = "resource_registry";
 
 /// `ResourceRegistry` owned by the EMS. The clock comes from the caller.
 pub struct ResourceRegistry {
@@ -122,84 +105,12 @@ impl ResourceRegistry {
         }
         Ok(self.history.get(key).map_or(&[], Vec::as_slice))
     }
-
-    /// `model_dump_json(indent=4)` of the reference.
-    ///
-    /// # Errors
-    /// Python converts a ResourceKey to a dict, which cannot key a dict.
-    pub fn dump(&self) -> Result<String> {
-        if !self.latest.is_empty() || !self.history.is_empty() {
-            return Err(Error::new("TypeError", "unhashable type: 'dict'"));
-        }
-        Ok(format!(
-            "{{\n    \"keep_history\": {},\n    \"history_size\": {},\n    \"latest\": {{}},\n    \"history\": {{}}\n}}",
-            self.keep_history, self.history_size
-        ))
-    }
-
-    /// Write the registry to the resource registry cache file.
-    ///
-    /// # Errors
-    /// Serialization or cache errors.
-    pub fn save(&self, cache: &mut dyn RegistryCache) -> Result<()> {
-        // CacheFileStore.create reuses an existing file or creates an empty one
-        // before serialization. A failed dump leaves that file unchanged.
-        if cache.read(KEY)?.is_none() {
-            cache.replace(KEY, "")?;
-        }
-        cache.replace(KEY, &self.dump()?)
-    }
-
-    /// `load` leaves the previous registry unchanged on a malformed file.
-    /// Returns the diagnostic for the caller to log.
-    ///
-    /// # Errors
-    /// The cache lookup failed.
-    pub fn load(&mut self, cache: &dyn RegistryCache) -> Result<Option<String>> {
-        let Some(text) = cache.read(KEY)? else {
-            return Ok(None);
-        };
-        match Self::decode(&text) {
-            Ok(loaded) => {
-                *self = loaded;
-                Ok(None)
-            }
-            Err(e) => Ok(Some(format!("Can not load resource registry: {e}"))),
-        }
-    }
-
-    fn decode(text: &str) -> Result<Self> {
-        // JSON object keys are strings. None can validate as a ResourceKey.
-        let empty = || Field::factory("dict", || Value::Dict(Dict::new()));
-        let class = pydantic_base_model("ResourceRegistry")
-            .field(
-                "keep_history",
-                Type::Bool,
-                Field::default(Value::Bool(false)),
-            )
-            .field("history_size", Type::Int, Field::default(Value::from(100)))
-            .field("latest", Type::bare_dict(), empty())
-            .field("history", Type::bare_dict(), empty())
-            .build();
-        let data = eos_coremodel::pyjson::loads(text)?;
-        let value = eos_pydantic::model::model_validate(&class, &data, None)?;
-        let model = instance(&value).ok_or_else(|| Error::value("Expected registry"))?;
-        for name in ["latest", "history"] {
-            if !matches!(field(model,name),Value::Dict(d) if d.is_empty()) {
-                return Err(Error::value("Invalid resource key"));
-            }
-        }
-        Ok(Self::new(
-            matches!(field(model, "keep_history"), Value::Bool(true)),
-            int_of(field(model, "history_size")).ok_or_else(|| Error::undefined("history size"))?,
-        ))
-    }
 }
 
 use crate::requestdevices::{Appliance, Devices, Inverter, Storage};
 use eos_devsettings::{
-    batterysettings::batteries_common_settings,
-    common::{before, model_before, settings_base, value_error},
+    batterysettings::{as_vehicle, batteries_common_settings},
+    common::{after, before, model_before, settings_base, value_error},
     formersettings::move_former_import_limit,
     gridsettings::grid_connection_settings,
     heatsourcesettings::{WarningSink, heat_source_settings},
@@ -298,6 +209,26 @@ pub fn devices_common_settings(
                     )));
                 }
                 result.insert(key.clone(), item);
+            }
+            Ok(Value::Dict(result))
+        }),
+    )
+    .field_validator(
+        &["electric_vehicles"],
+        "_default_vehicle_profile",
+        after(|value| {
+            // `DevicesCommonSettings._default_vehicle_profile`: a vehicle without an explicit
+            // profile gets the one of an AC charger.
+            let Value::Dict(vehicles) = value else {
+                return Ok(value.clone());
+            };
+            let mut result = Dict::new();
+            for (key, vehicle) in vehicles.iter() {
+                let vehicle = match vehicle {
+                    Value::Model(vehicle) => Value::Model(Box::new(as_vehicle(vehicle))),
+                    other => other.clone(),
+                };
+                result.insert(key.clone(), vehicle);
             }
             Ok(Value::Dict(result))
         }),
@@ -408,41 +339,5 @@ impl<'a> Devices<'a> {
                     .map(|i| i.device.settings.device_id.clone()),
             )
             .collect()
-    }
-}
-
-impl RegistryCache for &eos_cache::coreabc::Registry {
-    fn replace(&mut self, key: &str, text: &str) -> Result<()> {
-        use eos_cache::filestore::{CacheFileStore, CreateOptions};
-        let store = CacheFileStore::new(self)?;
-        let file = store.create(
-            self,
-            key,
-            &CreateOptions {
-                mode: "w+".into(),
-                suffix: Some(".json".into()),
-                ..Default::default()
-            },
-        )?;
-        file.seek(0)?;
-        file.write(&eos_cache::pyfile::Data::Text(text.to_owned()))?;
-        file.truncate(None)?;
-        file.flush()?;
-        Ok(())
-    }
-
-    fn read(&self, key: &str) -> Result<Option<String>> {
-        use eos_cache::filestore::CacheFileStore;
-        let store = CacheFileStore::new(self)?;
-        let Some(file) = store.get(key, &Default::default())? else {
-            return Ok(None);
-        };
-        file.seek(0)?;
-        match file.read()? {
-            eos_cache::pyfile::Data::Text(text) => Ok(Some(text)),
-            eos_cache::pyfile::Data::Bytes(bytes) => String::from_utf8(bytes)
-                .map(Some)
-                .map_err(|e| Error::value(e.to_string())),
-        }
     }
 }

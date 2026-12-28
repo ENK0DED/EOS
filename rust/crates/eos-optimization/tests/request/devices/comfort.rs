@@ -124,7 +124,10 @@ impl ThermalData for History<'_> {
             ("blocked", Value::list(input.blocked.clone().unwrap())),
             ("defrost", fields(input.pump.defrost.as_ref().unwrap())),
             ("protection_min_c", list(&input.protection)),
-            ("reference_room_c", input.reference.unwrap().into()),
+            (
+                "reference_room_c",
+                input.reference.as_deref().map_or(Value::Null, list),
+            ),
             (
                 "max_electric_power_w",
                 input.source.max_power_w.unwrap().into(),
@@ -172,18 +175,20 @@ fn presence_weighted_inputs() -> Result<(), Error> {
             let resolver = ThermalResolver {
                 sources: &[source],
                 zones: &BTreeMap::from([("living".into(), zone)]),
-                blocks: &BTreeMap::from([("hp".into(), blocks)]),
+                blocks: &vec![("hp".into(), blocks)],
                 age: 300,
                 allow_provisional: false,
                 data: Some(&history),
+                timezone: Some("Europe/Berlin"),
             };
             let mut prediction = Provider {
                 origin: g.origin.timestamp().unwrap() as i64,
                 step: 3600,
                 series: vec![
-                    ("weather_temp_air".into(), vec![4.; 48]),
-                    ("weather_relative_humidity".into(), vec![63.; 48]),
+                    ("weather_temp_air".into(), vec![Some(4.); 48]),
+                    ("weather_relative_humidity".into(), vec![Some(63.); 48]),
                 ],
+                error: None,
                 updates: 0,
             };
             let (devices, _) = resolver.resolve(&g, &mut prediction, false).unwrap();

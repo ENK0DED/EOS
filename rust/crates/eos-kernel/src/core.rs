@@ -14,7 +14,7 @@
 //!    inverter and its state of charge. With a grid import limit, the held ones that shave
 //!    peaks then cover only the load above it.
 //! 4. PV surplus charges the batteries that may charge from PV, in the order of the
-//!    inverters.
+//!    inverters, each up to its PV charge ceiling.
 //! 5. What is left is fed in up to the inverter capacity; the rest is curtailed (a loss).
 //! 6. Direct marketing: batteries with an export level discharge into the grid.
 //! 7. Grid charging of the batteries, in the order of the inverters; its AC energy is load
@@ -178,7 +178,7 @@ pub struct PlanArrays<'a> {
     pub plan_grid_charge: View2<'a, f64>,
     /// Battery discharge ceilings, `(batteries, slots)`.
     pub plan_discharge_limit: View2<'a, f64>,
-    /// Battery PV charge permissions, `(batteries, slots)`.
+    /// Battery PV charge ceilings, `(batteries, slots)`.
     pub plan_pv_charge: View2<'a, f64>,
     /// Battery grid export levels, `(batteries, slots)`.
     pub plan_export: View2<'a, f64>,
@@ -196,7 +196,7 @@ pub struct BatchPlanArrays<'a> {
     pub plans_grid_charge: &'a NdArray<f64>,
     /// Battery discharge ceilings, `(plans, batteries, slots)`.
     pub plans_discharge_limit: &'a NdArray<f64>,
-    /// Battery PV charge permissions, `(plans, batteries, slots)`.
+    /// Battery PV charge ceilings, `(plans, batteries, slots)`.
     pub plans_pv_charge: &'a NdArray<f64>,
     /// Battery grid export levels, `(plans, batteries, slots)`.
     pub plans_export: &'a NdArray<f64>,
@@ -216,9 +216,7 @@ impl<'a> BatchPlanArrays<'a> {
     ///
     /// # Errors
     ///
-    /// `TypingError` if an array does not have three dimensions. [`run_batch`] itself also
-    /// takes PV charge permissions of more dimensions, as the reference does; the plan of
-    /// such a batch has no [`PlanArrays`].
+    /// `TypingError` if an array does not have three dimensions.
     pub fn plan(&self, plan: usize) -> Result<PlanArrays<'a>, Error> {
         Ok(PlanArrays {
             plan_grid_charge: View2::plane_unchecked(
@@ -247,9 +245,7 @@ impl<'a> BatchPlanArrays<'a> {
 struct PlanViews<'a> {
     grid_charge: Unchecked<'a, f64, 2>,
     discharge_limit: View2<'a, f64>,
-    /// `run_batch` takes permissions of more than three dimensions: a permission is then
-    /// an array, see [`is_zero`].
-    pv_charge: Leading<'a, f64, 2>,
+    pv_charge: Unchecked<'a, f64, 2>,
     export: Unchecked<'a, f64, 2>,
     vehicle_charge: Unchecked<'a, f64, 2>,
     starts: Unchecked<'a, i64, 2>,
@@ -261,7 +257,7 @@ impl<'a> PlanViews<'a> {
         Self {
             grid_charge: plan.plan_grid_charge.unchecked("plan_grid_charge"),
             discharge_limit: plan.plan_discharge_limit,
-            pv_charge: plan.plan_pv_charge.leading("plan_pv_charge"),
+            pv_charge: plan.plan_pv_charge.unchecked("plan_pv_charge"),
             export: plan.plan_export.unchecked("plan_export"),
             vehicle_charge: plan.plan_vehicle_charge.unchecked("plan_vehicle_charge"),
             starts: plan.plan_starts.unchecked("plan_starts"),
@@ -273,7 +269,7 @@ impl<'a> PlanViews<'a> {
 struct BatchViews<'a> {
     grid_charge: Unchecked<'a, f64, 3>,
     discharge_limit: Unchecked<'a, f64, 3>,
-    pv_charge: Leading<'a, f64, 3>,
+    pv_charge: Unchecked<'a, f64, 3>,
     export: Unchecked<'a, f64, 3>,
     vehicle_charge: Unchecked<'a, f64, 3>,
     starts: Unchecked<'a, i64, 3>,
@@ -282,12 +278,14 @@ struct BatchViews<'a> {
 impl<'a> BatchViews<'a> {
     /// Returns the views; an array of a number of dimensions the reference is not compiled
     /// for is an error. Measured for every array and 0 to 5 dimensions (numba 0.68.1): each
-    /// needs three, and the PV charge permissions three or more.
+    /// needs three. The PV charge ceilings are numbers the code calculates with, so a part
+    /// of more dimensions does not compile (`kernel/core/run_batch_given` "many: PV charge
+    /// permissions with a last dimension of 1").
     fn of(plans: &BatchPlanArrays<'a>) -> Result<Self, Error> {
         Ok(Self {
             grid_charge: Unchecked::of("plans_grid_charge", plans.plans_grid_charge)?,
             discharge_limit: Unchecked::of("plans_discharge_limit", plans.plans_discharge_limit)?,
-            pv_charge: Leading::of("plans_pv_charge", plans.plans_pv_charge)?,
+            pv_charge: Unchecked::of("plans_pv_charge", plans.plans_pv_charge)?,
             export: Unchecked::of("plans_export", plans.plans_export)?,
             vehicle_charge: Unchecked::of("plans_vehicle_charge", plans.plans_vehicle_charge)?,
             starts: Unchecked::of("plans_starts", plans.plans_starts)?,
@@ -563,12 +561,73 @@ pub fn discharge_to_ac(
     ))
 }
 
+/// Returns the standby demand of the inverters that are idle in a slot without PV \[Wh\].
+///
+/// Port of `core.py:idle_standby_wh`, compiled code.
+///
+/// An inverter is idle without a battery, and while its battery neither discharged nor is
+/// to be charged from the grid. An inverter whose planned charge comes to nothing, e.g. of
+/// a full battery, does not count here. `left_out` is an inverter that does not count, -1
+/// for none.
+///
+/// # Errors
+///
+/// `TypingError` for inverter fields of another number of dimensions than two. See
+/// [`Error`] for a battery number or an array length that makes the compiled code read
+/// outside an array.
+pub fn idle_standby_wh(
+    i_fields: &NdArray<f64>,
+    grid_factor: &[f64],
+    discharged_raw: &[f64],
+    slot_h: f64,
+    scale: f64,
+    left_out: i64,
+) -> Result<f64, Error> {
+    let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    idle_standby_of(
+        i_fields_at,
+        grid_factor,
+        discharged_raw,
+        slot_h,
+        scale,
+        left_out,
+    )
+}
+
+/// [`idle_standby_wh`] on the view of the inverter fields.
+fn idle_standby_of(
+    i_fields_at: Unchecked<'_, f64, 2>,
+    grid_factor: &[f64],
+    discharged_raw: &[f64],
+    slot_h: f64,
+    scale: f64,
+    left_out: i64,
+) -> Result<f64, Error> {
+    let mut standby_wh = 0.0;
+    for inverter in 0..i_fields_at.shape()[0] {
+        let battery = battery_of(i_fields_at, inverter)?;
+        if i64::try_from(inverter).is_ok_and(|number| number == left_out) {
+            continue;
+        }
+        if battery >= 0
+            && (read("grid_factor", grid_factor, inverter)? > 0.0
+                || read("discharged_raw", discharged_raw, battery)? > 0.0)
+        {
+            continue;
+        }
+        standby_wh += i_fields_at.get([inverter, inv::F_STANDBY_POWER_W])? * slot_h * scale;
+    }
+    Ok(standby_wh)
+}
+
 /// Discharges the held batteries that shave peaks to cover the import above the limit.
 ///
 /// Port of `core.py:shave_peak`, compiled code.
 ///
-/// Without a limit `import_cap` is NaN, and every comparison with it is false. `floor_wh`
-/// is the discharge floor per storage in this slot.
+/// Only for a grid with an import limit. `floor_wh` is the discharge floor per storage in
+/// this slot. `count_standby`: the standby of the idle inverters is added to the import
+/// later (no PV), so it takes its part of the limit. A battery that discharges ends the
+/// standby of its own inverter.
 ///
 /// Returns `(import_wh, losses_wh)`: the import that is left and the losses.
 ///
@@ -593,10 +652,12 @@ pub fn shave_peak(
     curve_x: &NdArray<f64>,
     curve_y: &NdArray<f64>,
     plan_discharge_limit: View2<'_, f64>,
+    grid_factor: &[f64],
     spare: &mut [f64],
     slot: usize,
     import_wh: f64,
     import_cap: f64,
+    count_standby: bool,
     slot_h: f64,
     scale: f64,
     floor_wh: &[f64],
@@ -614,15 +675,29 @@ pub fn shave_peak(
             continue;
         }
         let battery = storage_index(battery);
-        let above = import_wh > import_cap;
         if s_fields_at.get([battery, sto::F_PEAK_SHAVING])? == 0.0
             || plan_discharge_limit_at.get([battery, slot])? > 0.0
             || read("spare", spare, inverter)? <= 0.0
-            || !above
         {
             continue;
         }
-        let excess = import_wh - import_cap;
+        let mut target_wh = import_cap;
+        if count_standby {
+            let own = i64::try_from(inverter).expect("an inverter of an array");
+            target_wh -=
+                idle_standby_of(i_fields_at, grid_factor, discharged_raw, slot_h, scale, own)?;
+            if import_wh <= target_wh {
+                // held, it adds the standby of its own inverter
+                target_wh = import_cap
+                    - idle_standby_of(i_fields_at, grid_factor, discharged_raw, slot_h, scale, -1)?;
+            }
+            target_wh = py::max(target_wh, 0.0);
+        }
+        let above = import_wh > target_wh;
+        if !above {
+            continue;
+        }
+        let excess = import_wh - target_wh;
         let left = read("spare", spare, inverter)?;
         let (delivered, losses) = discharge_to_ac(
             s_fields,
@@ -651,7 +726,7 @@ pub fn shave_peak(
         // `>=`: a delivery that is exactly the excess minus the tolerance counts as
         // covering it.
         if delivered >= excess * (1.0 - 1e-12) {
-            import_wh = import_cap; // no rounding residue above the limit
+            import_wh = target_wh; // no rounding residue above the limit
         } else {
             import_wh -= delivered;
         }
@@ -1038,27 +1113,33 @@ fn run_plan_into(
         // none), before PV is charged and fed in. They do not cover the grid charging of
         // other batteries: it stays an excess with its penalty.
         let import_cap = import_limit_w * slot_h * scale;
-        let (shaved_load, losses) = shave_peak(
-            s_fields,
-            s_tables,
-            soc,
-            &mut discharged_raw,
-            &mut discharged_dc,
-            &mut discharged_ac,
-            i_fields,
-            curve_x,
-            curve_y,
-            plan_discharge_limit,
-            &mut spare,
-            slot,
-            remaining_load,
-            import_cap,
-            slot_h,
-            scale,
-            &floor_wh,
-        )?;
-        losses_inverter += losses;
-        let mut grid_import = shaved_load;
+        let limited = !import_cap.is_nan();
+        if limited {
+            let (shaved_load, losses) = shave_peak(
+                s_fields,
+                s_tables,
+                soc,
+                &mut discharged_raw,
+                &mut discharged_dc,
+                &mut discharged_ac,
+                i_fields,
+                curve_x,
+                curve_y,
+                plan_discharge_limit,
+                &grid_factor,
+                &mut spare,
+                slot,
+                remaining_load,
+                import_cap,
+                generation == 0.0,
+                slot_h,
+                scale,
+                &floor_wh,
+            )?;
+            remaining_load = shaved_load;
+            losses_inverter += losses;
+        }
+        let mut grid_import = remaining_load;
 
         if pv_surplus != 0.0 {
             let mut remaining_surplus = pv_surplus;
@@ -1068,8 +1149,20 @@ fn run_plan_into(
                     continue;
                 }
                 let battery = storage_index(battery);
-                if is_zero(plan_pv_charge_at.part([battery, slot])?)? {
+                let pv_ceiling = plan_pv_charge_at.get([battery, slot])?;
+                if pv_ceiling <= 0.0 {
                     continue;
+                }
+                let mut offered = remaining_surplus;
+                // 1 leaves only the limits of the battery itself
+                if pv_ceiling < 1.0 {
+                    let ceiling_wh = pv_ceiling
+                        * s_fields_at.get([battery, sto::F_MAX_CHARGE_W])?
+                        * slot_h
+                        * scale;
+                    if ceiling_wh < offered {
+                        offered = ceiling_wh;
+                    }
                 }
                 let (stored, losses) = sto::charge(
                     s_fields,
@@ -1080,7 +1173,7 @@ fn run_plan_into(
                     &mut charged_stored,
                     &charge_cap,
                     battery,
-                    remaining_surplus,
+                    offered,
                     0.0,
                     false,
                     slot_h,
@@ -1088,8 +1181,8 @@ fn run_plan_into(
                 )?;
                 remaining_surplus = remaining_surplus - stored - losses;
                 if remaining_surplus < 0.0 {
-                    // Not reached. The battery was offered the surplus r and took a raw
-                    // input x <= r (or any x if one of them is NaN, and then the test is
+                    // Not reached. The battery was offered at most the surplus r and took
+                    // a raw input x <= r (or any x if one of them is NaN, and then the test is
                     // false); the losses are fl(x - stored). Subtraction rounds
                     // monotonically, so fl(r - stored) >= fl(x - stored) = losses, and the
                     // difference of the two is not negative.
@@ -1213,6 +1306,18 @@ fn run_plan_into(
 
         // Grid charging: its AC energy is load and import. The batteries that shave peaks
         // come last, as only they are cut to what is left of the limit.
+        let mut standby_import = 0.0;
+        if limited && generation == 0.0 {
+            standby_import = idle_standby_of(
+                i_fields_at,
+                &grid_factor,
+                &discharged_raw,
+                slot_h,
+                scale,
+                -1,
+            )?;
+            standby_import = py::max(standby_import - feed_in, 0.0);
+        }
         for last in [false, true] {
             for inverter in 0..inverters {
                 let mut factor = grid_factor[inverter];
@@ -1221,8 +1326,7 @@ fn run_plan_into(
                 }
                 // A positive level was only set for an inverter with a battery.
                 let battery = storage_index(battery_of(i_fields_at, inverter)?);
-                let cut =
-                    s_fields_at.get([battery, sto::F_PEAK_SHAVING])? != 0.0 && !import_cap.is_nan();
+                let cut = s_fields_at.get([battery, sto::F_PEAK_SHAVING])? != 0.0 && limited;
                 if cut != last {
                     continue;
                 }
@@ -1231,7 +1335,7 @@ fn run_plan_into(
                 if cut {
                     // Cut the level before charging, so a lower one still counts as
                     // requested.
-                    headroom = py::max(import_cap - grid_import, 0.0);
+                    headroom = py::max(import_cap - standby_import - grid_import, 0.0);
                     let rated_wh =
                         i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale;
                     let dc_headroom = if points > 0 {
@@ -1334,6 +1438,34 @@ fn run_plan_into(
                     battery,
                     charged_before + ac_energy,
                 )?;
+            }
+        }
+
+        // PV is pooled across inverters. At night, charge standby only on idle units.
+        // Active converters already account for losses in their curves. Use actual
+        // transfers, including clipped requests at a full battery.
+        if generation == 0.0 {
+            let mut standby_wh = 0.0;
+            for inverter in 0..inverters {
+                let battery = battery_of(i_fields_at, inverter)?;
+                if battery < 0
+                    || (read("grid_charged_ac", &grid_charged_ac, battery)? == 0.0
+                        && read("discharged_raw", &discharged_raw, battery)? == 0.0)
+                {
+                    standby_wh +=
+                        i_fields_at.get([inverter, inv::F_STANDBY_POWER_W])? * slot_h * scale;
+                }
+            }
+            if standby_wh > 0.0 {
+                // An exporting sibling can supply the auxiliary AC demand.
+                let supplied = py::min(feed_in, standby_wh);
+                feed_in -= supplied;
+                grid_import += standby_wh - supplied;
+                if limited && import_cap < grid_import && grid_import <= import_cap * (1.0 + 1e-9) {
+                    grid_import = import_cap; // no rounding residue above the limit
+                }
+                consumption += standby_wh;
+                losses_inverter += standby_wh;
             }
         }
 
