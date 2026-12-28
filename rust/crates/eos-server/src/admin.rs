@@ -52,6 +52,8 @@ impl Stores<'_> {
     /// # Errors
     ///
     /// Propagates a load failure without calling the subsequent stores.
+    /// A measurement file that can neither be read nor renamed is one: the next save would
+    /// replace it.
     pub fn load(&mut self) -> Result<()> {
         cache_load(self.cache).map_err(DataError::from_core)?;
         let loaded = self.measurement.load(self.fs, self.folder)?;

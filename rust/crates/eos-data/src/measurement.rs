@@ -64,6 +64,7 @@ pub struct Measurement {
     pub sequence: DataSequence,
     pub(crate) settings: Settings,
     sensors: BTreeMap<String, MeasurementChannelSettings>,
+    file_set_aside: bool,
 }
 
 /// `SENSOR_POWER_MAX_GAP_SECONDS`: the longest gap over which the reading of a heat source
@@ -202,6 +203,7 @@ impl Measurement {
             sequence,
             settings,
             sensors: BTreeMap::new(),
+            file_set_aside: false,
         })
     }
 
@@ -731,12 +733,18 @@ impl Measurement {
                     .parent()
                     .join(format!("measurement.json.invalid-{stamp}"));
                 // The next save fails or replaces the file, as in the reference.
-                let _ = std::fs::rename(fs.os_path(&path), fs.os_path(&kept));
+                self.file_set_aside = std::fs::rename(fs.os_path(&path), fs.os_path(&kept)).is_ok();
             }
             return Ok(false);
         }
         self.sequence.snapshot_saved();
         Ok(true)
+    }
+
+    /// Whether [`Self::load`] kept a file it could not read under another name since the
+    /// last call.
+    pub fn take_file_set_aside(&mut self) -> bool {
+        std::mem::take(&mut self.file_set_aside)
     }
 
     /// File-validation part of Measurement.load.

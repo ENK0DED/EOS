@@ -470,6 +470,15 @@ impl Prediction {
             .map(DataSequence::pending_writes)
             .sum()
     }
+    /// Whether a provider skipped stored records it could not read since the last call.
+    pub fn take_unreadable(&mut self) -> bool {
+        self.data
+            .providers
+            .iter_mut()
+            .filter_map(|p| p.sequence_mut().take_unreadable_report())
+            .count()
+            > 0
+    }
     /// Save all providers.
     pub fn save(&mut self) -> Result<bool> {
         self.data.save()

@@ -10912,7 +10912,7 @@ their date-time in UTC. Files of former versions hold local times, in the second
 hour of a clock change as a datetime with its fold (`tests/data/former_storage.db`).
 Where a date-time does not match its key, the key is right. A record that cannot be
 read is skipped, by deletions, vacuum and compaction too, and stays in the database;
-`DataSequence::take_unreadable_report` gives the message to log. Vacuum and deletions
+`DataSequence::take_unreadable_report` tells the server to log it once. Vacuum and deletions
 therefore read what they remove. Open failures and keys that are no timestamp
 propagate to the caller (Python skips such a key on loading). Migration of arbitrary
 Python files is outside scope.
@@ -10920,7 +10920,8 @@ Python files is outside scope.
 `Measurement::save` returns true with a database even if nothing was written. A failed
 write of `measurement.json` is an error here, the reference logs it and returns false; both
 keep the former file. `load` renames a file that cannot be read to
-`measurement.json.invalid-<UTC time>`.
+`measurement.json.invalid-<UTC time>` and the server logs that and starts; it refuses to
+start only if the file cannot be renamed, as the next save would replace it.
 
 `Measurement::with_settings` and `reconfigure` take the measurement section, device
 keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
