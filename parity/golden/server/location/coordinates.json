@@ -1,0 +1,558 @@
+{
+ "format": "eos-golden/3",
+ "case": "server/location/coordinates",
+ "function": "parity.targets.serverlocation:coordinates",
+ "description": "Numbers, texts and other values of JSON as latitude and as longitude.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "latitude: float",
+   "args": {
+    "latitude": "52.5",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "404a400000000000", "repr": "52.5"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: float",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "52.5"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "404a400000000000", "repr": "52.5"}
+   ]
+  },
+  {
+   "label": "latitude: int",
+   "args": {
+    "latitude": "13",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "402a000000000000", "repr": "13.0"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: int",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "13"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "402a000000000000", "repr": "13.0"}
+   ]
+  },
+  {
+   "label": "latitude: text",
+   "args": {
+    "latitude": "\"48.137\"",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: text",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"48.137\""
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "40481189374bc6a8", "repr": "48.137"}
+   ]
+  },
+  {
+   "label": "latitude: text with spaces, underscore and sign",
+   "args": {
+    "latitude": "\" +1_0.5\\n\"",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "4025000000000000", "repr": "10.5"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: text with spaces, underscore and sign",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\" +1_0.5\\n\""
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4025000000000000", "repr": "10.5"}
+   ]
+  },
+  {
+   "label": "latitude: text with other digits",
+   "args": {
+    "latitude": "\"\u0661\u0662.\u0665\"",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "4029000000000000", "repr": "12.5"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: text with other digits",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"\u0661\u0662.\u0665\""
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4029000000000000", "repr": "12.5"}
+   ]
+  },
+  {
+   "label": "latitude: text with an exponent",
+   "args": {
+    "latitude": "\"1e1\"",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "4024000000000000", "repr": "10.0"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: text with an exponent",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"1e1\""
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4024000000000000", "repr": "10.0"}
+   ]
+  },
+  {
+   "label": "latitude: empty text",
+   "args": {
+    "latitude": "\"\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: empty text",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"\""
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: word",
+   "args": {
+    "latitude": "\"unknown\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: word",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"unknown\""
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: comma",
+   "args": {
+    "latitude": "\"52,5\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: comma",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"52,5\""
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: true",
+   "args": {
+    "latitude": "true",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: true",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "true"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: false",
+   "args": {
+    "latitude": "false",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: false",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "false"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: null",
+   "args": {
+    "latitude": "null",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: null",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "null"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: list",
+   "args": {
+    "latitude": "[52.5]",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: list",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "[52.5]"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: dict",
+   "args": {
+    "latitude": "{}",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: dict",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "{}"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: NaN",
+   "args": {
+    "latitude": "NaN",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: NaN",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "NaN"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: NaN as text",
+   "args": {
+    "latitude": "\"nan\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: NaN as text",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"nan\""
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: Infinity",
+   "args": {
+    "latitude": "Infinity",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: Infinity",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "Infinity"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: infinity as text",
+   "args": {
+    "latitude": "\"-inf\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: infinity as text",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"-inf\""
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: negative zero",
+   "args": {
+    "latitude": "-0.0",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "8000000000000000", "repr": "-0.0"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: negative zero",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "-0.0"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "8000000000000000", "repr": "-0.0"}
+   ]
+  },
+  {
+   "label": "latitude: at the limit of latitude",
+   "args": {
+    "latitude": "90",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "4056800000000000", "repr": "90.0"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: at the limit of latitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "90"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4056800000000000", "repr": "90.0"}
+   ]
+  },
+  {
+   "label": "latitude: at the lower limit of latitude",
+   "args": {
+    "latitude": "-90.0",
+    "longitude": "11.575"
+   },
+   "result": [
+    {"$f64": "c056800000000000", "repr": "-90.0"},
+    {"$f64": "4027266666666666", "repr": "11.575"}
+   ]
+  },
+  {
+   "label": "longitude: at the lower limit of latitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "-90.0"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "c056800000000000", "repr": "-90.0"}
+   ]
+  },
+  {
+   "label": "latitude: above the limit of latitude",
+   "args": {
+    "latitude": "90.00000000000001",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: above the limit of latitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "90.00000000000001"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4056800000000001", "repr": "90.00000000000001"}
+   ]
+  },
+  {
+   "label": "latitude: below the lower limit of latitude",
+   "args": {
+    "latitude": "-90.00000000000001",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: below the lower limit of latitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "-90.00000000000001"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "c056800000000001", "repr": "-90.00000000000001"}
+   ]
+  },
+  {
+   "label": "latitude: at the limit of longitude",
+   "args": {
+    "latitude": "180.0",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: at the limit of longitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "180.0"
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "4066800000000000", "repr": "180.0"}
+   ]
+  },
+  {
+   "label": "latitude: at the lower limit of longitude",
+   "args": {
+    "latitude": "\"-180\"",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: at the lower limit of longitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "\"-180\""
+   },
+   "result": [
+    {"$f64": "40481189374bc6a8", "repr": "48.137"},
+    {"$f64": "c066800000000000", "repr": "-180.0"}
+   ]
+  },
+  {
+   "label": "latitude: above the limit of longitude",
+   "args": {
+    "latitude": "180.00000000000003",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: above the limit of longitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "180.00000000000003"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: below the lower limit of longitude",
+   "args": {
+    "latitude": "-180.00000000000003",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: below the lower limit of longitude",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "-180.00000000000003"
+   },
+   "result": null
+  },
+  {
+   "label": "latitude: int beyond float",
+   "args": {
+    "latitude": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "longitude": "11.575"
+   },
+   "result": null
+  },
+  {
+   "label": "longitude: int beyond float",
+   "args": {
+    "latitude": "48.137",
+    "longitude": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "result": null
+  }
+ ]
+}

@@ -794,6 +794,12 @@ TARGETS = {
             "the local reports of failed energy management runs",
         ),
         Target(
+            "server_location",
+            "server/location",
+            "parity.targets.serverlocation",
+            "the check of the home coordinates from Home Assistant",
+        ),
+        Target(
             "prediction_overview",
             "predictionoverview",
             "parity.targets.predictionoverview",

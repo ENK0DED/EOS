@@ -12050,6 +12050,23 @@ unused decorator options and the unused database load hint referring to a missin
 configuration attribute. The store loads its namespace on first access. Offline
 tests include the provider list in REST case `a/prediction`.
 
+## Home Assistant location (`eos-server`)
+
+Module `location` ports `server/rest/homeassistant.py` and `server/location.py`. Golden case
+`server/location/coordinates` (`parity/targets/serverlocation.py`), REST cases
+`a/location*`, stand-in on 127.0.0.1 in `tests/location.rs`.
+
+| Rule | Case |
+|---|---|
+| The address and the token of the settings, else the Supervisor with `SUPERVISOR_TOKEN`. An address without a token is no access (503): the Supervisor's token never goes elsewhere. | `a/location_url`, `a/location_url_no_token`, `a/location`, `a/location_no_access` |
+| Coordinates are numbers or texts that `float()` reads, finite and in range; `true` is none. | `server/location/coordinates` |
+| Every other answer, a redirect and no connection give the same 502. Its cause is not logged: address, token and answer are private. | the other `a/location_*`, `reads_one_answer_and_follows_no_redirect` |
+
+An answer over the limits of the feeds (`eos_loadfeed::support::check_body`) is a 502 too;
+the reference has no limit. In an add-on without `/data` both servers put their configuration
+into a new temporary folder. The cases set `TMPDIR` to their root for this. The recorder
+keeps the folder it started with, so record them with `TMPDIR` set.
+
 ## Server startup and maintenance (`eos-server`)
 
 The Linux CLI source (`eos_server::startup`) passes the known server options

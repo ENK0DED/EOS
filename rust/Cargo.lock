@@ -1088,6 +1088,7 @@ dependencies = [
  "eos-legacy",
  "eos-liveprices",
  "eos-livepv",
+ "eos-loadfeed",
  "eos-logging",
  "eos-measurement",
  "eos-measurementrest",
