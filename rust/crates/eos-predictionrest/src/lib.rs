@@ -66,11 +66,23 @@ pub trait Runtime {
         force_update: bool,
     ) -> DataResult<()>;
 
-    /// What the overview shows besides the stored forecasts and measurements. It must not
-    /// store, create or download anything.
-    fn overview(&mut self, config: &ConfigEos, now: &DateTime) -> overview::Extras {
+    /// The latest optimization for the overview, `None` before the first one.
+    fn plan(&mut self, config: &ConfigEos) -> Option<overview::Plan> {
+        let _ = config;
+        None
+    }
+
+    /// The stored status of the adaptive PV forecast for the overview. Reading it must not
+    /// create, change or download anything.
+    fn pv_learning(&mut self, config: &ConfigEos) -> Option<Value> {
+        let _ = config;
+        None
+    }
+
+    /// The running and the next stored absence at `now` for the overview.
+    fn absences(&mut self, config: &ConfigEos, now: &DateTime) -> Option<Value> {
         let _ = (config, now);
-        overview::Extras::default()
+        None
     }
 }
 

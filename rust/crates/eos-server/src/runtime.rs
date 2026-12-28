@@ -741,8 +741,14 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             .update_prediction_provider(c, m, &mut run, id, force_enable, force_update)
             .map_err(|error| DataError::new(error.class, error.message))
     }
-    fn overview(&mut self, c: &ConfigEos, now: &DateTime) -> eos_predictionrest::overview::Extras {
-        overview::extras(self.ems, self.archive, c, now)
+    fn plan(&mut self, c: &ConfigEos) -> Option<eos_predictionrest::overview::Plan> {
+        overview::plan(self.ems, c)
+    }
+    fn pv_learning(&mut self, c: &ConfigEos) -> Option<Value> {
+        overview::learning(self.archive, c)
+    }
+    fn absences(&mut self, c: &ConfigEos, now: &DateTime) -> Option<Value> {
+        overview::absences(&self.ems.presence, c, now)
     }
 }
 
@@ -926,35 +932,76 @@ mod settings_tests {
                     files(&path, found);
                     found.push((path, vec![]));
                 } else {
-                    let content = fs::read(&path).unwrap();
+                    // SQLite notes its readers in the shared memory of an open database.
+                    let memory = path.extension().is_some_and(|name| name == "db-shm");
+                    let content = if memory {
+                        vec![]
+                    } else {
+                        fs::read(&path).unwrap()
+                    };
                     found.push((path, content));
                 }
             }
             found.sort();
         }
         let world = support::World::new("overview-read-only");
-        let mut app = application(&world);
+        let mut app = with_environment(
+            &world,
+            vec![
+                ("EOS_DATABASE__PROVIDER".into(), "SQLite".into()),
+                ("EOS_LOGGING__FILE_LEVEL".into(), "INFO".into()),
+            ],
+        );
         let update = r#"{"pvforecast":{"provider":"PVForecastAdaptiveAkkudoktor"},
             "presence":{"provider":"PresenceHistory","zones":{"home":{"measurement_key":"away"}}},
             "measurement":{"channels":{"away":{"quantity":"presence","unit":"1"}}}}"#;
         success(config(&mut app, "PUT", "", update));
-        let row = ROUTES
-            .iter()
-            .find(|row| row.1 == "/v1/prediction/overview")
-            .unwrap();
-        let (mut before, mut after) = (vec![], vec![]);
-        files(&world.root, &mut before);
-        let answer = success(app.handle(
-            row,
-            Request {
+        let archive = world.root.join("output/adaptive-pv/rust-sqlite.sqlite3");
+        fs::create_dir_all(archive.parent().unwrap()).unwrap();
+        fs::write(archive, "").unwrap();
+        let stored = world.root.join("presence-absences.json");
+        let damaged = r#"{"absences":[{"id":"a","start":"2026-12-24T12:00:00Z","label":["Clinic"],
+            "Clinic":1}]}"#;
+        fs::write(&stored, damaged).unwrap();
+        let overview = |app: &mut Application| {
+            let row = ROUTES
+                .iter()
+                .find(|row| row.1 == "/v1/prediction/overview")
+                .unwrap();
+            let request = Request {
                 method: "GET".into(),
                 path: row.1.into(),
                 ..Request::default()
-            },
-        ));
+            };
+            success(app.handle(row, request))
+        };
+        let (mut before, mut after) = (vec![], vec![]);
+        files(&world.root, &mut before);
+        let answer = overview(&mut app);
         assert_eq!(answer["notes"][0]["code"], "no_data", "{answer}");
         files(&world.root, &mut after);
         assert_eq!(before, after);
+
+        // With heat the absences are asked for. Then the store moves a damaged file, as for
+        // every other reader, and the log says why without its content.
+        let heat = r#"{"devices":{"heat_sources":{"pump":{"kind":"heat_pump","max_electric_power_w":2000,
+            "zone_ids":["home"],"heat_pump":{"preset":"aira_8"}}}},"thermal":{"zones":{"home":{}}}}"#;
+        success(config(&mut app, "PUT", "", heat));
+        assert!(stored.is_file());
+        let answer = overview(&mut app);
+        assert_eq!(
+            answer["heat"]["absences"],
+            serde_json::json!({"active":null,"next":null}),
+            "{answer}"
+        );
+        assert!(!stored.exists());
+        let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+        assert!(log.contains("Absence store unreadable"), "{log}");
+        assert!(
+            log.contains("label: string_type, unknown field: extra_forbidden"),
+            "{log}"
+        );
+        assert!(!log.contains("Clinic"), "{log}");
     }
 
     #[test]

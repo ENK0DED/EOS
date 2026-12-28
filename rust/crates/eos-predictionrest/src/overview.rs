@@ -168,18 +168,8 @@ pub struct Plan {
     pub heat: Vec<HeatPlan>,
 }
 
-/// What the overview shows besides the stored forecasts and measurements.
-#[derive(Debug, Clone, Default)]
-pub struct Extras {
-    /// The latest optimization, if one has run.
-    pub plan: Option<Plan>,
-    /// The stored status of the adaptive PV forecast (`None` without one).
-    pub learning: Option<Value>,
-    /// The summary of the stored absences (`None` without the presence forecast).
-    pub absences: Option<Value>,
-}
-
-/// The stored series.
+/// The stored series and documents. Each is asked for only if the answer shows it: the
+/// status and the absences are files that a read may move or lock.
 pub trait Source {
     /// The stored forecast of a key in `[start, end)`; `None` if no enabled provider has it.
     ///
@@ -220,22 +210,43 @@ pub trait Source {
     /// An unreadable or oversize file.
     fn price_band(&mut self) -> std::io::Result<Option<String>>;
 
+    /// The stored status of the adaptive PV forecast, `None` without one or if it cannot be
+    /// read (with a warning).
+    fn learning(&mut self) -> Option<Value>;
+
+    /// The summary of the stored absences, `None` if they cannot be read (with a warning).
+    fn absences(&mut self) -> Option<Value>;
+
     /// A warning for the log of the server.
     fn warn(&mut self, message: &str);
 }
 
-/// `pd.Timestamp(moment.timestamp(), unit="s")` in nanoseconds: the seconds go through a
-/// float, whose fraction is rounded to nanoseconds.
-///
-/// # Errors
-/// A date-time without a time stamp.
-pub fn stamp(moment: &DateTime) -> DataResult<i64> {
+/// `moment.timestamp()` as whole seconds and nanoseconds, the fraction of the float rounded.
+fn seconds(moment: &DateTime) -> DataResult<(i64, i64)> {
     let seconds = moment.timestamp()?;
     let whole = seconds.trunc();
     let fraction = py::round_digits(seconds - whole, 9);
     // Both parts are far inside i64: the years 1 to 9999 are 3e11 seconds.
     #[allow(clippy::cast_possible_truncation)]
-    Ok(whole as i64 * NS + (fraction * 1e9) as i64)
+    Ok((whole as i64, (fraction * 1e9) as i64))
+}
+
+/// `pd.Timestamp(moment.timestamp(), unit="s")` in nanoseconds. They reach from 1677 to
+/// 2262. A time beyond is the first or last one, which compares with every time of an answer
+/// as the original does.
+///
+/// # Errors
+/// A date-time without a time stamp.
+pub fn stamp(moment: &DateTime) -> DataResult<i64> {
+    let (whole, fraction) = seconds(moment)?;
+    Ok(whole.saturating_mul(NS).saturating_add(fraction))
+}
+
+/// `_instant_ms`: milliseconds, `None` for a time beyond the nanoseconds of pandas.
+fn instant_ms(moment: &DateTime) -> Option<Value> {
+    let (whole, fraction) = seconds(moment).ok()?;
+    let ns = whole.checked_mul(NS)?.checked_add(fraction)?;
+    Some(millis(ns))
 }
 
 /// `//` by a positive constant.
@@ -666,10 +677,11 @@ fn text_field(value: Option<&Value>) -> Value {
 }
 
 /// `_pv_learning`: the status of the adaptive PV forecast, if that provider is in use.
-fn pv_learning(settings: &Settings, status: Option<&Value>) -> Value {
-    let Some(status @ Value::Dict(_)) =
-        status.filter(|_| settings.provider("pvforecast") == Some(ADAPTIVE_PV_PROVIDER))
-    else {
+fn pv_learning(settings: &Settings, source: &mut dyn Source) -> Value {
+    if settings.provider("pvforecast") != Some(ADAPTIVE_PV_PROVIDER) {
+        return Value::None;
+    }
+    let Some(status @ Value::Dict(_)) = &source.learning() else {
         return Value::None;
     };
     let mut factors = Vec::new();
@@ -804,7 +816,7 @@ fn read_price_band(settings: &Settings, source: &mut dyn Source, now: i64) -> Op
                 .values
                 .iter()
                 .all(|values| values.len() == document.hours.len());
-            (now - issued <= PRICE_BAND_MAX_AGE && complete).then_some(document)
+            (now.saturating_sub(issued) <= PRICE_BAND_MAX_AGE && complete).then_some(document)
         }
         Err(reason) => {
             source.warn(&format!(
@@ -1175,8 +1187,7 @@ fn absence(data: Option<&Value>) -> Result<Value, &'static str> {
         Some(value) => value
             .as_str_like()
             .and_then(|text| parse_datetime_in(text, None).ok())
-            .and_then(|moment| stamp(&moment).ok())
-            .map(millis)
+            .and_then(|moment| instant_ms(&moment))
             .ok_or("invalid time"),
     };
     let start = time("start")?;
@@ -1200,15 +1211,16 @@ fn absence(data: Option<&Value>) -> Result<Value, &'static str> {
 }
 
 /// `_absences`: the running and the next stored absence while the presence forecast is used.
-fn absences(settings: &Settings, source: &mut dyn Source, summary: Option<&Value>) -> Value {
+fn absences(settings: &Settings, source: &mut dyn Source) -> Value {
     // The planner ignores stored absences without the provider.
-    let Some(summary) =
-        summary.filter(|_| settings.provider("presence") == Some(PRESENCE_PROVIDER))
-    else {
+    if settings.provider("presence") != Some(PRESENCE_PROVIDER) {
+        return Value::None;
+    }
+    let Some(summary) = source.absences() else {
         return Value::None;
     };
-    let entries = absence(attr(summary, "active"))
-        .and_then(|active| Ok((active, absence(attr(summary, "next"))?)));
+    let entries = absence(attr(&summary, "active"))
+        .and_then(|active| Ok((active, absence(attr(&summary, "next"))?)));
     match entries {
         Ok((active, next)) => object([("active", active), ("next", next)]),
         Err(reason) => {
@@ -1224,12 +1236,11 @@ fn absences(settings: &Settings, source: &mut dyn Source, summary: Option<&Value
 fn heat(
     settings: &Settings,
     window: &mut Window<'_>,
-    extras: &Extras,
+    plan: Option<&Plan>,
 ) -> DataResult<Option<(Value, bool)>> {
     if settings.heat_sources.is_empty() {
         return Ok(None);
     }
-    let plan = extras.plan.as_ref();
     let slots = plan.map(|plan| plan.prediction.sorted());
     let end = window.end();
     let mut zones = Vec::new();
@@ -1291,7 +1302,7 @@ fn heat(
         ]));
     }
     let planned = !zones.is_empty();
-    let absences = absences(settings, window.source, extras.absences.as_ref());
+    let absences = absences(settings, window.source);
     Ok(Some((
         object([("zones", Value::List(zones)), ("absences", absences)]),
         planned,
@@ -1333,8 +1344,8 @@ fn days(window: &Window<'_>, series: &[Compared; 4]) -> Vec<Value> {
     rows
 }
 
-/// `build_prediction_overview(past_days, future_days)` at `now`, as the dump of a
-/// `PredictionOverview`.
+/// `build_prediction_overview(past_days, future_days)` at `now` with the latest optimization,
+/// if one has run, as the dump of a `PredictionOverview`.
 ///
 /// # Errors
 /// Storage errors, and `NotSupported` for more data than an answer can hold.
@@ -1344,7 +1355,7 @@ pub fn build(
     past_days: usize,
     future_days: usize,
     source: &mut dyn Source,
-    extras: &Extras,
+    plan: Option<&Plan>,
 ) -> DataResult<Value> {
     let local = now.in_timezone(&TzArg::Name(settings.timezone.clone()))?;
     let noon = start_of_day(&local)?.add(&Units {
@@ -1440,7 +1451,7 @@ pub fn build(
             ),
             ("accuracy", window.accuracy(pv_pairs)),
             ("accuracy_without_learning", window.accuracy(raw_pairs)),
-            ("learning", pv_learning(settings, extras.learning.as_ref())),
+            ("learning", pv_learning(settings, window.source)),
         ])
     });
     let load = match &load_forecast {
@@ -1464,8 +1475,8 @@ pub fn build(
         }
     };
     let price = price(settings, window)?;
-    let battery = battery(settings, window, extras.plan.as_ref())?;
-    let heat = heat(settings, window, extras)?;
+    let battery = battery(settings, window, plan)?;
+    let heat = heat(settings, window, plan)?;
     let days = days(window, &compared);
 
     // `_notes`: the reasons for what the answer lacks.
@@ -1504,7 +1515,7 @@ pub fn build(
     match &heat {
         None => notes.push(note("heat", "not_configured", None)),
         Some((_, planned)) => {
-            let warnings = extras.plan.as_ref().map_or(&[][..], |plan| &plan.warnings);
+            let warnings = plan.map_or(&[][..], |plan| &plan.warnings);
             let before = notes.len();
             for (code, message) in warnings {
                 if code.starts_with("thermal_") {
