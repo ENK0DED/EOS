@@ -657,13 +657,13 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
     }
     let battery = args.battery;
     let packed = pack_storages(std::slice::from_ref(battery), args.slot_duration_h, 1)?;
-    let inverters = pack_inverters(std::slice::from_ref(args.inverter));
+    let inverters = pack_inverters(std::slice::from_ref(args.inverter))?;
     let capacity = battery.capacity_wh;
     let min_soc_wh = battery.min_soc_pct / 100.0 * capacity;
     let max_soc_wh = battery.max_soc_pct / 100.0 * capacity;
     let grid_points = linspace_count(args.grid_points)?;
     let states = np::linspace(min_soc_wh, max_soc_wh, grid_points);
-    let reference = reference_dc_to_ac_efficiency(args.inverter, args.slot_duration_h);
+    let reference = reference_dc_to_ac_efficiency(args.inverter, args.slot_duration_h)?;
     let usable: Vec<f64> = states
         .iter()
         .map(|&state| (state - min_soc_wh) * battery.discharging_efficiency * reference)

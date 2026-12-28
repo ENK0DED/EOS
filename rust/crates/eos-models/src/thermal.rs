@@ -110,6 +110,10 @@ pub struct ThermalParamsArgs {
     pub max_electric_power_w: f64,
     /// Heat that holds the reference state.
     pub reference_heat_w: f64,
+    /// Heat expected after the horizon.
+    pub expected_heat_w: f64,
+    /// Heat expected in each slot; `None` for `expected_heat_w` in every slot.
+    pub expected_slot_heat_w: Option<Vec<f64>>,
     /// `(slots, 3)` weight of the shortfall per tier; `None` for 1.
     pub under_weight: Option<NdArray<f64>>,
     /// Name of the device.
@@ -125,8 +129,8 @@ pub struct ThermalParamsArgs {
 impl ThermalParamsArgs {
     /// Returns the arguments with the defaults of the Python dataclass for all that are
     /// optional there: no protection minimum, nothing blocked, no fixed power, not running
-    /// before, no auxiliaries and no start energy, no electric limit, no reference heat,
-    /// weights of 1, the name `heat_pump`, no defrost data.
+    /// before, no auxiliaries and no start energy, no electric limit, no reference heat
+    /// and no expected heat, weights of 1, the name `heat_pump`, no defrost data.
     ///
     /// The constructor of `thermal.py:ThermalParams`, before its validation.
     #[expect(
@@ -172,6 +176,8 @@ impl ThermalParamsArgs {
             startup_warmup_s: 0.0,
             max_electric_power_w: f64::INFINITY,
             reference_heat_w: 0.0,
+            expected_heat_w: 0.0,
+            expected_slot_heat_w: None,
             under_weight: None,
             name: "heat_pump".to_owned(),
             defrost_rate_per_hour: None,
@@ -250,6 +256,13 @@ pub struct ThermalParams {
     /// Heat that holds the reference state \[W\]; the end value is only active where this
     /// is positive (a heating load exists).
     reference_heat_w: f64,
+    /// Heat expected after the horizon \[W\]: holds the mean target room temperature of the
+    /// last 24 hours at their mean outdoor temperature.
+    expected_heat_w: f64,
+    /// Heat expected in each slot of the horizon \[W\]: holds the mean target room temperature
+    /// of the 24 hours around the slot at their mean outdoor temperature. `None` =
+    /// `expected_heat_w` in every slot.
+    expected_slot_heat_w: Option<Vec<f64>>,
     /// `(slots, 3)` weight of a Kelvin hour below the comfort minimum per tier of the
     /// shortfall ([`UNDER_TIER_WIDTHS_K`]) and slot, relative to the comfort price.
     under_weight: NdArray<f64>,
@@ -414,6 +427,21 @@ impl ThermalParams {
         self.reference_heat_w
     }
 
+    /// Heat expected after the horizon \[W\]: holds the mean target room temperature of the
+    /// last 24 hours at their mean outdoor temperature.
+    #[must_use]
+    pub fn expected_heat_w(&self) -> f64 {
+        self.expected_heat_w
+    }
+
+    /// Heat expected in each slot of the horizon \[W\]: holds the mean target room temperature
+    /// of the 24 hours around the slot at their mean outdoor temperature. `None` =
+    /// `expected_heat_w` in every slot.
+    #[must_use]
+    pub fn expected_slot_heat_w(&self) -> Option<&[f64]> {
+        self.expected_slot_heat_w.as_deref()
+    }
+
     /// `(slots, 3)` weight of a Kelvin hour below the comfort minimum per tier of the
     /// shortfall ([`UNDER_TIER_WIDTHS_K`]) and slot, relative to the comfort price.
     #[must_use]
@@ -537,6 +565,9 @@ impl ThermalParams {
             .under_weight
             .unwrap_or_else(|| NdArray::filled(&[slots, 3], 1.0));
         check_shape("under_weight", under_weight.shape(), &[slots, 3])?;
+        if let Some(heat) = &args.expected_slot_heat_w {
+            check_shape("expected_slot_heat_w", &[heat.len()], &[slots])?;
+        }
         let points = match *args.operating_heat_w.shape() {
             [rows, points] if rows == slots => points,
             _ => {
@@ -620,6 +651,8 @@ impl ThermalParams {
             startup_warmup_s: args.startup_warmup_s,
             max_electric_power_w: args.max_electric_power_w,
             reference_heat_w: args.reference_heat_w,
+            expected_heat_w: args.expected_heat_w,
+            expected_slot_heat_w: args.expected_slot_heat_w,
             under_weight,
             name: args.name,
             defrost_rate_per_hour: args.defrost_rate_per_hour,

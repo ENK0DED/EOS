@@ -41,8 +41,10 @@ pub const F_DC_TO_AC_POINTS: usize = 5;
 pub const F_AC_TO_DC_POINTS: usize = 6;
 /// Column of `fields`: index of the attached battery, -1 without.
 pub const F_BATTERY: usize = 7;
+/// Column of `fields`: AC demand of the idle inverter without PV generation \[W\].
+pub const F_STANDBY_POWER_W: usize = 8;
 /// Number of columns of `fields`.
-pub const N_FIELDS: usize = 8;
+pub const N_FIELDS: usize = 9;
 
 /// Index of the DC to AC curve in `curve_x` and `curve_y`.
 pub const DC_TO_AC: usize = 0;
@@ -72,11 +74,14 @@ pub struct InverterParams {
     /// Load fraction at which the DC to AC curve values stored energy where no single
     /// conversion is known (terminal value, break-even of grid charging).
     pub dc_to_ac_efficiency_reference_load_fraction: f64,
+    /// AC input while idle without PV generation \[W\].
+    pub standby_power_w: f64,
 }
 
 impl InverterParams {
     /// Returns the parameters of an inverter with the defaults of the Python dataclass:
-    /// battery 0, efficiencies of 1, no curves, no AC charge limit, reference load 0.06.
+    /// battery 0, efficiencies of 1, no curves, no AC charge limit, reference load 0.06,
+    /// no standby power.
     ///
     /// The constructor of `inverter.py:InverterParams`.
     #[must_use]
@@ -91,6 +96,7 @@ impl InverterParams {
             max_ac_charge_power_w: None,
             ac_charge_limits_total_charge: false,
             dc_to_ac_efficiency_reference_load_fraction: 0.06,
+            standby_power_w: 0.0,
         }
     }
 }
@@ -111,10 +117,18 @@ pub struct PackedInverters {
 /// Constant without curve, else the curve at the configured reference load.
 ///
 /// Port of `inverter.py:reference_dc_to_ac_efficiency`.
-#[must_use]
-pub fn reference_dc_to_ac_efficiency(inverter: &InverterParams, slot_duration_h: f64) -> f64 {
-    let packed = pack_inverters(std::slice::from_ref(inverter));
+///
+/// # Errors
+///
+/// What [`pack_inverters`] returns.
+pub fn reference_dc_to_ac_efficiency(
+    inverter: &InverterParams,
+    slot_duration_h: f64,
+) -> Result<f64, Error> {
+    let packed = pack_inverters(std::slice::from_ref(inverter))?;
     let max_power_wh = inverter.max_power_w * slot_duration_h;
+    // The arrays were packed for this one inverter: it is inverter 0 of them, and the
+    // number of points is that of its curve, which the arrays hold.
     dc_to_ac_efficiency_at(
         &packed.fields,
         &packed.curve_x,
@@ -124,16 +138,16 @@ pub fn reference_dc_to_ac_efficiency(inverter: &InverterParams, slot_duration_h:
         slot_duration_h,
         1.0,
     )
-    // The arrays were packed for this one inverter: it is inverter 0 of them, and the
-    // number of points is that of its curve, which the arrays hold.
-    .expect("every access is inside the arrays packed above")
 }
 
 /// Flattens inverter parameters into `(fields, curve_x, curve_y)`.
 ///
 /// Port of `inverter.py:pack_inverters`.
-#[must_use]
-pub fn pack_inverters(inverters: &[InverterParams]) -> PackedInverters {
+///
+/// # Errors
+///
+/// `ValueError` for a standby power that is negative or not finite.
+pub fn pack_inverters(inverters: &[InverterParams]) -> Result<PackedInverters, Error> {
     let count = inverters.len();
     let mut fields = NdArray::filled(&[count, N_FIELDS], 0.0);
     let mut width = 2;
@@ -162,6 +176,12 @@ pub fn pack_inverters(inverters: &[InverterParams]) -> PackedInverters {
             None => -1.0,
             Some(battery) => count_as_f64(battery),
         };
+        if !inverter.standby_power_w.is_finite() || inverter.standby_power_w < 0.0 {
+            return Err(Error::value(
+                "standby_power_w must be finite and non-negative",
+            ));
+        }
+        fields[[index, F_STANDBY_POWER_W]] = inverter.standby_power_w;
         for (kind, curve) in [
             (DC_TO_AC, &inverter.dc_to_ac_efficiency_curve),
             (AC_TO_DC, &inverter.ac_to_dc_efficiency_curve),
@@ -174,11 +194,11 @@ pub fn pack_inverters(inverters: &[InverterParams]) -> PackedInverters {
             }
         }
     }
-    PackedInverters {
+    Ok(PackedInverters {
         fields,
         curve_x,
         curve_y,
-    }
+    })
 }
 
 /// Returns a count or an index as the float Python stores in `fields`.
