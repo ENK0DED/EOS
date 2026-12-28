@@ -609,6 +609,12 @@ TARGETS = {
             "the Home Assistant, Node-RED and MQTT adapters at the stages of a run",
         ),
         Target(
+            "mdns",
+            "mdns",
+            "parity.targets.mdns",
+            "the announcement of the server via mDNS: addresses, packets, answers",
+        ),
+        Target(
             "requests_client",
             "requests/client",
             "parity.targets.requestsclient",

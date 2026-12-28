@@ -605,7 +605,8 @@ METERS = {
 }
 METER_IDS = ["sensor.load", "sensor.load2", "sensor.export", "sensor.import", "sensor.pv"]
 METER_KEYS = [
-    f"measurement/{name}_emr_keys" for name in ("load", "grid_export", "grid_import", "pv_production")
+    f"measurement/{name}_emr_keys"
+    for name in ("load", "grid_export", "grid_import", "pv_production")
 ]
 READINGS = {
     f"GET {API}/sensor.load": _state("12.5", "kWh"),
@@ -785,7 +786,9 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     ),
     "no supervisor": _scenario(
         _adapters(
-            "HomeAssistant", "MQTT", homeassistant={"load_emr_entity_ids": ["sensor.load"], **ENTITIES}
+            "HomeAssistant",
+            "MQTT",
+            homeassistant={"load_emr_entity_ids": ["sensor.load"], **ENTITIES},
         ),
         [_acquire(), _dispatch(), _dispatch(OBSERVED_US + SECOND), _dispatch(monotonic=1061.0)],
         token=None,
@@ -918,7 +921,10 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             _dispatch(),
             _dispatch(
                 events=[["connected"], ["ack"]],
-                change={"adapter/mqtt/solution_keys": ["costs_amt"], "adapter/mqtt/device_ids": ["pump"]},
+                change={
+                    "adapter/mqtt/solution_keys": ["costs_amt"],
+                    "adapter/mqtt/device_ids": ["pump"],
+                },
             ),
             _dispatch(change={"adapter/mqtt/port": 1884, "adapter/mqtt/username": "user"}),
             _dispatch(
@@ -935,7 +941,9 @@ SCENARIOS: dict[str, dict[str, Any]] = {
         ],
     ),
     "a login of the supervisor": _scenario(
-        _adapters("HomeAssistant", "MQTT", homeassistant=ENTITIES, mqtt={"port": 9, "username": "x"}),
+        _adapters(
+            "HomeAssistant", "MQTT", homeassistant=ENTITIES, mqtt={"port": 9, "username": "x"}
+        ),
         [
             _dispatch(
                 fixtures={

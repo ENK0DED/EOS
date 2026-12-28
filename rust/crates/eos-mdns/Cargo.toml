@@ -1,0 +1,25 @@
+[package]
+name = "eos-mdns"
+description = "Announcement of the server on the local network via mDNS/DNS-SD"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The random part of the instance identifier, of delays and of file names.
+getrandom.workspace = true
+# The addresses of the network interfaces (getifaddrs) and the host name.
+nix.workspace = true
+# Multicast membership and options that tokio and std do not set.
+socket2 = { workspace = true, features = ["all"] }
+tokio.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+socket2.workspace = true

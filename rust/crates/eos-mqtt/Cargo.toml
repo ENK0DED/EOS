@@ -13,7 +13,7 @@ workspace = true
 
 [dependencies]
 # The client identifier for a broker that refuses an empty one.
-getrandom = "0.4"
+getrandom.workspace = true
 # One network thread per connection: sockets, timers and the wake-up of the sender.
 tokio.workspace = true
 
