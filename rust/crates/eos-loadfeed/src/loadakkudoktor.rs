@@ -1,6 +1,6 @@
 //! prediction/loadakkudoktor.py. Hourly load profiles and meter corrections.
 use crate::{POWER, support::*};
-use eos_data::{DataError, Result, sequence::DataSequence};
+use eos_data::{DataError, Result, sequence::DataSequence, timestamp::instant_us};
 use eos_numeric::py;
 use eos_pydantic::value::ModelInstance;
 use eos_requests::Transport;
@@ -98,11 +98,12 @@ fn stale(start: &DateTime, last: &DateTime) -> Result<bool> {
     })?;
     Ok(limit.int_timestamp()? < start.int_timestamp()?)
 }
-/// Log load meters that stopped reporting: as a warning once per `last`, whose second
-/// `reported` keeps, then as debug.
+/// Log load meters that stopped reporting: as a warning once per `last`, whose exact
+/// instant `reported` keeps in microseconds, then as debug.
 pub fn report_stale(reported: &mut Option<i64>, last_key: &str, last: &DateTime) -> Result<()> {
-    let second = last.int_timestamp()?;
-    let level = if reported.replace(second) == Some(second) {
+    // compare_datetimes(...).equal compares the instants, not the seconds.
+    let instant = instant_us(last)?;
+    let level = if reported.replace(instant) == Some(instant) {
         eos_log::Level::Debug
     } else {
         eos_log::Level::Warning
