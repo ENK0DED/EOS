@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { ViewIcon, ViewOffSlashIcon, LockKeyholeIcon } from "@hugeicons/core-free-icons";
@@ -44,7 +44,7 @@ const secret = computed(() => isSecretKey(props.name) && props.kind === "string"
 const masked = computed(() => secret.value && isMasked(props.name, props.base));
 
 const description = computed(() => {
-  if (masked.value) return t("settings.secret.kept");
+  if (masked.value) return t(`settings.secret.${props.changed ? "pending" : "kept"}`);
   return props.hint ?? (props.kind === "json" ? t("settings.json") : undefined);
 });
 
@@ -87,18 +87,15 @@ function updateNumber(next: number | null) {
   update(near ? stored : next);
 }
 
-const secretText = shallowRef("");
-watch(
-  () => props.value,
-  (value) => {
-    if (secret.value && (isMasked(props.name, value) || value === props.base))
-      secretText.value = "";
-  },
+/** The replacement that waits for Apply, also after a visit to another page. */
+const secretText = computed(() =>
+  typeof props.value === "string" &&
+  props.value !== props.base &&
+  !isMasked(props.name, props.value)
+    ? props.value
+    : "",
 );
-function typeSecret(text: string) {
-  secretText.value = text;
-  update(text === "" ? props.base : text);
-}
+const typeSecret = (text: string) => update(text === "" ? props.base : text);
 
 // Keep the caret stable while typing valid JSON. Only format it on blur.
 const editing = shallowRef<string>();

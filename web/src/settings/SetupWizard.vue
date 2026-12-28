@@ -8,7 +8,7 @@ import {
   Tick02Icon,
   AlertCircleIcon,
 } from "@hugeicons/core-free-icons";
-import type { Config, Readiness } from "@/api";
+import type { Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
@@ -17,49 +17,48 @@ import SetupTodo from "./SetupTodo.vue";
 import { getAt } from "./draft";
 import { nodeAt, type Path } from "./schema";
 import { blockPaths } from "./sections";
-import { plansAutomatically, setupGaps, setupBlocks, steps, type SetupStep } from "./setup";
+import type { ReadinessState } from "./readiness";
+import { openSteps, plansAutomatically, setupGaps, setupBlocks, steps } from "./setup";
 
-const props = defineProps<{
-  config: Config;
-  draft: unknown;
-  base: unknown;
-  errors: Readonly<Record<string, string>>;
-  disabled?: boolean;
-  /** What the server still needs, null when it cannot tell. */
-  readiness?: Readiness | null;
-  /** Writes the open changes below the paths; false when one was refused. */
-  apply: (paths: readonly Path[]) => Promise<boolean>;
-  /** Writes everything and saves the file; false when that failed. */
-  finish: () => Promise<boolean>;
-}>();
-const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
+const props = withDefaults(
+  defineProps<{
+    config: Config;
+    draft: unknown;
+    base: unknown;
+    errors: Readonly<Record<string, string>>;
+    disabled?: boolean;
+    /** What the server still needs. Its answer counts, the rules of this page only without one. */
+    readiness?: ReadinessState;
+    /** Writes the open changes below the paths; false when one was refused. */
+    apply: (paths: readonly Path[]) => Promise<boolean>;
+    /** Writes everything and saves the file; false when that failed. */
+    finish: () => Promise<boolean>;
+  }>(),
+  { readiness: "absent" },
+);
+const emit = defineEmits<{ update: [path: Path, value: unknown]; recheck: [] }>();
 const { t } = useI18n();
 
-const gaps = computed(() => setupGaps(props.config));
-const missing = (step: SetupStep) => {
-  const area = steps.find(({ id }) => id === step)!.area;
-  return props.readiness
-    ? (props.readiness.areas[area]?.length ?? 0) > 0
-    : gaps.value.some((gap) => gap.step === step);
-};
-const firstGap = steps.findIndex((step) => missing(step.id));
+const answer = computed(() => (typeof props.readiness === "object" ? props.readiness : null));
+const gaps = computed(() => (answer.value ? [] : setupGaps(props.config)));
+const missing = computed(() => new Set(openSteps(props.config, props.readiness)));
+const firstGap = steps.findIndex((step) => missing.value.has(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
-const blocks = computed(() => setupBlocks(current.value, props.draft));
+const blocks = computed(() => setupBlocks(current.value, props.draft, props.config));
 const paths = computed(() => blockPaths(blocks.value, props.draft));
 const last = computed(() => index.value === steps.length - 1);
-/** Areas that have settings pages but no step here. */
-const elsewhere = computed(() => {
-  const own = new Set(steps.map(({ area }) => area));
-  return Object.keys(props.readiness?.areas ?? {}).filter(
-    (area) => !own.has(area) && props.readiness!.areas[area]!.length > 0,
-  );
-});
 const open = computed(() =>
-  Object.entries(props.readiness?.areas ?? {}).flatMap(([area, texts]) =>
+  Object.entries(answer.value?.areas ?? {}).flatMap(([area, texts]) =>
     texts.length > 0 ? [area] : [],
   ),
 );
+/** What the last step does not complete, with links to the settings that do. */
+const elsewhere = computed(() => open.value.filter((area) => area !== current.value.area));
+const outcome = computed(() => {
+  if (gaps.value.length + open.value.length > 0) return "stillMissing";
+  return answer.value || props.readiness === "absent" ? "doneText" : "doneUnknown";
+});
 const done = shallowRef(false);
 
 async function next() {
@@ -78,7 +77,7 @@ async function complete() {
         v-for="(step, position) in steps"
         :key="step.id"
         :aria-current="position === index ? 'step' : undefined"
-        :data-missing="missing(step.id) || undefined"
+        :data-missing="missing.has(step.id) || undefined"
       >
         <Button variant="ghost" size="pill" :disabled="disabled" @click="index = position">
           <span class="number">
@@ -86,12 +85,12 @@ async function complete() {
               :icon="AlertCircleIcon"
               :stroke-width="2"
               aria-hidden="true"
-              v-if="missing(step.id)"
+              v-if="missing.has(step.id)"
             />
             <template v-else>{{ position + 1 }}</template>
           </span>
           <span>{{ t(`settings.setup.${step.id}`) }}</span>
-          <span v-if="missing(step.id)" class="sr-only">{{ t("settings.setup.missing") }}</span>
+          <span v-if="missing.has(step.id)" class="sr-only">{{ t("settings.setup.missing") }}</span>
         </Button>
       </li>
     </ol>
@@ -101,24 +100,28 @@ async function complete() {
       <div>
         <h2>{{ t("settings.setup.doneTitle") }}</h2>
         <p class="muted">
-          {{
-            gaps.length + open.length > 0
-              ? t("settings.setup.stillMissing")
-              : t("settings.setup.doneText")
-          }}
+          {{ t(`settings.setup.${outcome}`) }}
         </p>
       </div>
       <RouterLink :to="{ name: 'overview' }" class="link">{{
         t("settings.setup.toOverview")
       }}</RouterLink>
-      <SetupTodo v-if="readiness && open.length" :readiness="readiness" :areas="open" linked />
+      <SetupTodo v-if="answer && open.length" :readiness="answer" :areas="open" linked />
     </div>
 
     <template v-else>
       <div class="intro">
         <h2>{{ t(`settings.setup.${current.id}`) }}</h2>
         <p class="muted">{{ t(`settings.setup.${current.id}Hint`) }}</p>
-        <SetupTodo v-if="readiness" :readiness="readiness" :areas="[current.area]" />
+        <div v-if="readiness === 'failed'" class="line flex-wrap gap-3">
+          <p class="muted min-w-0 flex-1 basis-64" role="status">
+            {{ t("settings.setup.unknown") }}
+          </p>
+          <Button variant="outline" :disabled="disabled" @click="emit('recheck')">{{
+            t("ui.retry")
+          }}</Button>
+        </div>
+        <SetupTodo v-if="answer" :readiness="answer" :areas="[current.area]" />
         <ul v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
           <li
             v-for="gap in gaps.filter((item) => item.step === current.id)"
@@ -129,16 +132,13 @@ async function complete() {
             }}
           </li>
         </ul>
-        <p
-          v-if="!readiness && current.id === 'planning' && !plansAutomatically(config)"
-          class="muted"
-        >
+        <p v-if="!answer && current.id === 'planning' && !plansAutomatically(config)" class="muted">
           {{ t("settings.setup.manual") }}
         </p>
       </div>
       <LocationFinder
         v-if="current.id === 'location'"
-        :home-assistant="!!readiness"
+        :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
         :disabled="disabled"
         @update="(path, value) => emit('update', path, value)"
       />
@@ -166,9 +166,9 @@ async function complete() {
           @update="(path, value) => emit('update', path, value)"
         />
       </template>
-      <section v-if="last && readiness && elsewhere.length" class="grid gap-3">
+      <section v-if="last && answer && elsewhere.length" class="grid gap-3">
         <h3 class="text-base font-semibold">{{ t("settings.setup.elsewhere") }}</h3>
-        <SetupTodo :readiness="readiness" :areas="elsewhere" linked />
+        <SetupTodo :readiness="answer" :areas="elsewhere" linked />
       </section>
       <p v-if="last" class="muted">{{ t("settings.setup.finishHint") }}</p>
       <div class="actions">

@@ -5,21 +5,27 @@ import { useI18n } from "vue-i18n";
 import type { Overview } from "@/api";
 import { useFormat } from "@/format";
 import { ChartContainer } from "./ui/chart";
-import { outlookChart } from "./outlook";
+import { dayRange, outlookChart } from "./outlook";
 
 const props = defineProps<{ price: NonNullable<Overview["price"]> }>();
 const { t } = useI18n();
-const { num, shortDate, stamp, time } = useFormat();
+const { day, num, shortDate, stamp, exactTime } = useFormat();
 const chart = computed(() =>
   outlookChart(
     props.price,
     props.price.daily.map(({ day }) => day),
   ),
 );
+const rows = computed(() =>
+  props.price.daily.map((row) => ({
+    ...row,
+    range: dayRange(props.price.band, (at) => day(at) === day(row.day)),
+  })),
+);
 const legend = [
   { key: "price", look: "h-0.5 bg-tariff" },
-  { key: "narrow", look: "h-3 bg-tariff/45" },
-  { key: "wide", look: "h-3 bg-tariff/20" },
+  { key: "narrow", look: "h-3 bg-tariff/70" },
+  { key: "wide", look: "h-3 bg-tariff/35" },
 ] as const;
 </script>
 
@@ -51,8 +57,8 @@ const legend = [
             aria-hidden="true"
             class="absolute inset-0 size-full text-tariff"
           >
-            <path :d="chart.wide" fill="currentColor" fill-opacity=".2" />
-            <path :d="chart.narrow" fill="currentColor" fill-opacity=".3" />
+            <path :d="chart.wide" fill="currentColor" fill-opacity=".35" />
+            <path :d="chart.narrow" fill="currentColor" fill-opacity=".5" />
             <path
               v-for="part in ['known', 'estimated'] as const"
               :key="part"
@@ -65,11 +71,11 @@ const legend = [
             />
           </svg>
           <span
-            v-for="{ day, at } in chart.days"
-            :key="day"
+            v-for="{ day: start, at } in chart.days"
+            :key="start"
             class="absolute top-full border-s ps-1 pt-1 whitespace-nowrap"
             :style="{ left: at + '%' }"
-            >{{ shortDate(day) }}</span
+            >{{ shortDate(start) }}</span
           >
         </ChartContainer>
       </div>
@@ -97,18 +103,26 @@ const legend = [
             <th scope="col" class="num">{{ t("ui.lowest") }}</th>
             <th scope="col" class="num">{{ t("ui.highest") }}</th>
             <th scope="col" class="num">{{ t("ui.average") }}</th>
+            <th v-if="chart" scope="col" class="num">{{ t("ui.estimatedRange") }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in price.daily" :key="row.day">
+          <tr v-for="row in rows" :key="row.day">
             <th scope="row">{{ shortDate(row.day) }}</th>
             <td class="num">
-              {{ num(row.lowest, 1) }} <small class="hint">{{ time(row.lowest_at) }}</small>
+              {{ num(row.lowest, 1) }} <small class="hint">{{ exactTime(row.lowest_at) }}</small>
             </td>
             <td class="num">
-              {{ num(row.highest, 1) }} <small class="hint">{{ time(row.highest_at) }}</small>
+              {{ num(row.highest, 1) }} <small class="hint">{{ exactTime(row.highest_at) }}</small>
             </td>
             <td class="num">{{ num(row.mean, 1) }}</td>
+            <td v-if="chart" class="num">
+              {{
+                row.range
+                  ? t("ui.fromTo", { low: num(row.range.low, 1), high: num(row.range.high, 1) })
+                  : "–"
+              }}
+            </td>
           </tr>
         </tbody>
       </table>

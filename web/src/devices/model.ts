@@ -563,6 +563,8 @@ export interface Segment {
   energy: number | null;
   soc: number | null;
   factor: number | null;
+  /** Most the battery may take from solar surplus [kW], null without a limit. */
+  solarLimit: number | null;
 }
 
 interface Mean {
@@ -577,7 +579,8 @@ function addTo(mean: Mean, value: number | null, duration: number): void {
 }
 
 /**
- * Join consecutive entries of a device with the same mode and factor into one segment.
+ * Join consecutive entries of a device with the same mode, factor and solar limit into one
+ * segment.
  *
  * Power and heat of a segment are their means over time, the state of charge the one at its
  * start (an entry holds the state at its start).
@@ -592,6 +595,7 @@ export function segments(
     heat?: number | null;
     energy?: number | null;
     soc: number | null;
+    solarLimit?: number | null;
   }[],
 ): Segment[] {
   const result: { segment: Segment; power: Mean; heat: Mean }[] = [];
@@ -603,7 +607,8 @@ export function segments(
       !last ||
       last.segment.end !== entry.start ||
       last.segment.mode !== entry.mode ||
-      last.segment.factor !== entry.factor
+      last.segment.factor !== entry.factor ||
+      last.segment.solarLimit !== (entry.solarLimit ?? null)
     ) {
       item = {
         segment: {
@@ -611,6 +616,7 @@ export function segments(
           end: entry.end,
           mode: entry.mode,
           factor: entry.factor,
+          solarLimit: entry.solarLimit ?? null,
           soc: entry.soc,
           power: null,
           heat: null,

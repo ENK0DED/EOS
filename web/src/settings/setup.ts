@@ -2,6 +2,7 @@
 import { Array as Arr } from "effect";
 import type { Config } from "@/api";
 import { getAt } from "./draft";
+import type { ReadinessState } from "./readiness";
 import type { Block } from "./sections";
 import { usesPlanes } from "./schema";
 
@@ -41,21 +42,42 @@ export const steps: readonly { id: SetupStep; area: string; blocks: readonly Blo
     blocks: [
       { kind: "provider", section: "elecprice" },
       { kind: "provider", section: "feedintariff" },
+      { kind: "provider", section: "elecfee" },
     ],
   },
   {
     id: "planning",
     area: "horizon",
-    blocks: [{ kind: "fields", path: ["ems"], fields: ["mode", "interval"] }],
+    blocks: [
+      { kind: "fields", path: ["ems"], fields: ["mode", "interval"] },
+      { kind: "fields", path: ["prediction"], fields: ["hours"] },
+      { kind: "fields", path: ["optimization"], fields: ["horizon_hours"] },
+    ],
   },
 ];
 
-/** Inactive providers' plane lists belong to the full settings page. */
-export function setupBlocks(step: (typeof steps)[number], draft: unknown) {
-  const provider = getAt(draft, ["pvforecast", "provider"]);
-  return step.blocks.filter(
-    (block) => block.kind !== "planes" || (typeof provider === "string" && usesPlanes(provider)),
+/** Whether the forecasts end before the plan does, so that every run fails. */
+const horizonTooLong = (config: unknown): boolean => {
+  const horizon = getAt(config, ["optimization", "horizon_hours"]);
+  return (
+    typeof horizon === "number" && Number(getAt(config, ["prediction", "hours"]) ?? 0) < horizon
   );
+};
+
+/**
+ * The parts of a step. What only some homes have to complete is left to the full settings page
+ * otherwise: the planes of an inactive provider, fees nobody chose and horizons that fit.
+ */
+export function setupBlocks(step: (typeof steps)[number], draft: unknown, config: unknown = draft) {
+  const provider = getAt(draft, ["pvforecast", "provider"]);
+  return step.blocks.filter((block) => {
+    if (block.kind === "planes") return typeof provider === "string" && usesPlanes(provider);
+    if (block.kind === "provider" && block.section === "elecfee")
+      return !!getAt(draft, ["elecfee", "provider"]);
+    if (block.kind === "fields" && block.path[0] !== "ems" && block.path[0] !== "general")
+      return horizonTooLong(config);
+    return true;
+  });
 }
 
 export type SetupGap =
@@ -85,6 +107,8 @@ export function setupGaps(config: Config): SetupGap[] {
     if (
       key === "pvforecast" &&
       usesPlanes(provider) &&
+      // The site at PVNode can describe the panels.
+      !(provider === "PVForecastPVNode" && getAt(section, ["pvnode", "site_id"])) &&
       !(Array.isArray(planes) && planes.length > 0)
     ) {
       return [{ step: "solar", reason: "planes", section: "pvforecast" }];
@@ -95,6 +119,14 @@ export function setupGaps(config: Config): SetupGap[] {
 
 /** Whether the first-run set-up has to be shown: a forecast every run needs has no source. */
 export const needsSetup = (config: Config): boolean => setupGaps(config).length > 0;
+
+/** The steps with something missing: as the server says, else as far as this page can tell. */
+export function openSteps(config: Config, readiness: ReadinessState): SetupStep[] {
+  if (typeof readiness === "object")
+    return steps.filter(({ area }) => readiness.areas[area]?.length).map(({ id }) => id);
+  const gaps = setupGaps(config);
+  return steps.filter(({ id }) => gaps.some(({ step }) => step === id)).map(({ id }) => id);
+}
 
 /** Whether EOS plans by itself; `PREDICTION` only updates forecasts, `DISABLED` does nothing. */
 export const plansAutomatically = (config: Config): boolean => config.ems?.mode === "OPTIMIZATION";

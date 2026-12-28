@@ -2,12 +2,12 @@
 import { shallowReactive, type InjectionKey } from "vue";
 import { Effect, Result } from "effect";
 import {
-  isNotFound,
   isStale,
   isUnreachable,
   type ApiError,
   type Config,
   type EosApiShape,
+  type Tagged,
 } from "@/api";
 import { ProblemError } from "@/api/errors";
 import {
@@ -21,7 +21,8 @@ import {
   writable,
   type Change,
 } from "./draft";
-import { nodeAt, problemsOf, type Path } from "./schema";
+import { nodeAt, problemsAt, type Path } from "./schema";
+import { isMasked, isSecretKey } from "./secrets";
 
 type InvalidJson = { path: Path; text: string };
 export const jsonDraftKey: InjectionKey<ReturnType<typeof createJsonDrafts>> = Symbol("jsonDrafts");
@@ -41,6 +42,36 @@ export function createJsonDrafts() {
   };
 }
 
+/**
+ * The entity tags hidden credentials had when their replacement was begun. The answers show the
+ * same mask before and after somebody else changes one, so only the tag tells.
+ */
+export function createSecretTags(read: (path: string) => Promise<Tagged<unknown>>) {
+  const tags = new Map<string, Promise<string | null | undefined>>();
+  const below = (path: string) =>
+    [...tags.keys()].filter((key) => key === path || key.startsWith(`${path}/`));
+  return {
+    /** Remember the tag of now, unless the edit began earlier. */
+    begin(path: string) {
+      if (!tags.has(path))
+        tags.set(
+          path,
+          read(path).then(
+            ({ etag }) => etag,
+            () => undefined,
+          ),
+        );
+    },
+    /** The begun replacements at or below the path. */
+    below,
+    /** The remembered tag, null from a server without tags, undefined when it is not known. */
+    seen: (path: string) => tags.get(path) ?? Promise.resolve(undefined),
+    forget: (path: string) => below(path).forEach((key) => tags.delete(key)),
+    clear: () => tags.clear(),
+  };
+}
+type SecretTags = Pick<ReturnType<typeof createSecretTags>, "below" | "seen">;
+
 const omitted = [
   "price_lookback_days",
   "keep_price_history",
@@ -50,12 +81,13 @@ const omitted = [
 
 /**
  * Restore omitted defaults and replace accepted credentials with the masked reply. With the
- * state shown until now, also name the edits whose value changed on the server.
+ * state shown until now, also name the edits whose value changed on the server, those that are
+ * no valid JSON yet included.
  */
 export function acceptServer(
   next: Config,
   pending: readonly Change[],
-  shown?: { base: Config; draft: Config },
+  shown?: { base: Config; draft: Config; invalid?: readonly InvalidJson[] },
 ) {
   const defaults = Object.fromEntries(
     omitted.map((key) => [key, nodeAt(["prediction", key])?.default]),
@@ -63,7 +95,8 @@ export function acceptServer(
   const base = { ...next, prediction: { ...defaults, ...next.prediction } };
   const conflicts: Path[] = [];
   let draft = rebase(base, pending, conflicts) as Config;
-  const changed = shown ? overtaken(shown.base, base, pending) : [];
+  const typed = (shown?.invalid ?? []).map(({ path, text }) => ({ path, value: text }));
+  const changed = shown ? overtaken(shown.base, base, [...pending, ...typed]) : [];
   // An edit alone cannot stand for an entry that is gone: keep the entry whole until a decision.
   for (const path of changed)
     if (shown && getAt(base, path) === undefined)
@@ -73,13 +106,20 @@ export function acceptServer(
 
 type Write = (path: string, value: unknown, latest?: Config) => Effect.Effect<Config, ApiError>;
 
+/** The server has no value at the path, instead of failing to tell. Older ones answer 400. */
+const isAbsent = (error: ApiError): boolean =>
+  (error._tag === "ProblemError" || error._tag === "HttpError") &&
+  (error.status === 404 || error.status === 400);
+
 /**
  * Write a value only while the server still has the one the page shows, and fail with status 412
- * otherwise. A server without entity tags leaves a short gap between the check and the write.
+ * otherwise. Without an answer that tells the value of the server nothing is written. A server
+ * without entity tags leaves a short gap between the check and the write.
  */
 export function guardedWrite(
   api: Pick<EosApiShape, "configValue" | "setConfig">,
   shown: Config | null,
+  secrets: SecretTags = { below: () => [], seen: () => Promise.resolve(undefined) },
 ): Write {
   return (text, value, latest) => {
     const path = text.split("/");
@@ -100,34 +140,52 @@ export function guardedWrite(
       url: text,
       message: "Configuration changed meanwhile",
     });
-    return api.configValue(text).pipe(
-      Effect.catch((error) => {
-        if (isUnreachable(error)) return Effect.fail(error);
-        // Older servers answer other statuses for a value below an empty setting.
-        return isNotFound(error) && !same(undefined)
-          ? Effect.fail(stale)
-          : Effect.succeed({ value: before, etag: null });
-      }),
-      Effect.flatMap((now) =>
-        same(now.value) ? api.setConfig(text, value, now.etag) : Effect.fail(stale),
-      ),
-    );
+    return Effect.gen(function* () {
+      const now = yield* api.configValue(text).pipe(
+        Effect.catch((error) => {
+          if (!isAbsent(error)) return Effect.fail(error);
+          if (same(undefined)) return Effect.succeed({ value: before, etag: null });
+          return Effect.fail(error.status === 404 ? stale : error);
+        }),
+      );
+      if (!same(now.value)) return yield* Effect.fail(stale);
+      for (const secret of secrets.below(text)) {
+        const { etag } = secret === text ? now : yield* api.configValue(secret);
+        const seen = yield* Effect.promise(() => secrets.seen(secret));
+        if (seen !== etag) return yield* Effect.fail(stale);
+      }
+      return yield* api.setConfig(text, value, now.etag);
+    });
   };
 }
 
-/** Why a write was not confirmed: refused as out of date, without an answer, or refused. */
-export function refusal(error: ApiError): "stale" | "unsent" | "unanswered" | null {
+/** Whether the value at the path is a hidden credential, which cannot be compared. */
+export const isHidden = (path: Path, value: unknown): boolean => {
+  const key = path.at(-1);
+  return key !== undefined && isSecretKey(key) && isMasked(key, value);
+};
+
+/**
+ * Why a write was not confirmed: refused as out of date, not sent because the server is away or
+ * could not tell its value, or sent without a usable answer. Null for a refused value.
+ */
+export function refusal(error: ApiError): "stale" | "unsent" | "unchecked" | "unanswered" | null {
   if (isStale(error)) return "stale";
-  if (!isUnreachable(error)) return null;
-  return "method" in error && error.method === "GET" ? "unsent" : "unanswered";
+  if (!("method" in error)) return null;
+  if (error.method === "GET") return isUnreachable(error) ? "unsent" : "unchecked";
+  return isUnreachable(error) || error._tag === "DecodeError" ? "unanswered" : null;
 }
 
-/** Validate the selected paths together. Stop on the first unconfirmed write. */
+/**
+ * Validate the selected paths together. Stop on the first unconfirmed write, and before an edit
+ * whose value is no longer the one of `shown` in the answer to an earlier write.
+ */
 export function applyEdits(
   open: readonly Change[],
   paths: readonly Path[],
   write: Write,
   invalid: readonly InvalidJson[] = [],
+  shown: Config | null = null,
 ) {
   const selected = open.filter((change) => paths.some((path) => touches(change, path)));
   // An atomic parent write could include edits outside this step.
@@ -145,8 +203,7 @@ export function applyEdits(
     )
   )
     return null;
-  if (selected.some((change) => problemsOf(nodeAt(change.path), change.value, change.path).length))
-    return null;
+  if (selected.some((change) => problemsAt(change.path, change.value).length)) return null;
   return Effect.gen(function* () {
     let last: Config | null = null;
     const accepted = new Set<string>();
@@ -154,11 +211,11 @@ export function applyEdits(
     for (const change of selected) {
       const path = pathText(change.path);
       let value = change.value;
-      if (last && change.map) {
-        // An earlier write can return new devices or a change to a pending removal.
-        const { draft, conflicts } = acceptServer(last, [change]);
-        if (conflicts.length) break;
-        value = writable(nodeAt(change.path), getAt(draft, change.path));
+      if (last) {
+        // An earlier write can return new devices or a change to a value that is edited here.
+        const { base, draft, conflicts } = acceptServer(last, [change]);
+        if (conflicts.length || (shown && overtaken(shown, base, [change]).length)) break;
+        if (change.map) value = writable(nodeAt(change.path), getAt(draft, change.path));
       }
       const latest: Config | undefined = change.map ? (last ?? undefined) : undefined;
       const result: Result.Result<Config, ApiError> = yield* Effect.result(

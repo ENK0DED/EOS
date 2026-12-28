@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { containsMask, isMasked, isSecretKey, MASK, stripMasked } from "./secrets";
+import { containsMask, containsSecret, isMasked, isSecretKey, MASK, stripMasked } from "./secrets";
 
 describe("secrets, as src/akkudoktoreos/server/rest/secrets.py", () => {
   it("names the credentials of the configuration", () => {
@@ -23,6 +23,13 @@ describe("secrets, as src/akkudoktoreos/server/rest/secrets.py", () => {
     expect(isMasked("dsn", "postgresql://user:***@localhost/eos")).toBe(true);
     expect(isMasked("dsn", "host=db password=*** user=eos")).toBe(true);
     expect(isMasked("dsn", "postgresql://user:pw@localhost/eos")).toBe(false);
+  });
+
+  it("finds a credential in clear, alone or in an entry", () => {
+    expect(containsSecret("token", "example-credential")).toBe(true);
+    expect(containsSecret("bat1", { links: [{ api_key: "example-credential" }] })).toBe(true);
+    for (const value of [MASK, null, ""]) expect(containsSecret("token", value)).toBe(false);
+    expect(containsSecret("latitude", 48)).toBe(false);
   });
 
   it("drops masked values from a section written back (recorded c/secrets)", () => {

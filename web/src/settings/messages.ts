@@ -413,8 +413,8 @@ const settings: Copy = {
       "Nur einschalten, wenn deine Automation das Laden mit Solarstrom auf pv_charge_limit_w begrenzt. Mit einer Einspeisegrenze kann der Plan dann zuerst einspeisen und mit dem Rest laden.",
     ],
     reserve_mode: [
-      "Either planned discharge stops at the reserve, or the reserve is added to the expected consumption of the coming time windows.",
-      "Entweder endet die geplante Entladung bei der Reserve, oder die Reserve zählt als zusätzlicher Verbrauch der kommenden Zeitfenster.",
+      "Either planned discharge stops at the reserve, or its energy above the minimum charge level is planned as extra consumption, spread over the coming time windows. A window that has begun gets no extra.",
+      "Entweder endet die geplante Entladung bei der Reserve, oder ihre Energie über dem Mindestladestand wird als Mehrverbrauch eingeplant, verteilt auf die kommenden Zeitfenster. Ein laufendes Zeitfenster bekommt keinen Aufschlag.",
     ],
     pvforecast_akkudoktor_backend: [
       "Wattwerk computes the forecast from Open-Meteo weather. The service api.akkudoktor.net is often overloaded and refuses some orientations.",
@@ -425,8 +425,8 @@ const settings: Copy = {
       "Ohne Solaranlage trägst du {'{'}\"pvforecast_ac_power\": [0, 0, 0]{'}'} ein, mit einer Null für jede Stunde der Prognose.",
     ],
     inverter_profile: [
-      "generic-hybrid counts 13 W for standby. If your consumption forecast already includes that, use a copy of the profile with standby_power_w set to 0.",
-      "generic-hybrid rechnet mit 13 W im Standby. Sind sie schon in deiner Verbrauchsprognose, nutze eine Kopie des Profils mit standby_power_w 0.",
+      "generic-hybrid counts 13 W for standby. If your consumption forecast already includes them, the plan counts them twice, about 0.3 kWh a day.",
+      "generic-hybrid rechnet mit 13 W im Standby. Sind sie schon in deiner Verbrauchsprognose, zählt der Plan sie doppelt, etwa 0,3 kWh am Tag.",
     ],
     ems_interval: [
       "Time between two plans. With a heat pump, the validity of the heating plan must be longer.",
@@ -532,6 +532,14 @@ const settings: Copy = {
   keepEdit: ["Keep my change", "Meine Änderung behalten"],
   useServer: ["Use the new value", "Neuen Wert verwenden"],
   refusal: {
+    unchecked: [
+      "Wattwerk could not check the current value. Your change was not written. Try again later.",
+      "Wattwerk konnte den aktuellen Wert nicht prüfen. Deine Änderung wurde nicht geschrieben. Versuch es später noch einmal.",
+    ],
+    secret: [
+      "Wattwerk refused the new value. The reason is not shown, because it can contain the secret.",
+      "Wattwerk hat den neuen Wert abgelehnt. Der Grund wird nicht gezeigt, weil er das Geheimnis enthalten kann.",
+    ],
     stale: [
       "The value changed on the server meanwhile. Your change was not written.",
       "Der Wert wurde inzwischen auf dem Server geändert. Deine Änderung wurde nicht geschrieben.",
@@ -588,6 +596,10 @@ const settings: Copy = {
       "The stored value stays hidden and unchanged. Type a new value to replace it.",
       "Der gespeicherte Wert bleibt verborgen und unverändert. Gib einen neuen Wert ein, um ihn zu ersetzen.",
     ],
+    pending: [
+      "Your change is not applied yet. Until then the stored value counts.",
+      "Deine Änderung ist noch nicht übernommen. Bis dahin gilt der gespeicherte Wert.",
+    ],
   },
   entry: {
     list: ["Configured", "Eingerichtet"],
@@ -629,9 +641,9 @@ const settings: Copy = {
       "Coordinates filled in below. They count once you apply them.",
       "Koordinaten unten eingetragen. Sie gelten, sobald du sie übernimmst.",
     ],
-    none: [
-      "No places found. Try another name.",
-      "Keine Orte gefunden. Versuch es mit einem anderen Namen.",
+    found: [
+      "No places found. Try another name. | {n} place found. | {n} places found.",
+      "Keine Orte gefunden. Versuch es mit einem anderen Namen. | {n} Ort gefunden. | {n} Orte gefunden.",
     ],
     unavailable: [
       "The search is not available. Try again or enter the coordinates yourself.",
@@ -837,6 +849,14 @@ const settings: Copy = {
     doneText: [
       "Wattwerk has what it needs to plan. The first plan appears on the overview.",
       "Wattwerk hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",
+    ],
+    doneUnknown: [
+      "Wattwerk could not check whether settings needed for planning are missing.",
+      "Wattwerk konnte nicht prüfen, ob für die Planung nötige Angaben fehlen.",
+    ],
+    unknown: [
+      "Wattwerk could not check what is still missing.",
+      "Wattwerk konnte nicht prüfen, was noch fehlt.",
     ],
     stillMissing: [
       "Saved. Some settings needed for planning are still missing.",

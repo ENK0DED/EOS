@@ -412,6 +412,8 @@ for (const [width, language] of [
         const review = page.locator("section", { has: page.locator("table") });
         await expect(review).toHaveCount(2);
         await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
+        const range = language === "de" ? "Möglich (8 von 10)" : "Possible (8 in 10)";
+        await expect(review.first().getByRole("columnheader", { name: range })).toBeVisible();
       }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
@@ -517,6 +519,36 @@ test("choosing a provider preserves its masked setting and clears a replacement 
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await expect(key).toHaveValue("");
   expect(writes.slice(1)).toEqual(['load/vrm/token "unit-test-value"', "file "]);
+  // A refused replacement stays in its field, and the answer that repeats it is not shown.
+  let etag = '"1"';
+  let refuse = true;
+  const tags: (string | undefined)[] = [];
+  await page.route("**/v1/config/load/vrm/token", (route) => {
+    const request = route.request();
+    if (request.method() === "GET") return route.fulfill({ json: "***", headers: { etag } });
+    tags.push(request.headers()["if-match"]);
+    if (!refuse) return route.fulfill({ json: config });
+    const detail = "Not a token: " + request.postDataJSON();
+    return route.fulfill({ status: 422, json: { title: "Refused", detail, status: 422 } });
+  });
+  await key.fill("unit-test-other");
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await apply.click();
+  await expect(page.getByText(/refused the new value/).first()).toBeVisible();
+  await expect(page.getByText(/unit-test-other/)).toHaveCount(0);
+  await page.goto(base + "#/settings/weather");
+  await expect(key).toHaveCount(0);
+  await page.goto(base + "#/settings/consumption");
+  await expect(key).toHaveValue("unit-test-other");
+  // The mask looks the same after somebody else replaced the secret: only its tag tells.
+  etag = '"2"';
+  refuse = false;
+  await apply.click();
+  await expect(page.getByText(/changed on the server after you edited it/)).toBeVisible();
+  await page.getByRole("button", { name: "Keep my change" }).click();
+  await apply.click();
+  await expect(key).toHaveValue("");
+  expect(tags).toEqual(['"1"', '"2"']);
   app.check();
 });
 
@@ -1612,7 +1644,9 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   await expect(latitude).toHaveValue("51.5");
   await expect(apply).toBeDisabled();
+  await expect(page.getByText(/^Latitude \(°\) changed on the server/)).toBeVisible();
   await page.getByRole("button", { name: "Use the new value" }).click();
+  await expect(page.getByRole("heading", { name: "Home & location" })).toBeFocused();
   await expect(latitude).toHaveValue("50");
   await expect(apply).toHaveCount(0);
   // A change the page has not seen yet stops the write.
@@ -1625,6 +1659,38 @@ test("conflicting removals need a decision and discard restores the server entry
   await page.getByRole("button", { name: "Keep my change" }).click();
   await expect(latitude).toHaveValue("51.5");
   await expect(apply).toBeEnabled();
+  // So does a server that cannot tell its value.
+  const answer = { status: 503, json: { title: "Busy", status: 503 } as unknown };
+  let puts = 0;
+  await page.route("**/v1/config/general/latitude", (route) => {
+    if (route.request().method() === "GET") return route.fulfill(answer);
+    puts += 1;
+    config.general.latitude = route.request().postDataJSON();
+    return route.abort("connectionreset");
+  });
+  await apply.click();
+  await expect(page.getByText(/could not check the current value/).first()).toBeVisible();
+  await expect(latitude).toHaveValue("51.5");
+  expect(puts).toBe(0);
+  // A lost answer to a write that took effect leaves the file unsaved.
+  Object.assign(answer, { status: 200, json: 49 });
+  await apply.click();
+  await expect(page.getByText("In effect, saved automatically")).toBeVisible();
+  await expect(apply).toHaveCount(0);
+  expect(puts).toBe(1);
+  // A value that is no valid JSON yet needs the decision too.
+  await page.goto(base + "#/settings/advanced?part=optimization");
+  const penalties = page.locator('[id="field-optimization/penalties"] textarea');
+  await penalties.fill("{");
+  config.optimization.penalties = { ev_soc_miss: 25 };
+  await refreshSettings(page);
+  await expect(page.getByText(/^Penalties changed on the server/)).toBeVisible();
+  await penalties.fill('{ "ev_soc_miss": 15 }');
+  await penalties.press("Tab");
+  await expect(apply).toBeDisabled();
+  await page.getByRole("button", { name: "Use the new value" }).click();
+  await expect(penalties).toHaveValue(/"ev_soc_miss": 25/);
+  await expect(apply).toHaveCount(0);
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
   app.check();
 });
@@ -1689,11 +1755,15 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await search.fill("Musterstadt");
   expect(places).toEqual([]);
   await search.press("Enter");
+  await expect(finder.getByRole("status")).toHaveText("2 places found.");
   await finder.getByRole("button", { name: "Use Musterstadt, Germany" }).click();
+  await expect(finder.getByRole("status")).toBeFocused();
   expect(places).toEqual(["Musterstadt"]);
   await expect(latitude).toHaveValue("51.25");
-  await finder.getByRole("button", { name: "Ask Home Assistant" }).click();
+  const ask = finder.getByRole("button", { name: "Ask Home Assistant" });
+  await ask.click();
   await expect(finder.getByRole("alert")).toContainText("no access to Home Assistant");
+  await expect(ask).toBeFocused();
   const next = page.getByRole("button", { name: "Apply and continue" });
   await next.click();
   const step = page.locator(".steps [aria-current=step] button");
@@ -1702,11 +1772,26 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await expect(step).toHaveAttribute("data-slot", "button");
   const location = ["general/latitude", "general/longitude"];
   expect(writes).toEqual(location);
-  await page.getByRole("button", { name: "Calculate from the modules" }).first().click();
+  const calculate = page.getByRole("button", { name: "Calculate from the modules" });
+  await calculate.first().click();
   await page.getByLabel("Number of modules").fill("12");
-  await page.getByLabel("Power of one module (Wp)").fill("440");
-  await page.getByLabel("Power of one module (Wp)").press("Tab");
-  await expect(page.getByRole("button", { name: "Use 5.28 kWp" })).toBeEnabled();
+  const watts = page.getByLabel("Power of one module (Wp)");
+  await watts.fill("2001");
+  await watts.press("Tab");
+  await expect(watts).toHaveValue("2001");
+  await expect(page.getByText("At most 2000.")).toBeVisible();
+  await watts.fill("440.5");
+  await watts.press("Tab");
+  const usePower = page.getByRole("button", { name: "Use 5.286 kWp" });
+  await expect(usePower).toBeEnabled();
+  // The numbers belong to the surface they were entered for, which somebody else replaces.
+  config.pvforecast.planes = [{ peakpower: 3, surface_azimuth: 90, surface_tilt: 15 }];
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await refreshSettings(page);
+  await expect(page.getByLabel("Peak power (kWp)")).toHaveValue("3");
+  await expect(usePower).toHaveCount(0);
+  await calculate.first().click();
+  await expect(watts).toHaveValue("");
   for (const name of ["Weather", "Consumption", "Prices", "Planning"]) {
     await next.click();
     await expect(page.locator(".steps [aria-current=step]")).toContainText(name);
@@ -1718,9 +1803,14 @@ test("wizard steps leave separate changes pending until an explicit save of all 
     /#\/settings\/adapters$/,
   );
   await expect(open).toContainText("No source is known for charge levels.");
+  // A failed check of what is missing is neither "nothing" nor the rules of an older server.
+  await page.route("**/v1/config/readiness", (route) =>
+    route.fulfill({ status: 503, json: { title: "Busy", status: 503 } }),
+  );
   await page.getByRole("button", { name: "Apply and save all changes", exact: true }).click();
   await expect
     .poll(() => writes)
     .toEqual([...location, "general/config_save_interval_sec", "file"]);
+  await expect(page.locator(".done")).toContainText("could not check whether settings");
   app.check();
 });

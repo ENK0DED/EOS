@@ -22,11 +22,17 @@ and retry to send only the unconfirmed edits.
 
 Before each write the page checks that the server still has the value you saw. If somebody
 changed it meanwhile, nothing is written and you choose between the new value and yours.
-When the server does not answer, the page reads the settings again and shows what applies.
+This also holds between the writes of one Apply and for a field whose JSON is incomplete. When
+the check itself fails, nothing is written and your edit stays. When the answer to a write is
+lost, the page reads the settings again, and a change that took effect still waits for **Save**.
+A server without `ETag` leaves a short gap between the check and the write.
+A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
+for a refused one is not shown, and the `ETag` tells whether somebody else replaced it.
 Names of new devices use letters, digits, `-` and `_`. Blank list and map entries are refused.
 
 **Set-up** lists for each step what the server still needs before it can plan, and on the
-last step what is open on other pages. In the **Location** step you can search for a place.
+last step what is open elsewhere. If that check fails, it says so. The page applies its own
+rules only with a server that has no `GET /v1/config/readiness`. In the **Location** step you can search for a place.
 The browser sends the text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only
 when you start the search, and Wattwerk does not store it. **Ask Home Assistant** reads the
 position of the home that Home Assistant knows. Both only fill in the fields. In **Solar**,
@@ -39,7 +45,8 @@ deadline so older or busy servers can still accept a run. The server validates
 the submitted run independently. Actual data coverage can shorten the tail.
 Device details show the reported mode and its last transition alongside the
 planned mode. Only recent transitions with recognized modes can trigger a
-difference notice. Power samples carry no mode.
+difference notice. Power samples carry no mode. The schedule of a
+battery lists the planned limit of solar charging where there is one.
 
 Battery and vehicle charge overrides start switched off. Enabling one suggests
 a percentage only from a measurement within the configured maximum age.
@@ -77,7 +84,7 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 
 **Forecast** compares the last days with the measurements. Only hours with both count.
 **Price outlook** shows the import price with fees, and from the hour without a market price
-the estimate with its likely and possible range. Both parts need a server with
+the estimate with its likely and possible range, also beyond the end of the plan. Both parts need a server with
 `GET /v1/prediction/overview` and stay hidden otherwise.
 
 ## Operations and data transfer
@@ -95,7 +102,7 @@ The last complete chart refresh stays visible if a series times out.
 
 **Failed runs** lists the reports the server writes when a run fails for an unexpected reason.
 The error message of such a run links to its report. A report contains settings of the home, so
-read it before you share the download. A run that only lacks forecast data has no report when
+read it before you share the download, which is the file as the server sends it. A run that only lacks forecast data has no report when
 you started it yourself. The version of the server is under **About**.
 
 **Transfer numeric readings** exports raw values for one key in 24-hour

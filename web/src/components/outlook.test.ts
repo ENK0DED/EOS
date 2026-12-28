@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deviation, outlookChart } from "./outlook";
+import { dayRange, deviation, outlookChart } from "./outlook";
 
 const hour = 3_600_000;
 const price = {
@@ -22,6 +22,41 @@ it("draws the known price, the estimate and its range", () => {
   expect(chart.wide).toMatch(/^M66\.6\d* 0H100V75H66\.6\d*Z$/);
   expect(chart.days).toEqual([{ day: hour, at: expect.closeTo(33.3, 1) }]);
   expect(outlookChart({ ...price, band: null }, [])).toBeNull();
+});
+
+it("draws the real length of the points and the estimates after the last price", () => {
+  const quarter = hour / 4;
+  const chart = outlookChart(
+    {
+      ...price,
+      price: [0, 1, 2, 3].map((index) => [index * quarter, 20] as [number, number]),
+      estimate_beyond_horizon: [
+        [hour, 30],
+        [2 * hour, 40],
+        [3 * hour, 40],
+      ],
+      estimated_from: 2 * quarter,
+      band: [1, 2, 3].map((at) => ({
+        time: at * hour,
+        p10: 0,
+        p25: 10,
+        p50: 30,
+        p75: 35,
+        p90: 40,
+      })),
+    },
+    [],
+  )!;
+  expect(chart.known).toBe("M0 50H6.25V50H12.5");
+  expect(chart.estimated).toBe("M12.5 50H18.75V50H25V25H50V0H75V0H100");
+  expect(chart.wide).toMatch(/^M25 0H50/);
+});
+
+it("gives the range of the estimates of one day", () => {
+  const band = [0, 1, 2].map((at) => ({ time: at, p10: 9 - at, p25: 0, p50: 0, p75: 0, p90: at }));
+  expect(dayRange(band, (at) => at < 2)).toEqual({ low: 8, high: 1 });
+  expect(dayRange(band, () => false)).toBeNull();
+  expect(dayRange(null, () => true)).toBeNull();
 });
 
 it("compares the days that have both values", () => {

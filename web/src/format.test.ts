@@ -20,5 +20,8 @@ describe("localization", () => {
     const ms = Date.parse("2026-10-25T00:15:00Z");
     expect(f.time(ms)).toBe(f.time(ms + 3600000));
     expect(f.stamp(ms)).not.toBe(f.stamp(ms + 3600000));
+    const times = [-1, 0, 1, 2].map((hours) => f.exactTime(ms + hours * 3600000));
+    expect(times).toEqual(["01:15", "02:15 GMT+2", "02:15 GMT+1", "03:15"]);
+    expect(f.exactTime(NaN)).toBe("–");
   });
 });
