@@ -160,8 +160,10 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
     owner
         .monitor
         .set("dashboard", serde_json::json!(web.is_some()));
+    let mut dashboard = web.is_some();
     let mut app = match owner.app(log.clone(), &redirects, web.as_deref()) {
-        Err(_) if web.is_some() => {
+        Err(_) if dashboard => {
+            dashboard = false;
             owner.monitor.set("dashboard", serde_json::json!(false));
             log.event(
                 Level::Error,
@@ -195,9 +197,11 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
         .await
         .map_err(|e| fail(e.str()))?;
     // Announce the server in the background. A failure is only logged.
-    let announcement = initial
-        .mdns
-        .and_then(|settings| mdns::start::<eos_mdns::Sockets>(settings, log));
+    let announcement = initial.mdns.and_then(|mut settings| {
+        // The dashboard has no port of its own.
+        settings.eosdash_port = dashboard.then_some(settings.port);
+        mdns::start::<eos_mdns::Sockets>(settings, log)
+    });
     let scheduler = Arc::new(started.manager.clone());
     owner.monitor.scheduler(&scheduler);
     let result = async {

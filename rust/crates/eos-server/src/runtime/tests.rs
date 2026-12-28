@@ -1228,14 +1228,15 @@ async fn the_announcement_starts_and_ends_with_the_server() {
     let read = || owner.call(|state| crate::mdns::settings(&state.config));
     let default = read().await.unwrap();
     assert!(default.enabled);
-    assert_eq!(default.eosdash_port, Some(default.port + 1));
+    assert_eq!(default.eosdash_port, None);
     let body = serde_json::json!({"server": {
         "port": 8600, "eosdash_port": 8700, "mdns_host": "192.0.2.1", "host": "127.0.0.1",
     }});
     let changed = app.handle(request("PUT", CONFIG, &body.to_string())).await;
     assert_eq!(changed.status, 200);
     let log = Arc::new(Logger::new(None));
-    let settings = read().await.unwrap();
+    let mut settings = read().await.unwrap();
+    settings.eosdash_port = Some(settings.port);
     let folder = settings.data_folder.clone();
     let disabled = eos_mdns::Settings {
         enabled: false,
@@ -1252,7 +1253,7 @@ async fn the_announcement_starts_and_ends_with_the_server() {
     .unwrap();
     running.stop().await;
     let calls = std::mem::take(&mut *CALLS.lock().unwrap());
-    let service = r#"8600 [192.0.2.1] ("eosdash_port", "8700")"#;
+    let service = r#"8600 [192.0.2.1] ("eosdash_port", "8600")"#;
     assert_eq!(
         calls,
         [

@@ -12306,6 +12306,9 @@ decisions with a stand-in network (`mdns/run`, `mdns/detect`, `mdns/instance_nam
   upstream. The goodbye is sent while the state is saved and takes a second at most.
 - A stop while the service is still being registered closes without a goodbye, as upstream.
 - A withdrawn service drops answers that still wait. zeroconf may send them after the goodbye.
+- `eosdash_port` is the port of the server if it serves the dashboard, and is missing otherwise:
+  there is no EOSdash with a port of its own, so `server.eosdash_port` and
+  `server.startup_eosdash` do not count here.
 - `instance_id` has the mode 0600. A file with another content is replaced with a warning.
 - The server logs only the summary of a message, without addresses, host names or folders.
 

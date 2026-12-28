@@ -12,23 +12,22 @@ use eos_pydantic::value::Value;
 use std::sync::Arc;
 use tokio::{sync::oneshot, task::JoinHandle};
 
-fn flag(config: &ConfigEos, key: &str) -> bool {
-    matches!(config.get_nested_value(key), Ok(Value::Bool(true)))
-}
-
 fn port(config: &ConfigEos, key: &str) -> Option<u16> {
     integer(config, key).and_then(|port| u16::try_from(port).ok())
 }
 
 /// The settings at the start. Changes take effect after a restart, as those of the listener.
+/// `eosdash_port` stays empty: [`crate::launch`] knows whether the server has the dashboard.
 pub(crate) fn settings(config: &ConfigEos) -> Settings {
-    let eosdash = flag(config, "server/startup_eosdash");
     Settings {
-        enabled: flag(config, "server/mdns_enabled"),
+        enabled: matches!(
+            config.get_nested_value("server/mdns_enabled"),
+            Ok(Value::Bool(true))
+        ),
         host: text(config, "server/host").unwrap_or_default(),
         mdns_host: text(config, "server/mdns_host").and_then(|host| host.parse().ok()),
         port: port(config, "server/port").unwrap_or_default(),
-        eosdash_port: port(config, "server/eosdash_port").filter(|_| eosdash),
+        eosdash_port: None,
         version: EOS_VERSION.to_owned(),
         data_folder: text(config, "general/data_folder_path")
             .unwrap_or_default()
