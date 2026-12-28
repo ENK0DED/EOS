@@ -1,0 +1,242 @@
+{
+  "general": {
+    "latitude": true,
+    "longitude": true,
+    "timezone_override": true,
+    "data_folder_path": true,
+    "data_output_subpath": true
+  },
+  "cache": {
+    "subpath": true
+  },
+  "ems": {
+    "notify_url": true
+  },
+  "server": {
+    "host": true,
+    "port": true,
+    "eosdash_host": true,
+    "eosdash_port": true,
+    "eosdash_public_url": true,
+    "mdns_host": true,
+    "run_as_user": true
+  },
+  "adapter": {
+    "homeassistant": {
+      "base_url": true,
+      "config_entity_ids": true,
+      "load_emr_entity_ids": true,
+      "grid_export_emr_entity_ids": true,
+      "grid_import_emr_entity_ids": true,
+      "pv_production_emr_entity_ids": true,
+      "device_measurement_entity_ids": true,
+      "device_instruction_entity_ids": true,
+      "solution_entity_ids": true
+    },
+    "mqtt": {
+      "host": true,
+      "port": true,
+      "username": true,
+      "base_topic": true,
+      "discovery_prefix": true
+    },
+    "nodered": {
+      "host": true,
+      "port": true
+    }
+  },
+  "elecfee": {
+    "elecfeefixed": {
+      "consumption_amt_kwh": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      },
+      "consumption_percent_amt": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      },
+      "feedin_amt_kwh": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      },
+      "feedin_percent_amt": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      }
+    },
+    "elecfeeimport": {
+      "import_file_path": true,
+      "import_json": true
+    }
+  },
+  "elecprice": {
+    "elecpricefixed": {
+      "elecprice_marketprice_amt_kwh": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      }
+    },
+    "elecpriceimport": {
+      "import_file_path": true,
+      "import_json": true
+    },
+    "energycharts": {
+      "bidding_zone": true
+    },
+    "smard": {
+      "region": true
+    },
+    "tibber": {
+      "home_id": true
+    }
+  },
+  "feedintariff": {
+    "feedintariffimport": {
+      "import_file_path": true,
+      "import_json": true
+    },
+    "dvhubonline": {
+      "base_url": true,
+      "zone": true
+    },
+    "energycharts": {
+      "bidding_zone": true
+    },
+    "feedintarifffixed": {
+      "feed_in_tariff_amt_kwh": {
+        "windows": {
+          "__all__": {
+            "locale": true
+          }
+        }
+      }
+    }
+  },
+  "eosdash": {
+    "plan": {
+      "alias": true,
+      "device_alias": true
+    },
+    "home": true
+  },
+  "load": {
+    "loadimport": {
+      "import_file_path": true,
+      "import_json": true
+    },
+    "vrm": {
+      "site_id": true
+    }
+  },
+  "presence": {
+    "absences": true
+  },
+  "pvforecast": {
+    "pvforecastimport": {
+      "import_file_path": true,
+      "import_json": true
+    },
+    "homeassistant": {
+      "base_url": true,
+      "entity_id": true
+    },
+    "planes": {
+      "__all__": {
+        "name": true,
+        "userhorizon": true
+      }
+    },
+    "pvnode": {
+      "site_id": true
+    },
+    "solcast": {
+      "site_id": true
+    },
+    "vrm": {
+      "site_id": true
+    }
+  },
+  "weather": {
+    "weatherimport": {
+      "import_file_path": true,
+      "import_json": true
+    }
+  },
+  "devices": {
+    "batteries": {
+      "__all__": {
+        "capacity_estimate": true,
+        "reserve_soc_time_windows": {
+          "windows": {
+            "__all__": {
+              "locale": true
+            }
+          }
+        }
+      }
+    },
+    "electric_vehicles": {
+      "__all__": {
+        "capacity_estimate": true,
+        "reserve_soc_time_windows": {
+          "windows": {
+            "__all__": {
+              "locale": true
+            }
+          }
+        }
+      }
+    },
+    "home_appliances": {
+      "__all__": {
+        "time_windows": {
+          "windows": {
+            "__all__": {
+              "locale": true
+            }
+          }
+        },
+        "cycle_time_windows": {
+          "windows": {
+            "__all__": {
+              "locale": true
+            }
+          }
+        }
+      }
+    },
+    "heat_sources": {
+      "__all__": {
+        "heat_pump": {
+          "custom_profile": {
+            "provenance": {
+              "source": true,
+              "source_sha256": true,
+              "assumptions": true
+            },
+            "operating_points": {
+              "__all__": {
+                "source": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

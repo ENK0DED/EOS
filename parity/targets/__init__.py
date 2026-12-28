@@ -794,6 +794,30 @@ TARGETS = {
             "how long a stored forecast value is valid",
         ),
         Target(
+            "config_readiness",
+            "config/readiness",
+            "parity.targets.configreadiness",
+            "what the configuration still needs before EOS can predict and optimize",
+        ),
+        Target(
+            "ems_diagnostics",
+            "emsdiagnostics",
+            "parity.targets.emsdiagnostics",
+            "the local reports of failed energy management runs",
+        ),
+        Target(
+            "server_location",
+            "server/location",
+            "parity.targets.serverlocation",
+            "the check of the home coordinates from Home Assistant",
+        ),
+        Target(
+            "prediction_overview",
+            "predictionoverview",
+            "parity.targets.predictionoverview",
+            "the overview of forecasts, measurements and plans for the coming days",
+        ),
+        Target(
             "optimization_comfort",
             "optimization/comfort",
             "parity.targets.optimizationcomfort",

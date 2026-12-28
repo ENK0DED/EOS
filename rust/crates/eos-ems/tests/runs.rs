@@ -12,7 +12,7 @@ use eos_data::{
     series::{Column, Series},
 };
 use eos_ems::{
-    EnergyManagement, Error, Mode, PREDICTION_UPDATE_ERROR, Published, Result, RunInputs,
+    EnergyManagement, Error, Event, Mode, PREDICTION_UPDATE_ERROR, Published, Result, RunInputs,
     RunOptions, Schedule, Services, Stage,
 };
 use eos_optimization::{
@@ -301,6 +301,7 @@ fn configured() {
 struct Hooks {
     events: Vec<&'static str>,
     reject: bool,
+    refuse: bool,
     fail_notify: bool,
     prediction_hours: Option<i64>,
     acquired_interval: Option<i64>,
@@ -353,6 +354,9 @@ impl Services for Hooks {
     }
     fn before_planning(&mut self, _: &eos_optimization::task::PlanningTask<'_>) -> Result<()> {
         self.events.push("resolved");
+        if self.refuse {
+            return Err(Error::value("too many devices"));
+        }
         Ok(())
     }
     fn plan_committed(&mut self) {
@@ -638,6 +642,7 @@ fn acquisition_publication_and_dispatch() {
             );
             assert_eq!(CacheEnergyManagementStore::len(&ems.cache), 0);
             assert_eq!(ems.log.iter().any(|s| s.contains("no receiver")), first);
+            assert!(ems.take_failure().is_none());
         }
         let old = json(&json_dump(ems.plan().unwrap()).unwrap());
         hooks.events.clear();
@@ -654,6 +659,27 @@ fn acquisition_publication_and_dispatch() {
             ["DATA_AQUISITION", "update", "resolved", "prepare"]
         );
         assert_eq!(ems.stage(), Stage::Idle);
+        let failure = ems.take_failure().unwrap();
+        assert!(ems.failure().is_none());
+        assert_eq!(failure.stage, Stage::Optimization);
+        assert_eq!(failure.error.message, "translation failed");
+        let events = [
+            Event::RunStarted,
+            Event::AcquisitionFailed,
+            Event::PredictionStarted,
+            Event::PredictionFailed,
+            Event::OptimizationStarted,
+            Event::TaskResolved,
+            Event::OptimizationFailed,
+        ];
+        assert_eq!(failure.events, events);
+        // An input the services refuse is no failure of the planning.
+        hooks.refuse = true;
+        let refused = ems.run_mut(&mut config, &mut measurement, &mut hooks, &opts);
+        assert!(refused.is_err());
+        let failure = ems.take_failure().unwrap();
+        assert_eq!(failure.events, [&events[..5], &events[6..]].concat());
+        hooks.refuse = false;
         assert_eq!(old, json(&json_dump(ems.plan().unwrap()).unwrap()));
         hooks.reject = false;
         hooks.fail_notify = false;

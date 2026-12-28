@@ -1,0 +1,29 @@
+[package]
+name = "eos-diagnostics"
+description = "Local reports of failed energy management runs and their REST routes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-config.workspace = true
+eos-coremodel.workspace = true
+eos-data.workspace = true
+eos-ems.workspace = true
+eos-http.workspace = true
+eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
+eos-settings.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-commonsettings.workspace = true
+eos-parity.workspace = true
+eos-providersettings.workspace = true
+serde_json.workspace = true

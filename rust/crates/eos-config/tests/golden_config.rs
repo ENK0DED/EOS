@@ -468,3 +468,24 @@ fn remove_empty() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn config_readiness() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("config/readiness/config_readiness")?.calls {
+        let config = eos_coremodel::pyjson::loads(call.arg("config")?.as_str()?).expect("JSON");
+        let Golden::List(location) = call.arg("default_location")? else {
+            panic!("a location");
+        };
+        let location: Vec<_> = location.iter().map(decode).collect();
+        let addon = matches!(call.arg("addon")?, Golden::Bool(true));
+        let actual = eos_config::readiness::config_readiness(
+            &config,
+            Some((&location[0], &location[1])),
+            addon,
+        );
+        report.add(call.compare_result(encode(&actual)));
+    }
+    report.finish();
+    Ok(())
+}

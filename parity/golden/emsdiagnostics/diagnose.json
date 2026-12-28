@@ -1,0 +1,1092 @@
+{
+ "format": "eos-golden/3",
+ "case": "emsdiagnostics/diagnose",
+ "function": "parity.targets.emsdiagnostics:diagnose",
+ "description": "Which failed runs of a sequence get a report, by error, progress and schedule.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "RuntimeError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "RuntimeError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "RuntimeError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "RuntimeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "RuntimeError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "RuntimeError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "RuntimeError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "RuntimeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "KeyError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "KeyError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "KeyError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "KeyError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "KeyError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "KeyError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "KeyError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "KeyError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "ValueError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "ValueError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "ValueError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "ValueError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "ValueError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "ValueError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "ValueError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "ValueError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "PlanningRejection, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "PlanningRejection",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PlanningRejection, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "PlanningRejection",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PlanningRejection, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "PlanningRejection",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PlanningRejection, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "PlanningRejection",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "LegacyRepresentationError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "LegacyRepresentationError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "LegacyRepresentationError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "LegacyRepresentationError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "LegacyRepresentationError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "LegacyRepresentationError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "LegacyRepresentationError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "LegacyRepresentationError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatteryResolutionError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "BatteryResolutionError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatteryResolutionError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "BatteryResolutionError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatteryResolutionError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "BatteryResolutionError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "BatteryResolutionError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "BatteryResolutionError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PredictionUpdateError, not resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "PredictionUpdateError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PredictionUpdateError, not resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "PredictionUpdateError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PredictionUpdateError, resolved, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "PredictionUpdateError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "PredictionUpdateError, resolved, scheduled",
+   "args": {
+    "runs": [
+     {
+      "error": "PredictionUpdateError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "no failure",
+   "args": {
+    "runs": [
+     {
+      "error": null,
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "gap, asked for",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "gap, resolved",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "same gap again, with other counts",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 2, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "another series",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 2, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 2, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 4, 0, 0, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 4, 0, 0, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "no series short",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": null,
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 4, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "again after a good run",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": null,
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "again after another failure",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "RuntimeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "again after wrong input",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ValueError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "again after a rejection",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "PlanningRejection",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    }
+   ]
+  },
+  {
+   "label": "a run asked for in between",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": null,
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "RuntimeError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": false,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "not saved is tried again",
+   "args": {
+    "runs": [
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2],
+      "unwritable": true
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     },
+     {
+      "error": "ForecastCoverageError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "coverage": [4, 3, 4, 4, 4, 2, 2, 0, 2, 2]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": true,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": true,
+     "id": true
+    },
+    {
+     "saved": false,
+     "coverage": false,
+     "id": false
+    }
+   ]
+  },
+  {
+   "label": "not saved",
+   "args": {
+    "runs": [
+     {
+      "error": "RuntimeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."],
+      "unwritable": true
+     },
+     {
+      "error": "RuntimeError",
+      "scheduled": true,
+      "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization."]
+     }
+    ]
+   },
+   "result": [
+    {
+     "saved": true,
+     "coverage": false,
+     "id": false
+    },
+    {
+     "saved": true,
+     "coverage": false,
+     "id": true
+    }
+   ]
+  }
+ ]
+}

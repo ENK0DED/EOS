@@ -1,6 +1,8 @@
 //! `config/homeassistantaccess.py`: access to the REST API of Home Assistant, shared by the
 //! adapter and the PV forecast provider.
 
+use eos_config::config::ConfigEos;
+
 use crate::{Error, Result};
 
 /// `SUPERVISOR_API`: the endpoint inside a Home Assistant add-on.
@@ -27,4 +29,23 @@ pub fn homeassistant_api<'a>(
         ))
     })?;
     Ok((api, token))
+}
+
+/// `homeassistant_api(config.adapter.homeassistant, "adapter.homeassistant")`.
+///
+/// # Errors
+///
+/// `RuntimeError` if there is no token.
+pub fn adapter_access(
+    config: &ConfigEos,
+    supervisor_token: Option<&str>,
+) -> Result<(String, String)> {
+    let (base_url, token) = crate::homeassistant::access(config);
+    let (api, token) = homeassistant_api(
+        base_url.as_deref(),
+        token.as_deref(),
+        supervisor_token,
+        "adapter.homeassistant",
+    )?;
+    Ok((api, token.to_owned()))
 }

@@ -14,7 +14,7 @@ mod homeassistant;
 mod mqtt;
 mod nodered;
 
-pub use access::CORE_API;
+pub use access::{CORE_API, adapter_access};
 pub use adapter::{Adapter, ProviderIds};
 pub use adapterabc::{Provider, Stage};
 pub use diagnostics::{Diagnostic, Kind};

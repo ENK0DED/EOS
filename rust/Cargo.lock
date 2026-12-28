@@ -409,6 +409,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-diagnostics"
+version = "0.0.0"
+dependencies = [
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-ems",
+ "eos-http",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-settings",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-elecprice"
 version = "0.0.0"
 dependencies = [
@@ -825,6 +844,8 @@ dependencies = [
  "eos-http",
  "eos-loadfeed",
  "eos-measurement",
+ "eos-numeric",
+ "eos-parity",
  "eos-prediction",
  "eos-pricefeed",
  "eos-providersettings",
@@ -833,6 +854,7 @@ dependencies = [
  "eos-pydantic",
  "eos-pydantic-time",
  "eos-requests",
+ "eos-settings",
  "eos-solar",
  "eos-time",
  "miniz_oxide",
@@ -1085,6 +1107,7 @@ dependencies = [
  "eos-data",
  "eos-database",
  "eos-devsettings",
+ "eos-diagnostics",
  "eos-emplan",
  "eos-ems",
  "eos-emsrest",
@@ -1092,6 +1115,7 @@ dependencies = [
  "eos-legacy",
  "eos-liveprices",
  "eos-livepv",
+ "eos-loadfeed",
  "eos-logging",
  "eos-mdns",
  "eos-measurement",

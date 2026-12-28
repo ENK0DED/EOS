@@ -95,6 +95,31 @@ impl Archive {
     }
 }
 
+impl Archive {
+    /// The stored status of the learning, without creating an archive: `None` before the
+    /// first forecast.
+    ///
+    /// # Errors
+    /// An archive that cannot be read.
+    pub fn stored_status(&self, config: &ConfigEos) -> Result<Option<serde_json::Value>> {
+        self.bind_storage(config)?;
+        let stored = match self.0.path.get() {
+            Some(Some(directory)) => directory.join("rust-sqlite.sqlite3").is_file(),
+            _ => false,
+        };
+        if self.0.store.get().is_none() && !stored {
+            return Ok(None);
+        }
+        let store = self.store(config)?;
+        let status = store
+            .try_borrow_mut()
+            .map_err(|_| DataError::runtime("The adaptive PV archive is in use"))?
+            .metadata("status", None)
+            .map_err(data_error)?;
+        Ok(Some(status).filter(|status| !status.is_null()))
+    }
+}
+
 /// _sample_keys includes individual planes even with whole-plant learning.
 /// Only the active learning entities' curtailment flags require binary values.
 #[derive(Default)]

@@ -16,6 +16,7 @@
 //! - [`configmigrate`][]: the migration of old configuration files.
 //! - [`config`][]: `ConfigEOS`.
 //! - [`groups`][]: the groups of settings that are replaced as a whole at runtime.
+//! - [`readiness`][]: what the configuration still needs (`config/readiness.py`).
 //! - [`base`][]: helpers.
 
 pub mod base;
@@ -28,4 +29,5 @@ pub mod general;
 pub mod groups;
 mod live;
 pub mod measurement;
+pub mod readiness;
 pub mod waiting;
