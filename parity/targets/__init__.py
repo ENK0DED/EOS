@@ -788,6 +788,12 @@ TARGETS = {
             "what the configuration still needs before EOS can predict and optimize",
         ),
         Target(
+            "ems_diagnostics",
+            "emsdiagnostics",
+            "parity.targets.emsdiagnostics",
+            "the local reports of failed energy management runs",
+        ),
+        Target(
             "prediction_overview",
             "predictionoverview",
             "parity.targets.predictionoverview",

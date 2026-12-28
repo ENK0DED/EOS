@@ -402,6 +402,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-diagnostics"
+version = "0.0.0"
+dependencies = [
+ "eos-commonsettings",
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-ems",
+ "eos-http",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-settings",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-elecprice"
 version = "0.0.0"
 dependencies = [
@@ -1061,6 +1080,7 @@ dependencies = [
  "eos-data",
  "eos-database",
  "eos-devsettings",
+ "eos-diagnostics",
  "eos-emplan",
  "eos-ems",
  "eos-emsrest",

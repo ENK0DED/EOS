@@ -12420,6 +12420,35 @@ Unexpected failures omit Python tracebacks and input documents. The offline
 tests use the same CSV inputs as `eos-pvlocal`, with the old SAM tables under
 `EOS_PVLIB_DATA_DIR` or the shared Python environment's pvlib data directory.
 
+## Reports of failed runs (`eos-diagnostics`)
+
+Ports `core/emsdiagnostics.py`, the two routes below `/v1/energy-management/reports` and
+`EnergyManagement._diagnose_run`. The run does not know of reports: `eos-ems` leaves a
+`Failure` (stage, events, error), `Diagnostics::finished` decides, the server saves the
+report and adds `report_id` to the answer (`eos-server/src/runtime/diagnostics.rs`). A
+report that cannot be saved is logged and changes nothing.
+
+| Rule | Case |
+|---|---|
+| A report names the class of an error, never its message. | `emsdiagnostics/report_text` |
+| No report for a `PlanningRejection`, its subclasses, a `BatteryResolutionError`, a failed update of the predictions, or a `ValueError` before the task is resolved. | `emsdiagnostics/diagnose` |
+| A scheduled run that fails for a gap in the forecasts gets one, once until other series are incomplete or a run ends otherwise. | `emsdiagnostics/diagnose` |
+| Settings without location, addresses, accounts, imports and names; times of devices in UTC; secrets masked. | `emsdiagnostics/snapshot`, `snapshot_adapter` |
+| The list leaves out damaged and other files; its times need a zone and are in UTC. | `emsdiagnostics/listing`, `a/reports` |
+| The task is resolved after the last check of the inputs (`Services::before_planning`), which the reference does inside `resolve`. | `eos-ems` `acquisition_publication_and_dispatch` |
+
+### What the port does differently
+
+- `python` is `none (Wattwerk)` and the only `traceback` entry has no frames: an error of
+  the port carries none. A panic is not reported.
+- `eosdash.home` (names of rooms and vehicles), which only Wattwerk has, is left out. A new
+  setting of Wattwerk needs an entry in `private.json`, or `snapshot` fails if it is shown
+  by default.
+- Files have mode 0600. A report has at most 4 MiB, when written and when read. A list has
+  at most 100 reports, the newest files first. The reference limits neither.
+- `load_report` checks that the opened file is the one it looked up, so a name that becomes
+  a link in between is refused.
+
 ## On-demand histories (`eos-data`)
 
 SQLite scans fetch up to 64 rows per page. Startup warms up to the latest
