@@ -906,6 +906,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-database",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -939,6 +940,7 @@ dependencies = [
 name = "eos-pvlib"
 version = "0.0.0"
 dependencies = [
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "sha2",
@@ -950,6 +952,7 @@ version = "0.0.0"
 dependencies = [
  "eos-coremodel",
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -1133,6 +1136,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-devsettings",
+ "eos-log",
  "eos-prediction",
  "eos-profile",
  "eos-providersettings",

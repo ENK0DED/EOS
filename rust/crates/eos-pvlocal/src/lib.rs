@@ -20,6 +20,8 @@ const HOUR: i64 = 3_600_000_000;
 const MINUTE: i64 = 60_000_000;
 const MAX_ROWS: usize = 16_384;
 const MAX_CELLS: usize = 1_048_576;
+/// Module of the messages of the local backend, below `akkudoktoreos`.
+const MODULE: &str = "prediction.pvforecastakkudoktorlocal";
 const NO_PLANES: &str = "Requested PV forecast, but no planes configured.";
 
 fn bounds(rows: usize, planes: usize) -> Result<()> {
