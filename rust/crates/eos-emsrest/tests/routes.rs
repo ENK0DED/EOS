@@ -324,6 +324,7 @@ case!(invalid_resource, "b/resource", 13);
 case!(actuator_history, "d/measurement_reads", 8);
 case!(validation, "b/energy_management", 33);
 case!(configured_compatibility, "e/compatibility", 19);
+case!(restricted_discharge, "e/restricted_discharge", 4);
 case!(stored_inputs, "e/configured", 15);
 case!(overrides, "e/run", 11);
 case!(sequence, "e/sequence", 33);

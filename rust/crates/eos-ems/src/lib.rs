@@ -742,17 +742,12 @@ impl EnergyManagement {
             &self.package_root,
         ))));
         let schedules = ApplianceSchedule::from_devices(device_settings)?;
-        let mut devices = Devices::from_settings(
+        let devices = Devices::from_settings(
             device_settings,
             profiles.clone(),
             profiles,
             &ApplianceSchedule::as_settings(&schedules),
         )?;
-        if options.binary_discharge {
-            for b in &mut devices.batteries {
-                b.search.adapter_supports_discharge_limit = false;
-            }
-        }
         let inputs = &options.request;
         let readings = LiveMeasurements {
             store: RefCell::new(measurement),
@@ -814,7 +809,12 @@ impl EnergyManagement {
                 stoppable.as_mut().map(|clock| clock as &mut dyn Clock)
             },
         };
-        let task = request.resolve(&mut prediction, &mut self.log)?;
+        let mut task = request.resolve(&mut prediction, &mut self.log)?;
+        if options.binary_discharge {
+            // Of the search only: the stored energy at the end is valued with the discharge
+            // rates of the settings.
+            task.search.battery_discharge_levels = vec![vec![1.0]; task.battery_ids.len()];
+        }
         services.before_planning(&task)?;
         check_stop(services)?;
         // After the last check of the inputs: what fails from here on is not the user's error.

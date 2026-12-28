@@ -2545,6 +2545,32 @@ def _group_e() -> list[Scenario]:
             "einspeiseverguetung_euro_pro_wh": forecasts["feed_in_tariff_per_wh"],
         },
     }
+    restricted = {
+        "prediction": {"hours": 48},
+        "optimization": {
+            "horizon_hours": 12,
+            "tail_horizon_hours": 12,
+            "terminal_value_mode": "AUTO",
+            "interval_sec": 3600,
+        },
+        "devices": {
+            "batteries": {
+                "bat1": {
+                    **BATTERY,
+                    "adapter_supports_discharge_limit": True,
+                    "discharge_rates": [0.25],
+                }
+            },
+            "inverters": {"inv1": INVERTER},
+        },
+    }
+    # From midnight. The expensive peak at 22:00 is the first hour after the control horizon.
+    peak = {
+        "pv_forecast_wh": [0.0] * 48,
+        "total_load": [450.0] * 22 + [4500.0] + [450.0] * 25,
+        "electricity_price_per_wh": [0.00018] * 22 + [0.00045] + [0.00005] * 25,
+        "feed_in_tariff_per_wh": [0.0] * 48,
+    }
     results = (
         _get("plan", "/v1/energy-management/plan"),
         _get("solution", "/v1/energy-management/optimization/solution"),
@@ -2628,6 +2654,20 @@ def _group_e() -> list[Scenario]:
                 _get(
                     "genetic0 after the run", "/v1/energy-management/optimization/solution/GENETIC0"
                 ),
+            ),
+        ),
+        Scenario(
+            "e/restricted_discharge",
+            "The compatibility run (POST /v1/optimize) with a battery that discharges with at "
+            "most 25 % of its power: the search only permits or forbids the discharge, the "
+            "energy left at the end is valued with the 25 % of the settings. A native run on "
+            "the same inputs plans with the 25 %.",
+            (
+                Step("configure", "PUT", "/v1/config", json=restricted),
+                Step("optimize", "POST", "/v1/optimize", json={"forecasts": peak}),
+                _get("solution", "/v1/energy-management/optimization/solution"),
+                Step("run", "POST", "/v1/energy-management/run", json={"forecasts": peak}),
+                _get("solution of the run", "/v1/energy-management/optimization/solution"),
             ),
         ),
         Scenario(
