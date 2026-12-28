@@ -661,6 +661,7 @@ test("price defaults survive edits, explicit resets and omitted response keys", 
   const writes: string[] = [];
   await page.route("**/v1/config/prediction/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const key = request.url().split("/").at(-1)!;
     const value = request.postDataJSON();
     writes.push(`${request.method()} ${key} ${value}`);
@@ -770,6 +771,7 @@ test("the weather preset stages the online order and age until Apply", async ({ 
   await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
   await page.route(base + "v1/config/*/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const [section, key] = request.url().split("/").slice(-2) as [string, string];
     expect(request.method()).toBe("PUT");
     const value = request.postDataJSON();
@@ -814,6 +816,7 @@ test("weather fallbacks keep their order and reset without changing the primary 
   await page.route(base + "v1/config", (route) => route.fulfill({ json: config }));
   await page.route(base + "v1/config/prediction/*", (route) => {
     const request = route.request();
+    if (request.method() === "GET") return route.fallback();
     const key = request.url().split("/").at(-1)!;
     const value = request.postDataJSON();
     writes.push(`${request.method()} ${key} ${request.postData()}`);
@@ -1525,6 +1528,7 @@ test("a pending battery removal survives refresh and a concurrent addition", asy
   await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
   const writes: string[][] = [];
   await page.route("**/v1/config/devices/batteries", (route) => {
+    if (route.request().method() === "GET") return route.fallback();
     config.devices.batteries = route.request().postDataJSON();
     writes.push(Object.keys(config.devices.batteries));
     return route.fulfill({ json: config });
@@ -1573,6 +1577,31 @@ test("conflicting removals need a decision and discard restores the server entry
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
   await expect(remove).toBeVisible();
+  // An edited value that changes on the server needs a decision as well.
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  const edit = async (value: string, meanwhile: number) => {
+    await latitude.fill(value);
+    await latitude.press("Tab");
+    config.general.latitude = meanwhile;
+  };
+  await edit("51.5", 50);
+  await refreshSettings(page);
+  await expect(latitude).toHaveValue("51.5");
+  await expect(apply).toBeDisabled();
+  await page.getByRole("button", { name: "Use the new value" }).click();
+  await expect(latitude).toHaveValue("50");
+  await expect(apply).toHaveCount(0);
+  // A change the page has not seen yet stops the write.
+  await page.route("**/v1/config/general/latitude", (route) =>
+    route.fulfill({ json: config.general.latitude }),
+  );
+  await edit("51.5", 49);
+  await apply.click();
+  await expect(page.getByText(/changed on the server meanwhile/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Keep my change" }).click();
+  await expect(latitude).toHaveValue("51.5");
+  await expect(apply).toBeEnabled();
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
   app.check();
 });

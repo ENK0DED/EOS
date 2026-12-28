@@ -493,6 +493,26 @@ const settings: Copy = {
     "{path} changed on the server after you marked it for removal. Review this change before applying.",
     "{path} wurde auf dem Server geändert, nachdem du den Eintrag zum Entfernen vorgemerkt hast. Prüfe die Änderung vor dem Übernehmen.",
   ],
+  editConflict: [
+    "{path} changed on the server after you edited it. Choose which value to use.",
+    "{path} wurde auf dem Server geändert, nachdem du den Wert bearbeitet hast. Wähle, welcher Wert gelten soll.",
+  ],
+  keepEdit: ["Keep my change", "Meine Änderung behalten"],
+  useServer: ["Use the new value", "Neuen Wert verwenden"],
+  refusal: {
+    stale: [
+      "The value changed on the server meanwhile. Your change was not written.",
+      "Der Wert wurde inzwischen auf dem Server geändert. Deine Änderung wurde nicht geschrieben.",
+    ],
+    unsent: [
+      "Wattwerk does not answer. Your change was not written.",
+      "Wattwerk antwortet nicht. Deine Änderung wurde nicht geschrieben.",
+    ],
+    unanswered: [
+      "Wattwerk did not confirm the change. It may be in effect. Check the value before you try again.",
+      "Wattwerk hat die Änderung nicht bestätigt. Vielleicht gilt sie schon. Prüfe den Wert, bevor du es noch einmal versuchst.",
+    ],
+  },
   keepEntry: ["Keep {name}", "{name} behalten"],
   confirmRemoval: ["Confirm removal of {name}", "Entfernen von {name} bestätigen"],
   apply: ["Apply", "Übernehmen"],
@@ -549,8 +569,12 @@ const settings: Copy = {
     removeShort: ["Remove", "Entfernen"],
     removeItem: ["Remove entry {n}", "Eintrag {n} entfernen"],
     invalid: [
-      "Use letters, digits, dots, hyphens and underscores only.",
-      "Nur Buchstaben, Ziffern, Punkte, Binde- und Unterstriche.",
+      "Use letters, digits, dots, slashes, hyphens and underscores only.",
+      "Nur Buchstaben, Ziffern, Punkte, Schräg-, Binde- und Unterstriche.",
+    ],
+    invalidId: [
+      "Use letters, digits, hyphens and underscores only.",
+      "Nur Buchstaben, Ziffern, Binde- und Unterstriche.",
     ],
     taken: ["This id exists already.", "Diese ID gibt es schon."],
   },

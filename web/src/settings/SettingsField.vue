@@ -7,6 +7,7 @@ import { deepEqual, getAt, pathText, touches } from "./draft";
 import { fieldLabelsDe } from "./fieldlabels";
 import {
   check,
+  isBlankEntry,
   problemsOf,
   schema,
   kindOf,
@@ -84,8 +85,9 @@ function child(field: ChildField) {
       changed.value &&
       props.value != null &&
       field.subPath.length === 1 &&
-      resolved.value.required?.includes(field.subPath[0]!) &&
-      !Object.hasOwn(props.value, field.subPath[0]!),
+      (isBlankEntry(resolved.value, getAt(props.value, field.subPath)) ||
+        (resolved.value.required?.includes(field.subPath[0]!) &&
+          !Object.hasOwn(props.value, field.subPath[0]!))),
     path: [...props.path, ...field.subPath],
     value: getAt(props.value, field.subPath),
     base: getAt(props.base, field.subPath),

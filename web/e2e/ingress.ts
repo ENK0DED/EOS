@@ -94,6 +94,8 @@ const files: Record<string, string> = {
 
 function initialState() {
   return {
+    /** The configuration the page has, from the last answer that carried all of it. */
+    config: Promise.resolve<unknown>(null),
     fresh: false,
     importProviders: [] as string[],
     failures: [] as string[],
@@ -152,7 +154,21 @@ function override(route: Route, { name, method }: Call, state: State) {
     return reply(route, answers.planMissing);
 }
 
-function recordedReply(route: Route, { name, method, url }: Call) {
+/** One value of the configuration, as the page checks it before a write. */
+async function configValue(route: Route, path: string[], state: State) {
+  let value = await state.config;
+  for (const key of path) value = (value as Record<string, unknown> | null)?.[key];
+  return value === undefined
+    ? route.fulfill({ status: 404, json: { title: "KeyError", status: 404 } })
+    : route.fulfill({ json: value });
+}
+
+function recordedReply(route: Route, { name, method, url }: Call, state: State) {
+  const [area, ...path] = name.split("/").map(decodeURIComponent);
+  if (area === "config" && path.length && method === "GET" && path[0] !== "backup")
+    return path[0] === "readiness"
+      ? reply(route, answers.statusMissing)
+      : configValue(route, path, state);
   if (files[name] && method === "GET")
     return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
   if (name === "resource/status") return reply(route, answers.statusMissing);
@@ -180,6 +196,13 @@ export async function ingress(page: Page) {
   const calls: string[] = [];
   const state = initialState();
   page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("response", (response) => {
+    const method = response.request().method();
+    const [, path] = response.url().split("/v1/config");
+    if (!response.ok() || !(path === "" ? method === "GET" : path && method === "PUT")) return;
+    const known = state.config;
+    state.config = response.json().catch(() => known);
+  });
   await page.clock.setFixedTime(new Date("2026-09-16T08:20:30.123Z"));
 
   await page.route("**/*", async (route) => {
@@ -197,7 +220,7 @@ export async function ingress(page: Page) {
 
     if (state.offline) return route.abort("connectionfailed");
     const call = { name, method, url };
-    const handled = override(route, call, state) ?? recordedReply(route, call);
+    const handled = override(route, call, state) ?? recordedReply(route, call, state);
     if (handled) return handled;
     errors.push(method + " " + path);
     return route.abort();

@@ -7,7 +7,7 @@ import { Delete02Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import SettingsEntryForm from "./SettingsEntryForm.vue";
 import { Button } from "@/components/ui/button";
 import WeatherFallbacks from "./WeatherFallbacks.vue";
-import { entryFor, template, kindOf, type SchemaNode, type ChildField } from "./schema";
+import { entryFor, keyField, template, kindOf, type SchemaNode, type ChildField } from "./schema";
 const props = defineProps<{
   id: string;
   kind: "map" | "list";
@@ -69,7 +69,12 @@ const itemLabel = (index: number) => t("settings.entry.item", { n: index + 1 });
       </div>
       <slot v-if="resolved.map" :node="resolved.map" :subPath="[name]" :flat="true" />
     </div>
-    <SettingsEntryForm :entries="entries" :disabled="disabled" @add="addEntry" />
+    <SettingsEntryForm
+      :entries="entries"
+      :ids="keyField(resolved) !== null"
+      :disabled="disabled"
+      @add="addEntry"
+    />
   </template>
   <template v-else>
     <WeatherFallbacks
