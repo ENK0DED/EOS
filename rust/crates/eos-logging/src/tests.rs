@@ -97,7 +97,7 @@ fn recorded_requests() {
     );
     replay(
         include_str!("../../../../parity/rest/golden/a/logging_file.json"),
-        12,
+        13,
     );
     replay(
         include_str!("../../../../parity/rest/golden/b/config.json"),

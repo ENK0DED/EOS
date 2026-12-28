@@ -3,16 +3,18 @@
 //! application of the same routes.
 //!
 //! Each answer is compared in full (status, headers, body), and the errors of every
-//! `RequestValidationError` with the `repr` the reference recorded, through the log line
-//! the validation handler writes.
+//! `RequestValidationError` with the `repr` the reference recorded: neither the answer nor the
+//! log shows them in full, so the signature of the route is solved again for them.
 
 use std::sync::Arc;
 
 use eos_http::app::{App, Handler, HandlerResult, Reply};
 use eos_http::log::{LogSink, MemoryLog};
 use eos_http::params::{Default, Location, Param, Signature};
+use eos_http::problem::Raised;
 use eos_http::pyurl;
 use eos_http::request::Request;
+use eos_http::router::Routed;
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::model::ValidateOptions;
@@ -461,24 +463,27 @@ fn answer(
     runtime: &tokio::runtime::Runtime,
     request: Request,
 ) -> Golden {
-    let response = runtime.block_on(app.handle(request));
-    let errors = log
-        .take()
-        .into_iter()
-        .find_map(|record| match record.exception {
-            Some((class, text)) if class == "RequestValidationError" => Some(text),
-            _ => None,
-        });
-    let errors = match errors {
-        None => Golden::Null,
-        Some(text) => Golden::List(
-            text.lines()
-                .skip(1)
-                .take_while(|line| !line.is_empty())
-                .map(|line| Golden::Str(line.trim_start().to_owned()))
-                .collect(),
-        ),
+    let errors = match app.resolve(&request) {
+        Routed::Route(index, path_params) => {
+            let request = Request {
+                path_params,
+                ..request.clone()
+            };
+            app.routes()[index]
+                .signature
+                .as_ref()
+                .and_then(|signature| match signature.solve(&request) {
+                    Err(Raised::Validation(error)) => Some(error.errors),
+                    _ => None,
+                })
+        }
+        _ => None,
     };
+    let errors = errors.map_or(Golden::Null, |errors| {
+        Golden::List(errors.iter().map(|e| Golden::Str(e.repr())).collect())
+    });
+    let response = runtime.block_on(app.handle(request));
+    assert!(log.take().is_empty(), "a rejected request is not logged");
     Golden::map([
         ("status", Golden::Int(i64::from(response.status))),
         (

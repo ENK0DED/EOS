@@ -113,6 +113,40 @@
    }
   },
   {
+   "label": "problem with report",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlL3Byb2JsZW0lMjB3aXRoJTIwcmVwb3J0"}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "165"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IlBsYW5uaW5nIGZhaWxlZCIsInN0YXR1cyI6NDIyLCJkZXRhaWwiOiJ4IiwiaW5zdGFuY2UiOiIvcmFpc2UvcHJvYmxlbSB3aXRoIHJlcG9ydCIsInJlcG9ydF9pZCI6IjBiOWY2YzFlLTNjMGEtNGYwZS05YTUzLThmNmYyZjFjN2Q0MiJ9"},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
+   "label": "problem with report (sync)",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L3JhaXNlLXN5bmMvcHJvYmxlbSUyMHdpdGglMjByZXBvcnQ="}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "170"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IlBsYW5uaW5nIGZhaWxlZCIsInN0YXR1cyI6NDIyLCJkZXRhaWwiOiJ4IiwiaW5zdGFuY2UiOiIvcmFpc2Utc3luYy9wcm9ibGVtIHdpdGggcmVwb3J0IiwicmVwb3J0X2lkIjoiMGI5ZjZjMWUtM2MwYS00ZjBlLTlhNTMtOGY2ZjJmMWM3ZDQyIn0="},
+    "raised": null,
+    "log": []
+   }
+  },
+  {
    "label": "http",
    "args": {
     "method": "GET",

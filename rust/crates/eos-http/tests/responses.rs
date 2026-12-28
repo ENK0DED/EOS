@@ -354,6 +354,14 @@ fn raise_routes() -> Vec<(&'static str, Make)> {
             }),
         ),
         (
+            "problem with report",
+            raising(|| {
+                let mut problem = EosProblem::new(422, "Planning failed", "x");
+                problem.report_id = Some("0b9f6c1e-3c0a-4f0e-9a53-8f6f2f1c7d42".to_owned());
+                problem.into()
+            }),
+        ),
+        (
             "http",
             raising(|| HttpException::new(404, "Key 'x' is not available.").into()),
         ),
