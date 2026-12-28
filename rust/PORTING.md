@@ -10931,7 +10931,11 @@ has one metadata dict with a cutoff per compaction tier. Records are stored with
 their date-time in UTC. Files of former versions hold local times, in the second
 hour of a clock change as a datetime with its fold (`tests/data/former_storage.db`).
 Where a date-time does not match its key, the key is right. A record that cannot be
-read is skipped, by deletions, vacuum and compaction too, and stays in the database;
+read is skipped, by deletions, vacuum and compaction too, and stays in the database.
+In the reference it survives deletions and vacuum as well, by age or of everything, but
+compaction overwrites it if its key is that of a compacted record. Here compaction leaves out
+such a bucket with the readable records in it and compacts the rest. Only a value written to
+exactly its time replaces it.
 `DataSequence::take_unreadable_report` tells the server to log it once. Vacuum and deletions
 therefore read what they remove. Open failures and keys that are no timestamp
 propagate to the caller (Python skips such a key on loading). Migration of arbitrary

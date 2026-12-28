@@ -1543,3 +1543,70 @@ fn active_reader_can_delay_wal_without_disabling_durable_writes() -> TestResult 
     );
     Ok(())
 }
+
+/// Upstream overwrites the unreadable record with the compacted one of its bucket.
+#[test]
+fn compaction_and_vacuum_keep_unreadable_records() -> TestResult {
+    let minute = |m: i64| DbTimestamp(1_735_689_600 + m * 60); // 2025-01-01T00:00Z
+    // Few records, which compaction moves to their buckets, and many, which it resamples.
+    for (minutes, compacted) in [
+        (vec![2, 20, 50, 301], vec![2, 15, 45, 301]),
+        (
+            (1..=301).filter(|m| ![20, 60].contains(m)).collect(),
+            (1..15)
+                .chain([15, 30, 45])
+                .chain(61..75)
+                .chain((75..180).step_by(15))
+                .chain(180..=301)
+                .collect::<Vec<_>>(),
+        ),
+    ] {
+        let dir = Folder::new();
+        let env = dir.env("SQLite");
+        let db = DatabaseStore::new(env.clone())?;
+        let mut p = provider(&db)?;
+        for &m in &minutes {
+            p.update_value(
+                &minute(m).to_datetime()?,
+                vec![("power_w".into(), (m as f64).into())],
+            )?;
+        }
+        p.save()?;
+        // Two have the key of a bucket, one is within a bucket.
+        let mut disk = Database::new(env);
+        let damaged: Vec<_> = [0, 20, 60]
+            .into_iter()
+            .filter(|m| !minutes.contains(m))
+            .map(|m| {
+                (
+                    minute(m).to_string().into_bytes(),
+                    format!("bad {m}").into_bytes(),
+                )
+            })
+            .collect();
+        disk.save_records(&damaged, Some("LoadImport"))?;
+        let mut p = provider(&db)?;
+        let tier = [(
+            common::duration(&"2 hours".into())?,
+            common::duration(&"15 minutes".into())?,
+        )];
+        assert!(p.db_compact(Some(&tier))? > 0);
+        let kept: Vec<_> = p
+            .records()?
+            .iter()
+            .map(|row| DbTimestamp::from_datetime(row.date_time().unwrap()))
+            .collect::<Result<_, _>>()?;
+        assert_eq!(kept, compacted.into_iter().map(minute).collect::<Vec<_>>());
+        let stored = |disk: &mut Database| -> Result<Vec<_>, Box<dyn std::error::Error>> {
+            let mut rows = disk.iterate_records(None, None, Some("LoadImport"), false)?;
+            rows.retain(|(_, bytes)| bytes.starts_with(b"bad"));
+            Ok(rows)
+        };
+        assert_eq!(stored(&mut disk)?, damaged);
+        // As upstream, a vacuum by age removes only what it can read.
+        assert!(p.db_vacuum(Some(1), None)? > 0);
+        assert_eq!(p.db_timestamp_range()?.1, Some(minute(301)));
+        assert_eq!(stored(&mut disk)?, damaged);
+    }
+    Ok(())
+}

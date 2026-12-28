@@ -592,6 +592,25 @@ impl DataSequence {
         Ok(())
     }
 
+    /// Whether the store holds a record at `ts` that cannot be read.
+    fn is_unreadable(&mut self, ts: DbTimestamp) -> Result<bool> {
+        if self.position(ts).is_some() {
+            return Ok(false);
+        }
+        let Some(mut store) = self.store.take() else {
+            return Ok(false);
+        };
+        let mut unreadable = false;
+        let (start, end) = (Bound::At(ts), Bound::At(ts.after()));
+        let result = store.scan(&self.namespace, start, end, false, &mut |ts, dump, _| {
+            unreadable = dump.and_then(|dump| self.read_stored(ts, &dump)).is_err();
+            Ok(false)
+        });
+        self.store = Some(store);
+        result?;
+        Ok(unreadable)
+    }
+
     fn append(&mut self, ts: DbTimestamp, record: DataRecord) {
         if !self.pending.is_empty() || self.timestamps.last().is_some_and(|last| *last > ts) {
             self.pending.insert(ts, self.timestamps.len());
@@ -2230,7 +2249,7 @@ impl DataSequence {
                         }
                         Ok(())
                     })?;
-                    deleted += self.replace_buckets(next, hi, buckets)?;
+                    deleted += self.replace_buckets(next, hi, interval_sec, buckets)?;
                     next = hi;
                 }
             }
@@ -2298,18 +2317,31 @@ impl DataSequence {
                     .copied()
                     .unwrap_or(window_end.0),
             ));
-            deleted += self.replace_buckets(start, end, buckets)?;
+            deleted += self.replace_buckets(start, end, interval_sec, buckets)?;
         }
         self.set_compact_state(interval_sec, new_cutoff)?;
         Ok(deleted)
     }
 
+    /// Replaces the records of `[start, end)`, which ends with a bucket, by one per bucket. A
+    /// bucket whose key holds a stored record that cannot be read stays as it is: the compacted
+    /// record would overwrite it.
     fn replace_buckets(
         &mut self,
         start: Bound,
         end: Bound,
-        buckets: BTreeMap<i64, Vec<(String, Value)>>,
+        interval_sec: i64,
+        mut buckets: BTreeMap<i64, Vec<(String, Value)>>,
     ) -> Result<usize> {
+        let mut kept = Vec::new();
+        for &epoch in buckets.keys() {
+            if self.is_unreadable(DbTimestamp(epoch))? {
+                kept.push(epoch);
+            }
+        }
+        for epoch in &kept {
+            buckets.remove(epoch);
+        }
         let mut rows = Vec::new();
         for (epoch, values) in buckets {
             if !values.is_empty() {
@@ -2321,7 +2353,13 @@ impl DataSequence {
                 rows.push(self.class.create(data)?);
             }
         }
-        let deleted = self.delete_range(start, end)?;
+        let mut deleted = 0;
+        let mut from = start;
+        for epoch in kept {
+            deleted += self.delete_range(from, Bound::At(DbTimestamp(epoch)))?;
+            from = Bound::At(DbTimestamp(epoch.saturating_add(interval_sec)));
+        }
+        deleted += self.delete_range(from, end)?;
         for row in rows {
             self.insert_new(row, true)?;
         }
