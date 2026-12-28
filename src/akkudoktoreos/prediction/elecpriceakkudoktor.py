@@ -6,6 +6,7 @@ humidity, cloud cover, and solar irradiance. The data is mapped to the `ElecPric
 format, enabling consistent access to forecasted and historical electricity price attributes.
 """
 
+from asyncio import to_thread
 from typing import Any, List, Optional, Union
 
 import pandas as pd
@@ -133,7 +134,7 @@ class ElecPriceAkkudoktor(ElecPriceProvider):
         if not self.ems_start_datetime:
             raise ValueError(f"Start DateTime not set: {self.ems_start_datetime}")
 
-        akkudoktor_data = self._request_forecast(force_update=force_update)  # type: ignore
+        akkudoktor_data = await self._run_request(self._request_forecast, force_update=force_update)
 
         # Assumption that all lists are the same length and are ordered chronologically
         # in ascending order and have the same timestamps.
@@ -175,7 +176,8 @@ class ElecPriceAkkudoktor(ElecPriceProvider):
         # wholesale-price signal, never on fee-inclusive values.
         history = await self.key_to_array(
             key="elecprice_marketprice_raw_wh",
-            end_datetime=highest_orig_datetime,
+            # The end is exclusive: include the last published slot.
+            end_datetime=highest_orig_datetime.add(hours=1),
             fill_method="linear",
         )
 
@@ -204,7 +206,7 @@ class ElecPriceAkkudoktor(ElecPriceProvider):
             )
             return
 
-        prediction = self._predict(history, needed_hours)
+        prediction = await to_thread(self._predict, history, needed_hours)
 
         # write predictions into the records, update if exist.
         prediction_series = pd.Series(

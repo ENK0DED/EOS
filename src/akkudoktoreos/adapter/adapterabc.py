@@ -1,6 +1,7 @@
 """Abstract and base classes for adapters."""
 
 import asyncio
+import traceback
 from abc import abstractmethod
 from typing import Any, Generic, Optional, TypeVar
 
@@ -16,10 +17,36 @@ from akkudoktoreos.core.coreabc import (
     SingletonMixin,
     StartMixin,
 )
+from akkudoktoreos.core.emplan import DDBCInstruction, FRBCInstruction
 from akkudoktoreos.core.pydantic import PydanticBaseModel
 from akkudoktoreos.utils.datetimeutil import (
     DateTime,
 )
+
+
+def instruction_payload(instruction: Any) -> Optional[tuple[str, dict[str, float]]]:
+    """Return the operation mode and the control values an adapter sends for an instruction.
+
+    Args:
+        instruction: An active instruction of the energy management plan.
+
+    Returns:
+        ``(operation_mode_id, values)`` with ``values["operation_mode_factor"]`` and, for a
+        battery with a peak shaving threshold, ``values["peak_shaving_threshold_w"]`` and, for a
+        battery whose PV charge power is limited, ``values["pv_charge_limit_w"]``.
+        None for other instruction types, which the adapters do not send.
+    """
+    if not isinstance(instruction, (DDBCInstruction, FRBCInstruction)):
+        return None
+    values = {"operation_mode_factor": instruction.operation_mode_factor}
+    if (
+        isinstance(instruction, FRBCInstruction)
+        and instruction.peak_shaving_threshold_w is not None
+    ):
+        values["peak_shaving_threshold_w"] = instruction.peak_shaving_threshold_w
+    if isinstance(instruction, FRBCInstruction) and instruction.pv_charge_limit_w is not None:
+        values["pv_charge_limit_w"] = instruction.pv_charge_limit_w
+    return instruction.operation_mode_id, values
 
 
 class AdapterProvider(SingletonMixin, ConfigMixin, MeasurementMixin, StartMixin, PydanticBaseModel):
@@ -184,13 +211,29 @@ class AdapterContainer(SingletonMixin, ConfigMixin, PydanticBaseModel, Generic[A
     ) -> None:
         """Calls the custom update function of all adapters if enabled or forced.
 
+        A failing adapter does not stop the others: they are updated first, then the failures
+        are raised together. An adapter may rely on a later one, e.g. the Home Assistant adapter
+        leaves the entities to the MQTT adapter that this one publishes.
+
         Args:
             force_enable (bool, optional): If True, forces the update even if the provider is disabled.
+
+        Raises:
+            RuntimeError: If one or more adapters fail, after all adapters have been updated.
         """
         if len(self.providers) <= 0:
             return
 
         # Call the custom update logic
         async with self._container_lock:
+            errors: list[str] = []
             for provider in self.providers:
-                await provider.update_data(force_enable=force_enable)
+                try:
+                    await provider.update_data(force_enable=force_enable)
+                except Exception as e:
+                    trace = "".join(traceback.TracebackException.from_exception(e).format())
+                    errors.append(
+                        f"Adapter {provider.provider_id()} fails on update:\n{e}\n{trace}"
+                    )
+        if errors:
+            raise RuntimeError("\n".join(errors))

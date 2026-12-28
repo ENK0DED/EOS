@@ -1,4 +1,7 @@
+import errno
 import json
+import os
+import socket
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,9 +12,15 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from akkudoktoreos.config.config import ConfigEOS, GeneralSettings, SettingsEOS
+from akkudoktoreos.config.config import (
+    MINIMUM_CONFIG_CONTENT,
+    ConfigEOS,
+    GeneralSettings,
+    SettingsEOS,
+)
 from akkudoktoreos.core.version import __version__
 from akkudoktoreos.devices.devices import DevicesCommonSettings
+from akkudoktoreos.utils.datetimeutil import to_datetime
 
 
 def assert_values_equal(actual, expected):
@@ -126,29 +135,28 @@ class TestConfigEOS:
         assert config_eos.server.eosdash_port == 8555
 
     def test_config_ipaddress(self, monkeypatch, config_eos):
-        """Validate configured IPs and hostnames without external DNS."""
-        resolver = Mock(side_effect={
-            "mail.akkudoktor.net": "192.0.2.1",
-            "localhost": "127.0.0.1",
-        }.__getitem__)
+        """Validate configured IPs and hostnames without DNS, which may fail."""
+        resolver = Mock(side_effect=socket.gaierror("no name service"))
         monkeypatch.setattr("akkudoktoreos.server.server.socket.gethostbyname", resolver)
         assert config_eos.server.host == "127.0.0.1"
 
         monkeypatch.setenv("EOS_SERVER__HOST", "0.0.0.0")
         config_eos.reset_settings()
         assert config_eos.server.host == "0.0.0.0"
-        resolver.assert_not_called()
 
         monkeypatch.setenv("EOS_SERVER__HOST", "mail.akkudoktor.net")
         config_eos.reset_settings()
         assert config_eos.server.host == "mail.akkudoktor.net"
-        resolver.assert_called_with("mail.akkudoktor.net")
+
+        for mistyped in ("192.0.2.300", "eos_host"):
+            with pytest.raises(ValueError, match="Not a valid hostname"):
+                config_eos.set_nested_value("server/host", mistyped)
 
         # keep last
         monkeypatch.setenv("EOS_SERVER__HOST", "localhost")
         config_eos.reset_settings()
         assert config_eos.server.host == "localhost"
-        resolver.assert_called_with("localhost")
+        resolver.assert_not_called()
 
     def test_singleton_behavior(self, config_eos, config_default_dirs, monkeypatch):
         """Test that ConfigEOS behaves as a singleton."""
@@ -241,6 +249,56 @@ class TestConfigEOS:
                 False,
             )
 
+    @patch("akkudoktoreos.config.config.user_config_dir")
+    def test_first_config_file_goes_to_the_user_config_dir(
+        self, user_config_dir_patch, config_eos, monkeypatch, tmp_path
+    ):
+        """The working directory of the first start does not matter."""
+        user_dir = tmp_path / "user" / "eos"
+        user_config_dir_patch.return_value = str(user_dir)
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.delenv("EOS_DIR", raising=False)
+        monkeypatch.delenv("EOS_CONFIG_DIR", raising=False)
+        expected = user_dir.resolve() / ConfigEOS.CONFIG_FILE_NAME
+        assert config_eos._get_config_file_path() == (expected, False)
+
+        # Without a home directory there is only the working directory.
+        monkeypatch.setattr("akkudoktoreos.config.config.os.access", lambda path, mode: False)
+        assert config_eos._get_config_file_path()[0].parent == Path.cwd()
+
+    @patch("akkudoktoreos.config.config.user_config_dir")
+    def test_missing_eos_config_dir_is_created(
+        self, user_config_dir_patch, config_eos, monkeypatch, tmp_path
+    ):
+        """A new config file goes to EOS_CONFIG_DIR, also if the directory is still missing."""
+        eos_dir = tmp_path / "eos"
+        eos_dir.mkdir()
+        config_dir = tmp_path / "data" / "config"
+        user_config_dir_patch.return_value = str(tmp_path / "user")
+        monkeypatch.chdir(eos_dir)
+        monkeypatch.setenv("EOS_DIR", str(eos_dir))
+        monkeypatch.setenv("EOS_CONFIG_DIR", str(config_dir))
+        expected = config_dir.resolve() / ConfigEOS.CONFIG_FILE_NAME
+
+        assert config_eos._get_config_file_path() == (expected, False)
+
+        config_eos.update()
+        assert expected.exists()
+        assert not (eos_dir / ConfigEOS.CONFIG_FILE_NAME).exists()
+
+    @patch("akkudoktoreos.config.config.user_config_dir")
+    def test_missing_eos_config_dir_keeps_existing_config_file(
+        self, user_config_dir_patch, config_eos, monkeypatch, tmp_path
+    ):
+        """An existing config file is still found if EOS_CONFIG_DIR is missing."""
+        user_config_dir_patch.return_value = str(tmp_path / "user")
+        existing = tmp_path.resolve() / ConfigEOS.CONFIG_FILE_NAME
+        existing.write_text("{}", encoding="utf-8")
+        monkeypatch.setenv("EOS_DIR", str(tmp_path))
+        monkeypatch.setenv("EOS_CONFIG_DIR", str(tmp_path / "missing"))
+
+        assert config_eos._get_config_file_path() == (existing, True)
+
     def test_config_copy(self, config_eos, monkeypatch):
         """Test if the config is copied to the provided path."""
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -259,6 +317,8 @@ class TestConfigEOS:
             (40.7128, -74.0060, "America/New_York"),  # Valid latitude/longitude
             (None, None, None),  # No location
             (51.5074, -0.1278, "Europe/London"),  # Another valid location
+            (51.48, 0.0, "Europe/London"),  # On the prime meridian
+            (0.0, 32.45, "Africa/Kampala"),  # On the equator
         ],
     )
     def test_config_common_settings_valid(self, latitude, longitude, expected_timezone):
@@ -765,6 +825,433 @@ class TestConfigEOS:
 
         assert config_eos_file.optimization.measurement_max_age_seconds == 500
 
+    @staticmethod
+    def write_backup(config: ConfigEOS, settings: dict[str, Any]) -> None:
+        """Write settings of the current version as the backup `backup`."""
+        config_file_path = config.general.config_file_path
+        assert config_file_path is not None
+        config_file_path.with_suffix(".backup").write_text(
+            json.dumps({"general": {"version": __version__}, **settings}), encoding="utf-8"
+        )
+
+    @pytest.mark.parametrize("backup", [{"ems": {"mode": "DISABLED"}}, {}])
+    def test_revert_settings_restores_defaults(self, config_eos_file, backup):
+        """Default values of the backup supersede the config file, also if they are left out."""
+        write_config_file(
+            config_eos_file, {"ems": {"mode": "OPTIMIZATION"}, "elecprice": {"provider": "ElecPriceFixed"}}
+        )
+        assert config_eos_file.ems.mode == "OPTIMIZATION"
+        self.write_backup(config_eos_file, backup)
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.ems.mode == "DISABLED"
+        assert config_eos_file.elecprice.provider is None
+        config_eos_file.to_config_file()
+        config_eos_file.reset_settings()
+        assert config_eos_file.ems.mode == "DISABLED"
+        assert config_eos_file.elecprice.provider is None
+
+    @pytest.mark.parametrize(
+        "section, name, value, error",
+        [
+            ("ems", "interval", 1, "ems.interval"),
+            ("optimization", "horizon_hours", -5, "optimization.horizon_hours: Input should be"),
+            # Former settings
+            (
+                "feedintariff",
+                "feedintarifffixed",
+                {"feed_in_tariff_kwh": "x"},
+                "feedintariff.feedintarifffixed.feed_in_tariff_kwh: The value is not valid.",
+            ),
+            (
+                "load",
+                "provider_settings",
+                {"LoadImport": {"import_file_path": "/x/y.json"}},
+                "load.provider_settings.LoadImport.import_file_path: Value error, .* is not a file",
+            ),
+        ],
+    )
+    def test_revert_settings_rejects_an_invalid_value(
+        self, config_eos_file: ConfigEOS, section: str, name: str, value: Any, error: str
+    ) -> None:
+        """The error names the setting and the reason, and the settings stay in use."""
+        config_eos_file.set_nested_value("general/latitude", 48.1)
+        backup = {"general": {"version": __version__, "latitude": 50.0}, section: {name: value}}
+        self.write_backup(config_eos_file, backup)
+
+        with pytest.raises(ValueError, match=error):
+            config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.general.latitude == 48.1
+
+    def test_revert_settings_with_values_only_valid_together(
+        self, config_eos_file: ConfigEOS
+    ) -> None:
+        """A value that needs one that follows in the backup is not invalid."""
+        household = {
+            "topology": "separate_ac",
+            "inputs": [{"key": "grid", "role": "grid", "branch": "main"}],
+        }
+        measurement = {"household": household, "grid_import_emr_keys": ["grid"]}
+        backup = {"measurement": measurement, "unknown": {"key": 1}}
+        self.write_backup(config_eos_file, backup)
+
+        config_eos_file.revert_settings("backup")
+
+        household_in_use = config_eos_file.measurement.household
+        assert household_in_use is not None
+        assert household_in_use.topology == "separate_ac"
+
+    @pytest.mark.parametrize("edited_by_hand", [False, True])
+    def test_revert_settings_after_a_change_of_the_file(self, config_eos_file, edited_by_hand):
+        """The file counts as it is now, not as it was when it was loaded."""
+        config_eos_file.reset_settings()
+        self.write_backup(config_eos_file, {})
+        changed = {"ems": {"mode": "OPTIMIZATION"}, "devices": {"batteries": {"new": {}}}}
+        if edited_by_hand:
+            config_file_path = config_eos_file.general.config_file_path
+            config_file_path.write_text(
+                json.dumps({"general": {"version": __version__}, **changed}), encoding="utf-8"
+            )
+        else:
+            config_eos_file.merge_settings_from_dict(changed)
+            config_eos_file.to_config_file()
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.ems.mode == "DISABLED"
+        assert not config_eos_file.devices.batteries
+
+    def test_revert_settings_replaces_an_empty_value_of_the_file(self, config_eos_file):
+        """A value the config file sets to null gets the default value the backup leaves out."""
+        write_config_file(config_eos_file, {"general": {"version": __version__, "latitude": None}})
+        assert config_eos_file.general.latitude is None
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.general.latitude == 52.52
+
+    def test_revert_settings_keeps_a_device_of_the_environment(self, config_eos_file, monkeypatch):
+        """A device of which the config file names only overridden values stays."""
+        monkeypatch.setenv("EOS_DEVICES__BATTERIES__bat1__MIN_SOC_PERCENTAGE", "40")
+        config_file_path = config_eos_file.general.config_file_path
+        devices = {"batteries": {"bat1": {"min_soc_percentage": 20}}}
+        config_file_path.write_text(
+            json.dumps({"general": {"version": __version__}, "devices": devices}), encoding="utf-8"
+        )
+        config_eos_file.reset_settings()
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.devices.batteries["bat1"].min_soc_percentage == 40
+
+    def test_revert_settings_compares_former_fields(self, config_eos_file, monkeypatch):
+        """Former fields of the current config file count as the fields they were replaced by."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__HORIZON_HOURS", "30")
+        monkeypatch.setenv(
+            "EOS_DEVICES__BATTERIES__bat1__PROFILE_ADJUSTMENT__NOMINAL_CAPACITY_WH", "7000"
+        )
+        config_file_path = config_eos_file.general.config_file_path
+        settings = {
+            "optimization": {"genetic": {"horizon_hours": 20}},
+            "devices": {"batteries": {"bat1": {"capacity_wh": 5000}}},
+        }
+        config_file_path.write_text(
+            json.dumps({"general": {"version": __version__}, **settings}), encoding="utf-8"
+        )
+        config_eos_file.reset_settings()
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == 30
+        battery = config_eos_file.devices.batteries["bat1"]
+        assert battery.profile_adjustment.nominal_capacity_wh == 7000
+
+    @pytest.mark.parametrize(
+        "optimization", [{"algorithm": "GENETIC0"}, {"hours": 30}, {"penalty": 7}]
+    )
+    def test_revert_settings_resets_what_former_fields_imply(self, config_eos_file, optimization):
+        """E.g. GENETIC0 in the config file implies a longer measurement age."""
+        default = config_eos_file.optimization.model_dump()
+        write_config_file(config_eos_file, {"optimization": optimization})
+        assert config_eos_file.optimization.model_dump() != default
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.model_dump() == default
+
+    def test_revert_settings_keeps_former_fields_of_the_environment(
+        self, config_eos_file, monkeypatch
+    ):
+        monkeypatch.setenv("EOS_OPTIMIZATION__HOURS", "36")
+        write_config_file(config_eos_file, {"optimization": {"hours": 30}})
+        assert config_eos_file.optimization.horizon_hours == 36
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == 36
+
+    def test_revert_settings_with_a_value_the_environment_only_implies(
+        self, config_eos_file, monkeypatch
+    ):
+        """GENETIC0 implies a measurement age, but the one of the config file counts."""
+        default = config_eos_file.optimization.measurement_max_age_seconds
+        monkeypatch.setenv("EOS_OPTIMIZATION__ALGORITHM", "GENETIC0")
+        write_config_file(config_eos_file, {"optimization": {"measurement_max_age_seconds": 120}})
+        assert config_eos_file.optimization.measurement_max_age_seconds == 120
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.measurement_max_age_seconds == default
+
+    def test_revert_settings_after_the_former_section_changed(self, config_eos_file, monkeypatch):
+        """Saving drops GENETIC0, so the GENETIC horizon of the environment counts from then on."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC__HORIZON_HOURS", "36")
+        write_config_file(
+            config_eos_file, {"optimization": {"algorithm": "GENETIC0", "horizon_hours": 30}}
+        )
+        config_eos_file.to_config_file()
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+        reverted = config_eos_file.optimization.horizon_hours
+
+        # The environment alone, as after a restart without the configuration file.
+        write_config_file(config_eos_file, {})
+        assert reverted == config_eos_file.optimization.horizon_hours == 36
+
+    def test_revert_settings_with_an_unused_invalid_section(self, config_eos_file, monkeypatch):
+        """GENETIC does not count because of the file, so its value must not stop the revert."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC__PENALTIES", "not-json")
+        write_config_file(
+            config_eos_file, {"optimization": {"algorithm": "GENETIC0", "horizon_hours": 30}}
+        )
+        default = type(config_eos_file.optimization)().horizon_hours
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == default
+
+    def test_revert_settings_keeps_the_environment_beside_an_invalid_section(
+        self, config_eos_file, monkeypatch
+    ):
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC__PENALTIES", "not-json")
+        monkeypatch.setenv("EOS_OPTIMIZATION__HOURS", "36")
+        write_config_file(config_eos_file, {"optimization": {"algorithm": "GENETIC0"}})
+        assert config_eos_file.optimization.horizon_hours == 36
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == 36
+
+    def test_revert_settings_drops_file_values_beside_an_invalid_section(
+        self, config_eos_file, monkeypatch
+    ):
+        """The former hours of the environment do not stand for other planning values."""
+        default = config_eos_file.optimization.model_copy()
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC__PENALTIES", "not-json")
+        monkeypatch.setenv("EOS_OPTIMIZATION__HOURS", "36")
+        write_config_file(
+            config_eos_file,
+            {
+                "optimization": {
+                    "algorithm": "GENETIC0",
+                    "tail_horizon_hours": 0,
+                    "terminal_value_mode": "FIXED",
+                }
+            },
+        )
+        assert config_eos_file.optimization.tail_horizon_hours == 0
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.tail_horizon_hours == default.tail_horizon_hours
+        assert config_eos_file.optimization.terminal_value_mode == default.terminal_value_mode
+
+    def test_revert_settings_after_the_file_selected_another_section(
+        self, config_eos_file, monkeypatch
+    ):
+        """The GENETIC0 penalties of the environment only count because of the file."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC0__PENALTIES", '{"ev_soc_miss": 42}')
+        write_config_file(config_eos_file, {})
+        default = config_eos_file.optimization.penalties["ev_soc_miss"]
+        assert default != 42
+        self.write_backup(config_eos_file, {})
+        config_eos_file.general.config_file_path.write_text(
+            json.dumps(
+                {"general": {"version": __version__}, "optimization": {"algorithm": "GENETIC0"}}
+            ),
+            encoding="utf-8",
+        )
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.penalties["ev_soc_miss"] == default
+
+    def test_revert_settings_from_a_file_with_invalid_planning(self, config_eos_file):
+        """A backup replaces a planning value that was edited to an invalid one."""
+        write_config_file(config_eos_file, {"optimization": {"horizon_hours": 30}})
+        self.write_backup(config_eos_file, {"optimization": {"horizon_hours": 20}})
+        config_eos_file.general.config_file_path.write_text(
+            json.dumps(
+                {
+                    "general": {"version": __version__},
+                    "optimization": {"horizon_hours": -1},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == 20
+
+    def test_revert_settings_with_an_invalid_former_field(self, config_eos_file, monkeypatch):
+        """A value the environment replaces does not hide the other settings of the file."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__GENETIC__WORKERS", "2")
+        write_config_file(
+            config_eos_file,
+            {
+                "optimization": {"genetic": {"workers": 0}},
+                "devices": {"batteries": {"old": {}}},
+            },
+        )
+        assert "old" in config_eos_file.devices.batteries
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert not config_eos_file.devices.batteries
+
+    def test_revert_settings_migrates_a_former_config_file(self, config_eos_file):
+        """A config file of a former version that was put in place counts as it will be loaded."""
+        config_eos_file.reset_settings()
+        self.write_backup(config_eos_file, {})
+        config_eos_file.general.config_file_path.write_text(
+            json.dumps({"general": {"version": "0.0.1"}, "ems": {"mode": "OPTIMIZATION"}}),
+            encoding="utf-8",
+        )
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.ems.mode == "DISABLED"
+
+    def test_revert_settings_removes_devices(self, config_eos_file):
+        """Devices that only the config file holds are removed, also after a change at runtime."""
+        write_config_file(config_eos_file, {"devices": {"batteries": {"old": {}, "new": {}}}})
+        config_eos_file.set_nested_value("devices/batteries", {"other": {}})
+        self.write_backup(
+            config_eos_file, {"devices": {"batteries": {"old": {"min_soc_percentage": 11}}}}
+        )
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.devices.batteries is not None
+        assert list(config_eos_file.devices.batteries) == ["old"]
+        assert config_eos_file.devices.batteries["old"].min_soc_percentage == 11
+
+    DEVICE_TIMES = {
+        "electric_vehicles": {"car": {"min_soc_deadline_datetime": "2026-09-16T07:30:00"}},
+        "home_appliances": {"washer": {"deadline_datetime": "2026-09-16T07:30:00"}},
+    }
+
+    @staticmethod
+    def device_times(config: ConfigEOS) -> list[str]:
+        """Return the times of ``DEVICE_TIMES`` in UTC."""
+        vehicles, appliances = config.devices.electric_vehicles, config.devices.home_appliances
+        assert vehicles and appliances
+        moments = (
+            vehicles["car"].min_soc_deadline_datetime,
+            appliances["washer"].deadline_datetime,
+        )
+        return [to_datetime(m, in_timezone="UTC").format("DD HH:mm") for m in moments]
+
+    @pytest.mark.parametrize(
+        ("environment", "general", "expected"),
+        [
+            (None, {"timezone_override": "Asia/Tokyo"}, "15 22:30"),
+            (None, {"latitude": 35.68, "longitude": 139.69}, "15 22:30"),
+            (None, {}, "16 05:30"),  # the default location
+            ("America/New_York", {}, "16 11:30"),
+            # The backup supersedes the environment.
+            ("America/New_York", {"timezone_override": "Asia/Tokyo"}, "15 22:30"),
+        ],
+    )
+    def test_revert_reads_device_times_at_the_site_of_the_backup(
+        self, config_eos_file, monkeypatch, environment, general, expected
+    ):
+        """Neither the location in use nor the host counts for times without timezone."""
+        if environment:
+            monkeypatch.setenv("EOS_GENERAL__TIMEZONE_OVERRIDE", environment)
+        write_config_file(config_eos_file, {"general": {"latitude": 28.61, "longitude": 77.21}})
+        version = {"version": config_eos_file.general.version}
+        self.write_backup(
+            config_eos_file, {"general": {**version, **general}, "devices": self.DEVICE_TIMES}
+        )
+
+        config_eos_file.revert_settings("backup")
+
+        assert self.device_times(config_eos_file) == [expected] * 2
+
+    @pytest.mark.parametrize(
+        ("environment", "expected"), [(None, "15 22:30"), ("America/New_York", "16 11:30")]
+    )
+    def test_migration_of_the_file_reads_device_times_at_its_site(
+        self, config_eos_file, monkeypatch, set_other_timezone, environment, expected
+    ):
+        """The environment overrides the file, so it does for the times in it as well."""
+        set_other_timezone("UTC")
+        if environment:
+            monkeypatch.setenv("EOS_GENERAL__TIMEZONE_OVERRIDE", environment)
+        general = {"version": "0.2.0", "timezone_override": "Asia/Tokyo"}
+
+        write_config_file(config_eos_file, {"general": general, "devices": self.DEVICE_TIMES})
+
+        assert config_eos_file.general.version == __version__
+        assert self.device_times(config_eos_file) == [expected] * 2
+
+    @pytest.mark.parametrize("host_timezone", ["UTC", "Asia/Tokyo"])
+    @pytest.mark.parametrize("source", ["file", "backup", "update"])
+    def test_device_times_without_a_site_are_utc(
+        self, config_eos_file, set_other_timezone, host_timezone, source
+    ):
+        """A location without coordinates has no time zone; the one of the host never counts."""
+        set_other_timezone(host_timezone)
+        site = {"latitude": None, "longitude": None}
+        if source == "update":
+            config_eos_file.merge_settings_from_dict(
+                {"general": site, "devices": self.DEVICE_TIMES}
+            )
+        else:
+            settings = {"general": {"version": "0.2.0", **site}, "devices": self.DEVICE_TIMES}
+            if source == "file":
+                write_config_file(config_eos_file, settings)
+            else:
+                self.write_backup(config_eos_file, settings)
+                config_eos_file.revert_settings("backup")
+
+        assert self.device_times(config_eos_file) == ["16 07:30"] * 2
+
+    def test_revert_settings_keeps_environment_values(self, config_eos_file, monkeypatch):
+        """A value of the environment stays, also if the config file holds one below it."""
+        monkeypatch.setenv("EOS_OPTIMIZATION__HORIZON_HOURS", "30")
+        write_config_file(config_eos_file, {"optimization": {"horizon_hours": 20}})
+        self.write_backup(config_eos_file, {})
+
+        config_eos_file.revert_settings("backup")
+
+        assert config_eos_file.optimization.horizon_hours == 30
+
     def test_config_from_env_on_first_init(self, config_eos, config_default_dirs, monkeypatch):
         """Environment variables are applied on the first configuration build."""
         config_eos.reset_instance()
@@ -773,6 +1260,16 @@ class TestConfigEOS:
         monkeypatch.setenv("EOS_SERVER__PORT", "8553")
 
         assert ConfigEOS().server.port == 8553
+
+
+def test_credentials_are_not_logged(config_eos):
+    """The trace log shows the settings, but no credentials."""
+    config_eos.merge_settings_from_dict({"adapter": {"homeassistant": {"access_token": "geheim"}}})
+
+    logged = config_eos._settings_for_log()
+
+    assert "access_token" in logged
+    assert "geheim" not in logged
 
 
 class TestConfigEOSToConfigFile:
@@ -827,6 +1324,19 @@ class TestConfigEOSToConfigFile:
         content = json.loads(config_file_path.read_text(encoding="utf-8"))
         assert content["general"]["latitude"] == 48.0
 
+    def test_autosave_after_an_explicit_save(self, config_eos, monkeypatch):
+        """Going back to the value of the last automatic save is a change, too."""
+        monkeypatch.setattr(ConfigEOS, "_config_autosave", "")
+        config_path = config_eos.general.config_file_path
+        config_eos.prediction.hours = 60
+        config_eos.autosave()
+        config_eos.prediction.hours = 72
+        config_eos.to_config_file()
+        config_eos.prediction.hours = 60
+        config_eos.autosave()
+
+        assert json.loads(config_path.read_text())["prediction"]["hours"] == 60
+
     def test_to_config_file_excludes_none_fields(self, config_eos):
         config_eos.general.latitude = None
 
@@ -847,7 +1357,7 @@ class TestConfigEOSToConfigFile:
         content = json.loads(config_file_path.read_text(encoding="utf-8"))
 
         # Assert 'version' is included even if default
-        assert content["general"]["version"] == config_eos.general.version
+        assert content["general"]["version"] == __version__
 
     def test_to_config_file_roundtrip(self, config_eos):
         config_eos.merge_settings_from_dict(
@@ -865,6 +1375,126 @@ class TestConfigEOSToConfigFile:
 
         assert reloaded.general.latitude == 48.0
         assert reloaded.server.port == 9000
+
+
+class TestMeaningfulEmptySettings:
+    """Empty settings that differ from missing ones survive saving and migration."""
+
+    @pytest.fixture(autouse=True)
+    def config_mixin(self):
+        """Prevent the shared ConfigMixin fixture from loading sources before each test."""
+
+    APPLIANCES: dict[str, Any] = {
+        "never": {"time_windows": {"windows": []}, "cycle_time_windows": {"windows": []}},
+        "any": {},
+    }
+    NULLS = {
+        "database": {"autosave_interval_sec": None, "compaction_interval_sec": None},
+        "measurement": {"emr_max_gap_seconds": None, "historic_hours": None},
+        "thermal": {"electric_power_block_seconds": None},
+    }
+
+    @staticmethod
+    def check(config: ConfigEOS) -> None:
+        never = config.devices.home_appliances["never"]
+        assert never.time_windows is not None
+        assert never.time_windows.windows == []
+        assert never.cycle_time_windows is not None
+        assert config.devices.home_appliances["any"].time_windows is None
+        assert config.database.autosave_interval_sec is None
+        assert config.database.compaction_interval_sec is None
+        assert config.measurement.emr_max_gap_seconds is None
+        assert config.measurement.historic_hours is None
+        assert config.thermal.electric_power_block_seconds is None
+
+    def test_saved_and_loaded(self, config_eos_file: ConfigEOS) -> None:
+        config_eos_file.merge_settings_from_dict(
+            {"devices": {"home_appliances": self.APPLIANCES}, **self.NULLS}
+        )
+        self.check(config_eos_file)
+
+        config_eos_file.to_config_file()
+        config_eos_file.reset_settings()
+
+        self.check(config_eos_file)
+
+    def test_migrated(self, config_eos_file: ConfigEOS) -> None:
+        write_config_file(
+            config_eos_file,
+            {
+                "general": {"version": "0.4.0rc5"},
+                "devices": {"home_appliances": self.APPLIANCES},
+                **self.NULLS,
+            },
+        )
+
+        self.check(config_eos_file)
+
+    def test_other_nulls_are_not_saved(
+        self, config_eos_file: ConfigEOS, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Only the null of `measurement.historic_hours` means something. The variable makes the
+        # saved file keep its own value.
+        monkeypatch.setenv("EOS_PREDICTION__HISTORIC_HOURS", "72")
+        write_config_file(config_eos_file, {"prediction": {"historic_hours": None, "hours": 30}})
+        config_eos_file.set_nested_value("general/latitude", None)
+
+        saved = json.loads(config_eos_file.to_config_json())
+        assert "latitude" not in saved["general"]
+        assert saved["prediction"] == {"hours": 30}
+
+
+class TestSaveFailure:
+    """A failed save keeps the last valid configuration file."""
+
+    @pytest.fixture(autouse=True)
+    def config_mixin(self):
+        """Prevent the shared ConfigMixin fixture from loading sources before each test."""
+
+    @pytest.fixture
+    def saved(self, config_eos_file: ConfigEOS) -> tuple[ConfigEOS, Path, bytes]:
+        """Configuration with an unsaved change, its file and the content of the file."""
+        write_config_file(config_eos_file, {"optimization": {"horizon_hours": 20}})
+        path = config_eos_file.general.config_file_path
+        assert path is not None
+        config_eos_file.set_nested_value("optimization/horizon_hours", 30)
+        return config_eos_file, path, path.read_bytes()
+
+    def test_failure_while_writing(self, saved, monkeypatch) -> None:
+        config, path, content = saved
+        monkeypatch.setattr(os, "fsync", Mock(side_effect=OSError(errno.ENOSPC, "disk full")))
+
+        with pytest.raises(OSError, match="disk full"):
+            config.to_config_file()
+
+        assert path.read_bytes() == content
+        assert not list(path.parent.glob("*.tmp"))
+
+    @pytest.mark.parametrize("failing", ["os.replace", "tempfile.mkstemp"])
+    def test_file_that_can_not_be_replaced_is_written_in_place(
+        self, saved, monkeypatch, failing
+    ) -> None:
+        """A single-file bind mount or a file in a read-only folder is saved as before."""
+        config, path, content = saved
+        monkeypatch.setattr(failing, Mock(side_effect=OSError(errno.EROFS, "read-only")))
+
+        config.to_config_file()
+
+        assert json.loads(path.read_text(encoding="utf-8"))["optimization"]["horizon_hours"] == 30
+
+    @pytest.mark.skipif(os.name == "nt", reason="Symbolic links and modes of POSIX systems")
+    def test_link_and_permissions_are_kept(self, saved) -> None:
+        config, path, _ = saved
+        target = path.with_name("target.json")
+        path.rename(target)
+        target.chmod(0o640)
+        path.symlink_to(target)
+
+        config.to_config_file()
+
+        assert path.is_symlink()
+        assert target.stat().st_mode & 0o777 == 0o640
+        assert json.loads(target.read_text(encoding="utf-8"))["optimization"]["horizon_hours"] == 30
 
 
 class TestUnreadableConfigFile:
@@ -901,6 +1531,40 @@ class TestUnreadableConfigFile:
         config.autosave()
 
         assert unreadable_config_file.read_bytes() == self.UNREADABLE
+
+    def test_invalid_value_does_not_stop_the_start(
+        self, uncreated_config: Path, monkeypatch: pytest.MonkeyPatch, caplog
+    ) -> None:
+        """A wrong value in the file is reported like a syntax error; the file is kept."""
+        from akkudoktoreos.core.coreabc import get_config
+
+        content = json.dumps(
+            {"general": {"version": __version__, "latitude": 95.0}, "server": {"port": 9999}}
+        ).encode()
+        uncreated_config.write_bytes(content)
+        monkeypatch.setattr(ConfigEOS, "_config_autosave", "")
+
+        config = get_config(init=True)
+        assert config.server.port != 9999
+        assert "general.latitude: Input should be less than or equal to 90" in caplog.text
+        assert ConfigEOS.planning_block() is not None  # no plan for devices of the defaults
+
+        config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        config.autosave()
+        assert config.general.longitude == 11.5
+        assert uncreated_config.read_bytes() == content
+
+        with pytest.raises(ValidationError, match="general.latitude"):
+            config.reset_settings()  # An explicit reload must not pass for a success
+        assert config.general.longitude == 11.5
+        assert ConfigEOS.planning_block() is not None
+        config.autosave()
+        assert uncreated_config.read_bytes() == content
+
+        uncreated_config.write_bytes(content.replace(b"95.0", b"48.1"))
+        config.reset_settings()
+        assert config.general.latitude == 48.1
+        assert ConfigEOS.planning_block() is None
 
     def test_autosave_keeps_file_of_failed_migration(
         self, uncreated_config: Path, monkeypatch: pytest.MonkeyPatch
@@ -948,6 +1612,373 @@ class TestUnreadableConfigFile:
 
         saved = json.loads(unreadable_config_file.read_text(encoding="utf-8"))
         assert saved["general"]["latitude"] == 48.1
+        assert saved["general"]["longitude"] == 11.5
+
+    def test_syntax_error_after_start_keeps_running_configuration(
+        self, uncreated_config: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A file that becomes unreadable later must not replace the settings in use."""
+        from akkudoktoreos.core.coreabc import get_config
+
+        valid = json.dumps(
+            {"general": {"version": __version__, "latitude": 48.1}, "server": {"port": 9999}}
+        ).encode()
+        uncreated_config.write_bytes(valid)
+        monkeypatch.setattr(ConfigEOS, "_config_autosave", "")
+
+        config = get_config(init=True)
+        assert config.general.latitude == 48.1
+        assert config.server.port == 9999
+
+        uncreated_config.write_bytes(self.UNREADABLE)
+        with pytest.raises(ValueError, match="could not be loaded"):
+            config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert config.general.latitude == 48.1
+        assert config.server.port == 9999
+        assert uncreated_config.read_bytes() == self.UNREADABLE
+
+        with pytest.raises(ValueError, match="could not be loaded"):
+            config.reset_settings()
+        assert config.general.latitude == 48.1
+        assert config.server.port == 9999
+
+        # A repeat attempt must not fall back to the defaults either.
+        with pytest.raises(ValueError, match="could not be loaded"):
+            config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert config.general.latitude == 48.1
+
+        uncreated_config.write_bytes(valid)
+        config.reset_settings()
+        assert config.general.latitude == 48.1
+        assert config.server.port == 9999
+
+    @pytest.fixture
+    def running_config(self, uncreated_config: Path, monkeypatch: pytest.MonkeyPatch) -> ConfigEOS:
+        """EOS runs with the settings of its configuration file."""
+        from akkudoktoreos.core.coreabc import get_config
+
+        general = {"version": __version__, "latitude": 48.1}
+        uncreated_config.write_text(json.dumps({"general": general}))
+        monkeypatch.setattr(ConfigEOS, "_config_autosave", "")
+        config = get_config(init=True)
+        assert config.general.latitude == 48.1
+        return config
+
+    def test_backup_can_be_restored_while_the_file_is_unreadable(
+        self, running_config: ConfigEOS, uncreated_config: Path
+    ) -> None:
+        """Restoring a backup is a way out, so the unreadable file must not stop it."""
+        general = {"version": __version__, "latitude": 47.0}
+        uncreated_config.with_suffix(".good").write_text(json.dumps({"general": general}))
+        general["latitude"] = 95.0
+        uncreated_config.with_suffix(".invalid").write_text(json.dumps({"general": general}))
+        uncreated_config.write_bytes(self.UNREADABLE)
+
+        with pytest.raises(ValueError, match="latitude"):
+            running_config.revert_settings("invalid")
+        assert running_config.general.latitude == 48.1
+        with pytest.raises(ValueError, match="could not be loaded"):
+            running_config.reset_settings()  # The refused backup changed nothing
+
+        running_config.revert_settings("good")
+        assert running_config.general.latitude == 47.0
+        running_config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert running_config.general.latitude == 47.0
+        running_config.autosave()
+        assert uncreated_config.read_bytes() == self.UNREADABLE
+
+    def test_backup_refused_in_the_setup_keeps_the_file_in_use(
+        self,
+        running_config: ConfigEOS,
+        uncreated_config: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        general = {"version": __version__, "latitude": 47.0}
+        uncreated_config.with_suffix(".good").write_text(json.dumps({"general": general}))
+        uncreated_config.write_bytes(self.UNREADABLE)
+        with monkeypatch.context() as patched:
+            patched.setenv("EOS_PREDICTION__HOURS", "-5")
+            with pytest.raises(ValidationError, match="prediction.hours"):
+                running_config.revert_settings("good")
+        assert running_config.general.latitude == 48.1
+
+        with pytest.raises(ValueError, match="could not be loaded"):
+            running_config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert running_config.general.latitude == 48.1
+
+    def test_a_saved_configuration_is_in_use(self, unreadable_config_file: Path) -> None:
+        """EOS started without the file, but an explicit save replaced it."""
+        from akkudoktoreos.core.coreabc import get_config
+
+        config = get_config(init=True)
+        config.merge_settings_from_dict({"general": {"latitude": 47.0}})
+        config.to_config_file()
+        unreadable_config_file.write_bytes(self.UNREADABLE)
+        with pytest.raises(ValueError, match="could not be loaded"):
+            config.reset_settings()
+        assert config.general.latitude == 47.0
+
+        general = {"version": __version__, "latitude": 95.0}
+        unreadable_config_file.write_text(json.dumps({"general": general, "server": {"port": 1}}))
+        with pytest.raises(ValidationError, match="server.port"):
+            config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert ConfigEOS.planning_block() is None
+
+    def test_invalid_value_after_a_syntax_error_keeps_running_configuration(
+        self, running_config: ConfigEOS, uncreated_config: Path
+    ) -> None:
+        """The syntax is corrected, but a value is still wrong."""
+        uncreated_config.write_bytes(self.UNREADABLE)
+        with pytest.raises(ValueError, match="could not be loaded"):
+            running_config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+
+        general = {"version": __version__, "latitude": 95.0}
+        uncreated_config.write_text(json.dumps({"general": general}))
+        with pytest.raises(ValidationError, match="general.latitude"):
+            running_config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        with pytest.raises(ValidationError, match="general.latitude"):
+            running_config.reset_settings()
+        assert running_config.general.latitude == 48.1
+        assert ConfigEOS.planning_block() is None
+
+    def test_failed_migration_after_start_keeps_planning(
+        self, running_config: ConfigEOS, uncreated_config: Path
+    ) -> None:
+        """The running configuration is valid, so EOS goes on planning with it."""
+        inverter = {"device_id": "inverter1", "max_grid_import_power_w": 0}  # Not migratable
+        uncreated_config.write_text(json.dumps({"devices": {"inverters": {"inverter1": inverter}}}))
+        with pytest.raises(ValueError, match="could not be migrated"):
+            running_config.merge_settings_from_dict({"general": {"longitude": 11.5}})
+        assert running_config.general.latitude == 48.1
+        assert ConfigEOS.planning_block() is None
+
+    def test_rest_answers_400_for_a_syntax_error_after_start(
+        self, running_config: ConfigEOS, uncreated_config: Path
+    ) -> None:
+        from fastapi.testclient import TestClient
+
+        from akkudoktoreos.server.eos import app
+
+        client = TestClient(app)
+        uncreated_config.write_bytes(self.UNREADABLE)
+        for answer in (
+            client.put("/v1/config", json={"general": {"longitude": 11.5}}),
+            client.post("/v1/config/reset"),
+        ):
+            assert answer.status_code == 400
+            assert "could not be loaded" in answer.json()["detail"]
+            assert client.get("/v1/config").json()["general"]["latitude"] == 48.1
+
+
+class TestEditedConfigFile:
+    """The automatic save does not replace a configuration file that was edited since it was read."""
+
+    @pytest.fixture
+    def running_config(
+        self, uncreated_config: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> tuple[ConfigEOS, Path]:
+        """Start from a configuration file and change a setting, which is not saved yet."""
+        from akkudoktoreos.core.coreabc import get_config
+
+        uncreated_config.write_bytes(self.content(latitude=50.0))
+        # Forget the last automatic save and the last warning of another test.
+        monkeypatch.setattr(ConfigEOS, "_config_autosave", "")
+        monkeypatch.setattr(ConfigEOS, "_config_not_saved", None)
+        config = get_config(init=True)
+        config.set_nested_value("general/longitude", 11.5)
+        return config, uncreated_config
+
+    @staticmethod
+    def content(latitude: float, **sections: Any) -> bytes:
+        """Return the content of a configuration file."""
+        general = {"version": __version__, "latitude": latitude}
+        return json.dumps({"general": general, **sections}).encode()
+
+    def test_autosave_keeps_file_of_refused_reset(
+        self, running_config: tuple[ConfigEOS, Path], caplog: pytest.LogCaptureFixture
+    ) -> None:
+        config, config_file = running_config
+        edited = self.content(latitude=41.0, prediction={"hours": -5})
+        config_file.write_bytes(edited)
+        with pytest.raises(ValidationError, match="prediction.hours"):
+            config.reset_settings()
+
+        config.autosave()
+        assert "was changed since EOS last read or saved it" in caplog.text
+        caplog.clear()
+        config.autosave()
+
+        assert config_file.read_bytes() == edited
+        assert "was changed" not in caplog.text  # Not again at every interval
+        config_file.write_bytes(self.content(latitude=42.0))
+        config.autosave()
+        assert "was changed" in caplog.text  # Another edit
+
+    def test_autosave_resumes_when_edited_file_is_loaded(
+        self, running_config: tuple[ConfigEOS, Path]
+    ) -> None:
+        config, config_file = running_config
+        edited = self.content(latitude=41.0)
+        config_file.write_bytes(edited)
+        # Tries the settings with the edited file, but does not load it.
+        config.set_nested_value("devices/batteries", {"battery": {}})
+        config.autosave()
+        assert config_file.read_bytes() == edited
+
+        config.merge_settings_from_dict({"prediction": {"hours": 30}})
+        config.autosave()
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["general"]["latitude"] == 41.0
+        assert saved["general"]["longitude"] == 11.5
+        assert saved["prediction"]["hours"] == 30
+
+        config.set_nested_value("prediction/hours", 36)
+        config.autosave()  # The own save is no edit
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["prediction"]["hours"] == 36
+
+        saved["prediction"]["hours"] = 24
+        config_file.write_text(json.dumps(saved), encoding="utf-8")
+        config.reset_settings()
+        config.set_nested_value("prediction/hours", 36)
+        config.autosave()  # Saved before the edit, but the file holds the edit now
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["prediction"]["hours"] == 36
+
+    def test_save_keeps_copy_of_edited_file_with_syntax_error(
+        self, running_config: tuple[ConfigEOS, Path]
+    ) -> None:
+        config, config_file = running_config
+        broken = b'{"general": {"latitude": 41.0,,}'
+        config_file.write_bytes(broken)
+
+        config.to_config_file()  # EOS did not try to load the file before
+
+        copies = list(config_file.parent.glob("*.unreadable.*"))
+        assert [copy.read_bytes() for copy in copies] == [broken]
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["general"]["longitude"] == 11.5
+        config.to_config_file()  # The own save is readable
+        assert list(config_file.parent.glob("*.unreadable.*")) == copies
+
+    def test_autosave_goes_on_if_the_file_holds_the_same_data(
+        self, running_config: tuple[ConfigEOS, Path]
+    ) -> None:
+        """An editor may add a line break at the end, or change the line ends."""
+        config, config_file = running_config
+        config.autosave()
+        config_file.write_bytes(config_file.read_bytes().replace(b"\n", b"\r\n") + b"\n")
+
+        config.set_nested_value("prediction/hours", 36)
+        config.autosave()
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["prediction"]["hours"] == 36
+
+    def test_autosave_warns_after_a_refused_syntax_error(
+        self, running_config: tuple[ConfigEOS, Path], caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Settings changed after the refused load are lost at a restart, so the log says so."""
+        config, config_file = running_config
+        config.autosave()
+        original = config_file.read_bytes()
+        config_file.write_bytes(TestUnreadableConfigFile.UNREADABLE)
+        with pytest.raises(ValueError, match="could not be loaded"):
+            config.merge_settings_from_dict({"prediction": {"hours": 30}})
+
+        config.set_nested_value("prediction/hours", 36)
+        config.autosave()
+        assert config_file.read_bytes() == TestUnreadableConfigFile.UNREADABLE
+        assert "is not saved automatically" in caplog.text
+
+        # Undone: saved again, without a copy or a warning. The same edit then warns again.
+        caplog.clear()
+        config_file.write_bytes(original)
+        config.autosave()
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["prediction"]["hours"] == 36
+        assert "is not saved automatically" not in caplog.text
+        assert not list(config_file.parent.glob("*.unreadable.*"))
+        config.set_nested_value("prediction/hours", 30)
+        config.autosave()
+        config.set_nested_value("prediction/hours", 36)
+        config_file.write_bytes(TestUnreadableConfigFile.UNREADABLE)
+        config.autosave()
+        assert "is not saved automatically" in caplog.text
+
+    def test_save_replaces_a_file_without_read_permission(
+        self, running_config: tuple[ConfigEOS, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        config, config_file = running_config
+        with monkeypatch.context() as patched:
+            patched.setattr(Path, "read_bytes", Mock(side_effect=PermissionError("no access")))
+            config.to_config_file()
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["general"]["longitude"] == 11.5
+
+    def test_autosave_replaces_the_file_eos_created(
+        self,
+        running_config: tuple[ConfigEOS, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """A minimum file, also one of EOSdash, or a part of a failed save is no edit."""
+        config, config_file = running_config
+        config.autosave()
+        config_file.unlink()
+        write_text = Path.write_text
+
+        def disk_full(path: Path, data: str, **kwargs: Any) -> int:
+            write_text(path, data[:20], **kwargs)
+            raise OSError("No space left on device")
+
+        config.set_nested_value("prediction/hours", 36)
+        with monkeypatch.context() as patched:
+            patched.setattr(Path, "write_text", disk_full)
+            with pytest.raises(OSError, match="No space"):
+                config.autosave()
+        assert not config_file.exists()
+
+        # Tries the settings, which creates the minimum file.
+        config.set_nested_value("devices/batteries", {"battery": {}})
+        assert config_file.exists()
+        config.autosave()
+        saved = json.loads(config_file.read_text(encoding="utf-8"))
+        assert saved["general"]["longitude"] == 11.5
+        assert saved["prediction"]["hours"] == 36
+
+        # Created by EOSdash, while the settings did not change since the last save.
+        config_file.write_text(MINIMUM_CONFIG_CONTENT, encoding="utf-8")
+        config.autosave()
+        assert json.loads(config_file.read_text(encoding="utf-8")) == saved
+
+        # Written by the user to go back to the defaults: an edit, although the data is the same.
+        edited = json.dumps({"general": {"version": __version__}}).encode()
+        config_file.write_bytes(edited)
+        config.autosave()
+        assert config_file.read_bytes() == edited
+        config.set_nested_value("prediction/hours", 30)
+        config.autosave()
+        assert config_file.read_bytes() == edited
+        assert "was changed since EOS last read or saved it" in caplog.text
+
+    def test_failed_save_keeps_a_symbolic_link(
+        self, running_config: tuple[ConfigEOS, Path], tmp_path: Path
+    ) -> None:
+        """The folder a link points to may be missing for a while, e.g. on a network drive."""
+        config, config_file = running_config
+        config_file.unlink()
+        target = tmp_path / "share" / "EOS.config.json"
+        try:
+            config_file.symlink_to(target)
+        except OSError:
+            pytest.skip("Symbolic links are not permitted.")
+        with pytest.raises(OSError):
+            config.autosave()
+        assert config_file.is_symlink()
+
+        target.parent.mkdir()
+        config.autosave()
+        saved = json.loads(target.read_text(encoding="utf-8"))
         assert saved["general"]["longitude"] == 11.5
 
 
@@ -1008,6 +2039,25 @@ class TestConfigFileSources:
         assert config_eos_file.server.port == 9002
 
         assert "port" not in self.saved_config(config_eos_file).get("server", {})
+
+    @pytest.mark.parametrize(
+        "module, prefix",
+        [("eos", ""), ("eosdash", "eosdash_")],
+    )
+    def test_command_line_address_belongs_to_started_module(
+        self,
+        config_eos_file: ConfigEOS,
+        monkeypatch: pytest.MonkeyPatch,
+        module: str,
+        prefix: str,
+    ) -> None:
+        """The module name decides, not a directory that has "dash" in its name."""
+        path = f"/opt/eos-eosdash-speed/server/{module}.py"
+        monkeypatch.setattr("sys.argv", [path, "--host", "127.0.0.9", "--port", "9002"])
+        config_eos_file.reset_settings()
+
+        server = config_eos_file.server.model_dump(include=config_eos_file.server.model_fields_set)
+        assert server == {f"{prefix}host": "127.0.0.9", f"{prefix}port": 9002}
 
     def test_save_keeps_runtime_change_of_environment_value(
         self, config_eos_file: ConfigEOS, monkeypatch: pytest.MonkeyPatch
@@ -1373,7 +2423,7 @@ class TestConfigSetup:
         assert "battery1" in config.devices.batteries
         setup_messages = [m for m in messages if m.startswith("Config setup:")]
         assert len(setup_messages) == 1
-        assert "effective_nominal_capacity_wh=10240" in setup_messages[0]
+        assert '"effective_nominal_capacity_wh": 10240' in setup_messages[0]
 
     def test_access_before_settings_are_loaded_raises(self, uncreated_config, monkeypatch):
         """During creation the configuration is usable only once its settings are loaded."""

@@ -15,6 +15,7 @@ from typing import Any, Optional, Sequence
 import numpy as np
 from loguru import logger
 
+from akkudoktoreos.core.emplan import PlanningRejection
 from akkudoktoreos.devices.models.thermal import clip_heat_plan
 from akkudoktoreos.optimization.kernel.problem import Plan
 from akkudoktoreos.optimization.kernel.simulate import SimulationResult, simulate
@@ -39,6 +40,7 @@ from akkudoktoreos.optimization.search import (
 from akkudoktoreos.optimization.solution import (
     PlanningOutcome,
     build_outcome,
+    check_output_names,
     terminal_value_of,
 )
 from akkudoktoreos.optimization.solutionmodel import PlanningWarning
@@ -107,7 +109,7 @@ def devices_of(task: PlanningTask, ids: Sequence[str]) -> list[DeviceRef]:
     ids = [name for name in ids if name in known or name not in left_out]
     unknown = [name for name in ids if name not in known]
     if unknown:
-        raise ValueError(
+        raise PlanningRejection(
             f"Unknown devices in changed_devices: {sorted(unknown)}; planned devices are "
             f"{sorted(known)}."
         )
@@ -150,10 +152,11 @@ def run_planning(
         plan_ttl_seconds: Lease of the thermal plans [s].
 
     Raises:
-        ValueError: For an unknown device id, an electrical plan that violates the allowed
-            control values, an objective that is not finite, or a control no operation mode
-            carries.
+        ValueError: For an unknown device id, device ids whose results would overwrite each
+            other, an electrical plan that violates the allowed control values, an objective
+            that is not finite, or a control no operation mode carries.
     """
+    check_output_names(task)
     affected = devices_of(task, changed_devices)
     return _plan(task, previous, affected, plan_ttl_seconds)
 
@@ -265,7 +268,7 @@ def _plan(
             f"{first.device} {first.index}, slot {first.slot}: {first.reason}."
         )
     if not math.isfinite(found.objective.total_eur):
-        raise ValueError(
+        raise PlanningRejection(
             "The objective of the plan is not finite. Check for very large prices, penalties and "
             "values of vehicle energy (soc_value_steps)."
         )

@@ -13,7 +13,7 @@ import pandas as pd
 import requests
 from loguru import logger
 
-from akkudoktoreos.prediction.predictionabc import cache_request
+from akkudoktoreos.prediction.predictionabc import REQUEST_CACHE_TTL, cache_request
 from akkudoktoreos.prediction.weatherabc import WeatherDataRecord, WeatherProvider
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 
@@ -31,11 +31,12 @@ WeatherDataOpenMeteoMapping: List[Tuple[str, Optional[str], Optional[Union[str, 
     ("cloud_cover_low", "Low Clouds (% Sky Obscured)", 1),
     ("cloud_cover_mid", "Medium Clouds (% Sky Obscured)", 1),
     ("cloud_cover_high", "High Clouds (% Sky Obscured)", 1),
-    ("pressure_msl", "Pressure (mb)", 0.01),  # Pa to hPa
+    # Open-Meteo reports pressure in hPa (= mb) and wind in km/h unless other units are requested.
+    ("pressure_msl", "Pressure (mb)", 1),
     ("surface_pressure", None, None),
-    ("wind_speed_10m", "Wind Speed (kmph)", 3.6),  # m/s to km/h
+    ("wind_speed_10m", "Wind Speed (kmph)", 1),
     ("wind_direction_10m", "Wind Direction (°)", 1),
-    ("wind_gusts_10m", "Wind Gust Speed (kmph)", 3.6),  # m/s to km/h
+    ("wind_gusts_10m", None, None),  # no WeatherDataRecord field; not the mean wind speed
     # Plain radiation variables are means over the preceding hour, and `direct_radiation`
     # is the beam on the horizontal plane. EOS irradiance is the value at the record time
     # and DNI the beam on the plane normal to the sun, so the `*_instant` variables are used.
@@ -161,10 +162,14 @@ class WeatherOpenMeteo(WeatherProvider):
             "timezone": self.config.general.timezone,
         }
 
-        # Calculate the number of days between start and end
-        start_dt = to_datetime(self.ems_start_datetime)
-        end_dt = to_datetime(self.end_datetime)
-        days_diff = (end_dt - start_dt).days + 1  # +1 for inclusive range
+        # Open-Meteo answers whole local days: count the days the horizon touches. It has
+        # prediction.hours full hours, also over a clock change. The response is reused for
+        # REQUEST_CACHE_TTL, also by a run whose horizon ends on the next day.
+        timezone = self.config.general.timezone
+        start_dt = to_datetime(self.ems_start_datetime, in_timezone=timezone)
+        horizon_end = start_dt.add(hours=self.config.prediction.hours or 0)
+        end_dt = horizon_end + to_duration(REQUEST_CACHE_TTL)
+        days_diff = (end_dt.date() - start_dt.date()).days + 1  # +1 for inclusive range
 
         # Open-Meteo has a maximum of 16 days
         forecast_days = min(days_diff, 16)
@@ -256,7 +261,7 @@ class WeatherOpenMeteo(WeatherProvider):
         import pvlib
 
         # Retrieve Open-Meteo weather data for the given coordinates
-        openmeteo_data = self._request_forecast(force_update=force_update)  # type: ignore
+        openmeteo_data = await self._run_request(self._request_forecast, force_update=force_update)
 
         # Create key mapping from the description
         openmeteo_key_mapping: Dict[str, Tuple[Optional[str], Optional[Union[str, float]]]] = {}

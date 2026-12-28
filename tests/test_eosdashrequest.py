@@ -1,0 +1,339 @@
+"""Requests to the EOSdash application in this process, without servers."""
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+from unittest.mock import patch
+
+import pytest
+import requests
+from bs4 import BeautifulSoup
+from fasthtml.common import to_xml
+from starlette.testclient import TestClient
+
+from akkudoktoreos.config.config import ConfigEOS
+from akkudoktoreos.server.dash import admin, configuration, context
+
+INGRESS = "/api/hassio_ingress/visitor"
+
+
+@pytest.fixture
+def dash(config_eos: ConfigEOS, monkeypatch: pytest.MonkeyPatch) -> Any:
+    """The EOSdash module."""
+    monkeypatch.setattr("sys.argv", ["eosdash"])
+    from akkudoktoreos.server import eosdash
+
+    return eosdash
+
+
+@pytest.fixture
+def client(dash: Any) -> TestClient:
+    return TestClient(dash.app)
+
+
+class TestIngress:
+    def test_review_and_download_report(
+        self, client: TestClient, config_eos: ConfigEOS, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from akkudoktoreos.server import eos
+
+        output = config_eos.general.data_output_path
+        assert output is not None
+        identifier = "b3758592-d92e-4565-8360-57a6b3018330"
+        path = output / "ems-reports" / f"{identifier}.json"
+        path.parent.mkdir(parents=True)
+        content = json.dumps({"report_id": identifier, "timestamp": "2026-12-24T12:00:00Z"})
+        path.write_text(content)
+        api = TestClient(eos.app)
+
+        def get(url: str, *, timeout: int, **kwargs: Any) -> Any:
+            return api.get(url, **kwargs)
+
+        monkeypatch.setattr(admin.requests, "get", get)
+        page = client.get("/eosdash/admin", headers={"X-Ingress-Path": INGRESS})
+        links = BeautifulSoup(page.text, "html.parser").select(f'a[href*="{identifier}"]')
+        url = f"/eosdash/admin/reports/{identifier}"
+        assert [link["href"] for link in links] == [INGRESS + url, INGRESS + url + "?download=true"]
+        review = client.get(url)
+        assert review.text == content
+        assert "content-disposition" not in review.headers
+        download = client.get(url + "?download=true")
+        assert download.content == review.content
+        assert (
+            download.headers["content-disposition"] == f'attachment; filename="{identifier}.json"'
+        )
+        assert download.headers["cache-control"] == "no-store"
+        path.unlink()
+        assert client.get(url).status_code == 404
+
+    def test_path_is_kept_per_request(
+        self, dash: Any, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A visitor never gets links with the ingress path of another one."""
+        monkeypatch.setattr(dash, "About", lambda: context.request_url_for("footer"))
+
+        def link(**headers: str) -> str:
+            return client.get("/eosdash/about", headers=headers).text
+
+        assert f"{INGRESS}/eosdash/footer" in link(**{"X-Ingress-Path": INGRESS})
+        assert f"{INGRESS}/eosdash/footer" in link(**{"X-Forwarded-Prefix": INGRESS})
+        assert "hassio_ingress" not in link()
+        assert "evil" not in link(**{"X-Ingress-Path": "//evil.example/"})
+        assert context.request_url_for("footer") == "/eosdash/footer"
+
+
+class TestReportDownload:
+    def test_report_download_with_incomplete_or_failed_response(self, client: TestClient) -> None:
+        identifier = "b3758592-d92e-4565-8360-57a6b3018330"
+        url = f"/eosdash/admin/reports/{identifier}?download=true"
+        with patch.object(requests, "get") as get:
+            get.return_value.headers = {}
+            get.return_value.content = b"{}"
+            response = client.get(url)
+            assert (
+                response.headers["content-disposition"]
+                == f'attachment; filename="{identifier}.json"'
+            )
+            get.side_effect = requests.Timeout()
+            assert client.get(url).status_code == 502
+
+
+class TestGetRequests:
+    """A link to a page displays something, it never executes an action."""
+
+    @pytest.mark.parametrize("path", ["/", "/eosdash/footer"])
+    def test_api_link_is_only_displayed_outside_ingress(
+        self, client: TestClient, path: str
+    ) -> None:
+        """The footer links to EOS only when the browser can access it directly."""
+        direct = client.get(path)
+        ingress = client.get(path, headers={"X-Ingress-Path": INGRESS})
+        assert direct.status_code == ingress.status_code == 200
+        direct_links = {
+            tag["href"] for tag in BeautifulSoup(direct.text, "html.parser").select("a[href]")
+        }
+        ingress_links = {
+            tag["href"] for tag in BeautifulSoup(ingress.text, "html.parser").select("a[href]")
+        }
+        api_link = "http://127.0.0.1:8503/docs"
+        assert api_link in direct_links
+        assert api_link not in ingress_links
+        assert "https://akkudoktor-eos.readthedocs.io/en/latest/" in ingress_links
+
+    @pytest.mark.parametrize(
+        "page, query, shown",
+        [
+            (
+                "Profile",
+                {"action": "delete", "kind": "inverter", "profile_name": "mine", "dark": "true"},
+                {"kind": "inverter", "profile_name": "mine", "dark": "true"},
+            ),
+            (
+                "Wizard",
+                {"action": "update", "key": "ems.mode", "value": "x", "wizard_step": "pv"},
+                {"wizard_step": "pv"},
+            ),
+            (
+                "Plan",
+                {"category": "plan_option", "option": "energy_kwh", "dark": "false"},
+                {"dark": "false"},
+            ),
+        ],
+    )
+    def test_only_display_parameters(
+        self,
+        dash: Any,
+        client: TestClient,
+        monkeypatch: pytest.MonkeyPatch,
+        page: str,
+        query: dict[str, str],
+        shown: dict[str, str],
+    ) -> None:
+        received: list[dict] = []
+
+        def render(host: str, port: int, data: dict) -> str:
+            received.append(data)
+            return ""
+
+        monkeypatch.setattr(dash, page, render)
+        url = f"/eosdash/{page.lower()}"
+
+        assert client.get(url, params=query).status_code == 200
+        assert client.post(url, data=query).status_code == 200
+
+        assert received == [shown, query]
+
+    def test_prediction_gets_only_the_dark_mode(
+        self, dash: Any, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A link gives the Prediction page only its dark mode.
+
+        The page reads no action, so the test has no POST control.
+        """
+        received: list[dict] = []
+
+        def render(host: str, port: int, data: dict) -> str:
+            """Stand-in for the page. It records the data that the route gives it."""
+            received.append(data)
+            return ""
+
+        monkeypatch.setattr(dash, "Prediction", render)
+        link = {"dark": "true", "action": "update", "key": "general.longitude", "value": "1.11"}
+
+        assert client.get("/eosdash/prediction", params=link).status_code == 200
+
+        assert received == [{"dark": "true"}]
+
+    def test_wizard_language_cookie_and_explicit_choice(
+        self, dash: Any, client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The browser preference is per request, and explicit choice takes precedence."""
+        received: list[dict] = []
+
+        def render(host: str, port: int, data: dict) -> str:
+            received.append(data)
+            return ""
+
+        monkeypatch.setattr(dash, "Wizard", render)
+        client.cookies.set("eosdash_language", "de")
+        assert client.get("/eosdash/wizard").status_code == 200
+        assert client.get("/eosdash/wizard", params={"wizard_language": "en"}).status_code == 200
+        assert received == [{}, {"wizard_language": "en"}]
+
+
+class TestAssets:
+    def test_packaged_asset(self, client: TestClient) -> None:
+        response = client.get("/eosdash/assets/logo.png")
+        assert response.status_code == 200
+        assert response.content.startswith(b"\x89PNG")
+
+    @pytest.mark.parametrize(
+        "path, status", [("missing.png", 404), ("%2e%2e/plan.py", 403), ("%2Fetc/hosts", 403)]
+    )
+    def test_no_asset(self, client: TestClient, path: str, status: int) -> None:
+        assert client.get(f"/eosdash/assets/{path}").status_code == status
+
+
+class TestConfigExport:
+    @pytest.fixture(autouse=True)
+    def directory(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+        directory = tmp_path / "exports"
+        directory.mkdir()
+        monkeypatch.setattr(admin, "export_import_directory", directory)
+        return directory
+
+    @staticmethod
+    def export(tag: str) -> str:
+        data = {"category": "configuration", "action": "export_to_file", "export_to_file_tag": tag}
+        _, cards = admin.AdminConfig("localhost", 8503, data, {"ems": {"interval": 300}}, {})
+        return "".join(to_xml(card) for card in cards)
+
+    def test_export(self, directory: Path) -> None:
+        assert "Exported to" in self.export("2026-07 winter.1")
+        exported = directory / "eos_config_2026-07 winter.1.json"
+        assert json.loads(exported.read_text()) == {"ems": {"interval": 300}}
+
+    @pytest.mark.parametrize("tag", ["x/../../other", "/../other", "a\\b", "a\n"])
+    def test_other_directories_are_refused(self, directory: Path, tag: str) -> None:
+        before = set(directory.parent.rglob("*"))
+        assert "Can not export" in self.export(tag)
+        assert set(directory.parent.rglob("*")) == before
+
+    def test_symbolic_links_are_refused(
+        self, directory: Path, symlink_or_skip: Callable[[Path, Path], None]
+    ) -> None:
+        target = directory.parent / "target.json"
+        target.write_text("{}")
+        symlink_or_skip(directory / "eos_config_link.json", target)
+        assert "Can not export" in self.export("link")
+        assert target.read_text() == "{}"
+
+
+class TestSubmittedSecrets:
+    """All visitors share the remembered updates, so there must not be a secret in them."""
+
+    SECRET = "dummy-credential"
+
+    @pytest.mark.parametrize("status", [200, 400])
+    @pytest.mark.parametrize(
+        "key, value, remembered_on_error",
+        [
+            ("elecprice.tibber.access_token", SECRET, "***"),
+            ("elecprice.tibber", json.dumps({"access_token": SECRET, "x": 1}), '"x": 1'),
+            ("elecprice.tibber", '{"access_token": "' + SECRET, ""),
+            ("measurement.load_emr_keys", '["meter"]', '["meter"]'),
+        ],
+    )
+    def test_not_remembered(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        status: int,
+        key: str,
+        value: str,
+        remembered_on_error: str,
+    ) -> None:
+        sent: list[Any] = []
+
+        def put(url: str, json: Any, timeout: float) -> Any:
+            sent.append(json)
+            response = configuration.requests.Response()
+            response.status_code = status
+            response._content = f'{{"detail": "Invalid {value!r}"}}'.encode()
+            monkeypatch.setattr(response, "json", lambda: {"detail": f"Invalid: {value}"})
+            return response
+
+        monkeypatch.setattr(configuration.requests, "put", put)
+        monkeypatch.setattr(configuration, "config_update_latest", {})
+
+        configuration.config_update("localhost", 8503, {"key": key, "value": value})
+
+        latest = configuration.config_update_latest[key]
+        if status == 200:
+            assert latest["value"] == ""
+        else:
+            assert remembered_on_error in str(latest["value"])
+        assert (latest["error"] is None) == (status == 200)
+        if self.SECRET in value:
+            assert self.SECRET in str(sent)
+            assert self.SECRET not in f"{latest['value']} {latest['error']}"
+        elif status == 400:
+            assert value in str(latest["error"])
+
+
+class TestLanguagePreference:
+    def test_https_ingress_cookie_and_redirect(self, dash):
+        ingress = "/api/hassio_ingress/test-token"
+        with TestClient(dash.app, base_url="https://example.test") as client:
+            response = client.post(
+                ingress + "/eosdash/language",
+                data={"language": "de"},
+                headers={"X-Ingress-Path": ingress},
+                follow_redirects=False,
+            )
+            landing = client.get(
+                response.headers["location"],
+                headers={"X-Forwarded-Prefix": ingress + "/", "Accept-Language": "en"},
+            )
+            sibling = client.get("/", headers={"Accept-Language": "en"})
+        assert response.status_code == 303
+        assert response.headers["location"] == ingress + "/"
+        cookie = response.headers["set-cookie"]
+        assert "eosdash_language=de" in cookie
+        assert f"Path={ingress}/" in cookie
+        assert "Secure" in cookie
+        assert "HttpOnly" in cookie
+        assert "SameSite=lax" in cookie
+        assert landing.status_code == 200
+        assert landing.headers["content-language"] == "de"
+        assert 'id="dashboard-language"' in landing.text
+        assert f'href="{ingress}/"' in landing.text
+        assert 'action="eosdash/language"' in landing.text
+        assert sibling.headers["content-language"] == "en"
+
+    def test_unsupported_language_does_not_set_cookie(self, client):
+        response = client.post(
+            "/eosdash/language", data={"language": "invalid"}, follow_redirects=False
+        )
+        assert response.status_code == 400
+        assert "set-cookie" not in response.headers

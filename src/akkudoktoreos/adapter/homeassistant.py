@@ -1,36 +1,112 @@
 """Home Assistant adapter."""
 
-import os
-from typing import Optional, Union
+import asyncio
+import threading
+import time
+from typing import Any, Callable, NamedTuple, Optional, TypeVar, Union
 
-import pandas as pd
 import requests
 from loguru import logger
 from pydantic import Field, PrivateAttr, computed_field, field_validator
+from urllib3.exceptions import ConnectTimeoutError
 
 from akkudoktoreos.adapter.adapterabc import AdapterProvider
-from akkudoktoreos.config.configabc import SettingsBaseModel
-from akkudoktoreos.core.coreabc import documentation_mode, get_adapter
-from akkudoktoreos.core.emplan import (
-    DDBCInstruction,
-    FRBCInstruction,
+from akkudoktoreos.adapter.dispatch import (
+    active_instruction_states,
+    active_solution_values,
 )
+from akkudoktoreos.adapter.mqtt import MQTTAdapter
+from akkudoktoreos.config.homeassistantaccess import (
+    HomeAssistantAccessSettings,
+    homeassistant_api,
+)
+from akkudoktoreos.core.coreabc import documentation_mode, get_adapter
 from akkudoktoreos.core.ems import EnergyManagementStage
 from akkudoktoreos.utils.datetimeutil import to_datetime
 
-# Supervisor API endpoint and token (injected automatically in add-on container)
-CORE_API = "http://supervisor/core/api"
-TOKEN = os.environ.get("SUPERVISOR_TOKEN")
-
-HEADERS = {
-    "Authorization": f"Bearer {TOKEN}",
-    "Content-Type": "application/json",
-}
-
 HOMEASSISTANT_ENTITY_ID_PREFIX = "sensor.eos_"
 
+# Time [s] the list of Home Assistant entity IDs is reused. The configuration lists them on
+# every read; each fresh list is a request for all Home Assistant states.
+ENTITY_IDS_TTL_S = 60.0
+# Time [s] a failed request for the entity IDs is not repeated.
+ENTITY_IDS_FAILURE_TTL_S = 30.0
 
-class HomeAssistantAdapterCommonSettings(SettingsBaseModel):
+_T = TypeVar("_T")
+
+# Factor from each Home Assistant unit to the unit EOS stores.
+_UNIT_FACTORS: dict[str, dict[str, float]] = {
+    "W": {"W": 1.0, "kW": 1000.0, "MW": 1_000_000.0},
+    "kWh": {"Wh": 0.001, "kWh": 1.0, "MWh": 1000.0},
+    "factor": {"%": 0.01, "factor": 1.0},
+}
+_TEMPERATURE_TO_DEGC: dict[str, Callable[[float], float]] = {
+    "°C": lambda v: v,
+    "°F": lambda v: (v - 32.0) * 5.0 / 9.0,
+    "K": lambda v: v - 273.15,
+}
+
+
+def convert_to_expected_unit(value: float, unit: Optional[str], expected_unit: str) -> float:
+    """Convert a Home Assistant reading to the unit EOS stores.
+
+    Args:
+        value: The reading.
+        unit: The ``unit_of_measurement`` of the entity. ``None`` or empty: the reading is
+            taken to be in ``expected_unit`` already.
+        expected_unit: One of ``"W"``, ``"kWh"``, ``"degC"`` or ``"factor"``.
+
+    Returns:
+        The reading in ``expected_unit``.
+
+    Raises:
+        ValueError: If ``unit`` cannot be converted to ``expected_unit``.
+    """
+    if not unit:
+        return value
+    if expected_unit == "degC":
+        if unit in _TEMPERATURE_TO_DEGC:
+            return _TEMPERATURE_TO_DEGC[unit](value)
+    elif unit in _UNIT_FACTORS.get(expected_unit, {}):
+        return value * _UNIT_FACTORS[expected_unit][unit]
+    raise ValueError(f"Unit '{unit}' cannot be converted to '{expected_unit}'.")
+
+
+class HomeAssistantUnreachable(RuntimeError):
+    """Home Assistant did not answer: the remaining requests of a stage are not sent."""
+
+
+class _EntityIdsCache(NamedTuple):
+    """The Home Assistant entity IDs, reused until ``expires_at`` (time.monotonic())."""
+
+    expires_at: float
+    entity_ids: list[str]
+
+
+def _cannot_connect(error: requests.ConnectionError) -> bool:
+    """Whether no connection could be established, unlike a connection broken in a request.
+
+    requests wraps the urllib3 error, e.g. ``ConnectionError(MaxRetryError(reason=
+    NewConnectionError))`` for a refused connection or an unknown host, but
+    ``ConnectionError(ProtocolError("Connection aborted.", RemoteDisconnected))`` for a
+    connection closed during the request.
+    """
+    if isinstance(error, requests.ConnectTimeout):
+        return True
+    cause: Any = error
+    for _depth in range(5):  # The wrapping is shallow; stop on unexpected cycles
+        for candidate in (cause, getattr(cause, "reason", None)):
+            # NewConnectionError (also NameResolutionError) is a ConnectTimeoutError
+            if isinstance(candidate, ConnectTimeoutError):
+                return True
+        args = getattr(cause, "args", ())
+        if not args or not isinstance(args[0], BaseException):
+            return False
+        cause = args[0]
+    return False
+
+
+class HomeAssistantAdapterCommonSettings(HomeAssistantAccessSettings):
     """Common settings for the home assistant adapter."""
 
     config_entity_ids: Optional[dict[str, str]] = Field(
@@ -158,11 +234,7 @@ class HomeAssistantAdapterCommonSettings(SettingsBaseModel):
             return []
         if not isinstance(provider, HomeAssistantAdapter):
             raise TypeError("HomeAssistant provider must be a HomeAssistantAdapter")
-        try:
-            result = provider.get_homeassistant_entity_ids()
-        except Exception:
-            return []
-        return result
+        return provider.cached_homeassistant_entity_ids()
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -234,11 +306,24 @@ class HomeAssistantAdapterCommonSettings(SettingsBaseModel):
 
 class HomeAssistantAdapter(AdapterProvider):
     _legacy_device_measurement_key_warning_emitted: bool = PrivateAttr(default=False)
+    # Solution keys a solution contained since the start of EOS, or that were warned about
+    _known_solution_keys: set[str] = PrivateAttr(default_factory=set)
+    # (monotonic expiry, entity IDs) of the last request for the entity IDs.
+    _entity_ids_cache: Optional[_EntityIdsCache] = PrivateAttr(default=None)
+    _entity_ids_lock: threading.Lock = PrivateAttr(default_factory=threading.Lock)
 
     @classmethod
     def provider_id(cls) -> str:
         """Return the unique identifier for the adapter provider."""
         return "HomeAssistant"
+
+    def _api_base_and_headers(self) -> tuple[str, dict[str, str]]:
+        """Return the Home Assistant REST API base URL and request headers (``homeassistant_api``).
+
+        Raises:
+            RuntimeError: If no access token is available.
+        """
+        return homeassistant_api(self.config.adapter.homeassistant, "adapter.homeassistant")
 
     def get_homeassistant_entity_ids(self) -> list[str]:
         """Retrieve the available entity IDs from Home Assistant.
@@ -251,13 +336,12 @@ class HomeAssistantAdapter(AdapterProvider):
             >>> print(entity_ids)
             ["sensor.pv_all", "sensor.battery1_soc"]
         """
-        if not TOKEN:
-            raise RuntimeError("Missing SUPERVISOR_TOKEN environment variable.")
+        base_url, headers = self._api_base_and_headers()
 
         entity_ids = []
 
-        url = f"{CORE_API}/states"
-        resp = requests.get(url, headers=HEADERS, timeout=10)
+        url = f"{base_url}/states"
+        resp = requests.get(url, headers=headers, timeout=10)
         if resp.ok:
             data = resp.json()
             entity_ids = [
@@ -273,6 +357,101 @@ class HomeAssistantAdapter(AdapterProvider):
             raise ValueError(error_msg)
 
         return sorted(entity_ids)
+
+    def cached_homeassistant_entity_ids(self) -> list[str]:
+        """The available entity IDs, reused for ``ENTITY_IDS_TTL_S``.
+
+        A failed request gives ``[]`` and is not repeated for ``ENTITY_IDS_FAILURE_TTL_S``, so
+        an unreachable Home Assistant does not delay every read of the configuration.
+
+        Returns:
+            list[str]: The available entity IDs, or [].
+        """
+        with self._entity_ids_lock:
+            cache = self._entity_ids_cache
+            if cache is not None and time.monotonic() < cache.expires_at:
+                return list(cache.entity_ids)
+            try:
+                entity_ids = self.get_homeassistant_entity_ids()
+                ttl_s = ENTITY_IDS_TTL_S
+            except Exception as e:
+                logger.debug(f"Home Assistant entity IDs are not available: {e}")
+                entity_ids = []
+                ttl_s = ENTITY_IDS_FAILURE_TTL_S
+            # From the end of the request: it may have waited for its timeout.
+            self._entity_ids_cache = _EntityIdsCache(time.monotonic() + ttl_s, entity_ids)
+            return list(entity_ids)
+
+    async def _request(self, call: Callable[..., _T], *args: Any) -> _T:
+        """Run a blocking Home Assistant request in a worker thread.
+
+        The requests wait up to their timeout: on the event loop they would stop the REST API
+        and all other tasks meanwhile.
+
+        Raises:
+            HomeAssistantUnreachable: If no connection to Home Assistant can be established,
+                e.g. refused, unknown host or connect timeout. A read timeout or a connection
+                broken during the request concerns only this request: the caller handles it
+                like other errors of one entity.
+        """
+        try:
+            return await asyncio.to_thread(call, *args)
+        except requests.ConnectionError as e:
+            if not _cannot_connect(e):
+                raise  # Broken during the request, e.g. "Connection aborted": only this one
+            raise HomeAssistantUnreachable(f"Home Assistant is not reachable: {e}") from e
+
+    def _meter_groups(self) -> list[tuple[Optional[list[str]], str]]:
+        """The configured meter entity IDs with the name of their measurement key list."""
+        homeassistant = self.config.adapter.homeassistant
+        return [
+            (homeassistant.load_emr_entity_ids, "load_emr_keys"),
+            (homeassistant.grid_export_emr_entity_ids, "grid_export_emr_keys"),
+            (homeassistant.grid_import_emr_entity_ids, "grid_import_emr_keys"),
+            (homeassistant.pv_production_emr_entity_ids, "pv_production_emr_keys"),
+        ]
+
+    def _register_meter_keys(self) -> None:
+        """Register each meter entity ID as measurement key, e.g. in ``load_emr_keys``.
+
+        The predictions use the readings stored under these keys, also those of former runs,
+        so they are registered before Home Assistant is asked, also if it is not reachable.
+        The key stays while the entity is configured: to stop using a meter, remove its
+        entity ID from the adapter settings.
+        """
+        for entity_ids, keys_name in self._meter_groups():
+            if not entity_ids:
+                continue
+            try:
+                # One change under the configuration lock; it counts as a settings change.
+                self.config.add_to_nested_list(f"measurement/{keys_name}", entity_ids)
+            except Exception as e:
+                # E.g. a measurement channel of another unit under the same key. The other
+                # meters and the rest of the data acquisition go on.
+                logger.error(f"Cannot register the meters {entity_ids} in {keys_name}: {e}")
+
+    async def _read_energy_meters(self, entity_ids: Optional[list[str]]) -> None:
+        """Read energy meter entities and store them under their entity ID.
+
+        Args:
+            entity_ids: The configured meter entity IDs.
+        """
+        if not entity_ids:
+            return
+        # A meter reading is a momentary value: energy is interpolated between readings, so
+        # one stamped with the start of its slot would move the energy to an earlier time.
+        measured_at = self.ems.observation_datetime
+        for entity_id in entity_ids:
+            try:
+                measurement_value = await self._request(
+                    self._read_measurement_value, entity_id, "kWh"
+                )
+                if measurement_value is not None:
+                    await self.measurement.update_value(measured_at, entity_id, measurement_value)
+            except HomeAssistantUnreachable:
+                raise
+            except Exception as e:
+                logger.error(f"{e}")
 
     def _entity_id_from_solution_key(self, key: str) -> str:
         return HOMEASSISTANT_ENTITY_ID_PREFIX + key
@@ -341,12 +520,11 @@ class HomeAssistantAdapter(AdapterProvider):
         Example:
             >>> set_entity_state("sensor.energy_optimizer_status", "running")
         """
-        if not TOKEN:
-            raise RuntimeError("Missing SUPERVISOR_TOKEN environment variable.")
+        base_url, headers = self._api_base_and_headers()
 
-        url = f"{CORE_API}/states/{entity_id}"
+        url = f"{base_url}/states/{entity_id}"
         data = {"state": state_value, "attributes": attributes or {}}
-        resp = requests.post(url, headers=HEADERS, json=data, timeout=10)
+        resp = requests.post(url, headers=headers, json=data, timeout=10)
         if resp.status_code not in (200, 201):
             error_msg = f"Failed to update {entity_id}: {resp.text}"
             logger.error(error_msg)
@@ -369,16 +547,33 @@ class HomeAssistantAdapter(AdapterProvider):
             >>> print(state)
             "on"
         """
-        if not TOKEN:
-            raise RuntimeError("Missing SUPERVISOR_TOKEN environment variable.")
+        return self.get_entity_state_and_unit(entity_id)[0]
 
-        url = f"{CORE_API}/states/{entity_id}"
-        resp = requests.get(url, headers=HEADERS, timeout=10)
+    def get_entity_state_and_unit(self, entity_id: str) -> tuple[str, Optional[str]]:
+        """Retrieve the state and the unit of measurement of an entity in one request.
+
+        Reading both from one response keeps the value and its unit consistent.
+
+        Args:
+            entity_id (str): The Home Assistant entity ID to query.
+
+        Returns:
+            tuple[str, Optional[str]]: The current state and the unit of measurement of the
+            entity, ``None`` if it has none.
+
+        Raises:
+            ValueError: If Home Assistant does not answer the request successfully.
+        """
+        base_url, headers = self._api_base_and_headers()
+
+        url = f"{base_url}/states/{entity_id}"
+        resp = requests.get(url, headers=headers, timeout=10)
         if resp.ok:
             data = resp.json()
             debug_msg = f"{entity_id}: {data['state']}"
             logger.debug(debug_msg)
-            return data["state"]
+            unit = (data.get("attributes") or {}).get("unit_of_measurement")
+            return data["state"], unit if isinstance(unit, str) else None
         else:
             error_msg = f"Failed to read {entity_id}: {resp.text}"
             logger.error(error_msg)
@@ -467,7 +662,20 @@ class HomeAssistantAdapter(AdapterProvider):
             # Preserve original state for enums and free-text states
             return raw_state
 
-    def _read_measurement_value(self, entity_id: str) -> Optional[float]:
+    @staticmethod
+    def _expected_unit(measurement_key: str) -> Optional[str]:
+        """Return the unit EOS stores under a device measurement key, if it is defined."""
+        if measurement_key.endswith("-soc-factor"):
+            return "factor"
+        if measurement_key.endswith("-degc"):
+            return "degC"
+        if measurement_key.endswith("-w"):
+            return "W"
+        return None
+
+    def _read_measurement_value(
+        self, entity_id: str, expected_unit: Optional[str] = None
+    ) -> Optional[float]:
         """Read the state of an entity as a numeric measurement value.
 
         The state is converted with :meth:`_convert_entity_state`. An entity that is
@@ -475,15 +683,18 @@ class HomeAssistantAdapter(AdapterProvider):
 
         Args:
             entity_id: The Home Assistant entity ID to read.
+            expected_unit: The unit EOS stores (see :func:`convert_to_expected_unit`). The
+                reading is converted from the unit of the entity. ``None``: no conversion.
 
         Returns:
             The measurement value, or ``None`` when the entity has no state, or is
             unavailable or unknown.
 
         Raises:
-            ValueError: If the state is not numeric, e.g. ``"playing"`` or ``"on"``.
+            ValueError: If the state is not numeric, e.g. ``"playing"`` or ``"on"``, or the
+                unit of the entity cannot be converted to ``expected_unit``.
         """
-        state = self.get_entity_state(entity_id)
+        state, unit = self.get_entity_state_and_unit(entity_id)
         if not state:
             return None
         value = self._convert_entity_state(state)
@@ -492,194 +703,151 @@ class HomeAssistantAdapter(AdapterProvider):
             return None
         if isinstance(value, (bool, str)):
             raise ValueError(f"State '{state}' of entity '{entity_id}' is not a number.")
-        return value
+        if expected_unit is None:
+            return value
+        try:
+            return convert_to_expected_unit(value, unit, expected_unit)
+        except ValueError as e:
+            raise ValueError(f"Entity '{entity_id}': {e}") from e
 
     async def _update_data(self) -> None:
         stage = self.ems.stage()
-        if stage == EnergyManagementStage.DATA_ACQUISITION:
-            # Device states (e.g. SoC) are read now: stamp them with the unrounded run
-            # time, not the slot start, so freshness checks see their real age (#1447).
-            # Meter readings stay on the slot start: energy is aggregated per slot.
-            measured_at = self.ems.observation_datetime
-            # Sync configuration
-            entity_ids = self.config.adapter.homeassistant.config_entity_ids
-            if entity_ids:
-                for (
-                    config_key,
-                    entity_id,
-                ) in entity_ids.items():
+        try:
+            if stage == EnergyManagementStage.DATA_ACQUISITION:
+                await self._acquire_data()
+            if stage == EnergyManagementStage.CONTROL_DISPATCH:
+                await self._dispatch_control()
+        except HomeAssistantUnreachable as e:
+            # One message instead of one timeout per entity; the update time stays unchanged.
+            logger.error(f"{e}: remaining requests of stage {stage} are skipped.")
+
+    async def _acquire_data(self) -> None:
+        """Read configuration values and measurements from Home Assistant."""
+        self._register_meter_keys()
+        # Device states (e.g. SoC) are read now: stamp them with the unrounded run
+        # time, not the slot start, so freshness checks see their real age (#1447).
+        measured_at = self.ems.observation_datetime
+        # Sync configuration
+        entity_ids = self.config.adapter.homeassistant.config_entity_ids
+        if entity_ids:
+            for (
+                config_key,
+                entity_id,
+            ) in entity_ids.items():
+                try:
+                    state = await self._request(self.get_entity_state, entity_id)
+                    logger.debug(f"Entity {entity_id}: {state}")
+                    value = self._convert_entity_state(state)
+                    if value is None:
+                        # Entity unavailable or unknown: keep the configured value.
+                        # 0 and False are values and are applied.
+                        continue
                     try:
-                        state = self.get_entity_state(entity_id)
-                        logger.debug(f"Entity {entity_id}: {state}")
-                        value = self._convert_entity_state(state)
-                        if value is None:
-                            # Entity unavailable or unknown: keep the configured value.
-                            # 0 and False are values and are applied.
-                            continue
-                        try:
-                            # Only update an existing setting. Setting a path that names
-                            # no setting, e.g. a device that is not configured, would
-                            # silently add a new device.
-                            self.config.get_nested_value(config_key)
-                        except (AttributeError, IndexError, KeyError) as e:
-                            raise ValueError(
-                                f"Config key '{config_key}' of entity '{entity_id}' is not "
-                                f"an existing setting: {e}"
-                            ) from e
-                        self.config.set_nested_value(config_key, value)
+                        # Only update an existing setting. Setting a path that names
+                        # no setting, e.g. a device that is not configured, would
+                        # silently add a new device.
+                        self.config.get_nested_value(config_key)
+                    except (AttributeError, IndexError, KeyError) as e:
+                        raise ValueError(
+                            f"Config key '{config_key}' of entity '{entity_id}' is not "
+                            f"an existing setting: {e}"
+                        ) from e
+                    self.config.set_nested_value(config_key, value)
+                except HomeAssistantUnreachable:
+                    raise
+                except Exception as e:
+                    logger.error(f"{e}")
+
+        # Retrieve measurements necessary for device simulations
+        entity_ids = self.config.adapter.homeassistant.device_measurement_entity_ids
+        if entity_ids:
+            registered_measurement_keys = set(self.config.devices.measurement_keys)
+            for (
+                measurement_key,
+                entity_id,
+            ) in entity_ids.items():
+                resolved_measurement_key = self._resolve_device_measurement_key(
+                    measurement_key, registered_measurement_keys
+                )
+                if resolved_measurement_key != measurement_key:
+                    if not self._legacy_device_measurement_key_warning_emitted:
+                        logger.warning(
+                            "Legacy device measurement key '{}' mapped to registered key '{}'.",
+                            measurement_key,
+                            resolved_measurement_key,
+                        )
+                        self._legacy_device_measurement_key_warning_emitted = True
+                    measurement_key = resolved_measurement_key
+                if entity_id:
+                    try:
+                        measurement_value = await self._request(
+                            self._read_measurement_value,
+                            entity_id,
+                            self._expected_unit(measurement_key),
+                        )
+                        if measurement_value is not None:
+                            await self.measurement.update_value(
+                                measured_at, measurement_key, measurement_value
+                            )
+                    except HomeAssistantUnreachable:
+                        raise
                     except Exception as e:
                         logger.error(f"{e}")
 
-            # Retrieve measurements necessary for device simulations
-            entity_ids = self.config.adapter.homeassistant.device_measurement_entity_ids
-            if entity_ids:
-                registered_measurement_keys = set(self.config.devices.measurement_keys)
-                for (
-                    measurement_key,
-                    entity_id,
-                ) in entity_ids.items():
-                    resolved_measurement_key = self._resolve_device_measurement_key(
-                        measurement_key, registered_measurement_keys
+        # Meter readings for the load, grid and PV predictions
+        for meter_entity_ids, _keys_name in self._meter_groups():
+            await self._read_energy_meters(meter_entity_ids)
+
+        # We got data - mark the update time
+        self.update_datetime = to_datetime()
+
+    async def _dispatch_control(self) -> None:
+        """Send the active solution values and instructions to Home Assistant."""
+        # entities the MQTT adapter publishes to Home Assistant are not written here
+        mqtt_adapter = get_adapter().provider_by_id("MQTT")
+
+        def by_mqtt(key: str, device: bool = False) -> bool:
+            return isinstance(mqtt_adapter, MQTTAdapter) and (
+                mqtt_adapter.publishes_to_homeassistant(key, device)
+            )
+
+        solution_values = active_solution_values(self.ems)
+        if solution_values:  # none or outdated: keep the last values
+            self._known_solution_keys |= solution_values.keys()
+            for entity_id in self.config.adapter.homeassistant.solution_entity_ids or []:
+                solution_key = entity_id[len(HOMEASSISTANT_ENTITY_ID_PREFIX) :]
+                if by_mqtt(solution_key):
+                    continue
+                if solution_key not in self._known_solution_keys:
+                    self._known_solution_keys.add(solution_key)  # warn once
+                    logger.warning(
+                        "The solution has no value '{}' for the entity '{}', which is set to "
+                        "unknown. Check the name in adapter.homeassistant.solution_entity_ids, "
+                        "unless the value exists only at times, e.g. a PV charge limit.",
+                        solution_key,
+                        entity_id,
                     )
-                    if resolved_measurement_key != measurement_key:
-                        if not self._legacy_device_measurement_key_warning_emitted:
-                            logger.warning(
-                                "Legacy device measurement key '{}' mapped to registered key '{}'.",
-                                measurement_key,
-                                resolved_measurement_key,
-                            )
-                            self._legacy_device_measurement_key_warning_emitted = True
-                        measurement_key = resolved_measurement_key
-                    if entity_id:
-                        try:
-                            measurement_value = self._read_measurement_value(entity_id)
-                            if measurement_value is not None:
-                                await self.measurement.update_value(
-                                    measured_at, measurement_key, measurement_value
-                                )
-                        except Exception as e:
-                            logger.error(f"{e}")
-
-            # Retrieve measurements for load prediction
-            entity_ids = self.config.adapter.homeassistant.load_emr_entity_ids
-            if entity_ids:
-                measurement_keys = self.config.measurement.load_emr_keys
-                if measurement_keys is None:
-                    measurement_keys = []
-                for entity_id in entity_ids:
-                    measurement_key = entity_id
-                    if measurement_key not in measurement_keys:
-                        measurement_keys.append(measurement_key)
-                        self.config.measurement.load_emr_keys = measurement_keys
-                    try:
-                        measurement_value = self._read_measurement_value(entity_id)
-                        if measurement_value is not None:
-                            await self.measurement.update_value(
-                                self.ems_start_datetime, measurement_key, measurement_value
-                            )
-                    except Exception as e:
-                        logger.error(f"{e}")
-
-            # Retrieve export to grid measurements
-            entity_ids = self.config.adapter.homeassistant.grid_export_emr_entity_ids
-            if entity_ids:
-                measurement_keys = self.config.measurement.grid_export_emr_keys
-                if measurement_keys is None:
-                    measurement_keys = []
-                for entity_id in entity_ids:
-                    measurement_key = entity_id
-                    if measurement_key not in measurement_keys:
-                        measurement_keys.append(measurement_key)
-                        self.config.measurement.grid_export_emr_keys = measurement_keys
-                    try:
-                        measurement_value = self._read_measurement_value(entity_id)
-                        if measurement_value is not None:
-                            await self.measurement.update_value(
-                                self.ems_start_datetime, measurement_key, measurement_value
-                            )
-                    except Exception as e:
-                        logger.error(f"{e}")
-
-            # Retrieve import from grid measurements
-            entity_ids = self.config.adapter.homeassistant.grid_import_emr_entity_ids
-            if entity_ids:
-                measurement_keys = self.config.measurement.grid_import_emr_keys
-                if measurement_keys is None:
-                    measurement_keys = []
-                for entity_id in entity_ids:
-                    measurement_key = entity_id
-                    if measurement_key not in measurement_keys:
-                        measurement_keys.append(measurement_key)
-                        self.config.measurement.grid_import_emr_keys = measurement_keys
-                    try:
-                        measurement_value = self._read_measurement_value(entity_id)
-                        if measurement_value is not None:
-                            await self.measurement.update_value(
-                                self.ems_start_datetime, measurement_key, measurement_value
-                            )
-                    except Exception as e:
-                        logger.error(f"{e}")
-
-            # Retrieve measurements for PV prediction
-            entity_ids = self.config.adapter.homeassistant.pv_production_emr_entity_ids
-            if entity_ids:
-                measurement_keys = self.config.measurement.pv_production_emr_keys
-                if measurement_keys is None:
-                    measurement_keys = []
-                for entity_id in entity_ids:
-                    measurement_key = entity_id
-                    if measurement_key not in measurement_keys:
-                        measurement_keys.append(measurement_key)
-                        self.config.measurement.pv_production_emr_keys = measurement_keys
-                    try:
-                        measurement_value = self._read_measurement_value(entity_id)
-                        if measurement_value is not None:
-                            await self.measurement.update_value(
-                                self.ems_start_datetime, measurement_key, measurement_value
-                            )
-                    except Exception as e:
-                        logger.error(f"{e}")
-
-            # We got data - mark the update time
-            self.update_datetime = to_datetime()
-
-        if stage == EnergyManagementStage.CONTROL_DISPATCH:
-            # Currently active optimization solution
-            optimization_solution = self.ems.optimization_solution()
-            entity_ids = self.config.adapter.homeassistant.solution_entity_ids
-            if optimization_solution and entity_ids:
-                df = optimization_solution.solution.to_dataframe()
-                now = pd.Timestamp.now(tz=df.index.tz)
-                rows = df.loc[:now]
-                end = optimization_solution.valid_until
-                if not rows.empty and (end is None or now.timestamp() < end.timestamp()):
-                    row = rows.iloc[-1]
-                    for entity_id in entity_ids:
-                        solution_key = entity_id[len(HOMEASSISTANT_ENTITY_ID_PREFIX) :]
-                        try:
-                            self.set_entity_state(entity_id, row[solution_key])
-                        except Exception as e:
-                            logger.error(f"{e}")
-            # Currently active instructions
-            instructions = self.ems.plan().get_active_instructions()
-            entity_ids = self.config.adapter.homeassistant.device_instruction_entity_ids
-            if instructions and entity_ids:
-                for instruction in instructions:
-                    entity_id = self._entity_id_from_resource_id(instruction.resource_id)
-                    if entity_id in entity_ids:
-                        if isinstance(instruction, (DDBCInstruction, FRBCInstruction)):
-                            state = instruction.operation_mode_id.lower()
-                            attributes = {
-                                "operation_mode_factor": instruction.operation_mode_factor,
-                            }
-                            if (
-                                isinstance(instruction, FRBCInstruction)
-                                and instruction.peak_shaving_threshold_w is not None
-                            ):
-                                attributes["peak_shaving_threshold_w"] = (
-                                    instruction.peak_shaving_threshold_w
-                                )
-                            try:
-                                self.set_entity_state(entity_id, state, attributes)
-                            except Exception as e:
-                                logger.error(f"{e}")
+                try:
+                    value = solution_values.get(solution_key)
+                    await self._request(
+                        self.set_entity_state,
+                        entity_id,
+                        # e.g. no PV charge limit any more: do not keep the last one
+                        "unknown" if value is None else value,
+                    )
+                except HomeAssistantUnreachable:
+                    raise
+                except Exception as e:
+                    logger.error(f"{e}")
+        instruction_states = active_instruction_states(self.ems)
+        for entity_id in self.config.adapter.homeassistant.device_instruction_entity_ids or []:
+            resource_id = entity_id[len(HOMEASSISTANT_ENTITY_ID_PREFIX) :]
+            if resource_id not in instruction_states or by_mqtt(resource_id, device=True):
+                continue
+            state, attributes = instruction_states[resource_id]
+            try:
+                await self._request(self.set_entity_state, entity_id, state, attributes)
+            except HomeAssistantUnreachable:
+                raise
+            except Exception as e:
+                logger.error(f"{e}")

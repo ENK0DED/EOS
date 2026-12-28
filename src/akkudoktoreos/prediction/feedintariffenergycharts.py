@@ -1,9 +1,11 @@
 """Provides feed-in tariff data from Energy-Charts market prices."""
 
 import time
+from asyncio import to_thread
 from datetime import datetime
 from typing import Optional
 
+import numpy as np
 import pandas as pd
 import requests
 from loguru import logger
@@ -28,6 +30,8 @@ MIRRORED_ELECPRICE_PROVIDERS = (
     "ElecPriceResidualLoad",
 )
 MIRROR_HISTORY_HOURS = 48
+# SMARD series of the German/Luxembourg day-ahead price.
+SMARD_DAY_AHEAD_FILTER_ID = 4169
 
 
 class FeedInTariffEnergyChartsCommonSettings(SettingsBaseModel):
@@ -38,7 +42,7 @@ class FeedInTariffEnergyChartsCommonSettings(SettingsBaseModel):
         json_schema_extra={
             "description": (
                 "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', "
-                "'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'"
+                "'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'"
             ),
             "examples": ["DE-LU"],
         },
@@ -196,16 +200,26 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
         # raw+predicted series in _store_gross_series().
         return prices_wh
 
+    def _smard_zone(self) -> str:
+        """Bidding zone of the prices configured by ``elecprice.smard``.
+
+        Returns:
+            The region, with SMARD's "DE" as the DE-LU zone. Other filters than the German
+            day-ahead price are other series, so they match no bidding zone.
+        """
+        settings = self.config.elecprice.smard
+        region = str(settings.region)
+        if settings.filter_id != SMARD_DAY_AHEAD_FILTER_ID:
+            return f"SMARD {settings.filter_id}/{region}"
+        return EnergyChartsBiddingZones.DE_LU.value if region == "DE" else region
+
     def _elecprice_zone(self) -> Optional[str]:
         """Bidding zone of the active electricity price provider (None if unknown)."""
         provider = self.config.elecprice.provider
         if provider == "ElecPriceEnergyCharts":
             return str(self.config.elecprice.energycharts.bidding_zone)
         if provider in ("ElecPriceSMARD", "ElecPriceResidualLoad"):
-            region = str(self.config.elecprice.smard.region)
-            return (
-                EnergyChartsBiddingZones.DE_LU.value if region == "DE" else region
-            )  # SMARD "DE" is the DE-LU day-ahead price
+            return self._smard_zone()
         if provider == "ElecPriceAkkudoktor":
             return EnergyChartsBiddingZones.DE_LU.value
         return None
@@ -221,7 +235,8 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
 
         Returns:
             True if the series was mirrored, False if the regular own fetch and extrapolation has to run (direct
-            marketing disabled, other electricity price provider, or no series covering the horizon).
+            marketing disabled, other electricity price provider, prices of another market, or no series covering
+            the horizon).
         """
         if not self.config.feedintariff.direct_marketing_enabled:
             return False
@@ -240,7 +255,18 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
                     self._bidding_zone(),
                 )
             return False
-        start = self.ems_start_datetime - to_duration(f"{MIRROR_HISTORY_HOURS} hours")
+        elec_provider = self.prediction.provider_by_id(self.config.elecprice.provider)
+        if isinstance(elec_provider, ElecPriceEnergyCharts) and elec_provider._holds_other_market(
+            elec_provider._market()
+        ):
+            logger.warning(
+                "FeedInTariffEnergyCharts: the {} prices are not updated for bidding zone {} yet; "
+                "using the own market price series",
+                self.config.elecprice.provider,
+                elec_zone,
+            )
+            return False
+        start = self.ems_start_datetime - to_duration(f"{self.historic_hours_min()} hours")
         end = self.ems_start_datetime + to_duration(f"{self.config.prediction.hours} hours")
         try:
             raw = await self.prediction.key_to_raw_series(
@@ -260,6 +286,18 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
                 end,
             )
             return False
+        # Rewriting all 35 days on every run is slow. Older slots than the recent ones are only
+        # written when they differ, e.g. after an outage of the price source.
+        try:
+            held = await self.key_to_raw_series(
+                key="feed_in_tariff_raw_wh", start_datetime=start, end_datetime=end
+            )
+        except KeyError:
+            held = pd.Series(dtype=float)
+        recent = pd.Timestamp(self.ems_start_datetime) - pd.Timedelta(hours=MIRROR_HISTORY_HOURS)
+        old = held.reindex(raw.index).to_numpy(dtype=float)
+        changed = raw.index[~np.isclose(raw.to_numpy(dtype=float), old, rtol=1e-9, atol=1e-12)]
+        raw = raw[raw.index >= min([recent, *changed[:1]])]
         await self.key_from_series("feed_in_tariff_raw_wh", raw)
         await self._store_gross_series(
             start_datetime=to_datetime(raw.index.min()),
@@ -287,7 +325,12 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
         if not self.ems_start_datetime:
             raise ValueError(f"Start DateTime not set: {self.ems_start_datetime}")
 
+        market = self._bidding_zone()
+        if await self._drop_other_market(market):
+            force_update = True
+
         if await self._mirror_elecprice_raw():
+            self._market_updated(market, requested=False)
             return
 
         # Lower bound for the gross-series recompute at the end of this method:
@@ -341,7 +384,23 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
         else:
             needs_update = True
 
+        if (
+            needs_update
+            and not force_update
+            and self.highest_orig_datetime
+            and self._requests_paused()
+        ):
+            logger.info(
+                "FeedInTariffEnergyCharts: the source did not answer, next request not before {}",
+                self._request_paused_until,
+            )
+            needs_update = False
+
         if needs_update:
+            if self.highest_orig_datetime:
+                # An outage leaves days after the newest published price. Ask from there, so the
+                # prices replace what was extrapolated for them.
+                start_datetime = min(start_datetime, to_datetime(self.highest_orig_datetime))
             logger.info(
                 "Update FeedInTariffEnergyCharts is needed, last in history: {}, "
                 "force_update={}, start_datetime={}",
@@ -355,11 +414,13 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
                 as_string="YYYY-MM-DD",
             )
             # Get Energy-Charts electricity price data
+            self._request_paused_until = None
             try:
-                energy_charts_data = self._request_forecast(
+                energy_charts_data = await self._run_request(
+                    self._request_forecast,
                     start_date=to_datetime(start_datetime, as_string="YYYY-MM-DD"),
                     force_update=force_update,
-                )  # type: ignore
+                )
 
                 # Parse and store data
                 series_data = self._parse_data(energy_charts_data)
@@ -367,6 +428,7 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
                     raise ValueError("No Energy-Charts feed-in tariff data available")
                 self.highest_orig_datetime = to_datetime(series_data.index.max())
                 await self.key_from_series("feed_in_tariff_raw_wh", series_data)
+                self._market_updated(market)
                 raw_series = None  # Reload the newly fetched source before forecasting.
                 # Newly fetched data widens the window that needs its gross
                 # (fee-inclusive) values recomputed.
@@ -374,6 +436,7 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
             except Exception as exc:
                 if self.highest_orig_datetime is None:
                     raise
+                self._pause_requests(exc)
                 logger.warning(
                     "Energy-Charts feed-in tariff update failed ({}); keeping "
                     "existing history until {} and extrapolating the remaining "
@@ -404,7 +467,8 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
         # above, so ETS/median always trains on the true wholesale-price signal.
         history = await self.key_to_array(
             key="feed_in_tariff_raw_wh",
-            end_datetime=to_datetime(self.highest_orig_datetime),
+            # The end is exclusive: include the last published slot.
+            end_datetime=to_datetime(self.highest_orig_datetime).add(seconds=resolution_seconds),
             interval=to_duration(f"{resolution_seconds} seconds"),
             fill_method="linear",
         )
@@ -442,7 +506,9 @@ class FeedInTariffEnergyCharts(FeedInTariffProvider):
             )
             return
 
-        prediction = self._predict(history, needed_slots, slots_per_hour=slots_per_hour)
+        prediction = await to_thread(
+            self._predict, history, needed_slots, slots_per_hour=slots_per_hour
+        )
 
         # write predictions into the records, update if exist.
         prediction_series = pd.Series(

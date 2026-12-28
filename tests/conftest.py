@@ -38,6 +38,7 @@ from loguru import logger
 from xprocess import ProcessStarter, XProcess
 
 from akkudoktoreos.config.config import ConfigEOS
+from akkudoktoreos.core import coreabc
 from akkudoktoreos.core.coreabc import get_config, get_prediction, singletons_init
 from akkudoktoreos.core.version import _version_date_hash, version
 from akkudoktoreos.measurement.quality import MeasurementSample
@@ -47,6 +48,21 @@ from akkudoktoreos.thermal.thermalmodels import ThermalRC2Parameters
 
 if TYPE_CHECKING:
     from playwright.sync_api import Browser
+
+
+@pytest.fixture
+def symlink_or_skip() -> Callable[[Path, Path], None]:
+    """Create a symlink, skipping when Windows denies the required privilege."""
+
+    def create(link: Path, target: Path) -> None:
+        try:
+            link.symlink_to(target, target_is_directory=target.is_dir())
+        except OSError as error:
+            if os.name == "nt" and getattr(error, "winerror", None) == 1314:
+                pytest.skip("This Windows process lacks permission to create symbolic links")
+            raise
+
+    return create
 
 # -----------------------------------------------
 # Adapt pytest logging handling to Loguru logging
@@ -571,6 +587,10 @@ def config_eos_factory(
     yield _create
 
     # teardown - final safety net
+    # A database that a test opened stays open for the next tests of the same worker otherwise
+    database = coreabc._database_eos
+    if database is not None and database.is_open:
+        database._db.close()
     ConfigEOS.reset_instance()
 
 

@@ -22,7 +22,8 @@ The measurement data must be or is provided in one of the following formats:
 
 ### 1. DateTimeData
 
-A dictionary with the following structure:
+A dictionary with the following structure. `interval` must be positive, in whole
+seconds, and divide an hour evenly, e.g. `15 minutes` or `20 seconds`, but not `22.5 seconds`:
 
 ```json
 {
@@ -33,6 +34,9 @@ A dictionary with the following structure:
     ...
 }
 ```
+
+A `null` is skipped: the other values are stored and an already stored value stays. A request with only
+`null` is rejected.
 
 ### 2. DateTimeDataFrame
 
@@ -59,6 +63,22 @@ Creates a dictionary like this:
   "tz": "Europe/Berlin"
 }
 ```
+
+### Text values
+
+Send the values as numbers. `PUT /v1/measurement/series`, `/dataframe` and `/data` convert numbers as
+text, e.g. `"10"`. They skip other text, e.g. `"unavailable"`: the other values of the request are
+stored and an already stored value stays. The log warns once per key until a request without such text
+arrives. A request with text and no usable value at all is answered with 400.
+
+The `dtype` of `/series` and the `dtypes` of `/dataframe` do not change the values: `bool`, for example,
+would turn every reading into `true`. An unsupported type in `dtypes` is answered with 422.
+
+### Time zone
+
+A time without a UTC offset, in the data as well as in the query parameters, is local time at the
+configured location (`general.latitude`, `general.longitude`). The time zone of the computer or the
+container that runs EOS does not matter. Add the offset to be independent of the location.
 
 ## Load Measurement
 
@@ -169,3 +189,62 @@ determined from the device configuration by read-only configuration options:
 - `measurement_key_power_l2_w`
 - `measurement_key_power_l3_w`
 - `measurement_key_power_3_phase_sym_w`
+
+## Heat Source and Thermal Zone Sensors
+
+The sensors of heat sources (`devices.heat_sources`) and thermal zones (`thermal.zones`) are stored
+under the measurement keys given in their settings, e.g. `room_temperature_measurement_key` or
+`electric_power_measurement_key`. They need no `measurement.channels` entry: the setting says what
+the sensor measures.
+
+- Temperatures (room, outdoor, target, distribution, delivery and source temperature) are in `degC`.
+- Presence (`presence_measurement_key`) is `0` (absent) or `1` (present).
+- Powers (`electric_power_measurement_key`, `thermal_power_measurement_key`) are in `W`. A reading
+  holds until the next one, for at most 600 s; a longer gap has no energy value.
+
+A `measurement.channels` entry for the same key takes precedence, e.g. for a power sensor in `kW`
+or with a longer gap:
+
+```json
+{
+  "measurement": {
+    "channels": {
+      "heatpump_power_w": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "linear",
+        "max_gap_seconds": 1800
+      }
+    }
+  }
+}
+```
+
+## Energy Queries
+
+`GET /v1/measurement/energy` converts one power or energy channel, `GET /v1/measurement/household`
+the household balance, into energy per interval (`interval_seconds`, default 900 s). Missing data is
+never counted as zero. Each interval reports:
+
+- `coverage_status`: `complete`, `partial` (some of the interval has valid data), `missing` (no
+  data) or `invalid` (no valid data, but data the conversion had to reject).
+- `energy_wh`: the energy of a `complete` interval, otherwise `null`.
+- `observed_energy_wh`: the energy of the valid part (`coverage_seconds`, `coverage_ranges`) of a
+  `complete` or `partial` interval.
+- `flags`: why data was rejected or what to know about it, for example `gap_too_large`,
+  `invalid_sample`, `meter_reset`, `overlapping_samples`, the sample quality (`estimated`,
+  `invalid`, `unavailable`) and, for the household balance, `negative_balance`.
+
+### Overlapping interval energy
+
+The source intervals of two readings of an `interval_energy` channel overlap when their times are
+closer than its `interval_seconds`, for example 900 s readings at 00:00 and 00:07:30. Which of the
+two totals is right is unknown, so both readings are left out in full, here from 00:00 to 00:22:30.
+Intervals that they touch carry the flag `overlapping_samples`: `invalid` without other valid data,
+`partial` with the energy of the remaining valid data in `observed_energy_wh`. Other intervals are
+not affected, and EOS logs one warning per channel and query. To find an overlap at the edge of the
+read context (`measurement.energy_context_seconds`), EOS reads up to two `interval_seconds` beyond the
+queried period; readings outside the context add no energy or coverage.
+
+Before, such a query failed with 422 for the whole period
+([#1557](https://github.com/Akkudoktor-EOS/EOS/issues/1557)).

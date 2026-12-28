@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 
 
 from akkudoktoreos.core.coreabc import get_config
+from akkudoktoreos.core.logging import effective_console_level
 from akkudoktoreos.server.server import (
     validate_ip_or_hostname,
     wait_for_port_free,
@@ -185,8 +186,9 @@ async def forward_stream(stream: asyncio.StreamReader, prefix: str = "") -> None
 
     """
     buffer = bytearray()
+    eof = False
 
-    while True:
+    while not eof:
         try:
             chunk = await stream.readuntil(b"\n")
             buffer.extend(chunk)
@@ -199,11 +201,13 @@ async def forward_stream(stream: asyncio.StreamReader, prefix: str = "") -> None
             complete = False
 
         except asyncio.IncompleteReadError as e:
+            # The process ended, maybe without a newline after its last line.
             buffer.extend(e.partial)
-            complete = False
+            complete = True
+            eof = True
 
         if not buffer:
-            break  # true EOF
+            break
 
         # Enforce memory bound
         truncated = False
@@ -211,12 +215,16 @@ async def forward_stream(stream: asyncio.StreamReader, prefix: str = "") -> None
             buffer = buffer[:EOSDASH_LOG_MAX_LINE_BYTES]
             truncated = True
 
-            # Drain until newline or EOF
-            try:
-                while True:
+            # Drain the rest of the line
+            while not complete:
+                try:
                     await stream.readuntil(b"\n")
-            except (asyncio.LimitOverrunError, asyncio.IncompleteReadError):
-                pass
+                    complete = True
+                except asyncio.LimitOverrunError as e:
+                    await stream.readexactly(e.consumed)
+                except asyncio.IncompleteReadError:
+                    complete = True
+                    eof = True
 
         # If we don't yet have a full line, continue accumulating
         if not complete and not truncated:
@@ -368,7 +376,7 @@ async def supervise_eosdash() -> None:
         "--eos-port",
         str(eos_port),
         "--log_level",
-        str(getattr(config_eos.logging, "console_level", "info")),
+        effective_console_level(config_eos),
         "--access_log",
         "True",
         "--reload",

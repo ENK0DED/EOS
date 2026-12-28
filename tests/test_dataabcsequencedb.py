@@ -6,6 +6,7 @@ Tests the async DataSequence with database persistence.
 from __future__ import annotations
 
 import asyncio
+import pickle
 import shutil
 import tempfile
 import time
@@ -347,6 +348,119 @@ class TestDataSequenceDatabaseProtocol:
         finally:
             measurement._db_reset_state()
 
+    async def test_load_skips_unreadable_records(self, async_database_instance, caplog):
+        """One damaged record neither stops the start of EOS nor gets lost in the database."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        base = to_datetime("2024-01-01T00:00:00Z")
+        for hour in range(3):
+            await sequence.db_insert_record(
+                SampleDataRecord(date_time=base.add(hours=hour), temperature=float(hour))
+            )
+        await sequence.db_save_records()
+        damaged = sequence._db_key_from_timestamp(
+            DatabaseTimestamp.from_datetime(base.add(hours=1))
+        )
+        await async_database_instance.save_records(
+            [(damaged, b"damaged")], namespace=sequence.db_namespace()
+        )
+        await _reset_sequence_state(sequence)
+
+        assert await sequence.load()
+
+        assert [record.temperature for record in sequence.records] == [0.0, 2.0]
+        assert "Skipped 1 unreadable" in caplog.text
+        await sequence.save()
+        assert await async_database_instance.count_records(namespace=sequence.db_namespace()) == 3
+
+    @pytest.mark.parametrize("former_format", [False, True])
+    async def test_repeated_hour_of_a_clock_change_is_kept(
+        self, async_database_instance, set_other_timezone, monkeypatch, former_format
+    ):
+        """Records of 02:30 CEST and 02:30 CET are reloaded and deleted as separate records."""
+        set_other_timezone("Europe/Berlin")
+        if former_format:
+            # Former versions pickled the local time, which drops the fold.
+            monkeypatch.setattr(
+                SampleDataSequence,
+                "_db_serialize_record",
+                lambda self, record: self.database.serialize_data(pickle.dumps(record.model_dump())),
+            )
+        times = ["00:30:00", "01:30:00.250000", "02:30:00"]
+        expected = [to_datetime(f"2026-10-25T{utc}Z", in_timezone="UTC") for utc in times]
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        for date_time in expected:
+            await sequence.db_insert_record(SampleDataRecord(date_time=date_time))
+        await sequence.db_save_records()
+        if not former_format:
+            stored = [
+                pickle.loads(async_database_instance.deserialize_data(data))["date_time"]
+                async for _, data in async_database_instance.iterate_records(
+                    namespace=sequence.db_namespace()
+                )
+            ]
+            assert stored == expected
+
+        reloaded = SampleDataSequence()
+        await _reset_sequence_state(reloaded)
+        await reloaded.db_load_records()
+        date_times = [record.date_time for record in reloaded.records if record.date_time]
+        assert [date_time.in_timezone("UTC") for date_time in date_times] == expected
+        assert {date_time.timezone_name for date_time in date_times} == {"Europe/Berlin"}
+
+        await reloaded.db_delete_records()
+        await reloaded.db_save_records()
+        assert await async_database_instance.count_records(namespace=reloaded.db_namespace()) == 0
+
+    async def test_previous_timestamp_of_a_partly_loaded_range(self, async_database_instance):
+        """A record before the loaded range is found in the database."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        base = to_datetime("2024-01-01T00:00:00Z")
+        stamps = [DatabaseTimestamp.from_datetime(base.add(hours=hour)) for hour in range(10)]
+        for hour in (0, 1):
+            await sequence.db_insert_record(SampleDataRecord(date_time=base.add(hours=hour)))
+        await sequence.db_save_records()
+        await _reset_sequence_state(sequence)
+        sequence._db_loaded_range = (stamps[5], stamps[9])
+        sequence._db_load_phase = DatabaseRecordProtocolLoadPhase.INITIAL
+
+        assert await sequence.db_previous_timestamp(stamps[7]) == stamps[1]
+
+    @pytest.mark.parametrize(
+        "stored, loaded, window, expected",
+        [
+            ([*range(10)], None, (None, 5), [0, 1, 2, 3, 4]),
+            ([*range(10)], (2, 5), (3, None), [3, 4, 5, 6, 7, 8, 9]),
+            ([0, 1, 2, 3, 7, 8, 9], (5, 9), (5, 9), [5, 6, 7, 8]),
+            ([0, 1, 2, 6, 7, 8, 9], (0, 4), (1, 5), [1, 2, 3, 4]),
+        ],
+        ids=["open start", "open end", "context before", "context after"],
+    )
+    async def test_key_to_series_of_a_partly_loaded_range(
+        self, async_database_instance, stored, loaded, window, expected
+    ):
+        """Records outside the loaded range count, in the window and as its context."""
+        base = to_datetime("2024-01-01T00:00:00Z")
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        for hour in stored:
+            await sequence.db_insert_record(
+                SampleDataRecord(date_time=base.add(hours=hour), temperature=hour)
+            )
+        await sequence.db_save_records()
+        await _reset_sequence_state(sequence)
+        if loaded:
+            await sequence._db_ensure_loaded(
+                *(DatabaseTimestamp.from_datetime(base.add(hours=hour)) for hour in loaded)
+            )
+
+        start, end = (None if hour is None else base.add(hours=hour) for hour in window)
+        series = await sequence.key_to_series("temperature", start_datetime=start, end_datetime=end)
+
+        assert series.tolist() == pytest.approx(expected)
+
     async def test_load_records_with_range(self, async_database_instance):
         sequence = SampleDataSequence()
         await _reset_sequence_state(sequence)
@@ -634,9 +748,64 @@ class TestDataSequenceDatabaseProtocol:
         keep_hours = 5 * 24  # keep last 5 days
         deleted = await sequence.db_vacuum(keep_hours=keep_hours)
 
-        assert deleted == 240 - keep_hours
+        # The record exactly keep_hours before the newest one is kept.
+        assert deleted == 240 - keep_hours - 1
         count = await sequence.db_count_records()
-        assert count == keep_hours
+        assert count == keep_hours + 1
+
+    async def test_db_vacuum_keeps_the_whole_retention_period(self, async_database_instance):
+        """One hour of quarter-hour records is kept with a retention of one hour."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        base_time = to_datetime("2024-01-01T10:00:00Z")
+        for i in range(5):
+            await sequence.db_insert_record(SampleDataRecord(date_time=base_time.add(minutes=15 * i)))
+
+        assert await sequence.db_vacuum(keep_hours=1) == 0
+
+    async def test_update_during_vacuum_stays_pending(
+        self, async_database_instance, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A value written while the database saves is saved by the next save."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        when = to_datetime("2024-01-01T10:00:00Z")
+        await sequence.update_value(when, "temperature", 5.0)
+        save_records = Database.save_records
+        writing, written = asyncio.Event(), asyncio.Event()
+
+        async def slow_save(self, *args, **kwargs):
+            result = await save_records(self, *args, **kwargs)
+            writing.set()
+            await written.wait()
+            return result
+
+        monkeypatch.setattr(Database, "save_records", slow_save)
+        vacuum = asyncio.create_task(sequence.db_vacuum(keep_hours=1))
+        await writing.wait()
+        update = asyncio.create_task(sequence.update_value(when, "temperature", 12.0))
+        await asyncio.sleep(0)
+        written.set()
+        await asyncio.gather(vacuum, update)
+
+        assert await sequence.db_save_records() == 1
+        await _reset_sequence_state(sequence)
+        await sequence.db_load_records()
+        assert [record.temperature for record in sequence.records] == [12.0]
+
+    async def test_failed_save_keeps_changes_pending(
+        self, async_database_instance, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A failed write is repeated by the next save."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        await sequence.update_value(to_datetime("2024-01-01T10:00:00Z"), "temperature", 5.0)
+        with monkeypatch.context() as patched:
+            patched.setattr(Database, "save_records", AsyncMock(side_effect=RuntimeError("full")))
+            with pytest.raises(RuntimeError, match="full"):
+                await sequence.save()
+
+        assert await sequence.save()
 
     async def test_db_vacuum_keep_timestamp(self, async_database_instance):
         """db_vacuum(keep_timestamp=T) deletes everything before T (exclusive)."""
@@ -681,6 +850,21 @@ class TestDataSequenceDatabaseProtocol:
         config_eos.database.keep_duration_h = 0
         deleted = await sequence.db_vacuum()
         assert deleted == 1
+
+    async def test_db_vacuum_ignores_a_record_of_the_future(self, async_database_instance):
+        """A reading of a device with a wrong clock does not delete the real ones."""
+        sequence = SampleDataSequence()
+        await _reset_sequence_state(sequence)
+        now = to_datetime(in_timezone="UTC").start_of("hour")
+        for offset in (-40, -20, 0, 365 * 24):
+            await sequence.db_insert_record(
+                SampleDataRecord(date_time=now.add(hours=offset), temperature=1.0)
+            )
+
+        assert await sequence.db_vacuum(keep_hours=30) == 1
+        assert [r.date_time for r in sequence.records] == [
+            now.add(hours=offset) for offset in (-20, 0, 365 * 24)
+        ]
 
     async def test_db_vacuum_keep_hours_zero_deletes_all(self, async_database_instance):
         """keep_hours=0 should delete all records."""

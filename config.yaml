@@ -6,7 +6,7 @@
 # the root directory (no add-on folder as usual).
 
 name: "Akkudoktor-EOS"
-version: "0.4.0rc7"
+version: "0.4.2"
 slug: "eos"
 description: "Akkudoktor-EOS add-on"
 url: "https://github.com/Akkudoktor-EOS/EOS"
@@ -28,6 +28,8 @@ map:
 # API access
 homeassistant: true
 homeassistant_api: true
+services:
+  - mqtt:want
 
 # Ports exposed by the add-on
 # 8504 is listed without a host port, so it stays unpublished by default. Users that run
@@ -46,13 +48,16 @@ ports_description:
 # EOSdash by ingress
 ingress: true
 ingress_port: 8504
-ingress_stream: true
 panel_icon: "mdi:web"
 
 # EOS uses several directories under /data - config, cache, output
 backup_exclude:
-  - /data/cache
-  - /data/output
+  # Home Assistant compares these patterns with the end of the path on the host.
+  # Only what EOS can create again: output can hold the only copy of a PV learning archive.
+  - cache
+
+# Seconds for a stop: it waits for a running optimization and then saves the state (default: 10).
+timeout: 60
 
 # We do not use options
 options: {}

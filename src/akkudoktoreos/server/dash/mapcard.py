@@ -61,13 +61,17 @@ from akkudoktoreos.server.dash.carditems import (
     required_field_inputs,
 )
 from akkudoktoreos.server.dash.components import (
+    HTMX_INCLUDE,
     ConfigButton,
     ConfigCard,
     JsonView,
     UpdateError,
+    config_element_id,
+    current_value_input,
 )
 from akkudoktoreos.server.dash.context import request_url_for
 from akkudoktoreos.server.dash.markdown import Markdown
+from akkudoktoreos.server.dash.translation import translate as tr
 from akkudoktoreos.server.dash.uihints import (
     UiHint,
     hint_for_indexed_field,
@@ -82,7 +86,6 @@ from akkudoktoreos.server.dash.uihints import (
 
 def _add_control(
     config_name: str,
-    items_map: dict,
     item_model: Any,
     config_id: str,
     read_only: str,
@@ -102,9 +105,11 @@ def _add_control(
     If the typed key already exists the existing entry is overwritten — this
     is intentional and allows renaming-by-copy when combined with delete.
 
+    Only the new entry is sent: the EOSdash server adds it to the map as it is
+    at that moment, so entries added meanwhile elsewhere are kept.
+
     Args:
         config_name: Dotted config key name.
-        items_map: The current map, used as the base for the JS merge.
         item_model: The Pydantic model class or instance for one map entry.
         config_id: CSS-safe version of ``config_name`` (dots replaced with
             hyphens), used to scope element ids and the key input's name.
@@ -119,24 +124,22 @@ def _add_control(
     inputs, js_pairs = required_field_inputs(item_model, required_missing, id_prefix)
     extra_js = f"{{ {', '.join(js_pairs)} }}" if js_pairs else "{}"
 
-    current_json = json.dumps(items_map)
     defaults_json = json.dumps(new_entry_defaults)
+    key_expr = f"""document.querySelector("[name='{config_id}_new_key']").value.trim()"""
 
-    build_value_expr = f"""(() => {{
-        const k = document.querySelector("[name='{config_id}_new_key']").value.trim();
-        if (!k) return {json.dumps(json.dumps(items_map))};
+    build_entry_expr = f"""(() => {{
+        const k = {key_expr};
         const defaults = {defaults_json};
         const extra = {extra_js};
         Object.assign(defaults, extra);
         if ('device_id' in defaults) defaults.device_id = k;
-        const updated = Object.assign({{}}, {current_json}, {{ [k]: defaults }});
-        return JSON.stringify(updated);
+        return JSON.stringify(defaults);
     }})()"""
 
     return Form(
         Grid(
             Input(
-                placeholder="Entry name / key",
+                placeholder=tr("Entry name / key"),
                 name=f"{config_id}_new_key",
                 id=f"{config_id}-new-key",
                 required=True,
@@ -148,34 +151,37 @@ def _add_control(
         ),
         ConfigButton(
             UkIcon("plus"),
-            " Add entry",
+            tr(" Add entry"),
             hx_put=request_url_for("/eosdash/configuration"),
             hx_target="#page-content",
             hx_swap="innerHTML",
-            hx_vals=f'js:{{ action: "update", key: "{config_name}", value: {build_value_expr} }}',
+            hx_include=HTMX_INCLUDE,
+            hx_vals=(
+                f'js:{{ action: "add_entry", key: {json.dumps(config_name)}, '
+                f"entry_key: {key_expr}, entry: {build_entry_expr} }}"
+            ),
             cls="mt-2",
         ),
         cls="space-y-2 mt-3",
     )
 
 
-def _delete_control(config_name: str, items_map: dict, key: str) -> Details:
+def _delete_control(config_name: str, key: str) -> Details:
     """Build the two-click delete control for a single inner entry card header.
 
     The first click opens a ``<details>`` panel revealing a red "Confirm
-    delete" button.  Clicking outside collapses it.  The second click submits
-    an ``hx_put`` with the map minus the given key.
+    delete" button.  Clicking outside collapses it.  The second click asks
+    the EOSdash server to delete the key from the map as it is at that
+    moment, so entries added meanwhile elsewhere are kept.
 
     Args:
         config_name: Dotted config key name, e.g. ``"devices.batteries"``.
-        items_map: The current full map of entries.
         key: The string key of the entry to delete.
 
     Returns:
         A ``Details`` component implementing the two-click confirm pattern.
     """
-    remaining = {k: v for k, v in items_map.items() if k != key}
-    remaining_json = json.dumps(json.dumps(remaining))
+    entry_key_json = json.dumps(key)
     return Details(
         Summary(
             UkIcon("trash-2", cls="text-muted-foreground hover:text-destructive cursor-pointer"),
@@ -184,11 +190,15 @@ def _delete_control(config_name: str, items_map: dict, key: str) -> Details:
         Div(
             ConfigButton(
                 UkIcon("trash-2"),
-                " Confirm delete",
+                tr(" Confirm delete"),
                 hx_put=request_url_for("/eosdash/configuration"),
                 hx_target="#page-content",
                 hx_swap="innerHTML",
-                hx_vals=f'js:{{ action: "update", key: "{config_name}", value: {remaining_json} }}',
+                hx_include=HTMX_INCLUDE,
+                hx_vals=(
+                    f'js:{{ action: "delete_entry", key: {json.dumps(config_name)}, '
+                    f"entry_key: {entry_key_json} }}"
+                ),
                 cls="px-3 py-1 text-sm bg-destructive text-destructive-foreground hover:bg-destructive/90",
             ),
             cls="absolute z-10 mt-1 p-2 rounded-md border bg-background shadow-md",
@@ -303,7 +313,10 @@ def _outer_card(
                             UkIcon(icon="play"),
                             P(config_name),
                             P(
-                                f"{num_entries} entr{'ies' if num_entries != 1 else 'y'}",
+                                tr(
+                                    "{count} entries" if num_entries != 1 else "{count} entry",
+                                    count=num_entries,
+                                ),
                                 cls="ml-2 text-xs text-muted-foreground",
                             ),
                         ),
@@ -318,28 +331,30 @@ def _outer_card(
             Grid(
                 Div(
                     DivHStacked(*[Kbd(s) for s in scope]) if scope else None,
-                    Markdown(description),
+                    Markdown(tr(description)),
                 ),
                 P(config_type),
             ),
             # Default value row
             Grid(
-                DivRAligned(P("default")),
+                DivRAligned(P(tr("default"))),
                 P(default),
             )
             if read_only == "rw"
             else None,
             # Raw JSON fallback update form
             Grid(
-                DivRAligned(P("update")),
+                DivRAligned(P(tr("update"))),
                 Grid(
                     Form(
                         Input(value="update", type="hidden", id="action"),
                         Input(value=config_name, type="hidden", id="key"),
+                        current_value_input(value),
                         Input(value=items_update_value, type="text", id="value"),
                         hx_put=request_url_for("/eosdash/configuration"),
                         hx_target="#page-content",
                         hx_swap="innerHTML",
+                        hx_include=HTMX_INCLUDE,
                     ),
                 ),
             )
@@ -347,7 +362,7 @@ def _outer_card(
             else None,
             # Last update error
             Grid(
-                DivRAligned(P("update error")),
+                DivRAligned(P(tr("update error"))),
                 UpdateError(items_update_error),
             )
             if items_update_error
@@ -450,7 +465,7 @@ def ConfigMapCard(
     value = config["value"]
     default = config["default"]
     description = config["description"]
-    config_id = config_name.lower().replace(".", "-")
+    config_id = config_element_id(config_name)
 
     item_model = resolve_item_model(hint)
     if item_model is None:
@@ -474,7 +489,6 @@ def ConfigMapCard(
     # docstrings).
     add_control = _add_control(
         config_name=config_name,
-        items_map=items_map,
         item_model=item_model,
         config_id=config_id,
         read_only=read_only,
@@ -549,9 +563,7 @@ def ConfigMapCard(
                 read_only=read_only,
                 item_rows=item_rows,
                 item_update_open=item_update_open,
-                delete_control=_delete_control(config_name, items_map, key)
-                if read_only == "rw"
-                else None,
+                delete_control=_delete_control(config_name, key) if read_only == "rw" else None,
             )
         )
 

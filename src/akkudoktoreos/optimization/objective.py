@@ -41,7 +41,12 @@ from akkudoktoreos.devices.models.inverter import (
 )
 from akkudoktoreos.devices.models.jit import njit
 from akkudoktoreos.devices.models.storage import StorageParams
-from akkudoktoreos.devices.models.thermal import ThermalParams, base_electric_w
+from akkudoktoreos.devices.models.thermal import (
+    D_FIXED_W,
+    ThermalParams,
+    base_electric_w,
+    thermal_electric_wh,
+)
 from akkudoktoreos.optimization.kernel import core
 from akkudoktoreos.optimization.kernel.problem import Plan, PlanningProblem
 from akkudoktoreos.optimization.kernel.simulate import (
@@ -60,6 +65,7 @@ from akkudoktoreos.optimization.terminalvalue import (
     ValueCurve,
     build_continuation_curve,
     combine_batteries,
+    highest_soc_wh,
     interpolate,
     trailing_window,
 )
@@ -108,7 +114,9 @@ class TerminalValueSettings:
             no tail data the result is the concave curve on the state grid, valued without the
             zero clamp and without the break-even penalty, as the former optimizer did.
         window_slots: Length of the trailing window of the concave curve.
-        tail_charge_rates: Grid charge levels the lookahead may choose.
+        tail_charge_rates: Grid charge levels the lookahead may choose; empty for no grid charging.
+        tail_discharge_limit: Ceiling of the local discharge in the lookahead, as factor of the
+            rated discharge power.
         tail_export_rates: Battery export levels the lookahead may choose; empty disables sales
             of stored energy in the lookahead and in the continuation after it.
         appliance_estimate_window_wh: Expected recurring appliance load aligned with the
@@ -122,6 +130,7 @@ class TerminalValueSettings:
     lookahead: bool = False
     window_slots: int = 96
     tail_charge_rates: tuple[float, ...] = (1.0,)
+    tail_discharge_limit: float = 1.0
     tail_export_rates: tuple[float, ...] = (1.0,)
     appliance_estimate_window_wh: Optional[np.ndarray] = field(default=None, compare=False)
     appliance_estimate_tail_wh: Optional[np.ndarray] = field(default=None, compare=False)
@@ -436,6 +445,44 @@ def heat_value_per_wh(unit: ThermalParams, problem: PlanningProblem, scale: floa
     return max(float(scale * np.mean(prices) / np.mean(cops)), 0.0)
 
 
+def expected_slot_electric_w(unit: ThermalParams, heat_w: np.ndarray) -> np.ndarray:
+    """Return the electric power a thermal device is expected to draw in every slot [W].
+
+    The device is taken to deliver ``heat_w`` (one value per slot), at most the highest heat of the
+    slot, plus the power it draws at all times. Where it must not run, only the latter remains.
+    """
+    data = unit.arrays()
+    powers = np.array(data[D_FIXED_W], dtype=float)
+    for slot in range(unit.slots):
+        limits = unit.heat_range_w(slot)
+        if limits is None:
+            continue
+        heat = min(max(float(heat_w[slot]), 0.0), limits[1])
+        # A share before of 1: the energy of single starts does not count.
+        energy_wh, _ = thermal_electric_wh(data, slot, heat, 1.0)
+        powers[slot] = energy_wh / unit.slot_hours[slot]
+    return powers
+
+
+def expected_electric_w(unit: ThermalParams) -> float:
+    """Return the electric power a thermal device is expected to draw after the horizon [W].
+
+    There is no outdoor temperature forecast for the time after the horizon. The device is
+    taken to deliver ``expected_heat_w`` at the efficiency of the last 24 hours of the horizon,
+    plus the power it draws at all times.
+    """
+    hours = np.cumsum(unit.slot_hours[::-1])[::-1]
+    slot_powers = expected_slot_electric_w(unit, np.full(unit.slots, unit.expected_heat_w))
+    powers = [
+        slot_powers[slot]
+        for slot in np.flatnonzero(hours <= 24.0 + 1e-9)
+        if unit.heat_range_w(int(slot)) is not None
+    ]
+    if not powers:
+        return float(np.mean(unit.fixed_power_w)) if unit.fixed_power_w is not None else 0.0
+    return float(np.mean(powers))
+
+
 @njit
 def best_uncovered_prices(prices: np.ndarray, loads: np.ndarray, free_ac_wh: float) -> np.ndarray:
     """Return per slot the best future price whose load the stored energy does not cover.
@@ -606,8 +653,9 @@ def objective_parts(
     if batteries > 0:
         energy = 0.0
         for battery in range(batteries):
+            # A battery below its minimum has nothing to give, but takes nothing from the others.
             energy += (
-                (final_soc_wh[battery] - battery_columns[battery, B_MIN_SOC_WH])
+                max(final_soc_wh[battery] - battery_columns[battery, B_MIN_SOC_WH], 0.0)
                 * battery_columns[battery, B_DISCHARGING_EFFICIENCY]
                 * battery_columns[battery, B_REFERENCE_EFFICIENCY]
             )
@@ -938,8 +986,15 @@ class Objective:
         )
         self._break_even_best = np.zeros(problem.slots)
         if batteries and not tail_in_use:
+            # The load forecast does not hold the planned heat pumps; a grid charge can supply them.
+            load_wh = problem.load_wh.copy()
+            for device in problem.thermal:
+                heat_w = device.expected_slot_heat_w
+                if heat_w is None:
+                    heat_w = np.full(device.slots, device.expected_heat_w)
+                load_wh += expected_slot_electric_w(device, heat_w) * device.slot_hours
             self._break_even_best = best_uncovered_prices(
-                problem.import_price_per_wh, problem.load_wh, free_ac_wh
+                problem.import_price_per_wh, load_wh, free_ac_wh
             )
         else:
             columns[:, B_BREAK_EVEN_ACTIVE] = 0.0
@@ -982,16 +1037,21 @@ class Objective:
         terminal = self.settings.terminal_value
         tail_slots = len(problem.tail_pv_wh)
         pv_full = np.concatenate([problem.pv_wh, problem.tail_pv_wh])
-        load_full = np.concatenate([problem.load_wh, problem.tail_load_wh])
+        # The value of stored energy follows the forecast: a reserve planned as a margin on the
+        # load is no consumption to expect after the horizon.
+        forecast_load = problem.load_wh
+        if problem.load_margin_wh.size:
+            forecast_load = forecast_load - problem.load_margin_wh
+        load_full = np.concatenate([forecast_load, problem.tail_load_wh])
         price_full = np.concatenate([problem.import_price_per_wh, problem.tail_import_price_per_wh])
         tariff_full = np.concatenate(
             [problem.feed_in_tariff_per_wh, problem.tail_feed_in_tariff_per_wh]
         )
         end_slot = problem.slots + tail_slots
+        highest_wh = highest_soc_wh(battery, problem.batteries)
         max_energy_wh = (
             max(
-                battery.max_soc_pct / 100 * battery.capacity_wh
-                - battery.min_soc_pct / 100 * battery.capacity_wh,
+                highest_wh - battery.min_soc_pct / 100 * battery.capacity_wh,
                 0.0,
             )
             * battery.discharging_efficiency
@@ -999,7 +1059,12 @@ class Objective:
         )
         base_window = trailing_window(load_full, end_slot, terminal.window_slots)
         estimate = terminal.appliance_estimate_window_wh
-        window_load = base_window + (estimate if estimate is not None else 0.0)
+        # The load forecast does not hold the planned heat pumps. They go on after the horizon,
+        # so energy left in the battery supplies them, too.
+        thermal_wh = problem.slot_duration_h * sum(
+            expected_electric_w(unit) for unit in problem.thermal
+        )
+        window_load = base_window + thermal_wh + (estimate if estimate is not None else 0.0)
         export_bounds = self._export_capacity_by_rate_wh(terminal.tail_export_rates)
         export_capacity_wh = max(export_bounds.values(), default=0.0)
         if problem.grid.export_limit_w is not None:
@@ -1025,16 +1090,24 @@ class Objective:
                 slot_duration_h=problem.slot_duration_h,
                 prices_per_wh=problem.tail_import_price_per_wh,
                 load_wh=problem.tail_load_wh
+                + thermal_wh
                 + (tail_estimate if tail_estimate is not None else 0.0),
                 pv_wh=problem.tail_pv_wh,
                 feed_in_per_wh=problem.tail_feed_in_tariff_per_wh,
                 continuation=continuation,
                 charge_rates=list(terminal.tail_charge_rates),
+                discharge_limit=terminal.tail_discharge_limit,
+                highest_wh=highest_wh,
+                grid_import_limit_w=problem.grid.import_limit_w,
+                import_excess_eur_per_wh=self.settings.import_limit_eur_per_kwh / 1000.0,
                 export_rates=[rate for rate, capacity in export_bounds.items() if capacity > 0.0],
                 direct_marketing=problem.direct_marketing,
                 grid_export_limit_w=problem.grid.export_limit_w,
                 export_capacity_by_rate_wh=export_bounds,
                 pv_charge_switchable=terminal.tail_pv_charge_switchable,
+                pv_inverters=tuple(
+                    unit for unit in problem.inverters if unit.battery_index is None
+                ),
             )
         return continuation
 
@@ -1052,7 +1125,7 @@ class Objective:
         energy = 0.0
         for battery in range(batteries):
             energy += (
-                (final_soc_wh[battery] - columns[battery, B_MIN_SOC_WH])
+                max(final_soc_wh[battery] - columns[battery, B_MIN_SOC_WH], 0.0)
                 * columns[battery, B_DISCHARGING_EFFICIENCY]
                 * columns[battery, B_REFERENCE_EFFICIENCY]
             )
@@ -1084,7 +1157,7 @@ class Objective:
         if batteries == 0:
             return np.zeros(shape)
         energy = (
-            (final_soc_wh[..., :batteries] - columns[:, B_MIN_SOC_WH])
+            np.maximum(final_soc_wh[..., :batteries] - columns[:, B_MIN_SOC_WH], 0.0)
             * columns[:, B_DISCHARGING_EFFICIENCY]
             * columns[:, B_REFERENCE_EFFICIENCY]
         ).sum(axis=-1)

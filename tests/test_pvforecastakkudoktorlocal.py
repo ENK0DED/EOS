@@ -1,5 +1,6 @@
 """Tests for the native (pvlib) PV forecast provider."""
 
+import json
 from typing import Any, Optional
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -11,17 +12,31 @@ import pytest
 import pytest_asyncio
 import requests
 
+from akkudoktoreos.core.cache import CacheFileStore
 from akkudoktoreos.core.coreabc import get_ems, get_measurement, get_prediction
+from akkudoktoreos.measurement import energy
 from akkudoktoreos.measurement.quality import MeasurementSample, SampleQuality
+from akkudoktoreos.optimization.forecast import bounded_forecast_array
+from akkudoktoreos.optimization.request.grid import (
+    build_time_grid,
+    read_series,
+    slice_forecasts,
+)
 from akkudoktoreos.prediction.pvforecastakkudoktor import PVForecastAkkudoktor
 from akkudoktoreos.prediction.pvforecastakkudoktorlocal import (
+    OPENMETEO_VARIABLES,
     PVForecastAkkudoktorLocal,
     PVForecastAkkudoktorLocalCommonSettings,
     SlotWindow,
     _slot_window,
     _utc_timestamp,
 )
-from akkudoktoreos.utils.datetimeutil import DateTime, compare_datetimes, to_datetime
+from akkudoktoreos.utils.datetimeutil import (
+    DateTime,
+    compare_datetimes,
+    to_datetime,
+    to_duration,
+)
 
 LATITUDE = 52.52
 LONGITUDE = 13.405
@@ -104,8 +119,9 @@ async def pvforecast_instance(config_eos):
     get_ems().set_start_datetime(START)
     await provider.delete_by_datetime()
     await get_measurement().delete_by_datetime()
-    # Warn-once state lives on the shared singleton; start each test fresh.
+    # Warn-once state lives on the shared singletons; start each test fresh.
     get_measurement()._reported_warnings.clear()
+    provider._irradiance_gap_reported = None
     yield provider
     await provider.delete_by_datetime()
     await get_measurement().delete_by_datetime()
@@ -213,6 +229,108 @@ async def test_update_data_writes_records(pvforecast_instance):
     assert all(value is not None for value in values)
     _, dc_values = await pvforecast_instance.key_to_lists("pvforecast_dc_power")
     assert all(value is not None for value in dc_values)
+
+
+class TestReplacedForecast:
+    """What a new forecast keeps and removes of the stored records."""
+
+    @pytest.mark.asyncio
+    async def test_hourly_forecast_replaces_a_quarter_hour_forecast(self, pvforecast_instance):
+        """No timestamp of the finer forecast may remain, the planning infers the slot length."""
+        # The finer forecast also covers the retained history before the new one.
+        for hour in range(-24, 0):
+            for minute in (0, 15, 30, 45):
+                await pvforecast_instance.update_value(
+                    START.add(hours=hour, minutes=minute), "pvforecast_ac_power", 1.0
+                )
+        for minutes in (15, 60):
+            pvforecast_instance.config.pvforecast.akkudoktor.resolution_minutes = minutes
+            with patch.object(
+                PVForecastAkkudoktorLocal,
+                "_request_local_forecast",
+                return_value=synthetic_openmeteo(minutes),
+            ):
+                await pvforecast_instance._update_data(force_update=True)
+
+        power = await pvforecast_instance.key_to_raw_series("pvforecast_ac_power", dropna=False)
+        spacing = power.index.to_series().diff().dropna().unique()
+        assert spacing.tolist() == [pd.Timedelta("1h")]
+        planned = await bounded_forecast_array(
+            pvforecast_instance,
+            key="pvforecast_ac_power",
+            start_datetime=START,
+            end_datetime=START.add(days=2),
+            interval=to_duration("1 hour"),
+        )
+        assert np.isfinite(planned).all()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("former_minutes", [15, 60], ids=["former finer", "same resolution"])
+    async def test_measured_values_survive_and_are_no_forecast_slots(
+        self,
+        pvforecast_instance, former_minutes
+    ):
+        """Measurements between the slots stay, the planning still sees an hourly forecast."""
+        key = "pvforecastakkudoktor_ac_power_measured"
+        measured = {
+            START.subtract(hours=5).add(minutes=15): 700.0,  # retained history
+            START.add(hours=1, minutes=7): 800.0,  # never a forecast slot
+            START.add(hours=2, minutes=15): 900.0,  # slot of a quarter-hour forecast
+        }
+        for minutes in (former_minutes, 60):
+            pvforecast_instance.config.pvforecast.akkudoktor.resolution_minutes = minutes
+            with patch.object(
+                PVForecastAkkudoktorLocal,
+                "_request_local_forecast",
+                return_value=synthetic_openmeteo(minutes),
+            ):
+                await pvforecast_instance._update_data(force_update=True)
+            if minutes == former_minutes:
+                for date_time, value in measured.items():
+                    await pvforecast_instance.update_value(date_time, key, value)
+
+        stored = await pvforecast_instance.key_to_raw_series(key)
+        assert stored.tolist() == list(measured.values())
+        planned = await bounded_forecast_array(
+            pvforecast_instance,
+            key="pvforecast_ac_power",
+            start_datetime=START,
+            end_datetime=START.add(days=2),
+            interval=to_duration("1 hour"),
+        )
+        assert np.isfinite(planned).all()
+
+    @pytest.mark.asyncio
+    async def test_refresh_with_the_same_resolution_keeps_the_history(self, pvforecast_instance):
+        """Only another time grid removes earlier records."""
+        await pvforecast_instance.update_value(
+            START.subtract(minutes=15), "pvforecast_ac_power", 1.0
+        )
+        with patch.object(
+            PVForecastAkkudoktorLocal, "_request_local_forecast", return_value=synthetic_openmeteo(15)
+        ):
+            await pvforecast_instance._update_data(force_update=True)
+
+        history = await pvforecast_instance.key_to_raw_series(
+            "pvforecast_ac_power", start_datetime=START.subtract(minutes=15), end_datetime=START
+        )
+        assert len(history) == 1
+
+
+@pytest.mark.asyncio
+async def test_forced_update_of_the_disabled_provider(pvforecast_instance, config_eos):
+    """The legacy endpoint updates the provider while another one is configured."""
+    config_eos.pvforecast.provider = "PVForecastForecastSolar"
+    with patch.object(
+        PVForecastAkkudoktorLocal, "_request_local_forecast", return_value=synthetic_openmeteo(15)
+    ) as request:
+        await pvforecast_instance.update_data()
+        assert not request.called
+        await pvforecast_instance.update_data(force_enable=True)
+
+    assert request.called
+    power = await pvforecast_instance.key_to_raw_series("pvforecast_ac_power", start_datetime=START)
+    assert not power.empty
 
 
 async def _feed_measurements(
@@ -610,6 +728,77 @@ def test_weather_request_cache_follows_the_configuration(pvforecast_instance, mo
     assert sent == [(2, LATITUDE), (30, LATITUDE), (30, 48.14)]
 
 
+def _openmeteo_whole_utc_days(url: str, params: dict[str, Any], timeout: float) -> Mock:
+    """Answer like Open-Meteo: whole UTC days from the day of the request, end stamps."""
+    block = "minutely_15" if "minutely_15" in params else "hourly"
+    step = 15 if block == "minutely_15" else 60
+    first = to_datetime(in_timezone="UTC").start_of("day").subtract(days=params["past_days"])
+    count = (params["past_days"] + params["forecast_days"]) * 24 * 60 // step
+    times = [first.add(minutes=i * step).format("YYYY-MM-DDTHH:mm") for i in range(count)]
+    response = Mock()
+    response.url = url
+    response.raise_for_status.return_value = None
+    response.json.return_value = {
+        "elevation": 37.0,
+        block: {"time": times, **{name: [100.0] * count for name in OPENMETEO_VARIABLES}},
+    }
+    return response
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("hours", "resolution_minutes", "interval_seconds", "day"),
+    [
+        (72, 15, 900, "2026-12-18"),
+        (72, 15, 3600, "2026-12-18"),
+        (24, 15, 900, "2026-12-18"),
+        (48, 60, 3600, "2026-12-18"),
+        (47, 60, 900, "2026-12-18"),  # only the one-interval reserve adds the day
+        (22, 60, 900, "2026-12-18"),  # the reserve adds no day
+        (72, 15, 900, "2026-03-28"),  # spring DST change inside the horizon
+        (72, 15, 900, "2026-10-24"),  # autumn DST change inside the horizon
+    ],
+)
+async def test_forecast_cached_before_utc_midnight_covers_the_horizon(
+    pvforecast_instance, hours, resolution_minutes, interval_seconds, day
+):
+    """A run in the hour after UTC midnight still gets PV for its whole horizon (#1763)."""
+    pvforecast_instance.config.merge_settings_from_dict(
+        {
+            "general": {"timezone": "Europe/Berlin"},
+            "prediction": {"hours": hours},
+            "pvforecast": {"akkudoktor": {"resolution_minutes": resolution_minutes}},
+        }
+    )
+    CacheFileStore().clear(clear_all=True)
+    sent = Mock(side_effect=_openmeteo_whole_utc_days)
+
+    async def run_at(moment: DateTime) -> None:
+        with patch("pendulum.now", lambda tz=None: moment.in_timezone(tz or "Europe/Berlin")):
+            start = get_ems().set_start_datetime(
+                to_datetime(in_timezone="Europe/Berlin"), interval_seconds
+            )
+            await pvforecast_instance._update_local_data()
+            grid = build_time_grid(
+                interval_seconds=interval_seconds,
+                horizon_hours=hours,
+                tail_horizon_hours=0,
+                prediction_hours=hours,
+                start=start,
+                observation=get_ems().observation_datetime,
+            )
+            pv = await read_series(pvforecast_instance, grid, "pvforecast_ac_power", energy=True)
+            ones = np.ones(len(pv))
+            slice_forecasts(grid, pv, ones, ones, ones)
+
+    fetched = to_datetime(f"{day}T23:59:50+00:00", in_timezone="UTC")
+    with patch("akkudoktoreos.prediction.pvforecastakkudoktorlocal.requests.get", sent):
+        await run_at(fetched)
+        await run_at(fetched.add(minutes=59, seconds=59))
+
+    assert sent.call_count == 1  # the second run used the cached response
+
+
 @pytest.mark.asyncio
 async def test_weather_outage_keeps_the_previous_forecast(pvforecast_instance):
     """One dead weather API must not take the whole prediction update down.
@@ -659,8 +848,47 @@ async def test_weather_outage_without_any_forecast_still_fails(pvforecast_instan
             await pvforecast_instance._update_data(force_update=True)
 
 
-def test_remote_backend_is_the_compatible_default():
-    assert PVForecastAkkudoktorLocalCommonSettings().backend == "remote"
+def test_local_backend_is_the_default():
+    """The online forecast service is overloaded: remote is an explicit opt-in only."""
+    from akkudoktoreos.prediction.pvforecast import PVForecastCommonSettings
+
+    assert PVForecastAkkudoktorLocalCommonSettings().backend == "local"
+    assert PVForecastCommonSettings().akkudoktor.backend == "local"
+
+
+def test_backend_default_follows_the_config_file_without_a_stored_value(config_eos):
+    """EOS saves no default value, so existing installations follow the changed default.
+
+    A configuration file written by EOS never names a backend that equals the default.
+    Only an explicit opt-in to the remote service is stored, and it survives a migration.
+    """
+    from akkudoktoreos.config.configmigrate import migrate_config_data
+
+    config_eos.merge_settings_from_dict(
+        {
+            "pvforecast": {
+                "provider": "PVForecastAkkudoktor",
+                "akkudoktor": {"backend": "local", "calibration_days": 7},
+            }
+        }
+    )
+    saved = json.loads(config_eos.to_config_json())["pvforecast"]["akkudoktor"]
+    assert saved == {"calibration_days": 7}
+
+    config_eos.merge_settings_from_dict({"pvforecast": {"akkudoktor": {"backend": "remote"}}})
+    saved = json.loads(config_eos.to_config_json())["pvforecast"]["akkudoktor"]
+    assert saved == {"backend": "remote", "calibration_days": 7}
+
+    # A file saved before the default changed holds no backend: it gets the local one.
+    migrated = migrate_config_data(
+        {"pvforecast": {"provider": "PVForecastAkkudoktor", "akkudoktor": {"calibration_days": 7}}}
+    ).pvforecast
+    assert migrated.akkudoktor.backend == "local"
+    # An explicit opt-in in a file is kept.
+    migrated = migrate_config_data(
+        {"pvforecast": {"provider": "PVForecastAkkudoktor", "akkudoktor": {"backend": "remote"}}}
+    ).pvforecast
+    assert migrated.akkudoktor.backend == "remote"
 
 
 def test_calibration_rejects_inverted_bounds():
@@ -1202,3 +1430,564 @@ async def test_pv_meter_window_skips_readings_that_vanish_between_scans(
     )
 
     assert await pvforecast_instance._pv_measurement_window() is None
+
+
+@pytest.mark.asyncio
+class TestSharedMeterGrids:
+    """Compare production meter sharing with independent calibration and snow reads."""
+
+    async def test_snow_ceiling_preserves_hourly_rounding(
+        self, pvforecast_instance: PVForecastAkkudoktorLocal
+    ) -> None:
+        """Identical quarters can lead to opposite decisions at the 10 kW plant ceiling."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(
+            snow_enabled=True, snow_lookback_days=1
+        )
+        frame = await pv._forecast_frame(synthetic_openmeteo(), calibrate=False)
+        start = START.subtract(hours=1)
+        key = "pv_threshold_emr"
+        common = [(0, 0.0), (1800, 4.549880527425557), (2700, 9.23009504401125), (3600, 11.0)]
+        quarters = []
+        hourly = []
+        accepted = []
+        for point in [(2691, 8.72167120987103), (2151, 8.850415197661192)]:
+            await get_measurement().delete_by_datetime()
+            # Earlier dense readings select quarters for calibration. Recent
+            # hourly readings select hours for snow, including the final hour.
+            history = [(t, 0.0) for t in range(-172800, -86400, 900)]
+            history.extend((t, 0.0) for t in range(-86400, 0, 3600))
+            history.extend(sorted([*common, point]))
+            series = pd.Series(
+                [value for _, value in history],
+                index=pd.DatetimeIndex([start.add(seconds=t) for t, _ in history]),
+            )
+            await _feed_meters(pv, {key: series})
+            period = await pv._pv_measurement_window()
+            assert period is not None
+            calibration, snow = await pv._shared_meter_grids(frame, period)
+            assert (calibration.interval_minutes, snow.interval_minutes) == (15, 60)
+            assert isinstance(calibration.meters_kwh, dict)
+            assert isinstance(snow.meters_kwh, dict)
+            quarters.append(calibration.meters_kwh[key][-4:])
+            hourly.append(snow.meters_kwh[key][-1])
+            observations, hours = await pv._snow_observations(frame, period, snow)
+            assert (observations, hours) == await pv._snow_observations(frame, period)
+            accepted.append([value for _, _, value in observations if value > 0])
+
+        np.testing.assert_array_equal(quarters[0], quarters[1])
+        assert hourly == [11.0, 11.000000000000002]
+        assert accepted == [[11.0], []]
+
+    @pytest.mark.parametrize(
+        ("older", "recent", "resolution", "start_labels", "expected"),
+        [
+            (15, 60, 15, True, (900, 3600)),
+            (60, 15, 15, False, (3600, 900)),
+            (15, 15, 15, True, (900, 900)),
+            (60, 60, 60, True, (3600, 3600)),
+        ],
+    )
+    async def test_forecast_matches_separate_reads(
+        self,
+        pvforecast_instance: PVForecastAkkudoktorLocal,
+        older: int,
+        recent: int,
+        resolution: int,
+        start_labels: bool,
+        expected: tuple[int, int],
+    ) -> None:
+        """Infer each grid from its own history even with two unaligned meters."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(
+            calibration_days=3,
+            calibration_reference_days=9,
+            snow_enabled=True,
+            snow_lookback_days=1,
+            resolution_minutes=resolution,
+            shift_to_interval_start=start_labels,
+        )
+        data = synthetic_openmeteo(resolution)
+        frame = await pv._forecast_frame(data, calibrate=False)
+        cutoff = START.subtract(days=1, hours=2)
+        meters = {}
+        for key, bias in (("pv_east", 0.32), ("pv_west", 0.47)):
+            meters[key] = pd.concat(
+                [
+                    _unaligned_meter_series(
+                        frame, bias, first, last, cadence, interval_start_labels=start_labels
+                    )
+                    for first, last, cadence in [
+                        (START.subtract(days=10), cutoff, older),
+                        (cutoff, START, recent),
+                    ]
+                ]
+            )
+        await _feed_meters(pv, meters)
+        meter = get_measurement()
+        with patch.object(
+            PVForecastAkkudoktorLocal, "_shared_meter_grids", return_value=(None, None)
+        ):
+            separate = await pv._forecast_frame(data)
+        with patch.object(
+            type(meter), "cumulative_meter_intervals", wraps=meter.cumulative_meter_intervals
+        ) as read:
+            shared = await pv._forecast_frame(data)
+        read.assert_awaited_once()
+        windows = read.await_args_list[0].args[1]
+        assert tuple(seconds for _, _, seconds in windows) == expected
+        assert not separate["ac_power"].equals(frame["ac_power"])
+        pd.testing.assert_frame_equal(shared, separate, check_exact=True)
+
+    @pytest.mark.parametrize(
+        ("calibration", "snow", "feedback", "single", "shared"),
+        [
+            (False, False, False, 0, 0),
+            (False, False, True, 0, 0),
+            (False, True, False, 0, 0),
+            (False, True, True, 1, 0),
+            (True, False, False, 1, 0),
+            (True, False, True, 1, 0),
+            (True, True, False, 1, 0),
+            (True, True, True, 0, 1),
+        ],
+    )
+    async def test_enabled_consumers(
+        self,
+        pvforecast_instance: PVForecastAkkudoktorLocal,
+        calibration: bool,
+        snow: bool,
+        feedback: bool,
+        single: int,
+        shared: int,
+    ) -> None:
+        """Convert only for active consumers and skip all reads for the raw model."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(
+            calibration_enabled=calibration, snow_enabled=snow, snow_feedback_enabled=feedback
+        )
+        await _feed_meters(
+            pv,
+            {
+                "pv_meter": pd.Series(
+                    [0.0, 1.0], index=pd.DatetimeIndex([START.subtract(hours=1), START])
+                )
+            },
+        )
+        meter = get_measurement()
+        data = synthetic_openmeteo()
+        with (
+            patch.object(type(meter), "meter_energy_kwh", wraps=meter.meter_energy_kwh) as one,
+            patch.object(
+                type(meter), "cumulative_meter_intervals", wraps=meter.cumulative_meter_intervals
+            ) as both,
+        ):
+            await pv._forecast_frame(data, calibrate=False)
+            one.assert_not_awaited()
+            both.assert_not_awaited()
+            await pv._forecast_frame(data)
+        assert (one.await_count, both.await_count) == (single, shared)
+
+    @pytest.mark.parametrize("failed_step", [900, 3600], ids=["calibration", "snow"])
+    async def test_integration_failure_is_local_to_one_grid(
+        self, pvforecast_instance: PVForecastAkkudoktorLocal, failed_step: int
+    ) -> None:
+        """A failed integration must leave the other consumer's result intact."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(
+            snow_enabled=True, snow_lookback_days=1
+        )
+        frame = await pv._forecast_frame(synthetic_openmeteo(), calibrate=False)
+        cutoff = START.subtract(days=1, hours=2)
+        readings = pd.concat(
+            [
+                _unaligned_meter_series(frame, 0.8, START.subtract(days=6), cutoff, 15),
+                _unaligned_meter_series(frame, 0.8, cutoff, START, 60),
+            ]
+        )
+        await _feed_meters(pv, {"pv_meter": readings})
+        period = await pv._pv_measurement_window()
+        assert period is not None
+        expected_fit = await pv._fit_calibration(frame, period)
+        expected_snow = await pv._snow_observations(frame, period)
+        assert expected_fit is not None and expected_snow[0]
+
+        integrate = energy._integrate_energy_segments
+
+        def fail_one_grid(*args: Any) -> list[energy.EnergyInterval]:
+            if args[4] == failed_step:
+                raise ValueError("Integration failed for one grid")
+            return integrate(*args)
+
+        with patch.object(energy, "_integrate_energy_segments", fail_one_grid):
+            calibration, snow = await pv._shared_meter_grids(frame, period)
+            fit = await pv._fit_calibration(frame, period, calibration)
+            observations = await pv._snow_observations(frame, period, snow)
+
+        if failed_step == 900:
+            assert fit is None
+            assert observations == expected_snow
+        else:
+            assert observations == ([], None)
+            assert fit is not None
+            assert fit[0] == expected_fit[0]
+            np.testing.assert_array_equal(fit[1], expected_fit[1])
+
+    async def test_shared_conversion_failure(
+        self, pvforecast_instance: PVForecastAkkudoktorLocal, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A failed shared read keeps both existing fallbacks without retrying."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(snow_enabled=True)
+        await _feed_meters(
+            pv,
+            {
+                "pv_meter": pd.Series(
+                    [0.0, 1.0], index=pd.DatetimeIndex([START.subtract(hours=1), START])
+                )
+            },
+        )
+        data = synthetic_openmeteo()
+        with (
+            patch.object(
+                type(get_measurement()),
+                "cumulative_meter_intervals",
+                side_effect=ValueError("broken meter"),
+            ) as read,
+            caplog.at_level("ERROR"),
+        ):
+            result = await pv._forecast_frame(data)
+        read.assert_awaited_once()
+        assert "calibration: PV meter energy conversion failed" in caplog.text
+        assert "snow feedback: PV meter energy conversion failed" in caplog.text
+        raw = await pv._forecast_frame(data, calibrate=False)
+        np.testing.assert_array_equal(result["ac_power"], raw["ac_power"])
+
+    @pytest.mark.parametrize(
+        ("older", "recent", "reads"), [(15, 60, 1), (60, 15, 1), (60, 60, 0)]
+    )
+    async def test_model_only_covers_quarters(
+        self, pvforecast_instance: PVForecastAkkudoktorLocal, older: int, recent: int, reads: int
+    ) -> None:
+        """Only grids with whole slots after the first model row trigger a read."""
+        pv = pvforecast_instance
+        pv.config.pvforecast.akkudoktor = _calibration_settings(
+            snow_enabled=True, snow_lookback_days=1
+        )
+        end = WINDOW_START.add(minutes=45)
+        cutoff = end.subtract(days=1)
+        early = pd.date_range(end.subtract(days=7), cutoff, freq=f"{older}min", inclusive="left")
+        stamps = early.append(pd.date_range(cutoff, end, freq=f"{recent}min"))
+        await _feed_meters(pv, {"pv_meter": pd.Series(np.arange(len(stamps)), index=stamps)})
+        meter = get_measurement()
+        with (
+            patch.object(type(meter), "meter_energy_kwh", wraps=meter.meter_energy_kwh) as one,
+            patch.object(type(meter), "cumulative_meter_intervals") as both,
+        ):
+            await pv._forecast_frame(synthetic_openmeteo())
+        both.assert_not_awaited()
+        assert one.await_count == reads
+
+
+class TestMissingIrradiance:
+    """Open-Meteo answers null where the weather model has no irradiance."""
+
+    IRRADIANCE = ("shortwave_radiation", "diffuse_radiation", "direct_normal_irradiance")
+
+    @classmethod
+    def _response(cls, missing_from: str = "", missing_until: str = "") -> dict:
+        """Return three days from the run start on, with null in the period, for interval ends."""
+        data = synthetic_openmeteo()
+        first = data["minutely_15"]["time"].index("2025-06-15T00:00")
+        days = slice(first, first + 3 * 96)
+        block = {key: values[days] for key, values in data["minutely_15"].items()}
+        data["minutely_15"] = block
+        for variable in cls.IRRADIANCE:
+            block[variable] = [
+                None if missing_from < stamp <= missing_until else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        return data
+
+    @staticmethod
+    async def _update(provider: PVForecastAkkudoktorLocal, data: dict) -> pd.Series:
+        with patch.object(PVForecastAkkudoktorLocal, "_request_local_forecast", return_value=data):
+            await provider._update_data()
+        return await provider.key_to_raw_series("pvforecast_ac_power")
+
+    @pytest.mark.asyncio
+    async def test_keeps_the_former_forecast(self, pvforecast_instance, caplog):
+        def reported_levels() -> set[str]:
+            message = "keep the value of the previous forecast, 0 stay without a value"
+            return {record.levelname for record in caplog.records if message in record.getMessage()}
+
+        gap = self._response("2025-06-16T00:00", "2025-06-30T00:00")
+        before = await self._update(pvforecast_instance, self._response())
+        after = await self._update(pvforecast_instance, gap)
+        assert before.max() > 5000
+        pd.testing.assert_series_equal(before, after)
+        assert reported_levels() == {"WARNING"}
+
+        # The next runs do not repeat the warning, also when the time has moved into the gap.
+        caplog.clear()
+        get_ems().set_start_datetime(START.add(hours=36))
+        await self._update(pvforecast_instance, gap)
+        assert reported_levels() == {"DEBUG"}
+
+    @pytest.mark.asyncio
+    async def test_is_missing_without_a_former_forecast(self, pvforecast_instance, caplog):
+        pvforecast_instance.config.prediction.hours = 48
+        series = await self._update(
+            pvforecast_instance, self._response("2025-06-16T00:00", "2025-06-30T00:00")
+        )
+        day = series[(series.index >= "2025-06-16T06:00Z") & (series.index < "2025-06-16T18:00Z")]
+        assert day.empty
+        # The night is 0 W, the day before is known.
+        assert series[pd.Timestamp("2025-06-16T23:00Z")] == 0.0
+        assert series[pd.Timestamp("2025-06-15T11:00Z")] > 5000
+        # Nobody plans with the third day of the response.
+        missing = 48 * 4 - len(series.loc["2025-06-15":"2025-06-16"])
+        assert f"0 keep the value of the previous forecast, {missing} stay without" in caplog.text
+
+    @pytest.mark.parametrize(
+        "start, hours_until_gap, reported",
+        [
+            ("2026-03-28T10:45:00+01:00", 23, True),  # last hour of the horizon, in spring
+            ("2026-10-24T10:45:00+02:00", 24, False),  # first hour behind it, in autumn
+        ],
+    )
+    def test_the_reported_horizon_has_full_hours_over_a_clock_change(
+        self, pvforecast_instance, caplog, start, hours_until_gap, reported
+    ):
+        pvforecast_instance.config.prediction.hours = 24
+        begin = to_datetime(start, in_timezone="Europe/Berlin")
+        get_ems().set_start_datetime(begin, 900)
+        rows = pd.date_range(_utc_timestamp(begin), periods=26 * 4, freq="15min")
+        gap = rows[hours_until_gap * 4 : (hours_until_gap + 1) * 4]
+        unknown = pd.Series(rows.isin(gap), index=rows)
+        pvforecast_instance._report_irradiance_gap(unknown, missing=unknown)
+        assert ("4 stay without a value" in caplog.text) is reported
+
+    @pytest.mark.asyncio
+    async def test_a_short_gap_is_interpolated(self, pvforecast_instance):
+        full = await self._update(pvforecast_instance, self._response())
+        await pvforecast_instance.delete_by_datetime()
+        series = await self._update(
+            pvforecast_instance, self._response("2025-06-16T11:00", "2025-06-16T12:00")
+        )
+        assert len(series) == len(full)
+        assert series.to_numpy() == pytest.approx(full.to_numpy(), rel=0.02, abs=1)
+
+    @pytest.mark.asyncio
+    async def test_calibration_skips_unknown_irradiance(self, pvforecast_instance):
+        """One missing variable makes the model too low, which is not an error of the plant."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True, calibration_azimuth_bin_degrees=0
+        )
+        data = synthetic_openmeteo()
+        raw = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        await _feed_measurements(pvforecast_instance, raw, bias=1.0, key="pv_unknown_dni_emr")
+
+        # The gap covers the first and the last hour of the hourly meter only in part.
+        block = data["minutely_15"]
+        block["direct_normal_irradiance"] = [
+            None if stamp < "2025-06-15" and "09:30" < stamp[11:] <= "14:30" else value
+            for stamp, value in zip(block["time"], block["direct_normal_irradiance"])
+        ]
+        calibrated = await pvforecast_instance._forecast_frame(data)
+
+        future = slice("2025-06-16", "2025-06-17")
+        assert calibrated["ac_power"][future].sum() == pytest.approx(
+            raw["ac_power"][future].sum(), rel=0.005
+        )
+
+        # The snow feedback skips the same hours.
+        pv_window = await pvforecast_instance._pv_measurement_window()
+        observations, _ = await pvforecast_instance._snow_observations(calibrated, pv_window)
+        hours = {calibrated.index[first].hour for first, _, _ in observations}
+        assert hours == set(range(24)) - set(range(9, 15))
+
+    @pytest.mark.asyncio
+    async def test_outage_of_partly_known_days_is_excluded(self, pvforecast_instance):
+        """The little energy of the known hours does not make an outage a low-yield day."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True,
+            calibration_days=7,
+            calibration_reference_days=14,
+            calibration_azimuth_bin_degrees=0,
+        )
+        data = synthetic_openmeteo()
+        block = data["minutely_15"]
+        # Half the sunshine of the other days is far from a low-yield day.
+        for variable in self.IRRADIANCE:
+            block[variable] = [
+                value / 2 if stamp > "2025-06-10" else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        await _feed_measurements_with_recent_outage(
+            pvforecast_instance,
+            await pvforecast_instance._forecast_frame(data, calibrate=False),
+            healthy_bias=0.8,
+            outage_bias=0.2,
+            outage_days=5,
+            key="pv_undetectable_outage_emr",
+        )
+        for variable in self.IRRADIANCE:
+            block[variable] = [
+                None if stamp > "2025-06-10" and "04:30" < stamp[11:] <= "16:00" else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        frame = await pvforecast_instance._forecast_frame(data, calibrate=False)
+
+        calibration = await _fit(pvforecast_instance, frame)
+        assert calibration is not None
+        assert calibration[0] == pytest.approx(0.8, abs=0.01)
+
+    @pytest.mark.parametrize(
+        "gap_days",
+        [("08", "10", "12", "14"), ("10", "11", "12", "13", "14")],
+        ids=["every_other_day", "consecutive_days"],
+    )
+    @pytest.mark.asyncio
+    async def test_shaded_known_hours_are_no_outage(self, pvforecast_instance, caplog, gap_days):
+        """Known hours are compared with the same hours of other days, not with whole days."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True, calibration_days=7
+        )
+        data = synthetic_openmeteo()
+        plant = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        # Shaded from 15:00 on, and a lower level of the whole plant since June 8.
+        plant["ac_power"] *= np.where(plant.index.hour < 15, 1.0, 0.3)
+        plant["ac_power"] *= np.where(plant.index < pd.Timestamp("2025-06-08", tz="UTC"), 1.0, 0.8)
+        await _feed_measurements(
+            pvforecast_instance, plant, bias=1.0, key=f"pv_shaded_known_{len(gap_days)}_emr"
+        )
+        block = data["minutely_15"]
+        for variable in self.IRRADIANCE:
+            block[variable] = [
+                None if stamp[8:10] in gap_days and "00:00" < stamp[11:] <= "16:00" else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        with caplog.at_level("INFO"):
+            forecast = await pvforecast_instance._forecast_frame(data)
+
+        assert "PVForecastAkkudoktorLocal calibration over" in caplog.text
+        assert "excluded probable outage" not in caplog.text
+        day = "2025-06-17"
+        assert forecast["ac_power"][day].sum() == pytest.approx(
+            plant["ac_power"][day].sum(), rel=0.07
+        )
+
+    @classmethod
+    def _with_gap(cls, data: dict, days: tuple[str, ...], start: str, end: str) -> dict:
+        """Return the response with null in the period of the June days, for interval ends."""
+        block = dict(data["minutely_15"])
+        for variable in cls.IRRADIANCE:
+            block[variable] = [
+                None if stamp[8:10] in days and start < stamp[11:] <= end else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        return {**data, "minutely_15": block}
+
+    @pytest.mark.asyncio
+    async def test_unshaded_known_hours_hide_no_healthy_day(self, pvforecast_instance, caplog):
+        """The high ratio of unshaded known hours is no reference for the complete days."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True
+        )
+        data = synthetic_openmeteo()
+        plant = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        plant["ac_power"] *= np.where(plant.index.hour < 10, 1.0, 0.2)
+        await _feed_measurements(pvforecast_instance, plant, bias=1.0, key="pv_unshaded_known_emr")
+        data = self._with_gap(data, ("10", "11", "12", "13", "14"), "10:00", "23:45")
+        with caplog.at_level("INFO"):
+            await pvforecast_instance._forecast_frame(data)
+
+        assert "PVForecastAkkudoktorLocal calibration over" in caplog.text
+        assert "excluded probable outage" not in caplog.text
+
+    @pytest.mark.parametrize("gap", [False, True], ids=["complete", "gap"])
+    @pytest.mark.asyncio
+    async def test_gap_does_not_admit_a_partial_outage(self, pvforecast_instance, caplog, gap):
+        """A weather gap does not change which days are an outage."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True, calibration_days=7
+        )
+        data = synthetic_openmeteo()
+        plant = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        # The plant's level fell on June 6, the outage is from June 11 to June 14.
+        day = plant.index.day
+        plant["ac_power"] *= np.select([day < 6, (day >= 11) & (day < 15)], [1.0, 0.5], 0.7)
+        await _feed_measurements(
+            pvforecast_instance, plant, bias=1.0, key=f"pv_partial_outage_{gap}_emr"
+        )
+        if gap:
+            data = self._with_gap(data, ("11", "12", "13", "14"), "10:00", "12:00")
+        with caplog.at_level("INFO"):
+            forecast = await pvforecast_instance._forecast_frame(data)
+
+        assert "days [2025-06-11, 2025-06-12, 2025-06-13, 2025-06-14]" in caplog.text
+        assert forecast["ac_power"]["2025-06-17"].sum() == pytest.approx(
+            plant["ac_power"]["2025-06-17"].sum(), rel=0.01
+        )
+
+    @pytest.mark.asyncio
+    async def test_low_yield_days_with_a_gap_are_no_outage(self, pvforecast_instance, caplog):
+        """Overcast days carry too little evidence, and must not remove the days between them."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True, calibration_days=7
+        )
+        overcast_days = ("10", "12", "14")
+        data = synthetic_openmeteo()
+        block = data["minutely_15"]
+        overcast = [stamp[8:10] in overcast_days for stamp in block["time"]]
+        diffuse = [0.08 * value for value in block["shortwave_radiation"]]
+        for variable, dim in (
+            ("diffuse_radiation", diffuse),
+            ("direct_normal_irradiance", [0.0] * len(diffuse)),
+            ("shortwave_radiation", diffuse),
+        ):
+            block[variable] = np.where(overcast, dim, block[variable]).tolist()
+        plant = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        # A lower level since June 8, and the weather model is too bright on overcast days.
+        day = plant.index.day
+        plant["ac_power"] *= np.select([np.isin(day, [10, 12, 14]), day < 8], [0.4, 1.0], 0.75)
+        await _feed_measurements(pvforecast_instance, plant, bias=1.0, key="pv_overcast_gap_emr")
+        with caplog.at_level("INFO"):
+            forecast = await pvforecast_instance._forecast_frame(
+                self._with_gap(data, overcast_days, "04:30", "06:30")
+            )
+
+        assert "excluded probable outage" not in caplog.text
+        assert forecast["ac_power"]["2025-06-17"].sum() == pytest.approx(
+            plant["ac_power"]["2025-06-17"].sum(), rel=0.05
+        )
+
+    @pytest.mark.asyncio
+    async def test_calibration_of_a_partly_known_day(self, pvforecast_instance):
+        """The known hours get the factors of their azimuth, not the one of the whole day."""
+        pvforecast_instance.config.pvforecast.akkudoktor = PVForecastAkkudoktorLocalCommonSettings(
+            calibration_enabled=True
+        )
+        data = synthetic_openmeteo()
+        plant = await pvforecast_instance._forecast_frame(data, calibrate=False)
+        plant["ac_power"] *= np.where(plant["solar_azimuth"] < 180.0, 1.1, 0.6)
+        await _feed_measurements(pvforecast_instance, plant, bias=1.0, key="pv_partly_known_emr")
+        complete = await pvforecast_instance._forecast_frame(data)
+
+        block = data["minutely_15"]
+        for variable in self.IRRADIANCE:
+            block[variable] = [
+                None if "2025-06-17T00:00" < stamp <= "2025-06-17T11:00" else value
+                for stamp, value in zip(block["time"], block[variable])
+            ]
+        partly_known = await pvforecast_instance._forecast_frame(data)
+
+        afternoon = slice("2025-06-17T11:00", "2025-06-17T23:45")
+        assert partly_known["ac_power"][afternoon].sum() == pytest.approx(
+            complete["ac_power"][afternoon].sum(), rel=0.05
+        )
+        # The other days keep their calibrated total.
+        assert partly_known["ac_power"]["2025-06-18"].sum() == pytest.approx(
+            complete["ac_power"]["2025-06-18"].sum()
+        )

@@ -38,7 +38,7 @@
        "pvforecast": {
            "provider": "PVForecastAkkudoktor",
            "akkudoktor": {
-               "backend": "remote",
+               "backend": "local",
                "resolution_minutes": 15,
                "forecast_days": null,
                "past_days": null,
@@ -139,13 +139,13 @@
                "site_id": 12345
            },
            "homeassistant": {
+               "base_url": null,
+               "token": null,
                "entity_id": "sensor.pv_forecast",
                "attribute": "forecast",
                "datetime_key": "datetime",
                "value_key": "watts",
-               "value_unit": "W",
-               "base_url": null,
-               "token": null
+               "value_unit": "W"
            },
            "pvlib": {},
            "pvnode": {
@@ -242,7 +242,7 @@
        "pvforecast": {
            "provider": "PVForecastAkkudoktor",
            "akkudoktor": {
-               "backend": "remote",
+               "backend": "local",
                "resolution_minutes": 15,
                "forecast_days": null,
                "past_days": null,
@@ -343,13 +343,13 @@
                "site_id": 12345
            },
            "homeassistant": {
+               "base_url": null,
+               "token": null,
                "entity_id": "sensor.pv_forecast",
                "attribute": "forecast",
                "datetime_key": "datetime",
                "value_key": "watts",
-               "value_unit": "W",
-               "base_url": null,
-               "token": null
+               "value_unit": "W"
            },
            "pvlib": {},
            "pvnode": {
@@ -722,7 +722,7 @@
 | Name | Type | Read-Only | Default | Description |
 | ---- | ---- | --------- | ------- | ----------- |
 | attribute | `str` | `rw` | `forecast` | Entity attribute holding the forecast list. |
-| base_url | `Optional[str]` | `rw` | `None` | Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available). |
+| base_url | `Optional[str]` | `rw` | `None` | Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), e.g. with Home Assistant Container. |
 | datetime_key | `str` | `rw` | `datetime` | Key for the timestamp in each forecast entry. |
 | entity_id | `str` | `rw` | `sensor.pv_forecast` | Home Assistant entity providing the PV forecast. |
 | token | `Optional[str]` | `rw` | `None` | Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on. |
@@ -740,13 +740,13 @@
    {
        "pvforecast": {
            "homeassistant": {
+               "base_url": "http://homeassistant.local:8123",
+               "token": null,
                "entity_id": "sensor.pv1_power_now",
                "attribute": "forecast",
                "datetime_key": "datetime",
                "value_key": "watts",
-               "value_unit": "W",
-               "base_url": "http://homeassistant.local:8123",
-               "token": null
+               "value_unit": "W"
            }
        }
    }
@@ -793,7 +793,7 @@
 | ---- | ---- | --------- | ------- | ----------- |
 | albedo | `float` | `rw` | `0.25` | Ground albedo used for planes that do not set their own. |
 | apply_iam | `bool` | `rw` | `True` | Apply the ASHRAE incidence-angle modifier to the beam component. |
-| backend | `Literal['remote', 'local']` | `rw` | `remote` | Akkudoktor forecast backend: remote API or local Open-Meteo/pvlib model. |
+| backend | `Literal['remote', 'local']` | `rw` | `local` | Akkudoktor forecast backend. `local` (default) computes the forecast inside EOS from Open-Meteo weather with pvlib. `remote` uses the api.akkudoktor.net forecast service, which is overloaded and rejects some orientations; it is kept only for an explicit opt-in. |
 | calibration_azimuth_bin_degrees | `int` | `rw` | `45` | Width of the solar-azimuth bins for the correction. 0 fits a single global factor only. |
 | calibration_days | `int` | `rw` | `30` | Length of the measurement window used to fit the correction. |
 | calibration_enabled | `bool` | `rw` | `False` | Correct systematic model error against measured PV production. Requires `measurement.pv_production_emr_keys` to be configured and fed. Fits a global scale factor plus per-solar-azimuth factors, which is what catches near-field shading the horizon profile misses. |
@@ -833,7 +833,7 @@
    {
        "pvforecast": {
            "akkudoktor": {
-               "backend": "remote",
+               "backend": "local",
                "resolution_minutes": 15,
                "forecast_days": null,
                "past_days": null,

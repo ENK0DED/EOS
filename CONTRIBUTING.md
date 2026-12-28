@@ -14,10 +14,10 @@ Please report flaws or vulnerabilities in the [GitHub Issue Tracker](https://git
 
 ## Ideas & Features
 
-Issues in the [GitHub Issue Tracker](https://github.com/Akkudoktor-EOS/EOS/issues) are also fine
-to discuss ideas and features.
-
-You may first discuss the idea in the [Akkudoktor Forum](https://www.akkudoktor.net/forum/diy-energie-optimierungssystem-opensource-projekt/) before opening an issue.
+Ask questions in [Fragen und Hilfe](https://akkudoktor.net/c/akkudoktor-eos/fragen-und-hilfe/85) and discuss ideas in
+[Weiterentwicklung](https://akkudoktor.net/c/akkudoktor-eos/weiterentwicklung/132), both in the Akkudoktor forum.
+Once an idea is concrete, open a feature request in the
+[GitHub Issue Tracker](https://github.com/Akkudoktor-EOS/EOS/issues).
 
 ## Code Contributions
 
@@ -132,6 +132,12 @@ enforce the [`Conventional Commits`](https://www.conventionalcommits.org) commit
 
 You may use [`commitizen`](https://commitizen-tools.github.io/commitizen) also to create a
 commit message and commit your change.
+
+### Changelog
+
+If users notice your change, describe it in a new file `changelog.d/<name>.<category>.md`, a
+changelog fragment. Do not edit `CHANGELOG.md`; the fragments are moved there when a release is
+prepared. See `changelog.d/README.md` for the categories and an example.
 
 ### AI-assisted contributions
 

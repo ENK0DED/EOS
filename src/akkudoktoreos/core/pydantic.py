@@ -18,6 +18,7 @@ import inspect
 import json
 import uuid
 import weakref
+from contextvars import ContextVar
 from copy import deepcopy
 from typing import (
     Annotated,
@@ -249,9 +250,7 @@ class PydanticModelNestedValueMixin:
                 try:
                     idx = int(key)
                 except Exception as e:
-                    raise IndexError(
-                        f"Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{parent}', parent_key = '{parent_key}'; model = '{model}'; {e}"
-                    )
+                    raise IndexError(f"Invalid list index '{key}' at '{path}': {e}")
 
                 # Get next type from parent key type information
                 next_type = parent_key_types[len(parent_key) - 1]
@@ -297,6 +296,7 @@ class PydanticModelNestedValueMixin:
 
         Raises:
             KeyError: If a key is not found in the model.
+            AttributeError: If the model declares the key, but EOS cannot read its value.
             IndexError: If a list index is out of bounds or invalid.
 
         Example:
@@ -329,7 +329,14 @@ class PydanticModelNestedValueMixin:
                 except Exception as e:
                     raise KeyError(f"Invalid dict key at '{path}': {key}; {e}")
             elif isinstance(model, BaseModel):
-                model = getattr(model, key)
+                try:
+                    model = getattr(model, key)
+                except AttributeError:
+                    # A key that the model does not declare is a missing key. A declared key whose
+                    # value EOS cannot read keeps the AttributeError.
+                    if key in type(model).model_fields or hasattr(type(model), key):
+                        raise
+                    raise KeyError(f"Key '{key}' not found in model.") from None
             else:
                 raise KeyError(f"Key '{key}' not found in model.")
 
@@ -339,6 +346,9 @@ class PydanticModelNestedValueMixin:
         """Set a nested value in the model using a '/'-separated path.
 
         Supports modifying nested attributes and list indices while preserving Pydantic validation.
+        A member of a dictionary is validated with the whole dictionary. An item of a list, also
+        one in a dictionary below a list, is only checked for its type. A member that is a model
+        cannot be set as a dictionary: set its fields or the whole dictionary.
         Automatically initializes missing `Optional`, `Union`, `dict`, and `list` fields if necessary.
         If a missing field cannot be initialized, raises an exception.
 
@@ -385,6 +395,20 @@ class PydanticModelNestedValueMixin:
         # Proceed with core logic
         self._set_nested_value(path, value)
 
+        self._report_tracked_value(path, old_value, value)
+
+    def _tracked_paths(self) -> list[str]:
+        """Return the paths with a callback, see `track_nested_value`."""
+        return list(get_private_attr(self, "nested_value_callbacks", dict()))
+
+    def _report_tracked_value(self, path: str, old_value: Any, value: Any) -> None:
+        """Trigger the callbacks for a value that was set.
+
+        Args:
+            path (str): '/'-separated path of the value.
+            old_value (Any): The value before.
+            value (Any): The value now.
+        """
         # Trigger all callbacks whose path is a prefix of set path
         triggered = set()
         nested_value_callbacks = get_private_attr(self, "nested_value_callbacks", dict())
@@ -482,9 +506,7 @@ class PydanticModelNestedValueMixin:
                 try:
                     idx = int(key)
                 except Exception as e:
-                    raise IndexError(
-                        f"Invalid list index '{key}' at '{path}': key = '{key}'; parent = '{parent}', parent_key = '{parent_key}'; model = '{model}'; {e}"
-                    )
+                    raise IndexError(f"Invalid list index '{key}' at '{path}': {e}")
 
                 # Get next type from parent key type information
                 next_type = parent_key_types[len(parent_key) - 1]
@@ -521,7 +543,10 @@ class PydanticModelNestedValueMixin:
                 next_type = parent_key_types[len(parent_key) - 1]
 
                 if is_final_key:
-                    if (
+                    # The field checks its members. Below a list nothing else does, and a model, e.g.
+                    # a device, is set by its group or its fields.
+                    is_model = isinstance(next_type, type) and issubclass(next_type, BaseModel)
+                    if (is_model or list in parent_key_types[: len(parent_key) - 1]) and (
                         (isinstance(next_type, type) and not isinstance(value, next_type))
                         or (next_type is dict and not isinstance(value, dict))
                         or (next_type is list and not isinstance(value, list))
@@ -529,7 +554,8 @@ class PydanticModelNestedValueMixin:
                         raise TypeError(
                             f"Expected type {next_type} for key '{key}' in path '{path}', but got {type(value)}: {value}"
                         )
-                    model[key] = value
+                    # Set the whole field: its validators check the member, too.
+                    self._set_nested_value("/".join(path_elements[:-1]), {**model, key: value})
                     return
 
                 if key not in model:
@@ -993,19 +1019,21 @@ class PydanticDateTimeData(RootModel):
         if not all(isinstance(k, str) for k in value.keys()):
             raise ValueError("All keys in the dictionary must be strings.")
 
-        # Validate that no lists contain only None values
-        for v in value.values():
-            if isinstance(v, list) and all(item is None for item in v):
-                raise ValueError("Lists cannot contain only None values.")
+        # A list with only None must not cost the values of the other lists.
+        lists = [v for v in value.values() if isinstance(v, list)]
+        if lists and all(item is None for v in lists for item in v):
+            raise ValueError("Lists cannot contain only None values.")
 
         # Validate that all lists have consistent lengths (if they are lists)
-        list_lengths = [len(v) for v in value.values() if isinstance(v, list)]
+        list_lengths = [len(v) for v in lists]
         if len(set(list_lengths)) > 1:
             raise ValueError("All lists in the dictionary must have the same length.")
 
         # Validate special keys
         if "start_datetime" in value.keys():
-            value["start_datetime"] = to_datetime(value["start_datetime"])
+            value["start_datetime"] = to_datetime(
+                value["start_datetime"], in_timezone=naive_input_timezone.get()
+            )
         if "interval" in value.keys():
             value["interval"] = to_duration(value["interval"])
 
@@ -1049,13 +1077,45 @@ def _datetime_index_key(index: Any, tz: Optional[str]) -> str:
     return to_datetime(index, as_string=True, in_timezone=tz or "UTC")
 
 
+def _datetime_index_keys(index: pd.Index, tz: Optional[str]) -> list[str]:
+    """Render all keys of an index, each as `_datetime_index_key` does.
+
+    A timezone-aware datetime index is converted at once, which is several times faster than one
+    value after the other.
+
+    Args:
+        index: An index with datetime-like values.
+        tz: Timezone name of the model, or None.
+
+    Returns:
+        list[str]: The ISO 8601 datetime strings of ``index`` in ``tz``, in UTC without one.
+    """
+    if (
+        not isinstance(index, pd.DatetimeIndex)
+        or index.tz is None
+        or len(index) == 0
+        or index.hasnans
+    ):
+        return [_datetime_index_key(value, tz) for value in index]
+    timezone = to_datetime(index[0], in_timezone=tz or "UTC").timezone
+    keys = [value.isoformat() for value in index.tz_convert(timezone).to_pydatetime()]
+    if timezone is not None and timezone.name == "UTC":
+        return [key.removesuffix("+00:00") + "Z" for key in keys]
+    return keys
+
+
+# Timezone of naive times in validated input, None for the one of the host. The REST interface sets
+# the one of the location for a request, see the endpoints that receive these models.
+naive_input_timezone: ContextVar[Optional[str]] = ContextVar("naive_input_timezone", default=None)
+
+
 def _input_datetime_index_key(index: Any, tz: Optional[str]) -> str:
     """Render a datetime index key of validated input or of a row access in ``tz``.
 
-    A naive ``index`` is a local time of the host, whatever ``tz`` is. So the same input always
-    is the same row.
+    A naive ``index`` is a local time in ``naive_input_timezone``, by default of the host,
+    whatever ``tz`` is. So the same input always is the same row.
     """
-    return _datetime_index_key(to_datetime(index), tz)
+    return _datetime_index_key(to_datetime(index, in_timezone=naive_input_timezone.get()), tz)
 
 
 def _render_index_in_tz(data: Dict[str, Any], tz: Optional[str]) -> None:
@@ -1124,7 +1184,7 @@ class PydanticDateTimeDataFrame(PydanticBaseModel):
 
     @field_validator("data", mode="before")
     @classmethod
-    def validate_data(cls, v: Dict[str, Any], info: ValidationInfo) -> Dict[str, Any]:
+    def validate_data(cls, v: Dict[str, Any]) -> Dict[str, Any]:
         if not v:
             return v
 
@@ -1146,24 +1206,31 @@ class PydanticDateTimeDataFrame(PydanticBaseModel):
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid datetime string in index: {e}")
 
-        # Convert datetime columns
-        datetime_cols = info.data.get("datetime_columns", [])
-        try:
-            for dt_str, value in v.items():
-                for column_name, column_value in value.items():
-                    if column_name in datetime_cols and column_value is not None:
-                        v[dt_str][column_name] = to_datetime(
-                            column_value, in_timezone=info.data.get("tz")
-                        )
-        except (ValueError, TypeError) as e:
-            raise ValueError(f"Invalid datetime value in column: {e}")
-
         return v
 
     @model_validator(mode="after")
     def render_index_in_tz(self) -> "PydanticDateTimeDataFrame":
         """Render the index keys in ``tz``, once all fields are validated."""
         _render_index_in_tz(self.data, self.tz)
+        return self
+
+    @model_validator(mode="after")
+    def convert_datetime_columns(self) -> "PydanticDateTimeDataFrame":
+        """Convert the values of ``datetime_columns``, once all fields are validated.
+
+        A missing value becomes None, also the NaT of pandas: in JSON it would be the text "NaT",
+        which cannot be read again.
+        """
+        in_timezone = self.tz or naive_input_timezone.get()
+        try:
+            for row in self.data.values():
+                for column in row.keys() & self.datetime_columns:
+                    if pd.isna(row[column]):
+                        row[column] = None
+                    else:
+                        row[column] = to_datetime(row[column], in_timezone=in_timezone)
+        except (ValueError, TypeError) as e:
+            raise ValueError(f"Invalid datetime value in column: {e}")
         return self
 
     @field_validator("dtypes")
@@ -1506,14 +1573,13 @@ class PydanticDateTimeSeries(PydanticBaseModel):
         if tz is None and len(series.index) > 0:
             tz = _index_timezone_name(series.index) or to_timezone(as_string=True)
 
-        index = pd.Index([_datetime_index_key(dt, tz) for dt in series.index])
-        series.index = index
+        series.index = pd.Index(_datetime_index_keys(series.index, tz))
 
-        return cls(
-            data=cast(dict[str, Any], series.to_dict()),
-            dtype=str(series.dtype),
-            tz=tz,
-        )
+        # The keys are already rendered in ``tz``. Validating them would parse and render each one
+        # twice more, which takes most of the time of a long series (#1833).
+        model = cls(data={}, dtype=str(series.dtype), tz=tz)
+        model.data.update(cast(dict[str, Any], series.to_dict()))
+        return model
 
 
 def set_private_attr(

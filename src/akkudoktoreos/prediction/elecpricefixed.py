@@ -10,7 +10,7 @@ from akkudoktoreos.config.configabc import (
     ValueTimeWindowSequence,
 )
 from akkudoktoreos.prediction.elecpriceabc import ElecPriceProvider
-from akkudoktoreos.utils.datetimeutil import DateTime, to_duration
+from akkudoktoreos.utils.datetimeutil import DateTime, to_datetime, to_duration
 
 
 class ElecPriceFixedCommonSettings(SettingsBaseModel):
@@ -31,8 +31,8 @@ class ElecPriceFixedCommonSettings(SettingsBaseModel):
             "examples": [
                 {
                     "windows": [
-                        {"start_time": "00:00", "duration": "8 hours", "value": 0.288},
-                        {"start_time": "08:00", "duration": "16 hours", "value": 0.34},
+                        {"start_time": "00:00", "end_time": "08:00", "value": 0.288},
+                        {"start_time": "08:00", "end_time": "00:00", "value": 0.34},
                     ],
                 }
             ],
@@ -89,16 +89,9 @@ class ElecPriceFixed(ElecPriceProvider):
         if time_windows_seq is None or not time_windows_seq.windows:
             warning_msg = f"No time windows configured for `{raw_prediction_key}`, defaulting to 0."
             logger.warning(warning_msg)
-            # Store two values to have a default interval to be used by _apply_fees
-            end_datetime = start_datetime + interval
-            await self.update_value(start_datetime, raw_prediction_key, 0.0)
-            await self.update_value(end_datetime, raw_prediction_key, 0.0)
-            self.highest_orig_datetime = end_datetime
-            await self._store_gross_series(
-                start_datetime=start_datetime,
-                end_datetime=end_datetime + to_duration("1 second"),
-            )
-            return
+            # An empty sequence gives 0 for the whole horizon, so no price of an earlier
+            # schedule stays.
+            time_windows_seq = ValueTimeWindowSequence()
 
         logger.debug(
             f"Generating {raw_prediction_key} for {total_hours} hours starting at {start_datetime}"
@@ -115,6 +108,23 @@ class ElecPriceFixed(ElecPriceProvider):
             boundary="context",
             align_to_interval=True,
         )
+
+        if time_windows_seq.windows:
+            uncovered = [
+                slot
+                for slot in prices_kwh.index[prices_kwh == 0.0]
+                if not time_windows_seq.contains(
+                    to_datetime(slot, in_timezone=self.config.general.timezone)
+                )
+            ]
+            if uncovered:
+                logger.warning(
+                    "ElecPriceFixed: no time window for {} slots from {} on, their price is 0. "
+                    "Windows defined by `duration` leave a gap on the day the clocks go back, "
+                    "use `end_time` instead.",
+                    len(uncovered),
+                    uncovered[0],
+                )
 
         # Convert kWh → Wh
         prices_wh = prices_kwh / 1000.0

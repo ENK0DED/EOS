@@ -4,11 +4,13 @@ from urllib.parse import urlunsplit
 import requests
 from loguru import logger
 from monsterui.daisy import Loading, LoadingT
-from monsterui.franken import A, ButtonT, DivFullySpaced, P
+from monsterui.franken import A, ButtonT, DivFullySpaced, P, Span
 from requests.exceptions import RequestException
 
 import akkudoktoreos.server.dash.eosstatus as eosstatus
 from akkudoktoreos.core.coreabc import get_config
+from akkudoktoreos.core.version import __version__
+from akkudoktoreos.server.dash.translation import translate as tr
 
 
 def get_alive(eos_host: str, eos_port: Union[str, int]) -> str:
@@ -39,7 +41,32 @@ def get_alive(eos_host: str, eos_port: Union[str, int]) -> str:
     return alive
 
 
-def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request_host: str) -> str:
+def running_versions(health: Optional[dict]) -> Optional[str]:
+    """Return the version of the running EOS server, and of EOSdash if it differs.
+
+    EOSdash and the EOS server can be restarted separately, so they can run different builds.
+
+    Args:
+        health: The answer of ``GET /v1/health``, or None if the server did not answer.
+
+    Returns:
+        E.g. ``v0.4.2`` or ``v0.4.2 · EOSdash v0.4.1``; None without a version of the server.
+    """
+    server_version = (health or {}).get("version")
+    if not server_version:
+        return None
+    if server_version == __version__:
+        return f"v{server_version}"
+    return f"v{server_version} · EOSdash v{__version__}"
+
+
+def Footer(
+    eos_host: Optional[str],
+    eos_port: Optional[Union[str, int]],
+    request_host: str,
+    *,
+    api_link: bool = True,
+) -> str:
     if eos_host is None:
         eos_host = get_config().server.host
     if eos_port is None:
@@ -49,6 +76,7 @@ def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request
     url_host = f"[{public_host}]" if public_host and ":" in public_host else public_host
     docs_url = urlunsplit(("http", f"{url_host}:{eos_port}", "/docs", "", ""))
     alive_icon = None
+    versions = None
     if eos_host is None or eos_port is None:
         alive = "EOS server not given: {eos_host}:{eos_port}"
     else:
@@ -61,6 +89,7 @@ def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request
                 ),
             )
             alive = f"EOS {url_host}:{eos_port}"
+            versions = running_versions(eosstatus.eos_health)
     if alive_icon:
         alive_cls = f"{ButtonT.primary} uk-link rounded-md"
     else:
@@ -68,11 +97,12 @@ def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request
     return DivFullySpaced(
         P(
             alive_icon,
-            A(alive, href=docs_url, target="_blank", cls=alive_cls),
+            A(alive, href=docs_url, target="_blank", cls=alive_cls) if api_link else alive,
+            Span(versions, cls="ml-2 text-xs text-muted-foreground") if versions else None,
         ),
         P(
             A(
-                "Documentation",
+                tr("Documentation"),
                 href="https://akkudoktor-eos.readthedocs.io/en/latest/",
                 target="_blank",
                 cls="uk-link",
@@ -80,7 +110,7 @@ def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request
         ),
         P(
             A(
-                "Issues",
+                tr("Issues"),
                 href="https://github.com/Akkudoktor-EOS/EOS/issues",
                 target="_blank",
                 cls="uk-link",
@@ -88,7 +118,7 @@ def Footer(eos_host: Optional[str], eos_port: Optional[Union[str, int]], request
         ),
         P(
             A(
-                "GitHub",
+                tr("GitHub"),
                 href="https://github.com/Akkudoktor-EOS/EOS/",
                 target="_blank",
                 cls="uk-link",

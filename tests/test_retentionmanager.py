@@ -11,6 +11,7 @@ import pytest
 from loguru import logger
 
 import akkudoktoreos.server.retentionmanager
+from akkudoktoreos.config.config import ConfigEOS
 from akkudoktoreos.server.retentionmanager import JobState, RetentionManager
 
 # ---------------------------------------------------------------------------
@@ -53,6 +54,14 @@ class TestRetentionManager:
     # ------------------------------------------------------------------
     # Initialisation
     # ------------------------------------------------------------------
+
+    @pytest.mark.parametrize("interval", [3600.0, None])
+    def test_first_run_on_a_recently_started_host(self, interval: float | None) -> None:
+        """An enabled job runs at once, also when the host started less than its interval ago."""
+        manager = RetentionManager(lambda key: interval)
+        manager.register("planning", MagicMock(), interval_attr="ems/interval")
+        with patch("akkudoktoreos.server.retentionmanager.time.monotonic", return_value=60.0):
+            assert manager._jobs["planning"].is_due() is (interval is not None)
 
     def test_init_stores_config_getter(self) -> None:
         """The config getter passed to __init__ is stored and forwarded to jobs."""
@@ -117,6 +126,21 @@ class TestRetentionManager:
         """Unregistering a non-existent job does not raise."""
         manager = make_manager()
         manager.unregister("nonexistent")  # must not raise
+
+    def test_register_with_an_interval_that_names_no_setting_uses_the_fallback(
+        self, config_eos: ConfigEOS
+    ) -> None:
+        """A missing key is no error when the manager registers a job.
+
+        The server hands ``get_nested_value()`` of the configuration to the manager.
+        """
+        manager = RetentionManager(config_eos.get_nested_value)
+
+        manager.register(
+            "job1", MagicMock(), interval_attr="no_such_setting/interval", fallback_interval=60.0
+        )
+
+        assert manager._jobs["job1"].interval() == 60.0
 
     # ------------------------------------------------------------------
     # JobState.interval()
@@ -191,6 +215,26 @@ class TestRetentionManager:
         # last_run_at == 0.0 would make any enabled job due immediately
         assert job.last_run_at == 0.0
         assert job.is_due() is False
+
+    def test_startup_delay_concerns_only_the_first_run(self, monkeypatch) -> None:
+        """The first run is due after the delay, the next ones after the interval."""
+        now = 5000.0
+        clock = akkudoktoreos.server.retentionmanager.time
+        monkeypatch.setattr(clock, "monotonic", lambda: now)
+        settings = {"interval": 300.0, "delay": 20.0}
+        manager = RetentionManager(settings.__getitem__)
+        manager.register("job1", MagicMock(), interval_attr="interval", startup_delay_attr="delay")
+        job = manager._jobs["job1"]
+        job.started_at = now
+        now += 19.0
+        assert not job.is_due()
+        now += 1.0
+        assert job.is_due()
+        job.last_run_at = now
+        now += 299.0
+        assert not job.is_due()
+        now += 1.0
+        assert job.is_due()
 
     def test_job_is_never_due_when_disabled_regardless_of_last_run(self) -> None:
         """is_due() stays False for a disabled job even long after its last run."""
@@ -699,3 +743,42 @@ class TestRetentionManager:
         manager.register("job1", MagicMock(), interval_attr="k", on_exception=handler)
         await manager._run_job(manager._jobs["job1"])
         handler.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_run_keeps_waiting_when_activation_condition_raises_first(self) -> None:
+        """A condition that raises on its first call is retried, not fatal."""
+        manager = make_manager()
+        calls = 0
+
+        def condition() -> bool:
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise RuntimeError("not reachable yet")
+            return True
+
+        ticked = asyncio.Event()
+
+        async def tick() -> None:
+            ticked.set()
+
+        with patch.object(manager, "tick", side_effect=tick):
+            task = asyncio.create_task(
+                manager.run(
+                    tick_interval=60.0,
+                    activation_condition=condition,
+                    activation_check_interval=0.001,
+                )
+            )
+            waiter = asyncio.create_task(ticked.wait())
+            try:
+                await asyncio.wait({task, waiter}, timeout=5.0, return_when=asyncio.FIRST_COMPLETED)
+                if task.done():
+                    task.result()  # surface the exception that ended run()
+                assert ticked.is_set(), "tick loop never started"
+            finally:
+                waiter.cancel()
+                task.cancel()
+                await asyncio.gather(task, waiter, return_exceptions=True)
+
+        assert calls == 2

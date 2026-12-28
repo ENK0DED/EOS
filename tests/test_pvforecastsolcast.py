@@ -4,6 +4,7 @@ import pendulum
 import pytest
 import requests
 
+from akkudoktoreos.core.cache import CacheFileStore
 from akkudoktoreos.prediction.pvforecastsolcast import PVForecastSolcast
 
 
@@ -72,7 +73,8 @@ async def test_update_data_normalises_to_period_start_and_converts_kw(pvforecast
 
 
 def test_request_forecast_uses_site_and_bearer(pvforecast_instance):
-    with patch("requests.get", return_value=_http([])) as mock_get:
+    forecasts = [{"pv_estimate": 1.2, "period_end": "2025-01-01T12:30:00Z", "period": "PT30M"}]
+    with patch("requests.get", return_value=_http(forecasts)) as mock_get:
         pvforecast_instance._request_forecast(force_update=True)
         url = mock_get.call_args[0][0]
         assert url.endswith("/rooftop_sites/site-abc/forecasts")
@@ -81,13 +83,15 @@ def test_request_forecast_uses_site_and_bearer(pvforecast_instance):
 
 
 @pytest.mark.asyncio
-async def test_update_data_skips_when_disabled(pvforecast_instance, config_eos):
+@pytest.mark.parametrize("force_enable", [False, True])
+async def test_update_data_of_disabled_provider(pvforecast_instance, config_eos, force_enable):
+    """A disabled provider requests data only if the update is forced."""
     config_eos.merge_settings_from_dict({"pvforecast": {"provider": "PVForecastAkkudoktor"}})
-    with patch.object(pvforecast_instance, "_request_forecast") as mock_req, \
-         patch.object(PVForecastSolcast, "update_value") as mock_update:
-        await pvforecast_instance._update_data()
-        mock_req.assert_not_called()
-        mock_update.assert_not_called()
+    with patch.object(
+        pvforecast_instance, "_request_forecast", return_value={"forecasts": []}
+    ) as mock_req:
+        await pvforecast_instance.update_data(force_enable=force_enable)
+    assert mock_req.called is force_enable
 
 
 def test_request_forecast_raises_on_http_error(pvforecast_instance):
@@ -95,3 +99,31 @@ def test_request_forecast_raises_on_http_error(pvforecast_instance):
         with pytest.raises(RuntimeError) as exc_info:
             pvforecast_instance._request_forecast(force_update=True)
         assert "Failed to fetch pvforecast from Solcast" in str(exc_info.value)
+
+
+class TestRequestCache:
+    """The stored records are no part of the cache key."""
+
+    @pytest.mark.asyncio
+    async def test_updates_within_the_ttl_request_once(self, pvforecast_instance):
+        CacheFileStore().clear(clear_all=True)
+        pvforecast_instance._db_reset_state()
+        forecasts = [
+            {"pv_estimate": 1.2, "period_end": "2025-01-01T12:30:00.0000000Z", "period": "PT30M"}
+        ]
+        with patch("requests.get", return_value=_http(forecasts)) as mock_get:
+            for _ in range(3):
+                await pvforecast_instance._update_data()
+
+        assert len(pvforecast_instance.records) == 1
+        assert mock_get.call_count == 1
+
+    @pytest.mark.asyncio
+    async def test_an_answer_without_values_is_an_error_and_not_cached(self, pvforecast_instance):
+        CacheFileStore().clear(clear_all=True)
+        pvforecast_instance._db_reset_state()
+        with patch("requests.get", return_value=_http([])) as mock_get:
+            for _ in range(2):
+                with pytest.raises(ValueError, match="no PV forecast values"):
+                    await pvforecast_instance._update_data()
+        assert mock_get.call_count == 2

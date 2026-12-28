@@ -1,8 +1,8 @@
 """Native PV power forecast computed inside EOS from Open-Meteo weather with pvlib.
 
-This optional backend of PVForecastAkkudoktor does not ask a third-party service
-for PV power. It fetches raw irradiance and weather from Open-Meteo and runs the
-whole modelling chain locally with pvlib:
+This is the default backend of PVForecastAkkudoktor. It does not ask a third-party
+service for PV power. It fetches raw irradiance and weather from Open-Meteo and runs
+the whole modelling chain locally with pvlib:
 
     solar position -> horizon shading -> transposition to the module plane ->
     incidence-angle modifier -> cell temperature -> PVWatts DC -> inverter AC
@@ -45,14 +45,13 @@ from pydantic import Field, PrivateAttr, field_validator, model_validator
 
 from akkudoktoreos.config.configabc import SettingsBaseModel
 from akkudoktoreos.measurement.measurement import MeterPeriod
-from akkudoktoreos.prediction.predictionabc import cache_request
+from akkudoktoreos.prediction.predictionabc import REQUEST_CACHE_TTL, cache_request
 from akkudoktoreos.prediction.pvforecastabc import (
     PVForecastDataRecordT,
     PVForecastProvider,
 )
 from akkudoktoreos.utils.datetimeutil import (
     DateTime,
-    Duration,
     compare_datetimes,
     to_datetime,
     to_duration,
@@ -70,6 +69,10 @@ OPENMETEO_VARIABLES = (
     "diffuse_radiation",
     "direct_normal_irradiance",
 )
+IRRADIANCE_VARIABLES = OPENMETEO_VARIABLES[3:]
+
+# Longest gap in the irradiance of a daytime weather response that is interpolated.
+MAX_IRRADIANCE_GAP = pd.Timedelta(hours=1)
 
 # Snow variables. Open-Meteo serves snow depth only hourly, so both are always taken
 # from the `hourly` block, whatever the PV resolution.
@@ -140,6 +143,15 @@ class SlotWindow:
     def end_datetime(self) -> DateTime:
         """End of the last slot as a UTC DateTime."""
         return _utc_datetime(self.end)
+
+
+@dataclass
+class _MeterGrid:
+    """One consumer's grid and, for a shared conversion, its result."""
+
+    interval_minutes: int
+    window: SlotWindow | None
+    meters_kwh: dict[str, np.ndarray] | ValueError | None = None
 
 
 def _slot_window(
@@ -213,10 +225,15 @@ class PVForecastAkkudoktorLocalCommonSettings(SettingsBaseModel):
     """Common settings for the local (pvlib) PV forecast provider."""
 
     backend: Literal["remote", "local"] = Field(
-        default="remote",
+        default="local",
         json_schema_extra={
-            "description": "Akkudoktor forecast backend: remote API or local Open-Meteo/pvlib model.",
-            "examples": ["remote", "local"],
+            "description": (
+                "Akkudoktor forecast backend. `local` (default) computes the forecast inside "
+                "EOS from Open-Meteo weather with pvlib. `remote` uses the api.akkudoktor.net "
+                "forecast service, which is overloaded and rejects some orientations; it is "
+                "kept only for an explicit opt-in."
+            ),
+            "examples": ["local", "remote"],
         },
     )
 
@@ -583,6 +600,9 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
     _stale_calibration_reported_end: Optional[DateTime] = PrivateAttr(default=None)
     # Last PV reading the snow feedback last warned about as stale (warned once).
     _stale_snow_reported_end: Optional[DateTime] = PrivateAttr(default=None)
+    # Irradiance gap last warned about (warned once): the last row before it, and whether some
+    # of its intervals have no value.
+    _irradiance_gap_reported: Optional[tuple[pd.Timestamp, bool]] = PrivateAttr(default=None)
 
     @classmethod
     def provider_id(cls) -> str:
@@ -604,10 +624,14 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
 
         forecast_days = settings.forecast_days
         if forecast_days is None:
-            # +1 day so the last requested hour is still covered when the run starts
-            # late in the day.
+            # Open-Meteo answers whole UTC days, ending one interval before midnight, and a
+            # response is reused for REQUEST_CACHE_TTL: reserve both, plus the elapsed day.
             hours = self.config.prediction.hours or 48
-            forecast_days = min(MAX_FORECAST_DAYS, max(1, math.ceil(hours / 24) + 1))
+            reserve_hours = (
+                to_duration(REQUEST_CACHE_TTL).total_seconds() / 3600
+                + settings.resolution_minutes / 60
+            )
+            forecast_days = min(MAX_FORECAST_DAYS, math.ceil((hours + reserve_hours) / 24) + 1)
 
         past_days = settings.past_days
         if past_days is None:
@@ -616,12 +640,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         if settings.calibration_enabled:
             # The fit compares modelled against measured power over the same past
             # intervals, so the weather for that window has to come back with the request.
-            calibration_lookback = settings.calibration_days
-            if settings.calibration_outage_filter_enabled:
-                calibration_lookback = max(
-                    calibration_lookback, settings.calibration_reference_days
-                )
-            past_days = max(past_days, calibration_lookback)
+            past_days = max(past_days, self._calibration_lookback_days())
         if settings.snow_enabled:
             # The coverage is rebuilt from the replayed weather on every run.
             past_days = max(past_days, settings.snow_lookback_days)
@@ -636,7 +655,11 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         "pvforecast/akkudoktor",
     )
     def _request_local_forecast(self) -> Any:
-        """Fetch raw irradiance and weather from Open-Meteo."""
+        """Fetch raw irradiance and weather from Open-Meteo, or reuse the cached response."""
+        return self._fetch_open_meteo(self._settings)
+
+    def _fetch_open_meteo(self, settings: PVForecastAkkudoktorLocalCommonSettings) -> Any:
+        """Fetch raw irradiance and weather from Open-Meteo for the settings of the provider."""
         latitude = self.config.general.latitude
         longitude = self.config.general.longitude
         if latitude is None or longitude is None:
@@ -644,7 +667,6 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 "PVForecastAkkudoktorLocal needs general.latitude and general.longitude"
             )
 
-        settings = self._settings
         block = "minutely_15" if settings.resolution_minutes == 15 else "hourly"
         forecast_days, past_days = self._horizon_days()
 
@@ -700,7 +722,10 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
     # ------------------------------------------------------------------ weather
 
     def _weather_frame(self, data: Any) -> pd.DataFrame:
-        """Build a UTC-indexed weather frame from the Open-Meteo response."""
+        """Build a UTC-indexed weather frame from the Open-Meteo response.
+
+        Missing irradiance stays NaN, see ``_fill_irradiance_gaps``.
+        """
         block = "minutely_15" if self._settings.resolution_minutes == 15 else "hourly"
         raw = data[block]
 
@@ -722,11 +747,10 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 raise ValueError(f"Open-Meteo response is missing '{variable}'")
             frame[variable] = pd.concat(members, axis=1).mean(axis=1, skipna=True)
 
-        # Night rows and occasional gaps arrive as null. Irradiance is genuinely zero
-        # then; temperature and wind are interpolated so the temperature model stays
-        # defined instead of poisoning the whole row with NaN.
-        for variable in ("shortwave_radiation", "diffuse_radiation", "direct_normal_irradiance"):
-            frame[variable] = frame[variable].fillna(0.0).clip(lower=0.0)
+        # Occasional gaps arrive as null. Temperature and wind are interpolated so the
+        # temperature model stays defined instead of poisoning the whole row with NaN.
+        for variable in IRRADIANCE_VARIABLES:
+            frame[variable] = frame[variable].clip(lower=0.0)
         for variable in ("temperature_2m", "relative_humidity_2m", "wind_speed_10m"):
             frame[variable] = frame[variable].interpolate(method="time").ffill().bfill()
         frame["wind_speed_10m"] = frame["wind_speed_10m"].fillna(1.0).clip(lower=0.0)
@@ -738,6 +762,34 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             frame["snow_depth_cm"] = snow_depth
 
         return frame
+
+    def _fill_irradiance_gaps(self, weather: pd.DataFrame, elevation: pd.Series) -> pd.Series:
+        """Fill the missing irradiance of a weather frame in place where that is safe.
+
+        With the sun below the horizon it is zero. By day a gap of up to
+        ``MAX_IRRADIANCE_GAP`` is interpolated. A longer one, e.g. behind the end of the
+        weather model, says nothing about the production: it is set to zero for the
+        calculation only and reported, so that it does not become a forecast of 0 W.
+
+        Args:
+            weather: Weather frame.
+            elevation: Apparent solar elevation per row [°].
+
+        Returns:
+            Whether the irradiance of the row is unknown.
+        """
+        night = elevation <= 0.0
+        longest = MAX_IRRADIANCE_GAP // pd.Timedelta(minutes=self._settings.resolution_minutes)
+        unknown = pd.Series(False, index=weather.index)
+        for variable in IRRADIANCE_VARIABLES:
+            values = weather[variable].mask(weather[variable].isna() & night, 0.0)
+            missing = values.isna()
+            gap_length = missing.groupby((~missing).cumsum()).transform("sum")
+            filled = values.interpolate(method="time", limit_area="inside")
+            values = values.where(~missing | (gap_length > longest), filled)
+            unknown |= values.isna()
+            weather[variable] = values.fillna(0.0)
+        return unknown
 
     def _snow_weather(self, data: Any, index: pd.DatetimeIndex) -> tuple[pd.Series, pd.Series]:
         """Map Open-Meteo's hourly snow variables onto the PV weather rows.
@@ -983,6 +1035,9 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             calibrate: Apply the measurement-fitted correction and, when enabled, the
                 snow coverage. Pass False to obtain the raw clean-module model output,
                 which is what the fit itself compares against.
+
+        Returns:
+            The frame. The power is NaN where the weather lacks the irradiance by day.
         """
         import pvlib
 
@@ -1005,6 +1060,9 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
 
         solpos_solar = location.get_solarposition(solar_times)
         solpos = solpos_solar.set_axis(weather.index)
+        irradiance_unknown = self._fill_irradiance_gaps(
+            weather, solpos["apparent_elevation"]
+        ).to_numpy()
         dni_extra = pd.Series(
             np.asarray(pvlib.irradiance.get_extra_radiation(solar_times), dtype=float),
             index=weather.index,
@@ -1040,6 +1098,9 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             "ac_power": total_ac,
             "solar_elevation": solpos["apparent_elevation"].to_numpy(),
             "solar_azimuth": solpos["azimuth"].to_numpy(),
+            # The power of these rows is too low: neither the calibration nor the snow
+            # feedback may learn from it or preserve it as the energy of a day.
+            "irradiance_unknown": irradiance_unknown,
         }
         if settings.snow_enabled:
             # Rows where snow may lie on the modules. They carry no information about
@@ -1066,9 +1127,18 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             )
         ):
             pv_window = await self._pv_measurement_window()
+        calibration_grid = snow_grid = None
+        if (
+            pv_window is not None
+            and settings.calibration_enabled
+            and settings.snow_enabled
+            and settings.snow_feedback_enabled
+            and plane_ac
+        ):
+            calibration_grid, snow_grid = await self._shared_meter_grids(frame, pv_window)
         if calibrate:
             # The fit needs the raw model to compare against, which is exactly `frame`.
-            calibration = await self._fit_calibration(frame, pv_window)
+            calibration = await self._fit_calibration(frame, pv_window, calibration_grid)
             if calibration is not None:
                 global_factor, factors = calibration
                 frame = self._apply_calibration(
@@ -1087,7 +1157,9 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 np.vstack(plane_poa),
                 np.vstack(plane_tilt),
                 pv_window,
+                snow_grid,
             )
+        frame.loc[irradiance_unknown, ["dc_power", "ac_power"]] = np.nan
         return frame
 
     # ------------------------------------------------------------ calibration
@@ -1245,8 +1317,57 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             factors = updated
         return factors
 
+    def _calibration_lookback_days(self) -> int:
+        settings = self._settings
+        if settings.calibration_outage_filter_enabled:
+            return max(settings.calibration_days, settings.calibration_reference_days)
+        return settings.calibration_days
+
+    async def _meter_grid(self, frame: pd.DataFrame, period: MeterPeriod, days: int) -> _MeterGrid:
+        """Judge resolution over the lookback, then clip whole slots to model rows."""
+        start = period.last.subtract(days=days)
+        first = period.first if compare_datetimes(period.first, start).gt else start
+        minutes = await self._calibration_interval_minutes(first, period.last)
+        window = _slot_window(
+            minutes, start, period.last, (period.first, self._row_start_index(frame)[0])
+        )
+        return _MeterGrid(minutes, window)
+
+    async def _shared_meter_grids(
+        self, frame: pd.DataFrame, period: MeterPeriod
+    ) -> tuple[_MeterGrid, _MeterGrid]:
+        """Prepare both consumers before calibration, which preserves the row index."""
+        calibration = await self._meter_grid(frame, period, self._calibration_lookback_days())
+        snow = await self._meter_grid(frame, period, self._settings.snow_lookback_days)
+        grids = (calibration, snow)
+        windows = [
+            (grid.window.start_datetime, grid.window.end_datetime, grid.interval_minutes * 60)
+            for grid in grids
+            if grid.window is not None
+        ]
+        if len(windows) == 2:
+            keys = self.config.measurement.pv_production_emr_keys or []
+            try:
+                results = await self.measurement.cumulative_meter_intervals(keys, windows)
+            except ValueError as exc:
+                # Both consumers report conversion failures through their own fallback.
+                calibration.meters_kwh = snow.meters_kwh = exc
+            else:
+                for grid, meters in zip(grids, results, strict=True):
+                    if isinstance(meters, ValueError):
+                        grid.meters_kwh = meters
+                        continue
+                    try:
+                        grid.meters_kwh = {
+                            key: self.measurement.intervals_to_kwh(slots)
+                            for key, slots in meters.items()
+                        }
+                    except ValueError as exc:
+                        grid.meters_kwh = exc
+        return grids
+
     async def _pv_production_total_kwh(
-        self, start_datetime: DateTime, end_datetime: DateTime, interval: Duration
+        self, start_datetime: DateTime, end_datetime: DateTime, grid: _MeterGrid
     ) -> np.ndarray:
         """Sum the configured cumulative PV meters per interval of [start, end).
 
@@ -1259,22 +1380,29 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         Args:
             start_datetime: Start of the first slot, on the slot grid.
             end_datetime: End of the last slot, on the slot grid.
-            interval: Slot length.
+            grid: Slot length and any readings from the shared conversion.
 
         Returns:
             Energy in kWh per slot, NaN where any meter lacks full coverage; empty when
             no PV meter is configured.
         """
-        keys = self.config.measurement.pv_production_emr_keys or []
-        if not keys:
-            return np.asarray([], dtype=float)
-        meters_kwh = await self.measurement.meter_energy_kwh(
-            keys, start_datetime, end_datetime, interval
-        )
+        meters_kwh = grid.meters_kwh
+        if isinstance(meters_kwh, ValueError):
+            raise meters_kwh
+        if meters_kwh is None:
+            keys = self.config.measurement.pv_production_emr_keys or []
+            if not keys:
+                return np.asarray([], dtype=float)
+            meters_kwh = await self.measurement.meter_energy_kwh(
+                keys, start_datetime, end_datetime, to_duration(f"{grid.interval_minutes} minutes")
+            )
         return np.asarray(sum(meters_kwh.values()), dtype=float)
 
     async def _fit_calibration(
-        self, frame: pd.DataFrame, pv_window: Optional[MeterPeriod]
+        self,
+        frame: pd.DataFrame,
+        pv_window: Optional[MeterPeriod],
+        meter_grid: _MeterGrid | None = None,
     ) -> Optional[tuple[float, np.ndarray]]:
         """Fit correction factors from measured PV production against the model.
 
@@ -1287,6 +1415,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         Args:
             frame: Raw model frame of the forecast run.
             pv_window: Common period of the PV meters, read once per forecast run.
+            meter_grid: Grid planned together with the other consumer, if active.
 
         Returns:
             (global_factor, per_azimuth_bin_factors) or None when there is not enough
@@ -1305,7 +1434,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         if pv_window is None:
             logger.info("PVForecastAkkudoktorLocal calibration: no PV measurements yet - skipping.")
             return None
-        pv_min_datetime, reference_end = pv_window.first, pv_window.last
+        reference_end = pv_window.last
         if compare_datetimes(
             reference_end.add(hours=CALIBRATION_STALE_HOURS), self.ems_start_datetime
         ).lt:
@@ -1323,38 +1452,22 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 self._stale_calibration_reported_end = reference_end
                 logger.warning(message)
 
-        lookback_days = settings.calibration_days
-        if settings.calibration_outage_filter_enabled:
-            lookback_days = max(lookback_days, settings.calibration_reference_days)
-        reference_start = reference_end.subtract(days=lookback_days)
-        # Judge the meter resolution only where every PV meter reports.
-        resolution_start = (
-            pv_min_datetime
-            if compare_datetimes(pv_min_datetime, reference_start).gt
-            else reference_start
-        )
-        interval_minutes = await self._calibration_interval_minutes(resolution_start, reference_end)
+        if meter_grid is None:
+            meter_grid = await self._meter_grid(frame, pv_window, self._calibration_lookback_days())
+        interval_minutes = meter_grid.interval_minutes
         interval_hours = interval_minutes / 60.0
-        interval = to_duration(f"{interval_minutes} minutes")
-        # Bin the model rows by the interval they cover, like the meter slots.
         model_frame = frame.set_axis(self._row_start_index(frame))
-        # The model side only exists for the weather window that was requested.
-        window = _slot_window(
-            interval_minutes,
-            reference_start,
-            reference_end,
-            (pv_min_datetime, model_frame.index[0]),
-        )
+        window = meter_grid.window
         if window is None:
             logger.info(
                 "PVForecastAkkudoktorLocal calibration: measurement window too short - skipping."
             )
             return None
-        start, end = window.start_datetime, window.end_datetime
+        end = window.end_datetime
 
         try:
             measured_kwh = await self._pv_production_total_kwh(
-                start_datetime=start, end_datetime=end, interval=interval
+                window.start_datetime, end, meter_grid
             )
         except ValueError as exc:
             self.measurement.report_conversion_failure(
@@ -1386,13 +1499,11 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         samples_frame = samples_frame.reindex(grid)
         modelled_kwh = samples_frame["ac_power"].to_numpy(dtype=float) / 1000.0 * interval_hours
         azimuth = samples_frame["solar_azimuth"].to_numpy(dtype=float)
-        snow_possible = np.zeros(len(samples_frame), dtype=bool)
-        if "snow_possible" in model_frame.columns:
-            # Snow on the modules is a transient loss, not a model error. The day-level
-            # outage filter catches fully covered days, but partly covered ones would
-            # still drag the factor down.
-            snow_possible = (
-                model_frame["snow_possible"]
+
+        def any_row(column: str) -> np.ndarray:
+            """Whether the flag column is set in any model row of each meter interval."""
+            return (
+                model_frame[column]
                 .astype(float)
                 .resample(f"{interval_minutes}min", origin="epoch")
                 .max()
@@ -1401,6 +1512,15 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 .to_numpy(dtype=float)
                 > 0.0
             )
+
+        snow_possible = np.zeros(len(samples_frame), dtype=bool)
+        if "snow_possible" in model_frame.columns:
+            # Snow on the modules is a transient loss, not a model error. The day-level
+            # outage filter catches fully covered days, but partly covered ones would
+            # still drag the factor down.
+            snow_possible = any_row("snow_possible")
+
+        irradiance_unknown = any_row("irradiance_unknown")
 
         # Only fit where the model says something meaningful is being produced. Dawn and
         # dusk intervals otherwise dominate the ratio with noise.
@@ -1414,6 +1534,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             & np.isfinite(azimuth)
             & (modelled_kwh > floor_kwh)
             & (measured_kwh >= 0.0)
+            & ~irradiance_unknown
         )
         if snow_possible.any():
             excluded = int((usable & snow_possible).sum())
@@ -1461,9 +1582,49 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             # Low-yield weather days do not carry enough evidence to call an outage.
             # Half an equivalent full-load hour scales naturally with plant size.
             minimum_day_kwh = max(0.5 * self._installed_ac_capacity_w() / 1000.0, 1.0)
-            reference_candidates = daily[
-                (daily["modelled_kwh"] >= minimum_day_kwh) & np.isfinite(daily["ratio"])
+            is_candidate = (daily["modelled_kwh"] >= minimum_day_kwh) & np.isfinite(daily["ratio"])
+            is_gap_day = daily.index.isin(local_days[irradiance_unknown])
+            # A day with unknown irradiance can have little energy in its known hours
+            # without being a low-yield day. It must not hide an outage.
+            is_judged = is_candidate | is_gap_day
+
+            # The known hours can be the shaded or the unshaded ones, whose ratio is no
+            # measure for a whole day. Convert it with the same hours of the complete
+            # healthy days, as far as there are any.
+            complete = daily.loc[is_candidate & ~is_gap_day, "ratio"]
+            complete = complete[
+                complete >= complete.quantile(0.75) * settings.calibration_outage_threshold
             ]
+            samples["slot"] = np.flatnonzero(usable) % (24 * 60 // interval_minutes)
+            usual = (
+                samples[samples["local_day"].isin(complete.index)]
+                .groupby("slot")[["modelled_kwh", "measured_kwh"]]
+                .sum()
+            )
+            known = samples[
+                samples["local_day"].isin(daily.index[is_gap_day])
+                & samples["slot"].isin(usual.index)
+            ].copy()
+            if not known.empty:
+                known["usual_kwh"] = known["slot"].map(usual["modelled_kwh"])
+                known["expected_kwh"] = known["modelled_kwh"] * known["slot"].map(
+                    usual["measured_kwh"] / usual["modelled_kwh"]
+                )
+                known = known.groupby("local_day")[
+                    ["modelled_kwh", "measured_kwh", "usual_kwh", "expected_kwh"]
+                ].sum()
+                known = known[known["expected_kwh"] > 0.0]
+                usual_ratio = usual["measured_kwh"].sum() / usual["modelled_kwh"].sum()
+                daily.loc[known.index, "ratio"] = (
+                    usual_ratio * known["measured_kwh"] / known["expected_kwh"]
+                )
+                # Little energy also compared with the same hours: a low-yield day.
+                whole_day_kwh = (
+                    known["modelled_kwh"] / known["usual_kwh"] * usual["modelled_kwh"].sum()
+                )
+                low_yield_days = known.index[whole_day_kwh < minimum_day_kwh]
+                is_judged &= is_candidate | ~daily.index.isin(low_yield_days)
+            reference_candidates = daily[is_candidate]
 
             outage_days = pd.DatetimeIndex([])
             reference_ratio = float("nan")
@@ -1474,7 +1635,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 reference_ratio = float(reference_candidates["ratio"].quantile(0.75))
                 outage_limit = reference_ratio * settings.calibration_outage_threshold
                 outage_days = pd.DatetimeIndex(
-                    reference_candidates.index[reference_candidates["ratio"] < outage_limit]
+                    daily.index[is_judged & (daily["ratio"] < outage_limit)]
                 )
 
                 # A cloudy day inside a known low-production block can accidentally
@@ -1604,9 +1765,14 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
 
         # Preserve the independently fitted kWh correction for every forecast day.
         # Azimuth factors may redistribute energy within a day, but cannot change its
-        # calibrated total (apart from the physical inverter cap applied below).
+        # calibrated total (apart from the physical inverter cap applied below). The total
+        # of a day with unknown irradiance is not known: its other rows keep the factors
+        # of their azimuth.
         if global_factor is not None and len(frame) > 0:
             ac_power = frame["ac_power"].to_numpy(dtype=float)
+            irradiance_unknown = np.zeros(len(frame), dtype=bool)
+            if "irradiance_unknown" in frame.columns:
+                irradiance_unknown = frame["irradiance_unknown"].to_numpy(dtype=bool)
             group_indices: Iterable[np.ndarray]
             if isinstance(frame.index, pd.DatetimeIndex):
                 day_index = frame.index
@@ -1619,6 +1785,8 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             else:
                 group_indices = (np.arange(len(frame)),)
             for indices in group_indices:
+                if irradiance_unknown[indices].any():
+                    continue
                 model_energy = float(ac_power[indices].sum())
                 shaped_energy = float(np.dot(ac_power[indices], scale[indices]))
                 if model_energy > 0.0 and shaped_energy > 0.0:
@@ -1808,17 +1976,22 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         return coverage, corrections
 
     async def _snow_observations(
-        self, frame: pd.DataFrame, pv_window: Optional[MeterPeriod]
+        self,
+        frame: pd.DataFrame,
+        pv_window: Optional[MeterPeriod],
+        meter_grid: _MeterGrid | None = None,
     ) -> tuple[list[tuple[int, int, float]], Optional[float]]:
         """Measured PV energy per meter interval, mapped onto forecast rows.
 
         Args:
             frame: Model frame of the forecast run.
             pv_window: Common period of the PV meters, read once per forecast run.
+            meter_grid: Grid planned together with the other consumer, if active.
 
         Returns:
             (observations, interval_hours): (first_row, end_row_exclusive, kWh) per
-            complete meter interval within the lookback, and the meter interval length.
+            complete meter interval within the lookback whose irradiance is known, and the
+            meter interval length.
         """
         settings = self._settings
         if not settings.snow_feedback_enabled or not self.config.measurement.pv_production_emr_keys:
@@ -1830,7 +2003,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
                 "using the weather-only snow model."
             )
             return [], None
-        pv_first, pv_last = pv_window.first, pv_window.last
+        pv_last = pv_window.last
         if compare_datetimes(
             pv_last.add(hours=SNOW_FEEDBACK_STALE_HOURS), self.ems_start_datetime
         ).lt:
@@ -1851,23 +2024,17 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         resolution = pd.Timedelta(minutes=settings.resolution_minutes)
         row_start = self._row_start_index(frame)
 
-        lookback_start = pv_last.subtract(days=settings.snow_lookback_days)
-        resolution_start = (
-            pv_first if compare_datetimes(pv_first, lookback_start).gt else lookback_start
-        )
-        interval_minutes = await self._calibration_interval_minutes(resolution_start, pv_last)
+        if meter_grid is None:
+            meter_grid = await self._meter_grid(frame, pv_window, settings.snow_lookback_days)
+        interval_minutes = meter_grid.interval_minutes
         interval = pd.Timedelta(minutes=interval_minutes)
-
-        window = _slot_window(interval_minutes, lookback_start, pv_last, (pv_first, row_start[0]))
-        if window is None:
+        if meter_grid.window is None:
             return [], None
-        start = window.start
+        start = meter_grid.window.start
 
         try:
             measured = await self._pv_production_total_kwh(
-                start_datetime=window.start_datetime,
-                end_datetime=window.end_datetime,
-                interval=to_duration(f"{interval_minutes} minutes"),
+                meter_grid.window.start_datetime, meter_grid.window.end_datetime, meter_grid
             )
         except ValueError as exc:
             self.measurement.report_conversion_failure(
@@ -1883,6 +2050,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         ceiling_kwh = 1.1 * self._plant_peak_power_w() / 1000.0 * interval_hours
         rows_per_interval = round(interval / resolution)
         starts = row_start.tz_convert("UTC")
+        irradiance_unknown = frame["irradiance_unknown"].to_numpy(dtype=bool)
         observations: list[tuple[int, int, float]] = []
         for slot, value in enumerate(measured):
             if not np.isfinite(value) or value < 0.0 or value > ceiling_kwh:
@@ -1891,6 +2059,8 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             first_row = int(starts.searchsorted(slot_start, side="left"))
             end_row = int(starts.searchsorted(slot_start + interval, side="left"))
             if end_row - first_row != rows_per_interval:
+                continue
+            if irradiance_unknown[first_row:end_row].any():
                 continue
             observations.append((first_row, end_row, float(value)))
         return observations, interval_hours
@@ -1904,6 +2074,7 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
         plane_poa: np.ndarray,
         plane_tilt: np.ndarray,
         pv_window: Optional[MeterPeriod],
+        meter_grid: _MeterGrid | None = None,
     ) -> pd.DataFrame:
         """Reduce the forecast by the (measurement-corrected) snow coverage."""
         settings = self._settings
@@ -1913,7 +2084,21 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             scale = np.where(raw_ac > 0.0, calibrated_ac / raw_ac, 1.0)
         clear_ac = plane_ac * scale[np.newaxis, :]
 
-        observations, _ = await self._snow_observations(frame, pv_window)
+        irradiance_unknown = frame["irradiance_unknown"].to_numpy(dtype=bool)
+        if irradiance_unknown.any():
+            # Sunshine lets the snow slide off below 0 °C as well. Assume the mean of the
+            # known days at the same time of day instead of darkness.
+            index = pd.DatetimeIndex(frame.index)
+            poa_known = pd.DataFrame(plane_poa.T)
+            poa_known.loc[irradiance_unknown] = np.nan
+            poa_mean = poa_known.groupby(index.hour * 60 + index.minute).transform("mean")
+            plane_poa = np.where(
+                irradiance_unknown,
+                np.maximum(plane_poa, poa_mean.fillna(0.0).to_numpy(dtype=float).T),
+                plane_poa,
+            )
+
+        observations, _ = await self._snow_observations(frame, pv_window, meter_grid)
         coverage, corrections = self._simulate_snow_coverage(
             snowfall_cm=weather["snowfall_cm"].to_numpy(dtype=float),
             snow_depth_cm=weather["snow_depth_cm"].to_numpy(dtype=float),
@@ -1968,12 +2153,59 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             for date, value in zip(dates, values)
         )
 
+    async def _replace_forecast(self, values: list[tuple[DateTime, dict[str, Any]]]) -> None:
+        """Replace the stored forecast within the period of a new one.
+
+        Values of an earlier forecast with a finer resolution must not remain between the
+        new ones.
+
+        Args:
+            values: Date-time and record values of the new forecast, oldest first. All
+                entries have the same keys.
+        """
+        if not values:
+            return
+        start = values[0][0]
+        last = values[-1][0]
+        slot = last - values[-2][0] if len(values) > 1 else to_duration("1 hour")
+        await self._drop_off_grid_records([date_time for date_time, _ in values])
+        for key in values[0][1]:
+            await self.key_delete_by_datetime(key, start_datetime=start, end_datetime=last + slot)
+        for date_time, data in values:
+            await self.update_value(date_time, data)
+
+    def _report_irradiance_gap(self, unknown: pd.Series, missing: pd.Series) -> None:
+        """Log the intervals of the prediction horizon without irradiance, a warning once per gap.
+
+        Args:
+            unknown: Whether the irradiance of the row is unknown.
+            missing: Whether the row has no value, also none of the previous forecast.
+        """
+        start = self.ems_start_datetime
+        # Full hours like the planning; end_datetime is shifted by an hour over a clock change.
+        end = start.add(hours=self.config.prediction.hours or 0)
+        rows = unknown.index
+        gap = rows[unknown & (rows >= _utc_timestamp(start)) & (rows < _utc_timestamp(end))]
+        if gap.empty:
+            return
+        without_value = int(missing[gap].sum())
+        message = (
+            f"Open-Meteo has no irradiance for {len(gap)} daytime interval(s) of the local "
+            f"pvforecast from {to_datetime(gap[0], in_timezone=self.config.general.timezone)} on: "
+            f"{len(gap) - without_value} keep the value of the previous forecast, "
+            f"{without_value} stay without a value."
+        )
+        # The last known row before the gap stays the same while the run start moves into the gap.
+        known_until = rows[~unknown & (rows < gap[0])].max()
+        state = (known_until, without_value > 0)
+        if state == self._irradiance_gap_reported:
+            logger.debug(message)
+        else:
+            self._irradiance_gap_reported = state
+            logger.warning(message)
+
     async def _update_local_data(self, force_update: Optional[bool] = False) -> None:
         """Compute the PV forecast and store it as PVForecastDataRecord entries."""
-        if not self.enabled():
-            logger.info("PVForecastAkkudoktorLocal is disabled, skipping update.")
-            return
-
         if not self.config.pvforecast.planes:
             error_msg = "Requested PV forecast, but no planes configured."
             logger.error(f"Configuration error: {error_msg}")
@@ -2003,14 +2235,28 @@ class PVForecastAkkudoktorLocal(PVForecastProvider[PVForecastDataRecordT]):
             logger.warning("Open-Meteo returned no weather rows for local pvforecast.")
             return
 
-        for timestamp, row in frame.iterrows():
-            await self.update_value(
-                to_datetime(pd.Timestamp(str(timestamp)).to_pydatetime()),
-                {
-                    "pvforecast_dc_power": round(float(row["dc_power"]), 1),
-                    "pvforecast_ac_power": round(float(row["ac_power"]), 1),
-                },
-            )
+        frame = frame[["dc_power", "ac_power"]].rename(columns=lambda name: "pvforecast_" + name)
+        unknown = frame["pvforecast_ac_power"].isna()
+        if unknown.any():
+            # Keep what an earlier forecast says there; without one the value stays missing.
+            for key in frame.columns:
+                held = await self.key_to_raw_series(key)
+                if held.empty:
+                    continue
+                held.index = pd.DatetimeIndex(held.index).tz_convert("UTC")
+                frame[key] = frame[key].fillna(held[~held.index.duplicated()].astype(float))
+        self._report_irradiance_gap(unknown, missing=frame.isna().any(axis=1))
+        frame = frame.dropna()
+
+        await self._replace_forecast(
+            [
+                (
+                    to_datetime(pd.Timestamp(str(timestamp)).to_pydatetime()),
+                    {str(key): round(float(value), 1) for key, value in row.items()},
+                )
+                for timestamp, row in frame.iterrows()
+            ]
+        )
 
         logger.debug(
             f"Updated local pvforecast: {len(frame)} records at "

@@ -54,7 +54,9 @@ class PlanningWarning(PydanticBaseModel):
     there are too many home appliances, for the exact rule; a cycle that may already have been
     served is not planned). The other devices are planned;
     ``inverter_no_power`` (the profile of the inverter allows no power at its ambient
-    temperature; it is planned with 0 W AC power).
+    temperature; it is planned with 0 W AC power);
+    ``prediction_update_failed`` (a prediction provider failed on update; the plan uses the
+    predictions held from earlier updates, ``message`` names the cause).
     """
 
     code: str = Field(json_schema_extra={"description": "Stable identifier of the kind of note."})
@@ -68,7 +70,8 @@ class TailPlanSlot(PydanticBaseModel):
     """One slot of the optimal battery path inside the tail (diagnostic, never a control).
 
     The fields are those of the tail plan of the former optimizer; ``hour_from_start`` counts
-    from the start of the control horizon's slot 0.
+    from the start of the control horizon's slot 0. ``load_wh`` includes the expected load of the
+    appliances and of the planned heat pumps.
     """
 
     slot: int

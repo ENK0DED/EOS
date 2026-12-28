@@ -66,11 +66,17 @@ def validate_ip_or_hostname(value: str) -> str:
     is a valid hostname according to RFC 1123, which allows domain names consisting
     of alphanumeric characters and hyphens, with specific length and structure rules.
 
+    A hostname is not resolved: an outage of the name service must not make the configuration
+    invalid. An unknown host shows when it is used.
+
     Args:
         value (str): The input string to validate.
 
     Returns:
         IP address: Valid IP address or hostname.
+
+    Raises:
+        ValueError: If the string is neither.
     """
     try:
         ipaddress.ip_address(value)
@@ -85,12 +91,10 @@ def validate_ip_or_hostname(value: str) -> str:
         r"^(?=.{1,253}$)(?!-)[A-Z\d-]{1,63}(?<!-)" r"(?:\.(?!-)[A-Z\d-]{1,63}(?<!-))*\.?$",
         re.IGNORECASE,
     )
-    if not bool(hostname_regex.fullmatch(value)):
+    # A name whose last label is a number is a mistyped IP address, e.g. "192.0.2.300".
+    last_label = value.rstrip(".").rpartition(".")[2]
+    if not hostname_regex.fullmatch(value) or last_label.isdigit():
         raise ValueError(f"Not a valid hostname: {value}")
-
-    ip = socket.gethostbyname(value)
-    if ip is None:
-        raise ValueError(f"Unknown host: {value}")
 
     return value
 
@@ -307,6 +311,27 @@ def drop_root_privileges(run_as_user: Optional[str] = None) -> bool:
     return True
 
 
+def switch_user(run_as_user: Optional[str] = None) -> None:
+    """Switch to a less privileged user. Refuse to go on as root if that fails.
+
+    A process that is not root can not switch the user, e.g. in a container that is started with
+    another user. It goes on, as it has no privileges to drop.
+
+    Args:
+        run_as_user (Optional[str]): The name of the user, None to keep the current one.
+
+    Raises:
+        RuntimeError: If the process still runs as root although another user is required.
+    """
+    if drop_root_privileges(run_as_user=run_as_user):
+        return
+    if hasattr(os, "geteuid") and (os.geteuid() == 0 or os.getuid() == 0):
+        raise RuntimeError(
+            f"Could not switch to user '{run_as_user}', see the log. The server does not start as "
+            "root instead. Set the user to 'root' to run it as root on purpose."
+        )
+
+
 def fix_data_directories_permissions(run_as_user: Optional[str] = None) -> None:
     """Ensure correct ownership for data directories.
 
@@ -315,6 +340,8 @@ def fix_data_directories_permissions(run_as_user: Optional[str] = None) -> None:
 
     The function may require root privileges to change file ownership. It logs an error message
     if a path ownership can not be updated.
+
+    Symbolic links below a data directory are not followed: they can point anywhere.
 
     Args:
         run_as_user (Optional[str]): The user who should own the data directories and files.
@@ -363,7 +390,7 @@ def fix_data_directories_permissions(run_as_user: Optional[str] = None) -> None:
             for name in dirs + files:
                 path = os.path.join(root, name)
                 try:
-                    os.chown(path, uid, gid)
+                    os.chown(path, uid, gid, follow_symlinks=False)
                 except PermissionError as e:
                     error_msg = f"Permission denied while updating ownership of '{path}' to user '{run_as_user}'"
                     logger.error(error_msg)
@@ -377,11 +404,12 @@ def fix_data_directories_permissions(run_as_user: Optional[str] = None) -> None:
             os.chown(base_dir, uid, gid)
         except PermissionError as e:
             error_msg = (
-                f"Permission denied while updating ownership of '{path}' to user '{run_as_user}'"
+                f"Permission denied while updating ownership of '{base_dir}' "
+                f"to user '{run_as_user}'"
             )
             logger.error(error_msg)
         except Exception as e:
-            error_msg = f"Updating ownership failed of '{path}' to user '{run_as_user}': {e}"
+            error_msg = f"Updating ownership failed of '{base_dir}' to user '{run_as_user}': {e}"
             logger.error(error_msg)
 
     if error_msg is None:
@@ -464,6 +492,38 @@ class ServerCommonSettings(SettingsBaseModel):
             ],
         },
     )
+    mdns_enabled: bool = Field(
+        default=True,
+        json_schema_extra={
+            "description": (
+                "Announce the EOS server via mDNS/DNS-SD (Zeroconf) as "
+                "`_akkudoktor-eos._tcp`, so clients such as Home Assistant find it. Defaults "
+                "to True. A server that listens on a loopback address only (e.g. 127.0.0.1 or "
+                "localhost) is not announced unless `mdns_host` is set. A failing "
+                "announcement is logged, retried and does not stop EOS. Changes of this "
+                "setting, `mdns_host`, `host`, `port` and `eosdash_port` take effect after a "
+                "restart of EOS."
+            ),
+            "examples": [True, False],
+        },
+    )
+    mdns_host: Optional[str] = Field(
+        default=None,
+        json_schema_extra={
+            "description": (
+                "IP address to announce via mDNS instead of the detected ones. Defaults to "
+                "None: the addresses EOS listens on, the non-loopback IPv4 interface "
+                "addresses for 0.0.0.0, the IPv6 ones for :: (EOS then accepts IPv6 only). "
+                "EOS checks the detected addresses every 5 minutes and announces changes. "
+                "Set it if clients reach EOS on another address than "
+                "the detected ones, e.g. a local reverse proxy on the same port. The announced "
+                "port is always `port`. Multicast still has to reach the network: a Docker "
+                "bridge network does not forward it. Changes take effect after a restart of "
+                "EOS."
+            ),
+            "examples": [None, "198.51.100.10"],
+        },
+    )
     reload: Optional[bool] = Field(
         default=False,
         json_schema_extra={
@@ -501,6 +561,25 @@ class ServerCommonSettings(SettingsBaseModel):
         if parsed.port == 0:
             raise ValueError("EOSdash public URL port must be positive.")
         return value.rstrip("/")
+
+    @field_validator("mdns_host")
+    @classmethod
+    def validate_mdns_host(cls, value: Optional[str]) -> Optional[str]:
+        """Require an IP address that other hosts can reach, or None."""
+        if value is None:
+            return None
+        try:
+            address = ipaddress.ip_address(value)
+        except ValueError:
+            raise ValueError(f"mDNS host must be an IP address: '{value}'.")
+        if (
+            address.is_loopback
+            or address.is_unspecified
+            or address.is_link_local
+            or address.is_multicast
+        ):
+            raise ValueError(f"mDNS host must be reachable from other hosts: '{value}'.")
+        return str(address)
 
     @field_validator("host", "eosdash_host", mode="before")
     def validate_server_host(cls, value: Optional[str]) -> Optional[str]:

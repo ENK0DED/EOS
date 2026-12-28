@@ -3,18 +3,36 @@ import os
 import sys
 import traceback
 from pathlib import Path
+from uuid import UUID
 
 import psutil
+import requests
 import uvicorn
-from fasthtml.common import Base, FileResponse, JSONResponse, Script
+from fasthtml.common import (
+    Base,
+    Button,
+    FileResponse,
+    Form,
+    JSONResponse,
+    Label,
+    Option,
+    Script,
+    Select,
+)
 from loguru import logger
 from monsterui.core import FastHTML, Theme
+from monsterui.franken import ButtonT, Div
 from starlette.middleware import Middleware
 from starlette.requests import Request
+from starlette.responses import RedirectResponse, Response
 
 from akkudoktoreos.core.coreabc import get_config
 from akkudoktoreos.core.logabc import LOGGING_LEVELS
-from akkudoktoreos.core.logging import logging_track_config
+from akkudoktoreos.core.logging import (
+    logging_track_config,
+    logging_until_configured,
+    uvicorn_log_config,
+)
 from akkudoktoreos.core.version import __version__
 
 # Pages
@@ -27,16 +45,24 @@ from akkudoktoreos.server.dash.components import Page
 from akkudoktoreos.server.dash.configuration import Configuration, config_options
 from akkudoktoreos.server.dash.context import (
     IngressMiddleware,
+    display_parameters,
     safe_asset_path,
 )
 from akkudoktoreos.server.dash.footer import Footer
 from akkudoktoreos.server.dash.plan import Plan
 from akkudoktoreos.server.dash.prediction import Prediction
 from akkudoktoreos.server.dash.profile import Profile
+from akkudoktoreos.server.dash.translation import (
+    COOKIE_NAME,
+    LANGUAGE,
+    LANGUAGES,
+    LanguageMiddleware,
+)
+from akkudoktoreos.server.dash.translation import translate as tr
 from akkudoktoreos.server.dash.wizard import Wizard
 from akkudoktoreos.server.server import (
-    drop_root_privileges,
     get_default_host,
+    switch_user,
     wait_for_port_free,
 )
 from akkudoktoreos.utils.stringutil import str2bool
@@ -44,6 +70,7 @@ from akkudoktoreos.utils.stringutil import str2bool
 # Config is the EOS configuration
 # Config uses sysv args for initialisation
 # sysv host and port is set for EOSdash but expected to be set for EOS
+logging_until_configured()
 config_eos = get_config(init=True)
 
 
@@ -118,7 +145,12 @@ args, args_unknown = parser.parse_known_args()
 # -----------------------------
 
 # Set EOS config to actual environment variable & config file content
-config_eos.reset_settings()
+try:
+    config_eos.reset_settings()
+except ValueError:
+    # get_config() reported the invalid value. EOSdash runs with the default configuration like
+    # EOS, so that the user can see and correct it.
+    logger.warning("The configuration file holds an invalid value and is not in use.")
 
 # Setup parameters from args, config_eos and default
 # Remember parameters in config
@@ -199,6 +231,29 @@ if not favicon_filepath.exists():
 hdrs = (
     *BokehJS,
     Theme.green.headers(highlightjs=True),
+    # Highlight.js creates its own copy controls after the server renders the wizard.
+    # Keep those controls in the wizard's request-local language, including after a copy.
+    Script("""
+    document.addEventListener('DOMContentLoaded', () => {
+        function localizeCopyControls() {
+            const wizard = document.getElementById('wizard');
+            if (!wizard) return;
+            wizard.querySelectorAll('.hljs-copy-button').forEach(button => {
+                const text = button.dataset.copied === 'true'
+                    ? wizard.dataset.copiedLabel : wizard.dataset.copyLabel;
+                if (text && button.textContent !== text) button.textContent = text;
+            });
+            wizard.querySelectorAll('.hljs-copy-alert').forEach(alert => {
+                if (wizard.dataset.copyAlert && alert.textContent !== wizard.dataset.copyAlert)
+                    alert.textContent = wizard.dataset.copyAlert;
+            });
+        }
+        new MutationObserver(localizeCopyControls).observe(document.body, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['data-copied']
+        });
+        localizeCopyControls();
+    });
+    """),
     # Keep the scroll position when a control on the page replaces the page content.
     # Without this the content is shorter for a moment (plots not yet rendered,
     # sections closed) and the browser clamps the scroll position to the bottom.
@@ -242,7 +297,7 @@ app: FastHTML = FastHTML(
     # htmx 2: the wizard passes its step to the configuration cards through inherited hx-vals,
     # which htmx 4 (the default from python-fasthtml 0.15 on) no longer inherits implicitly.
     htmx4=False,
-    middleware=[Middleware(IngressMiddleware)],
+    middleware=[Middleware(IngressMiddleware), Middleware(LanguageMiddleware)],
     secret_key=os.getenv("EOS_SERVER__EOSDASH_SESSKEY"),  # Signing key for sessions
 )
 
@@ -292,22 +347,70 @@ def get_eosdash(request: Request):  # type: ignore
 
     return (
         Base(href=f"{root_path}/") if root_path else None,
+        Script(f"document.documentElement.lang = '{LANGUAGE.get()}';"),
         Page(
             None,
             {
-                "Plan": "/eosdash/plan",
-                "Prediction": "/eosdash/prediction",
-                "Config": "/eosdash/configuration",
-                "Profiles": "/eosdash/profile",
-                "Setup": "/eosdash/wizard",
-                "Admin": "/eosdash/admin",
-                "About": "/eosdash/about",
+                tr("Plan"): "/eosdash/plan",
+                tr("Prediction"): "/eosdash/prediction",
+                tr("Config"): "/eosdash/configuration",
+                tr("Profiles"): "/eosdash/profile",
+                tr("Setup"): "/eosdash/wizard",
+                tr("Admin"): "/eosdash/admin",
+                tr("About"): "/eosdash/about",
             },
             About(),
-            Footer(*eos_server(), request.url.hostname or "localhost"),
+            Footer(*eos_server(), request.url.hostname or "localhost", api_link=not root_path),
             "/eosdash/footer",
+            controls=Form(
+                Label(tr("Language"), fr="dashboard-language", cls="text-sm"),
+                Select(
+                    *(
+                        Option(label, value=code, selected=code == LANGUAGE.get())
+                        for code, label in LANGUAGES.items()
+                    ),
+                    id="dashboard-language",
+                    name="language",
+                    cls="uk-select uk-form-small w-auto",
+                ),
+                Button(
+                    tr("Apply"),
+                    type="submit",
+                    cls=f"{ButtonT.secondary} uk-button-small rounded-md",
+                ),
+                action="eosdash/language",
+                method="post",
+                cls="flex items-center justify-end gap-2",
+            ),
         ),
     )
+
+
+@app.post("/eosdash/language")
+def post_eosdash_language(request: Request, language: str) -> Response:
+    """Store a browser-local language preference without changing EOS settings.
+
+    Args:
+        request: Incoming request, including the ingress prefix.
+        language: Explicitly selected supported language.
+
+    Returns:
+        A redirect to the dashboard or a validation error for an unknown language.
+    """
+    if language not in LANGUAGES:
+        return Response("Unsupported language", status_code=400)
+    root = request.scope.get("root_path", "").rstrip("/")
+    response = RedirectResponse(root + "/", status_code=303)
+    response.set_cookie(
+        COOKIE_NAME,
+        language,
+        max_age=31536000,
+        path=root + "/",
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https",
+    )
+    return response
 
 
 @app.get("/eosdash/footer")
@@ -320,7 +423,11 @@ def get_eosdash_footer(request: Request):  # type: ignore
     Returns:
         Footer: The Footer component.
     """
-    return Footer(*eos_server(), request.url.hostname or "localhost")
+    return Footer(
+        *eos_server(),
+        request.url.hostname or "localhost",
+        api_link=not request.scope.get("root_path"),
+    )
 
 
 @app.get("/eosdash/about")
@@ -347,6 +454,38 @@ def get_eosdash_admin(request: Request):  # type: ignore
         Admin: The Admin page component.
     """
     return Admin(*eos_server())
+
+
+@app.get("/eosdash/admin/reports/{report_id}")
+def get_eosdash_report(report_id: str, download: bool = False) -> Response:
+    """Serve the selected report through the dashboard's configured EOS connection.
+
+    Args:
+        report_id: UUID of the requested report as a string.
+        download: Serve the report as an attachment when true.
+
+    Returns:
+        The JSON report, a 404 if unavailable, or a 502 if EOS cannot serve it.
+    """
+    try:
+        identifier = UUID(report_id)
+    except ValueError:
+        return Response(tr("Report unavailable."), status_code=404)
+    host, port = eos_server()
+    url = f"http://{host}:{port}/v1/energy-management/reports/{identifier}"
+    try:
+        report = requests.get(url, params={"download": "true"} if download else {}, timeout=10)
+        if report.status_code == 404:
+            return Response(tr("Report unavailable."), status_code=404)
+        report.raise_for_status()
+    except requests.RequestException:
+        return Response(tr("Could not load diagnostic reports."), status_code=502)
+    headers = {"Cache-Control": "no-store"}
+    if download:
+        headers["Content-Disposition"] = report.headers.get(
+            "Content-Disposition", f'attachment; filename="{identifier}.json"'
+        )
+    return Response(report.content, media_type="application/json", headers=headers)
 
 
 @app.post("/eosdash/admin")
@@ -377,16 +516,21 @@ def get_eosdash_configuration_options(  # type: ignore
 
 
 @app.get("/eosdash/configuration")
-def get_eosdash_configuration(request: Request):  # type: ignore
-    """Serve the EOSdash Configuration page.
+def get_eosdash_configuration(request: Request, search: str = "", dark: str = "") -> Div:
+    """Serve the EOSdash Config page.
+
+    The route gives only the search text and the dark mode to the page.
+    Then a GET request cannot change a configuration value.
 
     Args:
         request (Request): The incoming FastHTML request.
+        search (str): The text of the search box. An empty text shows all cards.
+        dark (str): "true" when the browser is in dark mode.
 
     Returns:
-        Configuration: The Configuration page component.
+        Div: The Config page component.
     """
-    return Configuration(*eos_server())
+    return Configuration(*eos_server(), {"search": search, "dark": dark})
 
 
 @app.put("/eosdash/configuration")
@@ -426,12 +570,12 @@ def get_eosdash_profile(request: Request, data: dict):  # type: ignore
 
     Args:
         request (Request): The incoming FastHTML request.
-        data (dict): Optional query data (e.g. dark mode).
+        data (dict): Optional query data (e.g. dark mode). Actions are left out.
 
     Returns:
         Profile: The battery profile page component.
     """
-    return Profile(*eos_server(), data)
+    return Profile(*eos_server(), display_parameters(data, "kind", "profile_name", "dark"))
 
 
 @app.post("/eosdash/profile")
@@ -454,12 +598,13 @@ def get_eosdash_wizard(request: Request, data: dict):  # type: ignore
 
     Args:
         request (Request): The incoming FastHTML request.
-        data (dict): Optional query data, the step to show in 'wizard_step'.
+        data (dict): Optional query data, the step to show in 'wizard_step'. Actions are left out.
 
     Returns:
         Wizard: The setup wizard page component.
     """
-    return Wizard(*eos_server(), data)
+    parameters = display_parameters(data, "wizard_step", "wizard_language")
+    return Wizard(*eos_server(), parameters)
 
 
 @app.post("/eosdash/wizard")
@@ -482,12 +627,12 @@ def get_eosdash_plan(request: Request, data: dict):  # type: ignore
 
     Args:
         request (Request): The incoming FastHTML request.
-        data (dict): Optional query data.
+        data (dict): Optional query data. Actions are left out.
 
     Returns:
         Plan: The Plan page component.
     """
-    return Plan(*eos_server(), data)
+    return Plan(*eos_server(), display_parameters(data, "dark", "open", "close"))
 
 
 @app.post("/eosdash/plan")
@@ -505,17 +650,18 @@ def post_eosdash_plan(request: Request, data: dict):  # type: ignore
 
 
 @app.get("/eosdash/prediction")
-def get_eosdash_prediction(request: Request, data: dict):  # type: ignore
+def get_eosdash_prediction(request: Request, data: dict) -> str:
     """Serve the EOSdash Prediction page.
 
     Args:
         request (Request): The incoming FastHTML request.
-        data (dict): Optional query data.
+        data (dict): Optional query data, for example dark mode.
+            The route gives the page only the dark mode.
 
     Returns:
         Prediction: The Prediction page component.
     """
-    return Prediction(*eos_server(), data)
+    return Prediction(*eos_server(), display_parameters(data, "dark"))
 
 
 @app.get("/eosdash/health")
@@ -555,10 +701,10 @@ def get_eosdash_assets(request: Request, filepath: str):  # type: ignore
     try:
         asset_filepath = safe_asset_path(filepath)
     except ValueError:
-        return {"error": "Forbidden"}, 403
+        return JSONResponse({"error": "Forbidden"}, status_code=403)
 
     if not asset_filepath.exists() or not asset_filepath.is_file():
-        return {"error": "File not found"}, 404
+        return JSONResponse({"error": "File not found"}, status_code=404)
 
     return FileResponse(path=asset_filepath)
 
@@ -587,7 +733,7 @@ def run_eosdash() -> None:
         run_as_user = None
 
     # Drop root privileges if running as root
-    drop_root_privileges(run_as_user=run_as_user)
+    switch_user(run_as_user=run_as_user)
 
     # Wait for EOSdash port to be free - e.g. in case of restart
     wait_for_port_free(config_eosdash["eosdash_port"], timeout=120, waiting_app_name="EOSdash")
@@ -610,6 +756,7 @@ def run_eosdash() -> None:
             host=config_eosdash["eosdash_host"],
             port=config_eosdash["eosdash_port"],
             log_level=uv_log_level,
+            log_config=uvicorn_log_config(uv_log_level),
             access_log=config_eosdash["access_log"],
             reload=config_eosdash["reload"],
             proxy_headers=True,

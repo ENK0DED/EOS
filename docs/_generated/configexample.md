@@ -8,6 +8,8 @@
                "HomeAssistant"
            ],
            "homeassistant": {
+               "base_url": null,
+               "token": null,
                "config_entity_ids": null,
                "load_emr_entity_ids": null,
                "grid_export_emr_entity_ids": null,
@@ -20,6 +22,17 @@
            "nodered": {
                "host": "127.0.0.1",
                "port": 1880
+           },
+           "mqtt": {
+               "host": null,
+               "port": null,
+               "username": null,
+               "password": null,
+               "discovery_prefix": "homeassistant",
+               "base_topic": "eos",
+               "homeassistant_discovery": true,
+               "solution_keys": null,
+               "device_ids": null
            }
        },
        "cache": {
@@ -69,6 +82,7 @@
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -101,7 +115,8 @@
                    "full_charge_hold_hours": null,
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
-                   "reserve_soc_time_windows": null
+                   "reserve_soc_time_windows": null,
+                   "reserve_mode": "window"
                }
            },
            "max_batteries": 1,
@@ -110,7 +125,7 @@
                    "device_id": "ev0",
                    "capacity_estimation": null,
                    "capacity_estimate": null,
-                   "battery_profile": "generic-lfp",
+                   "battery_profile": "generic-ev",
                    "profile_adjustment": {
                        "nominal_capacity_wh": 60000,
                        "max_charge_power_w": null,
@@ -138,6 +153,7 @@
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -170,7 +186,8 @@
                    "full_charge_hold_hours": null,
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
-                   "reserve_soc_time_windows": null
+                   "reserve_soc_time_windows": null,
+                   "reserve_mode": "window"
                }
            },
            "max_electric_vehicles": 1,
@@ -341,7 +358,7 @@
        "optimization": {
            "interval_sec": 3600,
            "horizon_hours": 24,
-           "measurement_max_age_seconds": 300,
+           "measurement_max_age_seconds": 900,
            "tail_horizon_hours": 48,
            "terminal_value_mode": "AUTO",
            "terminal_value_euro_per_kwh": 0.0,
@@ -378,7 +395,7 @@
        "pvforecast": {
            "provider": "PVForecastAkkudoktor",
            "akkudoktor": {
-               "backend": "remote",
+               "backend": "local",
                "resolution_minutes": 15,
                "forecast_days": null,
                "past_days": null,
@@ -479,13 +496,13 @@
                "site_id": 12345
            },
            "homeassistant": {
+               "base_url": null,
+               "token": null,
                "entity_id": "sensor.pv_forecast",
                "attribute": "forecast",
                "datetime_key": "datetime",
                "value_key": "watts",
-               "value_unit": "W",
-               "base_url": null,
-               "token": null
+               "value_unit": "W"
            },
            "pvlib": {},
            "pvnode": {
@@ -578,6 +595,8 @@
            "eosdash_public_url": "https://energy.example.com/dashboard",
            "eosdash_supervise_interval_sec": 10,
            "run_as_user": null,
+           "mdns_enabled": true,
+           "mdns_host": null,
            "reload": true
        },
        "thermal": {
@@ -608,7 +627,7 @@
            "pattern_polish_seconds": 0.0,
            "plan_ttl_seconds": 1800,
            "absence_delay_seconds": 1800,
-           "measurement_max_age_seconds": 180,
+           "measurement_max_age_seconds": 600,
            "presence_max_age_seconds": 90
        },
        "utils": {},

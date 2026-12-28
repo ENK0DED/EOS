@@ -157,6 +157,7 @@ class PVForecastPVNode(PVForecastProvider):
     @cache_request(
         "general/latitude",
         "general/longitude",
+        "general/timezone",
         "pvforecast/planes",
         "pvforecast/pvnode",
     )
@@ -186,8 +187,12 @@ class PVForecastPVNode(PVForecastProvider):
             logger.error(f"Failed to fetch pvforecast from pvnode: {e}")
             raise RuntimeError("Failed to fetch pvforecast from pvnode API") from e
 
+        answer = response.json()
+        if not self._extract_values(answer):
+            # Raise here, so that the answer is not cached.
+            raise ValueError("The answer of the pvnode API holds no PV forecast values.")
         self.update_datetime = to_datetime(in_timezone=self.config.general.timezone)
-        return response.json()
+        return answer
 
     def _inline_body(self) -> dict:
         """Build the inline-mode request body from latitude/longitude + planes."""
@@ -224,11 +229,7 @@ class PVForecastPVNode(PVForecastProvider):
 
     async def _update_data(self, force_update: Optional[bool] = False) -> None:
         """Update forecast data in the PVForecastDataRecord format."""
-        if not self.enabled():
-            logger.info("PVForecastPVNode is disabled, skipping update.")
-            return
-
-        body = self._request_forecast(force_update=force_update)  # type: ignore[call-arg]
+        body = await self._run_request(self._request_forecast, force_update=force_update)
         rows = self._extract_values(body)
 
         for date, power_w in rows:

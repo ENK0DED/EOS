@@ -6,7 +6,7 @@ decides: one value per device and slot for each control. Neither knows how a pla
 """
 
 from dataclasses import dataclass, field, replace
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 
 import numpy as np
 
@@ -57,6 +57,9 @@ class PlanningProblem:
         slot_duration_h: Duration of a slot [h].
         pv_wh: PV generation per slot [Wh].
         load_wh: Base load per slot [Wh] (without appliances, vehicles and grid charging).
+        load_margin_wh: Part of ``load_wh`` that stands for battery reserves planned as a margin
+            on the load forecast [Wh]; empty without one. The plan provides for it as for the
+            rest of the load. The terminal value leaves it out, as the tail does.
         import_price_per_wh: Price of grid import per slot [EUR/Wh].
         feed_in_tariff_per_wh: Remuneration of grid export per slot [EUR/Wh].
         batteries: House batteries. Plan arrays follow this order.
@@ -95,6 +98,7 @@ class PlanningProblem:
     tail_load_wh: np.ndarray = field(default_factory=lambda: np.zeros(0))
     tail_import_price_per_wh: np.ndarray = field(default_factory=lambda: np.zeros(0))
     tail_feed_in_tariff_per_wh: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    load_margin_wh: np.ndarray = field(default_factory=lambda: np.zeros(0))
 
     def __post_init__(self) -> None:
         """Validate the data and prepare the arrays of the compiled kernel."""
@@ -134,6 +138,11 @@ class PlanningProblem:
             != 1
         ):
             raise ValueError("The four tail series must have equal length.")
+        object.__setattr__(self, "load_margin_wh", _series(self.load_margin_wh, "load_margin_wh"))
+        if len(self.load_margin_wh) not in (0, slots):
+            raise ValueError(f"load_margin_wh must be empty or have {slots} values like pv_wh.")
+        if np.any(self.load_margin_wh < 0.0):
+            raise ValueError("load_margin_wh must not be negative.")
         if not self.slot_duration_h > 0.0:
             raise ValueError("slot_duration_h must be positive.")
         if not 0.0 < self.first_slot_fraction <= 1.0:
@@ -187,8 +196,9 @@ class PlanningProblem:
                 nan if self.grid.export_limit_w is None else self.grid.export_limit_w,
             ]
         )
+        # Not cut at the ceiling: a battery above it, e.g. after a periodic full charge, holds the
+        # energy. The ceiling only bars further charging.
         initial_soc = fields[:, 5] / 100 * fields[:, 0]
-        max_soc = fields[:, 7] / 100 * fields[:, 0]
         cache = {
             "constants": constants,
             "storage_fields": fields,
@@ -205,10 +215,24 @@ class PlanningProblem:
             "load_axis": axis,
             "load_levels": levels,
             "load_values": values,
-            "initial_soc_wh": np.minimum(initial_soc, max_soc),
+            "initial_soc_wh": initial_soc,
         }
         object.__setattr__(self, "_kernel_cache", cache)
         return cache
+
+
+class BatteryControls(NamedTuple):
+    """The control values of one battery in one slot, as stored in a ``Plan``.
+
+    The order is the column order of the battery action tables
+    (``COL_GRID``, ``COL_DISCHARGE``, ``COL_PV``, ``COL_EXPORT``), so the tuple can be
+    compared with a table row via ``np.asarray``.
+    """
+
+    grid_charge: float
+    discharge_limit: float
+    pv_charge: float
+    export: float
 
 
 @dataclass
@@ -223,7 +247,10 @@ class Plan:
             discharge power, shape ``(batteries, slots)``. The battery covers at most
             this share of the maximum power of the remaining load, never more than the load;
             0 forbids discharging into the house.
-        battery_pv_charge: 1 where the battery may charge from PV surplus, else 0.
+        battery_pv_charge: PV charge ceiling per battery as factor of its rated charge power,
+            shape ``(batteries, slots)``. 1 lets the battery take the whole PV surplus, 0 forbids
+            PV charging. Between them the battery takes at most this power and the rest of the
+            surplus is fed in.
         battery_export: Grid export level per battery, factor of its rated discharge power
             (direct marketing only; 0 = no export), shape ``(batteries, slots)``.
         vehicle_charge: Charge level per vehicle, factor of its rated charge power,

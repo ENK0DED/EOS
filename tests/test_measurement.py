@@ -1,7 +1,8 @@
 import asyncio
 import json
+from pathlib import Path
 from threading import Event, get_ident
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock, patch
 
 import numpy as np
 import pandas as pd
@@ -13,17 +14,21 @@ from httpx import ASGITransport, AsyncClient
 from pendulum import datetime, duration
 from pydantic import ValidationError
 
+from akkudoktoreos.core import pydantic as pydantic_models
 from akkudoktoreos.core.coreabc import get_database, get_measurement
 from akkudoktoreos.core.dataabc import DataSequence
 from akkudoktoreos.core.databaseabc import DatabaseTimestamp
 from akkudoktoreos.core.pydantic import PydanticDateTimeSeries
+from akkudoktoreos.measurement import energy
 from akkudoktoreos.measurement.energy import hourly_energy_to_meter_readings
 from akkudoktoreos.measurement.measurement import (
+    Measurement,
     MeasurementChannelSettings,
     MeasurementCommonSettings,
     MeasurementDataRecord,
 )
 from akkudoktoreos.measurement.quality import MeasurementSample, SampleQuality
+from akkudoktoreos.server.rest.error import register_problem_handlers
 from akkudoktoreos.server.rest.measurement import router as measurement_router
 from akkudoktoreos.utils.datetimeutil import (
     compare_datetimes,
@@ -187,6 +192,31 @@ class TestMeasurementDataRecord:
         for key in record.config.measurement.keys:
             assert key in keys
 
+    def test_configured_data_keys_reads_devices_once_and_does_not_mutate(self, record):
+        """`configured_data_keys()` must read `devices.measurement_keys` once without mutating."""
+        from unittest.mock import PropertyMock, patch
+
+        shared_keys = ["dish_washer_mr"]
+        with (
+            patch.object(
+                type(record.config.measurement),
+                "keys",
+                new_callable=PropertyMock,
+                return_value=shared_keys,
+            ),
+            patch.object(
+                type(record.config.devices),
+                "measurement_keys",
+                new_callable=PropertyMock,
+                return_value=["device_key_1", "dish_washer_mr"],
+            ) as device_keys_mock,
+        ):
+            result = MeasurementDataRecord.configured_data_keys()
+
+        assert device_keys_mock.call_count == 1
+        assert shared_keys == ["dish_washer_mr"]
+        assert result == ["dish_washer_mr", "device_key_1"]
+
 
 @pytest.mark.asyncio
 class TestMeasurement:
@@ -296,6 +326,50 @@ class TestMeasurement:
         assert {key: returned[key] for key in values} == values
         assert await measurement_eos.key_to_value("load0_mr", start) == 999.0
 
+    async def test_series_answer_is_not_validated_again(
+        self, measurement_eos: DataSequence, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The answer is the JSON of the model, with null for a missing value."""
+        from akkudoktoreos.server.eos import app
+
+        start = to_datetime("2023-01-02T00:00:00Z", in_timezone="UTC")
+        await measurement_eos.update_value(start, "load0_mr", float("nan"))
+        render = Mock(wraps=pydantic_models._render_index_in_tz)
+        monkeypatch.setattr(pydantic_models, "_render_index_in_tz", render)
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get(
+                "/v1/measurement/series",
+                params={
+                    "key": "load0_mr",
+                    "start_datetime": start.to_iso8601_string(),
+                    "dropna": False,
+                },
+            )
+
+        assert response.headers["content-type"] == "application/json"
+        assert response.json() == {
+            "data": {"2023-01-02T00:00:00Z": None},
+            "dtype": "float64",
+            "tz": "UTC",
+        }
+        assert render.call_count == 1
+
+    async def test_series_value_that_is_no_json_is_a_server_error(
+        self, measurement_eos: DataSequence
+    ) -> None:
+        """The request is fine, so the answer is not 400."""
+        from akkudoktoreos.server.eos import app
+
+        start = to_datetime("2023-01-02T00:00:00Z", in_timezone="UTC")
+        await measurement_eos.update_value(start, "load0_mr", "\ud800")
+
+        transport = ASGITransport(app=app, raise_app_exceptions=False)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/v1/measurement/series", params={"key": "load0_mr"})
+
+        assert response.status_code == 500
+
     async def test_interval_count(self, measurement_eos):
         """Test interval count calculation."""
         start = to_datetime("2023-01-01T00:00:00")
@@ -386,6 +460,77 @@ class TestMeasurement:
                 to_datetime("2023-01-01T05:00:00"),
                 to_duration(-3600),
             )
+
+    @pytest.mark.parametrize(
+        ("day", "zone", "context"),
+        [
+            ("2025-03-30", "Europe/Berlin", 120),
+            ("2025-10-26", "Europe/Berlin", 3600),
+            ("2025-01-01", "Asia/Kathmandu", 900),
+        ],
+    )
+    async def test_cumulative_meter_intervals_match_independent_reads(
+        self, measurement_eos: Measurement, day: str, zone: str, context: int
+    ) -> None:
+        """Both edges, missing readings, quality flags and resets match separate reads."""
+        meter = measurement_eos
+        meter.config.measurement.energy_context_seconds = context
+        start = to_datetime(f"{day}T00:00:00Z", in_timezone=zone)
+        keys = ["load0_mr", "load1_mr"]
+        for key in keys:
+            offsets = [0, 3600, 7200] if key == keys[0] else [0, 301, 1750, 3600, 6940, 7200]
+            await meter.import_samples(
+                [
+                    MeasurementSample(
+                        key=key,
+                        date_time=start.add(seconds=t),
+                        value=None if t == 1750 else t / 3600,
+                        quality=SampleQuality(
+                            status="estimated" if t == 301 else "measured", reset=t == 6940
+                        ),
+                    )
+                    for t in offsets
+                ]
+            )
+        end = start.add(hours=2)
+        windows = [
+            (start, end, 3600),
+            (start.add(minutes=30), end, 900),
+            (start, end.subtract(minutes=30), 900),
+            (start.add(minutes=15), start.add(minutes=30), 900),
+        ]
+        with (
+            patch.object(type(meter), "db_iterate_records", wraps=meter.db_iterate_records) as scan,
+            patch.object(energy, "_energy_segments", wraps=energy._energy_segments) as prepare,
+        ):
+            results = await meter.cumulative_meter_intervals(keys, windows)
+        scan.assert_called_once()
+        assert prepare.call_count == len(keys)
+        for (left, right, seconds), result in zip(windows, results, strict=True):
+            assert not isinstance(result, ValueError)
+            for key in keys:
+                assert result[key] == await meter.energy_intervals(key, left, right, seconds)
+        if context == 120:
+            assert not isinstance(results[1], ValueError)
+            assert not isinstance(results[2], ValueError)
+            assert [slot.energy_wh for slot in results[1][keys[0]][:2]] == [None, None]
+            assert [slot.energy_wh for slot in results[2][keys[0]][-2:]] == [None, None]
+
+    async def test_cumulative_meter_intervals_reject_invalid_windows(
+        self, measurement_eos: Measurement
+    ) -> None:
+        """Validate all grids before integrating any segments."""
+        start = to_datetime("2025-01-01", in_timezone="UTC")
+        end = start.add(hours=1)
+        assert await measurement_eos.cumulative_meter_intervals(["load0_mr"], []) == []
+        for window, reason in [
+            ((start, start, 900), "positive range"),
+            ((end, start, 900), "positive range"),
+            ((start, end, 0), "Positive integer"),
+            ((start.naive(), end, 900), "Explicit timezone"),
+        ]:
+            with pytest.raises(ValueError, match=reason):
+                await measurement_eos.cumulative_meter_intervals(["load0_mr"], [window])
 
     async def test_keys_first_and_last_datetime(self, measurement_eos):
         """First and last valid reading per key, each key on its own.
@@ -594,7 +739,7 @@ class TestMeasurement:
 
     async def test_load_total_kwh_no_data(self, measurement_eos):
         """Test total load calculation with no data."""
-        measurement_eos.records = []
+        measurement_eos._db_reset_state()
         start_datetime = to_datetime("2023-01-01T00:00:00")
         end_datetime = to_datetime("2023-01-01T03:00:00")
         interval = duration(hours=1)
@@ -738,12 +883,50 @@ class TestMeasurementFileRestore:
         assert await measurement.load() is False
         assert measurement.records == []
 
+        # The next save writes a new file; the former one stays for a repair.
+        assert await measurement.save()
+        path = measurement._measurement_file_path()
+        (kept,) = path.parent.glob("measurement.json.invalid-*")
+        assert kept.read_text(encoding="utf-8") == payload
+
     @pytest.mark.asyncio
     async def test_database_success_does_not_read_json(self, file_measurements, monkeypatch):
         measurement = file_measurements
         measurement._measurement_file_path().write_text("invalid json", encoding="utf-8")
         monkeypatch.setattr(DataSequence, "load", AsyncMock(return_value=True))
         assert await measurement.load()
+
+    @pytest.mark.asyncio
+    async def test_failed_write_reports_failure_and_keeps_the_file(
+        self, file_measurements, monkeypatch
+    ):
+        measurement = file_measurements
+        await measurement.update_value("2026-09-16T08:00:00Z", "meter", 123.5)
+        assert await measurement.save()
+        path = measurement._measurement_file_path()
+        before = path.read_text(encoding="utf-8")
+
+        def write_partly(self, data, **kwargs):
+            with self.open("w", encoding="utf-8") as file:
+                file.write(data[:10])
+            raise OSError(28, "No space left on device")
+
+        with monkeypatch.context() as patched:
+            patched.setattr(Path, "write_text", write_partly)
+            assert await measurement.save() is False
+
+        assert path.read_text(encoding="utf-8") == before
+        assert list(path.parent.glob("measurement*")) == [path]
+
+    @pytest.mark.asyncio
+    async def test_database_without_changes_writes_no_json(self, file_measurements, monkeypatch):
+        """An idle save must not leave a snapshot that restores deleted measurements later."""
+        measurement = file_measurements
+        monkeypatch.setattr(Measurement, "db_enabled", True)
+
+        assert await measurement.save()
+
+        assert not measurement._measurement_file_path().exists()
 
     @pytest.mark.asyncio
     async def test_missing_json_reports_not_loaded(self, file_measurements):
@@ -894,6 +1077,40 @@ class TestMeasurementChannels:
             await measurement.get_samples("presence", start, start.add(days=91))
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("delete", [True, False])
+    async def test_new_value_does_not_inherit_the_old_quality(self, nonenergy_measurement, delete):
+        measurement = nonenergy_measurement
+        when = to_datetime("2026-09-10T18:00:00Z")
+        invalid = SampleQuality(status="invalid")
+        await measurement.import_samples(
+            [MeasurementSample(date_time=when, key=key, value=20, quality=invalid)
+             for key in ("room", "power")]
+        )
+        if delete:
+            await measurement.key_delete_by_datetime("room")
+
+        await measurement.update_value(when, "room", 21.0)
+
+        record = measurement.records[0]
+        assert "room" not in record.sample_quality
+        assert record.sample_quality["power"].status == "invalid"
+
+    @pytest.mark.asyncio
+    async def test_a_sample_sets_its_value_and_quality_together(self, nonenergy_measurement):
+        measurement = nonenergy_measurement
+        when = to_datetime("2026-09-10T18:00:00Z")
+        await measurement.import_samples(
+            [MeasurementSample(date_time=when, key="room", value=20,
+                               quality=SampleQuality(status="invalid"))]
+        )
+        record = measurement.records[0]
+
+        record.set_sample("room", 22.0, SampleQuality(status="measured"))
+
+        assert record["room"] == 22.0
+        assert record.sample_quality["room"].status == "measured"
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize("value", [-1, 0.5, 2])
     async def test_invalid_presence_rejects_entire_batch(self, nonenergy_measurement, value):
         measurement = nonenergy_measurement
@@ -933,6 +1150,7 @@ class TestMeasurementChannels:
         self, nonenergy_measurement
     ):
         app = FastAPI()
+        register_problem_handlers(app)
         app.include_router(measurement_router)
         payload: list[dict[str, object]] = [
             dict(
@@ -1027,6 +1245,148 @@ class TestMeasurementChannels:
             measurement.records = previous_records
             config_eos.measurement = previous_settings
             config_eos.general.data_folder_path = previous_folder
+
+
+class TestMeasurementSensorChannels:
+    """Sensors of heat sources and thermal zones need no `measurement.channels` entry."""
+
+    SENSORS = [
+        ("living-room-temperature-degc", "temperature", "degC"),
+        ("living-presence", "presence", "1"),
+        ("outdoor-temperature-degc", "temperature", "degC"),
+        ("living-target-degc", "temperature", "degC"),
+        ("living-air-degc", "temperature", "degC"),
+        ("heatpump_power_w", "power", "W"),
+        ("heatpump_heat_w", "power", "W"),
+        ("heatpump_delivery_temperature_c", "temperature", "degC"),
+        ("heatpump_source_temperature_c", "temperature", "degC"),
+    ]
+
+    @pytest.fixture
+    def thermal_measurement(self, config_eos):
+        """Measurement of an EOS with a heat pump heating a zone, like in issue #1745."""
+        config_eos.merge_settings_from_dict(
+            {
+                "devices": {
+                    "heat_sources": {
+                        "my_heat_pump": {
+                            "kind": "heat_pump",
+                            "enabled": True,
+                            "max_electric_power_w": 3000,
+                            "zone_ids": ["living_area"],
+                            "electric_power_measurement_key": "heatpump_power_w",
+                            "thermal_power_measurement_key": "heatpump_heat_w",
+                            "heat_pump": {
+                                "preset": "wolf_cha07",
+                                "delivery_temperature_measurement_key": (
+                                    "heatpump_delivery_temperature_c"
+                                ),
+                                "source_temperature_measurement_key": (
+                                    "heatpump_source_temperature_c"
+                                ),
+                            },
+                        }
+                    }
+                },
+                "thermal": {
+                    "zones": {
+                        "living_area": {
+                            "enabled": True,
+                            "room_temperature_measurement_key": "living-room-temperature-degc",
+                            "presence_measurement_key": "living-presence",
+                            "outdoor_temperature_measurement_key": "outdoor-temperature-degc",
+                            "target_measurement_key": "living-target-degc",
+                            "model_reference": "living_area",
+                            "comfort": {
+                                "min_temperature_c": 20,
+                                "target_temperature_c": 21,
+                                "max_temperature_c": 23,
+                            },
+                            "distribution": {
+                                "kind": "air",
+                                "air_capacity_j_per_k": 100000.0,
+                                "air_temperature_bounds": {
+                                    "min_temperature_c": 5.0,
+                                    "max_temperature_c": 60.0,
+                                },
+                                "fan_levels": [{"level_id": "low", "conductance_w_per_k": 100.0}],
+                                "default_fan_level_id": "low",
+                            },
+                            "distribution_measurements": {
+                                "air_temperature_measurement_key": "living-air-degc"
+                            },
+                        }
+                    }
+                },
+            }
+        )
+        measurement = get_measurement()
+        records = measurement.records
+        measurement._db_reset_state()
+        try:
+            yield measurement
+        finally:
+            measurement._db_reset_state()
+            measurement.records = records
+
+    @pytest.mark.parametrize(("key", "quantity", "unit"), SENSORS)
+    def test_channel_follows_the_setting(self, thermal_measurement, key, quantity, unit):
+        channel = thermal_measurement.measurement_channel(key)
+
+        assert (channel.quantity, channel.unit) == (quantity, unit)
+
+    def test_power_sensor_holds_its_value_over_short_gaps(self, thermal_measurement):
+        channel = thermal_measurement.measurement_channel("heatpump_power_w")
+
+        assert channel.integration_method == "hold"
+        assert channel.max_gap_seconds == 600
+
+    @pytest.mark.asyncio
+    async def test_history_of_a_room_sensor_is_read(self, thermal_measurement):
+        """The thermal planning reads the room temperature put by the REST API (#1745)."""
+        when = to_datetime("2026-12-18T14:50:00Z")
+        await thermal_measurement.update_value(when, "living-room-temperature-degc", 21.6)
+
+        samples = await thermal_measurement.get_samples(
+            "living-room-temperature-degc", when.subtract(hours=1), when.add(seconds=1)
+        )
+
+        assert [sample.value for sample in samples] == [21.6]
+
+    @pytest.mark.asyncio
+    async def test_presence_sensor_accepts_only_presence_values(self, thermal_measurement):
+        when = to_datetime("2026-12-18T14:50:00Z")
+        with pytest.raises(ValueError, match="Presence samples"):
+            await thermal_measurement.import_samples(
+                [MeasurementSample(date_time=when, key="living-presence", value=0.5)]
+            )
+
+    def test_own_channel_wins_and_is_listed_once(self, config_eos, thermal_measurement):
+        own = {
+            "quantity": "power",
+            "unit": "kW",
+            "integration_method": "linear",
+            "max_gap_seconds": 120,
+        }
+        room = {"quantity": "temperature", "unit": "degC"}
+        config_eos.merge_settings_from_dict(
+            {
+                "measurement": {
+                    "channels": {"heatpump_power_w": own, "living-room-temperature-degc": room}
+                }
+            }
+        )
+
+        channel = thermal_measurement.measurement_channel("heatpump_power_w")
+        keys = MeasurementDataRecord.record_keys()
+
+        assert channel.model_dump(exclude_none=True) == own
+        assert keys.count("heatpump_power_w") == 1
+        assert keys.count("living-room-temperature-degc") == 1
+
+    def test_other_keys_still_need_a_channel(self, thermal_measurement):
+        with pytest.raises(ValueError, match="No measurement channel definition for 'other'"):
+            thermal_measurement.measurement_channel("other")
 
 
 @pytest.mark.asyncio

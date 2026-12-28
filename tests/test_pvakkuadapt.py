@@ -2,7 +2,7 @@
 
 import json
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
@@ -303,9 +303,11 @@ def adaptive_client(provider, monkeypatch):
     from fastapi.testclient import TestClient
 
     from akkudoktoreos.server.rest import pvakkuadaptrest
+    from akkudoktoreos.server.rest.error import register_problem_handlers
 
     monkeypatch.setattr(pvakkuadaptrest, "provider", lambda: provider)
     app = FastAPI()
+    register_problem_handlers(app)
     app.include_router(pvakkuadaptrest.router)
     with TestClient(app) as client:
         yield client
@@ -332,8 +334,28 @@ def test_api_exposes_honest_cold_start_and_persists_samples(adaptive_client, pro
     )
 
 
-@pytest.mark.parametrize("case", ["unknown", "negative", "future", "timezone_missing"])
-def test_api_rejects_invalid_sample_batches_atomically(adaptive_client, provider, case):
+@pytest.mark.parametrize(
+    "case, title, detail",
+    [
+        (
+            "unknown",
+            "Adaptive PV sample import failed",
+            "Measurement key is not assigned to an adaptive PV string.",
+        ),
+        ("negative", "Adaptive PV sample import failed", "PV production must not be negative."),
+        (
+            "curtailment_flag",
+            "Adaptive PV sample import failed",
+            "Curtailment flags must be 0 (unrestricted), 1 (curtailed), or null.",
+        ),
+        ("future", "Adaptive PV sample import failed", None),
+        # FastAPI rejects a date-time without a time zone before the route runs.
+        ("timezone_missing", "Validation Error", None),
+    ],
+)
+def test_api_rejects_invalid_sample_batches_atomically(
+    adaptive_client, provider, case, title, detail
+):
     now = pd.Timestamp.now(tz="UTC")
     valid = sample("micro", now - pd.Timedelta(minutes=10), 250).model_dump(mode="json")
     invalid = dict(valid)
@@ -341,12 +363,18 @@ def test_api_rejects_invalid_sample_batches_atomically(adaptive_client, provider
         invalid["key"] = "not_a_pv_plane"
     elif case == "negative":
         invalid["value"] = -1
+    elif case == "curtailment_flag":
+        provider.config.pvforecast.planes[0].curtailment_key = "flag"
+        invalid.update(key="flag", value=0.5)
     elif case == "future":
         invalid["date_time"] = (now + pd.Timedelta(hours=1)).isoformat()
     else:
         invalid["date_time"] = "2026-01-01T12:00:00"
     response = adaptive_client.put("/v1/prediction/pv-adaptive/samples", json=[valid, invalid])
     assert response.status_code == 422
+    assert response.json()["title"] == title
+    if detail is not None:
+        assert response.json()["detail"] == detail
     assert (
         provider.store().samples("micro", now - pd.Timedelta(hours=1), pd.Timestamp.now(tz="UTC"))
         == []
@@ -626,26 +654,59 @@ def test_day_ahead_metrics_count_dst_intervals_and_never_zero_fill(tmp_path):
     assert store.daily_metrics("a", start, end, "Europe/Berlin")[0]["actual_kwh"] is None
 
 
-def test_censored_calibration_uses_only_authorized_partial_days():
-    from akkudoktoreos.prediction.pvakkuadaptmodel import AdaptivePVModel
+class TestAdaptivePVModel:
+    """The daily fit of the adaptive model."""
 
-    index = pd.DatetimeIndex(
-        [
-            t
-            for d in pd.date_range("2026-09-01T10:00Z", periods=5, freq="D")
-            for t in pd.date_range(d, periods=8, freq="15min")
-        ]
-    )
-    history = pd.DataFrame(
-        dict(raw_power=1000.0, measured_power=600.0, available_at=index + pd.Timedelta(minutes=20)),
-        index=index,
-    )
-    cutoff = pd.Timestamp("2026-09-07T00:00Z")
-    model = AdaptivePVModel(min_days=5).fit(history, cutoff)
-    assert model.trained_days == 0
-    partial = AdaptivePVModel(min_days=5, allow_partial_days=True).fit(history, cutoff)
-    assert partial.trained_days == 5
-    assert partial.gain == pytest.approx(0.6)
+    def test_censored_calibration_uses_only_authorized_partial_days(self):
+        from akkudoktoreos.prediction.pvakkuadaptmodel import AdaptivePVModel
+
+        index = pd.DatetimeIndex(
+            [
+                t
+                for d in pd.date_range("2026-09-01T10:00Z", periods=5, freq="D")
+                for t in pd.date_range(d, periods=8, freq="15min")
+            ]
+        )
+        history = pd.DataFrame(
+            dict(raw_power=1000.0, measured_power=600.0, available_at=index + pd.Timedelta(minutes=20)),
+            index=index,
+        )
+        cutoff = pd.Timestamp("2026-09-07T00:00Z")
+        model = AdaptivePVModel(min_days=5).fit(history, cutoff)
+        assert model.trained_days == 0
+        partial = AdaptivePVModel(min_days=5, allow_partial_days=True).fit(history, cutoff)
+        assert partial.trained_days == 5
+        assert partial.gain == pytest.approx(0.6)
+
+    def test_an_outage_is_not_learned_as_a_weak_plant(self):
+        from akkudoktoreos.prediction.pvakkuadaptmodel import AdaptivePVModel
+
+        cutoff = pd.Timestamp("2026-06-22T00:20", tz="Europe/Berlin")
+        today = cutoff.normalize()
+        index = pd.date_range(today - pd.Timedelta(days=21), today, freq="15min", inclusive="left")
+        hour = index.hour + index.minute / 60
+        raw = pd.Series(np.maximum(0, np.sin((hour - 6) / 14 * np.pi)) * 5000 * (hour > 6), index=index)
+        measured = 0.8 * raw
+
+        def fit(measured_power, **settings):
+            history = pd.DataFrame(
+                dict(
+                    raw_power=raw,
+                    measured_power=measured_power,
+                    available_at=index + pd.Timedelta(minutes=16),
+                )
+            )
+            return AdaptivePVModel(learning_days=21, half_life_days=14, **settings).fit(history, cutoff)
+
+        outage = measured.where(index < today - pd.Timedelta(days=5), 0.0)
+        model = fit(outage)
+        assert model.gain == pytest.approx(0.8)
+        assert model.shape.max() == pytest.approx(0.8, rel=0.01)
+        assert model.trained_days == fit(measured).trained_days - 5
+        assert fit(outage, outage_threshold=0.0).gain < 0.6
+        # A lasting change is learned once it covers most of the days.
+        weak = measured.where(index < today - pd.Timedelta(days=17), 0.3 * raw)
+        assert fit(weak).gain == pytest.approx(0.3, rel=0.2)
 
 
 @pytest.mark.parametrize("backend", ["SQLite", "LMDB"])
@@ -833,3 +894,68 @@ def test_candidate_version_is_preserved_in_immutable_archive(tmp_path):
     rows = store.long_rows("a", issue, target + pd.Timedelta(hours=1))
     assert len(rows) == 1
     assert rows[0]["response_version"] == 2
+
+
+@pytest.mark.asyncio
+async def test_forced_update_of_the_disabled_provider_is_not_skipped(provider, config_eos):
+    """The forced update reports unusable settings instead of doing nothing."""
+    config_eos.pvforecast.provider = "PVForecastAkkudoktor"
+    config_eos.pvforecast.planes = []
+
+    await provider.update_data()
+    with pytest.raises(ValueError, match="distinct measurement keys"):
+        await provider.update_data(force_enable=True)
+
+
+class TestAdaptiveRequestCache:
+    @pytest.mark.asyncio
+    async def test_the_adaptive_settings_are_part_of_the_cache_key(self, provider):
+        """Also a response for the settings of the local provider is not reused."""
+        from test_pvforecastakkudoktorlocal import synthetic_openmeteo
+
+        from akkudoktoreos.core.cache import CacheFileStore
+
+        CacheFileStore().clear(clear_all=True)
+        models = []
+
+        def respond(url, params, timeout):
+            models.append(params["models"])
+            response = Mock(url=url)
+            response.json.return_value = synthetic_openmeteo()
+            return response
+
+        with (
+            patch(
+                "akkudoktoreos.prediction.pvforecastakkudoktorlocal.requests.get",
+                side_effect=respond,
+            ),
+            patch("akkudoktoreos.core.cache._key_context_states", {}),
+        ):
+            provider._request_local_forecast()
+            provider._request_local_forecast()
+            provider.config.merge_settings_from_dict(
+                {"pvforecast": {"adaptive": {"weather_models": ["gfs_seamless"]}}}
+            )
+            provider._request_local_forecast()
+        assert len(models) == 2 and models[1] == "gfs_seamless"
+
+    @pytest.mark.asyncio
+    async def test_the_forecast_is_calculated_outside_the_event_loop(self, provider):
+        import threading
+
+        from test_pvforecastakkudoktorlocal import synthetic_openmeteo
+
+        threads = []
+        cls = type(provider)
+        calculate = cls._forecast_records
+
+        def recording(self, *args):
+            threads.append(threading.get_ident())
+            return calculate(self, *args)
+
+        with (
+            patch.object(cls, "_request_local_forecast", return_value=synthetic_openmeteo()),
+            patch.object(cls, "_forecast_records", recording),
+        ):
+            await provider._update_data()
+        assert threads and threading.get_ident() not in threads

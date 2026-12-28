@@ -25,6 +25,10 @@ maintainable code, testability, and type safety.
   management.
 - Preserve compatibility with existing tests and supported integrations unless
   a change explicitly requires otherwise.
+- Describe a change that users notice in a changelog fragment
+  `changelog.d/<name>.<category>.md`, one file per entry, see
+  `changelog.d/README.md`. Do not edit `CHANGELOG.md` in a pull request, except
+  in the one that prepares a release.
 - **Create, parse, convert and compare dates, times, durations and time zones
   with `akkudoktoreos.utils.datetimeutil`** (`to_datetime`, `to_duration`,
   `to_timezone`, `to_time`, `compare_datetimes`, `DateTime`, `Duration`). Do not call
@@ -35,11 +39,27 @@ maintainable code, testability, and type safety.
   them anyway. See the `timezones` skill for which zone to use.
 - Validate optimization parameters before planning. Follow the `energy-domain`
   skill for supported fallbacks and for inputs that must fail the run.
+- Keep the test suite small and fast: extend an existing test before writing a new one. The
+  limits for the tests you add or change are in the `testing` skill.
+- Do not load CI needlessly: push when the work is done and checked locally, not after every
+  commit.
 - Commits written or co-written by an agent end with the trailer
   `Assisted-by: <tool> (<model id>)`, see the `commit-messages` skill.
 - Never use the workspace `.venv`: run `uv`, `make` and all Python tools in a
   virtual environment outside the workspace (`UV_PROJECT_ENVIRONMENT`), see
   `ai/skills/python-environment/SKILL.md`.
+
+## Protect existing behavior
+
+- Before changing code, find its callers and the features that share its state
+  (configuration, stored data, REST API, adapters, EOSdash). List the affected
+  ones in the task plan, if there is one.
+- Check that they still work as on the base branch, also on error paths and
+  after a restart. If no test covers an affected behavior, run it on both
+  branches and compare. Add a test if a later change could break it unnoticed.
+- Name every intended change of existing behavior in the pull request under
+  **Breaking:**. Anything else that worked before and fails now is a bug of the
+  change: fix it before the pull request.
 
 ## Skills
 
@@ -98,6 +118,14 @@ Load these only when the user asks for them by name:
   user and write it to `.scratch/<branch>/plan.md` (the **task plan**, see
   `GLOSSARY.md`). `.scratch/` is ignored by git; never commit it. Keep the plan
   up to date when the user changes the task.
+- Before the self-review of a code change, have an **independent reviewer** look
+  for bugs: a sub-agent with a fresh context that gets the diff and the base
+  branch, not your reasoning. It proves each bug with a failing test or a run.
+  Fix the proven bugs of the change and start a new reviewer, until a round
+  finds none. After three rounds with new bugs, stop and ask the user. If your
+  tool has no sub-agents, review in a new session.
+- Report bugs that also exist on the base branch to the user. Do not fix them in
+  the same pull request.
 - When the task is done, run the **self-review**: the `code-review` skill
   against the base branch (usually `main`). The spec is the GitHub issue the
   commits reference, if any, otherwise the task plan.
@@ -161,9 +189,12 @@ Before considering a change complete:
 - [ ] The filename linter passes.
 - [ ] Tests have been added or updated as appropriate.
 - [ ] Relevant pytest tests pass.
+- [ ] Affected existing behavior checked against the base branch.
 - [ ] Ruff checks pass.
 - [ ] Mypy checks pass where applicable.
 - [ ] Configuration and documentation updated when necessary.
+- [ ] A change that users notice has a changelog fragment in `changelog.d/`.
 - [ ] No unrelated changes or unnecessary exceptions introduced.
+- [ ] For code changes: the last round of the independent reviewer found no bugs.
 - [ ] Self-review done, hard violations fixed, judgement calls reported.
 - [ ] `.scratch/<branch>/pr.md` holds an up-to-date `## Self-review` section.

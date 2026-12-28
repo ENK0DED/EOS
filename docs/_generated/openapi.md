@@ -1,6 +1,6 @@
 # Akkudoktor-EOS
 
-**Version**: `v0.4.0rc7.dev2612111285354784`
+**Version**: `v0.4.2.dev2612241992510378`
 
 <!-- pyml disable line-length -->
 **Description**: This project provides a comprehensive solution for simulating and optimizing an energy system based on renewable energy sources. With a focus on photovoltaic (PV) systems, battery storage (batteries), load management (consumer requirements), heat pumps, electric vehicles, and consideration of electricity price data, this system enables forecasting and optimization of energy flow and costs over a specified period.
@@ -41,6 +41,9 @@ Endpoint to handle total load prediction adjusted by latest measured data.
 Total load prediction starts at 00.00.00 today and is provided for 48 hours
 in 1-hour intervals. If no prediction values are available the missing ones
 at the start of the series are filled with the first available prediction value.
+
+The forecast is calculated from the request alone. It does not change the configuration or
+the load forecast EOS plans with. `hours` is accepted, but not used.
 
 Note:
     Use '/v1/prediction/list?key=loadforecast_power_w' instead.
@@ -168,6 +171,8 @@ PVForecast starts at 00.00.00 today and is provided for 48 hours
 in 1-hour intervals. If no forecast values are available the missing ones
 at the start of the series are filled with the first available forecast value.
 
+The status is 503 if EOS has no PV forecast for today and tomorrow.
+
 Note:
     Set PVForecastAkkudoktor as provider, then update data with
     '/v1/prediction/update'
@@ -200,6 +205,8 @@ Deprecated: Electricity Market Price Prediction per Wh [amount/Wh].
 Electricity prices start at 00.00.00 today and are provided for 48 hours
 in 1-hour intervals. If no prices are available the missing ones at the
 start of the series are filled with the first available price.
+
+The status is 503 if EOS has no electricity price for today and tomorrow.
 
 Note:
     Electricity price charges are added.
@@ -437,7 +444,11 @@ Fastapi Admin Server Restart Post
 """
 Restart the server.
 
-Restart EOS properly by starting a new instance before exiting the old one.
+Restart EOS properly by starting a new instance before exiting the old one. As the main process
+of a container (PID 1) EOS restarts in the same process instead, so the container goes on.
+
+A container with an init process (`docker run --init`, `init: true` in Compose) ends at a
+restart: there EOS is not the main process. It needs a restart policy to start again.
 """
 ```
 <!-- pyml enable line-length -->
@@ -585,6 +596,35 @@ Returns:
 
 ---
 
+## GET /v1/config/readiness
+
+<!-- pyml disable line-length -->
+**Links**: [local](http://localhost:8503/docs#/default/fastapi_config_readiness_get_v1_config_readiness_get), [eos](https://petstore3.swagger.io/?url=https://raw.githubusercontent.com/Akkudoktor-EOS/EOS/refs/heads/main/openapi.json#/default/fastapi_config_readiness_get_v1_config_readiness_get)
+<!-- pyml enable line-length -->
+
+Fastapi Config Readiness Get
+
+<!-- pyml disable line-length -->
+```python
+"""
+Report what EOS still needs before it can predict and optimize.
+
+The setup wizard of EOSdash shows the same result. Each area (location, horizon, pv,
+weather, prices, load, devices, measurements, homeassistant) lists what is still to do,
+one sentence each; an empty list means the area is done.
+
+Returns:
+    readiness (ConfigReadiness): What is still to do, by area.
+"""
+```
+<!-- pyml enable line-length -->
+
+**Responses**:
+
+- **200**: Successful Response
+
+---
+
 ## POST /v1/config/reset
 
 <!-- pyml disable line-length -->
@@ -597,6 +637,8 @@ Fastapi Config Reset Post
 ```python
 """
 Reset the configuration to the EOS configuration file.
+
+If the file holds an invalid value, the answer is 400 and the configuration stays as it is.
 
 Returns:
     configuration (ConfigEOS): The current configuration after update.
@@ -622,6 +664,8 @@ Fastapi Config Revert Put
 ```python
 """
 Revert the configuration to a EOS configuration backup.
+
+The answer is 404 for an unknown backup, and 400 if the backup holds an invalid value.
 
 Returns:
     configuration (ConfigEOS): The current configuration after revert.
@@ -658,7 +702,8 @@ Args:
     path (str): The nested path to the key (e.g., "general/latitude" or "optimize/nested_list/0").
 
 Returns:
-    value (Any): The value of the selected nested key.
+    value (Any): The value of the selected nested key. Its ``ETag`` header is the precondition
+        for changing it only if nobody else did meanwhile, see ``PUT /v1/config/{path}``.
 """
 ```
 <!-- pyml enable line-length -->
@@ -691,6 +736,7 @@ Update a nested key or index in the config model.
 Args:
     path (str): The nested path to the key (e.g., "general/latitude" or "optimize/nested_list/0").
     value (Any): The new value to assign to the key or index at path.
+    if_match (Optional[str]): Entity tag of the value as read, see ``GET /v1/config/{path}``.
 
 Returns:
     configuration (ConfigEOS): The current configuration after the update.
@@ -701,6 +747,8 @@ Returns:
 **Parameters**:
 
 - `path` (path, required): The nested path to the configuration key (e.g., general/latitude).
+
+- `if-match` (header, optional): ETag of GET /v1/config/{path}: 412 if the value changed since.
 
 **Request Body**:
 
@@ -718,6 +766,8 @@ Returns:
 **Responses**:
 
 - **200**: Successful Response
+
+- **412**: The value was changed since it was read: nothing was changed.
 
 - **422**: Validation Error
 
@@ -858,6 +908,58 @@ Get the latest energy management plan.
 
 ---
 
+## GET /v1/energy-management/reports
+
+<!-- pyml disable line-length -->
+**Links**: [local](http://localhost:8503/docs#/default/fastapi_energy_management_reports_get_v1_energy-management_reports_get), [eos](https://petstore3.swagger.io/?url=https://raw.githubusercontent.com/Akkudoktor-EOS/EOS/refs/heads/main/openapi.json#/default/fastapi_energy_management_reports_get_v1_energy-management_reports_get)
+<!-- pyml enable line-length -->
+
+Fastapi Energy Management Reports Get
+
+<!-- pyml disable line-length -->
+```python
+"""
+List retained EMS failure reports by UTC timestamp, newest first.
+"""
+```
+<!-- pyml enable line-length -->
+
+**Responses**:
+
+- **200**: Successful Response
+
+---
+
+## GET /v1/energy-management/reports/{report_id}
+
+<!-- pyml disable line-length -->
+**Links**: [local](http://localhost:8503/docs#/default/fastapi_energy_management_report_get_v1_energy-management_reports__report_id__get), [eos](https://petstore3.swagger.io/?url=https://raw.githubusercontent.com/Akkudoktor-EOS/EOS/refs/heads/main/openapi.json#/default/fastapi_energy_management_report_get_v1_energy-management_reports__report_id__get)
+<!-- pyml enable line-length -->
+
+Fastapi Energy Management Report Get
+
+<!-- pyml disable line-length -->
+```python
+"""
+Review a local EMS failure report or download it for manual sharing.
+"""
+```
+<!-- pyml enable line-length -->
+
+**Parameters**:
+
+- `report_id` (path, required): No description provided.
+
+- `download` (query, optional): No description provided.
+
+**Responses**:
+
+- **200**: Successful Response
+
+- **422**: Validation Error
+
+---
+
 ## POST /v1/energy-management/run
 
 <!-- pyml disable line-length -->
@@ -942,6 +1044,35 @@ Health check endpoint to verify that the EOS server is alive.
 
 ---
 
+## GET /v1/homeassistant/location
+
+<!-- pyml disable line-length -->
+**Links**: [local](http://localhost:8503/docs#/default/preview_the_home_assistant_location_v1_homeassistant_location_get), [eos](https://petstore3.swagger.io/?url=https://raw.githubusercontent.com/Akkudoktor-EOS/EOS/refs/heads/main/openapi.json#/default/preview_the_home_assistant_location_v1_homeassistant_location_get)
+<!-- pyml enable line-length -->
+
+Preview the Home Assistant location
+
+<!-- pyml disable line-length -->
+```python
+"""
+Preview the home coordinates from Home Assistant without changing EOS.
+
+Uses the configured Home Assistant access or the add-on Supervisor, even when
+the measurement adapter is inactive. Only the two coordinates are returned.
+"""
+```
+<!-- pyml enable line-length -->
+
+**Responses**:
+
+- **200**: Successful Response
+
+- **502**: Home Assistant did not provide valid coordinates
+
+- **503**: Home Assistant access is not configured
+
+---
+
 ## GET /v1/logging/log
 
 <!-- pyml disable line-length -->
@@ -962,10 +1093,11 @@ Args:
     limit (int): Maximum number of entries to return.
     level (Optional[str]): Filter logs by severity level (e.g., DEBUG, INFO).
     contains (Optional[str]): Return only logs that include this string in the message.
-    regex (Optional[str]): Return logs that match this regular expression in the message.
     from_time (Optional[str]): ISO 8601 timestamp to filter logs not older than this.
+        Without a UTC offset, the time is in the location's time zone (UTC without location).
     to_time (Optional[str]): ISO 8601 timestamp to filter logs not newer than this.
-    tail (bool): If True, fetch the most recent log entries (like `tail`).
+        Without a UTC offset, the time is in the location's time zone (UTC without location).
+    tail (bool): If True, fetch the most recent matching entries (like `tail`).
 
 Returns:
     JSONResponse: A JSON list of log entries.
@@ -981,13 +1113,11 @@ Returns:
 
 - `contains` (query, optional): Filter logs containing this substring.
 
-- `regex` (query, optional): Filter logs by matching regex in message.
+- `from_time` (query, optional): Start time (ISO 8601). Without UTC offset: location's time zone.
 
-- `from_time` (query, optional): Start time (ISO format) for filtering logs.
+- `to_time` (query, optional): End time (ISO 8601). Without UTC offset: location's time zone.
 
-- `to_time` (query, optional): End time (ISO format) for filtering logs.
-
-- `tail` (query, optional): If True, returns the most recent lines (tail mode).
+- `tail` (query, optional): If True, returns the most recent matching entries (tail mode).
 
 **Responses**:
 
@@ -1107,6 +1237,9 @@ Get Energy
 ```python
 """
 Energy in Wh, with temporal coverage and quality; no missing-to-zero filling.
+
+Overlapping interval energy readings are left out; the intervals they touch carry
+the flag `overlapping_samples`.
 """
 ```
 <!-- pyml enable line-length -->
@@ -1141,6 +1274,9 @@ Get Household
 ```python
 """
 Site, household without EV, and base without separately measured devices.
+
+Overlapping interval energy readings are left out; the intervals they touch carry
+the flag `overlapping_samples`.
 """
 ```
 <!-- pyml enable line-length -->
@@ -1755,6 +1891,57 @@ Args:
 
 ---
 
+## GET /v1/prediction/overview
+
+<!-- pyml disable line-length -->
+**Links**: [local](http://localhost:8503/docs#/default/fastapi_prediction_overview_get_v1_prediction_overview_get), [eos](https://petstore3.swagger.io/?url=https://raw.githubusercontent.com/Akkudoktor-EOS/EOS/refs/heads/main/openapi.json#/default/fastapi_prediction_overview_get_v1_prediction_overview_get)
+<!-- pyml enable line-length -->
+
+Fastapi Prediction Overview Get
+
+<!-- pyml disable line-length -->
+```python
+"""
+Get forecasts, measurements and the plan, prepared for an overview of the coming days.
+
+One read-only answer for a forecast page: the forecasts of PV, load, price and weather with
+the measurements next to them, how far the forecasts were off on the past days, and the plan
+of the latest optimization for the batteries and heat sources. Series are lists of
+``[unix time in milliseconds, value]``; a time is the start of its interval.
+
+Every name comes from the configuration: the meters from ``measurement.*_emr_keys``, the
+batteries and heat sources from ``devices``, the zones from ``thermal``. A section without
+data is ``null``: no heat section without a heat source, no learning without adaptive PV, no
+price band without quantiles, no accuracy without measurements. The list ``notes`` says why a
+section is missing or incomplete (``not_configured``, ``no_data``, ``no_plan``,
+``measurement_not_configured``, ``no_measurements``, and the heat plan warnings of the last
+run). The heat section carries the running and the next stored absence while the presence
+forecast is in use.
+
+Args:
+    past_days (int): Local days before today. Defaults to 7.
+    future_days (int): Local days after today. Defaults to 3.
+
+Returns:
+    PredictionOverview: The sections that have data.
+"""
+```
+<!-- pyml enable line-length -->
+
+**Parameters**:
+
+- `past_days` (query, optional): Local days before today that are shown and compared.
+
+- `future_days` (query, optional): Local days after today that are shown.
+
+**Responses**:
+
+- **200**: Successful Response
+
+- **422**: Validation Error
+
+---
+
 ## GET /v1/prediction/providers
 
 <!-- pyml disable line-length -->
@@ -2103,6 +2290,8 @@ Args:
         Defaults to False.
     force_enable: Update data even if provider is disabled.
         Defaults to False.
+
+All providers are updated. The status is 503 if an enabled one failed.
 """
 ```
 <!-- pyml enable line-length -->
@@ -2140,6 +2329,8 @@ Args:
         Defaults to False.
     force_enable: Update data even if provider is disabled.
         Defaults to False.
+
+Other providers and the adapters are not updated. The status is 503 if the provider failed.
 """
 ```
 <!-- pyml enable line-length -->

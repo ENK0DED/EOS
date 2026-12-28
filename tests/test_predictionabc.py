@@ -1,7 +1,9 @@
 import ast
+import asyncio
 import os
 from datetime import datetime
 from pathlib import Path
+from threading import Event
 from typing import Any, ClassVar, List, Optional, Union
 from unittest.mock import patch
 
@@ -11,6 +13,7 @@ import pytest
 import pytest_asyncio
 from pydantic import Field
 
+import akkudoktoreos.prediction as predictionpackage
 from akkudoktoreos.core.coreabc import get_ems
 from akkudoktoreos.prediction.prediction import PredictionCommonSettings
 from akkudoktoreos.prediction.predictionabc import (
@@ -22,6 +25,7 @@ from akkudoktoreos.prediction.predictionabc import (
     cache_request,
     request_config_context,
 )
+from akkudoktoreos.prediction.pvforecastsolcast import PVForecastSolcast
 from akkudoktoreos.utils.datetimeutil import compare_datetimes, to_datetime, to_duration
 
 # Derived classes for testing
@@ -147,7 +151,7 @@ class TestPredictionProvider:
     @pytest.fixture
     def sample_start_datetime(self):
         """Fixture for a sample start datetime."""
-        return to_datetime(datetime(2024, 11, 1, 12, 0))
+        return to_datetime(datetime(2024, 11, 1, 12, 0), in_timezone="UTC")
 
     def create_test_record(self, date, value):
         """Helper function to create a test PredictionRecord."""
@@ -264,6 +268,13 @@ class TestPredictionProvider:
         assert provider.records[0].date_time == sample_start_datetime - to_duration("3 hours"), (
             "Unexpected record remains."
         )
+
+
+@pytest.mark.parametrize("historic_hours, expected", [(None, 48), (72, 72)])
+def test_db_initial_time_window(config_eos, historic_hours, expected):
+    config_eos.prediction.hours = 48
+    config_eos.prediction.historic_hours = historic_hours
+    assert DerivedPredictionProvider().db_initial_time_window() == to_duration(f"{expected} hours")
 
 
 @pytest.mark.asyncio
@@ -512,7 +523,7 @@ def test_request_config_context_needs_a_path():
             {
                 "with_ttl": "1 hour",
                 "key_context_hold": "1 hour",
-                "ignore_params": ["token"],
+                "ignore_params": ["self", "token"],
                 "suffix": ".json",
                 "mode": "w+",
             },
@@ -525,6 +536,8 @@ def test_cache_request_passes_its_options_to_cache_in_file(cache_kwargs, expecte
     with patch.object(predictionabc, "cache_in_file") as cache_in_file:
         cache_request("general/latitude", **cache_kwargs)
 
+    # The provider is never part of the key: it holds the changing forecast records.
+    expected = {"ignore_params": ["self"]} | expected
     kwargs = dict(cache_in_file.call_args.kwargs)
     key_context = kwargs.pop("key_context")
     assert key_context.config_paths == ("general/latitude",)
@@ -554,10 +567,17 @@ def _cached_requests() -> list[tuple[str, ast.FunctionDef, list[str], dict]]:
     return found
 
 
-# Inherited properties that read the configuration.
+# Inherited properties and methods that read the configuration.
 _INHERITED_CONFIG_READS = {
-    "end_datetime": "prediction/hours",
-    "keep_datetime": "prediction/historic_hours",
+    "end_datetime": {"prediction/hours"},
+    "keep_datetime": {"prediction/historic_hours"},
+    # PVForecastAkkudoktorLocal, also used by the adaptive provider
+    "_fetch_open_meteo": {
+        "general/latitude",
+        "general/longitude",
+        "prediction/hours",
+        "prediction/historic_hours",
+    },
 }
 
 
@@ -584,7 +604,7 @@ def _config_reads(method: ast.FunctionDef, methods: dict, seen: set) -> set[str]
             continue
         if isinstance(node.value, ast.Name) and node.value.id == "self":
             if node.attr in _INHERITED_CONFIG_READS:
-                reads.add(_INHERITED_CONFIG_READS[node.attr])
+                reads |= _INHERITED_CONFIG_READS[node.attr]
             if node.attr in methods and node.attr not in seen:
                 seen.add(node.attr)
                 reads |= _config_reads(methods[node.attr], methods, seen)
@@ -634,3 +654,41 @@ def test_cached_requests_declare_every_setting_they_read(config_eos):
         if missing or unused:
             problems.append((module, method.name, missing, unused))
     assert problems == []
+
+
+def _async_functions() -> list[Any]:
+    """The async methods of the prediction package."""
+    package = Path(predictionpackage.__file__).parent
+    return [
+        pytest.param(node, id=f"{path.stem}.{node.name}:{node.lineno}")
+        for path in sorted(package.glob("*.py"))
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_update_data"
+    ]
+
+
+class TestBlockingRequests:
+    """Provider requests must not block the event loop, and with it the REST server."""
+
+    @pytest.mark.parametrize("function", _async_functions())
+    def test_update_does_not_call_the_request_directly(self, function):
+        """No ``_update_data`` calls a ``_request_*`` method itself.
+
+        Variants: one per ``_update_data`` of the prediction package.
+        """
+        direct = [
+            node.func.attr
+            for node in ast.walk(function)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr.startswith("_request_")
+        ]
+        assert direct == []
+
+    @pytest.mark.asyncio
+    async def test_event_loop_runs_during_a_request(self):
+        released = Event()
+        asyncio.get_running_loop().call_soon(released.set)
+
+        # Only the running event loop can release the request.
+        assert await PVForecastSolcast()._run_request(released.wait, timeout=5)

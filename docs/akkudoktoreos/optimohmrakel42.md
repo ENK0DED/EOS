@@ -31,7 +31,9 @@ device by device:
 The objective is the cost balance (import cost, storage cost, minus feed-in revenue) minus the
 value of the energy left in the batteries, plus penalties: missed vehicle charge target, missed
 periodic full charge, a battery below its reserve for unplanned consumption, import above the grid
-connection limit, and leaving the comfort band of a heat pump zone. The search is deterministic:
+connection limit, and leaving the comfort band of a heat pump zone. The forecast tail that values
+the stored energy uses the same import limit and price, and the levels the batteries may have. It
+ends before the first slot with a missing value or with negative PV or load energy. The search is deterministic:
 the same input gives the same plan.
 
 ```mermaid
@@ -94,7 +96,7 @@ drops it if the whole house gets more expensive.
 <!-- pyml disable line-length -->
 | Device | Control value per time slot |
 | --- | --- |
-| Battery | Discharge ceiling on levels (`discharge_rates`), grid charge level (`charge_rates`), PV charging on or off, export level (direct marketing only) |
+| Battery | Discharge ceiling on levels (`discharge_rates`), grid charge level (`charge_rates`), PV charging on or off, PV charge limit (with `adapter_supports_pv_charge_limit` and an export limit), export level (direct marketing only) |
 | Electric vehicle | Charge level (`charge_rates`); a vehicle can be plugged in only part of the time (`vehicle_available`) and charge only from `charge_start_datetime` on |
 | Household appliance | Start slot of every cycle, out of the slots its windows, deadline, cycles per day and gap allow |
 | Heat pump | Heat power per slot, continuous from 0 to the maximum of the slot (the run share; below the first operating point the heat pump time-shares) |
@@ -102,8 +104,48 @@ drops it if the whole house gets more expensive.
 
 A discharge level is an **upper limit**: the battery covers at most this share of its rated
 discharge power, never more than the load that is left. `discharge_rates: []` or `[1.0]` gives
-plain on/off discharging. Charging from PV surplus is always on unless `pv_charge_switchable` is
-set for the battery.
+plain on/off discharging. Charging from PV surplus is always on unless `pv_charge_switchable` or
+`adapter_supports_pv_charge_limit` is set for the battery.
+
+### PV charging under an export limit
+
+Without a PV charge limit a battery that charges takes the whole PV surplus. Under
+`devices.grid_connection.export_limit_w` the feed-in then drops below the limit while the battery
+charges, and the battery is full before the PV peak is over. With
+`devices.batteries.<id>.adapter_supports_pv_charge_limit` the plan also sets the **power** the
+battery takes from PV surplus per time slot. The search can then feed PV in up to the export
+limit first and store only what would be curtailed.
+
+For 10 kWp on a clear day, an export limit of 6 kW, a 10 kWh battery with 5 kW at 10 % and
+500 W of load, quarter-hour slots and a fixed feed-in tariff:
+
+| Plan | Curtailed |
+| --- | --- |
+| PV charging always on (default) | 14.6 kWh |
+| `pv_charge_switchable` | 8.5 kWh |
+| `adapter_supports_pv_charge_limit` | 5.7 kWh |
+| Least possible with this battery | 5.7 kWh |
+
+The limit is sent in watts as `pv_charge_limit_w`, in every instruction of the battery and in the
+solution column `<id>_pv_charge_limit_w`. The rated charge power stands for "no limit", so a
+controller can apply the value of each instruction as it is:
+
+- The battery charges from PV surplus with at most this power and the rest is fed in. The
+  inverter must be able to limit PV charging while discharging for the load stays possible
+  (`SELF_CONSUMPTION` with a limit of 0 W covers the load and feeds all surplus in).
+- The value comes from the PV and load forecast. If more PV arrives, it is curtailed at the export
+  limit until the next planning run raises the value.
+- Remove the limit when no current plan is available, e.g. after a lost connection to EOS.
+
+If less PV arrives than forecast, the battery still charges with up to this power, also while the
+feed-in is below the export limit. It may still end the day with less energy than a battery that
+charges from sunrise on. The next planning run corrects the plan with the new forecast, and a
+battery reserve (`reserve_soc_percentage`) keeps energy from planned discharge. Limits that do not
+bind are lifted: a battery that is planned full, but had to discharge unexpectedly, charges again.
+
+If the battery cannot store the whole excess of the following day, energy sold before the peak
+makes room for it. This needs no further setting: with direct marketing enabled the search sells
+stored energy whenever the cost balance improves, also at a fixed tariff.
 
 With direct marketing enabled, each battery can sell stored energy at the power levels in
 its `grid_export_rates`. An empty list disables sales from that battery. PV surplus can still
@@ -130,8 +172,10 @@ and can report a target and lower limit below protection.
 | --- | --- |
 | `devices.batteries.<id>.discharge_rates` | Available discharge levels with a capable adapter, default 0.1 … 1.0 |
 | `devices.batteries.<id>.pv_charge_switchable` | PV charging may be switched off per slot, default off |
+| `devices.batteries.<id>.adapter_supports_pv_charge_limit` | PV charge power limited per slot, default off |
 | `devices.batteries.<id>.reserve_soc_percentage` | Reserve for unplanned consumption, default off |
 | `devices.batteries.<id>.reserve_soc_time_windows` | Active windows, see [Automatic Optimization](optimauto.md) |
+| `devices.batteries.<id>.reserve_mode` | `window` (default): a state of charge to keep; `load_margin`: more load ahead |
 | `optimization.penalties.battery_reserve_miss` | Price per percent point below the reserve and hour, default 10 |
 | `devices.grid_connection.import_limit_w`, `export_limit_w` | Limits at the grid connection point |
 | `devices.grid_connection.import_limit_penalty_eur_per_kwh` | Price of exceeding the import limit, default 10 |
@@ -150,7 +194,8 @@ scope label `OHMRAKEL42`.
 All configured batteries, vehicles and inverters take part; an inverter belongs to its battery by
 `battery_id`, an inverter without `battery_id` serves PV only. Every battery needs exactly one
 inverter. The state of charge comes from the request or from a fresh measurement
-(`optimization.measurement_max_age_seconds`); without either, a storage starts at **0 %**
+(`optimization.measurement_max_age_seconds`, 900 s by default, so that a single energy management
+run without a reading still uses the last one); without either, a storage starts at **0 %**
 and a warning is logged and reported (`battery_soc_missing`, `vehicle_soc_missing`).
 
 ### Heat pump
@@ -179,19 +224,39 @@ use full weight. Manual away or a reported absence uses zero weight. Provisional
 full weight unless `allow_provisional_setback` is enabled. The shortfall below the occupied
 comfort minimum is priced by expected cost: three tiers (0 to 0.5 K, 0.5 to 1.5 K, beyond) with rising prices, the
 first two `shortfall_price_first_eur_per_kh` (0.5) and `shortfall_price_second_eur_per_kh` (2.0) of
-the heat source and the third its comfort price, each weighted with the
-presence probability of the slot; the thermal plan then follows the planned room temperature instead of lifting
+the heat source and the third the comfort price, each weighted with the presence probability of the
+slot. With several heat sources the highest comfort price counts for all of them, the prices of the
+first two tiers stay those of each source. The thermal plan then follows the planned room
+temperature instead of lifting
 its target to the minimum. The plan keeps to `max_electric_power_w`: the heat of a slot is limited
 to what stays within it together with standby, circulation and auxiliaries, and a slot in which not
 even the lowest operating point fits is barred. The energy of a start is continuous: it is the rise
-of the run share (heat over the highest heat of the slot) from one slot to the next times the energy
-of one start, and it counts against the limit on top of the slot's own electricity, in the planning
-and in the check of the plan alike. A heat source whose device
+of the run share (heat over the heat of the lowest operating point, at most 1) from one slot to the
+next times the energy of one start. Example: a heat pump that modulates between 1 kW and 4 kW runs
+the whole slot at 1 kW already. From a standstill, 1 kW and 4 kW both cost one full start, 0.5 kW
+costs half of one, and modulating up from 1 kW to 4 kW costs none. Without a minimum heat in the
+profile any heat counts as running the whole slot. The start energy counts against the limit on top
+of the slot's own electricity, in the planning and in the check of the plan alike. A heat source
+whose device
 cannot be set up (stale or missing measurement, no outdoor forecast, incomplete configuration) is
 left out: the batteries,
 vehicles and appliances are planned anyway, the log carries a warning, and the solution carries a
 `warnings` entry with the code `thermal_not_planned`, the heat source ids and the cause. Water and
 buffer distributions are not supported yet.
+
+The performance data must cover the outdoor (or source) temperature and the delivery temperature of
+every slot of the control horizon. EOS does not extend them beyond their edges. If a slot is outside,
+the heat pump is left out of the plan with the warning `thermal_not_planned`, which names the slot
+and the covered temperatures. The packaged presets cover little:
+
+| Preset | Delivery temperature | Outdoor temperature |
+|---|---|---|
+| `vaillant_105`, `viessmann_250A` | 35 °C | 2 to 7 °C |
+| `panasonic_vz12ske` | 20 °C (room air) | only exactly -35, -25, -15, -10, -7, 2, 7 and 12 °C |
+| All others | 35 °C | -7 to 7 °C |
+
+A heating curve rarely gives exactly 35 °C. For a whole heating season use a `custom_profile` with
+the data sheet values of the heat pump at the temperatures of your site.
 
 #### Defrost: `frost_physics`
 
@@ -271,6 +336,12 @@ adjusted; the log carries the same text.
 | `vehicle_target_unreachable` | The plan charges the vehicle as much as it can but does not reach its target by the deadline (or the end of the horizon). The message gives the state of charge reached and the shortfall. |
 | `vehicle_deadline_adjusted` | The deadline of the vehicle has passed or is shorter than one slot; the target is charged as early as possible. Or it is not after `charge_start_datetime`; the target then applies at the end of the horizon. |
 | `battery_soc_missing`, `vehicle_soc_missing` | Neither the request nor a fresh measurement gave the state of charge; the device is planned as 0 % (not a measurement). The message names the cause. |
+| `appliance_not_planned` | No run of the home appliance is planned, as none fits its windows, deadline and the horizon. |
+| `appliance_cycles_reduced` | Not all cycles of the home appliance are planned, as the others do not fit. A run in progress is kept. |
+| `appliance_count_invalid` | A report of the completed cycles of the home appliance is invalid. A count above its cycles means that all are done; otherwise the last valid count of the day is used, and without one only a run in progress is planned. |
+| `appliance_rule_strict` | The home appliance has too many cycles, or there are too many home appliances, for the exact rule. A cycle that may already have been served is not planned. |
+| `inverter_no_power` | The profile of the inverter allows no power at its ambient temperature. The inverter is planned with 0 W AC power. |
+| `prediction_update_failed` | A prediction provider failed on update; the plan uses the predictions held from earlier updates. Missing values in the control horizon still stop the planning. The message names the cause. |
 <!-- pyml enable line-length -->
 
 | Result | Where |
@@ -300,8 +371,12 @@ The existing operation modes carry the control values, with the factor as given:
 | `GRID_SUPPORT_EXPORT` | export level, PV charging off, full discharge (PV surplus and battery feed in side by side) | level |
 <!-- pyml enable line-length -->
 
-An appliance is `RUN` or `OFF`. Discharging without export and grid charging always come with PV
-charging on; export comes with PV charging off and the full discharge ceiling, independent of
+A battery with `adapter_supports_pv_charge_limit` gets the PV charge limit next to the mode, as
+`pv_charge_limit_w`. `SELF_CONSUMPTION` then carries any limit from 0 W on and `NON_EXPORT` any
+limit above 0 W; 0 W without discharging is `IDLE`.
+
+An appliance is `RUN` or `OFF`. Otherwise discharging without export and grid charging always come
+with PV charging on; export comes with PV charging off and the full discharge ceiling, independent of
 `pv_charge_switchable`, which only allows switching PV charging off without export (`IDLE`). The
 search chooses no other combination, because no mode carries it; if
 a plan with one ever reaches the solution, building it is an error. The columns `<id>_<mode>_op_mode` and
@@ -319,11 +394,18 @@ its last setpoint needs a local fallback if communication fails.
   not learned, it comes from the configuration.
 - The heat pump is planned in time steps of the grid (900 or 3600 s), the comfort band is checked
   at the start of a step.
+- After the control horizon a planned heat pump counts with a constant power when EOS values the
+  energy left in the battery: the power that holds the target room temperature at the mean outdoor
+  temperature of the last 24 hours of the horizon. With a presence area, the target is the mean
+  of the same 24 hours; in each slot the presence probability interpolates it between the target
+  during an absence and the occupied one. The outdoor temperature after the horizon is not used.
 - Households with several heat sources plan each source with its own zone.
-- Paired moves of two devices are off by default; they brought no gain in the measurements.
+- Paired moves of a vehicle and a battery run after a pass of single devices found no better plan.
+  Those of two batteries or two vehicles are off; they brought no gain in the measurements.
 - When planning begins inside the first slot, a new appliance cycle can start immediately
-  if its windows, earliest start and deadline (subject to the deadline policy) allow the full
-  run from the observation time on. Its `RUN` begins at the observation time. The built-in
+  if its windows, earliest start, deadline (subject to the deadline policy) and the horizon allow
+  the full run from the observation time on. Its `RUN` begins at the observation time, its `OFF`
+  follows one full run later, and the next cycle keeps its minimum gap from that end. The built-in
   adapters dispatch a plan once, at the end of its run, so this start is how they start a
   cycle that the previous plan placed in the slot that has just begun. A start within the
   first two minutes of the slot counts as a start at the slot start: the windows, the earliest
@@ -332,6 +414,9 @@ its last setpoint needs a local fallback if communication fails.
   is reported in `run_started_at`. A cycle that does not fit from the observation time on can
   start only on a future slot boundary. An already running cycle keeps its measured start and
   remaining load.
+- The PV charge limit is planned within the control horizon. The forecast tail, which values the
+  energy left at its end, does not know it: PV charging is always on there, or on and off with
+  `pv_charge_switchable` on every battery.
 - Windows and deadlines use the duration of the load profile. For a cycle lasting 20 minutes
   on a 15-minute grid, the last five minutes of energy belong to the second slot. Both slot
   rows show that the appliance runs during part of the interval. Use the timed instructions to
@@ -340,4 +425,7 @@ its last setpoint needs a local fallback if communication fails.
   Controllers that need each individual start can read `<device-id>_starts` in the native controls.
 - For two cycles with overlapping windows the planner can try both orders. For more cycles
   it tries earliest openings and earliest closings. Some feasible orders may be missed.
+- The results are published in columns that start with the device id. Ids that would overwrite each
+  other or a column of the house stop the planning with an error, for example the battery `bat`
+  next to the vehicle `bat_grid` (`bat_grid_charge`), or a vehicle named `grid_consumption`.
 - Timing and quality were measured on generated days only, not yet on real ones.

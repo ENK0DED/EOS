@@ -30,6 +30,8 @@ class SearchSettings:
             An empty tuple for a battery disables its grid export.
         battery_pv_switchable: PV charging switchable per battery; a missing entry takes
             ``pv_charge_switchable``.
+        battery_pv_limitable: Per battery whether a plan may limit its PV charge power; a missing
+            entry means no. Only used with a grid export limit.
         soc_nodes: Least number of nodes of the state of charge grid of the single device
             planning.
         soc_nodes_max: Most nodes. The grid is refined while the planning stays below
@@ -101,6 +103,7 @@ class SearchSettings:
     time_budget_s: Optional[float] = None
     min_improvement_eur: float = 1e-9
     appliance_joint_limit: int = 400
+    battery_pv_limitable: tuple[bool, ...] = ()
 
     def __post_init__(self) -> None:
         """Validate the levels."""
@@ -139,6 +142,11 @@ class SearchSettings:
         own = self.battery_pv_switchable
         return own[battery] if battery < len(own) else self.pv_charge_switchable
 
+    def pv_limitable_of(self, battery: int) -> bool:
+        """Return whether a plan may limit the power a battery charges from PV (default no)."""
+        own = self.battery_pv_limitable
+        return battery < len(own) and own[battery]
+
 
 @dataclass(frozen=True, eq=False)
 class ApplianceSchedule:
@@ -149,10 +157,23 @@ class ApplianceSchedule:
             allowed slot is not run (start -1).
         min_gap_slots: Minimum distance between the starts of consecutive cycles of this
             appliance.
+        first_gap_slots: The same after a cycle that starts in slot 0, i.e. right away within
+            the slot, which can end one slot later; None for ``min_gap_slots``.
     """
 
     allowed_starts: tuple[np.ndarray, ...]
     min_gap_slots: int = 0
+    first_gap_slots: Optional[int] = None
+
+    def next_start(self, start: int) -> int:
+        """Return the first slot at which the next cycle may start after the one at ``start``."""
+        first = self.min_gap_slots if self.first_gap_slots is None else self.first_gap_slots
+        return start + (first if start == 0 else self.min_gap_slots)
+
+    def starts_before(self, allowed: np.ndarray, following: int) -> np.ndarray:
+        """Return the starts of a cycle that leave the gap to the next one at ``following``."""
+        fits = allowed <= following - self.min_gap_slots
+        return allowed[np.where(allowed == 0, self.next_start(0) <= following, fits)]
 
     def runnable(self, cycles: int) -> tuple[int, tuple[np.ndarray, ...]]:
         """Return how many cycles can run and, per cycle, the start slots that allow it.
@@ -167,7 +188,7 @@ class ApplianceSchedule:
         for cycle in range(cycles):
             allowed = np.asarray(self.allowed_starts[cycle], dtype=np.int64)
             if previous is not None:
-                allowed = allowed[allowed >= previous + self.min_gap_slots]
+                allowed = allowed[allowed >= self.next_start(previous)]
             if allowed.size == 0:
                 break
             previous = int(allowed[0])
@@ -177,7 +198,7 @@ class ApplianceSchedule:
         for cycle in range(count - 1, -1, -1):
             allowed = np.asarray(self.allowed_starts[cycle], dtype=np.int64)
             if latest is not None:
-                allowed = allowed[allowed <= latest - self.min_gap_slots]
+                allowed = self.starts_before(allowed, latest)
             windows.append(allowed)
             latest = int(allowed[-1])
         return count, tuple(reversed(windows))

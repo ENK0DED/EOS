@@ -1,13 +1,10 @@
 """General configuration settings for simulated devices for optimization."""
 
-import json
-from typing import Any, Optional, TextIO, cast
+from typing import Any, Optional
 
-from loguru import logger
 from pydantic import Field, computed_field, field_validator, model_validator
 
 from akkudoktoreos.config.configabc import ConfigScope, SettingsBaseModel
-from akkudoktoreos.core.cache import CacheFileStore
 from akkudoktoreos.core.coreabc import ConfigMixin, SingletonMixin
 from akkudoktoreos.core.emplan import ResourceStatus
 from akkudoktoreos.core.pydantic import ConfigDict, PydanticBaseModel
@@ -25,6 +22,16 @@ from akkudoktoreos.devices.settings.homeappliancesettings import (
 )
 from akkudoktoreos.devices.settings.invertersettings import InverterCommonSettings
 from akkudoktoreos.utils.datetimeutil import DateTime, to_datetime
+
+# Device maps whose keys must equal the ``device_id`` of their entries, see
+# ``DevicesCommonSettings.validate_device_ids``.
+DEVICE_MAP_GROUPS = (
+    "batteries",
+    "electric_vehicles",
+    "inverters",
+    "home_appliances",
+    "heat_sources",
+)
 
 
 class DevicesCommonSettings(SettingsBaseModel):
@@ -46,7 +53,6 @@ class DevicesCommonSettings(SettingsBaseModel):
                     "bat0": {
                         "device_id": "bat0",
                         "profile_adjustment": {"nominal_capacity_wh": 8000},
-                        "ports": [],
                     }
                 }
             ],
@@ -77,7 +83,6 @@ class DevicesCommonSettings(SettingsBaseModel):
                     "ev0": {
                         "device_id": "ev0",
                         "profile_adjustment": {"nominal_capacity_wh": 60000},
-                        "ports": [],
                     }
                 }
             ],
@@ -132,7 +137,6 @@ class DevicesCommonSettings(SettingsBaseModel):
                         "device_id": "dishwasher",
                         "consumption_wh": 1500,
                         "duration_h": 2.0,  # required field
-                        "ports": [{"bus_id": "bus_ac", "port_id": "p_ac", "direction": "sink"}],
                     },
                 },
             ],
@@ -154,7 +158,7 @@ class DevicesCommonSettings(SettingsBaseModel):
     )
 
     # Heat sources are planned by the device by device optimizer only. They are deliberately
-    # not registered as active devices or added to measurement_keys below.
+    # not registered as active devices, but their measurement keys count in measurement_keys below.
     heat_sources: dict[str, HeatSourceSettings] = Field(
         default_factory=dict,
         json_schema_extra={
@@ -181,14 +185,7 @@ class DevicesCommonSettings(SettingsBaseModel):
     def _move_former_import_limit(cls, value: Any) -> Any:
         return move_former_import_limit(value) if isinstance(value, dict) else value
 
-    @field_validator(
-        "batteries",
-        "electric_vehicles",
-        "inverters",
-        "home_appliances",
-        "heat_sources",
-        mode="before",
-    )
+    @field_validator(*DEVICE_MAP_GROUPS, mode="before")
     @classmethod
     def validate_device_ids(cls, value: Any) -> Any:
         """Keep map keys and device identities consistent without mutating callers."""
@@ -207,6 +204,16 @@ class DevicesCommonSettings(SettingsBaseModel):
             result[key] = device
         return result
 
+    @field_validator("electric_vehicles", mode="after")
+    @classmethod
+    def _default_vehicle_profile(
+        cls, vehicles: Optional[dict[str, BatteriesCommonSettings]]
+    ) -> Optional[dict[str, BatteriesCommonSettings]]:
+        """Choose the AC charger profile only for vehicles without an explicit profile."""
+        if vehicles is None:
+            return None
+        return {key: vehicle.as_vehicle() for key, vehicle in vehicles.items()}
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def measurement_keys(self) -> list[str]:
@@ -217,6 +224,7 @@ class DevicesCommonSettings(SettingsBaseModel):
             self.electric_vehicles,
             self.inverters,
             self.home_appliances,
+            self.heat_sources,
         ]:
             for device in (device_dict or {}).values():
                 keys.extend(device.measurement_keys or [])
@@ -275,7 +283,7 @@ class ResourceKey(PydanticBaseModel):
         Returns:
             int: Hash value derived from the resource_id and actuator_id.
         """
-        return hash(self.resource_id + self.actuator_id if self.actuator_id else "")
+        return hash(self.as_tuple())
 
     def as_tuple(self) -> tuple[str, Optional[str]]:
         """Return the key as a tuple for internal dictionary indexing."""
@@ -351,29 +359,3 @@ class ResourceRegistry(SingletonMixin, ConfigMixin, PydanticBaseModel):
             key (ResourceKey): Identifier for the resource.
         """
         return key in self.latest
-
-    def save(self) -> None:
-        """Save the registry to file."""
-        # Make explicit cast to make mypy happy
-        cache_file = cast(
-            TextIO, CacheFileStore().create(key="resource_registry", mode="w+", suffix=".json")
-        )
-        cache_file.seek(0)
-        cache_file.write(self.model_dump_json(indent=4))
-        cache_file.truncate()  # Important to remove leftover data!
-
-    def load(self) -> None:
-        """Load registry state from file and update the current instance."""
-        cache_file = CacheFileStore().get(key="resource_registry")
-        if cache_file:
-            try:
-                cache_file.seek(0)
-                data = json.load(cache_file)
-                loaded = self.__class__.model_validate(data)
-
-                self.keep_history = loaded.keep_history
-                self.history_size = loaded.history_size
-                self.latest = loaded.latest
-                self.history = loaded.history
-            except Exception as e:
-                logger.error("Can not load resource registry: {}", e)

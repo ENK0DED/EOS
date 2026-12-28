@@ -11,6 +11,7 @@ from akkudoktoreos.config.configabc import (
     ConfigScope,
     CycleTimeWindowSequence,
     TimeWindowSequence,
+    to_site_datetime,
 )
 from akkudoktoreos.devices.devicesabc import (
     ConsumerDeadlinePolicy,
@@ -18,7 +19,7 @@ from akkudoktoreos.devices.devicesabc import (
     validate_home_appliance_load_definition,
 )
 from akkudoktoreos.devices.settings.devicebasesettings import DevicesBaseSettings
-from akkudoktoreos.utils.datetimeutil import DateTime, compare_datetimes, to_datetime
+from akkudoktoreos.utils.datetimeutil import DateTime, compare_datetimes
 
 
 class HomeApplianceCommonSettings(DevicesBaseSettings):
@@ -30,7 +31,7 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
 
     The number of remaining cycles to plan is determined at runtime by
     reading ``cycles_completed_measurement_key`` from the measurement
-    store inside ``HomeApplianceDevice.setup_run``.
+    store when the planning request is resolved.
 
     ``num_cycles`` is required when ``cycle_time_windows`` is ``None``
     (unconstrained); when windows are provided it is derived from
@@ -45,10 +46,6 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
         consumption_wh: 1500
         duration_h: 2
         num_cycles: 1
-        ports:
-          - port_id: p_ac
-            bus_id: bus_ac
-            direction: sink
 
     Single-cycle, constrained to one window
     ----------------------------------------
@@ -59,10 +56,6 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
         device_id: dishwasher
         consumption_wh: 1500
         duration_h: 2
-        ports:
-          - port_id: p_ac
-            bus_id: bus_ac
-            direction: sink
         cycle_time_windows:
           windows:
             - start_time: "10:00"
@@ -79,10 +72,6 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
         consumption_wh: 2000
         duration_h: 2
         min_cycle_gap_h: 1
-        ports:
-          - port_id: p_ac
-            bus_id: bus_ac
-            direction: sink
         cycle_time_windows:
           windows:
             - start_time: "07:00"
@@ -192,8 +181,7 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
         json_schema_extra={
             "description": (
                 "Measurement store key holding the number of cycles already "
-                "completed in the current planning day. Read by "
-                "HomeApplianceDevice.setup_run via context.resolve_measurement. "
+                "completed in the current planning day. Read at the start of a planning. "
                 "Defaults to '{device_id}.cycles_completed' when null."
             ),
             "examples": ["dishwasher.cycles_completed", None],
@@ -286,8 +274,8 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
             "description": (
                 "Absolute earliest moment the run may start. Starts before it are "
                 "dropped, in addition to 'time_windows' and the horizon. A date "
-                "time without timezone is read as local time. This bound is never "
-                "relaxed."
+                "time without timezone is read as local time of the configured "
+                "location ('general.timezone'). This bound is never relaxed."
             ),
             "examples": [None, "2026-07-15T20:00:00+02:00"],
         },
@@ -299,8 +287,9 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
             "description": (
                 "Absolute deadline: the complete run must have *finished* at or "
                 "before this moment (e.g. end of the day, or 03:00 tonight). A "
-                "date time without timezone is read as local time. See "
-                "'deadline_policy' for what happens when no start can meet it."
+                "date time without timezone is read as local time of the configured "
+                "location ('general.timezone'). See 'deadline_policy' for what "
+                "happens when no start can meet it."
             ),
             "examples": [None, "2026-07-16T03:00:00+02:00"],
         },
@@ -322,10 +311,10 @@ class HomeApplianceCommonSettings(DevicesBaseSettings):
     @field_validator("earliest_start_datetime", "deadline_datetime", mode="before")
     @classmethod
     def transform_to_datetime(cls, value: Any) -> Optional[DateTime]:
-        """Accept the usual date time representations, naive input is local time."""
+        """Accept the usual date time representations, naive input is local time at the site."""
         if value is None:
             return None
-        return to_datetime(value)
+        return to_site_datetime(value)
 
     @model_validator(mode="after")
     def validate_load_definition(self) -> Self:

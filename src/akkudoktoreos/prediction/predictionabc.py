@@ -10,8 +10,13 @@ and manipulation of configuration and prediction data in a clear, scalable, and 
 
 import hashlib
 import json
+from asyncio import CancelledError, get_running_loop, shield
+from contextvars import copy_context
+from functools import partial
 from typing import Any, Callable, Generic, List, Optional, TypeVar
 
+import numpy as np
+import pandas as pd
 from loguru import logger
 from pydantic import Field, computed_field
 from pydantic_core import to_jsonable_python
@@ -27,7 +32,15 @@ from akkudoktoreos.core.dataabc import (
     DataRecordT,
     DataSequence,
 )
-from akkudoktoreos.utils.datetimeutil import DateTime, Duration, to_duration
+from akkudoktoreos.optimization.forecast import validity_seconds
+from akkudoktoreos.utils.datetimeutil import (
+    DateTime,
+    Duration,
+    to_datetime,
+    to_duration,
+)
+
+T = TypeVar("T")
 
 # Default for how long a provider response stays cached, and the shortest time between
 # two requests caused by settings changes (see `cache_request`).
@@ -80,6 +93,8 @@ def cache_request(
     from the configuration, not from their arguments. The values at ``config_paths`` are
     part of the cache key, so a change of them requests new data instead of reusing the
     response for the previous settings. Other settings changes leave the cache alone.
+    The provider itself is not part of the key: it holds the forecast records, which change
+    with every update.
 
     To protect the provider rate limits, settings changes lead to at most one extra request
     per ``with_ttl``: a further change within that time keeps the cached response until
@@ -110,10 +125,12 @@ def cache_request(
     if with_ttl is None:
         with_ttl = REQUEST_CACHE_TTL
     key_context_hold = cache_kwargs.pop("key_context_hold", with_ttl)
+    ignore_params = ["self", *(cache_kwargs.pop("ignore_params", None) or [])]
     return cache_in_file(
         with_ttl=with_ttl,
         key_context=request_config_context(*config_paths),
         key_context_hold=key_context_hold,
+        ignore_params=ignore_params,
         **cache_kwargs,
     )
 
@@ -294,6 +311,38 @@ class PredictionProvider(
         Derived classes have to provide their own records field with correct record type set.
     """
 
+    async def _run_request(self, request: Callable[..., T], *args: Any, **kwargs: Any) -> T:
+        """Run a blocking provider request in a worker thread.
+
+        Keeps the event loop, and with it the REST server, responsive while the provider
+        waits for the network. The request must not access the records. On cancellation
+        the caller is released only after the request has finished: the thread cannot be
+        interrupted and still writes the cache and the provider metadata.
+
+        Args:
+            request: Blocking function, usually ``self._request_forecast``.
+            *args: Positional arguments of the function.
+            **kwargs: Keyword arguments of the function.
+
+        Returns:
+            The result of the function.
+        """
+        call = partial(request, *args, **kwargs)
+        worker = get_running_loop().run_in_executor(None, copy_context().run, call)
+        try:
+            return await shield(worker)
+        except CancelledError:
+            while not worker.done():
+                try:
+                    await shield(worker)
+                except CancelledError:
+                    continue
+                except Exception:
+                    break
+            if not worker.cancelled():
+                worker.exception()
+            raise
+
     def db_keep_datetime(self) -> Optional[DateTime]:
         """Earliest datetime from which database records should be retained.
 
@@ -320,7 +369,9 @@ class PredictionProvider(
             The initial loading time window as a Duration, or ``None`` to indicate
             that no initial window constraint should be applied.
         """
-        hours = max(self.config.prediction.hours, self.config.prediction_historic_hours, 24)
+        hours = max(
+            self.config.prediction.hours or 0, self.config.prediction.historic_hours or 0, 24
+        )
         return to_duration(hours * 3600)
 
     async def update_data(
@@ -361,7 +412,79 @@ class PredictionImportProvider(
     Subclasses must implement the logic for managing prediction data based on the imported records.
     """
 
-    pass
+    async def _drop_covered_values(
+        self, key: str, start_datetimes: list[DateTime], interval: Duration
+    ) -> None:
+        """Remove the stored values that the imported values cover when the forecast is read.
+
+        How long a value is valid follows from the timestamps around it (``validity_seconds``). A
+        few hourly values between quarter-hour ones, for example, are valid for a quarter of an
+        hour only. Stored values that are valid beyond that stay, otherwise the forecast had a gap.
+
+        Values that stay can also shorten the validity of the imported ones, for example hourly
+        values from a quarter past between those at the full hour. All stored values within the
+        imported intervals are removed if the gaps do not add up to more time then. That counts from
+        the current hour on, or from the first imported value on if the import ends an hour or more
+        before it.
+
+        Args:
+            key: Key of the imported values.
+            start_datetimes: Timestamps of the imported values, ascending.
+            interval: Longest time a value covers.
+        """
+        if not start_datetimes:
+            return
+        # The first read without bounds may load a window around the current time only from the
+        # database. After a read of the imported range it loads everything.
+        await self.key_to_raw_series(key, start_datetimes[0], start_datetimes[-1].add(hours=1))
+        series = await self.key_to_raw_series(key, dropna=False)
+        record_stamps = pd.to_datetime(series.index, utc=True).as_unit("ns").asi8 / 1e9
+        # Like the reader, but also text such as the type of precipitation.
+        stored = record_stamps[(series.notna() & ~series.isin([np.inf, -np.inf])).to_numpy(bool)]
+        starts = np.array([start.timestamp() for start in start_datetimes])
+        record_stamps = np.union1d(record_stamps, starts)
+
+        # Imported value before each stored one. -1 is none, its offset is not in the interval.
+        position = np.searchsorted(starts, stored, "right") - 1
+        offset = np.where(position < 0, np.inf, stored - starts[position])
+        inside = (offset > 0) & (offset < interval.total_seconds())
+        dropped = inside
+
+        # End of each stored value if nothing is removed, relative to that imported value.
+        stamps = np.union1d(stored, starts)
+        ends = stamps + validity_seconds(stamps, record_stamps)
+        ends[:-1] = np.minimum(ends[:-1], stamps[1:])
+        end_offset = offset + ends[np.searchsorted(stamps, stored)] - stored
+        while dropped.any():
+            stamps = np.union1d(stored[~dropped], starts)
+            validity = validity_seconds(stamps, record_stamps)[np.searchsorted(stamps, starts)]
+            # The tolerance covers the float rounding of timestamps with a fraction of a second.
+            covered = dropped & (end_offset <= validity[position] + 1e-3)
+            if (covered == dropped).all():
+                break
+            # A value that stays shortens the validity of the imported one before it.
+            dropped = covered
+
+        # A gap between now and the first imported value is in the forecast, too. What is before the
+        # current hour does not count: fewer gaps there do not make up for one ahead. The hour,
+        # because the optimization starts at the beginning of a slot of up to an hour. Stored values
+        # are valid for up to an hour, so removing them can leave a gap that long after the import.
+        hour = to_datetime().start_of("hour").timestamp()
+        reaches_forecast = hour < starts[-1] + interval.total_seconds() + 3600
+        counted_from = hour if reaches_forecast else starts[0]
+
+        def covered_seconds(removed: np.ndarray) -> float:
+            stamps = np.union1d(stored[~removed], starts)
+            validity = validity_seconds(stamps, record_stamps)
+            validity[:-1] = np.minimum(validity[:-1], np.diff(stamps))
+            return float(np.clip(stamps + validity - counted_from, 0, validity).sum())
+
+        # The imported values win a tie. The tolerance is the same as above.
+        if covered_seconds(inside) >= covered_seconds(dropped) - 1e-3:
+            dropped = inside
+        for stamp in stored[dropped]:
+            date_time = to_datetime(float(stamp), in_timezone="UTC")
+            await self.key_delete_by_datetime(key, date_time, date_time.add(seconds=1))
 
 
 PredictionProviderT = TypeVar("PredictionProviderT", bound=PredictionProvider)

@@ -16,6 +16,18 @@ on:
   # GITHUB_TOKEN does not trigger the push event above.
   workflow_dispatch:
 
+# A new commit in a pull request ends the run of the one before. A run on main that has
+# started always finishes. While it runs, only the newest waiting run for the same ref is
+# kept, so merges that follow each other closely share a run. A release tag is a ref of its own.
+# "Newest" means the run that started to wait last. That is not always the run of the newest
+# commit: GitHub does not guarantee the order of runs that start seconds apart, and a re-run
+# of an older run on main takes the place of a waiting run too. The image of main then comes
+# from the older commit. To publish the image of the newest commit, start a new run:
+# gh workflow run docker-build.yml --ref main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   DOCKERHUB_REPO: akkudoktor/eos
   GHCR_REPO: ghcr.io/akkudoktor-eos/eos
@@ -30,26 +42,7 @@ env:
 #  - conditionally don't push on pr
 #  - on pr just use amd64 platform
 jobs:
-  # Build platform matrix excludes. if-conditional with matrix on job level is not
-  # supported, see https://github.com/actions/runner/issues/1985
-  platform-excludes:
-    permissions: {}
-    runs-on: ubuntu-latest
-    outputs:
-      excludes: ${{ steps.excludes.outputs.matrix }}
-    steps:
-      - id: excludes
-        run: |
-          if ${{ github.event_name == 'pull_request' }}; then
-            echo 'matrix=[
-              {"platform": "linux/arm64"}
-            ]' | tr -d '[:space:]' >> $GITHUB_OUTPUT
-          else
-            echo 'matrix=[]' >> $GITHUB_OUTPUT
-          fi
-
   build:
-    needs: platform-excludes
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,10 +52,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform:
-          - linux/amd64
-          - linux/arm64
-        exclude: ${{ fromJSON(needs.platform-excludes.outputs.excludes) }}
+        # A pull request only builds for amd64.
+        platform: ${{ fromJSON(github.event_name == 'pull_request' && '["linux/amd64"]' || '["linux/amd64", "linux/arm64"]') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

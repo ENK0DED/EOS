@@ -67,6 +67,7 @@ config path from ``self.device_id`` without needing an external index.
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -99,7 +100,8 @@ config path from ``self.device_id`` without needing an external index.
                    "full_charge_hold_hours": null,
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
-                   "reserve_soc_time_windows": null
+                   "reserve_soc_time_windows": null,
+                   "reserve_mode": "window"
                }
            },
            "max_batteries": 1,
@@ -108,7 +110,7 @@ config path from ``self.device_id`` without needing an external index.
                    "device_id": "ev0",
                    "capacity_estimation": null,
                    "capacity_estimate": null,
-                   "battery_profile": "generic-lfp",
+                   "battery_profile": "generic-ev",
                    "profile_adjustment": {
                        "nominal_capacity_wh": 60000,
                        "max_charge_power_w": null,
@@ -136,6 +138,7 @@ config path from ``self.device_id`` without needing an external index.
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -168,7 +171,8 @@ config path from ``self.device_id`` without needing an external index.
                    "full_charge_hold_hours": null,
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
-                   "reserve_soc_time_windows": null
+                   "reserve_soc_time_windows": null,
+                   "reserve_mode": "window"
                }
            },
            "max_electric_vehicles": 1,
@@ -246,6 +250,7 @@ config path from ``self.device_id`` without needing an external index.
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -279,6 +284,7 @@ config path from ``self.device_id`` without needing an external index.
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
                    "reserve_soc_time_windows": null,
+                   "reserve_mode": "window",
                    "effective_nominal_capacity_wh": 8000,
                    "effective_max_charge_power_w": 5000.0,
                    "effective_max_discharge_power_w": 4000.0,
@@ -315,7 +321,7 @@ config path from ``self.device_id`` without needing an external index.
                    "device_id": "ev0",
                    "capacity_estimation": null,
                    "capacity_estimate": null,
-                   "battery_profile": "generic-lfp",
+                   "battery_profile": "generic-ev",
                    "profile_adjustment": {
                        "nominal_capacity_wh": 60000,
                        "max_charge_power_w": null,
@@ -343,6 +349,7 @@ config path from ``self.device_id`` without needing an external index.
                    "charge_power_step_w": null,
                    "adapter_supports_discharge_limit": false,
                    "adapter_supports_peak_shaving": false,
+                   "adapter_supports_pv_charge_limit": false,
                    "discharge_rates": [
                        0.1,
                        0.2,
@@ -376,11 +383,12 @@ config path from ``self.device_id`` without needing an external index.
                    "full_charge_max_hold_hours": 12.0,
                    "reserve_soc_percentage": null,
                    "reserve_soc_time_windows": null,
+                   "reserve_mode": "window",
                    "effective_nominal_capacity_wh": 60000,
                    "effective_max_charge_power_w": 5000.0,
-                   "effective_max_discharge_power_w": 5000.0,
-                   "effective_charging_efficiency": 0.975,
-                   "effective_discharging_efficiency": 0.975,
+                   "effective_max_discharge_power_w": 0.0,
+                   "effective_charging_efficiency": 0.9092608695652173,
+                   "effective_discharging_efficiency": 1.0,
                    "effective_min_soc_percentage": 0,
                    "effective_max_soc_percentage": 100,
                    "effective_full_charge_interval_days": null,

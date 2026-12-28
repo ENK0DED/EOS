@@ -34,8 +34,8 @@ class ElecFeeFixedCommonSettings(SettingsBaseModel):
             "examples": [
                 {
                     "windows": [
-                        {"start_time": "00:00", "duration": "8 hours", "value": 0.00288},
-                        {"start_time": "08:00", "duration": "16 hours", "value": 0.0034},
+                        {"start_time": "00:00", "end_time": "08:00", "value": 0.00288},
+                        {"start_time": "08:00", "end_time": "00:00", "value": 0.0034},
                     ],
                 }
             ],
@@ -57,7 +57,7 @@ class ElecFeeFixedCommonSettings(SettingsBaseModel):
             "examples": [
                 {
                     "windows": [
-                        {"start_time": "00:00", "duration": "24 hours", "value": 19.0},
+                        {"start_time": "00:00", "end_time": "00:00", "value": 19.0},
                     ],
                 }
             ],
@@ -69,18 +69,18 @@ class ElecFeeFixedCommonSettings(SettingsBaseModel):
         json_schema_extra={
             "description": (
                 "Sequence of time windows defining the total deduction from feed-in energy "
-                "per Wh [amount/Wh]. This is the accumulation of all fixed per-Wh charges "
+                "per kWh [amount/kWh]. This is the accumulation of all fixed per-kWh charges "
                 "deducted from feed-in energy - such as metering fees or grid-operator handling "
                 "charges - into a single amount. Applied after the percentage-based "
-                "deduction, i.e. it reduces the price by a flat amount per Wh "
+                "deduction, i.e. it reduces the price by a flat amount per kWh "
                 "rather than by a share of the raw price. If not provided, no fixed per-kWh "
                 "feed-in fee is applied."
             ),
             "examples": [
                 {
                     "windows": [
-                        {"start_time": "00:00", "duration": "8 hours", "value": 0.00288},
-                        {"start_time": "08:00", "duration": "16 hours", "value": 0.0034},
+                        {"start_time": "00:00", "end_time": "08:00", "value": 0.00288},
+                        {"start_time": "08:00", "end_time": "00:00", "value": 0.0034},
                     ],
                 }
             ],
@@ -102,7 +102,7 @@ class ElecFeeFixedCommonSettings(SettingsBaseModel):
             "examples": [
                 {
                     "windows": [
-                        {"start_time": "00:00", "duration": "24 hours", "value": 19.0},
+                        {"start_time": "00:00", "end_time": "00:00", "value": 19.0},
                     ],
                 }
             ],
@@ -153,8 +153,9 @@ class ElecFeeFixed(ElecFeeProvider):
             if time_window_seq is None or not time_window_seq.windows:
                 warning_msg = f"No time windows configured for `{prediction_key}`, defaulting to 0."
                 logger.warning(warning_msg)
-                await self.update_value(self.ems_start_datetime, prediction_key, 0.0)
-                continue
+                # An empty sequence gives 0 for the whole horizon, so no fee of an earlier
+                # schedule stays.
+                time_window_seq = ValueTimeWindowSequence()
 
             start_datetime = self.ems_start_datetime
             interval_seconds = 900  # Usual smallest time interval (15 min) used in electricty fees

@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Annotated, Optional
 
 import numpy as np
+from loguru import logger
 from pydantic import ConfigDict, Field
 
 from akkudoktoreos.core.coreabc import (
@@ -47,8 +48,12 @@ from akkudoktoreos.optimization.search.settings import (
     SearchSpace,
 )
 from akkudoktoreos.optimization.searchsettings import SearchEffort
+from akkudoktoreos.optimization.solutionmodel import PlanningWarning
 from akkudoktoreos.optimization.terminalvalue import trailing_window
 from akkudoktoreos.prediction.presence import PresenceAbsence
+
+# Whether the planning has warned about a missing feed-in tariff provider in this process.
+_feed_in_default_warned = False
 
 # Effort levels of the search: transitions per single device planning and passes over the devices.
 EFFORT_DP_TRANSITIONS = {
@@ -75,12 +80,36 @@ class RuntimeForecasts(PydanticBaseModel):
 
 
 class BlockedInterval(PydanticBaseModel):
-    """A period in which a heat source must not run (a block by the user or the grid operator)."""
+    """A period in which a heat source must not run (a block by the user or the grid operator).
+
+    A time without timezone is local time of the configured location (``general.timezone``).
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     start: datetime
     end: datetime
+
+
+def _without_remuneration(tariffs: np.ndarray) -> np.ndarray:
+    """Return the feed-in tariff series with 0 for every missing value.
+
+    For a system without a feed-in tariff provider (``feedintariff.provider`` is None): there is no
+    remuneration, like ``FeedInTariffFixed`` without time windows. Values that the prediction
+    holds stay. The zeros are for this run only and are not stored. The first run of the process
+    that needs them logs a warning, later ones a debug message.
+    """
+    global _feed_in_default_warned
+    missing = np.isnan(tariffs)
+    if not missing.any():
+        return tariffs
+    logger.log(
+        "DEBUG" if _feed_in_default_warned else "WARNING",
+        "No feed-in tariff provider is configured (feedintariff.provider): planning with a "
+        "feed-in tariff of 0. Set a provider to plan with a remuneration.",
+    )
+    _feed_in_default_warned = True
+    return np.where(missing, 0.0, tariffs)
 
 
 class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBaseModel):
@@ -117,8 +146,13 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
         ),
     )
 
-    async def resolve(self) -> PlanningTask:
+    async def resolve(self, *, predictions_updated: bool = False) -> PlanningTask:
         """Resolve the planning task inside the EMS lock, after its slot start has been set.
+
+        Args:
+            predictions_updated: The energy management has already updated the predictions
+                successfully in this run; they are not updated again. Standalone callers leave
+                it ``False``, so the providers are updated.
 
         Raises:
             ValueError: For incomplete or inconsistent configuration, devices, forecasts or
@@ -138,7 +172,9 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
             start=ems.start_datetime,
             observation=ems.observation_datetime,
         )
-        forecasts = await self._forecasts(grid)
+        forecasts, forecast_warnings = await self._forecasts(
+            grid, predictions_updated=predictions_updated
+        )
         devices = await DeviceResolver(
             grid,
             dict(self.soc),
@@ -161,7 +197,8 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
                     ApplianceSchedule(
                         tuple(np.asarray(run.allowed_starts, dtype=np.int64) for run in item.runs)
                         or (np.zeros(0, dtype=np.int64),),
-                        item.min_gap_slots,
+                        item.separation.slots,
+                        item.separation.after_now,
                     )
                     for item in devices.appliance_inputs
                 )
@@ -177,26 +214,54 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
             ),
             thermal=tuple(thermal),
             appliance_inputs=tuple(devices.appliance_inputs),
-            warnings=tuple(devices.warnings) + tuple(warnings),
+            warnings=tuple(forecast_warnings) + tuple(devices.warnings) + tuple(warnings),
         )
 
-    async def _forecasts(self, grid: TimeGrid) -> Forecasts:
-        """Read or take the four forecast series and cut them to the grid."""
+    async def _forecasts(
+        self, grid: TimeGrid, *, predictions_updated: bool = False
+    ) -> tuple[Forecasts, list[PlanningWarning]]:
+        """Read or take the four forecast series and cut them to the grid.
+
+        The providers are updated once if a series is read, unless the energy management
+        has updated them in this run (``predictions_updated``). A failing provider does not stop
+        the planning (#1696): it plans with the data held and notes the failure; series that
+        still miss values in the control horizon stop it in ``slice_forecasts``. Without a feed-in
+        tariff provider the feed-in tariff is 0 where the prediction holds no value.
+        """
         supplied = self.forecasts
-        updated = [False]
+        given = (
+            supplied.pv_forecast_wh,
+            supplied.total_load,
+            supplied.electricity_price_per_wh,
+            supplied.feed_in_tariff_per_wh,
+        )
+        warnings: list[PlanningWarning] = []
+        if not predictions_updated and any(values is None for values in given):
+            try:
+                await self.prediction.update_data()
+            except Exception as e:
+                cause = str(e).splitlines()[0] if str(e) else type(e).__name__
+                logger.warning(f"Prediction update failed, planning with the data held: {cause}")
+                warnings.append(
+                    PlanningWarning(
+                        code="prediction_update_failed",
+                        message=f"The predictions could not be updated; planned with the data "
+                        f"held. {cause}",
+                    )
+                )
 
         async def series(
-            given: Optional[list[float]], key: str, energy: bool = False
+            values: Optional[list[float]], key: str, energy: bool = False
         ) -> np.ndarray:
-            return await read_series(
-                self.prediction, grid, key, energy=energy, supplied=given, updated=updated
-            )
+            return await read_series(self.prediction, grid, key, energy=energy, supplied=values)
 
         pv = await series(supplied.pv_forecast_wh, "pvforecast_ac_power", energy=True)
         load = await series(supplied.total_load, "loadforecast_power_w", energy=True)
         prices = await series(supplied.electricity_price_per_wh, "elecprice_marketprice_wh")
         tariffs = await series(supplied.feed_in_tariff_per_wh, "feed_in_tariff_wh")
-        return slice_forecasts(grid, pv, load, prices, tariffs)
+        if supplied.feed_in_tariff_per_wh is None and self.config.feedintariff.provider is None:
+            tariffs = _without_remuneration(tariffs)
+        return slice_forecasts(grid, pv, load, prices, tariffs), warnings
 
     def _problem(
         self,
@@ -213,6 +278,11 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
         if fraction < 1.0:
             pv[0] *= fraction
             load[0] *= fraction
+        # A reserve as a margin on the load forecast (reserve_mode "load_margin"); its slot 0
+        # is already the part ahead.
+        margin = np.array(devices.load_margin_wh, dtype=float)
+        if margin.size:
+            load = load + margin
         limits = self.config.devices.grid_connection
         return PlanningProblem(
             slot_duration_h=grid.slot_duration_h,
@@ -233,6 +303,7 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
             tail_load_wh=forecasts.load_wh[control:],
             tail_import_price_per_wh=forecasts.price_per_wh[control:],
             tail_feed_in_tariff_per_wh=forecasts.tariff_per_wh[control:],
+            load_margin_wh=margin,
         )
 
     def _objective(
@@ -272,12 +343,19 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
             for index in range(len(problem.batteries))
         ]
         shared_export_levels = set.intersection(*export_levels) if export_levels else set()
+        # Local discharge of the pool: each battery at its own highest ceiling.
+        discharge_w = sum(unit.max_discharge_power_w for unit in problem.batteries)
+        ceiling_w = sum(
+            unit.max_discharge_power_w * max(search.discharge_levels_of(index), default=0.0)
+            for index, unit in enumerate(problem.batteries)
+        )
         terminal = TerminalValueSettings(
             mode="AUTO" if auto else "FIXED",
             fixed_price_per_wh=settings.terminal_value_euro_per_kwh / 1000,
             lookahead=grid.requested_tail_slots > 0,
             window_slots=window_slots,
             tail_charge_rates=devices.charge_rates,
+            tail_discharge_limit=ceiling_w / discharge_w if discharge_w > 0.0 else 1.0,
             tail_export_rates=tuple(sorted(shared_export_levels, reverse=True)),
             tail_pv_charge_switchable=all(
                 search.pv_switchable_of(index) for index in range(len(problem.batteries))
@@ -325,6 +403,9 @@ class PlanningRequest(ConfigMixin, MeasurementMixin, PredictionMixin, PydanticBa
             battery_export_levels=export,
             battery_pv_switchable=tuple(
                 bool(device.pv_charge_switchable) for device in devices.battery_settings
+            ),
+            battery_pv_limitable=tuple(
+                bool(device.adapter_supports_pv_charge_limit) for device in devices.battery_settings
             ),
             dp_transitions=EFFORT_DP_TRANSITIONS[common.effort],
             max_passes=EFFORT_MAX_PASSES[common.effort],

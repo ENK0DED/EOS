@@ -87,7 +87,7 @@ class ConfiguredCompatibilityPlanningRequest(PlanningRequest):
             ),
         )
 
-    async def resolve(self) -> PlanningTask:
+    async def resolve(self, *, predictions_updated: bool = False) -> PlanningTask:
         """Check the configured devices before planning or dispatching a compatibility run.
 
         The response has no warnings, so a home appliance or a cycle that does not fit is an
@@ -96,6 +96,9 @@ class ConfiguredCompatibilityPlanningRequest(PlanningRequest):
         start (0.4.0rc3 has no check for it), and an appliance with a run in progress, which
         0.4.0rc3 does not know. Its further cycles that do not fit must not keep the battery
         and the vehicle without a plan; ``appliance_starts`` then holds fewer starts.
+
+        Args:
+            predictions_updated: Passed on to ``PlanningRequest.resolve``.
 
         Raises:
             ValueError: For more than one device of a kind, a home appliance or cycle that does
@@ -109,7 +112,7 @@ class ConfiguredCompatibilityPlanningRequest(PlanningRequest):
                     f"/v1/optimize supports at most one device in devices.{group}. "
                     "Use /v1/energy-management/run for multiple devices."
                 )
-        task = await super().resolve()
+        task = await super().resolve(predictions_updated=predictions_updated)
         for warning in task.warnings:
             if warning.code == APPLIANCE_COUNT_INVALID:
                 raise ValueError(warning.message)  # as in 0.4.0rc3
@@ -426,6 +429,7 @@ def configured_response(outcome: PlanningOutcome) -> ConfigOptimizationResponse:
             feed_in_tariff=result.feed_in_tariff_per_wh.tolist(),
         ),
         start_hour=grid.start.hour,
+        start_solution_datetime=grid.start,
         battery_grid_export_allowed=(export > 0).astype(int).tolist(),
         battery_grid_export_factor=export.tolist(),
         appliance_starts=starts,

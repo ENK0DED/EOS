@@ -8,6 +8,7 @@ import pytest
 import requests
 from bs4 import BeautifulSoup
 
+from akkudoktoreos.server.dash import context
 from akkudoktoreos.server.dash.context import EOSDASH_ROOT, ROOT_PATH, request_url_for
 
 # -----------------------------------------------------
@@ -84,12 +85,16 @@ def collect_testable_routes(app):
     for r in app.routes:
         if not hasattr(r, "path"):
             continue
+        if "GET" not in getattr(r, "methods", ()):
+            continue
         path = r.path
 
         # skip API-style or binary endpoints:
         if path.startswith("/api"):
             continue
         if path.endswith(".js") or path.endswith(".css"):
+            continue
+        if "{" in path:  # needs parameters, e.g. the name of an asset
             continue
 
         urls.append(path)
@@ -194,9 +199,12 @@ class TestEOSDash:
             f"root_path={root_path}, path={path}, expected={expected}, got={result}"
         )
 
-        # Test fallback to global var
-        with patch("akkudoktoreos.server.dash.context.ROOT_PATH", root_path):
+        # Test fallback to the root path of the current request
+        token = context._request_root_path.set(root_path)
+        try:
             result = request_url_for(path, root_path = None)
+        finally:
+            context._request_root_path.reset(token)
 
         assert result == expected, (
             f"URL rewriting mismatch. "
