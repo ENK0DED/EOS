@@ -169,20 +169,13 @@ fn the_packets_are_those_of_the_reference() -> Result<(), eos_parity::Error> {
             client.publish(message(&topic, payload)).unwrap();
         }
         let sessions = call.arg("sessions")?.as_list()?;
-        let recorded = call.result().unwrap().as_list()?;
         let mut packets = vec![];
         for (number, session) in sessions.iter().enumerate() {
             let code = u8::try_from(session.as_list()?[0].as_i64()?).unwrap();
             let count = session.as_list()?[1].as_usize()?;
             let (mut session, connect) = broker.accept(code);
             let mut read = vec![hex(&connect)];
-            // After a lost connection paho repeats the greeting of the former one behind
-            // the new one. This client drops it: the status is told already.
-            let again = recorded[number].as_list()?.iter().position(|packet| {
-                let packet = packet.as_str().unwrap();
-                packet.starts_with("3b") && packet.ends_with("6f6e6c696e65")
-            });
-            for _ in usize::from(again.is_some())..count {
+            for _ in 0..count {
                 read.push(hex(&session.packet().unwrap()));
             }
             if number + 1 == sessions.len() && code == 0 {
@@ -194,15 +187,151 @@ fn the_packets_are_those_of_the_reference() -> Result<(), eos_parity::Error> {
                     drop(session);
                 });
             }
-            if let Some(position) = again {
-                read.insert(position, recorded[number].as_list()?[position].clone());
-            }
             packets.push(Golden::List(read));
         }
         report.add(call.compare_result(Golden::List(packets)));
     }
     report.finish();
     Ok(())
+}
+
+/// What the client does with the packets of a broker and at a stop, step by step as paho
+/// (`parity/targets/adapterstages.py:_exchange`).
+fn exchange(steps: &[Golden]) -> Result<Golden, eos_parity::Error> {
+    let (broker, port) = Broker::new();
+    let options = Options {
+        login: None,
+        ..options(port)
+    };
+    let (mut client, received) = start_with(options, timing());
+    let mut events = vec![];
+    let mut deliveries = vec![];
+    let mut session: Option<Session> = None;
+    let mut outcomes = vec![];
+    for step in steps {
+        let step = step.as_list()?;
+        let count = || step[1].as_usize();
+        outcomes.push(match step[0].as_str()? {
+            "publish" => {
+                for _ in 0..count()? {
+                    let number = deliveries.len();
+                    let message = message(&format!("eos/{number}"), &number.to_string());
+                    deliveries.push(client.publish(message).unwrap());
+                }
+                Golden::Null
+            }
+            "accept" => {
+                session = Some(broker.accept(0).0);
+                Golden::Null
+            }
+            "read" => {
+                let session = session.as_mut().unwrap();
+                let packets = (0..count()?).map(|_| hex(&session.packet().unwrap()));
+                Golden::List(packets.collect())
+            }
+            "send" => {
+                let digits = step[1].as_str()?;
+                let bytes: Vec<u8> = (0..digits.len())
+                    .step_by(2)
+                    .map(|at| u8::from_str_radix(&digits[at..at + 2], 16).unwrap())
+                    .collect();
+                session.as_mut().unwrap().0.write_all(&bytes).unwrap();
+                Golden::Null
+            }
+            "settled" => {
+                let delivery = &deliveries[count()?];
+                until(|| {
+                    events.extend(received.try_iter());
+                    delivery.is_confirmed() || events.iter().any(|event| *event != Event::Connected)
+                });
+                delivery.is_confirmed().into()
+            }
+            "close" => {
+                session = None;
+                Golden::Null
+            }
+            "stop" => {
+                let mut session = session.take().unwrap();
+                std::thread::scope(|scope| {
+                    scope.spawn(|| client.stop());
+                    let packets = std::iter::from_fn(|| session.packet());
+                    let packets = Golden::List(packets.map(|packet| hex(&packet)).collect());
+                    drop(session);
+                    packets
+                })
+            }
+            other => panic!("unknown step {other}"),
+        });
+    }
+    events.extend(received.try_iter());
+    let events = events.into_iter().map(|event| match event {
+        Event::Connected => Golden::list(["connected"]),
+        Event::Refused(reason) => Golden::list(["refused", reason]),
+        Event::Disconnected(reason) => Golden::list(["disconnected", reason]),
+        Event::Unreachable => Golden::list(["unreachable"]),
+    });
+    let confirmed = deliveries.iter().enumerate();
+    let confirmed = confirmed.filter(|(_, delivery)| delivery.is_confirmed());
+    Ok(Golden::List(vec![
+        Golden::List(outcomes),
+        Golden::List(events.collect()),
+        Golden::List(confirmed.map(|(n, _)| Golden::Int(n as i64)).collect()),
+    ]))
+}
+
+#[test]
+fn the_client_does_what_the_reference_does() -> Result<(), eos_parity::Error> {
+    let mut report = Report::new();
+    for call in &Case::load("adapterstages/exchange")?.calls {
+        report.add(call.compare_result(exchange(call.arg("steps")?.as_list()?)?));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// paho sends all messages from before its first login at once, here 26. This client keeps
+/// the limit there too, so that a stop does not deliver what is outdated by then.
+#[test]
+fn messages_from_before_the_login_keep_the_limit() -> Result<(), eos_parity::Error> {
+    let steps = |steps: &[(&str, i64)]| -> Vec<Golden> {
+        let step =
+            |&(name, count): &(&str, i64)| Golden::List(vec![name.into(), Golden::Int(count)]);
+        steps.iter().map(step).collect()
+    };
+    let steps = steps(&[("publish", 25), ("accept", 0), ("read", 20), ("stop", 0)]);
+    let outcome = exchange(&steps)?;
+    let outcomes = outcome.as_list()?[0].as_list()?;
+    assert_eq!(outcomes[2].as_list()?.len(), 20);
+    assert_eq!(outcomes[3], Golden::list(["e000"]));
+    Ok(())
+}
+
+#[test]
+fn a_login_too_long_for_mqtt_is_refused_and_never_cut() {
+    let (broker, port) = Broker::new();
+    let start = |user: &str, password: &str| {
+        let options = Options {
+            login: Some((user.to_owned(), Some(password.to_owned()))),
+            ..options(port)
+        };
+        Client::start(options, timing(), Box::new(|_| {}))
+    };
+    let longest = format!("\u{fc}{}", "u".repeat(65_533));
+    let too_long = format!("{longest}u");
+    // The thread of paho ends there unnoticed, and nothing is delivered any more.
+    for (user, password, text) in [
+        (too_long.as_str(), "", "MQTT user name is too long."),
+        ("user", &too_long, "MQTT password is too long."),
+    ] {
+        let Err(error) = start(user, password) else {
+            panic!("a login of {} bytes", too_long.len())
+        };
+        assert_eq!(error.to_string(), text);
+    }
+    let _client = start(&longest, "stand-in").unwrap();
+    let (_session, connect) = broker.accept(0);
+    let login = [b"\xff\xff", longest.as_bytes(), b"\x00\x08stand-in"].concat();
+    assert!(connect.ends_with(&login));
 }
 
 #[test]
@@ -252,6 +381,21 @@ fn messages_wait_for_the_connection_and_keep_their_order() {
     assert!(events.try_recv().is_err());
 }
 
+/// The wake-up for a message must not get lost while another one is written.
+#[test]
+fn a_message_handed_over_during_a_write_is_sent() {
+    let (broker, port) = Broker::new();
+    let (client, _events) = start(port, timing());
+    let (mut session, _) = broker.accept(0);
+    session.published();
+    // More than the buffers of the sockets hold: the write waits for the broker to read.
+    client.publish(message("a", &"x".repeat(16 << 20))).unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    client.publish(message("b", "2")).unwrap();
+    assert_eq!(session.published().2, "a");
+    assert_eq!(session.published().2, "b");
+}
+
 #[test]
 fn a_lost_connection_repeats_what_was_not_confirmed() {
     let (broker, port) = Broker::new();
@@ -273,12 +417,18 @@ fn a_lost_connection_repeats_what_was_not_confirmed() {
     assert!(!second.is_confirmed());
     let third = client.publish(message("c", "3")).unwrap();
     let (mut session, _) = broker.accept(0);
-    let sent: Vec<_> = (0..3).map(|_| session.published()).collect();
+    let sent: Vec<_> = (0..4).map(|_| session.published()).collect();
     assert_eq!(
         sent.iter()
             .map(|(kind, _, topic, _)| (*kind, topic.as_str()))
             .collect::<Vec<_>>(),
-        [(0x33, "eos/status"), (0x3B, "b"), (0x33, "c")]
+        [
+            (0x33, "eos/status"),
+            // The greeting of the former connection had no confirmation either.
+            (0x3B, "eos/status"),
+            (0x3B, "b"),
+            (0x33, "c")
+        ]
     );
     for (_, id, _, _) in sent {
         session.confirm(id);
@@ -406,6 +556,7 @@ fn wrong_topics_are_refused_and_the_login_stays_out_of_the_log() {
     for (topic, text) in [
         ("eos/a+b", "Publish topic cannot contain wildcards."),
         ("eos/#", "Publish topic cannot contain wildcards."),
+        ("", "Invalid topic."),
         (&"x".repeat(65_536), "Publish topic is too long."),
     ] {
         assert_eq!(client.publish(message(topic, "")).unwrap_err().0, text);

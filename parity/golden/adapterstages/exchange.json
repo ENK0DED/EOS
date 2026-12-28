@@ -1,0 +1,1350 @@
+{
+ "format": "eos-golden/3",
+ "case": "adapterstages/exchange",
+ "function": "parity.targets.adapterstages:exchange",
+ "description": "What the client of paho does with the packets of a broker on 127.0.0.1 and at a stop.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "stop",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 5],
+     ["read", 5],
+     ["stop"]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230", "330a0005656f732f31000331", "330a0005656f732f32000432", "330a0005656f732f33000533", "330a0005656f732f34000634"],
+     ["3315000a656f732f73746174757300076f66666c696e65", "e000"]
+    ],
+    [
+     ["connected"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "stop with a full window",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 25],
+     ["read", 19],
+     ["stop"]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230", "330a0005656f732f31000331", "330a0005656f732f32000432", "330a0005656f732f33000533", "330a0005656f732f34000634", "330a0005656f732f35000735", "330a0005656f732f36000836", "330a0005656f732f37000937", "330a0005656f732f38000a38", "330a0005656f732f39000b39", "330c0006656f732f3130000c3130", "330c0006656f732f3131000d3131", "330c0006656f732f3132000e3132", "330c0006656f732f3133000f3133", "330c0006656f732f313400103134", "330c0006656f732f313500113135", "330c0006656f732f313600123136", "330c0006656f732f313700133137", "330c0006656f732f313800143138"],
+     ["e000"]
+    ],
+    [
+     ["connected"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "stop with some confirmed",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 25],
+     ["read", 19],
+     ["send", "400200014002000440020003"],
+     ["read", 3],
+     ["stop"]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230", "330a0005656f732f31000331", "330a0005656f732f32000432", "330a0005656f732f33000533", "330a0005656f732f34000634", "330a0005656f732f35000735", "330a0005656f732f36000836", "330a0005656f732f37000937", "330a0005656f732f38000a38", "330a0005656f732f39000b39", "330c0006656f732f3130000c3130", "330c0006656f732f3131000d3131", "330c0006656f732f3132000e3132", "330c0006656f732f3133000f3133", "330c0006656f732f313400103134", "330c0006656f732f313500113135", "330c0006656f732f313600123136", "330c0006656f732f313700133137", "330c0006656f732f313800143138"],
+     null,
+     ["330c0006656f732f313900153139", "330c0006656f732f323000163230", "330c0006656f732f323100173231"],
+     ["e000"]
+    ],
+    [
+     ["connected"]
+    ],
+    [1, 2]
+   ]
+  },
+  {
+   "label": "stop with all but one sent",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 19],
+     ["read", 19],
+     ["send", "40020005"],
+     ["settled", 3],
+     ["stop"]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230", "330a0005656f732f31000331", "330a0005656f732f32000432", "330a0005656f732f33000533", "330a0005656f732f34000634", "330a0005656f732f35000735", "330a0005656f732f36000836", "330a0005656f732f37000937", "330a0005656f732f38000a38", "330a0005656f732f39000b39", "330c0006656f732f3130000c3130", "330c0006656f732f3131000d3131", "330c0006656f732f3132000e3132", "330c0006656f732f3133000f3133", "330c0006656f732f313400103134", "330c0006656f732f313500113135", "330c0006656f732f313600123136", "330c0006656f732f313700133137", "330c0006656f732f313800143138"],
+     null,
+     true,
+     ["3315000a656f732f73746174757300156f66666c696e65", "e000"]
+    ],
+    [
+     ["connected"]
+    ],
+    [3]
+   ]
+  },
+  {
+   "label": "lost with a full window",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 19],
+     ["read", 19],
+     ["send", "400200014002000240020003"],
+     ["settled", 1],
+     ["close"],
+     ["accept"],
+     ["read", 18],
+     ["stop"]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230", "330a0005656f732f31000331", "330a0005656f732f32000432", "330a0005656f732f33000533", "330a0005656f732f34000634", "330a0005656f732f35000735", "330a0005656f732f36000836", "330a0005656f732f37000937", "330a0005656f732f38000a38", "330a0005656f732f39000b39", "330c0006656f732f3130000c3130", "330c0006656f732f3131000d3131", "330c0006656f732f3132000e3132", "330c0006656f732f3133000f3133", "330c0006656f732f313400103134", "330c0006656f732f313500113135", "330c0006656f732f313600123136", "330c0006656f732f313700133137", "330c0006656f732f313800143138"],
+     null,
+     true,
+     null,
+     null,
+     ["3314000a656f732f73746174757300156f6e6c696e65", "3b0a0005656f732f32000432", "3b0a0005656f732f33000533", "3b0a0005656f732f34000634", "3b0a0005656f732f35000735", "3b0a0005656f732f36000836", "3b0a0005656f732f37000937", "3b0a0005656f732f38000a38", "3b0a0005656f732f39000b39", "3b0c0006656f732f3130000c3130", "3b0c0006656f732f3131000d3131", "3b0c0006656f732f3132000e3132", "3b0c0006656f732f3133000f3133", "3b0c0006656f732f313400103134", "3b0c0006656f732f313500113135", "3b0c0006656f732f313600123136", "3b0c0006656f732f313700133137", "3b0c0006656f732f313800143138"],
+     ["3315000a656f732f73746174757300166f66666c696e65", "e000"]
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Unspecified error"],
+     ["connected"]
+    ],
+    [0, 1]
+   ]
+  },
+  {
+   "label": "DISCONNECT",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "e00040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "DISCONNECT with a reason",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "e0018b40020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBACK for no message",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "4002000040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBACK for an unknown message",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "4002006340020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBACK with reserved flags",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "4f02006340020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBACK too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "400300630040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBACK too short",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "40016340020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBCOMP",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "7002000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBCOMP too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "700300010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBREC for an unknown message",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "5002006340020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBREC too short",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "50010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBREL",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "6202000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBREL too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "620300010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PINGRESP",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "d00040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PINGRESP with reserved flags",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "df0040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PINGRESP too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "d0010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PINGREQ",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "c00040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PINGREQ too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "c0010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "CONNACK again",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "2002000040020002"],
+     ["settled", 0],
+     ["read", 1]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true,
+     ["3314000a656f732f73746174757300036f6e6c696e65"]
+    ],
+    [
+     ["connected"],
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "CONNACK again, refused",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "2002000540020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["refused", "Not authorized"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "CONNACK too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "200300000040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBLISH",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "300300016140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBLISH with a payload",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "310500016162ff40020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBLISH without a topic",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "3002000040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBLISH too short",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "300300056140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBLISH of QoS 1",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "3205000161000740020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBLISH of QoS 1 without a number",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "320300016140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "PUBLISH of QoS 2",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "3405000161000740020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "PUBLISH of QoS 3",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "3605000161000740020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "SUBACK",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "900300010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "SUBACK of two topics",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "90040001028040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "SUBACK without a topic",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "9002000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "SUBACK with an unknown code",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "900300010740020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "SUBACK too short",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "90010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "UNSUBACK",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "b002000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     true
+    ],
+    [
+     ["connected"]
+    ],
+    [0]
+   ]
+  },
+  {
+   "label": "UNSUBACK too long",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "b00300010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "SUBSCRIBE",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "8202000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "UNSUBSCRIBE",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "a202000140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "CONNECT",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "100040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "type 0",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "010040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "type 15",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "f00040020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  },
+  {
+   "label": "a length of five bytes",
+   "args": {
+    "steps": [
+     ["accept"],
+     ["read", 1],
+     ["publish", 1],
+     ["read", 1],
+     ["send", "30ffffffff0140020002"],
+     ["settled", 0]
+    ]
+   },
+   "result": [
+    [
+     null,
+     ["3314000a656f732f73746174757300016f6e6c696e65"],
+     null,
+     ["330a0005656f732f30000230"],
+     null,
+     false
+    ],
+    [
+     ["connected"],
+     ["disconnected", "Protocol error"]
+    ],
+    []
+   ]
+  }
+ ]
+}
