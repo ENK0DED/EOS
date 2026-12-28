@@ -257,9 +257,12 @@ pub fn add_named_values(
                     .map_err(|e| crate::error::raised(e.class, e.message))?,
             );
         }
-        if let Some(value) = dumped.as_ref().and_then(|dumped| attr(dumped, name)) {
-            settings.insert(key.clone(), value.clone());
-        }
+        // A setting of Wattwerk is left out of dumps while it has its default value.
+        let value = dumped
+            .as_ref()
+            .and_then(|dumped| attr(dumped, name))
+            .unwrap_or(value);
+        settings.insert(key.clone(), value.clone());
     }
     Ok(groups)
 }

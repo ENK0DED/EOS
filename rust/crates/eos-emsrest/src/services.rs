@@ -96,6 +96,19 @@ impl Services for Publishing<'_> {
             .update_prediction(start, measurement, force_enable, force_update)
     }
 
+    fn update_provider(
+        &mut self,
+        config: &ConfigEos,
+        id: &str,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        force_update: bool,
+    ) -> Result<()> {
+        self.services
+            .update_provider(config, id, start, measurement, force_enable, force_update)
+    }
+
     fn raw_series(&mut self, key: &str) -> Result<Option<RawSeries>> {
         self.services.raw_series(key)
     }

@@ -47,6 +47,7 @@ eos-numeric.workspace = true
 eos-pydantic.workspace = true
 
 [dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
 eos-database.workspace = true
 zstd.workspace = true
 eos-residualload.workspace = true

@@ -155,6 +155,8 @@ struct JobState {
     interval_attr: String,
     fallback_interval: PyNum,
     on_exception: Option<HookFn>,
+    startup_delay_attr: Option<String>,
+    started_at: f64,
     last_run_at: f64,
     last_duration: f64,
     last_error: Option<String>,
@@ -187,6 +189,11 @@ impl Job {
     /// `fallback_interval`.
     pub fn fallback_interval(&self) -> PyNum {
         lock(&self.state).fallback_interval
+    }
+
+    /// `startup_delay_attr`: the key of the delay of its first run.
+    pub fn startup_delay_attr(&self) -> Option<String> {
+        lock(&self.state).startup_delay_attr.clone()
     }
 
     /// Whether it has an `on_exception` hook.
@@ -271,12 +278,32 @@ impl JobState {
         }
     }
 
-    /// `is_due()`.
-    fn is_due(&self, getter: &ConfigGetter, clock: &MonotonicClock, log: &dyn LogSink) -> bool {
-        match self.interval(getter, log) {
-            None => false,
-            Some(interval) => clock() - self.last_run_at >= interval.seconds(),
+    /// `is_due()`: a job that never ran (`last_run_at` is 0.0) is due at once, or as soon
+    /// as its startup delay is over.
+    fn is_due(
+        &self,
+        getter: &ConfigGetter,
+        clock: &MonotonicClock,
+        log: &dyn LogSink,
+    ) -> Result<bool, PyException> {
+        let Some(interval) = self.interval(getter, log) else {
+            return Ok(false);
+        };
+        if self.last_run_at == 0.0 {
+            return Ok(match self.startup_delay(getter)? {
+                Some(delay) => clock() - self.started_at >= delay,
+                None => true,
+            });
         }
+        Ok(clock() - self.last_run_at >= interval.seconds())
+    }
+
+    /// `float(config_getter(startup_delay_attr))` of a job that has one.
+    fn startup_delay(&self, getter: &ConfigGetter) -> Result<Option<f64>, PyException> {
+        self.startup_delay_attr
+            .as_deref()
+            .map(|key| contained(|| getter(key)).and_then(|value| py_float(&value)))
+            .transpose()
     }
 
     /// `summary()`.
@@ -356,7 +383,8 @@ impl RetentionManager {
         self.log.log(LogRecord::loguru(level, message));
     }
 
-    /// `register(name, func, interval_attr=..., fallback_interval=..., on_exception=...)`.
+    /// `register(name, func, interval_attr=..., fallback_interval=..., on_exception=...,
+    /// startup_delay_attr=...)`.
     /// `fallback_interval` is `300.0` in the reference when not given.
     ///
     /// # Errors
@@ -370,6 +398,7 @@ impl RetentionManager {
         interval_attr: &str,
         fallback_interval: PyNum,
         on_exception: Option<HookFn>,
+        startup_delay_attr: Option<&str>,
     ) -> Result<(), RegisterError> {
         if lock(&self.jobs).iter().any(|job| job.name() == name) {
             return Err(RegisterError {
@@ -408,6 +437,8 @@ impl RetentionManager {
                 interval_attr: interval_attr.to_owned(),
                 fallback_interval,
                 on_exception,
+                startup_delay_attr: startup_delay_attr.map(str::to_owned),
+                started_at: 0.0,
                 last_run_at: 0.0,
                 last_duration: 0.0,
                 last_error: None,
@@ -451,25 +482,32 @@ impl RetentionManager {
             let s=lock(&job.state);
             if s.name=="supervise_eosdash"{return None;}
             let interval=s.interval(&self.getter,self.log.as_ref()).map(PyNum::seconds);
+            // A job that never ran waits only for its startup delay.
+            let due=if s.run_count>0{interval.map(|d|d+s.last_run_at)}
+                else{interval.map(|_|s.started_at+s.startup_delay(&self.getter).ok().flatten().unwrap_or(0.0))};
             Some(serde_json::json!({"name":s.name,"running":s.is_running,"runs":s.run_count,
                 "failed":s.last_error.is_some(),"interval_s":interval,"last_duration_s":s.last_duration,
                 "last_seen_s":(s.run_count>0).then_some(elapsed(now-s.last_run_at)),
-                "due_in_s":interval.filter(|_|!s.is_running).map(|d|elapsed(d+s.last_run_at-now))}))
+                "due_in_s":due.filter(|_|!s.is_running).map(|at|elapsed(at-now))}))
         }).collect())
     }
 
     /// `tick()`: start every job that is not running and is due, each as its own task.
-    pub fn tick(&self) {
-        let due: Vec<Job> = self
-            .jobs()
-            .into_iter()
-            .filter(|job| {
-                let state = lock(&job.state);
-                !state.is_running && state.is_due(&self.getter, &self.clock, self.log.as_ref())
-            })
-            .collect();
+    ///
+    /// # Errors
+    ///
+    /// The exception of the getter for a startup delay; no job is started then.
+    pub fn tick(&self) -> Result<(), PyException> {
+        let mut due = Vec::new();
+        for job in self.jobs() {
+            let state = lock(&job.state);
+            if !state.is_running && state.is_due(&self.getter, &self.clock, self.log.as_ref())? {
+                drop(state);
+                due.push(job);
+            }
+        }
         if due.is_empty() {
-            return;
+            return Ok(());
         }
         self.info(
             Level::Debug,
@@ -488,6 +526,7 @@ impl RetentionManager {
             running.retain(|task| !task.is_done());
             running.push(RunningTask { name, done });
         }
+        Ok(())
     }
 
     /// `_run_job(job)`: run the job, store its outcome, call its hook on failure.
@@ -621,25 +660,19 @@ impl RetentionManager {
 
     /// `run(tick_interval=..., activation_condition=..., activation_check_interval=...)`:
     /// wait for the condition, then tick and sleep until a sleep is cancelled; then
-    /// `shutdown()`.
-    ///
-    /// # Errors
-    ///
-    /// `UnboundLocalError` when the condition raises on its first call: the reference
-    /// reads `ready` before it was ever set.
+    /// `shutdown()`. A condition that raises is not satisfied and asked again.
     pub async fn run(
         &self,
         tick_interval: PyNum,
         condition: Option<Condition>,
         check_interval: PyNum,
         sleep: &Sleeper,
-    ) -> Result<RunEnd, PyException> {
+    ) -> RunEnd {
         if let Some(condition) = condition {
             self.info(
                 Level::Info,
                 "RetentionManager: waiting for startup condition...",
             );
-            let mut ready: Option<bool> = None;
             loop {
                 let answer = match &condition {
                     Condition::Sync(function) => contained(|| function()),
@@ -649,7 +682,8 @@ impl RetentionManager {
                     }
                 };
                 match answer {
-                    Ok(value) => ready = Some(value),
+                    Ok(true) => break,
+                    Ok(false) => {}
                     Err(error) => self.log.log(LogRecord::exception_while(
                         &format!(
                             "RetentionManager: startup condition raised exception: {}",
@@ -659,19 +693,8 @@ impl RetentionManager {
                         &error.str(),
                     )),
                 }
-                match ready {
-                    None => {
-                        return Err(PyException::new(
-                            "UnboundLocalError",
-                            "cannot access local variable 'ready' where it is not associated \
-                             with a value",
-                        ));
-                    }
-                    Some(true) => break,
-                    Some(false) => {}
-                }
                 if sleep(check_interval).await.is_err() {
-                    return Ok(RunEnd::Cancelled);
+                    return RunEnd::Cancelled;
                 }
             }
             self.info(Level::Info, "RetentionManager: startup condition satisfied");
@@ -680,15 +703,28 @@ impl RetentionManager {
             Level::Info,
             &format!("RetentionManager: tick loop started (interval={tick_interval}s)"),
         );
+        let started_at = (self.clock)();
+        for job in self.jobs() {
+            lock(&job.state).started_at = started_at;
+        }
         loop {
-            self.tick();
+            if let Err(error) = self.tick() {
+                self.log.log(LogRecord::exception_while(
+                    &format!(
+                        "RetentionManager: unhandled exception in tick: {}",
+                        error.str()
+                    ),
+                    &error.class,
+                    &error.str(),
+                ));
+            }
             if sleep(tick_interval).await.is_err() {
                 self.info(
                     Level::Info,
                     "RetentionManager: tick loop cancelled, shutting down...",
                 );
                 self.shutdown().await;
-                return Ok(RunEnd::Cancelled);
+                return RunEnd::Cancelled;
             }
         }
     }

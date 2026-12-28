@@ -9,7 +9,7 @@ use eos_http::{
 };
 use serde_json::{Value, json};
 use std::{
-    collections::VecDeque,
+    collections::{BTreeSet, VecDeque},
     sync::{Arc, Mutex, MutexGuard, Weak},
 };
 
@@ -18,8 +18,12 @@ struct State {
     status: Value,
     times: eos_ems::RunTimes,
     operations: VecDeque<Value>,
+    unsaved: BTreeSet<&'static str>,
     scheduler: Weak<RetentionManager>,
+    /// A stop was requested: no new operation is accepted.
     draining: bool,
+    /// The server has stopped: accepted operations that did not start are refused.
+    stopped: bool,
     revision: u64,
 }
 
@@ -82,8 +86,15 @@ impl Monitor {
     pub(crate) fn scheduler(&self, s: &Arc<RetentionManager>) {
         self.lock().scheduler = Arc::downgrade(s);
     }
+    /// Refuse new operations. The accepted ones still run while the server stops.
     pub(crate) fn drain(&self) {
         self.lock().draining = true;
+    }
+    /// Refuse the accepted operations that did not start, so the state can be saved.
+    pub(crate) fn stop(&self) {
+        let mut state = self.lock();
+        state.draining = true;
+        state.stopped = true;
     }
     pub(crate) fn draining(&self) -> bool {
         self.lock().draining
@@ -110,10 +121,18 @@ impl Monitor {
         state.status["revision"] = json!(state.revision);
         state.status["last_run_at"] = json!(completed);
     }
-    pub(crate) fn saved(&self, ok: bool) {
+    /// The outcome of the last save of a part of the state. A success of one part does not
+    /// hide the failure of another.
+    pub(crate) fn saved(&self, part: &'static str, ok: bool) {
         let mut state = self.lock();
-        state.status["save_failed"] = json!(!ok);
         if ok {
+            state.unsaved.remove(part);
+        } else {
+            state.unsaved.insert(part);
+        }
+        let complete = state.unsaved.is_empty();
+        state.status["save_failed"] = json!(!complete);
+        if complete {
             state.status["last_save_at"] = json!(timestamp());
         }
     }
@@ -256,7 +275,7 @@ impl Operation {
     }
 
     pub(crate) fn run(mut self, work: impl FnOnce() -> HandlerResult) -> HandlerResult {
-        if self.monitor.draining() {
+        if self.monitor.lock().stopped {
             return Err(HttpException::new(503, "Server stopping").into());
         }
         self.start();
@@ -363,9 +382,13 @@ mod tests {
     #[test]
     fn rejected_work_cannot_clear_a_running_job() {
         let m = Monitor::default();
-        let scheduled = m.scheduled();
         let queued = accept(&m, "queued-1").unwrap();
+        let accepted = accept(&m, "queued-0").unwrap();
         m.drain();
+        assert!(accepted.run(|| reply(&Value::Null)).is_ok());
+        assert_eq!(json_body(m.lookup("queued-0"))["state"], "completed");
+        let scheduled = m.scheduled();
+        m.stop();
         assert!(queued.run(|| reply(&Value::Null)).is_err());
         assert_eq!(json_body(m.lookup("queued-1"))["state"], "failed");
         assert_eq!(json_body(m.status(0))["running"], "scheduled");

@@ -192,11 +192,12 @@ fn replay(case: &str, count: usize) {
                     expected["body"]["text"].as_str().unwrap(),
                     "{case} {label}"
                 );
-                assert_eq!(
-                    response.headers,
-                    headers(&expected["headers"]),
-                    "{case} {label}"
-                );
+                let mut expected = headers(&expected["headers"]);
+                if !target.starts_with("/v1/measurement/") {
+                    // Rendered above. `eos-server` replays the entity tag of the endpoint.
+                    expected.retain(|(name, _)| name != "etag");
+                }
+                assert_eq!(response.headers, expected, "{case} {label}");
                 if case == "d/battery_capacity" {
                     assert_eq!(state.measurement.sequence.len(), 9);
                     assert_eq!(
@@ -248,7 +249,7 @@ fn writes_reads_and_deletes() {
 }
 #[test]
 fn local_times_of_the_location_and_text() {
-    replay("d/measurement_times", 41);
+    replay("d/measurement_times", 44);
 }
 #[test]
 fn sparse_series_dst_and_energy() {
@@ -295,7 +296,7 @@ fn validation_retains_field_locations_before_problem_rendering() {
                 panic!("expected request validation error for {endpoint}")
             };
             let [Value::Dict(detail)] = error.errors.as_slice() else {
-                panic!("{}", error.text)
+                panic!("{}", error.text())
             };
             assert_eq!(detail.get_str("type").unwrap().as_str_like(), Some(kind));
             assert_eq!(detail.get_str("loc").unwrap().repr(), loc);

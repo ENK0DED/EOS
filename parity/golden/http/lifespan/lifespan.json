@@ -47,9 +47,9 @@
     "cache_path": null,
     "failing": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'Config' object has no attribute 'server'"
+   "result": {
+    "events": ["set_cache_folder None", "singletons_init", "load_eos_state", "RetentionManager shutdown_timeout=10", "register supervise_eosdash supervise_eosdash server/eosdash_supervise_interval_sec 5.0 None None", "register autosave_config autosave_config general/config_save_interval_sec 300.0 None None", "register cache_clear cache_clear cache/cleanup_interval 300.0 None None", "register save_measurements save_measurements database/autosave_interval_sec 300.0 None None", "register save_predictions save_predictions database/autosave_interval_sec 300.0 None None", "register compact_eos_database compact_eos_database database/compaction_interval_sec 300.0 None None", "register manage_energy ems_manage_energy ems/interval 300.0 None ems/startup_delay", "serving", "run tick_interval=5.0 activation_check_interval=5.0", "activation_condition config_eos_ready True", "run cancelled", "save_eos_state", "stop_eosdash"],
+    "raised": null
    }
   },
   {
@@ -59,9 +59,9 @@
     "cache_path": "/data/cache",
     "failing": null
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'Config' object has no attribute 'server'"
+   "result": {
+    "events": ["setup_eos_config Config", "set_cache_folder /data/cache/numba", "singletons_init", "load_eos_state", "RetentionManager shutdown_timeout=10", "register supervise_eosdash supervise_eosdash server/eosdash_supervise_interval_sec 5.0 None None", "register autosave_config autosave_config general/config_save_interval_sec 300.0 None None", "register cache_clear cache_clear cache/cleanup_interval 300.0 None None", "register save_measurements save_measurements database/autosave_interval_sec 300.0 None None", "register save_predictions save_predictions database/autosave_interval_sec 300.0 None None", "register compact_eos_database compact_eos_database database/compaction_interval_sec 300.0 None None", "register manage_energy ems_manage_energy ems/interval 300.0 None ems/startup_delay", "serving", "run tick_interval=5.0 activation_check_interval=5.0", "activation_condition config_eos_ready True", "run cancelled", "save_eos_state", "stop_eosdash"],
+    "raised": null
    }
   },
   {
@@ -119,9 +119,9 @@
     "cache_path": null,
     "failing": "save_eos_state"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'Config' object has no attribute 'server'"
+   "result": {
+    "events": ["setup_eos_config Config", "set_cache_folder None", "singletons_init", "load_eos_state", "RetentionManager shutdown_timeout=10", "register supervise_eosdash supervise_eosdash server/eosdash_supervise_interval_sec 5.0 None None", "register autosave_config autosave_config general/config_save_interval_sec 300.0 None None", "register cache_clear cache_clear cache/cleanup_interval 300.0 None None", "register save_measurements save_measurements database/autosave_interval_sec 300.0 None None", "register save_predictions save_predictions database/autosave_interval_sec 300.0 None None", "register compact_eos_database compact_eos_database database/compaction_interval_sec 300.0 None None", "register manage_energy ems_manage_energy ems/interval 300.0 None ems/startup_delay", "serving", "run tick_interval=5.0 activation_check_interval=5.0", "activation_condition config_eos_ready True", "run cancelled", "save_eos_state", "stop_eosdash"],
+    "raised": ["RuntimeError", "boom"]
    }
   },
   {
@@ -131,9 +131,9 @@
     "cache_path": null,
     "failing": "stop_eosdash"
    },
-   "raises": {
-    "type": "AttributeError",
-    "message": "'Config' object has no attribute 'server'"
+   "result": {
+    "events": ["setup_eos_config Config", "set_cache_folder None", "singletons_init", "load_eos_state", "RetentionManager shutdown_timeout=10", "register supervise_eosdash supervise_eosdash server/eosdash_supervise_interval_sec 5.0 None None", "register autosave_config autosave_config general/config_save_interval_sec 300.0 None None", "register cache_clear cache_clear cache/cleanup_interval 300.0 None None", "register save_measurements save_measurements database/autosave_interval_sec 300.0 None None", "register save_predictions save_predictions database/autosave_interval_sec 300.0 None None", "register compact_eos_database compact_eos_database database/compaction_interval_sec 300.0 None None", "register manage_energy ems_manage_energy ems/interval 300.0 None ems/startup_delay", "serving", "run tick_interval=5.0 activation_check_interval=5.0", "activation_condition config_eos_ready True", "run cancelled", "save_eos_state", "stop_eosdash"],
+    "raised": ["RuntimeError", "boom"]
    }
   }
  ]

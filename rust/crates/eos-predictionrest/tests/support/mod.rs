@@ -125,10 +125,14 @@ fn loads(u: &mut Update<'_, '_>) -> Result<()> {
     Ok(())
 }
 
+/// Provider, `force_enable` and `force_update` of an update.
+pub type Call = (String, bool, bool);
+
 pub struct Worker {
     cache: Registry,
     transport: Fixtures,
-    pub updates: Vec<(bool, bool)>,
+    /// The provider of each update (empty: all) with its flags.
+    pub updates: Vec<Call>,
     pub fail_run: bool,
 }
 
@@ -150,6 +154,12 @@ impl Worker {
     }
 }
 
+/// The cause goes to the log, not to the client.
+fn failed(cause: &eos_data::DataError, text: &str) -> eos_data::DataError {
+    eprintln!("provider failure: {cause}");
+    eos_data::DataError::new("PredictionUpdateError", text)
+}
+
 impl Runtime for Worker {
     fn start(&mut self, config: &ConfigEos) -> Result<DateTime> {
         Ok(datetime_in(now_us(), &zone(config))?.start_of("hour")?)
@@ -162,7 +172,8 @@ impl Runtime for Worker {
         force_enable: bool,
         force_update: bool,
     ) -> Result<()> {
-        self.updates.push((force_enable, force_update));
+        self.updates
+            .push((String::new(), force_enable, force_update));
         if self.fail_run {
             return Err(eos_data::DataError::runtime("EMS unavailable"));
         }
@@ -175,23 +186,46 @@ impl Runtime for Worker {
             &self.transport,
         );
         inputs.wait = &|_| {};
-        // EMS prediction mode logs provider failures and still completes the run.
-        if let Err(e) = prediction.update_data(&mut inputs, force_enable, force_update) {
-            eprintln!("provider failure: {e}");
-        }
-        Ok(())
+        prediction
+            .update_data(&mut inputs, force_enable, force_update)
+            .map_err(|e| {
+                failed(
+                    &e,
+                    "At least one enabled prediction provider failed, see the EOS log. \
+                     The other providers were updated.",
+                )
+            })
     }
-    fn refresh_measurement(
+    fn update_provider(
         &mut self,
         config: &ConfigEos,
         measurement: &mut Measurement,
+        prediction: &mut Prediction,
+        id: &str,
+        force_enable: bool,
+        force_update: bool,
     ) -> Result<()> {
-        measurement.sequence.settings.timezone = Some(zone(config));
-        measurement.reconfigure(
-            config.section("measurement").unwrap(),
-            &[],
-            measurement.sequence.settings.clone(),
-        )
+        self.updates.push((id.into(), force_enable, force_update));
+        if self.fail_run {
+            return Err(eos_data::DataError::runtime("EMS unavailable"));
+        }
+        let slot = self.start(config)?;
+        let mut inputs = Inputs::new(
+            config,
+            measurement,
+            Some(&slot),
+            &self.cache,
+            &self.transport,
+        );
+        inputs.wait = &|_| {};
+        prediction
+            .update_provider(id, &mut inputs, force_enable, force_update)
+            .map_err(|e| {
+                failed(
+                    &e,
+                    &format!("Prediction provider '{id}' failed, see the EOS log."),
+                )
+            })
     }
 }
 

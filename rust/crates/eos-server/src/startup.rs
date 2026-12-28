@@ -29,7 +29,9 @@ pub fn cli_settings(args: CliArgs) -> Dict {
     if let Some(user) = args.run_as_user {
         server.insert(Value::from("run_as_user"), Value::from(user));
     }
-    server.insert(Value::from("reload"), Value::Bool(args.reload));
+    if let Some(reload) = args.reload {
+        server.insert(Value::from("reload"), Value::Bool(reload));
+    }
     let mut settings = Dict::from_str_pairs(vec![("server".into(), Value::Dict(server))]);
     let level = args.log_level.to_ascii_uppercase();
     if LOGGING_LEVELS.contains(&level.as_str()) {
@@ -107,26 +109,29 @@ mod tests {
     }
 
     #[test]
-    fn cli_sets_only_explicit_options_and_reload() {
+    fn cli_sets_only_explicit_options() {
         let settings = parse(&[]);
         assert!(settings.get_str("logging").is_none());
         let server = settings.get_str("server").unwrap();
         assert!(attr(server, "host").is_none());
         assert!(attr(server, "port").is_none());
-        assert!(matches!(attr(server, "reload"), Some(Value::Bool(false))));
+        assert!(attr(server, "reload").is_none());
         let settings = parse(&[
             "--host",
             "localhost",
             "--port",
             "8510",
-            "--log_level",
+            "--log-level",
             "debug",
+            "--reload",
+            "true",
             "--startup_eosdash",
             "false",
         ]);
         let server = settings.get_str("server").unwrap();
         assert_eq!(attr(server, "host").unwrap().str(), "localhost");
         assert_eq!(attr(server, "port").unwrap().str(), "8510");
+        assert!(matches!(attr(server, "reload"), Some(Value::Bool(true))));
         assert!(matches!(
             attr(server, "startup_eosdash"),
             Some(Value::Bool(false))

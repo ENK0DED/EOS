@@ -7,6 +7,8 @@
 //! `closed="left"` and `label="left"`; `mean` sums with the Kahan compensation of
 //! `group_mean`; `interpolate("time")` is `np.interp` over the int64 instants.
 
+use std::sync::Arc;
+
 use eos_pydantic::value::Value;
 
 use crate::error::{DataError, Result};
@@ -16,6 +18,10 @@ use crate::timestamp::floor_div;
 /// The most output bins the port computes. A
 /// longer result is refused with `NotSupported` (pandas would allocate it).
 pub const MAX_BINS: i64 = 2_000_000;
+
+/// The most text in the values of a resampled series or data frame. A text fills every bin up
+/// to the next one, so one long text could take all memory.
+pub const MAX_TEXT_BYTES: usize = 64 << 20;
 
 /// The left edges of the bins over `[first, last]` for frequency `freq` (µs) anchored at
 /// `origin` (µs).
@@ -414,7 +420,9 @@ impl Aggregation {
 pub(crate) struct Categories {
     start: i64,
     freq: i64,
+    // The first value of each bin that has one, and which of them each bin shows.
     values: Vec<Value>,
+    bins: Vec<Option<usize>>,
     text: bool,
 }
 
@@ -425,6 +433,7 @@ impl Categories {
             start,
             freq,
             values: Vec::new(),
+            bins: Vec::new(),
             text: true,
         })
     }
@@ -442,44 +451,84 @@ impl Categories {
         }
         let (_, count) = bin_edges(self.start, time, self.freq, self.start)?;
         let bin = usize::try_from(count - 1).unwrap_or(0);
-        self.values.resize(bin + 1, Value::None);
+        self.bins.resize(bin + 1, None);
         self.text &= matches!(value, Value::Str(_)) || crate::sequence::is_na(value);
-        if matches!(self.values[bin], Value::None) && !crate::sequence::is_na(value) {
-            self.values[bin] = value.clone();
+        if self.bins[bin].is_none() && !crate::sequence::is_na(value) {
+            self.bins[bin] = Some(self.values.len());
+            self.values.push(value.clone());
         }
         Ok(())
     }
 
-    /// The values after `fill_method`: there is nothing between two categories, so
-    /// interpolation keeps the last one.
-    pub(crate) fn finish(mut self, fill_method: Option<&str>) -> Resampled {
-        let fill = |values: &mut dyn Iterator<Item = &mut Value>| {
-            let mut last = Value::None;
-            for value in values {
-                if matches!(value, Value::None) {
-                    *value = last.clone();
-                } else {
-                    last = value.clone();
-                }
+    /// The bins from `before` to `after` with the values after `fill_method`: there is nothing
+    /// between two categories, so interpolation keeps the last one.
+    ///
+    /// # Errors
+    ///
+    /// `NotSupported` beyond [`MAX_TEXT_BYTES`] of text that the bins cannot share.
+    pub(crate) fn finish(
+        mut self,
+        fill_method: Option<&str>,
+        before: Option<i64>,
+        after: Option<i64>,
+    ) -> Result<Resampled> {
+        let fill = |bins: &mut dyn Iterator<Item = &mut Option<usize>>| {
+            let mut last = None;
+            for bin in bins {
+                last = bin.or(last);
+                *bin = last;
             }
         };
         match fill_method {
             Some("none") => {}
-            Some("bfill") => fill(&mut self.values.iter_mut().rev()),
-            _ => fill(&mut self.values.iter_mut()),
+            Some("bfill") => fill(&mut self.bins.iter_mut().rev()),
+            _ => fill(&mut self.bins.iter_mut()),
         }
-        let index = labels(self.start, self.values.len() as i64, self.freq);
+        let mut index = labels(self.start, self.bins.len() as i64, self.freq);
+        let lo = before.map_or(0, |b| index.partition_point(|t| *t < b));
+        let hi = after.map_or(index.len(), |a| index.partition_point(|t| *t <= a));
+        let shown = self.bins.get(lo..hi).unwrap_or_default();
+        index = index.get(lo..hi).unwrap_or_default().to_vec();
         let values = if self.text {
-            let texts = self.values.into_iter().map(|value| match value {
-                Value::Str(text) => Some(text),
-                _ => None,
-            });
-            Column::Str(texts.collect())
+            let texts: Vec<Option<Arc<str>>> = self
+                .values
+                .iter()
+                .map(|value| value.as_str_like().map(Arc::from))
+                .collect();
+            let shared = |bin: &Option<usize>| bin.and_then(|value| texts.get(value)?.clone());
+            Column::Str(shown.iter().map(shared).collect())
         } else {
-            Column::Object(self.values)
+            // Every bin owns its text here, however few texts there are.
+            let bytes = shown.iter().flatten().fold(0usize, |bytes, value| {
+                bytes.saturating_add(self.values.get(*value).map_or(0, text_bytes))
+            });
+            check_text_bytes(bytes)?;
+            let object = |bin: &Option<usize>| bin.and_then(|value| self.values.get(value));
+            let objects = shown.iter().map(object);
+            Column::Object(objects.map(|v| v.cloned().unwrap_or(Value::None)).collect())
         };
-        Resampled { index, values }
+        Ok(Resampled { index, values })
     }
+}
+
+/// The bytes of the text a value holds.
+pub(crate) fn text_bytes(value: &Value) -> usize {
+    crate::sequence::value_bytes(value) - size_of::<Value>()
+}
+
+/// Checks the text of a resampled answer.
+///
+/// # Errors
+///
+/// `NotSupported` beyond [`MAX_TEXT_BYTES`].
+pub(crate) fn check_text_bytes(bytes: usize) -> Result<()> {
+    if bytes > MAX_TEXT_BYTES {
+        return Err(DataError::not_supported(format!(
+            "a resampled series with {bytes} bytes of text (the port returns at most \
+             {MAX_TEXT_BYTES}); request a shorter range or a longer interval"
+        )));
+    }
+    Ok(())
 }
 
 /// The means of the bins of sorted values: `np.add.reduceat` per bin when no value is NaN

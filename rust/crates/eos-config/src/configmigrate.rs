@@ -13,6 +13,8 @@
 //! with `PYTHONHASHSEED=0` (see `eos_devsettings::formersettings`).
 
 use std::ffi::OsStr;
+use std::fs::OpenOptions;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -29,7 +31,8 @@ use crate::base::new_instance;
 use crate::classes::Classes;
 use crate::devices::DEVICE_COLLECTIONS;
 use crate::error::{
-    Error, from_fn, from_former, from_settings, os_error, os_error2, raised, value_error,
+    Error, from_fn, from_former, from_settings, os_error, os_error2, raised, text_without_values,
+    value_error,
 };
 use crate::general::{GeneralOf, ZONE_FIELDS};
 
@@ -124,25 +127,6 @@ fn key(name: &str) -> Value {
 
 fn log(level: &str, message: &str) {
     eos_commonsettings::runtime::log(level, message);
-}
-
-/// Whether a log record tells the user why settings are not in use or not saved. These
-/// records name settings and the configuration file. They leave out the rejected input, which
-/// may be a credential; other records can hold values and entity ids.
-#[must_use]
-pub fn is_report(message: &str) -> bool {
-    const REPORTS: [&str; 9] = [
-        STORAGE_UPGRADE,
-        "Error reading config file '",
-        "The configuration file '",
-        "Kept a copy of the configuration file ",
-        "The value of '",
-        "Failed to read configuration file '",
-        "Unexpected error during migration: ",
-        "Failed to write migrated configuration to '",
-        "optimization.genetic0.horizon_hours is not used",
-    ];
-    REPORTS.iter().any(|report| message.starts_with(report))
 }
 
 /// `bool(value)`.
@@ -1706,7 +1690,10 @@ fn migrate_at_site(
     if let Err(error) = target.set("general/version", &Value::from(version)) {
         log(
             "WARNING",
-            &format!("Could not set version on new configuration model: {error}"),
+            &format!(
+                "Could not set version on new configuration model: {}",
+                text_without_values(&error)
+            ),
         );
     }
     if !stats.skipped_paths.is_empty() {
@@ -1879,7 +1866,10 @@ pub fn migrate_file_data(
     .map_err(|error| {
         raised(
             MIGRATION_ERROR,
-            format!("The configuration file could not be migrated: {error}"),
+            format!(
+                "The configuration file could not be migrated: {}",
+                text_without_values(&error)
+            ),
         )
     })
 }
@@ -1964,23 +1954,7 @@ impl Files {
     /// The `OSError` of `open` and `read`, `UnicodeDecodeError`, or a `ValueError` for
     /// a stream or a file larger than [`MAX_CONFIG_BYTES`].
     pub fn read_text(&self, path: &str) -> Result<String, Error> {
-        use std::io::Read;
-        let on_disk = self.on_disk(path);
-        let metadata = std::fs::metadata(&on_disk).map_err(|e| os_error(&e, path))?;
-        // Opening a pipe can block even before the first read. Keep the usual
-        // IsADirectoryError for a directory.
-        if !metadata.is_file() && !metadata.is_dir() {
-            return Err(value_error(format!(
-                "Expected a regular configuration file: {path}"
-            )));
-        }
-        check_config_size(path, metadata.len())?;
-        // A file can grow between stat and read. Never allocate from its reported size.
-        let mut bytes = Vec::new();
-        std::fs::File::open(on_disk)
-            .and_then(|file| file.take(MAX_CONFIG_BYTES + 1).read_to_end(&mut bytes))
-            .map_err(|e| os_error(&e, path))?;
-        check_config_size(path, bytes.len() as u64)?;
+        let bytes = self.read_bytes(path)?;
         let text = eos_settings::json::decode_utf8(&bytes).map_err(from_settings)?;
         Ok(eos_settings::json::universal_newlines(&text))
     }
@@ -2015,51 +1989,65 @@ impl Files {
         eos_settings::fs::exists(&self.on_disk(path), OsStr::new(path)).map_err(from_settings)
     }
 
-    /// `shutil.copy2(source, target)`: the content, the permission bits and the times.
+    /// `shutil.copy2(source, target)` for a backup: the content and the times. Unlike there,
+    /// the copy is readable for its owner only, as it can hold credentials, and never replaces
+    /// a file: a taken name gets a number (`target-2`). Returns the name of the copy.
     ///
     /// # Errors
     ///
-    /// The `OSError` of a step.
-    pub fn copy2(&self, source: &str, target: &str) -> Result<(), Error> {
-        let from = self.on_disk(source);
-        let to = self.on_disk(target);
-        if std::fs::canonicalize(&from)
-            .ok()
-            .is_some_and(|f| std::fs::canonicalize(&to).ok() == Some(f))
-        {
-            return Err(raised(
-                "SameFileError",
-                format!(
-                    "{} and {} are the same file",
-                    eos_time::pystr::repr(source),
-                    eos_time::pystr::repr(target)
-                ),
-            ));
+    /// The `OSError` of a step; what was copied until then is removed.
+    pub fn back_up(&self, source: &str, target: &str) -> Result<String, Error> {
+        let mut input = self.open(OpenOptions::new().read(true), source)?;
+        let mut name = target.to_owned();
+        let mut number = 1;
+        let mut output = loop {
+            let created = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(self.on_disk(&name));
+            match created {
+                Ok(file) => break file,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && number < 1000 => {
+                    number += 1;
+                    name = format!("{target}-{number}");
+                }
+                Err(e) => return Err(os_error(&e, &name)),
+            }
+        };
+        let copied = std::io::copy(&mut input, &mut output).and_then(|_| {
+            let metadata = input.metadata()?;
+            output.set_times(
+                std::fs::FileTimes::new()
+                    .set_accessed(metadata.accessed()?)
+                    .set_modified(metadata.modified()?),
+            )
+        });
+        if let Err(error) = copied {
+            let _ = std::fs::remove_file(self.on_disk(&name));
+            return Err(os_error2(&error, source, &name));
         }
-        copy_content(&from, source, &to, target)?;
-        let metadata = std::fs::metadata(&from).map_err(|e| os_error(&e, source))?;
-        std::fs::set_permissions(&to, metadata.permissions()).map_err(|e| os_error(&e, target))?;
-        let times = std::fs::FileTimes::new()
-            .set_accessed(metadata.accessed().map_err(|e| os_error(&e, source))?)
-            .set_modified(metadata.modified().map_err(|e| os_error(&e, source))?);
-        let file = std::fs::OpenOptions::new()
-            .write(true)
-            .open(&to)
-            .map_err(|e| os_error(&e, target))?;
-        file.set_times(times).map_err(|e| os_error(&e, target))?;
-        Ok(())
+        Ok(name)
+    }
+
+    /// Opens a file of the configuration, which must be a regular one.
+    fn open(&self, options: &mut OpenOptions, path: &str) -> Result<std::fs::File, Error> {
+        open_regular(options, &self.on_disk(path), path)
     }
 
     /// `open(path, "rb").read()`, bounded by [`MAX_CONFIG_BYTES`].
     ///
     /// # Errors
     ///
-    /// The `OSError` of `open` and `read`, a `ValueError` for a larger file.
+    /// The `OSError` of `open` and `read`, a `ValueError` for a larger file and one that is
+    /// no regular file.
     pub fn read_bytes(&self, path: &str) -> Result<Vec<u8>, Error> {
         use std::io::Read;
         let mut bytes = Vec::new();
-        std::fs::File::open(self.on_disk(path))
-            .and_then(|file| file.take(MAX_CONFIG_BYTES + 1).read_to_end(&mut bytes))
+        // A file can grow meanwhile. Never allocate from its reported size.
+        self.open(OpenOptions::new().read(true), path)?
+            .take(MAX_CONFIG_BYTES + 1)
+            .read_to_end(&mut bytes)
             .map_err(|e| os_error(&e, path))?;
         check_config_size(path, bytes.len() as u64)?;
         Ok(bytes)
@@ -2098,7 +2086,11 @@ impl Files {
                 "DEBUG",
                 &format!("Could not replace '{config_file}' ({reason}), writing it in place."),
             );
-            if let Err(error) = std::fs::write(&on_disk, content) {
+            let mut file = open_regular(OpenOptions::new().write(true), &on_disk, config_file)?;
+            if let Err(error) = file
+                .set_len(0)
+                .and_then(|()| file.write_all(content.as_bytes()))
+            {
                 copy_content(backup, &backup.to_string_lossy(), &on_disk, config_file)?;
                 return Err(os_error(&error, config_file));
             }
@@ -2111,6 +2103,8 @@ impl Files {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
+        // A pipe or a device is no configuration file to replace.
+        open_regular(OpenOptions::new().read(true), &on_disk, config_file)?;
         let (tmp, mut file) = match temporary_file(&parent, &name) {
             Ok(created) => created,
             Err((error, reason)) => {
@@ -2160,8 +2154,13 @@ impl Files {
     pub fn write_config_file(&self, config_file: &str, content: &str) -> Result<(), Error> {
         check_config_size(config_file, content.len() as u64)?;
         if !self.exists(config_file)? {
-            let on_disk = self.on_disk(config_file);
-            if let Err(error) = std::fs::write(on_disk, content) {
+            // Only its owner may read it, as it can hold credentials.
+            let options = &mut OpenOptions::new();
+            let mut file = self.open(options.write(true).create(true).mode(0o600), config_file)?;
+            let written = file
+                .set_len(0)
+                .and_then(|()| std::io::Write::write_all(&mut file, content.as_bytes()));
+            if let Err(error) = written {
                 // The part that was written is no configuration. A symbolic link is kept.
                 match std::fs::remove_file(self.resolved(config_file)?) {
                     Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
@@ -2193,6 +2192,18 @@ impl Files {
     }
 }
 
+/// [`eos_settings::fs::open_regular`] with the errors of the configuration.
+fn open_regular(
+    options: &mut OpenOptions,
+    path: &Path,
+    shown: &str,
+) -> Result<std::fs::File, Error> {
+    eos_settings::fs::open_regular(options, path).map_err(|e| match e.raw_os_error() {
+        Some(_) => os_error(&e, shown),
+        None => value_error(format!("Expected a regular configuration file: {shown}")),
+    })
+}
+
 /// `shutil.copyfile(source, target)`: the content only.
 ///
 /// # Errors
@@ -2200,9 +2211,12 @@ impl Files {
 /// The `OSError` with the name of the file that could not be opened, with both names if the
 /// copy itself fails.
 fn copy_content(from: &Path, source: &str, to: &Path, target: &str) -> Result<(), Error> {
-    let mut input = std::fs::File::open(from).map_err(|e| os_error(&e, source))?;
-    let mut output = std::fs::File::create(to).map_err(|e| os_error(&e, target))?;
-    std::io::copy(&mut input, &mut output)
+    let mut input = open_regular(OpenOptions::new().read(true), from, source)?;
+    let options = &mut OpenOptions::new();
+    let mut output = open_regular(options.write(true).create(true).mode(0o600), to, target)?;
+    output
+        .set_len(0)
+        .and_then(|()| std::io::copy(&mut input, &mut output))
         .map(|_| ())
         .map_err(|e| os_error2(&e, source, target))
 }
@@ -2256,7 +2270,6 @@ fn temporary_file(
     parent: &Path,
     name: &str,
 ) -> Result<(PathBuf, std::fs::File), (std::io::Error, Error)> {
-    use std::os::unix::fs::OpenOptionsExt;
     let mut attempt = 0;
     loop {
         let path = parent.join(format!(".{name}.{}.tmp", random_name(attempt)));
@@ -2343,8 +2356,8 @@ pub fn migrate_config_file(
             return Ok(false);
         }
     };
-    let backed_up = match files.copy2(config_file, backup_file) {
-        Ok(()) => Some(files.on_disk(backup_file)),
+    let backed_up = match files.back_up(config_file, backup_file) {
+        Ok(name) => Some(files.on_disk(&name)),
         Err(error) => {
             log(
                 "WARNING",

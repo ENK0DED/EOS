@@ -54,6 +54,8 @@ pub trait JsonEntry {
     /// The value as the input of `to_datetime` or `float`; `None` for a list or a dict,
     /// which neither takes.
     fn scalar(&self) -> Option<Input>;
+    /// The filters accepted the entry and do not read it again.
+    fn accept(&mut self) {}
 }
 
 /// An exception of `read_file_log`.
@@ -155,6 +157,42 @@ pub fn saturating_limit(limit: &BigInt) -> i64 {
     } else {
         i64::MAX
     })
+}
+
+/// The longest line that is read, without its line end. Python has no such limit, nor the
+/// next one: they bound the memory of a request.
+pub const MAX_LINE: usize = 1024 * 1024;
+
+/// The number of lines, also blank ones, that one call reads.
+pub const MAX_LINES: usize = 500_000;
+
+/// Counts the lines read and checks [`MAX_LINE`] and [`MAX_LINES`].
+#[derive(Default)]
+struct Limits {
+    lines: usize,
+}
+
+impl Limits {
+    fn check_length(length: usize) -> PyResult<()> {
+        if length > MAX_LINE {
+            return Err(PyError::new(
+                Kind::RuntimeError,
+                format!("A line of the log file exceeds {MAX_LINE} bytes"),
+            ));
+        }
+        Ok(())
+    }
+
+    fn count(&mut self) -> PyResult<()> {
+        self.lines += 1;
+        if self.lines > MAX_LINES {
+            return Err(PyError::new(
+                Kind::RuntimeError,
+                format!("The log file exceeds {MAX_LINES} lines"),
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// The size of the blocks tail mode reads from the end (`block_size`).
@@ -319,11 +357,12 @@ pub fn read_file_log<J: JsonLoads>(
     };
     let mut matched = Vec::new();
     let mut read = |line: &str| -> Result<bool, ReadError> {
-        if let Some(entry) = json.loads(line)?
+        if let Some(mut entry) = json.loads(line)?
             // `null` is None, as a line that is no JSON.
             && entry.type_name() != "NoneType"
             && filters.matches(&entry)?
         {
+            entry.accept();
             matched.push(entry);
         }
         Ok(i64::try_from(matched.len()).unwrap_or(i64::MAX) >= options.limit.max(1))
@@ -337,14 +376,16 @@ pub fn read_file_log<J: JsonLoads>(
     Ok(matched)
 }
 
-/// Open a file to read; a folder is an `IsADirectoryError`.
-fn open(fs: &Fs, path: &PyPath) -> PyResult<File> {
+/// Open a file to read, with its size: what is written to a log in use after that is not
+/// read. A folder is an `IsADirectoryError`.
+fn open(fs: &Fs, path: &PyPath) -> PyResult<(File, u64)> {
     let error = |e: &io::Error| os_error(e, path.as_bytes());
     let file = File::open(fs.os_path(path)).map_err(|e| error(&e))?;
-    if file.metadata().map_err(|e| error(&e))?.is_dir() {
+    let metadata = file.metadata().map_err(|e| error(&e))?;
+    if metadata.is_dir() {
         return Err(error(&io::Error::from_raw_os_error(21)));
     }
-    Ok(file)
+    Ok((file, metadata.len()))
 }
 
 /// The lines of `open(path, "r", encoding="utf-8", errors="replace")` that are not blank,
@@ -354,20 +395,26 @@ fn for_text_lines(
     path: &PyPath,
     read: &mut dyn FnMut(&str) -> Result<bool, ReadError>,
 ) -> Result<(), ReadError> {
-    let mut file = BufReader::new(open(fs, path)?);
+    let (file, size) = open(fs, path)?;
+    let mut file = BufReader::new(file.take(size));
     let mut bytes = Vec::new();
+    let mut limits = Limits::default();
     loop {
         bytes.clear();
         let count = file
+            .by_ref()
+            .take(MAX_LINE as u64 + 1)
             .read_until(b'\n', &mut bytes)
             .map_err(|e| os_error(&e, path.as_bytes()))?;
         if count == 0 {
             return Ok(());
         }
+        Limits::check_length(count - usize::from(bytes.ends_with(b"\n")))?;
         // A `\n` ends every open sequence, so decoding by lines is decoding the file.
         let text = String::from_utf8_lossy(&bytes);
         let text = crate::pathlib::universal_newlines(&text);
         for line in text.split_inclusive('\n') {
+            limits.count()?;
             if !pystr::strip(line).is_empty() && read(line)? {
                 return Ok(());
             }
@@ -396,11 +443,12 @@ fn for_lines_reverse(
     read: &mut dyn FnMut(&str) -> Result<bool, ReadError>,
 ) -> Result<(), ReadError> {
     let error = |e: io::Error| os_error(&e, path.as_bytes());
-    let mut file = open(fs, path)?;
-    let mut position = file.seek(SeekFrom::End(0)).map_err(error)?;
+    let (mut file, mut position) = open(fs, path)?;
+    let mut limits = Limits::default();
     // The first bytes of the line begun in the blocks read, the last block first.
     let mut rest: Vec<Vec<u8>> = Vec::new();
     let mut line = |parts: &mut Vec<Vec<u8>>| -> Result<bool, ReadError> {
+        Limits::check_length(parts.iter().map(Vec::len).sum())?;
         let line: Vec<u8> = parts.drain(..).rev().flatten().collect();
         Ok(!is_blank(&line) && read(&json_text(&line)?)?)
     };
@@ -411,6 +459,7 @@ fn for_lines_reverse(
         let mut block = vec![0; usize::try_from(size).unwrap_or(0)];
         file.read_exact(&mut block).map_err(error)?;
         while let Some(newline) = block.iter().rposition(|b| *b == b'\n') {
+            limits.count()?;
             rest.push(block.split_off(newline + 1));
             block.pop();
             if line(&mut rest)? {
@@ -418,7 +467,59 @@ fn for_lines_reverse(
             }
         }
         rest.push(block);
+        Limits::check_length(rest.iter().map(Vec::len).sum())?;
     }
     line(&mut rest)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Line;
+
+    impl JsonEntry for Line {
+        fn type_name(&self) -> &'static str {
+            "dict"
+        }
+        fn as_str(&self) -> Option<Result<&str, LoneSurrogate>> {
+            None
+        }
+        fn get(&self, _: &str) -> Option<Option<&Self>> {
+            Some(None)
+        }
+        fn scalar(&self) -> Option<Input> {
+            None
+        }
+    }
+
+    /// Writes a line to the log for each one that is read.
+    struct Busy(File);
+
+    impl JsonLoads for Busy {
+        type Value = Line;
+        fn loads(&mut self, _: &str) -> Result<Option<Line>, ReadError> {
+            io::Write::write_all(&mut self.0, b"{}\n").expect("a line");
+            Ok(Some(Line))
+        }
+    }
+
+    #[test]
+    fn a_log_in_use_is_read_up_to_its_size_at_the_start() {
+        let path = std::env::temp_dir().join(format!("eos-logread-{}.log", std::process::id()));
+        for tail in [false, true] {
+            std::fs::write(&path, "{}\n".repeat(3)).expect("a log");
+            let log = File::options().append(true).open(&path).expect("the log");
+            let options = ReadOptions {
+                limit: 1000,
+                tail,
+                ..ReadOptions::default()
+            };
+            let name = PyPath::new(path.to_string_lossy().into_owned());
+            let read = read_file_log(&Fs::new("/"), &name, &options, &mut Busy(log));
+            assert_eq!(read.map(|lines| lines.len()), Ok(3), "tail {tail}");
+        }
+        std::fs::remove_file(path).expect("removed");
+    }
 }

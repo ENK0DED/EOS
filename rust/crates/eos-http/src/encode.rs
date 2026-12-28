@@ -140,7 +140,7 @@ pub fn render_reply(
             ) {
                 Ok(value) => value,
                 Err(Failure::Errors(errors)) => {
-                    let text = RequestValidationError::new(errors, endpoint).text;
+                    let text = RequestValidationError::new(errors, endpoint).text();
                     return Err(Raised::other("ResponseValidationError", &text));
                 }
                 Err(Failure::Raised(raised)) => return Err(params::raised_error(&raised)),

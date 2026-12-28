@@ -118,7 +118,7 @@ fn manager(jobs: &[Golden], events: &Notes, log: Arc<dyn LogSink>) -> RetentionM
         let (func, hook) = job(&name, &text(&spec[1]), events);
         let attr = format!("interval.{name}");
         manager
-            .register(&name, func, &attr, PyNum::Float(300.0), hook)
+            .register(&name, func, &attr, PyNum::Float(300.0), hook, None)
             .unwrap_or_else(|error| panic!("{}", error.error.str()));
     }
     manager

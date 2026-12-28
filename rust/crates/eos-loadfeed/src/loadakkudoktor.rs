@@ -111,7 +111,7 @@ pub fn measurement_window(
     }
     Ok((from.int_timestamp()? < end.int_timestamp()?).then_some((from, end)))
 }
-fn stats(profile: &Profile, date: &DateTime) -> Result<[f64; 2]> {
+pub(crate) fn stats(profile: &Profile, date: &DateTime) -> Result<[f64; 2]> {
     let n = &date.n;
     let day = profile
         .get((day_of_year(n.year, n.month, n.day) - 1) as usize)

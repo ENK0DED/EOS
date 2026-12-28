@@ -1,6 +1,7 @@
 //! Load forecasts (prediction/load.py and loadabc.py). Settings and the provider
 //! registry are supplied by eos-providersettings.
 pub mod interpolator;
+pub mod legacyload;
 pub mod loadakkudoktor;
 pub mod loadvrm;
 pub mod support;

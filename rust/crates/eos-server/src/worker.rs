@@ -19,7 +19,7 @@ use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
 use tokio::sync::{mpsc, oneshot};
 
-/// Read a published response without queuing a worker job.
+/// Answer without queuing a worker job.
 pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
 
 /// The stateful operations between the documentation and redirect routes.
@@ -31,7 +31,8 @@ pub trait Service {
         Monitor::default()
     }
 
-    /// Additional GETs that can be answered without borrowing live services.
+    /// Additional operations that can be answered without borrowing live services. Those
+    /// that change something get a receipt like the queued ones.
     /// The owner supplies these once, after initialization.
     fn probes(&self) -> Vec<(&'static str, Probe)> {
         Vec::new()
@@ -173,7 +174,7 @@ impl<S: Service + 'static> Worker<S> {
             let probe = self
                 .probes
                 .iter()
-                .find(|(name, _)| row.0 == "GET" && *name == row.2)
+                .find(|(name, _)| *name == row.2)
                 .map(|(_, probe)| probe.clone());
             let handler = Handler::asynchronous(move |request| {
                 let worker = worker.clone();
@@ -182,6 +183,9 @@ impl<S: Service + 'static> Worker<S> {
                     if let Some(probe) = probe {
                         if worker.queue.is_closed() {
                             return Err(HttpException::new(503, "EOS service stopped").into());
+                        }
+                        if row.0 != "GET" {
+                            return worker.monitor.begin(row, &request)?.run(|| probe());
                         }
                         return probe();
                     }

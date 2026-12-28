@@ -9,6 +9,7 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::sync::{Arc, Mutex};
 
 use eos_config::config::ConfigEos;
+use eos_core::logread;
 use eos_http::app::{App, Reply};
 use eos_http::eosroutes::ROUTES;
 use eos_http::log::{Level, LogRecord, LogSink, MemoryLog};
@@ -97,7 +98,7 @@ fn recorded_requests() {
     );
     replay(
         include_str!("../../../../parity/rest/golden/a/logging_file.json"),
-        12,
+        13,
     );
     replay(
         include_str!("../../../../parity/rest/golden/b/config.json"),
@@ -215,6 +216,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "Prediction update failed - phase test:\nprivate".into(),
         "Adapter update failed: private".into(),
         "Tail forecast shortened: private".into(),
+        "The thermal plan is valid for private".into(),
         "private".into(),
     ]);
     log.ems_error("private");
@@ -227,6 +229,8 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         Level::Warning,
         "Forced update of disabled prediction provider failed",
     ));
+    log.configuration("DEBUG", "private");
+    log.configuration("WARNING", "The entity ids of 'old' have to be changed");
     log.event(Level::Info, "café 🦀");
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let response = get(&config, "/v1/logging/log");
@@ -237,10 +241,12 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         assert!(text.contains("GET request - HTTP 200"));
         assert!(text.contains("Request validation failed"));
         assert!(text.contains("Prediction update failed"));
+        assert!(text.contains("Set thermal.plan_ttl_seconds higher"));
         assert!(text.contains("Provider ElecPriceFixed fails on update"));
         assert!(text.contains("Selected prediction provider failed"));
         assert!(text.contains("Forced update of disabled prediction provider failed"));
         assert!(text.contains("Adapter update failed"));
+        assert!(text.contains("The entity ids of 'old' have to be changed"));
         assert!(text.contains("Tail forecast shortened"));
         assert!(text.contains("café 🦀"));
     }
@@ -248,7 +254,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(records.len(), 14);
+    assert_eq!(records.len(), 15);
     assert_eq!(
         serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
         records
@@ -493,4 +499,43 @@ fn polling_requests_are_debug_and_bounds_use_the_zone_of_the_location() {
     assert_eq!(count("from_time=2026-01-01T00:15"), 1);
     assert_eq!(count("from_time=2026-01-01T00:45"), 0);
     assert_eq!(count("from_time=2026-01-01T00:15Z"), 0);
+}
+
+#[test]
+fn memory_of_a_request_is_bounded() {
+    let world = support::World::new("log-bounds");
+    let config = config(&world);
+    fs::create_dir_all(world.root.join("output")).unwrap();
+    let log = world.root.join("output/eos.log");
+    let status = |query: &str| get(&config, &format!("/v1/logging/log?limit=2{query}")).status;
+    let longest = logread::MAX_LINE;
+    let line = |length: usize| format!("{{\"a\":\"{}\"}}\n", "x".repeat(length - 8));
+    for (text, filter, forward, tail) in [
+        (line(longest), "", 200, 200),
+        (line(longest + 1), "", 500, 500),
+        // Without any line end.
+        ("x".repeat(longest + 1), "", 500, 500),
+        // A long line that is not reached.
+        ("{}\n".repeat(2) + &line(longest + 1), "", 200, 500),
+        (line(longest + 1) + &"{}\n".repeat(2), "", 500, 200),
+        ("{}\n".repeat(logread::MAX_LINES), "&contains=x", 200, 200),
+        (
+            "{}\n".repeat(logread::MAX_LINES + 1),
+            "&contains=x",
+            500,
+            500,
+        ),
+        ("\n".repeat(logread::MAX_LINES + 1), "", 500, 500),
+        ("{}\n".repeat(logread::MAX_LINES + 1), "", 200, 200),
+    ] {
+        fs::write(&log, &text).unwrap();
+        let start = &text[..text.len().min(8)];
+        assert_eq!(status(filter), forward, "{} {start:?}", text.len());
+        assert_eq!(
+            status(&format!("{filter}&tail=true")),
+            tail,
+            "{} {start:?}",
+            text.len()
+        );
+    }
 }

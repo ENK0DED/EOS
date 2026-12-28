@@ -1013,14 +1013,16 @@ impl ConfigEos {
                 stem_of(name),
                 self.host.timestamp()
             );
-            self.files.copy2(&path, &unreadable)?;
-            eos_commonsettings::runtime::log(
-                "WARNING",
-                &format!(
-                    "Kept a copy of the configuration file that could not be loaded as \
-                     '{unreadable}'."
-                ),
-            );
+            let unreadable = self.files.back_up(&path, &unreadable)?;
+            self.scoped(|| {
+                eos_commonsettings::runtime::log(
+                    "WARNING",
+                    &format!(
+                        "Kept a copy of the configuration file that could not be loaded as \
+                         '{unreadable}'."
+                    ),
+                );
+            });
         }
         self.files.write_config_file(&path, &config_json)?;
         self.load_error = None;
