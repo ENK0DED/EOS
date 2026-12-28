@@ -21,10 +21,10 @@ pub use catalog::{
     CatalogFiles, PackageFolder, get_heat_pump_preset, list_heat_pump_presets, read_catalog,
 };
 pub use functions::{
-    WeatherAttributes, WeatherRecord, calculate_dew_point, evaluate_heat_pump,
-    evaluate_heat_pump_electricity, evaluate_water_heating_curve, frost_defrost_rate_per_hour,
-    frost_energy_per_defrost_kwh, frost_physics_skip_flag, get_heat_pump_operating_points,
-    infer_thermal_power_from_electric,
+    WeatherAttributes, WeatherRecord, calculate_dew_point, describe_rated_temperatures,
+    evaluate_heat_pump, evaluate_heat_pump_electricity, evaluate_water_heating_curve,
+    frost_defrost_rate_per_hour, frost_energy_per_defrost_kwh, frost_physics_skip_flag,
+    get_heat_pump_operating_points, infer_thermal_power_from_electric, outside_operating_range,
 };
 
 pub use models::{

@@ -56,7 +56,11 @@ REGISTRY = codec.Registry(
     ]
 )
 KINDS = ("python", "strict", "json", "json_strict")
-CATALOG_FILES = ("heatpumppresets.json", "heatpumpmanufacturerpresets.json")
+CATALOG_FILES = (
+    "heatpumppresets.json",
+    "heatpumpmanufacturerpresets.json",
+    "heatpumpmeasuredpresets.json",
+)
 
 
 def catalog() -> dict[str, Any]:

@@ -10,8 +10,9 @@ use eos_heatpump::error::Error as HeatPumpError;
 use eos_heatpump::heatpump::{
     FromInstance, HeatPumpDefrostSettings, HeatPumpElectricalSettings, HeatPumpPerformance,
     HeatPumpProfile, Validated, WaterHeatingCurve, WeatherAttributes, calculate_dew_point,
-    evaluate_heat_pump_electricity, evaluate_water_heating_curve, frost_defrost_rate_per_hour,
-    frost_energy_per_defrost_kwh, frost_physics_skip_flag,
+    describe_rated_temperatures, evaluate_heat_pump_electricity, evaluate_water_heating_curve,
+    frost_defrost_rate_per_hour, frost_energy_per_defrost_kwh, frost_physics_skip_flag,
+    outside_operating_range,
 };
 use eos_parity::{Case, Error, Report, Value as Golden};
 
@@ -180,6 +181,29 @@ fn physics_skip_flag() -> Result<(), Error> {
             call.arg("humidity_available")?.as_bool()?,
         );
         report.add(call.compare_result(flag.map_or(Golden::Null, |f| Golden::Str(f.to_owned()))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn operating_range() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("heatpump/functions/outside_operating_range")?.calls {
+        let profile: HeatPumpProfile = model(call, "profile")?;
+        let temperature = number(call.arg("source_temperature_c")?)?;
+        report.add(call.compare_result(outside_operating_range(&profile, temperature)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn rated_temperatures() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("heatpump/functions/describe_rated_temperatures")?.calls {
+        let profile: HeatPumpProfile = model(call, "profile")?;
+        report.add(call.compare_result(describe_rated_temperatures(&profile).as_str()));
     }
     report.finish();
     Ok(())

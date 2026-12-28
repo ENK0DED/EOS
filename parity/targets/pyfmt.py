@@ -35,6 +35,11 @@ def float_fixed_each(values: np.ndarray, digits: int) -> list[str]:
     return [f"{float(value):.{digits}f}" for value in values]
 
 
+def float_general_each(values: np.ndarray) -> list[str]:
+    """Return each value with six significant digits (``g``)."""
+    return [f"{float(value):g}" for value in values]
+
+
 def shape_text(shape: list[int]) -> str:
     """Return the text of the shape of an array with the given lengths."""
     return str(np.zeros(shape).shape)
@@ -90,6 +95,20 @@ def record() -> list[Case]:
         fixed.call(f"{digits} decimals: ties", ties, digits)
     fixed.call("1 decimal: three decimals", short, 1)
 
+    general = Case(
+        "pyfmt/float_general_each",
+        float_general_each,
+        "Six significant digits without trailing zeros: special values, powers of ten (the "
+        "notation changes at 1e-4 and 1e6) and the next floats below, random magnitudes, "
+        "ties of the last digit, numbers of three decimals.",
+    )
+    general.call("special values", special)
+    general.call("powers of ten", powers)
+    general.call("powers of ten, the next float below", np.nextafter(powers, 0.0))
+    general.call("random magnitudes", signed[: SWEEP // 4])
+    general.call("ties", np.concatenate([ties, np.arange(99990, 100011) * 10.0 + 5.0]))
+    general.call("three decimals", short)
+
     shape = Case(
         "pyfmt/shape_text",
         shape_text,
@@ -97,4 +116,4 @@ def record() -> list[Case]:
     )
     for lengths in ([], [3], [0], [2, 48], [0, 0], [3, 48, 1], [1, 2, 3, 4], [1234567]):
         shape.call(str(tuple(lengths)), lengths)
-    return [text, fixed, shape]
+    return [text, fixed, general, shape]
