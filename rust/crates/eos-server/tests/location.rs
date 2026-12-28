@@ -95,7 +95,7 @@ fn waits_five_seconds() {
             request: &PreparedRequest,
             timeout: &Timeout,
         ) -> eos_requests::Result<Reply> {
-            self.0.lock().expect("the list").push(timeout.clone());
+            self.0.lock().expect("the list").push(*timeout);
             Network::new().send(
                 &mut Pools::default(),
                 request,

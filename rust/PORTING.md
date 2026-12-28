@@ -10989,7 +10989,7 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
 | `config/migrate/migrate_file_data` | 40 | Nine configuration fixtures from `tests/testdata` and 31 edge cases. |
 | `config/migrate/remove_empty` | 9 | Nested empty values, and the paths of the settings that keep them. |
-| `config/readiness/config_readiness` | 128 | `config/readiness.py` (`parity/targets/configreadiness.py`): every provider without its settings, every check and its texts, inside and outside of an add-on. |
+| `config/readiness/config_readiness` | 123 | `config/readiness.py` (`parity/targets/configreadiness.py`): every provider without its settings, every check and its texts, inside and outside of an add-on. |
 
 `deep_values.rs` runs JSON as deep as `json.loads` reads (990 levels) through the file, the
 runtime settings and the migration, and 100 000 levels through the helpers that do not
