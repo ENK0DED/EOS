@@ -126,17 +126,29 @@ pub(crate) const MAX_ROWS: usize = 4096;
 impl WeatherInputs<'_> {
     /// `predictionabc.py:PredictionProvider.end_datetime`, including its DST adjustment.
     pub fn end(&self) -> Result<Option<DateTime>> {
-        let Some(hours) = self.hours.filter(|&h| h != 0) else {
+        let Some(hours) = self.horizon()? else {
             return Ok(None);
         };
-        if !(1..=MAX_HOURS).contains(&hours) {
+        let end = add_hours(&self.start, hours)?;
+        let change = (end.offset()?.unwrap_or(0) - self.start.offset()?.unwrap_or(0)) / 3600;
+        add_hours(&end, -change).map(Some)
+    }
+
+    /// End of the period to request. The horizon has `prediction.hours` full hours, also
+    /// over a clock change. A response is reused for an hour (`REQUEST_CACHE_TTL`), also by
+    /// a run whose horizon ends later.
+    pub(crate) fn request_end(&self, start: &DateTime) -> Result<DateTime> {
+        add_hours(start, self.horizon()?.unwrap_or(0) + 1)
+    }
+
+    fn horizon(&self) -> Result<Option<i64>> {
+        let hours = self.hours.filter(|&h| h != 0);
+        if hours.is_some_and(|h| !(1..=MAX_HOURS).contains(&h)) {
             return Err(DataError::not_supported(
                 "Weather horizon must be within one year",
             ));
         }
-        let end = add_hours(&self.start, hours)?;
-        let change = (end.offset()?.unwrap_or(0) - self.start.offset()?.unwrap_or(0)) / 3600;
-        add_hours(&end, -change).map(Some)
+        Ok(hours)
     }
 }
 

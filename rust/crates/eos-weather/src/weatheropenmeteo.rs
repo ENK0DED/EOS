@@ -1,9 +1,9 @@
 //! `prediction/weatheropenmeteo.py:WeatherOpenMeteo`.
 
-use crate::request::{Source, forecast, object, scaled};
-use crate::weatherabc::{HOUR, MAX_ROWS, WeatherInputs, add_hours, datetime, water};
+use crate::request::{Source, forecast, object};
+use crate::weatherabc::{MAX_ROWS, WeatherInputs, add_hours, datetime, water};
 use eos_data::sequence::DataSequence;
-use eos_data::timestamp::{floor_div, instant_us, to_local};
+use eos_data::timestamp::{datetime_in, instant_us, to_local};
 use eos_data::{DataError, Result};
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::from_datetime;
@@ -39,27 +39,25 @@ const HOURLY: &[&str] = &[
     "sunshine_duration",
 ];
 
-const MAPPING: &[(&str, &str, f64)] = &[
-    ("temperature_2m", "weather_temp_air", 1.0),
-    ("relative_humidity_2m", "weather_relative_humidity", 1.0),
-    ("precipitation", "weather_precip_amt", 1.0),
-    ("cloud_cover", "weather_total_clouds", 1.0),
-    ("cloud_cover_low", "weather_low_clouds", 1.0),
-    ("cloud_cover_mid", "weather_medium_clouds", 1.0),
-    ("cloud_cover_high", "weather_high_clouds", 1.0),
-    ("pressure_msl", "weather_pressure", 0.01),
-    ("wind_speed_10m", "weather_wind_speed", 3.6),
-    ("wind_direction_10m", "weather_wind_direction", 1.0),
-    // key_from_description("Wind Gust Speed (kmph)") finds Wind Speed.
-    // This later assignment overwrites even a present speed with a missing gust.
-    ("wind_gusts_10m", "weather_wind_speed", 3.6),
-    ("shortwave_radiation_instant", "weather_ghi", 1.0),
-    ("diffuse_radiation_instant", "weather_dhi", 1.0),
-    ("direct_normal_irradiance_instant", "weather_dni", 1.0),
-    ("dew_point_2m", "weather_dew_point", 1.0),
-    ("apparent_temperature", "weather_feels_like", 1.0),
-    ("precipitation_probability", "weather_precip_prob", 1.0),
-    ("visibility", "weather_visibility", 1.0),
+// Open-Meteo reports pressure in hPa and wind in km/h. No record field takes the gusts.
+const MAPPING: &[(&str, &str)] = &[
+    ("temperature_2m", "weather_temp_air"),
+    ("relative_humidity_2m", "weather_relative_humidity"),
+    ("precipitation", "weather_precip_amt"),
+    ("cloud_cover", "weather_total_clouds"),
+    ("cloud_cover_low", "weather_low_clouds"),
+    ("cloud_cover_mid", "weather_medium_clouds"),
+    ("cloud_cover_high", "weather_high_clouds"),
+    ("pressure_msl", "weather_pressure"),
+    ("wind_speed_10m", "weather_wind_speed"),
+    ("wind_direction_10m", "weather_wind_direction"),
+    ("shortwave_radiation_instant", "weather_ghi"),
+    ("diffuse_radiation_instant", "weather_dhi"),
+    ("direct_normal_irradiance_instant", "weather_dni"),
+    ("dew_point_2m", "weather_dew_point"),
+    ("apparent_temperature", "weather_feels_like"),
+    ("precipitation_probability", "weather_precip_prob"),
+    ("visibility", "weather_visibility"),
 ];
 
 fn parameters(inputs: &WeatherInputs<'_>) -> Result<Params> {
@@ -81,16 +79,15 @@ fn parameters(inputs: &WeatherInputs<'_>) -> Result<Params> {
             inputs.timezone.map_or(ParamValue::None, ParamValue::from),
         ),
     ];
-    let start = to_local(&inputs.start)?;
-    let end = inputs
-        .end()?
-        .as_ref()
-        .map_or_else(eos_data::timestamp::now, to_local)?;
+    // Open-Meteo answers whole local days: count the days the horizon touches.
+    let start = match inputs.timezone {
+        Some(zone) => datetime_in(instant_us(&inputs.start)?, zone)?,
+        None => to_local(&inputs.start)?,
+    };
+    let end = inputs.request_end(&start)?;
     let now = datetime(&Value::None, inputs.timezone)?;
     if start.n.ordinal() >= now.n.ordinal() {
-        // Pendulum Interval.days is unsigned even when end (now for an unset
-        // horizon) precedes start.
-        let days = floor_div((instant_us(&end)? - instant_us(&start)?).abs(), 24 * HOUR) + 1;
+        let days = end.n.ordinal() - start.n.ordinal() + 1;
         params.push(("forecast_days", ParamValue::Int(days.min(16))));
     } else {
         params.push(("start_date", ParamValue::Str(start.n.date_iso())));
@@ -106,10 +103,10 @@ fn short() -> DataError {
 
 fn parse_row(hourly: &Dict, idx: usize) -> Result<Vec<(&'static str, Value)>> {
     let mut fields = Vec::with_capacity(MAPPING.len());
-    for &(source, key, factor) in MAPPING {
+    for &(source, key) in MAPPING {
         let field = match hourly.get_str(source) {
             None => Value::None,
-            Some(Value::List(values)) => scaled(values.get(idx).ok_or_else(short)?, factor)?,
+            Some(Value::List(values)) => values.get(idx).ok_or_else(short)?.clone(),
             Some(Value::Dict(_)) => return Err(DataError::key(idx.to_string())),
             Some(other) => {
                 return Err(DataError::type_error(format!(
@@ -195,24 +192,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_gust_assignment_follows_the_speed_even_if_absent() {
-        let value =
-            eos_coremodel::pyjson::loads(r#"{"wind_speed_10m":[3],"pressure_msl":[100100]}"#)
-                .unwrap();
+    fn speed_and_pressure_keep_their_units_and_the_gusts_are_ignored() {
+        let value = eos_coremodel::pyjson::loads(
+            r#"{"wind_speed_10m":[3.5],"wind_gusts_10m":[9.5],"pressure_msl":[1001.5]}"#,
+        )
+        .unwrap();
         let fields = parse_row(object(&value).unwrap(), 0).unwrap();
-        let speeds = fields
-            .iter()
-            .filter(|(k, _)| *k == "weather_wind_speed")
-            .map(|(_, v)| v)
-            .collect::<Vec<_>>();
-        assert!(matches!(
-            speeds.as_slice(),
-            [Value::Float(10.8), Value::None]
-        ));
-        assert!(
+        let values = |key| {
             fields
                 .iter()
-                .any(|(k, v)| *k == "weather_pressure" && matches!(v, Value::Float(1001.0)))
-        );
+                .filter_map(|(k, v)| (*k == key).then_some(v))
+                .collect::<Vec<_>>()
+        };
+        assert!(matches!(
+            values("weather_wind_speed").as_slice(),
+            [Value::Float(3.5)]
+        ));
+        assert!(matches!(
+            values("weather_pressure").as_slice(),
+            [Value::Float(1001.5)]
+        ));
     }
 }

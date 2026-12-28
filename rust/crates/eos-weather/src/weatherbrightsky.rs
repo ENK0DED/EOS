@@ -65,14 +65,12 @@ pub fn update(
     inputs: &WeatherInputs<'_>,
     transport: &dyn Transport,
 ) -> Result<()> {
-    let end = inputs.end()?;
     let url = format!(
         "https://api.brightsky.dev/weather?lat={}&lon={}&date={}&last_date={}&tz={}",
         inputs.latitude.map_or_else(|| "None".into(), float_repr),
         inputs.longitude.map_or_else(|| "None".into(), float_repr),
         iso_string(&inputs.start)?,
-        end.as_ref()
-            .map_or_else(|| iso_string(&eos_data::timestamp::now()?), iso_string)?,
+        iso_string(&inputs.request_end(&inputs.start)?)?,
         inputs.timezone.unwrap_or("None")
     );
     let class = seq.record_class().clone();
@@ -134,7 +132,7 @@ pub fn update(
     write_column(seq, "weather_ghi", clouds.index.clone(), light.ghi)?;
     write_column(seq, "weather_dni", clouds.index.clone(), light.dni)?;
     write_column(seq, "weather_dhi", clouds.index, light.dhi)?;
-    water(seq, inputs.start.clone(), end)
+    water(seq, inputs.start.clone(), inputs.end()?)
 }
 
 #[cfg(test)]
