@@ -444,10 +444,19 @@ mod tests {
         assert!(accepted.run(|| reply(&Value::Null)).is_ok());
         assert_eq!(json_body(m.lookup("queued-0"))["state"], "completed");
         let scheduled = m.scheduled();
+        assert!(!m.cancelled());
         m.stop();
+        // The scheduled run has its own time, longer than the one of the clients.
+        assert!(!m.cancelled());
         assert!(queued.run(|| reply(&Value::Null)).is_err());
         assert_eq!(json_body(m.lookup("queued-1"))["state"], "failed");
         assert_eq!(json_body(m.status(0))["running"], "scheduled");
+        drop(scheduled);
+        assert!(m.cancelled());
+        let scheduled = m.scheduled();
+        assert!(!m.cancelled());
+        m.cancel();
+        assert!(m.cancelled());
         drop(scheduled);
         assert!(json_body(m.status(0))["running"].is_null());
         assert!(accept(&m, "queued-2").is_err());

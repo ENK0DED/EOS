@@ -355,6 +355,39 @@ async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
     }
 }
 
+/// An adapter that sends several commands stops after the one it is sending.
+#[test]
+fn a_stopping_server_sends_no_further_request() {
+    struct Counting(AtomicU32);
+    impl Transport for Counting {
+        fn send(
+            &self,
+            _: &mut eos_requests::Pools,
+            _: &eos_requests::PreparedRequest,
+            _: &eos_requests::Timeout,
+        ) -> eos_requests::Result<eos_requests::Reply> {
+            self.0.fetch_add(1, Ordering::Relaxed);
+            Err(eos_requests::Error::unported("offline"))
+        }
+    }
+    let monitor = crate::monitor::Monitor::default();
+    let sent = Arc::new(Counting(AtomicU32::new(0)));
+    let transport = crate::services::Stoppable {
+        transport: sent.clone(),
+        monitor: monitor.clone(),
+    };
+    for _ in 0..2 {
+        let result = eos_requests::get(
+            &transport,
+            "http://127.0.0.1/",
+            &eos_requests::Arguments::default(),
+        );
+        assert!(result.is_err());
+        monitor.stop();
+    }
+    assert_eq!(sent.0.load(Ordering::Relaxed), 1);
+}
+
 #[tokio::test]
 async fn requests_are_answered_while_home_assistant_is_asked_for_the_location() {
     struct Slow(std::sync::Mutex<Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>>);
